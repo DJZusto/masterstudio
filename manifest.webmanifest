@@ -1,0 +1,27 @@
+{
+  "name": "MASTER STUDIO — By Zusto",
+  "short_name": "MASTER STUDIO",
+  "description": "올인원 오디오 마스터링 콘솔(MS-9000) · MIXBOX · 곡 분석(QUESTRA SA-7) · 오디오 도구(NOVIAN TE-4)",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a1020",
+  "theme_color": "#14171f",
+  "lang": "ko",
+  "categories": ["music", "multimedia", "productivity"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
