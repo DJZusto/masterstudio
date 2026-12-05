@@ -14346,7 +14346,7 @@ function stBindPhase2(){
 /* ================= PHASE 3: MIXCONSOLE UNDO/REDO · PROJECT HUB ================= */
 const ST_HIST={a:[],i:-1,mute:false};
 function stHistSnap(){
- return JSON.stringify({bpm:ST.bpm,mv:+$('#stMv').value||0,tr:ST.tr.map(t=>({nm:t.nm,type:t.type,gid:t.gid,bus:t.bus,role:t.role,vol:t.vol,pan:t.pan,rv:t.rv,dl:t.dl,ph:t.ph,m:t.m,s:t.s,offset:t.offset||0,notes:t.notes,slots:t.slots,auto:t.auto}))});
+ return JSON.stringify({bpm:ST.bpm,mv:+$('#stMv').value||0,tr:ST.tr.map(t=>({nm:t.nm,type:t.type,inst:t.inst,sp:t.sp,gid:t.gid,bus:t.bus,role:t.role,vol:t.vol,pan:t.pan,rv:t.rv,dl:t.dl,ph:t.ph,m:t.m,s:t.s,offset:t.offset||0,notes:t.notes,slots:t.slots,auto:t.auto}))});
 }
 function stHistUI(){
  if($('#stUndo'))$('#stUndo').disabled=ST_HIST.i<=0;
@@ -14367,8 +14367,8 @@ function stHistGo(d){
   const st=JSON.parse(ST_HIST.a[ni]);
   ST.bpm=st.bpm||120;if($('#stBpm'))$('#stBpm').value=ST.bpm;
   if($('#stMv')){$('#stMv').value=st.mv||0;$('#stMvV').textContent=sg(st.mv||0)+' dB'}
-  st.tr.forEach((mt,idx)=>{const cur=ST.tr[idx];if(!cur)return;Object.assign(cur,{nm:mt.nm,bus:mt.bus,role:mt.role,vol:mt.vol,pan:mt.pan,rv:mt.rv,dl:mt.dl,ph:mt.ph,m:mt.m,s:mt.s,offset:mt.offset,slots:mt.slots,auto:mt.auto});if(mt.notes)cur.notes=mt.notes});
-  stRebuildGraph();stRender();stDraw();
+  st.tr.forEach((mt,idx)=>{const cur=ST.tr[idx];if(!cur)return;Object.assign(cur,{nm:mt.nm,type:mt.type||cur.type,inst:mt.inst||cur.inst,sp:mt.sp||cur.sp,bus:mt.bus,role:mt.role,vol:mt.vol,pan:mt.pan,rv:mt.rv,dl:mt.dl,ph:mt.ph,m:mt.m,s:mt.s,offset:mt.offset,slots:mt.slots,auto:mt.auto});if(mt.notes)cur.notes=mt.notes});
+  stRebuildGraph();stRender();stDraw();stRenderSeq();stPrDraw();
   $('#stHint').textContent=d<0?'믹서·트랙 변경을 한 단계 되돌렸어요 (Undo).':'다시 실행했어요 (Redo).';
  }catch(e){}finally{ST_HIST.mute=false;stHistUI()}
 }
@@ -14424,9 +14424,9 @@ function stBindPhase3(){
  const AI_BEAT_STYLES={
   trap:{
    nm:'트랩 · 808',bpm:[134,148],mode:'minor',
-   bassInsts:['synth_bass','synth_bass2','bass'],
+   bassInsts:['sub808','synth_bass','synth_bass2'],
    chordInsts:['synth_pad','epiano','piano','pad'],
-   leadInsts:['pluck','bell','kalimba','flute','synth'],
+   leadInsts:['pluck','bell','kalimba','flute','koto'],
    progs:[[0,5,3,4],[0,3,5,4],[0,6,5,4],[0,5,6,4],[0,2,5,4]],
    kicks:[[0,6,10],[0,3,10,14],[0,6,8,11],[0,7,10]],
    snares:[[8],[8,15],[8,14]],
@@ -14508,9 +14508,9 @@ function stBindPhase3(){
   },
   dnb:{
    nm:'드럼앤베이스',bpm:[168,176],mode:'minor',
-   bassInsts:['synth_bass2','synth_bass'],
-   chordInsts:['synth_pad','pad','epiano','choir_pad'],
-   leadInsts:['pluck','synth','flute','bell'],
+   bassInsts:['reese_bass','synth_bass2','synth_bass'],
+   chordInsts:['synth_pad','halo_pad','epiano','choir_pad'],
+   leadInsts:['pluck','supersaw','flute','bell'],
    progs:[[0,5,3,6],[0,6,5,4],[5,3,0,4],[0,2,5,4]],
    kicks:[[0,10],[0,10,14],[0,6,10]],
    snares:[[4,12],[4,12,15],[4,7,12]],
@@ -14629,7 +14629,9 @@ function stBindPhase3(){
   const bassInst=cfg.bassInst||pick(st.bassInsts);
   const chordInst=cfg.chordInst||pick(st.chordInsts);
   const leadInst=cfg.leadInst||pick(st.leadInsts);
-  if(ST.rec.on)stRecStop();stStop();ST.tr=[];ST.off=0;ST.sel=0;ST.slot=0;
+  if(ST.rec.on)stRecStop();stStop();
+  const keepAudio=ST.tr.filter(t=>t.buf||t.type==='audio').slice(0,12);
+  ST_HIST.mute=true;ST.tr=[];ST.off=0;ST.sel=0;ST.slot=0;
   ST.bpm=bpm;if($('#stBpm'))$('#stBpm').value=bpm;
   const keyStr=NOTE_NMS[root]+' '+(mode==='major'?'maj':'min');
   if($('#stKey')){const opt=[...$('#stKey').options].find(o=>o.value.toLowerCase()===keyStr.toLowerCase());if(opt)$('#stKey').value=opt.value}
@@ -14724,8 +14726,9 @@ function stBindPhase3(){
    });
   });
   lTr.vol=-5.5;lTr.pan=0.18;lTr.rv=Math.min(0.4,st.rv+0.08);lTr.dl=st.dl;
-  ST.sel=0;stBuild();stRender();stDraw();stRenderSeq();stPrDraw();stHistPush();
-  $('#stHint').textContent=`✦ AI 비트 생성 완료 — [${st.nm} · ${bpm} BPM · ${keyStr}] 4트랙(드럼·${(ST_INSTS[bassInst]||{}).n}·${(ST_INSTS[chordInst]||{}).n}·${(ST_INSTS[leadInst]||{}).n}) · 다시 누르면 또 다른 비트가 나와요!`;
+  if(keepAudio.length)keepAudio.forEach(t=>ST.tr.push(t));
+  ST_HIST.mute=false;ST.sel=0;stBuild();stRender();stDraw();stRenderSeq();stPrDraw();stHistPush();_origDawSaveSoon();
+  $('#stHint').textContent=`✦ AI 비트 생성 완료 — [${st.nm} · ${bpm} BPM · ${keyStr}] 4트랙(드럼·${(ST_INSTS[bassInst]||{}).n}·${(ST_INSTS[chordInst]||{}).n}·${(ST_INSTS[leadInst]||{}).n})${keepAudio.length?` · 기존 오디오 ${keepAudio.length}트랙 유지`:''} · 다시 누르면 또 다른 비트가 나와요!`;
   setTimeout(()=>{if(!ST.playing)stPlay(0)},80);
  }
  if($('#stEzBeat'))$('#stEzBeat').addEventListener('click',()=>stAiGenerateBeat(null,false));
@@ -14777,7 +14780,7 @@ function stBindPhase3(){
   }
  });
  if($('#stEzDone'))$('#stEzDone').addEventListener('click',()=>{
-  if(!stHasAudio()){$('#stHint').textContent='먼저 비트+코드 자동생성이나 오디오 스템을 넣어 주세요.';return}
+  if(!stHasAudio()){$('#stHint').textContent='먼저 [✦ AI 비트 생성]이나 오디오 스템을 넣어 주세요.';return}
   if($('#stSend'))$('#stSend').click();
  });
  stBindPhase5();
@@ -15039,6 +15042,7 @@ function stInitShortcuts(){
   if(k==='escape'){
    if($('#stKeyModal')&&!$('#stKeyModal').hidden){e.preventDefault();openKeyModal(false);return}
    if($('#stHubModal')&&!$('#stHubModal').hidden){e.preventDefault();$('#stHubModal').hidden=true;return}
+   if($('#stAiBeatBar')&&!$('#stAiBeatBar').hidden){e.preventDefault();$('#stAiBeatBar').hidden=true;if($('#stAiPromptBtn'))$('#stAiPromptBtn').setAttribute('aria-expanded','false');return}
    return;
   }
   if(isSpace(e)){
@@ -15049,7 +15053,7 @@ function stInitShortcuts(){
    if(ST.playing){stStop();stDraw();return}
    if(stHasAudio()){ST.pk=-99;stPlay();return}
    if(ST.met){ST.pk=-99;stPlay(ST.off,true);return}
-   if($('#stHint'))$('#stHint').textContent='재생할 오디오나 MIDI 노트가 없어요. [🥁 비트+코드 자동생성]을 누르거나 피아노 롤에 노트를 넣어 보세요.';
+   if($('#stHint'))$('#stHint').textContent='재생할 오디오나 MIDI 노트가 없어요. [✦ AI 비트 생성]을 누르거나 피아노 롤에 노트를 넣어 보세요.';
    return;
   }
   if(tg==='SELECT')return;
