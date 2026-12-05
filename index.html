@@ -15279,9 +15279,9 @@ function dStart(d,p,ramp){mxInit();const c=MX.ctx,t=c.currentTime;if(!d.buf)retu
  else s.playbackRate.value=targetRate;
  sg.gain.value=0;sg.gain.setTargetAtTime(1,t,.004);
  const startOff=useRev?Math.max(0,buf.duration-p/d.bscale):p/d.bscale;
- if(!useRev&&d.loop.on&&p<d.loop.b){s.loop=true;s.loopStart=d.loop.a/d.bscale;s.loopEnd=d.loop.b/d.bscale}
+ if(!useRev&&d.loop.on&&p<d.loop.b){s.loop=true;s.loopStart=clamp(d.loop.a/d.bscale,0,Math.max(0,buf.duration-.02));s.loopEnd=clamp(d.loop.b/d.bscale,s.loopStart+.02,buf.duration)}
  s.connect(sg).connect(d.n.trim);s.start(t,startOff);d.src=s;d.sg=sg;d.t0=t;d.p0=p;d.playing=true;
- s.onended=()=>{if(d.src===s){d.playing=false;d.src=null;d.p0=useRev?0:d.t.dur;mxDeckUI(d.i)}};if(MX.master<0||!MX.decks[MX.master].playing&&!MX.decks[MX.master].t)MX.master=d.i;mxDeckUI(d.i)}
+ s.onended=()=>{if(d.src===s){d.playing=false;d.src=null;d.p0=useRev?0:d.t.dur;mxDeckUI(d.i)}};if(MX.master<0||!MX.decks[MX.master]||!MX.decks[MX.master].playing)MX.master=d.i;mxDeckUI(d.i)}
 function dStop(d,ramp){if(!d.playing)return;d.p0=dpos(d);d.playing=false;const o=d.src,og=d.sg;d.src=null;
  if(o){const t=mxNow();o.onended=null;
   if(ramp&&d.vSpd){o.playbackRate.cancelScheduledValues(t);o.playbackRate.setValueAtTime(Math.max(.08,o.playbackRate.value),t);o.playbackRate.exponentialRampToValueAtTime(.02,t+.45);og.gain.setTargetAtTime(0,t+.36,.04);setTimeout(()=>{try{o.stop()}catch(e){}try{og.disconnect()}catch(e){}},520)}
@@ -15447,7 +15447,7 @@ function mxLib(){const tb=$('#mxLib'),q=($('#mxSrch').value||'').trim().toLowerC
   tr.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/mxid',String(it.id));e.dataTransfer.effectAllowed='copy'});
   tb.append(tr);const cv=tr.querySelector('canvas');requestAnimationFrame(()=>{if(!cv.clientWidth)return;const [c,W,H]=fit(cv),e2=it.ov;c.fillStyle='rgba(47,140,255,.85)';for(let x=0;x<W;x++){const v=e2[Math.floor(x/W*e2.length)]||0,h=Math.min(1,v)*H/2;c.fillRect(x,H/2-h,1,2*h+1)}})})}
 /* ---------- 덱 올리기 ---------- */
-function mxLoad(i,it){const d=MX.decks[i];if(!d||!it)return;if(d.playing&&!confirmLoad(d))return;dStop(d);d.t=it;d.buf=it.buf;d.bscale=1;d.bend=1;d.keyShift=0;d.keySync=false;d.loop={a:0,b:0,on:false,beats:0};d.klJob++;d.klBusy=false;
+function mxLoad(i,it){const d=MX.decks[i];if(!d||!it)return;if(d.playing&&!confirmLoad(d))return;dStop(d);d.t=it;d.buf=it.buf;d.bscale=1;d.bend=1;d.rev=false;d.slipAnchor=null;d.loopAdj=null;d.keyShift=0;d.keySync=false;d.loop={a:0,b:0,on:false,beats:0};d.klJob++;d.klBusy=false;
  if(!d.sync){d.tv=0;d.rate=1}mxDeckFill(d);d.p0=d.cue;if(d.sync)mxSync(d,false);mxKl(d);if(window.msTrack)msTrack('mixbox_load',{deck:i+1});swSnd('key',true);mxDeckUI(i);mxLib();mxSaveSoon()}
 function confirmLoad(d){prog(0,`${d.i+1}번 덱이 재생 중이라 올리지 않았어요. 멈춘 뒤 올려 주세요.`);return false}
 function mxDeckFill(d){const it=d.t;if(!it)return;d.cue=it.an&&it.an.bpm?Math.max(0,mxB0(d)):0;if(!d.playing&&d.p0<.01)d.p0=d.cue;if(!it.hc)mxHc(it);d.hc=Array(8).fill(null).map((_,k)=>it.hc&&it.hc[k]?{...it.hc[k],l:it.hc[k].l||'',c:it.hc[k].c||HCC[k]}:null)}
@@ -15693,17 +15693,17 @@ function mxDeckBind(i){const d=MX.decks[i],el=$('#mxd'+i),q=s=>el.querySelector(
     let t=c.t;if(d.playing&&MX.q&&mxBl(d)){const p=dpos(d),fr=p-mxSnap(d,p,true);t=c.t+fr}d.loop.on=false;d.loop.beats=0;dSeek(d,t);if(!d.playing){d.p0=c.t}mxDeckUI(i);mxLog('hc'+i,k)}
    else if(d.padMode==='loop'){const tbl=d.padBank2?MXPL2:MXPL,bts=tbl[k],L=d.loop;
     if(L.on&&L.beats===bts){L.on=false;L.beats=0;if(!mxSlipReturn(d)&&d.playing)dStart(d,dpos(d))}
-    else{mxSlipMark(d);const p=dpos(d);L.a=MX.q?mxSnap(d,p,true):p;L.b=L.a+bl*bts;L.on=true;L.beats=bts;if(d.playing)dStart(d,dpos(d))}
+    else{mxSlipMark(d);const p=dpos(d);L.a=MX.q?mxSnap(d,p,true):p;L.b=Math.min(d.t.dur-.01,L.a+bl*bts);L.on=L.b>L.a+.02;L.beats=L.on?bts:0;if(L.on&&d.playing)dStart(d,dpos(d))}
     swSnd('key',L.on);mxDeckUI(i)}
    else if(d.padMode==='jump'){const tbl=d.padBank2?MXPJ2:MXPJ,p=dpos(d),np=clamp(p+tbl[k]*bl,0,d.t.dur-.01);d.loop.on=false;d.loop.beats=0;dSeek(d,np);swSnd('mini',true);mxDeckUI(i)}}
   else if(l){if(!d.t)return;const p=dpos(d),bl=mxBl(d)||.5,L=d.loop;
-   if(l==='in'){if(d.shift||e.shiftKey){L.a=MX.q?mxSnap(d,p,true):p;L.b=L.a+4*bl;L.on=true;L.beats=4;d.loopAdj=null;if(d.playing)dStart(d,dpos(d))}
+   if(l==='in'){if(d.shift||e.shiftKey){L.a=MX.q?mxSnap(d,p,true):p;L.b=Math.min(d.t.dur-.01,L.a+4*bl);L.on=L.b>L.a+.02;L.beats=L.on?4:0;d.loopAdj=null;if(L.on&&d.playing)dStart(d,dpos(d))}
     else if(L.on){d.loopAdj=d.loopAdj==='in'?null:'in';prog(0,d.loopAdj?'조그를 돌려 LOOP IN 위치를 미세 조정하세요':'LOOP IN 조정 종료')}
     else{L.a=MX.q?mxSnap(d,p):p;L.on=false;L.beats=0;d.loopAdj=null}}
    else if(l==='out'){if(L.on){d.loopAdj=d.loopAdj==='out'?null:'out';prog(0,d.loopAdj?'조그를 돌려 LOOP OUT 위치를 미세 조정하세요':'LOOP OUT 조정 종료')}
-    else{const b=MX.q?mxSnap(d,p):p;if(b>L.a+.05){L.b=b;L.on=true;L.beats=0;d.loopAdj=null;if(d.playing)dStart(d,dpos(d))}}}
+    else{const b=MX.q?mxSnap(d,p):p;if(b>L.a+.05){L.b=Math.min(d.t.dur-.01,b);L.on=true;L.beats=0;d.loopAdj=null;if(d.playing)dStart(d,dpos(d))}}}
    else if(l==='re'){d.loopAdj=null;if(L.b>L.a){L.on=!L.on;if(!L.on){if(!mxSlipReturn(d)&&d.playing)dStart(d,dpos(d))}else if(p>L.b)dSeek(d,L.a);else if(d.playing)dStart(d,dpos(d))}}
-   else if((l==='half'||l==='dbl')&&L.b>L.a){const w=(L.b-L.a)*(l==='half'?.5:2);if(w>.02&&w<64*bl){L.b=L.a+w;L.beats=L.beats?L.beats*(l==='half'?.5:2):0;if(L.on&&d.playing)dStart(d,dpos(d))}}
+   else if((l==='half'||l==='dbl')&&L.b>L.a){const w=(L.b-L.a)*(l==='half'?.5:2);if(w>.02&&w<64*bl){L.b=Math.min(d.t.dur-.01,L.a+w);L.beats=L.beats?L.beats*(l==='half'?.5:2):0;if(L.on&&d.playing)dStart(d,dpos(d))}}
    else if(l==='del'){d.savedLoop=null;swSnd('mini',false);prog(0,`${i+1}번 덱 저장된 루프를 삭제했어요.`)}
    else if(l==='mem'){if(L.b>L.a&&L.on){d.savedLoop={a:L.a,b:L.b,beats:L.beats};swSnd('key',true);prog(0,`${i+1}번 덱 현재 루프를 MEMORY에 저장했어요.`)}
     else if(d.savedLoop){d.loop={...d.savedLoop,on:true};if(p>d.savedLoop.a)dSeek(d,d.savedLoop.a);else if(d.playing)dStart(d,dpos(d));swSnd('key',true);prog(0,`${i+1}번 덱 MEMORY 루프를 불러왔어요.`)}
@@ -15711,7 +15711,7 @@ function mxDeckBind(i){const d=MX.decks[i],el=$('#mxd'+i),q=s=>el.querySelector(
    mxDeckUI(i)}});
  /* LOOP IN 길게 누르면 4 BEAT 오토 루프 */
  {const lin=q('[data-l=in]');let lt=0;
-  lin.addEventListener('pointerdown',()=>{if(!d.t)return;lt=setTimeout(()=>{const bl=mxBl(d)||.5,p=dpos(d);d.loop={a:MX.q?mxSnap(d,p,true):p,b:0,on:true,beats:4};d.loop.b=d.loop.a+4*bl;if(d.playing)dStart(d,dpos(d));swSnd('key',true);mxDeckUI(i)},450)});
+  lin.addEventListener('pointerdown',()=>{if(!d.t)return;lt=setTimeout(()=>{const bl=mxBl(d)||.5,p=dpos(d),la=MX.q?mxSnap(d,p,true):p,lb=Math.min(d.t.dur-.01,la+4*bl);d.loop={a:la,b:lb,on:lb>la+.02,beats:lb>la+.02?4:0};if(d.loop.on&&d.playing)dStart(d,dpos(d));swSnd('key',d.loop.on);mxDeckUI(i)},450)});
   for(const ev of ['pointerup','pointercancel','pointerleave'])lin.addEventListener(ev,()=>clearTimeout(lt))}
  /* CUE 버튼: 멈춤 중 길게 누르면 프리뷰 재생, 떼면 큐 복귀 */
  {const cb=q('[data-a=cue]');
