@@ -15243,12 +15243,12 @@ function mxXf(){const x=MX.xf,k=MX.xfc;const gA=k===0?1:k===1?(x>=.985?0:x<=.5?1
 /* COLOR FX: 가운데는 꺼짐, 왼쪽·오른쪽으로 효과가 달라진다 */
 function mxCf(i){const d=MX.decks[i],n=d.n;if(!n)return;const v=(MX.ch[i].cf-.5)*2,a=Math.abs(v)<.03?0:v,av=Math.abs(a),p=MX.param,t=mxNow(),s=(q,x)=>q.setTargetAtTime(x,t,.015),T=MX.cfx;
  let ft='allpass',ff=1000,fq=.7,dry=1,cr=0,ss=0,ds=0,ng=0;
- if(T==='filter'&&a){ft=a<0?'highpass':'lowpass';ff=a<0?20*Math.pow(300,av):20000*Math.pow(.0075,av);fq=.7+p*12}
- else if(T==='space'){ss=av*1.1;if(a){ft=a<0?'highpass':'lowpass';ff=a<0?20*Math.pow(40,av):20000*Math.pow(.2,av)}MX.spcF.frequency.setTargetAtTime(200+p*2000,t,.05)}
- else if(T==='dub'){ds=av;MX.dub.delayTime.setTargetAtTime(mxBeat()*.75,t,.05);MX.dubFb.gain.setTargetAtTime(.35+p*.5,t,.05);if(a){ft=a<0?'highpass':'lowpass';ff=a<0?20*Math.pow(30,av):20000*Math.pow(.3,av)}}
- else if(T==='sweep'&&a){if(a>0){ft='bandpass';ff=200*Math.pow(40,av);fq=1+p*8}else{ft='highpass';ff=20*Math.pow(60,av)}}
- else if(T==='noise'){ng=av*.25;n.nf.type=a<0?'highpass':'lowpass';n.nf.frequency.setTargetAtTime(a<0?400+p*6000:8000-p*7000,t,.03)}
- else if(T==='crush'&&a){cr=av;dry=1-av*.8;mxCrush(n,1-p);if(a<0){ft='highpass';ff=20*Math.pow(20,av)}}
+ if(T==='filter'&&a){ft=a<0?'lowpass':'highpass';ff=a<0?20000*Math.pow(.0075,av):20*Math.pow(300,av);fq=.7+p*12}
+ else if(T==='space'){ss=av*1.1;if(a){ft=a<0?'lowpass':'highpass';ff=a<0?20000*Math.pow(.2,av):20*Math.pow(40,av)}MX.spcF.frequency.setTargetAtTime(200+p*2000,t,.05)}
+ else if(T==='dub'){ds=av;MX.dub.delayTime.setTargetAtTime(mxBeat()*.75,t,.05);MX.dubFb.gain.setTargetAtTime(.35+p*.5,t,.05);if(a){ft=a<0?'lowpass':'highpass';ff=a<0?20000*Math.pow(.3,av):20*Math.pow(30,av)}}
+ else if(T==='sweep'&&a){if(a>0){ft='bandpass';ff=200*Math.pow(40,av);fq=1+p*8}else{ft='lowpass';ff=20000*Math.pow(.04,av)}}
+ else if(T==='noise'){ng=av*.25;n.nf.type=a<0?'lowpass':'highpass';n.nf.frequency.setTargetAtTime(a<0?8000-p*7000:400+p*6000,t,.03)}
+ else if(T==='crush'&&a){cr=av;dry=1-av*.8;mxCrush(n,1-p);if(a>0){ft='highpass';ff=20*Math.pow(20,av)}}
  if(n.f.type!==ft)n.f.type=ft;s(n.f.frequency,ff);s(n.f.Q,ft==='allpass'?.7:fq);s(n.dry.gain,dry);s(n.crg.gain,cr);s(n.ss.gain,ss);s(n.ds.gain,ds);s(n.ng.gain,ng)}
 /* ---------- 박자 ---------- */
 function mxBpm(d){return d&&d.t&&d.t.an&&d.t.an.bpm?d.t.an.bpm:0}
@@ -15432,8 +15432,8 @@ async function mxRunAI(it,forceCues,verbose){
  }
 }
 const mxCam=it=>it&&it.an&&it.an.key?CAM(it.an.keyAdj||it.an.key):'';
-function mxCompat(it){const m=mxMaster();if(!m||!m.t||m.t===it||!it.an||!it.an.bpm||!m.t.an||!m.t.an.key)return false;const a=mxCam(m.t),b=mxCam(it),na=parseInt(a),nb=parseInt(b),la=a.slice(-1),lb=b.slice(-1);
- const kOk=a===b||(la===lb&&((na-nb+12)%12===1||(nb-na+12)%12===1))||(na===nb&&la!==lb);return kOk&&!!jRatio(mxBpm(m)*m.rate,it.an.bpm)}
+function mxCompat(it){const m=mxMaster();if(!m||!m.t||m.t===it||!it.an||!it.an.bpm||!m.t.an||!m.t.an.key)return false;const mk=mxKeyEff(m),a=mk?CAM(mk):mxCam(m.t),b=mxCam(it),na=parseInt(a),nb=parseInt(b),la=a.slice(-1),lb=b.slice(-1);
+ const kOk=a===b||(la===lb&&((na-nb+12)%12===1||(nb-na+12)%12===1))||(na===nb&&la!==lb);return kOk&&!!mxRatio(mxBpm(m)*m.rate,it.an.bpm)}
 function mxLib(){const tb=$('#mxLib'),q=($('#mxSrch').value||'').trim().toLowerCase();tb.innerHTML='';$('#mxEmpty').hidden=MX.lib.length>0;
  $('#mxLibN').textContent=MX.lib.length?`${MX.lib.length}곡${MX.lib.some(x=>!x.wf||x.aiBusy)?' · AI 분석 중…':''}`:'곡을 넣으면 AI가 BPM·키·구성·DJ 큐를 잡아요';
  MX.lib.forEach((it,k)=>{const an=it.an,bpm=an&&an.bpm?an.bpm:0,cam=mxCam(it),txt=`${it.name} ${cam} ${bpm?bpm.toFixed(0):''}`.toLowerCase();if(q&&!txt.includes(q))return;if(MX.compatOnly&&!mxCompat(it))return;
@@ -16068,23 +16068,25 @@ function mxAutoPrepare(toIdx,curIdx){
  }
  const inT=mxAutoCue(toD,'in',8);
  dSeek(toD,inT);mxAutoSetLo(toIdx,.5);mxAutoSetCf(toIdx,.5);mxAutoSetFad(toIdx,.88);
+ if(curD&&curD.t&&curD.t.an&&curD.t.an.key&&toD.t&&toD.t.an&&toD.t.an.key&&!mxCompat(toD.t)){MX.master=curIdx;mxKeySync(toD,true,3)}
  return true;
 }
+function mxAutoSyncXa(){[0,1].forEach(i=>{const el=$('#mxc'+i);if(!el)return;for(const b of el.querySelectorAll('[data-xa]'))b.setAttribute('aria-pressed',b.dataset.xa===MX.ch[i].xa)})}
 function mxAutoStartTr(fromIdx,toIdx){
  const fromD=MX.decks[fromIdx],toD=MX.decks[toIdx];
  if(!fromD||!fromD.t||!toD||!toD.t)return false;
  const dur=mxAutoDur(fromD),inT=mxAutoCue(toD,'in',dur),style=mxAutoPickStyle(fromD);
  const prevCfx=MX.cfx,prevFx={type:MX.fx.type,ch:MX.fx.ch,bi:MX.fx.bi,lvl:MX.fx.lvl};
- MX.xfc=1;MX.ch[0].xa='A';MX.ch[1].xa='B';
+ MX.xfc=1;MX.ch[0].xa='A';MX.ch[1].xa='B';mxAutoSyncXa();
  mxAutoSetFad(fromIdx,.88);mxAutoSetFad(toIdx,.88);
- mxAutoSetLo(toIdx,.12);mxAutoSetCf(fromIdx,.5);mxAutoSetCf(toIdx,style==='hpf'?.66:.5);
+ mxAutoSetLo(toIdx,.12);mxAutoSetCf(fromIdx,.5);mxAutoSetCf(toIdx,style==='hpf'?.34:.5);
  if(style==='echo'){mxAutoSetCfx('filter');mxAutoSetBeatFx('echo',String(fromIdx),3,.18,false)}
  else if(style==='hpf'){mxAutoSetCfx('filter');mxAutoSetBeatFx(MX.fx.type,MX.fx.ch,MX.fx.bi,MX.fx.lvl,false)}
  else if(style==='space'){mxAutoSetCfx('space');mxAutoSetBeatFx('reverb',String(fromIdx),5,.15,false)}
  else if(style==='dub'){mxAutoSetCfx('dub');mxAutoSetBeatFx('phaser',String(fromIdx),5,.15,false)}
  dStart(toD,inT);
  if(mxBpm(fromD)&&mxBpm(toD)){MX.master=fromIdx;mxSync(toD,true)}
- if(fromD.t.an&&fromD.t.an.key&&toD.t.an&&toD.t.an.key&&!mxCompat(toD.t))mxKeySync(toD,true,3);
+ if(!toD.keySync&&fromD.t.an&&fromD.t.an.key&&toD.t.an&&toD.t.an.key&&!mxCompat(toD.t))mxKeySync(toD,true,3);
  MX.auto.tr={from:fromIdx,to:toIdx,t0:mxNow(),dur,style,prevCfx,prevFx};
  prog(0,`✦ AI 오토믹스 전환 중 (${MX.auto.bars}마디 · ${MX_AUTO_SN[style]||style}): ‘${fromD.t.name}’ → ‘${toD.t.name}’`);
  return true;
@@ -16104,7 +16106,7 @@ function mxAutoToggle(){
  const A=MX.auto;
  if(A.on){mxAutoStop(false);return}
  if(MX.lib.length<2&&!(MX.decks[0].t&&MX.decks[1].t)){prog(0,'AI 오토믹스를 쓰려면 라이브러리에 곡을 2곡 이상 추가해 주세요.');return}
- mxInit();MX.xfc=1;MX.ch[0].xa='A';MX.ch[1].xa='B';
+ mxInit();MX.xfc=1;MX.ch[0].xa='A';MX.ch[1].xa='B';mxAutoSyncXa();
  const swx=$('#mxXfc');if(swx)for(const b of swx.querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.v===1);
  A.played.clear();A.tr=null;
  const d0=MX.decks[0],d1=MX.decks[1];
@@ -16137,21 +16139,21 @@ function mxAutoTick(){
   mxAutoSetLo(tr.to,.12+sw*.38);
   if(st==='echo'){
    const hp=clamp((u-.45)/.42,0,1);
-   mxAutoSetCf(tr.from,.5-hp*.26);
+   mxAutoSetCf(tr.from,.5+hp*.26);
    if(u>=.48&&u<.92){const lv=.2+clamp((u-.48)/.34,0,1)*.52;mxAutoSetBeatFx('echo',String(tr.from),3,lv,true)}
    else if(u>=.92&&MX.fx.on){mxAutoSetBeatFx('echo',String(tr.from),3,0,false)}
   }else if(st==='hpf'){
    const inOpen=clamp(u/.45,0,1),outHp=clamp((u-.35)/.6,0,1);
-   mxAutoSetCf(tr.to,.66-inOpen*.16);
-   mxAutoSetCf(tr.from,.5-outHp*.36);
+   mxAutoSetCf(tr.to,.34+inOpen*.16);
+   mxAutoSetCf(tr.from,.5+outHp*.36);
   }else if(st==='space'){
    const sp=clamp((u-.28)/.66,0,1);
-   mxAutoSetCf(tr.from,.5-sp*.36);
+   mxAutoSetCf(tr.from,.5+sp*.36);
    if(u>=.35&&u<.94){mxAutoSetBeatFx('reverb',String(tr.from),5,.15+sp*.5,true)}
    else if(u>=.94&&MX.fx.on){mxAutoSetBeatFx('reverb',String(tr.from),5,0,false)}
   }else if(st==='dub'){
    const db=clamp((u-.32)/.6,0,1);
-   mxAutoSetCf(tr.from,.5-db*.34);
+   mxAutoSetCf(tr.from,.5+db*.34);
    if(u>=.4&&u<.9){mxAutoSetBeatFx('phaser',String(tr.from),5,.15+db*.4,true)}
    else if(u>=.9&&MX.fx.on){mxAutoSetBeatFx('phaser',String(tr.from),5,0,false)}
   }
