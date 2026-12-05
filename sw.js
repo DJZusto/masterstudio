@@ -1,4 +1,4 @@
-const CACHE='masterstudio-v2.6';
+const CACHE='masterstudio-v3.1';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 
 self.addEventListener('install',e=>{
