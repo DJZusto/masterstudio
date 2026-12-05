@@ -7102,7 +7102,7 @@ section[aria-labelledby=h-rk] .rack .mh h3{font-size:11.5px;letter-spacing:-.02e
   <span class="mxzoom mxpo"><button type="button" class="mxb" id="mxZo" aria-label="파형 넓게 보기">−</button><b id="mxZv">16 BEAT</b><button type="button" class="mxb" id="mxZi" aria-label="파형 좁게 보기">+</button></span>
   <span class="sp"></span>
   <button type="button" class="mxb mxauto mxpo" id="mxAuto" aria-pressed="false" title="AI가 잡은 MIX OUT·MIX IN 큐 지점에서 자동으로 BPM을 맞추고 비트 FX·컬러 FX·베이스 교체로 다음 곡을 이어 줘요"><i></i>AI 오토믹스</button>
-  <select class="mxauto-len mxpo" id="mxAutoStyle" aria-label="오토믹스 전환 FX 스타일" title="오토믹스 프로 DJ 전환 스킬 13종"><option value="auto" selected>FX 자동 (장르 맞춤)</option><option value="scratch">힙합 스크래치 드롭</option><option value="looproll">루프 롤 빌드업</option><option value="brake">바이닐 브레이크</option><option value="backspin">백스핀 드롭</option><option value="chop">트랜스 게이트 찹</option><option value="spiral">스파이럴 워프</option><option value="helix">헬릭스 업리프트</option><option value="double">더블 드롭 컷</option><option value="echo">에코 아웃</option><option value="hpf">필터 스윕</option><option value="space">리버브 워시</option><option value="dub">덥 에코</option><option value="swap">클린 베이스 교체</option></select>
+  <select class="mxauto-len mxpo" id="mxAutoStyle" aria-label="오토믹스 전환 FX 스타일" title="오토믹스 프로 DJ 전환 스킬 12종"><option value="auto" selected>FX 자동 (장르 맞춤)</option><option value="looproll">루프 롤 빌드업</option><option value="brake">바이닐 브레이크</option><option value="backspin">백스핀 드롭</option><option value="chop">트랜스 게이트 찹</option><option value="spiral">스파이럴 워프</option><option value="helix">헬릭스 업리프트</option><option value="double">더블 드롭 컷</option><option value="echo">에코 아웃</option><option value="hpf">필터 스윕</option><option value="space">리버브 워시</option><option value="dub">덥 에코</option><option value="swap">클린 베이스 교체</option></select>
   <select class="mxauto-len mxpo" id="mxAutoBars" aria-label="오토믹스 전환 길이" title="오토믹스 전환 길이 (마디)"><option value="4">4마디</option><option value="8" selected>8마디</option><option value="16">16마디</option></select>
   <button type="button" class="mxb mxauto-go mxpo" id="mxAutoNow" hidden title="지금 바로 다음 곡으로 AI 전환 시작">다음 곡 전환 →</button>
   <button type="button" class="mxb mxrec mxpo" id="mxRec" aria-pressed="false"><i></i>REC <b id="mxRecT">00:00</b></button>
@@ -16008,7 +16008,6 @@ function mxRecToggle(){mxInit();const R=MX.rec,b=$('#mxRec');
  else{MX.rec={on:true,L:[],R:[],n:0,t0:mxNow(),ev:[]};b.setAttribute('aria-pressed',true);if($('#mxMasterRec'))$('#mxMasterRec').setAttribute('aria-pressed',true);swSnd('lamp',true);prog(0,'녹음 중이에요. 다시 누르면 멈춰요.')}}
 /* ---------- AI 오토믹스 (Auto-DJ: AI MIX OUT/IN 큐 + BEAT FX · COLOR FX · 베이스 교체 실시간 자동화) ---------- */
 const MX_AUTO_SN={
- scratch:'힙합 스크래치 드롭 (BABY+TRANSFORM)',
  looproll:'루프 롤 빌드업 (1→1/8 + NOISE RISER)',
  brake:'바이닐 브레이크 스톱 (ECHO+TURNTABLE)',
  backspin:'백스핀 리버스 드롭 (SPINBACK)',
@@ -16074,9 +16073,9 @@ function mxAutoPickStyle(fromD){
  if(st!=='auto')return st;
  const bpm=mxBpm(fromD)||120;
  const pool=bpm<106
-  ?['scratch','brake','echo','backspin','dub','space']
+  ?['brake','echo','backspin','dub','space','chop']
   :bpm<118
-   ?['scratch','hpf','echo','double','space','swap']
+   ?['hpf','echo','double','space','brake','swap']
    :bpm<150
     ?['looproll','chop','spiral','helix','echo','hpf','double']
     :['looproll','chop','double','backspin','echo'];
@@ -16123,8 +16122,7 @@ function mxAutoStartTr(fromIdx,toIdx){
  else if(style==='helix'){mxAutoSetCfx('noise');mxAutoSetBeatFx('helix',String(fromIdx),3,.2,false)}
  else if(style==='backspin'){mxAutoSetCfx('filter');mxAutoSetBeatFx('echo',String(fromIdx),3,.22,false)}
  else if(style==='double'){mxAutoSetCfx('crush');mxAutoSetBeatFx('flanger',String(fromIdx),4,.15,false)}
- else if(style==='scratch'){mxAutoSetCfx('filter');mxAutoSetBeatFx('echo',String(fromIdx),3,.15,false)}
- if(style!=='scratch'&&style!=='brake'&&style!=='backspin'){
+ if(style!=='brake'&&style!=='backspin'){
   dStart(toD,inT);
   if(mxBpm(fromD)&&mxBpm(toD)){MX.master=fromIdx;mxSync(toD,true)}
  }else{
@@ -16132,7 +16130,7 @@ function mxAutoStartTr(fromIdx,toIdx){
   if(mxBpm(fromD)&&mxBpm(toD)){MX.master=fromIdx;mxSync(toD,false)}
  }
  if(!toD.keySync&&fromD.t.an&&fromD.t.an.key&&toD.t.an&&toD.t.an.key&&!mxCompat(toD.t))mxKeySync(toD,true,3);
- MX.auto.tr={from:fromIdx,to:toIdx,t0:mxNow(),dur,style,inT,prevCfx,prevFx,prevVSpd,rollStage:0,braked:false,spun:false,scrPhase:0,toStarted:style!=='scratch'&&style!=='brake'&&style!=='backspin'};
+ MX.auto.tr={from:fromIdx,to:toIdx,t0:mxNow(),dur,style,inT,prevCfx,prevFx,prevVSpd,rollStage:0,braked:false,spun:false,toStarted:style!=='brake'&&style!=='backspin'};
  prog(0,`✦ AI 프로 DJ 전환 (${MX.auto.bars}마디 · ${MX_AUTO_SN[style]||style}): ‘${fromD.t.name}’ → ‘${toD.t.name}’`);
  return true;
 }
@@ -16165,7 +16163,7 @@ function mxAutoToggle(){
  MX.master=curIdx;A.cur=curIdx;
  mxAutoPrepare(otherIdx,curIdx);
  A.on=true;mxAutoUI();swSnd('lamp',true);
- prog(100,`✦ AI 오토믹스 ON (${A.bars}마디 · ${A.style==='auto'?'FX 자동(장르 맞춤)':MX_AUTO_SN[A.style]}) — 스크래치·루프 롤·브레이크·FX로 자동 전환해요.`);
+ prog(100,`✦ AI 오토믹스 ON (${A.bars}마디 · ${A.style==='auto'?'FX 자동(장르 맞춤)':MX_AUTO_SN[A.style]}) — 루프 롤·브레이크·백스핀·FX로 자동 전환해요.`);
 }
 function mxAutoTriggerNow(){
  const A=MX.auto;if(!A.on||A.tr)return;
@@ -16177,38 +16175,7 @@ function mxAutoTick(){
  const A=MX.auto;if(!A.on)return;
  if(A.tr){
   const tr=A.tr,fromD=MX.decks[tr.from],toD=MX.decks[tr.to],u=clamp((mxNow()-tr.t0)/Math.max(.5,tr.dur),0,1),st=tr.style;
-  if(st==='scratch'){
-   /* 힙합 베이비 스크래치 → 16분음표 트랜스폼 컷 → 정박 드롭 */
-   const bl=mxBl(fromD)||.55;
-   if(u<.34){
-    mxAutoSetXf(tr.from===0?0:1);
-    mxAutoSetLo(tr.from,.5-clamp(u/.34,0,1)*.18);
-   }else if(u<.82){
-    const su=(u-.34)/.48;
-    if(!toD.scr){dSeek(toD,tr.inT);mxScrStart(toD);if(toD.scr)toD.scr.was=false}
-    if(toD.scr){
-     const rateHz=su<.55?(2/bl):(4/bl);
-     const ph=(mxNow()-tr.t0)*rateHz;
-     toD.scr.tVel=Math.sin(ph*Math.PI*2)*(su<.55?1.75:2.35);
-     toD.scr.lastT=performance.now();
-     /* 트랜스폼 크로스페이더 컷 (스크래치 전진 시 컷인, 후진 시 컷아웃) */
-     const gate=su<.55?.42:(Math.sin(ph*Math.PI*2)>0?.58:.12);
-     mxAutoSetXf(tr.from===0?gate:1-gate);
-    }
-    mxAutoSetLo(tr.from,.32-su*.22);
-    mxAutoSetCf(tr.from,.5+su*.22);
-    if(su>.55&&!MX.fx.on)mxAutoSetBeatFx('echo',String(tr.from),3,.36,true);
-   }else{
-    if(toD.scr){mxScrEnd(toD)}
-    if(!tr.toStarted){
-     tr.toStarted=true;mxAutoSetLo(tr.to,.5);
-     dStart(toD,tr.inT);if(mxBpm(fromD)&&mxBpm(toD))mxSync(toD,true);
-    }
-    mxAutoSetXf(tr.from===0?1:0);
-    mxAutoSetLo(tr.from,.06);
-    if(u>=.94&&MX.fx.on)mxAutoSetBeatFx('echo',String(tr.from),3,0,false);
-   }
-  }else if(st==='looproll'){
+  if(st==='looproll'){
    /* 페스티벌 1→1/2→1/4→1/8 루프 롤 빌드업 + 노이즈 라이저 + 드롭 컷인 */
    const bl=mxBl(fromD)||.5;
    if(u<.50){
