@@ -15194,7 +15194,7 @@ const mxNow=()=>MX.ctx?MX.ctx.currentTime:0;
 function mxInit(){if(MX.ctx){if(MX.ctx.state==='suspended')MX.ctx.resume();return}
  const c=MX.ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
  const g=()=>c.createGain(),bq=(t,f,q)=>{const b=c.createBiquadFilter();b.type=t;b.frequency.value=f;if(q!=null)b.Q.value=q;return b};
- MX.mBus=g();MX.mIns=g();MX.mLvl=g();MX.mLim=c.createDynamicsCompressor();MX.mLim.threshold.value=-1.2;MX.mLim.knee.value=4;MX.mLim.ratio.value=12;MX.mLim.attack.value=.002;MX.mLim.release.value=.08;MX.mOut=g();MX.mBus.connect(MX.mIns).connect(MX.mLvl).connect(MX.mLim).connect(MX.mOut);
+ MX.mBus=g();MX.mIns=g();MX.mLvl=g();MX.mLim=c.createDynamicsCompressor();MX.mLim.threshold.value=-1.5;MX.mLim.knee.value=3;MX.mLim.ratio.value=16;MX.mLim.attack.value=.001;MX.mLim.release.value=.07;MX.mClip=c.createWaveShaper();{const cv=new Float32Array(2048);for(let i=0;i<2048;i++){const x=i/1023.5-1;cv[i]=Math.abs(x)<.88?x:Math.sign(x)*(.88+.10*Math.tanh((Math.abs(x)-.88)/.12))}MX.mClip.curve=cv;MX.mClip.oversample='2x'}MX.mOut=g();MX.mBus.connect(MX.mIns).connect(MX.mLvl).connect(MX.mLim).connect(MX.mClip).connect(MX.mOut);
  MX.cBus=g();MX.monM=g();MX.monC=g();MX.ph=g();MX.mOut.connect(MX.monM);MX.cBus.connect(MX.monC);
  MX.mono=[g(),g()];for(const m of MX.mono){m.channelCount=1;m.channelCountMode='explicit';m.channelInterpretation='speakers'}MX.mrg=c.createChannelMerger(2);MX.mono[0].connect(MX.mrg,0,0);MX.mono[1].connect(MX.mrg,0,1);
  MX.ph.connect(c.destination);mxMon();
@@ -15208,8 +15208,9 @@ function mxInit(){if(MX.ctx){if(MX.ctx.state==='suspended')MX.ctx.resume();retur
  /* 노이즈 소스 */
  const nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),nd=nb.getChannelData(0);let s=9;for(let i=0;i<nd.length;i++){s=(s*16807)%2147483647;nd[i]=s/1073741823.5-1}
  MX.noise=c.createBufferSource();MX.noise.buffer=nb;MX.noise.loop=true;MX.noise.start();
- MX.decks.forEach((d,i)=>{const n=d.n={};n.trim=g();n.lo=bq('lowpass',250,.707);n.lo2=bq('lowpass',250,.707);n.mi=bq('highpass',250,.707);n.mi2=bq('lowpass',2500,.707);n.hi=bq('highpass',2500,.707);n.hi2=bq('highpass',2500,.707);
-  n.gl=g();n.gm=g();n.gh=g();n.eq=g();n.trim.connect(n.lo).connect(n.lo2).connect(n.gl).connect(n.eq);n.trim.connect(n.mi).connect(n.mi2).connect(n.gm).connect(n.eq);n.trim.connect(n.hi).connect(n.hi2).connect(n.gh).connect(n.eq);
+ /* 4차 Linkwitz-Riley 위상 정렬 3밴드 크로스오버 EQ (250Hz / 2.5kHz) */
+ MX.decks.forEach((d,i)=>{const n=d.n={};n.trim=g();n.lo=bq('lowpass',250,.7071);n.lo2=bq('lowpass',250,.7071);n.loAp=bq('allpass',2500,.7071);n.mi=bq('highpass',250,.7071);n.mi1b=bq('highpass',250,.7071);n.mi2=bq('lowpass',2500,.7071);n.mi2b=bq('lowpass',2500,.7071);n.hi=bq('highpass',2500,.7071);n.hi2=bq('highpass',2500,.7071);
+  n.gl=g();n.gm=g();n.gh=g();n.eq=g();n.trim.connect(n.lo).connect(n.lo2).connect(n.loAp).connect(n.gl).connect(n.eq);n.trim.connect(n.mi).connect(n.mi1b).connect(n.mi2).connect(n.mi2b).connect(n.gm).connect(n.eq);n.trim.connect(n.hi).connect(n.hi2).connect(n.gh).connect(n.eq);
   n.f=bq('allpass',1000,.7);n.dry=g();n.cr=c.createWaveShaper();n.crg=g();n.crg.gain.value=0;n.gate=g();n.cfo=g();
   n.eq.connect(n.f).connect(n.dry).connect(n.gate);n.eq.connect(n.cr).connect(n.crg).connect(n.gate);n.gate.connect(n.cfo);
   n.ng=g();n.ng.gain.value=0;n.nf=bq('highpass',2000,.7);MX.noise.connect(n.nf).connect(n.ng).connect(n.gate);
@@ -15225,19 +15226,24 @@ function mxInit(){if(MX.ctx){if(MX.ctx.state==='suspended')MX.ctx.resume();retur
 function mxAux(){if(!MX.ctx||!MX.auxG)return;const t=mxNow(),m=MX.auxMode,g=m==='off'?0:m==='ln'?MX.auxTrim*.22:MX.auxTrim*.38;
  MX.auxF.gain.setTargetAtTime(m==='pt'?4.5:m==='ln'?2.0:0,t,.02);MX.auxG.gain.setTargetAtTime(g,t,.02);
  const sig=$('#mxAuxSig');if(sig)sig.classList.toggle('on',m!=='off'&&MX.auxTrim>.05)}
-function mxTalkOver(){if(!MX.ctx||!MX.mLvl)return;const duck=MX.mic.mode==='talk'?.28:1;MX.mLvl.gain.setTargetAtTime(mxLv(MX.mlv)*duck,mxNow(),.06)}
+function mxTalkOver(){if(!MX.ctx||!MX.mLvl)return;const duck=MX.mic.mode==='talk'?.28:1;MX.mLvl.gain.setTargetAtTime(mxLv(MX.mlv)*duck,mxNow(),.06);mxMicApply()}
+async function mxMicEnsure(){if(!MX.ctx||MX.mic.node||MX.mic.busy)return;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){prog(0,'이 브라우저는 마이크 입력을 지원하지 않아요.');return}MX.mic.busy=true;try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false}});const c=MX.ctx,src=c.createMediaStreamSource(st),lo=c.createBiquadFilter(),hi=c.createBiquadFilter(),gn=c.createGain();lo.type='lowshelf';lo.frequency.value=180;hi.type='highshelf';hi.frequency.value=4500;gn.gain.value=0;src.connect(lo).connect(hi).connect(gn).connect(MX.mBus);MX.mic.stream=st;MX.mic.node={src,lo,hi,gn};mxMicApply()}catch(e){prog(0,'마이크 권한이 거부되어 토크오버(음악 덕킹)만 동작해요.')}MX.mic.busy=false}
+function mxMicApply(){const nd=MX.mic.node;if(!nd||!MX.ctx)return;const t=mxNow(),on=MX.mic.mode!=='off',lv=on?clamp((MX.mic.m1+MX.mic.m2)*.85,0,1.5):0;nd.lo.gain.setTargetAtTime((MX.mic.lo-.5)*24,t,.02);nd.hi.gain.setTargetAtTime((MX.mic.hi-.5)*24,t,.02);nd.gn.gain.setTargetAtTime(lv,t,.02);if(!on&&MX.mic.stream){try{MX.mic.stream.getTracks().forEach(x=>x.stop());nd.src.disconnect();nd.gn.disconnect()}catch(e){}MX.mic.stream=null;MX.mic.node=null}}
 function mxLv(v){return v<=.015?0:db2l(-32*Math.pow(1-v,2.2)+3.5*v)}
 function mxCrush(n,p){const k=Math.round(2+p*10),cv=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;cv[i]=Math.round(x*Math.pow(2,k-1))/Math.pow(2,k-1)}n.cr.curve=cv}
 function mxMon(){if(!MX.ctx)return;const h=MX.mCue?Math.max(.55,MX.hpMix):MX.hpMix;for(const x of [MX.monM,MX.monC,MX.mrg])try{x.disconnect()}catch(e){}
  MX.monM.gain.value=Math.min(1,2*h);MX.monC.gain.value=Math.min(1,2*(1-h));
  if(MX.split){MX.monC.connect(MX.mono[0]);MX.monM.connect(MX.mono[1]);MX.mrg.connect(MX.ph)}else{MX.monM.connect(MX.ph);MX.monC.connect(MX.ph)}}
 function mxPhones(){if(MX.ph)MX.ph.gain.setTargetAtTime(mxLv(MX.phones)*(.82+MX.booth*.35),mxNow(),.02)}
-/* 채널: TRIM · EQ/ISO · 실제 DJ 믹서형 페이더 커브(5 중앙에서도 충분한 음량) · 큐 */
+/* 트랙별 오토게인 (타깃 -11 LUFS, ±6 dB 안전 클램핑) */
+function mxTrackLufs(buf){if(!buf)return -11;const L=buf.getChannelData(0),R=buf.numberOfChannels>1?buf.getChannelData(1):L,step=Math.max(1,Math.floor(L.length/120000));let sum=0,cnt=0;for(let i=0;i<L.length;i+=step){const e=.5*(L[i]*L[i]+R[i]*R[i]);if(e>1e-5){sum+=e;cnt++}}return cnt?clamp(10*Math.log10(sum/cnt)-.691,-24,-4):-11}
+function mxAutoGain(d){const l=d&&d.t&&typeof d.t.lufs==='number'?d.t.lufs:-11;return db2l(clamp(-11-l,-6,6))}
+/* 채널: TRIM · 오토게인 · LR4 EQ/ISO · 실제 DJ 믹서형 페이더 커브 · 큐 */
 const mxEq=v=>MX.iso?(v>=.5?db2l((v-.5)*12):Math.pow(v/.5,2)):db2l(v>=.5?(v-.5)*12:-26*(1-v/.5));
 const mxFc=v=>v<=.015?0:(MX.cfc===0?Math.pow(v,1.35)*1.12:MX.cfc===2?(1-Math.pow(1-v,3.5))*1.12:Math.pow(v,.45)*1.12);
 function mxCh(i){const d=MX.decks[i],n=d.n,c=MX.ch[i];if(!n)return;const t=mxNow(),s=(p,v)=>p.setTargetAtTime(v,t,.012);
- const srcMul=c.src==='ln'?1.22:c.src==='ph'?1.12:1,phLo=c.src==='ph'?1.18:1,phHi=c.src==='ph'?.92:1;
- s(n.trim.gain,(c.trim<=.015?0:db2l((c.trim-.727)*33))*srcMul);s(n.gl.gain,mxEq(c.lo)*phLo);s(n.gm.gain,mxEq(c.mid));s(n.gh.gain,mxEq(c.hi)*phHi);s(n.fd.gain,mxFc(c.fader));s(n.cue.gain,c.cue?1:0);mxCf(i)}
+ const srcMul=c.src==='ln'?1.22:c.src==='ph'?1.12:1,phLo=c.src==='ph'?1.18:1,phHi=c.src==='ph'?.92:1,ag=mxAutoGain(d);
+ s(n.trim.gain,(c.trim<=.015?0:db2l((c.trim-.727)*33))*srcMul*ag);s(n.gl.gain,mxEq(c.lo)*phLo);s(n.gm.gain,mxEq(c.mid));s(n.gh.gain,mxEq(c.hi)*phHi);s(n.fd.gain,mxFc(c.fader));s(n.cue.gain,c.cue?1:0);mxCf(i)}
 function mxXf(){const x=MX.xf,k=MX.xfc;const gA=k===0?1:k===1?(x>=.985?0:x<=.5?1:Math.cos((x-.5)*Math.PI)):(x>.95?0:1),gB=k===0?1:k===1?(x<=.015?0:x>=.5?1:Math.sin(x*Math.PI)):(x<.05?0:1);
  MX.decks.forEach((d,i)=>{if(!d.n)return;const a=MX.ch[i].xa;d.n.xg.gain.setTargetAtTime(a==='A'?gA:a==='B'?gB:1,mxNow(),.006)})}
 /* COLOR FX: 가운데는 꺼짐, 왼쪽·오른쪽으로 효과가 달라진다 */
@@ -15340,9 +15346,9 @@ function mxSync(d,phase){if(!d.t||!mxBpm(d))return false;const m=mxMaster(d);if(
  for(let k=0;k<MX.nd;k++)mxDeckUI(k);return true}
 /* ---------- 라이브러리 ---------- */
 async function mxAdd(fs,load){for(const f of fs){try{const b=await loadAudio(f);mxLibAdd(f.name.replace(/\.[^.]+$/,''),b,null,load,f)}catch(e){prog(0,`‘${f.name}’은 열 수 없어 건너뛰었어요.`)}}}
-function mxLibAdd(name,buf,an,load,file){const it={id:++MX.id,name,buf,dur:buf.duration,an:an||null,wf:null,ov:envOf(chOf(buf),600),lufs:null,src:an?'master':'file',file:file||null};MX.lib.push(it);mxLib();
+function mxLibAdd(name,buf,an,load,file){const it={id:++MX.id,name,buf,dur:buf.duration,an:an||null,wf:null,ov:envOf(chOf(buf),600),lufs:mxTrackLufs(buf),src:an?'master':'file',file:file||null};MX.lib.push(it);mxLib();
  mxAna(it,true);if(load!=null)mxLoad(load,it);return it}
-function mxAna(it,cues){MX.q2=MX.q2.then(async()=>{const buf=it.buf;try{if(!it.an){const r=await auxJob('song',{chs:chOf(buf),sr:buf.sampleRate},null,'mxa');it.an=r.r}if(!it.wf||it.wf.v!==2)it.wf=await mxWf(buf);if(cues||!it.hc)mxHc(it)}catch(e){it.an=it.an||{bpm:0}}it.dirty=true;mxSaveSoon();mxLib();for(const d of MX.decks)if(d.t===it){if(cues)mxDeckFill(d);mxDeckUI(d.i)}if(it.an&&!it.an.ai&&!it.aiBusy)mxRunAI(it,cues,false)})}
+function mxAna(it,cues){MX.q2=MX.q2.then(async()=>{const buf=it.buf;try{if(typeof it.lufs!=='number')it.lufs=mxTrackLufs(buf);if(!it.an){const r=await auxJob('song',{chs:chOf(buf),sr:buf.sampleRate},null,'mxa');it.an=r.r}if(!it.wf||it.wf.v!==2)it.wf=await mxWf(buf);if(cues||!it.hc)mxHc(it)}catch(e){it.an=it.an||{bpm:0}}it.dirty=true;mxSaveSoon();mxLib();for(const d of MX.decks)if(d.t===it){mxCh(d.i);if(cues)mxDeckFill(d);mxDeckUI(d.i)}if(it.an&&!it.an.ai&&!it.aiBusy)mxRunAI(it,cues,false)})}
 async function mxWf(buf){const sr=22050,N=Math.ceil(buf.duration*sr),ctx=new OfflineAudioContext(3,N,sr),s=ctx.createBufferSource();s.buffer=buf;const mg=ctx.createChannelMerger(3);
  const mk=(t,f)=>{const b=ctx.createBiquadFilter();b.type=t;b.frequency.value=f;return b};const L=[mk('lowpass',220),mk('lowpass',220)],M=[mk('highpass',220),mk('lowpass',2600)],H=[mk('highpass',2600),mk('highpass',2600)];
  s.connect(L[0]).connect(L[1]).connect(mg,0,0);s.connect(M[0]).connect(M[1]).connect(mg,0,1);s.connect(H[0]).connect(H[1]).connect(mg,0,2);mg.connect(ctx.destination);s.start();const r=await ctx.startRendering();
@@ -15448,7 +15454,7 @@ function mxLib(){const tb=$('#mxLib'),q=($('#mxSrch').value||'').trim().toLowerC
   tb.append(tr);const cv=tr.querySelector('canvas');requestAnimationFrame(()=>{if(!cv.clientWidth)return;const [c,W,H]=fit(cv),e2=it.ov;c.fillStyle='rgba(47,140,255,.85)';for(let x=0;x<W;x++){const v=e2[Math.floor(x/W*e2.length)]||0,h=Math.min(1,v)*H/2;c.fillRect(x,H/2-h,1,2*h+1)}})})}
 /* ---------- 덱 올리기 ---------- */
 function mxLoad(i,it){const d=MX.decks[i];if(!d||!it)return;if(d.playing&&!confirmLoad(d))return;dStop(d);d.t=it;d.buf=it.buf;d.bscale=1;d.bend=1;d.rev=false;d.slipAnchor=null;d.loopAdj=null;d.keyShift=0;d.keySync=false;d.loop={a:0,b:0,on:false,beats:0};d.klJob++;d.klBusy=false;
- if(!d.sync){d.tv=0;d.rate=1}mxDeckFill(d);d.p0=d.cue;if(d.sync)mxSync(d,false);mxKl(d);if(window.msTrack)msTrack('mixbox_load',{deck:i+1});swSnd('key',true);mxDeckUI(i);mxLib();mxSaveSoon()}
+ if(!d.sync){d.tv=0;d.rate=1}mxDeckFill(d);d.p0=d.cue;if(d.sync)mxSync(d,false);mxCh(i);mxKl(d);if(window.msTrack)msTrack('mixbox_load',{deck:i+1});swSnd('key',true);mxDeckUI(i);mxLib();mxSaveSoon()}
 function confirmLoad(d){prog(0,`${d.i+1}번 덱이 재생 중이라 올리지 않았어요. 멈춘 뒤 올려 주세요.`);return false}
 function mxDeckFill(d){const it=d.t;if(!it)return;d.cue=it.an&&it.an.bpm?Math.max(0,mxB0(d)):0;if(!d.playing&&d.p0<.01)d.p0=d.cue;if(!it.hc)mxHc(it);d.hc=Array(8).fill(null).map((_,k)=>it.hc&&it.hc[k]?{...it.hc[k],l:it.hc[k].l||'',c:it.hc[k].c||HCC[k]}:null)}
 /* ---------- 덱·믹서 화면 ---------- */
@@ -15758,7 +15764,7 @@ function mxDeckBind(i){const d=MX.decks[i],el=$('#mxd'+i),q=s=>el.querySelector(
   const id=+e.dataTransfer.getData('text/mxid');if(id){const it=MX.lib.find(x=>x.id===id);if(it)mxLoad(i,it);return}if(e.dataTransfer.files.length)mxAdd([e.dataTransfer.files[0]],i)})}
 
 function mxChBind(i){const el=$('#mxc'+i),c=MX.ch[i];
- for(const k of el.querySelectorAll('.mxk')){const key=k.dataset.k;mxKnob(k,{get:()=>c[key],set:v=>{c[key]=v;if(key==='cf')mxCf(i);else mxCh(i);mxLog(key+i,v)},def:key==='trim'?.727:.5,center:key!=='trim',aria:`${i+1}번 채널 ${k.dataset.l}`,col:v=>key==='cf'?'#ffc23a':key!=='trim'&&v<.08?'#ff3b30':'#e8e9eb'})}
+ for(const k of el.querySelectorAll('.mxk')){const key=k.dataset.k;mxKnob(k,{get:()=>c[key],set:v=>{c[key]=v;if(MX.auto.tr&&(i===MX.auto.tr.from||i===MX.auto.tr.to)){if(key==='lo')MX.auto.tr.userLo=true;if(key==='cf')MX.auto.tr.userCf=true}if(key==='cf')mxCf(i);else mxCh(i);mxLog(key+i,v)},def:key==='trim'?.727:.5,center:key!=='trim',aria:`${i+1}번 채널 ${k.dataset.l}`,col:v=>key==='cf'?'#ffc23a':key!=='trim'&&v<.08?'#ff3b30':'#e8e9eb'})}
  const f=el.querySelector('[data-k=fader]');f.value=c.fader;const onFad=()=>{c.fader=+f.value;mxCh(i);mxLog('fd'+i,c.fader)};f.addEventListener('input',onFad);f.addEventListener('change',onFad);
  el.querySelector('[data-k=cue]').addEventListener('click',e=>{c.cue=!c.cue;e.currentTarget.setAttribute('aria-pressed',c.cue);mxCh(i);swSnd('key',c.cue)});
  const xa=()=>{for(const b of el.querySelectorAll('[data-xa]'))b.setAttribute('aria-pressed',b.dataset.xa===c.xa)};xa();
@@ -15792,7 +15798,7 @@ function mxMixBind(){const sw=(id,get,set)=>{const el=$(id);if(!el)return;const 
  /* 중앙: MASTER LEVEL, MASTER CUE, CROSSFADER */
  mxKnob($('#mxMlv'),{get:()=>MX.mlv,set:v=>{MX.mlv=v;mxTalkOver()},def:.8,aria:'마스터 레벨'});
  const mc=$('#mxMcue');if(mc){mc.addEventListener('click',()=>{MX.mCue=!MX.mCue;mc.setAttribute('aria-pressed',MX.mCue);mxMon();swSnd('key',MX.mCue)})}
- const x=$('#mxXfi');if(x){x.value=MX.xf;const onXf=()=>{if(MX.xfc===0){MX.xfc=1;const swx=$('#mxXfc');if(swx)for(const b of swx.querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.v===1)}MX.xf=+x.value;mxXf();mxLog('xf',MX.xf)};x.addEventListener('input',onXf);x.addEventListener('change',onXf);x.addEventListener('dblclick',()=>{x.value=.5;MX.xf=.5;mxXf()})}
+ const x=$('#mxXfi');if(x){x.value=MX.xf;const onXf=()=>{if(MX.auto.tr)MX.auto.tr.userXf=true;if(MX.xfc===0){MX.xfc=1;const swx=$('#mxXfc');if(swx)for(const b of swx.querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.v===1)}MX.xf=+x.value;mxXf();mxLog('xf',MX.xf)};x.addEventListener('input',onXf);x.addEventListener('change',onXf);x.addEventListener('dblclick',()=>{x.value=.5;MX.xf=.5;mxXf()})}
  /* 우측 윙: BOOTH + 14종 BEAT FX */
  mxKnob($('#mxBooth'),{get:()=>MX.booth,set:v=>{MX.booth=v;mxPhones()},def:.75,aria:'부스 모니터 레벨'});
  mxFxJogBind($('#mxFxJogMix'));
@@ -15802,12 +15808,12 @@ function mxMixBind(){const sw=(id,get,set)=>{const el=$(id);if(!el)return;const 
  mxRotSel($('#mxFxRot'),fxItems,()=>MX.fx.type,k=>{if(MX.fx.on)mxFxToggle(false);MX.fx.type=k;mxFxBuild()});
  const chItems=[...[...Array(MX.nd)].map((_,i)=>({k:String(i),n:'CH '+(i+1)})),{k:'M',n:'MASTER'}];
  mxRotSel($('#mxChRot'),chItems,()=>MX.fx.ch,k=>{if(MX.fx.on)mxFxToggle(false);MX.fx.ch=k;mxFxBuild()});
- /* 상단 MIC 섹션 (DECK 1 상단) & USB / MASTER REC 섹션 (DECK 2 상단) */
- const msw=$('#mxMicSw');if(msw)msw.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;MX.mic.mode=b.dataset.m;for(const x of msw.querySelectorAll('[data-m]'))x.setAttribute('aria-pressed',x===b);mxInit();mxTalkOver();swSnd('key',MX.mic.mode!=='off');prog(0,MX.mic.mode==='talk'?'MIC TALK OVER 켜짐: 음악 음량을 자동으로 낮췄어요.':MX.mic.mode==='on'?'MIC ON':'MIC OFF')});
- mxKnob($('#mxMicLo'),{get:()=>MX.mic.lo,set:v=>{MX.mic.lo=v},center:true,aria:'MIC LOW EQ'});
- mxKnob($('#mxMicHi'),{get:()=>MX.mic.hi,set:v=>{MX.mic.hi=v},center:true,aria:'MIC HI EQ'});
- mxKnob($('#mxMic1'),{get:()=>MX.mic.m1,set:v=>{MX.mic.m1=v},def:.4,aria:'MIC 1 LEVEL'});
- mxKnob($('#mxMic2'),{get:()=>MX.mic.m2,set:v=>{MX.mic.m2=v},def:.4,aria:'MIC 2 LEVEL'});
+ /* 상단 MIC 섹션 (실제 getUserMedia 마이크 입력 + LOW/HI EQ + TALK OVER) */
+ const msw=$('#mxMicSw');if(msw)msw.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;MX.mic.mode=b.dataset.m;for(const x of msw.querySelectorAll('[data-m]'))x.setAttribute('aria-pressed',x===b);mxInit();if(MX.mic.mode!=='off')mxMicEnsure();mxTalkOver();swSnd('key',MX.mic.mode!=='off');prog(0,MX.mic.mode==='talk'?'MIC TALK OVER 켜짐: 마이크 입력 활성 + 음악 자동 덕킹':'MIC '+(MX.mic.mode==='on'?'ON (마이크 입력 활성)':'OFF'))});
+ mxKnob($('#mxMicLo'),{get:()=>MX.mic.lo,set:v=>{MX.mic.lo=v;mxMicApply()},center:true,aria:'MIC LOW EQ'});
+ mxKnob($('#mxMicHi'),{get:()=>MX.mic.hi,set:v=>{MX.mic.hi=v;mxMicApply()},center:true,aria:'MIC HI EQ'});
+ mxKnob($('#mxMic1'),{get:()=>MX.mic.m1,set:v=>{MX.mic.m1=v;mxMicApply()},def:.4,aria:'MIC 1 LEVEL'});
+ mxKnob($('#mxMic2'),{get:()=>MX.mic.m2,set:v=>{MX.mic.m2=v;mxMicApply()},def:.4,aria:'MIC 2 LEVEL'});
  for(const ub of $$('.mxusb-slot'))ub.addEventListener('click',()=>{$('#mxFile').click();swSnd('mini',true)});
  const mrec=$('#mxMasterRec');if(mrec){mrec.setAttribute('aria-pressed',!!(MX.rec&&MX.rec.on));mrec.addEventListener('click',mxRecToggle)}
  const tmk=$('#mxTrackMark');if(tmk)tmk.addEventListener('click',()=>{const m=mxMaster()||MX.decks[MX.sel];if(!m||!m.t){prog(0,'트랙 마크를 찍을 곡을 먼저 덱에 올려 주세요.');return}const idx=m.hc.findIndex(x=>!x);const k=idx>=0?idx:7;m.hc[k]={t:dpos(m),l:'',c:HCC[k]};mxHcKeep(m);mxDeckUI(m.i);swSnd('key',true);prog(0,`${m.i+1}번 덱 ${fmtT(dpos(m))} 위치에 TRACK MARK(핫 큐 ${'ABCDEFGH'[k]})를 찍었어요.`)});
@@ -15919,10 +15925,11 @@ function mxSaveSoon(){clearTimeout(MXS.t);MXS.t=setTimeout(mxSave,900)}
 function mxHcKeep(d){if(!d.t)return;d.t.hc=d.hc.map(c=>c?{...c}:null);d.t.dirty=true;mxSaveSoon()}
 async function mxSave(){if(!MXS.ready)return;if(MXS.busy){MXS.again=true;return}MXS.busy=true;
  try{for(const it of MX.lib){if(!it.bid){await tick();const b=it.file||new Blob([wav(chansOf(it.buf),it.buf.sampleRate,24)],{type:'audio/wav'});const id=uid();await DB.put('mx:b:'+id,b);it.bid=id;it.file=b;it.dirty=true}
-   if(it.dirty&&it.wf){await DB.put('mx:i:'+it.bid,{name:it.name,src:it.src,an:it.an,wf:it.wf,ov:it.ov,hc:it.hc||null});it.dirty=false}}
-  const F=MX.fx,meta={v:1,at:Date.now(),lib:MX.lib.filter(it=>it.bid).map(it=>it.bid),nd:MX.nd,zoom:MX.zoom,wv:MX.wv,ch:MX.ch.map(c=>({...c})),xf:MX.xf,xfc:MX.xfc,cfc:MX.cfc,iso:MX.iso,mlv:MX.mlv,phones:MX.phones,hpMix:MX.hpMix,split:MX.split,cfx:MX.cfx,param:MX.param,q:MX.q,
+   if(it.dirty&&it.wf){await DB.put('mx:i:'+it.bid,{name:it.name,src:it.src,an:it.an,wf:it.wf,ov:it.ov,hc:it.hc||null,lufs:it.lufs});it.dirty=false}}
+  const F=MX.fx,meta={v:2,at:Date.now(),lib:MX.lib.filter(it=>it.bid).map(it=>it.bid),nd:MX.nd,zoom:MX.zoom,wv:MX.wv,ch:MX.ch.map(c=>({...c})),xf:MX.xf,xfc:MX.xfc,cfc:MX.cfc,iso:MX.iso,mlv:MX.mlv,phones:MX.phones,hpMix:MX.hpMix,split:MX.split,cfx:MX.cfx,param:MX.param,q:MX.q,
+   auto:{bars:MX.auto.bars,style:MX.auto.style},
    fx:{type:F.type,bi:F.bi,ch:F.ch,bands:F.bands.slice(),lvl:F.lvl},master:MX.master,
-   decks:MX.decks.map(d=>d.t&&d.t.bid?{bid:d.t.bid,p0:dpos(d),cue:d.cue,loop:{a:d.loop.a,b:d.loop.b},tv:d.tv,range:d.range,kl:d.kl}:null)};
+   decks:MX.decks.map(d=>d.t&&d.t.bid?{bid:d.t.bid,p0:dpos(d),cue:d.cue,loop:{a:d.loop.a,b:d.loop.b},savedLoop:d.savedLoop||null,tv:d.tv,range:d.range,kl:d.kl,keyShift:d.keyShift||0,keySync:!!d.keySync}:null)};
   await DB.put('mx:meta',meta);
   const keep=new Set(meta.lib);for(const k of await DB.keys())if(typeof k==='string'&&(k.startsWith('mx:b:')||k.startsWith('mx:i:'))&&!keep.has(k.slice(5)))await DB.del(k)}
  catch(e){prog(0,'MIXBOX 라이브러리를 저장하지 못했어요. 브라우저 저장 공간이 부족할 수 있어요.')}
@@ -15931,17 +15938,18 @@ async function mxRestore(){if(MXS.loaded)return;MXS.loaded=true;let m=null;try{m
  if(!m||!m.lib||!m.lib.length){MXS.ready=true;if(MX.lib.length)mxSaveSoon();return}
  prog(0,`지난 MIXBOX 라이브러리 ${m.lib.length}곡을 불러오는 중…`);$('#mxLibN').textContent='지난 라이브러리를 불러오는 중…';const byB={},added=MX.lib.splice(0);let n=0;
  for(const bid of m.lib){try{const b=await DB.get('mx:b:'+bid);if(!b)continue;const r=await DB.get('mx:i:'+bid)||{},buf=await loadAudio(b);
-   const it={id:++MX.id,name:r.name||'곡',buf,dur:buf.duration,an:r.an&&(r.an.v>=4||r.an.ai)?r.an:null,wf:r.wf||null,ov:r.ov||envOf(chOf(buf),600),hc:r.hc||null,lufs:null,src:r.src||'file',bid,file:b,dirty:false};
+   const it={id:++MX.id,name:r.name||'곡',buf,dur:buf.duration,an:r.an&&(r.an.v>=4||r.an.ai)?r.an:null,wf:r.wf||null,ov:r.ov||envOf(chOf(buf),600),hc:r.hc||null,lufs:typeof r.lufs==='number'?r.lufs:mxTrackLufs(buf),src:r.src||'file',bid,file:b,dirty:false};
    MX.lib.push(it);byB[bid]=it;n++;if(!it.an||!it.wf||it.wf.v!==2)mxAna(it,!it.hc);prog(Math.round(n/m.lib.length*90),`지난 MIXBOX 라이브러리를 불러오는 중… ${n}/${m.lib.length}`)}catch(e){}}
  MX.lib.push(...added);
  try{Object.assign(MX,{zoom:m.zoom||16,wv:m.wv||'m',xf:m.xf??.5,xfc:m.xfc===2?2:1,cfc:m.cfc??1,iso:!!m.iso,mlv:m.mlv??.8,phones:m.phones??.85,hpMix:m.hpMix??.5,split:!!m.split,cfx:m.cfx||'filter',param:m.param??.5,q:m.q!==false});
+  if(m.auto){MX.auto.bars=m.auto.bars||8;MX.auto.style=m.auto.style||'auto';if($('#mxAutoBars'))$('#mxAutoBars').value=String(MX.auto.bars);if($('#mxAutoStyle'))$('#mxAutoStyle').value=MX.auto.style}
   if(m.ch)m.ch.forEach((c,i)=>Object.assign(MX.ch[i],c));if(MX.ch[0]&&MX.ch[1]&&(MX.ch[0].xa===MX.ch[1].xa||(MX.ch[0].xa==="B"&&MX.ch[1].xa==="A"))){MX.ch[0].xa="A";MX.ch[1].xa="B"}if(m.fx)Object.assign(MX.fx,m.fx,{on:false,tap:0});
-  MX.nd=2;const wvr=$(`#mxWv input[value="${MX.wv}"]`);if(wvr)wvr.checked=true;
+  MX.nd=m.nd===4?4:2;const ndb=$('#mxNd');if(ndb)ndb.textContent=MX.nd+' DECK';const wvr=$(`#mxWv input[value="${MX.wv}"]`);if(wvr)wvr.checked=true;
   mxSetWv(MX.wv,false);$('#mxZv').textContent=MX.zoom+' BEAT';
   $('#mxQ').setAttribute('aria-pressed',MX.q);
   mxBuild();
   if(MX.ctx){for(let i=0;i<4;i++)mxCh(i);mxXf();mxMon();mxPhones();MX.mLvl.gain.value=mxLv(MX.mlv);mxFxBuild()}
-  (m.decks||[]).forEach((s,i)=>{const it=s&&byB[s.bid],d=MX.decks[i];if(!it||i>=MX.nd)return;mxLoad(i,it);d.cue=s.cue||0;d.p0=clamp(s.p0||0,0,it.dur-.01);d.loop={a:s.loop?s.loop.a:0,b:s.loop?s.loop.b:0,on:false,beats:0};d.range=s.range||.10;d.tv=s.tv||0;d.kl=s.kl!==false;dRate(d,1+d.tv*d.range);mxDeckUI(i)});
+  (m.decks||[]).forEach((s,i)=>{const it=s&&byB[s.bid],d=MX.decks[i];if(!it||i>=MX.nd)return;mxLoad(i,it);d.cue=s.cue||0;d.p0=clamp(s.p0||0,0,it.dur-.01);d.loop={a:s.loop?s.loop.a:0,b:s.loop?s.loop.b:0,on:false,beats:0};d.savedLoop=s.savedLoop||null;d.range=s.range||.10;d.tv=s.tv||0;d.kl=s.kl!==false;d.keyShift=s.keyShift||0;d.keySync=!!s.keySync;dRate(d,1+d.tv*d.range);mxKl(d);mxDeckUI(i)});
   if(m.master!=null&&m.master<MX.nd)MX.master=m.master}catch(e){}
  MXS.ready=true;mxLib();for(let i=0;i<MX.nd;i++)mxDeckUI(i);prog(100,n?`지난 MIXBOX 라이브러리 ${n}곡을 불러왔어요.`:'지난 MIXBOX 라이브러리를 불러오지 못했어요.');if(added.length)mxSaveSoon()}
 function mxRemove(it){const on=MX.decks.filter(d=>d.t===it);if(on.some(d=>d.playing)){prog(0,'재생 중인 덱에 올린 곡은 뺄 수 없어요. 먼저 멈춰 주세요.');return}
@@ -15999,13 +16007,14 @@ function mxFxToggle(on){const F=MX.fx,go=()=>{const T=F.type,d=mxFxDeck();
   F.on=on;mxFxApply();mxLog('fx',on)};
  if(on&&MX.q){const m=mxMaster();if(m&&m.playing&&mxBl(m)){const p=dpos(m),nx=mxSnap(m,p,true)+mxBl(m),w=(nx-p)/m.rate;setTimeout(go,Math.max(0,w*1000-15));return}}go()}
 /* ---------- 녹음 ---------- */
-function mxLog(k,v){mxSaveSoon();const R=MX.rec;if(R&&R.on)R.ev.push([mxNow()-R.t0,k,typeof v==='number'?Math.round(v*1000)/1000:v])}
+function mxLog(k,v){mxSaveSoon();const R=MX.rec;if(R&&R.on){const dt=mxNow()-R.t0;R.ev.push([dt,k,typeof v==='number'?Math.round(v*1000)/1000:v]);if(/^play[0-3]$/.test(k)&&v){const d=MX.decks[+k[4]];if(d&&d.t&&(!R.tracks.length||R.tracks[R.tracks.length-1].name!==d.t.name))R.tracks.push({t:dt,name:d.t.name})}}}
 function mxRecToggle(){mxInit();const R=MX.rec,b=$('#mxRec');
  if(R&&R.on){R.on=false;b.setAttribute('aria-pressed',false);if($('#mxMasterRec'))$('#mxMasterRec').setAttribute('aria-pressed',false);const n=R.n,L=new Float32Array(n),Rr=new Float32Array(n);let o=0;for(let k=0;k<R.L.length;k++){L.set(R.L[k],o);Rr.set(R.R[k],o);o+=R.L[k].length}
   let s=0;while(s<n&&Math.abs(L[s])<1e-5&&Math.abs(Rr[s])<1e-5)s++;let e=n;while(e>s&&Math.abs(L[e-1])<1e-5&&Math.abs(Rr[e-1])<1e-5)e--;
-  MX.recRes={chs:[L.slice(s,e),Rr.slice(s,e)],sr:MX.ctx.sampleRate,ev:R.ev};MX.rec=null;const d=(e-s)/MX.ctx.sampleRate;$('#mxExp').disabled=$('#mxSend').disabled=d<.5;
-  prog(100,d<.5?'녹음된 소리가 없어요. 덱을 재생하면서 REC를 눌러 주세요.':`믹스 ${fmtT(d)}를 녹음했어요. 내보내기나 MASTER STUDIO로 보내기를 누르세요.`);swSnd('lamp',false)}
- else{MX.rec={on:true,L:[],R:[],n:0,t0:mxNow(),ev:[]};b.setAttribute('aria-pressed',true);if($('#mxMasterRec'))$('#mxMasterRec').setAttribute('aria-pressed',true);swSnd('lamp',true);prog(0,'녹음 중이에요. 다시 누르면 멈춰요.')}}
+  const tl=R.tracks.map(x=>`${fmtT(x.t)} - ${x.name}`).join('\n');
+  MX.recRes={chs:[L.slice(s,e),Rr.slice(s,e)],sr:MX.ctx.sampleRate,ev:R.ev,tracks:R.tracks,tracklist:tl};MX.rec=null;const d=(e-s)/MX.ctx.sampleRate;$('#mxExp').disabled=$('#mxSend').disabled=d<.5;
+  prog(100,d<.5?'녹음된 소리가 없어요. 덱을 재생하면서 REC를 눌러 주세요.':`믹스 ${fmtT(d)} 녹음 완료${R.tracks.length?` (트랙리스트 ${R.tracks.length}곡 기록됨)`:''}. 내보내기나 MASTER STUDIO로 보내기를 누르세요.`);swSnd('lamp',false)}
+ else{const curT=[];MX.decks.slice(0,MX.nd).forEach(d=>{if(d.playing&&d.t)curT.push({t:0,name:d.t.name})});MX.rec={on:true,L:[],R:[],n:0,t0:mxNow(),ev:[],tracks:curT};b.setAttribute('aria-pressed',true);if($('#mxMasterRec'))$('#mxMasterRec').setAttribute('aria-pressed',true);swSnd('lamp',true);prog(0,'녹음 중이에요. 재생한 곡의 타임스탬프도 자동 기록돼요.')}}
 /* ---------- AI 오토믹스 (Auto-DJ: AI MIX OUT/IN 큐 + BEAT FX · COLOR FX · 베이스 교체 실시간 자동화) ---------- */
 const MX_AUTO_SN={
  looproll:'루프 롤 빌드업 (1→1/8 + NOISE RISER)',
@@ -16021,9 +16030,9 @@ const MX_AUTO_SN={
  dub:'덥 에코 (DUB + PHASER)',
  swap:'클린 베이스 교체'
 };
-function mxAutoSetXf(v){MX.xf=clamp(v,0,1);const x=$('#mxXfi');if(x)x.value=MX.xf;mxXf()}
-function mxAutoSetLo(i,v){MX.ch[i].lo=clamp(v,0,1);mxCh(i);const k=$('#mxc'+i+' [data-k=lo]');if(k&&k._draw)k._draw()}
-function mxAutoSetCf(i,v){MX.ch[i].cf=clamp(v,0,1);mxCf(i);const k=$('#mxc'+i+' [data-k=cf]');if(k&&k._draw)k._draw()}
+function mxAutoSetXf(v,force){if(!force&&MX.auto.tr&&MX.auto.tr.userXf)return;MX.xf=clamp(v,0,1);const x=$('#mxXfi');if(x)x.value=MX.xf;mxXf()}
+function mxAutoSetLo(i,v,force){if(!force&&MX.auto.tr&&MX.auto.tr.userLo)return;MX.ch[i].lo=clamp(v,0,1);mxCh(i);const k=$('#mxc'+i+' [data-k=lo]');if(k&&k._draw)k._draw()}
+function mxAutoSetCf(i,v,force){if(!force&&MX.auto.tr&&MX.auto.tr.userCf)return;MX.ch[i].cf=clamp(v,0,1);mxCf(i);const k=$('#mxc'+i+' [data-k=cf]');if(k&&k._draw)k._draw()}
 function mxAutoSetCfx(type){if(MX.cfx===type)return;MX.cfx=type;const cfx=$('#mxCfx');if(cfx)for(const b of cfx.querySelectorAll('[data-c]'))b.setAttribute('aria-checked',b.dataset.c===type);for(let k=0;k<MX.nd;k++)mxCf(k)}
 function mxAutoSetBeatFx(type,ch,bi,lvl,on){
  const F=MX.fx,needBuild=!F.nodes||F.type!==type||F.ch!==ch;
@@ -16046,8 +16055,8 @@ function mxAutoRestoreFx(tr){
   if(td.scr)mxScrEnd(td);
   mxDeckUI(td.i);
  }
- mxAutoSetLo(tr.from,.5);mxAutoSetLo(tr.to,.5);
- mxAutoSetCf(tr.from,.5);mxAutoSetCf(tr.to,.5);
+ mxAutoSetLo(tr.from,.5,true);mxAutoSetLo(tr.to,.5,true);
+ mxAutoSetCf(tr.from,.5,true);mxAutoSetCf(tr.to,.5,true);
  if(tr.prevCfx)mxAutoSetCfx(tr.prevCfx);
  if(tr.prevFx){
   const p=tr.prevFx,F=MX.fx,need=F.type!==p.type||F.ch!==p.ch;
@@ -16140,9 +16149,9 @@ function mxAutoUI(){
  if(nw)nw.hidden=!on;
 }
 function mxAutoStop(quiet){
- const A=MX.auto;if(!A.on&&!A.tr)return;
+ const A=MX.auto;clearInterval(A.timer);A.timer=0;if(!A.on&&!A.tr)return;
  if(A.tr){mxAutoRestoreFx(A.tr);A.tr=null}
- A.on=false;mxAutoUI();
+ A.on=false;mxAutoUI();if($('#mxAutoNow'))$('#mxAutoNow').textContent='다음 곡 전환 →';
  if(!quiet)prog(0,'AI 오토믹스를 껐어요.');
 }
 function mxAutoToggle(){
@@ -16157,13 +16166,13 @@ function mxAutoToggle(){
  if(!MX.decks[curIdx].t){const first=MX.lib[0];if(first)mxLoad(curIdx,first)}
  const curD=MX.decks[curIdx],otherIdx=curIdx===0?1:0;
  if(curD.t)A.played.add(curD.t.id);
- mxAutoSetFad(curIdx,.88);mxAutoSetLo(curIdx,.5);mxAutoSetCf(curIdx,.5);
- mxAutoSetXf(curIdx===0?0:1);
+ mxAutoSetFad(curIdx,.88);mxAutoSetLo(curIdx,.5,true);mxAutoSetCf(curIdx,.5,true);
+ mxAutoSetXf(curIdx===0?0:1,true);
  if(!curD.playing&&curD.t){const inT=mxAutoCue(curD,'in',8);dStart(curD,inT)}
  MX.master=curIdx;A.cur=curIdx;
  mxAutoPrepare(otherIdx,curIdx);
- A.on=true;mxAutoUI();swSnd('lamp',true);
- prog(100,`✦ AI 오토믹스 ON (${A.bars}마디 · ${A.style==='auto'?'FX 자동(장르 맞춤)':MX_AUTO_SN[A.style]}) — 루프 롤·브레이크·백스핀·FX로 자동 전환해요.`);
+ A.on=true;clearInterval(A.timer);A.timer=setInterval(mxAutoTick,40);mxAutoUI();swSnd('lamp',true);
+ prog(100,`✦ AI 오토믹스 ON (${A.bars}마디 · ${A.style==='auto'?'FX 자동(장르 맞춤)':MX_AUTO_SN[A.style]}) — 백그라운드 탭에서도 끊김 없이 자동 전환해요.`);
 }
 function mxAutoTriggerNow(){
  const A=MX.auto;if(!A.on||A.tr)return;
@@ -16300,6 +16309,7 @@ function mxAutoTick(){
     else if(u>=.9&&MX.fx.on){mxAutoSetBeatFx('phaser',String(tr.from),5,0,false)}
    }
   }
+  if($('#mxAutoNow'))$('#mxAutoNow').textContent=`전환 중 · ${Math.round(u*100)}%`;
   if(u>=1){
    dStop(fromD);mxAutoRestoreFx(tr);
    MX.master=tr.to;A.cur=tr.to;A.tr=null;
@@ -16309,12 +16319,13 @@ function mxAutoTick(){
   return;
  }
  const d=MX.decks[A.cur];if(!d||!d.playing||!d.t)return;
- const dur=mxAutoDur(d),outT=mxAutoCue(d,'out',dur);
+ const dur=mxAutoDur(d),outT=mxAutoCue(d,'out',dur),rem=Math.max(0,outT-dpos(d));
+ if($('#mxAutoNow'))$('#mxAutoNow').textContent=rem>0?`전환 -${fmtD(rem)} →`:'다음 곡 전환 →';
  if(dpos(d)>=outT){mxAutoTriggerNow()}
 }
 /* ---------- 매 프레임 ---------- */
 function mxTick(){MX.raf=0;if($('#pgStems').hidden||!PGP.stems)return;
- mxAutoTick();mxWave();const buf=new Float32Array(512),rms=a=>{a.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;return Math.sqrt(s/buf.length)},pct=r=>clamp((20*Math.log10(r+1e-9)+48)/48*100,0,100);
+ mxWave();const buf=new Float32Array(512),rms=a=>{a.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;return Math.sqrt(s/buf.length)},pct=r=>clamp((20*Math.log10(r+1e-9)+48)/48*100,0,100);
  for(let i=0;i<MX.nd;i++){const d=MX.decks[i],el=$('#mxd'+i);if(!el)continue;if(d.playing&&d.t&&!d.loop.on&&dpos(d)>=d.t.dur-.02){dStop(d);d.p0=d.t.dur}
   if(d.t){const p=dpos(d),rem=Math.max(0,d.t.dur-p),shown=d.remain?rem:p;
    el.querySelector('[data-o=tm]').innerHTML=`${d.remain?'-':''}${fmtD(shown)}<small>.${Math.floor(shown*10)%10}</small>`;
@@ -16383,11 +16394,12 @@ function mxGo(){if(!MX.raf)MX.raf=requestAnimationFrame(mxTick)}
   pg.addEventListener('drop',e=>{if(e.dataTransfer.types.includes('text/mxid'))return;e.preventDefault();e.stopPropagation();pg.classList.remove('drag');const fs=[...e.dataTransfer.files];if(fs.length)mxAdd(fs)})}
  $('#mxCur').addEventListener('click',()=>{if(!S.orig){prog(0,'마스터링 화면에 연 곡이 없어요.');return}const useM=S.mbuf&&!S.dirty;mxLibAdd(S.name+(useM?'_master':''),useM?S.mbuf:S.orig,T[cur]&&T[cur].an||null)});
  if($('#mxAiBtn'))$('#mxAiBtn').addEventListener('click',()=>{const it=MX.lib.find(x=>x.id===MX.libSel)||(MX.decks[MX.sel]&&MX.decks[MX.sel].t)||(MX.decks.find(d=>d.t)&&MX.decks.find(d=>d.t).t)||MX.lib[0];if(!it){prog(0,'먼저 라이브러리에 곡을 추가하거나 덱에 올려 주세요.');return}if(!it.an){prog(0,'기본 음향 계측이 끝난 뒤 AI 큐를 잡을 수 있어요.');return}mxRunAI(it,true,true)});
- $('#mxTree').innerHTML='<h5>COLLECTION</h5><button type="button" aria-current="true"><i style="background:#2fd0ff"></i>이번 세션</button><h5>도움</h5><button type="button" data-g="hint"><i></i>곡을 덱으로 끌어 놓기</button><h5>컨트롤러</h5><p class="mxsoon">MIDI 컨트롤러 연결<span>준비 중</span></p>';
+ $('#mxTree').innerHTML='<h5>COLLECTION</h5><button type="button" aria-current="true"><i style="background:#2fd0ff"></i>이번 세션</button><h5>도움</h5><button type="button" data-g="hint"><i></i>단축키: QWER 큐 · L 루프 · K 키싱크 · [ ] 페이더</button><h5>컨트롤러</h5><p class="mxsoon">Web MIDI 컨트롤러<span id="mxMidiStat">대기 중</span></p>';
  addEventListener('route',()=>{if(curH()!=='stems'){mxAutoStop(true);for(const d of MX.decks)dStop(d)}else if(PGP.stems)mxGo()});
  addEventListener('resize',()=>{if(!$('#pgStems').hidden){mxWave();for(let i=0;i<MX.nd;i++)mxOv(MX.decks[i])}});
- mxBuild()}
-function mxPower(on){if(on){mxInit();mxGo();mxRestore();requestAnimationFrame(()=>{for(let i=0;i<MX.nd;i++)mxDeckUI(i);mxWave()})}else{mxAutoStop(true);for(const d of MX.decks)dStop(d);if(MX.rec&&MX.rec.on)mxRecToggle();if(MX.fx.on)mxFxToggle(false)}}
+ mxBuild();mxInitMidi()}
+function mxInitMidi(){if(!navigator.requestMIDIAccess||MX.midiInit)return;MX.midiInit=true;navigator.requestMIDIAccess().then(ma=>{const bind=()=>{let n=0;ma.inputs.forEach(inp=>{n++;inp.onmidimessage=ev=>{if($('#pgStems').hidden||!PGP.stems)return;const [st,d1,d2]=ev.data,cmd=st&0xf0,ch=st&0x0f;if(cmd===0xb0){const v=d2/127;if(d1===8||d1===1){mxAutoSetXf(v,true)}else if(d1===7&&ch<MX.nd){MX.ch[ch].fader=v;const f=$('#mxc'+ch+' [data-k=fader]');if(f)f.value=v;mxCh(ch)}else if(d1===20&&ch<MX.nd){mxAutoSetCf(ch,v,true)}}else if(cmd===0x90&&d2>0){const di=ch<MX.nd?ch:MX.sel,el=$('#mxd'+di);if(!el)return;if(d1===11||d1===60){const b=el.querySelector('[data-a=play]');if(b)b.click()}else if(d1===12||d1===62){const b=el.querySelector('[data-a=sync]');if(b)b.click()}}}});const stEl=$('#mxMidiStat');if(stEl)stEl.textContent=n?`${n}대 연결됨`:'대기 중'};bind();ma.onstatechange=bind}).catch(()=>{})}
+function mxPower(on){if(on){mxInit();mxGo();mxRestore();requestAnimationFrame(()=>{for(let i=0;i<MX.nd;i++)mxDeckUI(i);mxWave()})}else{mxAutoStop(true);if(MX.mic.mode!=='off'){MX.mic.mode='off';mxMicApply()}for(const d of MX.decks)dStop(d);if(MX.rec&&MX.rec.on)mxRecToggle();if(MX.fx.on)mxFxToggle(false)}}
 
 /* ---------- 키보드 ---------- */
 MX.sel=0;
@@ -16400,10 +16412,15 @@ document.addEventListener('keydown',e=>{keyDone=false;if(keyBlocked(e))return;co
  const onSlider=e.target.closest&&(e.target.closest('[role=slider]')||(e.target.tagName==='INPUT'&&e.target.type==='range'));if(lr&&onSlider)return;
  if(!$('#pgDaw').hidden)return;
  if(!$('#pgStems').hidden){if(!PGP.stems)return;
+  const kl=e.key.toLowerCase();
   if(/^[1-4]$/.test(e.key)&&+e.key<=MX.nd){mxSel(+e.key-1);return}
+  if(e.key==='['||e.key===']'){e.preventDefault();mxAutoSetXf(MX.xf+(e.key===']'?.08:-.08),true);return}
   const d=MX.decks[MX.sel];if(!d||!d.t)return;
   if(sp){e.preventDefault();keyDone=true;$('#mxd'+d.i).querySelector('[data-a=play]').click()}
   else if(lr){e.preventDefault();const bl=mxBl(d),st=bl?bl*(e.shiftKey?1:4):(e.shiftKey?1:5);d.loop.on=false;d.loop.beats=0;dSeek(d,dpos(d)+dir*st);mxDeckUI(d.i)}
+  else if(['q','w','e','r'].includes(kl)){const idx=['q','w','e','r'].indexOf(kl);const b=$('#mxd'+d.i).querySelector(`[data-h="${idx}"]`);if(b){e.preventDefault();b.click()}}
+  else if(kl==='l'){e.preventDefault();const bl=mxBl(d)||.5,p=dpos(d),L=d.loop;if(L.on){L.on=false;L.beats=0;if(d.playing)dStart(d,dpos(d))}else{L.a=MX.q?mxSnap(d,p,true):p;L.b=Math.min(d.t.dur-.01,L.a+4*bl);L.on=L.b>L.a+.02;L.beats=L.on?4:0;if(L.on&&d.playing)dStart(d,dpos(d))}mxDeckUI(d.i)}
+  else if(kl==='k'){e.preventDefault();const b=$('#mxd'+d.i).querySelector('[data-a=ksync]');if(b)b.click()}
   return}
  if(!$('#pgTools').hidden){if(!PGP.tools)return;const vis=id=>{const b=$(id);return b&&b.offsetParent!==null&&!b.disabled?b:null};
   const btn=vis('#cutPlay')||vis('#joinPlay')||vis('#spPlay');if(!btn)return;
