@@ -614,7 +614,7 @@ body.zn1020 .shell{grid-template-columns:minmax(0,1fr);grid-template-areas:"side
 body.zn1200 .strip{grid-template-columns:8px minmax(0,1fr) auto auto;row-gap:8px}body.zn1200 .strip .cap{grid-row:1/span 7}body.zn1200 .strip .nm{grid-column:2;grid-row:1}body.zn1200 .strip select{grid-column:3;grid-row:1}body.zn1200 .strip .x{grid-column:4;grid-row:1}body.zn1200 .strip .ms{grid-column:2;grid-row:2}body.zn1200 .strip .hpb{grid-column:3/-1;grid-row:2}body.zn1200 .strip .sl2,body.zn1200 .strip .mtr{grid-column:2/-1}
 
 /* ================= 하드웨어 스킨 =================
-   기준: TG 마스터링 체인의 청회색 분체도장 패널, SSL 콘솔의 색 노브와 인쇄 눈금, 랙 장비의 나사와 VU 미터, 믹서의 금속 페이더 캡.
+   기준: 마스터링 체인의 청회색 분체도장 패널, 스튜디오 콘솔의 색 노브와 인쇄 눈금, 랙 장비의 나사와 VU 미터, 믹서의 금속 페이더 캡.
    패널은 분체도장 질감 + 모서리 일자 나사 4개 + 아래 각인 모델 번호, 스위치는 LED 달린 사각 키캡, 페이더는 홈 파인 은색 캡 */
 :root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
 body[data-theme=tg],body[data-theme=studio]{--bg:#101317;--edge:#0a0d11;--t-top1:#2c3646;--t-top2:#1a212b;--t-ph1:#3a4b61;--t-ph2:#2f3e52;--t-mod1:#6683a1;--t-mod2:#4f6987;--t-glow:#4d6684;--dim:#c4d0de;--mute:#dde5ef;--line:rgba(255,255,255,.12);
@@ -8705,14 +8705,14 @@ const CAP={tra:'#e5533d',trs:'#3d7fd9',ig:'#f2c230',otr:'#e9e9e4',ckn:'#e9e9e4',
 const KST={tra:'r',trs:'b',ig:'k',otr:'s',eq0:'k',eq1:'k',eq2:'k',eq3:'k',mb0:'s',mb1:'s',mb2:'s',glue:'k',sat:'r',air:'s',wid:'k',spc:'s',amb:'b',ambD:'s',resAmt:'r',st1:'r',clip:'r',cth:'k',crt:'k',ckn:'s',cmx:'b',cat:'s',crl:'s',csc:'s',hpf:'s',lpf:'s',ds:'r',dsf:'s'};
 const KPAL={s:['#e9ebed','#c2c6cb','#9ba1a8','#3e444b'],k:['#4a4e55','#2a2d32','#17191c','#060708'],r:['#f07a5c','#cf4a2e','#a3331d','#4c130a'],b:['#8a93e8','#5560cc','#3a43a3','#151a52']};
 const kNum=(v,bip)=>{const a=Math.abs(v),t=a>=1000?(+(v/1000).toFixed(1))+'k':String(+v.toFixed(a<10&&a%1?1:0));return bip&&v>0?'+'+t:t};
-/* 체인 모듈마다 다른 회사 노브: 톤 EQ=풀텍식, 3밴드=API식 색 캡, 글루=튜브 컴프식, 스테레오=크림 빈티지, 리미터=크롬, 정밀=깎은 알루미늄 */
-const KSTY={m0:'pultec',m2:'api',m3:'tube',m4:'ivory',m5:'chrome',m6:'alu'},KCAP={mb0:'y',mb1:'b',mb2:'g'};
+/* 체인 모듈마다 고유 하드웨어 노브: 톤 EQ=빈티지 포인터식, 3밴드=컬러 캡식, 글루=튜브 컴프식, 스테레오=크림 빈티지, 리미터=크롬, 정밀=깎은 알루미늄 */
+const KSTY={m0:'vintage',m2:'fluted',m3:'tube',m4:'ivory',m5:'chrome',m6:'alu'},KCAP={mb0:'y',mb1:'b',mb2:'g'};
 function knobBody(st,deg,i,cap){const R=`rotate(${deg} 50 50)`,f=`<filter id="${i}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>`;
- if(st==='pultec')return `<defs>${f}<radialGradient id="${i}a" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#5a5a5c"/><stop offset=".45" stop-color="#1c1c1e"/><stop offset="1" stop-color="#050505"/></radialGradient></defs>
+ if(st==='vintage')return `<defs>${f}<radialGradient id="${i}a" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#5a5a5c"/><stop offset=".45" stop-color="#1c1c1e"/><stop offset="1" stop-color="#050505"/></radialGradient></defs>
   <ellipse cx="53" cy="55" rx="24" ry="23" fill="#000" opacity=".55" filter="url(#${i}f)"/><circle cx="50" cy="50" r="24" fill="#1a1a1b" stroke="#000" stroke-width="1.2"/>
   <g transform="${R}"><path d="M43 50 L46 15 Q50 10 54 15 L57 50 Z" fill="url(#${i}a)" stroke="#000" stroke-width=".8"/><circle cx="50" cy="50" r="15" fill="url(#${i}a)" stroke="#000"/><path d="M50 14 L50 33" stroke="#f4f1e8" stroke-width="2.2" stroke-linecap="round"/></g>
   <ellipse cx="44" cy="42" rx="7" ry="4" fill="#fff" opacity=".22" transform="rotate(-30 44 42)"/>`;
- if(st==='api'){const c=cap==='y'?['#fff2a0','#f2c21a','#9a7200']:cap==='b'?['#b9d3ff','#3c78e0','#173c7a']:['#e9ebee','#a4a9b0','#5a6068'];let kn='';for(let k=0;k<48;k++){const a=k*7.5*Math.PI/180;kn+=`<line x1="${(50+18.5*Math.sin(a)).toFixed(2)}" y1="${(50-18.5*Math.cos(a)).toFixed(2)}" x2="${(50+21*Math.sin(a)).toFixed(2)}" y2="${(50-21*Math.cos(a)).toFixed(2)}" stroke="rgba(255,255,255,.12)" stroke-width="1"/>`}
+ if(st==='fluted'){const c=cap==='y'?['#fff2a0','#f2c21a','#9a7200']:cap==='b'?['#b9d3ff','#3c78e0','#173c7a']:['#e9ebee','#a4a9b0','#5a6068'];let kn='';for(let k=0;k<48;k++){const a=k*7.5*Math.PI/180;kn+=`<line x1="${(50+18.5*Math.sin(a)).toFixed(2)}" y1="${(50-18.5*Math.cos(a)).toFixed(2)}" x2="${(50+21*Math.sin(a)).toFixed(2)}" y2="${(50-21*Math.cos(a)).toFixed(2)}" stroke="rgba(255,255,255,.12)" stroke-width="1"/>`}
   return `<defs>${f}<radialGradient id="${i}c" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient><radialGradient id="${i}d" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#4a4d52"/><stop offset="1" stop-color="#0e0f11"/></radialGradient></defs>
   <ellipse cx="53" cy="55" rx="22" ry="21" fill="#000" opacity=".6" filter="url(#${i}f)"/><circle cx="50" cy="50" r="21" fill="url(#${i}d)" stroke="#000"/><g transform="${R}">${kn}</g>
   <circle cx="50" cy="50" r="14" fill="url(#${i}c)" stroke="rgba(0,0,0,.5)"/><g transform="${R}"><path d="M50 37 L50 47" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M50 29 L50 33" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
@@ -8739,7 +8739,7 @@ function drawKnob(inp){const svg=inp.parentElement.querySelector('svg');if(!svg)
  const md=inp.closest('.mod'),kst=md&&KSTY[md.id];if(kst){const mn=+inp.min,mx=+inp.max,p=(+inp.value-mn)/(mx-mn),bip=mn<0&&mx>0,C=32,CY=29,A=a=>(-135+270*a)*Math.PI/180,pt=(a,r)=>[C+r*Math.sin(A(a)),CY-r*Math.cos(A(a))];
   let ticks='';for(let k=0;k<=20;k++){const a=k/20,[x0,y0]=pt(a,19.6),[x1,y1]=pt(a,k%5?21.4:22.4);ticks+=`M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}`}
   const lab=[0,.5,1].map(a=>{const val=bip&&a===.5?0:mn+(mx-mn)*a,[x,y]=pt(a,27.2);return `<text x="${x.toFixed(1)}" y="${(y+2.7).toFixed(1)}" text-anchor="middle">${kNum(val,bip)}</text>`}).join('');
-  const k=kst==='pultec'?.5:.62;
+  const k=kst==='vintage'?.5:.62;
   const lt=/^(m0|m4|m6)$/.test(md.id),tc=lt?'rgba(18,20,24,.78)':'rgba(236,242,248,.8)',lc=lt?'rgba(18,20,24,.9)':'rgba(240,245,250,.95)';
   svg.innerHTML=`<path d="${ticks}" stroke="${tc}" stroke-width="1" stroke-linecap="round"/><g font-family="Barlow Semi Condensed,sans-serif" font-size="6.9" font-weight="600" fill="${lc}">${lab}</g>`+
    `<g transform="translate(${(C-50*k).toFixed(2)} ${(CY-50*k).toFixed(2)}) scale(${k})">${knobBody(kst,(-135+270*p).toFixed(2),'kb'+inp.id,KCAP[inp.id])}</g>`;return}
@@ -9591,7 +9591,7 @@ document.addEventListener('keydown',e=>{
  const inQuick=$('#pgQuick')&&!$('#pgQuick').hidden,inMaster=!$('#pgMaster').hidden;
  if(!S.orig||e.metaKey||e.ctrlKey||e.altKey||!$('#helpView').hidden||(!inMaster&&!inQuick))return;
  if(inQuick&&typeof QM!=='undefined'&&!QM.pwr)return;
- const tg=e.target.tagName;if(tg==='SELECT'||(tg==='INPUT'&&!['range','checkbox','radio'].includes(e.target.type)))return;
+ const tg=e.target.tagName;if(tg==='TEXTAREA'||tg==='SELECT'||e.target.isContentEditable||(tg==='INPUT'&&!['range','checkbox','radio'].includes(e.target.type)))return;
  const k=e.key.toLowerCase();
  if(e.code==='Space'){e.preventDefault();if(inQuick&&$('#qmPlay'))$('#qmPlay').click();else $('#play').click()}
  else if(k==='a'){setSide('A');if(inQuick&&typeof qmSync==='function')qmSync()}
