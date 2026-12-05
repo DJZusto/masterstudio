@@ -5524,19 +5524,6 @@ body[data-theme=studio] #pgTools .devbody .pn.tool::after{display:none!important
 .daw-ezbtn:hover{border-color:#70beff;background:linear-gradient(180deg,#344358,#243042);color:#fff;transform:translateY(-1px)}
 .daw-ezbtn.gold{background:linear-gradient(180deg,#e0b030,#a67910);border-color:#ffe27a;color:#140e02}
 .daw-ezbtn.gold:hover{filter:brightness(1.08);color:#140e02}
-.daw-ezbtn.ai{background:#123447;border-color:#2fd0ff;color:#aef0ff;font-weight:700}
-.daw-ezbtn.ai:hover{background:#184a64;border-color:#7be6ff;color:#fff}
-.daw-ezsel{height:24px;padding:0 7px;border-radius:4px;border:1px solid #2e3848;background:#161b24;color:#e6eef8;font:700 11px/1 "SUIT Variable",sans-serif;cursor:pointer}
-.daw-ezsel option{background:#141820;color:#eef2f7}
-.daw-aibeat{display:grid;gap:6px;padding:8px 10px;border-radius:5px;background:#141922;border:1px solid #2b4d63}
-.daw-aibeat[hidden]{display:none}
-.daw-aibeat-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.daw-aibeat-tag{font:800 10px/1 "Barlow Semi Condensed","SUIT Variable",sans-serif;letter-spacing:.06em;color:#7fe7ff;padding:4px 7px;border-radius:3px;background:#0e2533;border:1px solid #235873;white-space:nowrap}
-.daw-aiin{flex:1;min-width:210px;height:28px;padding:0 10px;border-radius:4px;border:1px solid #2e3a4c;background:#0e1218;color:#f1f5fb;font:500 12px/1 "SUIT Variable",sans-serif}
-.daw-aiin:focus{outline:none;border-color:#2fd0ff}
-.daw-aichips{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.daw-aichip{height:22px;padding:0 8px;border-radius:4px;border:1px solid #2a3342;background:#1b212d;color:#b8c7dc;font:600 11px/1 "SUIT Variable",sans-serif;cursor:pointer}
-.daw-aichip:hover{border-color:#2fd0ff;background:#163345;color:#eef8ff}
 /* KRONIX PHASE 5: 프로 플러그인 EZ/PRO · Multi-EQ 레이더 · LUFS 히스토리 · REF A/B · 신스 비주얼 브라우저 */
 .daw-crlufs-box{margin:0 6px;border-radius:4px;background:#0a0e14;border:1px solid rgba(255,255,255,.08);overflow:hidden;height:46px}
 .daw-crlufs-box canvas{display:block;width:100%;height:100%}
@@ -6785,46 +6772,12 @@ section[aria-labelledby=h-rk] .rack .mh h3{font-size:11.5px;letter-spacing:-.02e
    <!-- 초보자용 원클릭 빠른 작업 바 (KRONIX EASY BAR) -->
    <div class="daw-ezbar" id="stEasyBar" aria-label="초보자 원클릭 빠른 작업">
     <span class="daw-ez-lbl">원클릭 빠른 작업</span>
-    <select class="daw-ezsel" id="stAiGenre" aria-label="AI 비트 장르 선택" title="AI가 만들 비트 장르를 고르세요 (AI 랜덤은 누를 때마다 새 장르)">
-     <option value="auto" selected>장르: AI 랜덤</option>
-     <option value="trap">트랩 · 808</option>
-     <option value="boombap">붐뱁 힙합</option>
-     <option value="lofi">Lo-Fi 칠</option>
-     <option value="house">하우스 · EDM</option>
-     <option value="kpop">K-Pop · 팝</option>
-     <option value="rnb">R&amp;B · 네오소울</option>
-     <option value="dnb">드럼앤베이스</option>
-     <option value="afro">아프로비트</option>
-     <option value="synthwave">신스웨이브</option>
-     <option value="rock">록 · 밴드</option>
-    </select>
-    <button type="button" class="daw-ezbtn ai" id="stEzBeat" title="누를 때마다 새로운 AI 4트랙 비트(드럼·베이스·코드·멜로디)를 즉시 생성하고 재생해요">✦ AI 비트 생성</button>
-    <button type="button" class="daw-ezbtn" id="stAiPromptBtn" aria-expanded="false" title="원하는 분위기·BPM·악기를 문장으로 입력해 AI 비트를 만들어요">💬 AI 프롬프트</button>
     <button type="button" class="daw-ezbtn" id="stEzVocal" title="보컬 녹음 트랙(R 대기) + UltraComp + 카운트인을 한 번에 세팅해요">🎙 보컬 녹음 준비</button>
     <button type="button" class="daw-ezbtn" id="stEzVoxFx" title="선택 트랙에 보컬 전용 EQ·UltraComp·리버브 체인을 한 번에 걸어요">✨ 보컬 선명하게</button>
     <button type="button" class="daw-ezbtn" id="stEzPunch" title="선택 트랙(또는 드럼·베이스 전체)에 펀치감 EQ + UltraComp를 걸어요">🔊 드럼·베이스 펀치</button>
     <button type="button" class="daw-ezbtn" id="stEzQuant" title="선택 MIDI 트랙의 모든 노트를 1/16 박자에 깔끔하게 맞춰요">🎯 박자 자동맞춤</button>
     <button type="button" class="daw-ezbtn" id="stEzMix" title="모든 트랙 볼륨·팬을 자동 밸런스하고 마스터 보호를 켜요">⚖ 원클릭 자동믹싱</button>
     <button type="button" class="daw-ezbtn gold" id="stEzDone" title="현재 믹스를 렌더링해 MS-9000 마스터링으로 바로 보내요">💿 마스터링 완성</button>
-   </div>
-   <div class="daw-aibeat" id="stAiBeatBar" hidden aria-label="AI 비트 프롬프트 생성기">
-    <div class="daw-aibeat-row">
-     <span class="daw-aibeat-tag">✦ KRONIX AI BEAT</span>
-     <input type="text" id="stAiBeatPrompt" class="daw-aiin" placeholder="원하는 비트를 적어 보세요 (예: 새벽 감성 몽환적인 로파이 84bpm, 강렬한 다크 트랩 144bpm, 신나는 여름 하우스)">
-     <button type="button" class="daw-ezbtn ai" id="stAiBeatGo">✦ 생성</button>
-     <button type="button" class="daw-ezbtn" id="stAiBeatVar" title="같은 장르·프롬프트로 다른 드럼·코드·멜로디 변주를 만들어요">🔄 다른 변주</button>
-     <button type="button" class="daw-ezbtn" id="stAiBeatClose" aria-label="AI 프롬프트 닫기">✕</button>
-    </div>
-    <div class="daw-aichips" id="stAiChips">
-     <button type="button" class="daw-aichip" data-p="강렬한 다크 트랩 144bpm 808 플럭">다크 트랩 144</button>
-     <button type="button" class="daw-aichip" data-p="새벽 감성 몽환적인 로파이 82bpm 일렉피아노">새벽 로파이 82</button>
-     <button type="button" class="daw-aichip" data-p="신나는 여름 클럽 하우스 125bpm 신스">여름 하우스 125</button>
-     <button type="button" class="daw-aichip" data-p="청량한 K-Pop 댄스 팝 120bpm 밝은 피아노">청량 K-Pop 120</button>
-     <button type="button" class="daw-aichip" data-p="부드러운 네오소울 R&B 86bpm 기타 일렉피아노">감성 R&amp;B 86</button>
-     <button type="button" class="daw-aichip" data-p="질주하는 리퀴드 드럼앤베이스 172bpm 패드">리퀴드 DnB 172</button>
-     <button type="button" class="daw-aichip" data-p="레트로 80s 신스웨이브 112bpm 아날로그 신스">신스웨이브 112</button>
-     <button type="button" class="daw-aichip" data-p="90년대 올드스쿨 붐뱁 힙합 90bpm 재즈 피아노">붐뱁 힙합 90</button>
-    </div>
    </div>
 
    <!-- 라이브 키보드 / Web MIDI 연주 바 -->
@@ -14419,334 +14372,7 @@ function stBindPhase3(){
   if(e.target===$('#stHubModal')){$('#stHubModal').hidden=true;return}
   const b=e.target.closest('[data-tpl]');if(b)stApplyHubTpl(b.dataset.tpl);
  });
- /* 초보자 원클릭 빠른 작업 바 (7종 + AI 비트 생성기) */
- const AI_BEAT_LAST={genre:'',prog:-1,groove:-1,seed:0};
- const AI_BEAT_STYLES={
-  trap:{
-   nm:'트랩 · 808',bpm:[134,148],mode:'minor',
-   bassInsts:['sub808','synth_bass','synth_bass2'],
-   chordInsts:['synth_pad','epiano','piano','pad'],
-   leadInsts:['pluck','bell','kalimba','flute','koto'],
-   progs:[[0,5,3,4],[0,3,5,4],[0,6,5,4],[0,5,6,4],[0,2,5,4]],
-   kicks:[[0,6,10],[0,3,10,14],[0,6,8,11],[0,7,10]],
-   snares:[[8],[8,15],[8,14]],
-   claps:[[8],[8,11]],
-   hats:['trap16','trapRoll','trapBounce'],
-   ohats:[[2,14],[6,14],[10]],
-   percs:[[3,11],[5,13],[14]],
-   comp:'pad',bassPat:'808',leadDens:0.55,rv:0.24,dl:0.18
-  },
-  boombap:{
-   nm:'붐뱁 힙합',bpm:[84,94],mode:'minor',
-   bassInsts:['bass','synth_bass'],
-   chordInsts:['epiano','piano','guitar','vibraphone'],
-   leadInsts:['flute','sax','vibraphone','epiano'],
-   progs:[[0,3,5,4],[0,5,3,4],[1,4,0,5],[0,6,3,4]],
-   kicks:[[0,7,8,10],[0,6,10],[0,3,8,10],[0,7,10,14]],
-   snares:[[4,12],[4,12,15],[4,9,12]],
-   claps:[[12],[]],
-   hats:['boom8','boom16'],
-   ohats:[[14],[6,14]],
-   percs:[[2,11],[7,15]],
-   comp:'jazz',bassPat:'walk',leadDens:0.42,rv:0.16,dl:0.08
-  },
-  lofi:{
-   nm:'Lo-Fi 칠',bpm:[74,86],mode:'dorian',
-   bassInsts:['bass','synth_bass'],
-   chordInsts:['epiano','epiano2','piano','guitar'],
-   leadInsts:['vibraphone','kalimba','flute','guitar','bell'],
-   progs:[[1,4,0,5],[0,3,1,4],[0,5,1,4],[3,4,2,5]],
-   kicks:[[0,7,10],[0,10],[0,6,10],[0,8,11]],
-   snares:[[4,12],[4,12,15]],
-   claps:[[4,12],[]],
-   hats:['lofi8','lofiSwing'],
-   ohats:[[14],[10]],
-   percs:[[3,13],[6]],
-   comp:'lofi',bassPat:'soft',leadDens:0.38,rv:0.30,dl:0.20
-  },
-  house:{
-   nm:'하우스 · EDM',bpm:[122,128],mode:'minor',
-   bassInsts:['synth_bass','synth_bass2','slap_bass'],
-   chordInsts:['piano','epiano','organ','synth'],
-   leadInsts:['synth','pluck','synth_brass','square_lead'],
-   progs:[[0,5,6,4],[0,3,5,4],[5,6,0,2],[0,6,3,4]],
-   kicks:[[0,4,8,12]],
-   snares:[[4,12],[]],
-   claps:[[4,12],[4,12,15]],
-   hats:['houseOff','house16'],
-   ohats:[[2,6,10,14]],
-   percs:[[3,7,11,15],[1,9,14]],
-   comp:'house',bassPat:'pump',leadDens:0.52,rv:0.20,dl:0.16
-  },
-  kpop:{
-   nm:'K-Pop · 팝',bpm:[114,126],mode:'major',
-   bassInsts:['synth_bass','slap_bass','bass'],
-   chordInsts:['piano','bright_piano','epiano','guitar'],
-   leadInsts:['pluck','synth','bell','kalimba','synth_brass'],
-   progs:[[0,4,5,3],[3,4,2,5],[5,3,0,4],[0,2,3,4]],
-   kicks:[[0,4,8,12],[0,3,6,8,12],[0,6,8,14]],
-   snares:[[4,12],[4,12,14]],
-   claps:[[4,12]],
-   hats:['pop16','houseOff'],
-   ohats:[[2,10,14],[6,14]],
-   percs:[[3,11],[7,15]],
-   comp:'pop',bassPat:'bounce',leadDens:0.60,rv:0.18,dl:0.14
-  },
-  rnb:{
-   nm:'R&B · 네오소울',bpm:[78,92],mode:'minor',
-   bassInsts:['bass','synth_bass'],
-   chordInsts:['epiano','epiano2','guitar','piano'],
-   leadInsts:['epiano','guitar','vibraphone','flute','bell'],
-   progs:[[1,4,0,5],[0,3,4,0],[3,2,1,4],[5,3,1,4]],
-   kicks:[[0,6,10],[0,3,10],[0,7,9,10]],
-   snares:[[4,12],[4,12,15]],
-   claps:[[4,12]],
-   hats:['rnb16','lofiSwing'],
-   ohats:[[14],[6]],
-   percs:[[2,9,14],[7,11]],
-   comp:'rnb',bassPat:'smooth',leadDens:0.44,rv:0.26,dl:0.15
-  },
-  dnb:{
-   nm:'드럼앤베이스',bpm:[168,176],mode:'minor',
-   bassInsts:['reese_bass','synth_bass2','synth_bass'],
-   chordInsts:['synth_pad','halo_pad','epiano','choir_pad'],
-   leadInsts:['pluck','supersaw','flute','bell'],
-   progs:[[0,5,3,6],[0,6,5,4],[5,3,0,4],[0,2,5,4]],
-   kicks:[[0,10],[0,10,14],[0,6,10]],
-   snares:[[4,12],[4,12,15],[4,7,12]],
-   claps:[[4,12],[]],
-   hats:['dnb16'],
-   ohats:[[2,10],[6,14]],
-   percs:[[7,9,15],[3,11]],
-   comp:'pad',bassPat:'reese',leadDens:0.48,rv:0.28,dl:0.22
-  },
-  afro:{
-   nm:'아프로비트',bpm:[102,112],mode:'major',
-   bassInsts:['bass','synth_bass'],
-   chordInsts:['guitar','epiano','kalimba','piano'],
-   leadInsts:['kalimba','marimba','pluck','flute','guitar'],
-   progs:[[0,4,5,3],[5,3,0,4],[0,3,4,4],[1,4,0,5]],
-   kicks:[[0,4,8,12],[0,6,8,14]],
-   snares:[[3,6,11,14],[3,10,14]],
-   claps:[[6,14],[4,12]],
-   hats:['afro16'],
-   ohats:[[14],[2,10]],
-   percs:[[2,5,9,13],[3,6,11]],
-   comp:'afro',bassPat:'bounce',leadDens:0.55,rv:0.20,dl:0.16
-  },
-  synthwave:{
-   nm:'신스웨이브',bpm:[106,118],mode:'minor',
-   bassInsts:['synth_bass','synth_bass2'],
-   chordInsts:['synth_pad','synth_brass','pad'],
-   leadInsts:['synth','square_lead','fifth_lead','pluck'],
-   progs:[[0,5,2,6],[0,6,5,4],[5,6,0,0],[0,3,5,4]],
-   kicks:[[0,4,8,12],[0,4,8,10,12]],
-   snares:[[4,12]],
-   claps:[[4,12]],
-   hats:['pop16','houseOff'],
-   ohats:[[2,6,10,14]],
-   percs:[[14,15]],
-   comp:'pad',bassPat:'arp8',leadDens:0.58,rv:0.32,dl:0.24
-  },
-  rock:{
-   nm:'록 · 밴드',bpm:[118,132],mode:'major',
-   bassInsts:['bass','slap_bass'],
-   chordInsts:['eguitar','overdrive_gtr','guitar','piano'],
-   leadInsts:['eguitar','dist_guitar','organ','synth'],
-   progs:[[0,4,5,3],[0,3,4,0],[5,3,0,4],[0,6,3,0]],
-   kicks:[[0,6,8,10],[0,2,8,10],[0,4,8,12]],
-   snares:[[4,12],[4,12,15]],
-   claps:[],
-   hats:['rock8'],
-   ohats:[[0,8],[14]],
-   percs:[[0]],
-   comp:'rock',bassPat:'drive8',leadDens:0.50,rv:0.16,dl:0.10
-  }
- };
- function stParseBeatPrompt(raw,forcedGenre){
-  const s=String(raw||'').trim(),sl=s.toLowerCase();
-  let g=forcedGenre&&forcedGenre!=='auto'?forcedGenre:'';
-  if(!g){
-   if(/트랩|trap|808|드릴|drill/.test(sl))g='trap';
-   else if(/붐뱁|boom|올드스쿨|oldschool|힙합|hip/.test(sl))g='boombap';
-   else if(/로파이|lo-?fi|칠|chill|새벽|공부|비오는/.test(sl))g='lofi';
-   else if(/하우스|house|edm|클럽|club|테크노|이디엠/.test(sl))g='house';
-   else if(/k-?pop|케이팝|팝|아이돌|청량|댄스/.test(sl))g='kpop';
-   else if(/r&b|알앤비|소울|soul|네오소울|재즈|jazz/.test(sl))g='rnb';
-   else if(/드럼앤|dnb|drum.*bass|리퀴드|정글/.test(sl))g='dnb';
-   else if(/아프로|afro|라틴|레게|bounce/.test(sl))g='afro';
-   else if(/신스웨이브|synthwave|레트로|80s|시티팝|시네마/.test(sl))g='synthwave';
-   else if(/록|락|rock|밴드|메탈|펑크|기타/.test(sl))g='rock';
-  }
-  const allKeys=Object.keys(AI_BEAT_STYLES);
-  if(!g){
-   const pool=allKeys.filter(k=>k!==AI_BEAT_LAST.genre);
-   g=pool[Math.floor(Math.random()*pool.length)]||'trap';
-  }
-  const st=AI_BEAT_STYLES[g]||AI_BEAT_STYLES.trap;
-  const bm=sl.match(/(\d{2,3})\s*(?:bpm|비피엠)?/);
-  let bpm=bm?clamp(+bm[1],60,200):Math.round(st.bpm[0]+Math.random()*(st.bpm[1]-st.bpm[0]));
-  let mode=st.mode;
-  if(/어둡|다크|dark|슬픈|쓸쓸|우울|긴장|마이너|minor/.test(sl))mode='minor';
-  else if(/밝|신나|청량|행복|여름|희망|메이저|major/.test(sl))mode='major';
-  else if(/몽환|새벽|감성|재즈|칠|chill|도리안|dorian/.test(sl))mode='dorian';
-  const km=s.match(/\b([A-G])(#|b)?\s*(m|min|maj)?\b/i);
-  const kMap={C:0,'C#':1,DB:1,D:2,'D#':3,EB:3,E:4,F:5,'F#':6,GB:6,G:7,'G#':8,AB:8,A:9,'A#':10,BB:10,B:11};
-  let root=km?kMap[(km[1]+(km[2]||'')).toUpperCase()]:[0,2,4,5,7,9,10][Math.floor(Math.random()*7)];
-  if(km&&km[3])mode=/^m(in)?$/i.test(km[3])?'minor':'major';
-  if(root==null)root=0;
-  let chordInst=null,leadInst=null,bassInst=null;
-  if(/일렉\s*피아노|로즈|epiano/.test(sl))chordInst='epiano';
-  else if(/피아노|piano/.test(sl))chordInst='piano';
-  else if(/어쿠스틱|통기타|기타|guitar/.test(sl))chordInst=/일렉|록|락/.test(sl)?'eguitar':'guitar';
-  else if(/패드|몽환|pad/.test(sl))chordInst='synth_pad';
-  else if(/오르간|organ/.test(sl))chordInst='organ';
-  if(/플럭|pluck/.test(sl))leadInst='pluck';
-  else if(/칼림바|kalimba/.test(sl))leadInst='kalimba';
-  else if(/벨|종|bell/.test(sl))leadInst='bell';
-  else if(/플루트|flute/.test(sl))leadInst='flute';
-  else if(/브라스|brass/.test(sl))leadInst='synth_brass';
-  else if(/신스|synth/.test(sl))leadInst='synth';
-  if(/808|서브|신스\s*베이스/.test(sl))bassInst='synth_bass';
-  else if(/슬랩|slap/.test(sl))bassInst='slap_bass';
-  const energy=/강렬|하드|클럽|신나|질주|파워|하드/.test(sl)?1.12:/잔잔|부드|새벽|칠|감성|미니멀/.test(sl)?0.88:1.0;
-  return {g,st,bpm,mode,root,chordInst,leadInst,bassInst,energy,prompt:s};
- }
- function stAiGenerateBeat(promptTxt,keepGenre){
-  const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
-  const gSel=$('#stAiGenre')?$('#stAiGenre').value:'auto';
-  const forced=keepGenre&&AI_BEAT_LAST.genre?AI_BEAT_LAST.genre:gSel;
-  const cfg=stParseBeatPrompt(promptTxt!=null?promptTxt:($('#stAiBeatPrompt')?$('#stAiBeatPrompt').value:''),forced);
-  const {g,st,bpm,mode,root,energy}=cfg;
-  const sc=MP_SCALES[mode]||MP_SCALES.minor;
-  const degNote=(deg,oct)=>12*(oct+1)+root+sc[((deg%7)+7)%7]+Math.floor(deg/7)*12;
-  let pi=Math.floor(Math.random()*st.progs.length);
-  if(g===AI_BEAT_LAST.genre&&pi===AI_BEAT_LAST.prog&&st.progs.length>1)pi=(pi+1)%st.progs.length;
-  const prog=st.progs[pi];
-  let gi=Math.floor(Math.random()*st.kicks.length);
-  if(g===AI_BEAT_LAST.genre&&gi===AI_BEAT_LAST.groove&&st.kicks.length>1)gi=(gi+1)%st.kicks.length;
-  AI_BEAT_LAST.genre=g;AI_BEAT_LAST.prog=pi;AI_BEAT_LAST.groove=gi;AI_BEAT_LAST.seed++;
-  const bassInst=cfg.bassInst||pick(st.bassInsts);
-  const chordInst=cfg.chordInst||pick(st.chordInsts);
-  const leadInst=cfg.leadInst||pick(st.leadInsts);
-  if(ST.rec.on)stRecStop();stStop();
-  const keepAudio=ST.tr.filter(t=>t.buf||t.type==='audio').slice(0,12);
-  ST_HIST.mute=true;ST.tr=[];ST.off=0;ST.sel=0;ST.slot=0;
-  ST.bpm=bpm;if($('#stBpm'))$('#stBpm').value=bpm;
-  const keyStr=NOTE_NMS[root]+' '+(mode==='major'?'maj':'min');
-  if($('#stKey')){const opt=[...$('#stKey').options].find(o=>o.value.toLowerCase()===keyStr.toLowerCase());if(opt)$('#stKey').value=opt.value}
-  /* 1) DRUMS (4마디 + 4마디 끝 필인 + 벨로시티 다이내믹) */
-  const dIdx=stAddMidiTrack('drums',false,true),dTr=ST.tr[dIdx];
-  dTr.nm=`DRUMS (${st.nm})`;
-  const kicks=st.kicks[gi]||[0,8],snares=pick(st.snares)||[4,12],claps=st.claps.length?pick(st.claps):[],ohats=pick(st.ohats)||[],percs=pick(st.percs)||[],hatStyle=pick(st.hats);
-  const vJit=(base,j=8)=>clamp(Math.round((base+(Math.random()*2-1)*j)*energy),38,126);
-  for(let bar=0;bar<4;bar++){
-   const o=bar*4;
-   kicks.forEach(s=>dTr.notes.push({p:36,s:o+s*0.25,d:0.22,v:vJit(s===0?120:108,5)}));
-   if(bar%2===1&&Math.random()<0.65)dTr.notes.push({p:36,s:o+14*0.25,d:0.2,v:vJit(96,6)});
-   snares.forEach(s=>dTr.notes.push({p:38,s:o+s*0.25,d:0.22,v:vJit(s===4||s===12||s===8?112:74,7)}));
-   claps.forEach(s=>dTr.notes.push({p:39,s:o+s*0.25,d:0.2,v:vJit(96,6)}));
-   if(hatStyle==='trap16'||hatStyle==='trapRoll'||hatStyle==='trapBounce'){
-    for(let s=0;s<16;s++){
-     if(hatStyle==='trapBounce'&&s%4===3&&Math.random()<0.45)continue;
-     dTr.notes.push({p:42,s:o+s*0.25,d:0.14,v:vJit(s%2===0?92:66,9)});
-     if(hatStyle==='trapRoll'&&(s===11||s===14||s===15)&&bar%2===1)dTr.notes.push({p:42,s:o+s*0.25+0.125,d:0.1,v:vJit(78,8)});
-    }
-   }else if(hatStyle==='houseOff'){
-    [2,6,10,14].forEach(s=>dTr.notes.push({p:42,s:o+s*0.25,d:0.18,v:vJit(96,6)}));
-   }else if(hatStyle==='boom8'||hatStyle==='lofi8'||hatStyle==='rock8'){
-    for(let s=0;s<16;s+=2)dTr.notes.push({p:42,s:o+s*0.25+(hatStyle==='lofi8'&&s%4===2?0.03:0),d:0.18,v:vJit(s%4===0?94:72,8)});
-   }else{
-    for(let s=0;s<16;s++)if(s%2===0||Math.random()<0.62)dTr.notes.push({p:42,s:o+s*0.25,d:0.14,v:vJit(s%4===0?94:66,9)});
-   }
-   ohats.forEach(s=>dTr.notes.push({p:46,s:o+s*0.25,d:0.35,v:vJit(88,7)}));
-   percs.forEach(s=>{if(bar%2===1||Math.random()<0.7)dTr.notes.push({p:49,s:o+s*0.25,d:0.2,v:vJit(84,8)})});
-   /* 4마디 끝 드럼 필인 */
-   if(bar===3){
-    [12,13.5,14.5,15].forEach((s,k)=>dTr.notes.push({p:k%2?38:49,s:o+s*0.25,d:0.18,v:vJit(88+k*8,4)}));
-   }
-  }
-  dTr.slots[1]=mkSlot('ultracomp',true,{th:-20,rt:3.5,at:14,rl:90,tr:2,eq:1,clip:25,ag:80,mix:90});
-  dTr.vol=-1;dTr.rv=0.07;
-  /* 2) BASS (킥과 맞물린 리듬 베이스라인) */
-  const bIdx=stAddMidiTrack(bassInst,false,true),bTr=ST.tr[bIdx];
-  bTr.nm=`BASS (${(ST_INSTS[bassInst]||{}).n||'Bass'})`;
-  prog.forEach((deg,bar)=>{
-   const o=bar*4,rt=degNote(deg,2),f5=degNote(deg+4,2),oct=rt+12;
-   if(st.bassPat==='808'){
-    const hits=kicks.length?kicks:[0,6,10];
-    hits.forEach((s,k)=>{const nx=hits[k+1]||16;bTr.notes.push({p:k===hits.length-1&&bar%2?oct:rt,s:o+s*0.25,d:Math.max(0.45,(nx-s)*0.25-0.06),v:vJit(114,5)})});
-   }else if(st.bassPat==='pump'){
-    [2,6,10,14].forEach((s,k)=>bTr.notes.push({p:k===3?f5:rt,s:o+s*0.25,d:0.42,v:vJit(106,5)}));
-   }else if(st.bassPat==='arp8'||st.bassPat==='drive8'){
-    for(let s=0;s<8;s++)bTr.notes.push({p:s%2&&st.bassPat==='arp8'?oct:s===7?f5:rt,s:o+s*0.5,d:0.44,v:vJit(s%2?94:108,5)});
-   }else if(st.bassPat==='reese'){
-    bTr.notes.push({p:rt,s:o,d:2.4,v:vJit(112,4)},{p:bar%2?f5:oct,s:o+2.5,d:1.4,v:vJit(104,5)});
-   }else{
-    const pat=st.bassPat==='bounce'?[[0,0.9,rt],[1.5,0.45,f5],[2,0.9,rt],[3.5,0.45,oct]]:[[0,1.4,rt],[2,0.9,rt],[3,0.85,bar%2?f5:degNote(deg+2,2)]];
-    pat.forEach(([s,d,p])=>bTr.notes.push({p,s:o+s,d,v:vJit(106,6)}));
-   }
-  });
-  bTr.slots[0]=mkSlot('eq3',true,{hp:30,lo:2.5,md:-1.5,hi:-1});
-  bTr.vol=-2;bTr.rv=0.04;
-  /* 3) CHORDS (7th/9th 보이싱 + 장르별 컴핑 리듬) */
-  const cIdx=stAddMidiTrack(chordInst,false,true),cTr=ST.tr[cIdx];
-  cTr.nm=`CHORDS (${(ST_INSTS[chordInst]||{}).n||'Chords'})`;
-  prog.forEach((deg,bar)=>{
-   const o=bar*4;
-   const ch=[degNote(deg,3),degNote(deg+2,3),degNote(deg+4,3),degNote(deg+6,3)].map(n=>n>74?n-12:n);
-   if(st.comp==='house'){
-    [0.5,1.5,2.5,3.5].forEach(s=>ch.forEach(p=>cTr.notes.push({p,s:o+s,d:0.32,v:vJit(86,7)})));
-   }else if(st.comp==='pop'||st.comp==='afro'){
-    [0,0.75,1.5,2.5,3.25].forEach((s,k)=>ch.forEach(p=>cTr.notes.push({p,s:o+s,d:k===2?0.75:0.4,v:vJit(k===0?92:78,7)})));
-   }else if(st.comp==='lofi'||st.comp==='rnb'||st.comp==='jazz'){
-    [[0,1.8,86],[2.25,1.5,76]].forEach(([s,d,bv])=>ch.forEach((p,j)=>cTr.notes.push({p,s:o+s+j*0.025,d,v:vJit(bv,7)})));
-   }else if(st.comp==='rock'){
-    for(let s=0;s<8;s++)ch.slice(0,3).forEach(p=>cTr.notes.push({p,s:o+s*0.5,d:0.42,v:vJit(s%2?76:92,6)}));
-   }else{
-    ch.forEach((p,j)=>cTr.notes.push({p,s:o+j*0.02,d:3.75,v:vJit(84,6)}));
-   }
-  });
-  cTr.vol=-4.5;cTr.pan=-0.16;cTr.rv=st.rv;cTr.dl=st.dl*0.5;
-  /* 4) LEAD / MELODY MOTIF (스케일 락 콜&리스폰스 탑라인) */
-  const lIdx=stAddMidiTrack(leadInst,false,true),lTr=ST.tr[lIdx];
-  lTr.nm=`MELODY (${(ST_INSTS[leadInst]||{}).n||'Lead'})`;
-  const motifSteps=[0,0.5,1,1.5,2,2.5,3,3.5].filter(()=>Math.random()<st.leadDens);
-  if(motifSteps.length<2)motifSteps.push(0,1.5,2.5);
-  const motifDegs=motifSteps.map((_,k)=>k===0?0:[0,2,3,4,5,7][Math.floor(Math.random()*6)]);
-  prog.forEach((deg,bar)=>{
-   const o=bar*4;
-   motifSteps.forEach((s,k)=>{
-    let dOff=motifDegs[k];
-    if(bar===1&&k===motifSteps.length-1)dOff+=2;
-    if(bar===3&&k===motifSteps.length-1)dOff=0;
-    const p=degNote(deg+dOff,4);
-    const nx=motifSteps[k+1]!=null?motifSteps[k+1]:4;
-    lTr.notes.push({p:clamp(p,60,86),s:o+s,d:Math.min(0.85,Math.max(0.22,(nx-s)*0.82)),v:vJit(k===0?96:82,9)});
-   });
-  });
-  lTr.vol=-5.5;lTr.pan=0.18;lTr.rv=Math.min(0.4,st.rv+0.08);lTr.dl=st.dl;
-  if(keepAudio.length)keepAudio.forEach(t=>ST.tr.push(t));
-  ST_HIST.mute=false;ST.sel=0;stBuild();stRender();stDraw();stRenderSeq();stPrDraw();stHistPush();_origDawSaveSoon();
-  $('#stHint').textContent=`✦ AI 비트 생성 완료 — [${st.nm} · ${bpm} BPM · ${keyStr}] 4트랙(드럼·${(ST_INSTS[bassInst]||{}).n}·${(ST_INSTS[chordInst]||{}).n}·${(ST_INSTS[leadInst]||{}).n})${keepAudio.length?` · 기존 오디오 ${keepAudio.length}트랙 유지`:''} · 다시 누르면 또 다른 비트가 나와요!`;
-  setTimeout(()=>{if(!ST.playing)stPlay(0)},80);
- }
- if($('#stEzBeat'))$('#stEzBeat').addEventListener('click',()=>stAiGenerateBeat(null,false));
- if($('#stAiPromptBtn'))$('#stAiPromptBtn').addEventListener('click',()=>{
-  const bar=$('#stAiBeatBar');if(!bar)return;
-  bar.hidden=!bar.hidden;$('#stAiPromptBtn').setAttribute('aria-expanded',String(!bar.hidden));
-  if(!bar.hidden&&$('#stAiBeatPrompt'))$('#stAiBeatPrompt').focus();
- });
- if($('#stAiBeatClose'))$('#stAiBeatClose').addEventListener('click',()=>{if($('#stAiBeatBar'))$('#stAiBeatBar').hidden=true;if($('#stAiPromptBtn'))$('#stAiPromptBtn').setAttribute('aria-expanded','false')});
- if($('#stAiBeatGo'))$('#stAiBeatGo').addEventListener('click',()=>stAiGenerateBeat($('#stAiBeatPrompt')?$('#stAiBeatPrompt').value:'',false));
- if($('#stAiBeatVar'))$('#stAiBeatVar').addEventListener('click',()=>stAiGenerateBeat($('#stAiBeatPrompt')?$('#stAiBeatPrompt').value:'',true));
- if($('#stAiBeatPrompt'))$('#stAiBeatPrompt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();stAiGenerateBeat(e.target.value,false)}});
- if($('#stAiChips'))$('#stAiChips').addEventListener('click',e=>{
-  const b=e.target.closest('.daw-aichip');if(!b)return;
-  const p=b.dataset.p||'';if($('#stAiBeatPrompt'))$('#stAiBeatPrompt').value=p;
-  if($('#stAiGenre'))$('#stAiGenre').value='auto';
-  stAiGenerateBeat(p,false);
- });
+ /* 초보자 원클릭 빠른 작업 바 (6종) */
  if($('#stEzVocal'))$('#stEzVocal').addEventListener('click',()=>{
   const idx=stAddRecTrack(true);
   if(idx>=0&&ST.tr[idx]){ST.tr[idx].slots[0]=mkSlot('eq3',true,{hp:90,lo:-1,md:1.5,hi:2});ST.tr[idx].slots[1]=mkSlot('ultracomp',true,{th:-18,rt:3,at:8,rl:140,tr:1,eq:2,clip:15,ag:80,mix:85});ST.tr[idx].rv=0.16;ST.cnt=true;if($('#stCnt'))$('#stCnt').setAttribute('aria-pressed','true');stRebuildGraph();stRender();stDraw();dawSaveSoon();$('#stHint').textContent='보컬 녹음 준비 완료! 하단 빨간 [● REC] 버튼만 누르면 4박 카운트인 후 바로 녹음돼요.'}
@@ -14780,7 +14406,7 @@ function stBindPhase3(){
   }
  });
  if($('#stEzDone'))$('#stEzDone').addEventListener('click',()=>{
-  if(!stHasAudio()){$('#stHint').textContent='먼저 [✦ AI 비트 생성]이나 오디오 스템을 넣어 주세요.';return}
+  if(!stHasAudio()){$('#stHint').textContent='먼저 오디오 스템을 넣거나 [+ MIDI]·[+ 드럼] 트랙을 추가해 주세요.';return}
   if($('#stSend'))$('#stSend').click();
  });
  stBindPhase5();
@@ -15042,7 +14668,6 @@ function stInitShortcuts(){
   if(k==='escape'){
    if($('#stKeyModal')&&!$('#stKeyModal').hidden){e.preventDefault();openKeyModal(false);return}
    if($('#stHubModal')&&!$('#stHubModal').hidden){e.preventDefault();$('#stHubModal').hidden=true;return}
-   if($('#stAiBeatBar')&&!$('#stAiBeatBar').hidden){e.preventDefault();$('#stAiBeatBar').hidden=true;if($('#stAiPromptBtn'))$('#stAiPromptBtn').setAttribute('aria-expanded','false');return}
    return;
   }
   if(isSpace(e)){
@@ -15053,7 +14678,7 @@ function stInitShortcuts(){
    if(ST.playing){stStop();stDraw();return}
    if(stHasAudio()){ST.pk=-99;stPlay();return}
    if(ST.met){ST.pk=-99;stPlay(ST.off,true);return}
-   if($('#stHint'))$('#stHint').textContent='재생할 오디오나 MIDI 노트가 없어요. [✦ AI 비트 생성]을 누르거나 피아노 롤에 노트를 넣어 보세요.';
+   if($('#stHint'))$('#stHint').textContent='재생할 오디오나 MIDI 노트가 없어요. 오디오 파일을 끌어다 놓거나 피아노 롤에 노트를 넣어 보세요.';
    return;
   }
   if(tg==='SELECT')return;
