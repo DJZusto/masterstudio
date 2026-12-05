@@ -10561,11 +10561,11 @@ $('#anPop').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  if(a==='go'){$('#anPop').hidden=true;anStop(false);anGo(s);return}
  if(a==='split'){const t=anSnap(ANS_T);if(t>s.a+1&&t<s.b-1){const n={...s,a:t,user:true};s.b=t;s.user=true;rs.sections.splice(ANS+1,0,n);anEdited()}return}
  if(a==='merge'){const nx=rs.sections[ANS+1];if(nx){s.b=nx.b;s.user=true;rs.sections.splice(ANS+1,1);anEdited()}return}
- if(a==='sp'){anStop(false);const it=spIt(S.name,S.orig);it.an=rs;SP.items.push(it);SP.sel=SP.items.length-1;$('#spSplit').value='sec';go('tools-speed');setTimeout(()=>{if(!PGP.tools)prog(0,'오디오 도구 전원을 켜면 이 곡 구성대로 나눌 수 있어요.');spUI();spRender()},60);$('#anPop').hidden=true}});
+ if(a==='sp'){anStop(false);const b0=anBuf(),nm0=r&&!r.cur?r.name:S.name;if(!b0)return;const it=spIt(nm0,b0);it.an=rs;SP.items.push(it);SP.sel=SP.items.length-1;$('#spSplit').value='sec';if(!PGP.tools)pgPower('tools',true);go('tools-speed');setTimeout(()=>{spUI();spRender()},60);$('#anPop').hidden=true}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#anPop').hidden){$('#anPop').hidden=true;ANS=-1;anDraw();return}if(e.code==='Space'&&!$('#pgAnalyze').hidden&&$('#helpView').hidden&&!e.target.closest('input,select,textarea,button')){if(!anBuf())return;e.preventDefault();if(ANP.playing)anStop(false);else anPlay()}});
 $('#anReset').addEventListener('click',()=>{const r=ANX,rs=r&&(r.store||r);if(!rs||!rs.auto)return;rs.sections=JSON.parse(JSON.stringify(rs.auto));rs.edited=false;const fc=rs.sections.find(x=>x.label==='chorus');rs.chorus=fc?{a:fc.a,b:fc.b}:null;if(r.cur&&typeof persistSoon==='function')persistSoon();$('#anPop').hidden=true;ANS=-1;anRender(r)});
 $('#anKeySel').addEventListener('change',e=>{const r=ANX,rs=r&&(r.store||r);if(!rs)return;const v=e.target.value;if(v){const [t,m]=v.split('|');rs.keyAdj={tonic:t,mode:m,margin:1}}else delete rs.keyAdj;if(r.cur&&typeof persistSoon==='function')persistSoon();anRender(r)});
-function anGo(s){const b=Math.min(s.b,s.a+45);dropPv(false);S.loop={a:s.a,b};loopUI();off=s.a;if(!PWR.on)power(true,true);go('master');setTimeout(()=>{drawAll();prog(100,`${SECN[s.label]||s.label} 구간(${tf(s.a)}~${tf(b)})을 반복하도록 잡았어요. 재생해 보세요.`)},50)}
+async function anGo(s){const b=Math.min(s.b,s.a+45),r=ANX;dropPv(false);if(!PWR.on)power(true,true);go('master');if(r&&!r.cur&&r.file){await openFiles([r.file])}S.loop={a:s.a,b};loopUI();off=s.a;setTimeout(()=>{drawAll();prog(100,`${SECN[s.label]||s.label} 구간(${tf(s.a)}~${tf(b)})을 반복하도록 잡았어요. 재생해 보세요.`)},50)}
 function anInferPreset(r){const rs=r.store||r,m=r.meta,bpm=rs.bpmAdj||rs.bpm||0,plr=m.TP-m.I,lra=m.LRA||0,c=rs.centroid||1800,b=(r.oA&&r.oA.bands)||(S.oA&&S.oA.bands);let g='bal';
  const ag=rs.ai&&rs.ai.genre?rs.ai.genre:'';
  if(/edm|하우스|테크노|일렉|클럽|댄스|house|techno|trance/i.test(ag))g='edm';
@@ -10627,7 +10627,7 @@ function clip(chs){let m=0;for(const x of chs)for(let i=0;i<x.length;i++){const 
 function envOf(chs,n){const x=chs[0],y=chs[1]||chs[0],st=x.length/n,o=new Float32Array(n);for(let i=0;i<n;i++){let m=0;const a=Math.floor(i*st),b=Math.min(x.length,Math.floor((i+1)*st));for(let j=a;j<b;j+=2){const v=(Math.abs(x[j])+Math.abs(y[j]))/2;if(v>m)m=v}o[i]=m}return o}
 function drawEnv(c,env,W,H,col){c.fillStyle=col;for(let x=0;x<W;x++){const v=env[Math.floor(x/W*env.length)]||0,h=Math.min(1,v)*(H/2-6);c.fillRect(x,H/2-h,1,2*h+1)}}
 function dropOn(el,cb){el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drag')});el.addEventListener('dragleave',()=>el.classList.remove('drag'));
- el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('drag');const pg=el.closest('.page.dev');if(pg&&!pg.classList.contains('devon')){e.stopPropagation();prog(0,'전원이 꺼져 있어요. 왼쪽 위 POWER를 먼저 켜 주세요.');return}if(e.dataTransfer.files.length){e.stopPropagation();cb([...e.dataTransfer.files])}})}
+ el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('drag');const pg=el.closest('.page.dev');if(pg&&!pg.classList.contains('devon')){const k=pg.id==='pgTools'?'tools':pg.id==='pgAnalyze'?'analyze':pg.id==='pgStems'?'stems':pg.id==='pgDaw'?'daw':'';if(k&&typeof pgPower==='function')pgPower(k,true)}if(e.dataTransfer.files.length){e.stopPropagation();cb([...e.dataTransfer.files])}})}
 
 /* ---------- 자르기 · 루프 ---------- */
 const CUT={buf:null,name:'',a:0,b:0,env:null,pos:null,lb:null};
