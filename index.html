@@ -6077,6 +6077,10 @@ body[data-pg=quick]{
 .pro-aichips button{background:#1d2027;border-color:#2e333e;color:#cfd5e0}
 .pro-aichips button:hover{background:#2a2e38;border-color:#f5c563;color:#f5c563}
 .pro-ailog{font:700 11px/1.2 "Barlow Semi Condensed","SUIT Variable",sans-serif;color:#ffd86b;white-space:nowrap}
+.ai-beta-note{flex:1 0 100%;display:flex;align-items:center;gap:6px;margin:2px 0 0;padding:5px 9px;border-radius:4px;background:#181c24;border:1px solid #2c3545;color:#aeb9cc;font:500 11px/1.35 "SUIT Variable",sans-serif}
+.ai-beta-note i{font:800 9.5px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.06em;padding:2px 5px;border-radius:3px;background:#2e2412;border:1px solid #6b5220;color:#ffd86b;flex:none;font-style:normal}
+.ai-beta-note.qm{background:#e7dfd0;border-color:#c6bba7;color:#4a4337}
+.ai-beta-note.qm i{background:#2d261c;border-color:#1a150f;color:#ffd86b}
 /* 퀵 콘솔 전원 OFF 시크 안내 배너 + 390px 모바일 헤더 최적화 */
 .qm-pwr-banner{display:none;align-items:center;justify-content:center;gap:9px;padding:9px 18px;background:linear-gradient(180deg,#1c1812,#12100c);border-bottom:1px solid #000;color:#e8dcc6;font-size:12px;font-weight:600;letter-spacing:.01em;cursor:pointer;transition:background .15s}
 .qm-pwr-banner:hover,.qm-pwr-banner:focus-visible{background:linear-gradient(180deg,#2a2216,#1b160f);outline:none}
@@ -6311,6 +6315,7 @@ section[aria-labelledby=h-rk] .rack .mh h3{font-size:11.5px;letter-spacing:-.02e
      </div>
      <span class="pro-ailog" id="proAiLog" hidden></span>
      <div class="ai-reason" id="proAiReason" hidden><b>✦ AI 사운드 엔지니어</b><p id="proAiReasonTxt"></p></div>
+     <p class="ai-beta-note"><i>BETA</i>AI 기능은 API 토큰이 소모되므로 정식 배포 전에는 사용이 일부 제한될 수 있어요. (제한 시 로컬 DSP 엔진으로 자동 전환)</p>
     </div>
     <div class="rack">
      <div class="mod" id="m0"><div class="mh"><span class="idx num">1</span><h3>톤 EQ</h3><span class="led" aria-hidden="true"></span><a class="q" href="#help-eq" aria-label="톤 EQ 도움말" title="톤 EQ이 소리를 어떻게 바꾸는지 보기">?</a><label class="sw"><input type="checkbox" id="by0" checked>켜짐</label></div>
@@ -6638,6 +6643,7 @@ section[aria-labelledby=h-rk] .rack .mh h3{font-size:11.5px;letter-spacing:-.02e
      <button type="button" data-dir="귀 편하고 부드럽게 치찰음 줄이기">귀 편하게</button>
      <button type="button" data-dir="더 넓고 화사한 공기감">넓고 화사하게</button>
     </div>
+    <p class="ai-beta-note qm"><i>BETA</i>AI 기능은 API 토큰이 소모되므로 정식 배포 전에는 사용이 일부 제한될 수 있어요. (제한 시 로컬 DSP 엔진으로 자동 전환)</p>
     <div class="qm-sliders">
      <div class="qm-sl"><label for="qmLo"><span>저음</span><output id="qmLoV">0.0 dB</output></label><input type="range" id="qmLo" min="-4" max="4" step="0.5" value="0"></div>
      <div class="qm-sl"><label for="qmMid"><span>보컬</span><output id="qmMidV">0.0 dB</output></label><input type="range" id="qmMid" min="-4" max="4" step="0.5" value="0"></div>
@@ -7185,6 +7191,7 @@ section[aria-labelledby=h-rk] .rack .mh h3{font-size:11.5px;letter-spacing:-.02e
  <input type="file" id="anFile" class="hid" accept="audio/*,video/*,.wav,.mp3,.flac,.m4a,.aac,.ogg,.mp4,.mov,.webm">
  <div class="devbody">
   <p class="qhint"><span class="hint" id="anHint">마스터링 화면에 연 곡을 분석하거나, 파일이 있으면 화면 어디든 끌어다 놓으세요</span></p>
+  <p class="ai-beta-note"><i>BETA</i>AI 곡 분석은 API 토큰이 소모되므로 정식 배포 전에는 사용이 일부 제한될 수 있어요. (제한 시 로컬 DSP 분석으로 자동 전환)</p>
   <div class="anempty" id="anEmpty"><p>곡을 열거나 여기에 끌어다 놓으면 템포, 조성, 곡 구성, 음량을 한눈에 보여 줘요.</p><label for="anFile" class="tb pri" tabindex="0">분석할 파일 열기</label></div>
   <div id="anOut" hidden>
    <div class="qrow">
