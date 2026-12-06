@@ -6272,6 +6272,163 @@ html[lang="en"] .tb{font-size:11.5px}
  #mxd0{order:1}#mxMix{order:2}#mxd1{order:3}#mxd2{order:4}#mxd3{order:5}
 }
 </style>
+<style id="ms-design-v5">
+/* ===== MASTER STUDIO design system v5 · Warm Obsidian ===== */
+:root{--ms-bg:#0b0e14;--ms-s1:#141822;--ms-s2:#1c2130;--ms-line:#262c3a;--ms-line2:#3a4152;--ms-t1:#ece8df;--ms-t2:#a7a49c;--ms-t3:#8f8b82;--ms-acc:#e8b856;--ms-acc-ink:#1a1408;--ms-font:"SUIT Variable","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+/* top bar */
+#appView>header.top,#helpView>header.top{background:var(--ms-s1)!important;background-image:none!important;border:0!important;border-bottom:1px solid var(--ms-line)!important;box-shadow:none!important;min-height:56px!important;padding-top:0!important;padding-bottom:0!important;column-gap:16px!important;font-family:var(--ms-font)!important}
+#appView>header.top .ver-badge{display:none!important}
+#appView>header.top .vtabs{display:flex!important;align-items:stretch!important;align-self:stretch!important;gap:0!important;background:none!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important;border-radius:0!important}
+#appView>header.top .vtabs a{order:var(--o,0);position:relative!important;display:flex!important;align-items:center!important;height:auto!important;min-height:56px!important;padding:0 12px!important;margin:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--ms-t2)!important;font:500 14px/1 var(--ms-font)!important;letter-spacing:0!important;text-transform:none!important;text-shadow:none!important;white-space:nowrap!important}
+#appView>header.top .vtabs a:hover{color:var(--ms-t1)!important}
+#appView>header.top .vtabs a[aria-current="page"]{color:var(--ms-t1)!important;box-shadow:inset 0 -2px 0 var(--ms-acc)!important}
+#appView>header.top .vtabs a:focus-visible{outline:2px solid var(--ms-acc)!important;outline-offset:-4px!important}
+.vtabs a[data-v=intro]{--o:0}.vtabs a[data-v=quick]{--o:1}.vtabs a[data-v=master]{--o:2}.vtabs a[data-v=stems]{--o:3}.vtabs a[data-v=daw]{--o:4}.vtabs a[data-v=lyric]{--o:5}.vtabs a[data-v=analyze]{--o:6}.vtabs a[data-v=tools]{--o:7}
+#appView>header.top .vtabs a[data-v=quick],#appView>header.top .vtabs a[data-v=stems],#appView>header.top .vtabs a[data-v=analyze]{margin-left:17px!important}
+#appView>header.top .vtabs a[data-v=quick]::before,#appView>header.top .vtabs a[data-v=stems]::before,#appView>header.top .vtabs a[data-v=analyze]::before{content:"";position:absolute;left:-9px;top:50%;width:1px;height:18px;margin-top:-9px;background:var(--ms-line)}
+#appView>header.top .beta-tag{position:static!important;display:inline-block!important;margin:0 0 0 6px!important;padding:2px 5px!important;background:none!important;border:1px solid var(--ms-line2)!important;border-radius:4px!important;color:var(--ms-t3)!important;font:600 11px/1 var(--ms-font)!important;letter-spacing:.02em!important;box-shadow:none!important;transform:none!important}
+#appView>header.top>.tb,#appView>header.top>label.tb,#appView>header.top>a.tb,#appView>header.top>.setw>.tb{display:inline-flex!important;align-items:center!important;height:36px!important;min-height:36px!important;padding:0 12px!important;background:none!important;border:0!important;border-radius:6px!important;box-shadow:none!important;color:var(--ms-t2)!important;font:500 14px/1 var(--ms-font)!important;letter-spacing:0!important;text-transform:none!important;text-shadow:none!important}
+#appView>header.top>.tb:hover,#appView>header.top>label.tb:hover,#appView>header.top>a.tb:hover,#appView>header.top>.setw>.tb:hover{background:var(--ms-s2)!important;color:var(--ms-t1)!important}
+#appView>header.top>.setw>.tb.icon{width:36px!important;padding:0!important;justify-content:center!important}
+#appView>header.top>a.tb[href="#help"]{margin-left:8px!important;position:relative}
+#appView>header.top>a.tb[href="#help"]::before{content:"";position:absolute;left:-5px;top:50%;width:1px;height:18px;margin-top:-9px;background:var(--ms-line)}
+#appView>header.top .tb:focus-visible,#appView>header.top label.tb:focus-visible{outline:2px solid var(--ms-acc)!important;outline-offset:2px!important}
+/* help bar */
+#helpView>header.top .brand small{color:var(--ms-t3)!important;font:500 13px/1 var(--ms-font)!important}
+#helpView>header.top .tb.pri{display:inline-flex!important;align-items:center!important;height:36px!important;padding:0 14px!important;background:var(--ms-acc)!important;border:0!important;border-radius:6px!important;box-shadow:none!important;color:var(--ms-acc-ink)!important;font:700 14px/1 var(--ms-font)!important;text-shadow:none!important}
+/* page title strip */
+.ms-ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;max-width:1440px;margin:0 auto 20px;padding:24px 24px 18px;border-bottom:1px solid var(--ms-line);font-family:var(--ms-font);box-sizing:border-box;text-align:left}
+.ms-ph h1{margin:0;color:var(--ms-t1);font:700 26px/1.2 var(--ms-font);letter-spacing:-.02em}
+.ms-ph-m{color:var(--ms-t3);font:500 13px/1 var(--ms-font)}
+.ms-ph p{flex:1 0 100%;margin:2px 0 0;color:var(--ms-t2);font:400 15px/1.6 var(--ms-font)}
+#pgMaster>.ms-ph{max-width:none}
+/* footer */
+#appView>footer.notes{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px 20px!important;padding:14px 24px!important;margin:0!important;background:var(--ms-bg)!important;background-image:none!important;border:0!important;border-top:1px solid var(--ms-line)!important;box-shadow:none!important;color:var(--ms-t3)!important;font:400 12px/1.6 var(--ms-font)!important;letter-spacing:0!important;text-transform:none!important}
+#appView>footer.notes>span{color:var(--ms-t3)!important;font:inherit!important}
+#appView>footer.notes a{color:var(--ms-t2)!important;text-decoration:underline!important;text-underline-offset:2px}
+#appView>footer.notes .ver-badge{margin-left:auto!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--ms-t3)!important;font:500 12px/1 var(--ms-font)!important}
+#appView>footer.notes .ver-badge i{display:none!important}
+/* help document */
+#helpView{background:var(--ms-bg)!important;color:var(--ms-t1)!important;font-family:var(--ms-font)!important}
+#helpView .hwrap{display:grid!important;grid-template-columns:220px minmax(0,720px)!important;justify-content:center!important;gap:56px!important;max-width:1120px!important;margin:0 auto!important;padding:32px 40px 64px!important;background:none!important}
+#helpView .hwrap>*{min-width:0!important}
+#helpView .toc{position:sticky!important;top:16px!important;align-self:start!important;display:flex!important;flex-direction:column!important;gap:2px!important;max-height:calc(100vh - 32px)!important;overflow:auto!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+#helpView .toc .toc-h{margin:20px 0 6px!important;padding:0 12px!important;color:var(--ms-t3)!important;font:600 12px/1.4 var(--ms-font)!important;letter-spacing:0!important;text-transform:none!important}
+#helpView .toc button{display:block!important;width:100%!important;text-align:left!important;padding:7px 12px!important;background:none!important;border:0!important;border-radius:6px!important;box-shadow:none!important;color:var(--ms-t2)!important;font:400 14px/1.4 var(--ms-font)!important;letter-spacing:0!important;white-space:normal!important}
+#helpView .toc button:hover,#helpView .toc button[aria-current],#helpView .toc button.on{background:var(--ms-s2)!important;color:var(--ms-t1)!important}
+#helpView .doc{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:#c9c5bc!important;font:400 16px/1.75 var(--ms-font)!important}
+#helpView .doc h1{margin:8px 0 0!important;color:var(--ms-t1)!important;font:700 36px/1.25 var(--ms-font)!important;letter-spacing:-.025em!important}
+#helpView .doc h2{margin:48px 0 12px!important;padding:0!important;border:0!important;color:var(--ms-t1)!important;font:700 22px/1.35 var(--ms-font)!important;letter-spacing:-.015em!important;background:none!important}
+#helpView .doc h3{color:var(--ms-t1)!important;font:700 17px/1.4 var(--ms-font)!important;letter-spacing:-.01em!important}
+#helpView .doc p,#helpView .doc li,#helpView .doc dd{color:#c9c5bc!important;font-size:16px!important;line-height:1.75!important}
+#helpView .doc b,#helpView .doc strong{color:var(--ms-t1)!important}
+#helpView .doc .lead2{font-size:17px!important;color:#c9c5bc!important}
+#helpView .doc .card,#helpView .doc .tip,#helpView .doc .ctl,#helpView .doc .faq,#helpView .doc .dict,#helpView .doc .fig2,#helpView .doc .demo{background:var(--ms-s1)!important;background-image:none!important;border:1px solid var(--ms-line)!important;border-left-width:1px!important;border-radius:8px!important;box-shadow:none!important;color:#c9c5bc!important}
+#helpView .doc .cards{gap:12px!important}
+#helpView .doc ol.steps4{list-style:none!important;padding:0!important;margin:16px 0 0!important;counter-reset:st}
+#helpView .doc ol.steps4>li{counter-increment:st;position:relative!important;display:block!important;padding:16px 0 16px 44px!important;margin:0!important;background:none!important;border:0!important;border-top:1px solid var(--ms-line)!important;border-radius:0!important;box-shadow:none!important}
+#helpView .doc ol.steps4>li::before{content:counter(st)!important;position:absolute!important;left:0!important;top:16px!important;width:28px!important;height:28px!important;display:grid!important;place-items:center!important;border:1px solid var(--ms-line2)!important;border-radius:6px!important;background:none!important;box-shadow:none!important;color:var(--ms-t1)!important;font:700 13px/1 var(--ms-font)!important}
+#helpView .doc ol.steps4>li>b{display:block!important;color:var(--ms-t1)!important;font:700 16px/1.4 var(--ms-font)!important}
+#helpView .doc ol.steps4>li>span{display:block!important;margin-top:4px!important;color:var(--ms-t2)!important;font-size:15px!important}
+#helpView .doc a{color:var(--ms-acc)!important}
+#helpView .doc p,#helpView .doc li,#helpView .doc dd,#helpView .doc td{overflow-wrap:anywhere!important}
+#helpView .doc .cards{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))!important}
+/* intro */
+body:has(#pgIntro:not([hidden])) #appView>header.top,body:has(#pgIntro:not([hidden])) #appView>footer.notes{display:none!important}
+#pgIntro.iv{display:block;max-width:none!important;margin:0!important;padding:0!important;background:var(--ms-bg)!important;color:var(--ms-t1)!important;font-family:var(--ms-font)!important}
+#pgIntro.iv[hidden]{display:none!important}
+#pgIntro .iv-wrap{max-width:1184px;margin:0 auto;padding:0 32px}
+#pgIntro .iv-hd{display:flex;align-items:center;gap:24px;height:64px}
+#pgIntro .iv-logo{margin-right:auto;color:var(--ms-t1);font:700 16px/1 var(--ms-font);letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+#pgIntro .iv-nav{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:28px}
+#pgIntro .iv-nav a,#pgIntro .iv-link{background:none;border:0;padding:0;color:var(--ms-t2);font:500 13px/1 var(--ms-font);text-decoration:none;cursor:pointer;white-space:nowrap}
+#pgIntro .iv-nav a:hover,#pgIntro .iv-link:hover{color:var(--ms-t1)}
+#pgIntro .iv-hd{position:relative}
+#pgIntro .iv-acts{display:flex;align-items:center;gap:20px}
+#pgIntro .iv-btn{display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:6px;background:var(--ms-t1);color:var(--ms-bg);font:700 14px/1 var(--ms-font);text-decoration:none;white-space:nowrap}
+#pgIntro .iv-btn.sm{height:32px;padding:0 14px;font-size:13px}
+#pgIntro .iv-btn:hover{background:#fff}
+#pgIntro a:focus-visible,#pgIntro button:focus-visible{outline:2px solid var(--ms-acc);outline-offset:3px;border-radius:4px}
+#pgIntro .iv-hero{padding:112px 0 24px;text-align:center}
+#pgIntro .iv-hero h1{margin:0;color:var(--ms-t1);font:700 clamp(34px,5vw,52px)/1.18 var(--ms-font);letter-spacing:-.035em}
+#pgIntro h1 span,#pgIntro h2 span{color:var(--ms-t3)}
+#pgIntro .iv-hero>p{margin:20px auto 0;max-width:520px;color:var(--ms-t2);font:400 15px/1.7 var(--ms-font)}
+#pgIntro .iv-hero>.iv-btn{margin-top:28px}
+#pgIntro .iv-wavebox{position:relative;margin:64px auto 0;max-width:1160px}
+#pgIntro .iv-wave{display:block;width:100%;height:auto;overflow:visible}
+#pgIntro .iv-bands{position:relative;height:20px;margin-top:8px;color:var(--ms-t3);font:400 12px/1 var(--ms-font)}
+#pgIntro .iv-bands span{position:absolute;transform:translateX(-50%)}
+#pgIntro .iv-sec{padding-top:120px}
+#pgIntro #intro-devices{padding-top:72px}
+#pgIntro .iv-strip-t{margin:0;text-align:center;color:var(--ms-t2);font:400 14px/1.6 var(--ms-font)}
+#pgIntro .iv-strip-t b{color:var(--ms-t1);font-weight:600}
+#pgIntro .iv-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-top:32px;border-top:1px solid var(--ms-line);border-left:1px solid var(--ms-line)}
+#pgIntro .iv-brand{height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-right:1px solid var(--ms-line);border-bottom:1px solid var(--ms-line);text-decoration:none}
+#pgIntro .iv-brand b{color:#d8d4cb;font:700 13px/1.2 var(--ms-font);letter-spacing:.02em}
+#pgIntro .iv-brand span{color:var(--ms-t3);font:400 12px/1.2 var(--ms-font)}
+#pgIntro .iv-brand:hover{background:var(--ms-s1)}
+#pgIntro h2{margin:0;color:var(--ms-t1);font:700 clamp(26px,3.2vw,32px)/1.25 var(--ms-font);letter-spacing:-.03em}
+#pgIntro .iv-lead{margin:16px 0 0;max-width:640px;color:var(--ms-t2);font:400 15px/1.7 var(--ms-font)}
+#pgIntro .iv-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:56px}
+#pgIntro .iv-tile{display:block;text-decoration:none}
+#pgIntro .iv-ico{height:200px;display:grid;place-items:center;background:linear-gradient(var(--ms-bg),var(--ms-s1));border:1px solid var(--ms-line);border-radius:8px;transition:border-color .2s}
+#pgIntro .iv-tile:hover .iv-ico{border-color:var(--ms-line2)}
+#pgIntro .iv-ico svg{width:120px;height:96px;fill:none;stroke:#d8d4cb;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+#pgIntro .iv-ico svg .f{fill:#d8d4cb;stroke:none}
+#pgIntro .iv-tile b{display:block;margin-top:16px;color:var(--ms-t1);font:700 15px/1.4 var(--ms-font)}
+#pgIntro .iv-tile p{margin:6px 0 0;color:var(--ms-t2);font:400 13px/1.6 var(--ms-font)}
+#pgIntro .iv-shot{margin-top:48px;padding:clamp(16px,3vw,48px);background:var(--ms-s1);border:1px solid var(--ms-line);border-radius:8px}
+#pgIntro .iv-shot img{display:block;width:100%;height:auto;border-radius:8px}
+#pgIntro .iv-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:120px;padding:32px 0;border-top:1px solid var(--ms-line)}
+#pgIntro .iv-fact{padding:8px 24px;border-left:1px solid var(--ms-line)}
+#pgIntro .iv-fact b{color:var(--ms-t1);font:700 15px/1.4 var(--ms-font)}
+#pgIntro .iv-fact p{margin:6px 0 0;color:var(--ms-t2);font:400 13px/1.6 var(--ms-font)}
+#pgIntro .iv-ft{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:64px;padding:24px 0 40px;border-top:1px solid var(--ms-line);color:var(--ms-t3);font:400 12px/1.6 var(--ms-font)}
+#pgIntro .iv-ftl{margin-left:auto;display:flex;gap:20px}
+#pgIntro .iv-ftl a{color:var(--ms-t2);text-decoration:none}
+#pgIntro .iv-ftl a:hover{color:var(--ms-t1)}
+@media (max-width:900px){#pgIntro .iv-nav,#pgIntro #introDemoCta{display:none}#pgIntro .iv-wrap{padding:0 20px}#pgIntro .iv-hero{padding-top:72px}#pgIntro .iv-sec{padding-top:88px}}
+@media (max-width:760px){
+ #appView>header.top{flex-wrap:wrap!important;row-gap:0!important;padding-left:12px!important;padding-right:6px!important}
+ #appView>header.top .vtabs{order:50!important;flex:1 0 100%!important;width:auto!important;max-width:none!important;overflow-x:auto!important;scrollbar-width:none;margin:0 -6px 0 -12px!important;padding:0 6px!important;border-top:1px solid var(--ms-line)!important;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+ #appView>header.top .vtabs a{min-height:46px!important}
+ #appView>header.top>.tb,#appView>header.top>label.tb,#appView>header.top>a.tb{padding:0 8px!important;font-size:13px!important}
+ #appView>header.top>a.tb[href="#help"]::before{display:none}
+ .ms-ph{padding:18px 16px 14px;margin-bottom:14px}
+ .ms-ph h1{font-size:22px}
+ .ms-ph p{font-size:14px}
+ #helpView .hwrap{grid-template-columns:minmax(0,1fr)!important;gap:24px!important;padding:20px 16px 48px!important}
+ #helpView .toc{position:static!important;max-height:none!important;flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:4px!important;scrollbar-width:none}
+ #helpView .toc .toc-h{display:none!important}
+ #helpView .toc button{width:auto!important;white-space:nowrap!important;flex:none!important}
+ #helpView .doc h1{font-size:28px!important}
+}
+#appView>header.top>input[type=file]{position:absolute!important}
+@media (min-width:761px) and (max-width:1560px){
+ #appView>header.top{column-gap:8px!important}
+ #appView>header.top .vtabs a{padding:0 9px!important}
+}
+@media (min-width:761px) and (max-width:1239px){
+ #appView>header.top{flex-wrap:wrap!important;row-gap:0!important}
+ #appView>header.top .vtabs{order:50!important;flex:1 0 100%!important;width:auto!important;max-width:none!important;overflow-x:auto!important;scrollbar-width:none;margin:0!important;padding:0!important;border-top:1px solid var(--ms-line)!important}
+ #appView>header.top .vtabs a{min-height:46px!important}
+}
+@media (min-width:761px) and (max-width:1399px){
+ html[lang=en] #appView>header.top{flex-wrap:wrap!important;row-gap:0!important}
+ html[lang=en] #appView>header.top .vtabs{order:50!important;flex:1 0 100%!important;width:auto!important;max-width:none!important;overflow-x:auto!important;scrollbar-width:none;margin:0!important;padding:0!important;border-top:1px solid var(--ms-line)!important}
+ html[lang=en] #appView>header.top .vtabs a{min-height:46px!important}
+}
+@media (prefers-reduced-motion:reduce){#pgIntro .iv-ico{transition:none}}
+.ms-ph{width:auto!important;max-width:none!important}
+#pgLyric .devttl{display:flex!important;align-items:baseline!important;gap:10px!important}
+.ms-ph:has(+ .page[hidden]),.ms-ph:has(+ [hidden]){display:none!important}
+.ms-ph[data-for=pgQuick]{max-width:1008px!important;margin-left:auto!important;margin-right:auto!important;padding-left:0!important;padding-right:0!important}
+.ms-ph[data-for=pgDaw],.ms-ph[data-for=pgStems],.ms-ph[data-for=pgLyric]{margin-left:14px!important;margin-right:14px!important;padding-left:0!important;padding-right:0!important}
+.ms-ph[data-for=pgAnalyze]{margin-left:26px!important;margin-right:26px!important;padding-left:0!important;padding-right:0!important}
+.ms-ph[data-for=pgTools]{margin-left:42px!important;margin-right:42px!important;padding-left:0!important;padding-right:0!important}
+@media (max-width:760px){.ms-ph[data-for]{margin-left:16px!important;margin-right:16px!important}}
+
+</style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-40CHXKV25K"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());if(/^https?:/.test(location.protocol))gtag("config","G-40CHXKV25K",{anonymize_ip:true});</script>
 <script>window.msTrack=function(ev,params){if(typeof window.gtag==='function')window.gtag('event',ev,params||{})};</script>
@@ -6457,13 +6614,13 @@ html[lang="en"] .tb{font-size:11.5px}
      <div class="pre"><select id="preSel" aria-label="내 프리셋"><option value="">내 프리셋</option></select><button class="tb" id="preSave" title="지금 설정을 이름 붙여 저장">저장</button><button class="x" id="preMore" aria-expanded="false" aria-controls="preMenu">더보기</button>
       <div class="premenu pn" id="preMenu" hidden><button class="x" id="preDel">고른 프리셋 지우기</button><button class="x" id="preExp">프리셋 내보내기 (파일)</button><label class="x" for="preImp" tabindex="0">프리셋 가져오기</label><input type="file" id="preImp" accept=".json,application/json" hidden></div>
       <form class="prename" id="preName" hidden><input type="text" id="preIn" maxlength="30" placeholder="프리셋 이름 (예: 내 발라드)" aria-label="프리셋 이름"><button class="tb pri">저장</button><button type="button" class="x" id="preCancel">취소</button></form></div>
-     <button type="button" class="tb ai-tune-btn" id="aiTuneBtn" title="곡의 장르 DNA·협대역 공명·M/S 밸런스·다이내믹을 심층 분석해 MS-9000 체인 전체를 자동 튜닝합니다">✦ AI AUTO TUNE</button>
+     <button type="button" class="tb ai-tune-btn" id="aiTuneBtn" title="곡의 장르 DNA·협대역 공명·M/S 밸런스·다이내믹을 심층 분석해 MS-9000 체인 전체를 자동 튜닝합니다">AI AUTO TUNE</button>
      <button type="button" class="tb" id="resetChain" title="마스터링 체인 6개 모듈과 정밀 처리를 0(중립)으로 초기화합니다">체인 리셋</button>
      <label class="sw" style="margin-left:auto"><input type="checkbox" id="adv" checked>세부 조절</label>
     </div>
     <div class="pro-aidir-bar" aria-label="AI 사운드 디렉터">
      <form class="pro-aidir" id="proAiDirForm" autocomplete="off">
-      <span class="ai-badge" aria-hidden="true">✦ AI 디렉터</span>
+      <span class="ai-badge" aria-hidden="true">AI 디렉터</span>
       <input type="text" id="proAiDirIn" maxlength="120" placeholder="원하는 사운드를 편하게 적어 주세요 — 예: 보컬은 촉촉하게, 킥은 탱글하게, 유튜브용" aria-label="프로 콘솔 AI 사운드 디렉팅">
       <button type="submit" class="tb ai-tune-btn">AI 적용</button>
      </form>
@@ -6476,7 +6633,7 @@ html[lang="en"] .tb{font-size:11.5px}
       <button type="button" data-dir="더 넓고 화사한 공기감">넓고 화사하게</button>
      </div>
      <span class="pro-ailog" id="proAiLog" hidden></span>
-     <div class="ai-reason" id="proAiReason" hidden><b>✦ AI 사운드 엔지니어</b><p id="proAiReasonTxt"></p></div>
+     <div class="ai-reason" id="proAiReason" hidden><b>AI 사운드 엔지니어</b><p id="proAiReasonTxt"></p></div>
      <p class="ai-beta-note"><i>BETA</i>AI 기능은 API 토큰이 소모되므로 정식 배포 전에는 사용이 일부 제한될 수 있어요. (제한 시 로컬 DSP 엔진으로 자동 전환)</p>
     </div>
     <div class="rack">
@@ -6626,99 +6783,102 @@ html[lang="en"] .tb{font-size:11.5px}
 
 </div>
 </div>
-<section id="pgIntro" class="page intro-page" hidden aria-label="MASTER STUDIO 소개">
-<div class="intro-wrap">
- <header class="in-hd">
-  <nav class="in-nav" aria-label="소개 메뉴">
+<section id="pgIntro" class="page intro-page iv" hidden aria-label="MASTER STUDIO 소개">
+<div class="iv-wrap">
+ <header class="iv-hd">
+  <a href="#intro" class="iv-logo">Master Studio</a>
+  <nav class="iv-nav" aria-label="소개 메뉴">
    <a href="#intro-devices">장비</a>
-   <a href="#intro-dev01">마스터링</a>
-   <a href="#intro-dev02">MIXBOX</a>
-   <a href="#intro-dev06">리릭비디오</a>
+   <a href="#intro-ai">AI 디렉터</a>
+   <a href="#intro-lyric">리릭비디오</a>
    <a href="#intro-facts">사양</a>
+   <a href="#help">도움말</a>
   </nav>
-  <div class="in-hd-acts">
-   <button type="button" class="in-btn" id="introSupBtn">후원하기</button>
-   <a href="#quick" class="in-btn pri" id="introOpenTop">스튜디오 열기</a>
+  <div class="iv-acts">
+   <button type="button" class="iv-link" id="introSupBtn" hidden>후원하기</button>
+   <a href="#quick" data-demo="1" class="iv-link" id="introDemoCta">데모 듣기</a>
+   <a href="#quick" class="iv-btn sm" id="introOpenTop">스튜디오 열기</a>
   </div>
  </header>
- <div class="in-main">
-  <section class="in-hero">
-   <div class="in-hero-copy">
-    <p class="in-eyebrow">WARM OBSIDIAN ANALOG SUITE · BY ZUSTO</p>
-    <h1 id="introHeroH1">곡 파일 하나 올리면<br>마스터링까지 끝.</h1>
-    <p class="in-hero-sub" id="introHeroSub">브라우저에서 바로.</p>
-    <p class="in-hero-desc" id="introHeroDesc">작업실 아웃보드 장비를 만지는 감성 그대로 만들었어요. 마스터링, DJ 믹스, 곡 분석, 편집, DAW, 그리고 1080p 가사 영상까지 한 곳에서 끝납니다.</p>
-    <div class="in-hero-acts">
-     <a href="#quick" class="in-btn pri" id="introOpenCta">스튜디오 열기</a>
-     <a href="#quick" data-demo="1" class="in-btn" id="introDemoCta">데모 곡으로 먼저 듣기</a>
-    </div>
-   </div>
-   <div class="in-hero-art">
-    <div class="in-frame"><img src="./intro/mini.jpg" alt="MS-9000 MINI 마스터링 콘솔"></div>
-   </div>
-  </section>
 
-  <section id="intro-dev01" class="in-row">
-   <div class="in-row-media"><div class="in-frame"><img loading="lazy" src="./intro/intro_1.jpg" alt="MS-9000 · 마스터링 화면"></div></div>
-   <div class="in-row-text"><p class="in-num">01</p><p class="in-tag">MS-9000 · PRO MASTERING</p><h3>장르만 고르고 실행.</h3><p>곡을 넣으면 먼저 들어 보고 고칠 곳을 표시해요. 원본과 결과는 같은 음량으로 맞춰 비교하고, 리니어 페이즈 EQ · FLAC 24비트 · 메타데이터 태그까지 지원해요.</p></div>
-  </section>
+ <section class="iv-hero">
+  <h1 id="introHeroH1">모든 곡에는<br><span>마지막 한 단계가 있다.</span></h1>
+  <p id="introHeroDesc">곡을 넣으면 마스터링까지 끝납니다.<br>설치 없이 브라우저에서, 작업은 이 기기 안에서.</p>
+  <a href="#quick" class="iv-btn" id="introOpenCta">스튜디오 열기</a>
+  <div class="iv-wavebox">
+   <svg class="iv-wave" viewBox="0 0 1160 340" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+<defs><filter id="ivGlow" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="4" result="b"></feGaussianBlur><feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter></defs>
+<line x1="0" x2="1160" y1="50" y2="50" stroke="#ffffff" stroke-opacity=".07" stroke-dasharray="3 6"></line><line x1="0" x2="1160" y1="110" y2="110" stroke="#ffffff" stroke-opacity=".07" stroke-dasharray="3 6"></line><line x1="0" x2="1160" y1="230" y2="230" stroke="#ffffff" stroke-opacity=".07" stroke-dasharray="3 6"></line><line x1="0" x2="1160" y1="290" y2="290" stroke="#ffffff" stroke-opacity=".07" stroke-dasharray="3 6"></line><line y1="20" y2="320" x1="145" x2="145" stroke="#ffffff" stroke-opacity=".06" stroke-dasharray="3 6"></line><line y1="20" y2="320" x1="290" x2="290" stroke="#ffffff" stroke-opacity=".06" stroke-dasharray="3 6"></line><line y1="20" y2="320" x1="435" x2="435" stroke="#ffffff" stroke-opacity=".06" stroke-dasharray="3 6"></line><line y1="20" y2="320" x1="580" x2="580" stroke="#ffffff" stroke-opacity=".06" stroke-dasharray="3 6"></line><line y1="20" y2="320" x1="725" x2="725" stroke="#ffffff" stroke-opacity=".06" stroke-dasharray="3 6"></line><line y1="20" y2="320" x1="870" x2="870" stroke="#ffffff" stroke-opacity=".06" stroke-dasharray="3 6"></line><line y1="20" y2="320" x1="1015" x2="1015" stroke="#ffffff" stroke-opacity=".06" stroke-dasharray="3 6"></line>
+<line x1="0" x2="1160" y1="170" y2="170" stroke="#ffffff" stroke-opacity=".5" stroke-width="1"></line>
+<circle cx="584" cy="206.3" r="1" fill="#fff" fill-opacity="0.24"></circle><circle cx="656" cy="181.5" r="0.6" fill="#fff" fill-opacity="0.34"></circle><circle cx="386" cy="169.8" r="0.6" fill="#fff" fill-opacity="0.19"></circle><circle cx="619" cy="162.9" r="0.6" fill="#fff" fill-opacity="0.31"></circle><circle cx="448" cy="188.8" r="0.6" fill="#fff" fill-opacity="0.38"></circle><circle cx="504" cy="153.9" r="1" fill="#fff" fill-opacity="0.44"></circle><circle cx="512" cy="166.7" r="1.2" fill="#fff" fill-opacity="0.44"></circle><circle cx="614" cy="162.9" r="0.6" fill="#fff" fill-opacity="0.48"></circle><circle cx="917" cy="175.2" r="0.6" fill="#fff" fill-opacity="0.30"></circle><circle cx="480" cy="171.4" r="0.6" fill="#fff" fill-opacity="0.40"></circle><circle cx="433" cy="155.3" r="0.6" fill="#fff" fill-opacity="0.33"></circle><circle cx="949" cy="179.2" r="1" fill="#fff" fill-opacity="0.47"></circle><circle cx="668" cy="161.6" r="0.8" fill="#fff" fill-opacity="0.24"></circle><circle cx="390" cy="157.4" r="1.2" fill="#fff" fill-opacity="0.18"></circle><circle cx="741" cy="163.9" r="0.6" fill="#fff" fill-opacity="0.40"></circle><circle cx="495" cy="165.6" r="0.8" fill="#fff" fill-opacity="0.28"></circle><circle cx="328" cy="152.5" r="0.8" fill="#fff" fill-opacity="0.15"></circle><circle cx="751" cy="174.1" r="0.6" fill="#fff" fill-opacity="0.43"></circle><circle cx="463" cy="159.6" r="1" fill="#fff" fill-opacity="0.34"></circle><circle cx="432" cy="171.5" r="0.8" fill="#fff" fill-opacity="0.27"></circle><circle cx="812" cy="178.1" r="1" fill="#fff" fill-opacity="0.33"></circle><circle cx="850" cy="136.7" r="1.2" fill="#fff" fill-opacity="0.55"></circle><circle cx="924" cy="182.5" r="1" fill="#fff" fill-opacity="0.53"></circle><circle cx="884" cy="189.2" r="1" fill="#fff" fill-opacity="0.50"></circle><circle cx="505" cy="160.3" r="1.2" fill="#fff" fill-opacity="0.31"></circle><circle cx="904" cy="198.8" r="1.2" fill="#fff" fill-opacity="0.31"></circle><circle cx="521" cy="155.6" r="1.2" fill="#fff" fill-opacity="0.28"></circle><circle cx="568" cy="169.3" r="1" fill="#fff" fill-opacity="0.49"></circle><circle cx="993" cy="191.9" r="0.6" fill="#fff" fill-opacity="0.51"></circle><circle cx="498" cy="183.1" r="1.2" fill="#fff" fill-opacity="0.31"></circle><circle cx="631" cy="165.9" r="1.2" fill="#fff" fill-opacity="0.45"></circle><circle cx="689" cy="161.0" r="0.6" fill="#fff" fill-opacity="0.48"></circle><circle cx="425" cy="202.0" r="0.8" fill="#fff" fill-opacity="0.54"></circle><circle cx="351" cy="174.8" r="1" fill="#fff" fill-opacity="0.46"></circle><circle cx="503" cy="171.5" r="1.2" fill="#fff" fill-opacity="0.52"></circle><circle cx="866" cy="163.6" r="0.6" fill="#fff" fill-opacity="0.17"></circle><circle cx="528" cy="154.8" r="0.8" fill="#fff" fill-opacity="0.41"></circle><circle cx="541" cy="174.3" r="0.8" fill="#fff" fill-opacity="0.22"></circle><circle cx="378" cy="175.8" r="1" fill="#fff" fill-opacity="0.45"></circle><circle cx="760" cy="168.4" r="0.8" fill="#fff" fill-opacity="0.27"></circle><circle cx="316" cy="165.1" r="0.8" fill="#fff" fill-opacity="0.41"></circle><circle cx="833" cy="177.5" r="1.2" fill="#fff" fill-opacity="0.37"></circle><circle cx="336" cy="173.7" r="1.2" fill="#fff" fill-opacity="0.32"></circle><circle cx="374" cy="166.9" r="0.8" fill="#fff" fill-opacity="0.29"></circle><circle cx="722" cy="175.6" r="1" fill="#fff" fill-opacity="0.47"></circle><circle cx="576" cy="172.7" r="1.2" fill="#fff" fill-opacity="0.30"></circle><circle cx="555" cy="160.4" r="1" fill="#fff" fill-opacity="0.29"></circle><circle cx="754" cy="174.3" r="1" fill="#fff" fill-opacity="0.20"></circle><circle cx="194" cy="169.6" r="0.8" fill="#fff" fill-opacity="0.19"></circle><circle cx="764" cy="161.7" r="1.2" fill="#fff" fill-opacity="0.32"></circle><circle cx="379" cy="193.8" r="0.6" fill="#fff" fill-opacity="0.20"></circle><circle cx="166" cy="180.8" r="1.2" fill="#fff" fill-opacity="0.54"></circle><circle cx="459" cy="170.3" r="1.2" fill="#fff" fill-opacity="0.54"></circle><circle cx="561" cy="176.7" r="0.8" fill="#fff" fill-opacity="0.21"></circle><circle cx="683" cy="168.8" r="1.2" fill="#fff" fill-opacity="0.18"></circle><circle cx="562" cy="169.3" r="0.8" fill="#fff" fill-opacity="0.24"></circle><circle cx="888" cy="160.3" r="1" fill="#fff" fill-opacity="0.53"></circle><circle cx="337" cy="157.8" r="1.2" fill="#fff" fill-opacity="0.43"></circle><circle cx="636" cy="173.5" r="0.8" fill="#fff" fill-opacity="0.31"></circle><circle cx="618" cy="188.7" r="0.6" fill="#fff" fill-opacity="0.36"></circle><circle cx="770" cy="169.7" r="1" fill="#fff" fill-opacity="0.41"></circle><circle cx="780" cy="159.4" r="0.8" fill="#fff" fill-opacity="0.37"></circle><circle cx="823" cy="172.6" r="1" fill="#fff" fill-opacity="0.17"></circle><circle cx="746" cy="197.3" r="1.2" fill="#fff" fill-opacity="0.18"></circle><circle cx="598" cy="184.6" r="1" fill="#fff" fill-opacity="0.24"></circle><circle cx="791" cy="172.7" r="1.2" fill="#fff" fill-opacity="0.29"></circle><circle cx="536" cy="171.0" r="1" fill="#fff" fill-opacity="0.45"></circle><circle cx="384" cy="169.7" r="0.8" fill="#fff" fill-opacity="0.27"></circle><circle cx="640" cy="160.8" r="0.8" fill="#fff" fill-opacity="0.26"></circle><circle cx="656" cy="165.7" r="1.2" fill="#fff" fill-opacity="0.39"></circle><circle cx="798" cy="160.2" r="0.6" fill="#fff" fill-opacity="0.53"></circle><circle cx="718" cy="181.1" r="0.8" fill="#fff" fill-opacity="0.16"></circle><circle cx="338" cy="161.8" r="0.6" fill="#fff" fill-opacity="0.22"></circle><circle cx="170" cy="176.9" r="1" fill="#fff" fill-opacity="0.44"></circle><circle cx="378" cy="156.0" r="1.2" fill="#fff" fill-opacity="0.16"></circle><circle cx="430" cy="158.3" r="1" fill="#fff" fill-opacity="0.54"></circle><circle cx="443" cy="172.4" r="0.6" fill="#fff" fill-opacity="0.26"></circle><circle cx="174" cy="198.1" r="0.6" fill="#fff" fill-opacity="0.37"></circle><circle cx="574" cy="156.3" r="1" fill="#fff" fill-opacity="0.48"></circle><circle cx="485" cy="171.8" r="1.2" fill="#fff" fill-opacity="0.23"></circle><circle cx="287" cy="166.1" r="1" fill="#fff" fill-opacity="0.30"></circle><circle cx="611" cy="167.9" r="1.2" fill="#fff" fill-opacity="0.25"></circle><circle cx="373" cy="159.9" r="1.2" fill="#fff" fill-opacity="0.16"></circle><circle cx="887" cy="177.3" r="1" fill="#fff" fill-opacity="0.26"></circle><circle cx="908" cy="164.9" r="1" fill="#fff" fill-opacity="0.45"></circle><circle cx="341" cy="140.5" r="1" fill="#fff" fill-opacity="0.15"></circle><circle cx="581" cy="138.8" r="0.6" fill="#fff" fill-opacity="0.16"></circle><circle cx="590" cy="185.8" r="1.2" fill="#fff" fill-opacity="0.53"></circle><circle cx="410" cy="177.0" r="1.2" fill="#fff" fill-opacity="0.48"></circle><circle cx="765" cy="182.1" r="0.6" fill="#fff" fill-opacity="0.47"></circle><circle cx="525" cy="144.0" r="0.8" fill="#fff" fill-opacity="0.39"></circle><circle cx="453" cy="180.8" r="1" fill="#fff" fill-opacity="0.46"></circle><circle cx="303" cy="160.5" r="1.2" fill="#fff" fill-opacity="0.45"></circle><circle cx="562" cy="175.1" r="0.6" fill="#fff" fill-opacity="0.34"></circle><circle cx="412" cy="167.7" r="1.2" fill="#fff" fill-opacity="0.50"></circle><circle cx="763" cy="169.2" r="0.6" fill="#fff" fill-opacity="0.23"></circle><circle cx="754" cy="181.5" r="0.8" fill="#fff" fill-opacity="0.45"></circle><circle cx="780" cy="153.0" r="0.6" fill="#fff" fill-opacity="0.46"></circle><circle cx="503" cy="180.9" r="1" fill="#fff" fill-opacity="0.30"></circle><circle cx="547" cy="160.7" r="0.8" fill="#fff" fill-opacity="0.22"></circle><circle cx="579" cy="181.3" r="0.8" fill="#fff" fill-opacity="0.28"></circle><circle cx="794" cy="179.2" r="0.6" fill="#fff" fill-opacity="0.19"></circle><circle cx="770" cy="172.9" r="0.6" fill="#fff" fill-opacity="0.17"></circle><circle cx="166" cy="154.5" r="0.8" fill="#fff" fill-opacity="0.52"></circle><circle cx="198" cy="190.2" r="1.2" fill="#fff" fill-opacity="0.39"></circle><circle cx="620" cy="149.6" r="0.6" fill="#fff" fill-opacity="0.19"></circle><circle cx="262" cy="158.9" r="0.8" fill="#fff" fill-opacity="0.16"></circle><circle cx="518" cy="173.6" r="1" fill="#fff" fill-opacity="0.17"></circle><circle cx="496" cy="139.2" r="0.6" fill="#fff" fill-opacity="0.48"></circle><circle cx="349" cy="177.3" r="1" fill="#fff" fill-opacity="0.18"></circle><circle cx="858" cy="173.2" r="1.2" fill="#fff" fill-opacity="0.18"></circle><circle cx="770" cy="178.4" r="0.8" fill="#fff" fill-opacity="0.41"></circle><circle cx="691" cy="174.5" r="1" fill="#fff" fill-opacity="0.31"></circle><circle cx="514" cy="181.7" r="0.6" fill="#fff" fill-opacity="0.27"></circle><circle cx="337" cy="164.7" r="1.2" fill="#fff" fill-opacity="0.16"></circle><circle cx="609" cy="144.9" r="0.8" fill="#fff" fill-opacity="0.31"></circle><circle cx="264" cy="188.1" r="0.8" fill="#fff" fill-opacity="0.16"></circle><circle cx="207" cy="163.6" r="1.2" fill="#fff" fill-opacity="0.19"></circle><circle cx="380" cy="160.6" r="0.8" fill="#fff" fill-opacity="0.21"></circle><circle cx="494" cy="186.6" r="0.6" fill="#fff" fill-opacity="0.19"></circle><circle cx="600" cy="166.4" r="1.2" fill="#fff" fill-opacity="0.28"></circle><circle cx="272" cy="157.5" r="0.6" fill="#fff" fill-opacity="0.51"></circle><circle cx="207" cy="152.1" r="0.8" fill="#fff" fill-opacity="0.41"></circle><circle cx="785" cy="154.7" r="0.8" fill="#fff" fill-opacity="0.48"></circle><circle cx="635" cy="179.0" r="1.2" fill="#fff" fill-opacity="0.53"></circle><circle cx="696" cy="181.0" r="0.8" fill="#fff" fill-opacity="0.25"></circle><circle cx="473" cy="140.5" r="0.6" fill="#fff" fill-opacity="0.50"></circle><circle cx="773" cy="152.5" r="1" fill="#fff" fill-opacity="0.20"></circle><circle cx="294" cy="159.6" r="1" fill="#fff" fill-opacity="0.41"></circle><circle cx="490" cy="179.9" r="1.2" fill="#fff" fill-opacity="0.41"></circle><circle cx="296" cy="174.9" r="0.6" fill="#fff" fill-opacity="0.15"></circle><circle cx="850" cy="168.6" r="1.2" fill="#fff" fill-opacity="0.46"></circle><circle cx="614" cy="154.8" r="0.8" fill="#fff" fill-opacity="0.47"></circle><circle cx="481" cy="173.1" r="1" fill="#fff" fill-opacity="0.32"></circle><circle cx="795" cy="178.2" r="0.6" fill="#fff" fill-opacity="0.17"></circle><circle cx="961" cy="193.1" r="1" fill="#fff" fill-opacity="0.46"></circle><circle cx="473" cy="169.7" r="1.2" fill="#fff" fill-opacity="0.41"></circle><circle cx="573" cy="166.9" r="0.6" fill="#fff" fill-opacity="0.55"></circle><circle cx="506" cy="144.4" r="0.8" fill="#fff" fill-opacity="0.20"></circle><circle cx="721" cy="162.4" r="0.8" fill="#fff" fill-opacity="0.42"></circle><circle cx="527" cy="160.3" r="1" fill="#fff" fill-opacity="0.39"></circle><circle cx="557" cy="182.4" r="1" fill="#fff" fill-opacity="0.51"></circle><circle cx="368" cy="172.9" r="1.2" fill="#fff" fill-opacity="0.23"></circle><circle cx="535" cy="186.6" r="1" fill="#fff" fill-opacity="0.30"></circle><circle cx="643" cy="183.5" r="1" fill="#fff" fill-opacity="0.42"></circle><circle cx="685" cy="164.8" r="1" fill="#fff" fill-opacity="0.20"></circle><circle cx="197" cy="166.2" r="1" fill="#fff" fill-opacity="0.54"></circle><circle cx="258" cy="174.9" r="0.6" fill="#fff" fill-opacity="0.25"></circle>
+<path d="M0 170.0 L3 170.0 L6 170.0 L9 170.0 L12 170.0 L15 170.0 L18 170.0 L21 170.0 L24 170.0 L27 170.0 L30 170.0 L33 170.0 L36 170.0 L39 170.0 L42 170.0 L45 170.0 L48 170.0 L51 170.0 L54 170.0 L57 170.0 L60 170.0 L63 170.0 L66 170.0 L69 170.0 L72 170.1 L75 170.1 L78 170.1 L81 170.1 L84 170.1 L87 170.2 L90 170.2 L93 170.3 L96 170.3 L99 170.4 L102 170.4 L105 170.5 L108 170.6 L111 170.6 L114 170.7 L117 170.8 L120 170.9 L123 170.9 L126 171.0 L129 171.1 L132 171.2 L135 171.2 L138 171.3 L141 171.3 L144 171.3 L147 171.3 L150 171.3 L153 171.2 L156 171.0 L159 170.8 L162 170.6 L165 170.3 L168 169.9 L171 169.5 L174 168.9 L177 168.3 L180 167.6 L183 166.7 L186 165.8 L189 164.8 L192 163.7 L195 162.4 L198 161.1 L201 159.7 L204 158.2 L207 156.6 L210 155.0 L213 153.3 L216 151.6 L219 150.0 L222 148.3 L225 146.7 L228 145.2 L231 143.8 L234 142.6 L237 141.6 L240 140.7 L243 140.2 L246 139.9 L249 140.0 L252 140.4 L255 141.3 L258 142.5 L261 144.2 L264 146.4 L267 149.0 L270 152.1 L273 155.7 L276 159.8 L279 164.3 L282 169.3 L285 174.7 L288 180.4 L291 186.5 L294 192.8 L297 199.3 L300 206.0 L303 212.8 L306 219.6 L309 226.2 L312 232.8 L315 239.0 L318 245.0 L321 250.5 L324 255.6 L327 260.1 L330 263.9 L333 267.1 L336 269.5 L339 271.2 L342 272.1 L345 272.1 L348 271.2 L351 269.6 L354 267.0 L357 263.7 L360 259.6 L363 254.7 L366 249.2 L369 243.1 L372 236.4 L375 229.2 L378 221.7 L381 213.9 L384 205.9 L387 197.7 L390 189.6 L393 181.5 L396 173.7 L399 166.0 L402 158.7 L405 151.7 L408 145.2 L411 139.3 L414 133.9 L417 129.0 L420 124.8 L423 121.2 L426 118.3 L429 116.0 L432 114.4 L435 113.3 L438 112.9 L441 113.1 L444 113.8 L447 115.0 L450 116.7 L453 118.9 L456 121.4 L459 124.3 L462 127.4 L465 130.7 L468 134.2 L471 137.7 L474 141.1 L477 144.4 L480 147.5 L483 150.2 L486 152.6 L489 154.5 L492 155.9 L495 156.8 L498 157.3 L501 157.5 L504 157.5 L507 157.4 L510 157.4 L513 157.8 L516 158.8 L519 160.5 L522 163.1 L525 166.7 L528 171.3 L531 176.7 L534 182.7 L537 189.2 L540 195.6 L543 201.5 L546 206.4 L549 209.8 L552 211.3 L555 210.6 L558 207.4 L561 201.7 L564 193.6 L567 183.6 L570 172.0 L573 159.7 L576 147.3 L579 135.7 L582 125.8 L585 118.2 L588 113.6 L591 112.3 L594 114.5 L597 120.1 L600 128.8 L603 139.9 L606 152.8 L609 166.5 L612 180.2 L615 192.9 L618 203.8 L621 212.3 L624 217.9 L627 220.5 L630 219.9 L633 216.5 L636 210.7 L639 203.0 L642 194.1 L644 187.8 L646 181.4 L648 175.3 L650 169.4 L652 164.0 L654 159.3 L656 155.2 L658 151.8 L660 149.3 L662 147.6 L664 146.6 L666 146.4 L668 146.8 L670 147.9 L672 149.4 L674 151.4 L676 153.7 L678 156.1 L680 158.7 L682 161.2 L684 163.7 L686 166.1 L688 168.2 L690 170.2 L692 171.8 L694 173.2 L696 174.3 L698 175.1 L700 175.6 L702 175.9 L704 175.9 L706 175.8 L708 175.5 L710 175.1 L712 174.6 L714 174.0 L716 173.4 L718 172.8 L720 172.2 L722 171.7 L724 171.1 L726 170.7 L728 170.3 L730 170.0 L732 169.7 L734 169.5 L736 169.4 L738 169.3 L740 169.2 L742 169.2 L744 169.2 L746 169.3 L748 169.3 L750 169.4 L752 169.5 L754 169.6 L756 169.6 L758 169.7 L760 169.8 L762 169.8 L764 169.9 L766 169.9 L768 170.0 L770 170.0 L772 170.0 L774 170.0 L776 170.1 L778 170.1 L780 170.1 L782 170.1 L784 170.1 L786 170.0 L788 170.0 L790 170.0 L792 170.0 L794 170.0 L796 170.0 L798 170.0 L800 170.0 L802 170.0 L804 170.0 L806 170.0 L808 170.0 L810 170.0 L812 170.0 L814 170.0 L816 170.0 L818 170.0 L820 170.0 L822 170.0 L824 170.0 L826 170.0 L828 170.0 L830 170.0 L832 170.0 L834 170.0 L836 170.0 L838 170.0 L840 170.0 L842 170.0 L844 170.0 L846 170.0 L848 170.0 L850 170.0 L852 170.0 L854 170.0 L856 170.0 L858 170.0 L860 170.0 L862 170.0 L864 170.0 L866 170.0 L868 170.0 L870 170.0 L872 170.0 L874 170.0 L876 170.0 L878 170.0 L880 170.0 L882 170.0 L884 170.0 L886 170.0 L888 170.0 L890 170.0 L892 170.0 L894 170.0 L896 170.0 L898 170.0 L900 170.0 L902 170.0 L904 170.0 L906 170.0 L908 170.0 L910 170.0 L912 170.0 L914 170.0 L916 170.0 L918 170.0 L920 170.0 L922 170.0 L924 170.0 L926 170.0 L928 170.0 L930 170.0 L932 170.0 L934 170.0 L936 170.0 L938 170.0 L940 170.0 L942 170.0 L944 170.0 L946 170.0 L948 170.0 L950 170.0 L952 170.0 L954 170.0 L956 170.0 L958 170.0 L960 170.0 L962 170.0 L964 170.0 L966 170.0 L968 170.0 L970 170.0 L972 170.0 L974 170.0 L976 170.0 L978 170.0 L980 170.0 L982 170.0 L984 170.0 L986 170.0 L988 170.0 L990 170.0 L992 170.0 L994 170.0 L996 170.0 L998 170.0 L1000 170.0 L1002 170.0 L1004 170.0 L1006 170.0 L1008 170.0 L1010 170.0 L1012 170.0 L1014 170.0 L1016 170.0 L1018 170.0 L1020 170.0 L1022 170.0 L1024 170.0 L1026 170.0 L1028 170.0 L1030 170.0 L1032 170.0 L1034 170.0 L1036 170.0 L1038 170.0 L1040 170.0 L1042 170.0 L1044 170.0 L1046 170.0 L1048 170.0 L1050 170.0 L1052 170.0 L1054 170.0 L1056 170.0 L1058 170.0 L1060 170.0 L1063 170.0 L1066 170.0 L1069 170.0 L1072 170.0 L1075 170.0 L1078 170.0 L1081 170.0 L1084 170.0 L1087 170.0 L1090 170.0 L1093 170.0 L1096 170.0 L1099 170.0 L1102 170.0 L1105 170.0 L1108 170.0 L1111 170.0 L1114 170.0 L1117 170.0 L1120 170.0 L1123 170.0 L1126 170.0 L1129 170.0 L1132 170.0 L1135 170.0 L1138 170.0 L1141 170.0 L1144 170.0 L1147 170.0 L1150 170.0 L1153 170.0 L1156 170.0 L1159 170.0" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.6" filter="url(#ivGlow)"></path>
+<path d="M0 170.0 L3 170.0 L6 170.0 L9 170.0 L12 170.0 L15 170.0 L18 170.0 L21 170.0 L24 170.0 L27 170.0 L30 170.0 L33 170.0 L36 170.0 L39 170.0 L42 170.0 L45 170.0 L48 170.0 L51 170.0 L54 170.0 L57 170.1 L60 170.1 L63 170.1 L66 170.2 L69 170.2 L72 170.3 L75 170.3 L78 170.4 L81 170.5 L84 170.6 L87 170.8 L90 170.9 L93 171.1 L96 171.3 L99 171.5 L102 171.7 L105 172.0 L108 172.3 L111 172.6 L114 172.9 L117 173.2 L120 173.5 L123 173.9 L126 174.2 L129 174.5 L132 174.8 L135 175.1 L138 175.3 L141 175.5 L144 175.5 L147 175.5 L150 175.4 L153 175.1 L156 174.7 L159 174.1 L162 173.3 L165 172.2 L168 171.0 L171 169.5 L174 167.7 L177 165.6 L180 163.2 L183 160.5 L186 157.5 L189 154.2 L192 150.5 L195 146.6 L198 142.4 L201 138.0 L204 133.3 L207 128.5 L210 123.5 L213 118.5 L216 113.5 L219 108.5 L222 103.6 L225 98.9 L228 94.5 L231 90.4 L234 86.7 L237 83.6 L240 81.0 L243 79.1 L246 77.8 L249 77.4 L252 77.7 L255 78.9 L258 81.0 L261 84.0 L264 87.8 L267 92.6 L270 98.2 L273 104.6 L276 111.8 L279 119.7 L282 128.2 L285 137.3 L288 146.7 L291 156.6 L294 166.6 L297 176.8 L300 186.9 L303 196.9 L306 206.7 L309 216.1 L312 225.0 L315 233.4 L318 241.1 L321 248.1 L324 254.3 L327 259.7 L330 264.2 L333 267.7 L336 270.3 L339 272.0 L342 272.8 L345 272.7 L348 271.8 L351 270.1 L354 267.6 L357 264.4 L360 260.7 L363 256.4 L366 251.7 L369 246.6 L372 241.1 L375 235.5 L378 229.7 L381 223.8 L384 217.9 L387 212.1 L390 206.4 L393 200.8 L396 195.6 L399 190.6 L402 186.0 L405 181.8 L408 178.2 L411 175.0 L414 172.4 L417 170.4 L420 169.1 L423 168.3 L426 168.1 L429 168.5 L432 169.4 L435 170.6 L438 172.1 L441 173.7 L444 175.4 L447 176.8 L450 177.8 L453 178.3 L456 178.0 L459 177.0 L462 174.9 L465 171.9 L468 167.9 L471 163.1 L474 157.4 L477 151.2 L480 144.8 L483 138.3 L486 132.4 L489 127.2 L492 123.3 L495 120.9 L498 120.4 L501 122.0 L504 126.0 L507 132.2 L510 140.6 L513 151.0 L516 163.0 L519 176.3 L522 190.1 L525 203.9 L528 217.0 L531 228.8 L534 238.6 L537 245.8 L540 250.1 L543 251.1 L546 248.7 L549 242.9 L552 233.9 L555 222.1 L558 208.0 L561 192.3 L564 175.6 L567 158.9 L570 142.8 L573 128.1 L576 115.5 L579 105.4 L582 98.3 L585 94.4 L588 93.8 L591 96.4 L594 101.9 L597 109.9 L600 119.9 L603 131.3 L606 143.6 L609 156.0 L612 168.1 L615 179.2 L618 189.0 L621 197.1 L624 203.2 L627 207.4 L630 209.5 L633 209.7 L636 208.2 L639 205.2 L642 202.9 L644 199.1 L646 193.8 L648 182.5 L650 195.5 L652 178.9 L654 181.6 L656 170.1 L658 169.1 L660 171.7 L662 162.7 L664 172.7 L666 168.6 L668 154.7 L670 170.5 L672 163.2 L674 158.1 L676 148.0 L678 152.5 L680 151.5 L682 160.7 L684 173.3 L686 171.9 L688 162.9 L690 154.3 L692 175.9 L694 169.1 L696 148.4 L698 192.9 L700 182.1 L702 151.1 L704 180.7 L706 165.1 L708 196.6 L710 172.4 L712 138.8 L714 158.6 L716 189.0 L718 180.7 L720 138.6 L722 185.6 L724 132.1 L726 193.6 L728 160.8 L730 204.5 L732 176.6 L734 137.0 L736 153.0 L738 187.0 L740 197.0 L742 193.1 L744 145.1 L746 163.6 L748 123.9 L750 184.3 L752 223.9 L754 168.2 L756 177.8 L758 117.3 L760 220.5 L762 181.1 L764 119.3 L766 192.9 L768 147.7 L770 177.7 L772 131.8 L774 213.5 L776 95.2 L778 160.9 L780 142.3 L782 180.0 L784 230.3 L786 174.4 L788 140.5 L790 186.5 L792 198.5 L794 254.7 L796 172.4 L798 168.1 L800 175.1 L802 111.6 L804 140.2 L806 226.3 L808 175.6 L810 187.6 L812 228.6 L814 108.7 L816 223.6 L818 209.9 L820 163.3 L822 223.8 L824 130.5 L826 107.3 L828 252.3 L830 112.7 L832 141.0 L834 200.1 L836 192.2 L838 122.9 L840 195.9 L842 234.6 L844 237.8 L846 136.2 L848 117.4 L850 197.4 L852 227.6 L854 186.9 L856 189.2 L858 200.1 L860 233.2 L862 225.1 L864 237.4 L866 189.3 L868 159.1 L870 106.7 L872 174.1 L874 179.7 L876 196.8 L878 192.8 L880 139.0 L882 194.7 L884 119.2 L886 185.0 L888 181.0 L890 180.4 L892 170.2 L894 169.4 L896 166.1 L898 226.5 L900 140.4 L902 148.8 L904 154.4 L906 164.3 L908 135.3 L910 186.3 L912 191.9 L914 164.3 L916 199.8 L918 161.6 L920 171.0 L922 173.4 L924 168.1 L926 153.5 L928 191.8 L930 165.2 L932 182.2 L934 191.0 L936 152.0 L938 196.3 L940 189.0 L942 190.4 L944 174.8 L946 146.2 L948 153.3 L950 174.5 L952 195.8 L954 183.2 L956 170.5 L958 179.7 L960 172.2 L962 168.2 L964 156.1 L966 165.9 L968 152.0 L970 158.6 L972 161.1 L974 185.2 L976 166.4 L978 172.5 L980 176.0 L982 180.4 L984 171.8 L986 173.7 L988 173.6 L990 180.6 L992 173.0 L994 179.1 L996 161.0 L998 170.6 L1000 171.0 L1002 172.0 L1004 170.3 L1006 173.2 L1008 166.1 L1010 171.8 L1012 172.3 L1014 170.0 L1016 169.6 L1018 170.6 L1020 172.2 L1022 172.6 L1024 171.9 L1026 167.7 L1028 170.0 L1030 170.7 L1032 171.6 L1034 171.2 L1036 171.3 L1038 170.4 L1040 168.7 L1042 172.4 L1044 169.3 L1046 172.1 L1048 171.6 L1050 170.6 L1052 169.3 L1054 171.1 L1056 169.1 L1058 168.6 L1060 170.0 L1063 170.0 L1066 170.0 L1069 170.0 L1072 170.0 L1075 170.0 L1078 170.0 L1081 170.0 L1084 170.0 L1087 170.0 L1090 170.0 L1093 170.0 L1096 170.0 L1099 170.0 L1102 170.0 L1105 170.0 L1108 170.0 L1111 170.0 L1114 170.0 L1117 170.0 L1120 170.0 L1123 170.0 L1126 170.0 L1129 170.0 L1132 170.0 L1135 170.0 L1138 170.0 L1141 170.0 L1144 170.0 L1147 170.0 L1150 170.0 L1153 170.0 L1156 170.0 L1159 170.0" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round" filter="url(#ivGlow)"></path>
+</svg>
+   <div class="iv-bands" aria-hidden="true"><span style="left:25.9%">저음</span><span style="left:48.3%">중음</span><span style="left:70.7%">고음</span></div>
+  </div>
+ </section>
 
-  <section id="intro-dev02" class="in-row rev">
-   <div class="in-row-media"><div class="in-frame"><img loading="lazy" src="./intro/intro_2.jpg" alt="AVANTEK XDJ-MX4 · MIXBOX 화면"></div></div>
-   <div class="in-row-text"><p class="in-num">02</p><p class="in-tag">AVANTEK XDJ-MX4 · MIXBOX</p><h3>BPM은 맞춰 둘게요.<br>음악에 집중하세요.</h3><p>AI 오토믹스 12종 프로 전환 스킬, LR4 EQ, Split Cue, MIDI Learn까지 갖췄어요. 녹음한 믹스는 클릭 한 번으로 마스터링에 넘길 수 있어요.</p></div>
-  </section>
+ <section id="intro-devices" class="iv-sec">
+  <p class="iv-strip-t" id="introDevHeading"><b>장비 일곱 대.</b> 마스터링부터 영상까지 한 화면에서.</p>
+  <div class="iv-strip">
+    <a href="#quick" class="iv-brand"><b>MASTER STUDIO</b><span>MS-9000 MINI</span></a>
+    <a href="#master" class="iv-brand"><b>MASTER STUDIO</b><span>MS-9000</span></a>
+    <a href="#stems" class="iv-brand"><b>AVANTEK</b><span>XDJ-MX4</span></a>
+    <a href="#daw" class="iv-brand"><b>KRONIX</b><span>KX-16</span></a>
+    <a href="#lyric" class="iv-brand"><b>CINEVA</b><span>MV-1</span></a>
+    <a href="#analyze" class="iv-brand"><b>QUESTRA</b><span>SA-7</span></a>
+    <a href="#tools" class="iv-brand"><b>NOVIAN</b><span>TE-4</span></a>
+  </div>
+ </section>
 
-  <section id="intro-dev03" class="in-row">
-   <div class="in-row-media"><div class="in-frame"><img loading="lazy" src="./intro/intro_3.jpg" alt="QUESTRA SA-7 · 곡 분석 화면"></div></div>
-   <div class="in-row-text"><p class="in-num">03</p><p class="in-tag">QUESTRA SA-7 · ANALYZER</p><h3>템포, 키, 곡 구성을<br>한 번에.</h3><p>인트로부터 후렴까지 구간을 잡아 줘요. 수정한 구간은 MIXBOX와 마스터링 후렴 리프트에도 그대로 연동돼요.</p></div>
-  </section>
+ <section id="intro-features" class="iv-sec">
+  <h2>곡 하나로 끝까지.<br><span>장비 사이를 옮길 필요 없이.</span></h2>
+  <p class="iv-lead">마스터링한 곡을 그대로 믹스하고, 분석하고, 영상으로 내보냅니다.</p>
+  <div class="iv-tiles">
+    <a href="#quick" class="iv-tile">
+     <div class="iv-ico"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40"/><path d="M48 48L70 28"/><circle cx="48" cy="48" r="3" class="f"/></svg></div>
+     <b>마스터링</b><p>장르와 목적만 고르면 끝납니다. 원하는 소리는 말로 적으면 AI 디렉터가 맞춥니다.</p>
+    </a>
+    <a href="#stems" class="iv-tile">
+     <div class="iv-ico"><svg viewBox="0 0 120 96" aria-hidden="true"><circle cx="36" cy="48" r="28"/><circle cx="84" cy="48" r="28"/></svg></div>
+     <b>DJ 믹스</b><p>BPM과 키를 맞춘 두 곡을 섞고, 녹음한 믹스를 바로 마스터링으로 보냅니다.</p>
+    </a>
+    <a href="#analyze" class="iv-tile">
+     <div class="iv-ico"><svg viewBox="0 0 140 96" aria-hidden="true"><path d="M4 48h14l6-22 8 44 8-60 8 70 8-48 8 28 8-18 8 10 8-6h44"/></svg></div>
+     <b>곡 분석</b><p>템포, 키, 곡 구성을 한 번에 읽고 마스터링과 믹스에 그대로 씁니다.</p>
+    </a>
+    <a href="#lyric" class="iv-tile" id="intro-lyric">
+     <div class="iv-ico"><svg viewBox="0 0 128 96" aria-hidden="true"><rect x="4" y="12" width="120" height="68" rx="2"/><path d="M28 58h72M40 66h48"/></svg></div>
+     <b>리릭비디오</b><p>가사 싱크를 맞춰 16:9와 세로 영상으로 내보냅니다.</p>
+    </a>
+  </div>
+ </section>
 
-  <section id="intro-dev04" class="in-row rev">
-   <div class="in-row-media"><div class="in-frame"><img loading="lazy" src="./intro/intro_4.jpg" alt="NOVIAN TE-4 · 오디오 도구 화면"></div></div>
-   <div class="in-row-text"><p class="in-num">04</p><p class="in-tag">NOVIAN TE-4 · AUDIO TOOLS</p><h3>자를 때, 이을 때,<br>속도를 바꿀 때.</h3><p>두 곡을 이을 때는 BPM을 맞추고 저음부터 자연스럽게 넘겨 줘요. 속도만, 키만 따로 바꿀 수도 있어요.</p></div>
-  </section>
+ <section id="intro-ai" class="iv-sec">
+  <h2>원하는 소리를, 말로.<br><span>버튼 대신 문장으로.</span></h2>
+  <p class="iv-lead">‘보컬은 촉촉하게, 저음은 단단하게.’ 이렇게 적으면 곡의 음량과 주파수 밸런스를 읽고 EQ와 컴프레서 값을 맞춘 뒤 다시 마스터링합니다. 음원 파일은 보내지 않습니다.</p>
+  <div class="iv-shot"><img loading="lazy" src="./intro/ai.jpg" alt="AI 디렉터 입력 화면" width="1400" height="528"></div>
+ </section>
 
-  <section id="intro-dev05" class="in-row">
-   <div class="in-row-media"><div class="in-frame"><img loading="lazy" src="./intro/daw.jpg" alt="KRONIX KX-16 · DAW 화면"></div></div>
-   <div class="in-row-text"><p class="in-num">05</p><p class="in-tag">KRONIX KX-16 · DAW (BETA)</p><h3>녹음하고 편집하고.</h3><p>오디오와 MIDI 트랙에 악기 45종, 이펙터 16종을 브라우저 안에서 바로 다뤄 보세요.</p></div>
-  </section>
+ <section id="intro-gear" class="iv-sec">
+  <h2>작업실 장비 그대로.<br><span>노브를 돌리는 감각까지.</span></h2>
+  <div class="iv-shot"><img loading="lazy" src="./intro/mini_clean.jpg" alt="MS-9000 MINI 마스터링 콘솔" width="1600" height="1144"></div>
+ </section>
 
-  <section id="intro-dev06" class="in-row rev">
-   <div class="in-row-media"><div class="in-frame"><img loading="lazy" src="./intro/ai.jpg" alt="CINEVA MV-1 · 리릭비디오 및 AI 스튜디오"></div></div>
-   <div class="in-row-text"><p class="in-num">06</p><p class="in-tag">CINEVA MV-1 · VISUAL LYRIC CONSOLE</p><h3>마스터링 다음은,<br>가사 영상 1분 컷.</h3><p>마스터링한 음원과 LRC/SRT 가사를 넣어 유튜브 가로(16:9)와 쇼츠·릴스 세로(9:16, Safe Area 자동 회피) 1080p 60fps 영상을 브라우저에서 바로 뽑아요.</p></div>
-  </section>
+ <section id="intro-facts" class="iv-facts">
+   <div class="iv-fact"><b>설치 없음</b><p>크롬, 엣지, 사파리에서 바로 열고 앱처럼 설치할 수도 있습니다.</p></div>
+   <div class="iv-fact"><b>이 기기 안에서</b><p>마스터링과 영상 렌더링은 서버를 거치지 않습니다.</p></div>
+   <div class="iv-fact"><b>저장 형식</b><p>WAV 24·32bit, FLAC, AIFF, MP3·AAC와 곡 정보 태그.</p></div>
+   <div class="iv-fact"><b>한국어 · English</b><p>설정에서 언어를 바로 바꿉니다.</p></div>
+ </section>
 
-  <section id="intro-devices" class="in-grid-sec">
-   <h2 id="introDevHeading">들어 있는 장비 7종</h2>
-   <div class="in-devgrid">
-    <a href="#quick" class="in-devcard"><b>MS-9000 MINI</b><span>퀵 마스터</span><small>2U OPTICAL LEVELER</small></a>
-    <a href="#master" class="in-devcard"><b>MS-9000</b><span>프로 마스터링</span><small>LINEAR EQ · FLAC · AI</small></a>
-    <a href="#stems" class="in-devcard"><b>AVANTEK XDJ-MX4</b><span>MIXBOX</span><small>AI AUTO-MIX · MIDI LEARN</small></a>
-    <a href="#analyze" class="in-devcard"><b>QUESTRA SA-7</b><span>곡 분석</span><small>BPM · KEY · STRUCTURE</small></a>
-    <a href="#tools" class="in-devcard"><b>NOVIAN TE-4</b><span>오디오 도구</span><small>CUT · JOIN · PITCH</small></a>
-    <a href="#daw" class="in-devcard"><b>KRONIX KX-16</b><span>DAW · BETA</span><small>45 INST · 16 FX</small></a>
-    <a href="#lyric" class="in-devcard"><b>CINEVA MV-1</b><span>리릭비디오</span><small>1080P 60FPS · SHORTS</small></a>
-   </div>
-  </section>
-
-  <section id="intro-facts" class="in-facts">
-   <div class="in-fact"><b>설치 없음 · 오프라인 PWA</b><p>크롬·엣지·사파리에서 바로 열고, 바탕화면 앱처럼 설치할 수 있어요.</p></div>
-   <div class="in-fact"><b>내 기기 안에서 처리</b><p>마스터링·리릭비디오 모두 서버 업로드 없이 로컬에서 처리돼요.</p></div>
-   <div class="in-fact"><b>프로 출력 포맷</b><p>WAV 24/32f, FLAC 24-bit, AIFF, MP3/AAC와 메타데이터 태그 지원.</p></div>
-   <div class="in-fact"><b>한글 · English 완벽 지원</b><p>설정창에서 언어를 바로 바꾸고, 외국인 접속 시 영문으로 자동 열려요.</p></div>
-  </section>
-
-  <section class="in-cta">
-   <div><h3>일단 곡 하나 넣어 보세요.</h3><p>샘플곡과 데모 비트가 바로 준비되어 있어요.</p></div>
-   <a href="#quick" class="in-btn pri">스튜디오 열기</a>
-  </section>
- </div>
- <footer class="in-ft">
-  <span>MASTER STUDIO v4.0 · EST. 2026 By Zusto</span>
-  <div><a href="#help-privacy">개인정보와 데이터</a><a href="#help-licenses">라이선스 · 음원 이용 안내</a></div>
+ <footer class="iv-ft">
+  <span>Master Studio · By Zusto</span>
+  <span class="iv-ftl"><a href="#help-privacy">개인정보와 데이터</a><a href="#help-licenses">라이선스</a></span>
  </footer>
 </div>
 </section>
+<div class="ms-ph" data-for="pgQuick"><h1>퀵 마스터</h1><span class="ms-ph-m">MS-9000 MINI</span><p>곡을 넣고 목적을 고르면 마스터링까지 한 번에 끝납니다.</p></div>
 <div id="pgQuick" class="page qm-page">
  <div class="qm-chassis qmoff" id="qmChassis">
   <header class="qm-headbar">
@@ -6887,16 +7047,16 @@ html[lang="en"] .tb{font-size:11.5px}
      <span class="qm-ailog" id="qmAiLog" hidden></span>
      <span class="qm-dirty" id="qmDirty" hidden>변경됨 · 다시 적용</span>
      <div class="qm-ai-acts">
-      <button type="button" class="qm-btn ai-ref-btn" id="qmAiRefine" hidden title="트루 피크나 리미터 과부하를 AI가 자동 정리해 헤드룸을 확보합니다">✦ AI 헤드룸 정리</button>
-      <button type="button" class="qm-btn ai-tune-btn" id="qmAiTune" style="min-height:28px;padding:0 11px;font-size:11.5px">✦ AI AUTO TUNE</button>
+      <button type="button" class="qm-btn ai-ref-btn" id="qmAiRefine" hidden title="트루 피크나 리미터 과부하를 AI가 자동 정리해 헤드룸을 확보합니다">AI 헤드룸 정리</button>
+      <button type="button" class="qm-btn ai-tune-btn" id="qmAiTune" style="min-height:28px;padding:0 11px;font-size:11.5px">AI AUTO TUNE</button>
      </div>
     </div>
     <form class="qm-aidir" id="qmAiDirForm" autocomplete="off">
-     <span class="ai-badge" aria-hidden="true">✦ AI 디렉터</span>
+     <span class="ai-badge" aria-hidden="true">AI 디렉터</span>
      <input type="text" id="qmAiDirIn" maxlength="120" placeholder="원하는 사운드를 편하게 적어 주세요 — 예: 보컬 촉촉하게, 유튜브용으로 귀 안 아프게" aria-label="AI 사운드 디렉팅 입력">
      <button type="submit" class="qm-btn ai-tune-btn" id="qmAiDirGo">AI 적용</button>
     </form>
-    <div class="ai-reason qm" id="qmAiReason" hidden><b>✦ AI 사운드 엔지니어</b><p id="qmAiReasonTxt"></p></div>
+    <div class="ai-reason qm" id="qmAiReason" hidden><b>AI 사운드 엔지니어</b><p id="qmAiReasonTxt"></p></div>
     <div class="qm-aichips" id="qmAiChips" role="group" aria-label="AI 원클릭 사운드 디렉팅">
      <button type="button" data-dir="보컬 앞으로 선명하게">보컬 앞으로</button>
      <button type="button" data-dir="저음 단단하고 펀치 있게">저음 펀치</button>
@@ -6953,6 +7113,7 @@ html[lang="en"] .tb{font-size:11.5px}
  </div>
 </div>
 
+<div class="ms-ph" data-for="pgDaw"><h1>KRONIX DAW</h1><span class="ms-ph-m">KX-16 · 베타</span><p>오디오와 MIDI 트랙으로 곡을 만듭니다.</p></div>
 <div id="pgDaw" class="page dev daw-page devon" hidden>
  <div id="mxStem">
   <section class="daw-shell daw-pro daw-4z" aria-label="KRONIX DAW KX-16 프로 워크스테이션">
@@ -7368,6 +7529,7 @@ html[lang="en"] .tb{font-size:11.5px}
  <div class="devfoot"><span>KRONIX KX-16 · SERIAL Nº 1604</span><span>PRO 4-ZONE AUDIO &amp; MIDI WORKSTATION · BY ZUSTO</span></div>
 </div>
 
+<div class="ms-ph" data-for="pgStems"><h1>MIXBOX</h1><span class="ms-ph-m">AVANTEK XDJ-MX4</span><p>BPM과 키를 맞춰 두 곡을 섞습니다.</p></div>
 <div id="pgStems" class="page dev mixbox" hidden>
  <div class="devhd mxtop">
   <button type="button" class="pgpw mxpw" id="pwMix" data-pg="stems" aria-pressed="false" aria-label="MIXBOX 전원 켜기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
@@ -7446,7 +7608,7 @@ html[lang="en"] .tb{font-size:11.5px}
    <div class="mxlib">
     <div class="mxtree" id="mxTree"></div>
     <div class="mxtbl"><div class="mxtbh"><b id="mxPl">이번 세션</b><small id="mxLibN">곡을 넣으면 AI가 BPM·키·구성·DJ 큐를 잡아요</small><span class="mxmatch"><i></i>덱과 키·BPM이 어울림</span>
-      <label for="mxFile" class="mxb" tabindex="0">곡 추가</label><input type="file" id="mxFile" class="hid" multiple accept="audio/*,video/*,.wav,.mp3,.flac,.m4a,.aac,.ogg,.mp4,.mov,.webm"><button type="button" class="mxb" id="mxCur">마스터링 곡 가져오기</button><button type="button" class="mxb mxai" id="mxAiBtn" title="선택한 곡을 AI가 직접 듣고 곡 구성과 DJ 믹싱 핫큐(MIX IN·VOCAL·DROP·MIX OUT)를 자동 배치해요">✦ AI 큐</button><input class="mxsrch" id="mxSrch" type="search" placeholder="곡, 키, BPM 검색" aria-label="곡 검색"></div>
+      <label for="mxFile" class="mxb" tabindex="0">곡 추가</label><input type="file" id="mxFile" class="hid" multiple accept="audio/*,video/*,.wav,.mp3,.flac,.m4a,.aac,.ogg,.mp4,.mov,.webm"><button type="button" class="mxb" id="mxCur">마스터링 곡 가져오기</button><button type="button" class="mxb mxai" id="mxAiBtn" title="선택한 곡을 AI가 직접 듣고 곡 구성과 DJ 믹싱 핫큐(MIX IN·VOCAL·DROP·MIX OUT)를 자동 배치해요">AI 큐</button><input class="mxsrch" id="mxSrch" type="search" placeholder="곡, 키, BPM 검색" aria-label="곡 검색"></div>
      <div class="mxtw" id="mxTw"><table><colgroup><col style="width:34px"><col style="width:26px"><col><col style="width:100px"><col style="width:52px"><col style="width:22%"><col style="width:52px"><col style="width:96px"><col style="width:120px"></colgroup>
       <thead><tr><th>#</th><th></th><th>제목</th><th>BPM</th><th>키</th><th>미리보기</th><th>길이</th><th>곡 구성</th><th>덱에 올리기</th></tr></thead><tbody id="mxLib"></tbody></table>
       <p class="mxempty" id="mxEmpty">곡 파일을 고르거나 여기에 끌어다 놓으세요. 곡마다 AI가 BPM, 키, 곡 구성과 DJ 믹싱용 핫 큐(MIX IN·DROP·MIX OUT)를 자동으로 잡아줘요.</p></div></div>
@@ -7456,12 +7618,13 @@ html[lang="en"] .tb{font-size:11.5px}
  <div class="devfoot"><span>AVANTEK XDJ-MX4 · SERIAL Nº 0812</span><span>MIXBOX PERFORMANCE SYSTEM</span></div>
 </div>
 
+<div class="ms-ph" data-for="pgAnalyze"><h1>곡 분석</h1><span class="ms-ph-m">QUESTRA SA-7</span><p>템포, 키, 곡 구성을 한 번에 읽습니다.</p></div>
 <div id="pgAnalyze" class="page dev questra" hidden>
  <div class="devhd">
   <button type="button" class="pgpw qkey" id="pwAnalyze" data-pg="analyze" aria-pressed="false" aria-label="곡 분석 전원 켜기"><i></i><span class="ls"><em>OFF</em><em>ON</em></span></button><span class="qlamp" aria-hidden="true"></span>
   <div class="qbrand"><b>QUESTRA</b><span>PRECISION AUDIO MEASUREMENT</span></div>
   <div class="qplate"><b>SA-7 SONG ANALYZER</b><span>STRUCTURE · TEMPO · KEY · LOUDNESS</span></div>
-  <div class="qr"><span class="qbadge" id="anEngineBadge">AI ENGINE<small>HYBRID</small></span><label for="anFile" class="tb" tabindex="0">다른 파일 분석</label><button class="tb pri" id="anRun" disabled>✦ AI 곡 분석</button><button class="tb ms" id="anToMaster" disabled title="분석한 BPM·음량·밝기·다이내믹·스테레오 결과를 바탕으로 MS-9000 장르·목표 음량·고칠 점·후렴 구간까지 한 번에 세팅해요">마스터링 자동 세팅</button><a class="q" href="#help-analyze" aria-label="곡 분석 도움말">?</a></div>
+  <div class="qr"><span class="qbadge" id="anEngineBadge">AI ENGINE<small>HYBRID</small></span><label for="anFile" class="tb" tabindex="0">다른 파일 분석</label><button class="tb pri" id="anRun" disabled>AI 곡 분석</button><button class="tb ms" id="anToMaster" disabled title="분석한 BPM·음량·밝기·다이내믹·스테레오 결과를 바탕으로 MS-9000 장르·목표 음량·고칠 점·후렴 구간까지 한 번에 세팅해요">마스터링 자동 세팅</button><a class="q" href="#help-analyze" aria-label="곡 분석 도움말">?</a></div>
   <p class="pgmsg" id="pmAnalyze">전원을 켜 주세요</p>
  </div>
  <input type="file" id="anFile" class="hid" accept="audio/*,video/*,.wav,.mp3,.flac,.m4a,.aac,.ogg,.mp4,.mov,.webm">
@@ -7484,7 +7647,7 @@ html[lang="en"] .tb{font-size:11.5px}
    </div>
    <div class="anst">
     <div class="an-ai-box" id="anAiBox" hidden>
-     <div class="an-ai-hd"><b id="anAiTitle">✦ AI 곡 구조 분석</b><span class="an-ai-tags" id="anAiTags"></span><button type="button" class="x an-ai-re" id="anAiRetry">✦ AI 다시 분석</button></div>
+     <div class="an-ai-hd"><b id="anAiTitle">AI 곡 구조 분석</b><span class="an-ai-tags" id="anAiTags"></span><button type="button" class="x an-ai-re" id="anAiRetry">AI 다시 분석</button></div>
      <p id="anAiTxt"></p>
     </div>
     <div class="crtw"><div class="crt"><canvas id="anWave" aria-label="곡 구성 화면. 경계선을 끌어 옮기고, 구간을 누르면 이름을 바꾸거나 다른 화면으로 보낼 수 있어요"></canvas>
@@ -7507,6 +7670,7 @@ html[lang="en"] .tb{font-size:11.5px}
  <div class="devfoot"><span>MODEL SA-7 · SERIAL Nº 2207</span><span class="qscript">Questra Instruments</span><span>MADE FOR MASTER STUDIO</span></div>
 </div>
 
+<div class="ms-ph" data-for="pgTools"><h1>오디오 도구</h1><span class="ms-ph-m">NOVIAN TE-4</span><p>자르고 잇고, 속도와 키를 바꿉니다.</p></div>
 <div id="pgTools" class="page dev novian" hidden>
  <div class="devhd">
   <span class="scr s1"></span><span class="scr s2"></span>
@@ -7611,6 +7775,7 @@ html[lang="en"] .tb{font-size:11.5px}
  <div class="devfoot"><span>MODEL TE-4 · SERIAL Nº 1138</span><span>NOVIAN · SWISS BROADCAST STYLE</span></div>
 </div>
 
+<div class="ms-ph" data-for="pgLyric"><h1>리릭비디오</h1><span class="ms-ph-m">CINEVA MV-1</span><p>가사를 맞춰 1080p 영상으로 내보냅니다.</p></div>
 <div id="pgLyric" class="page dev devon" hidden aria-label="CINEVA MV-1 리릭비디오 콘솔">
  <div class="devhd">
   <button type="button" class="pgpw" id="pwLyric" data-pg="lyric" aria-pressed="true" aria-label="리릭비디오 전원 끄기"><i></i><span>POWER</span></button>
@@ -7688,7 +7853,7 @@ html[lang="en"] .tb{font-size:11.5px}
     <!-- TAB 3: 가사 · AI 싱크 -->
     <div class="lv-pane" id="lvPaneLrc" hidden>
      <div class="lv-row" style="margin-bottom:6px">
-      <button type="button" class="tb pri" id="lvAiSync" title="보컬 대역 분석 및 AI로 가사 싱크를 자동 정렬해요">✦ AI 자동 싱크</button>
+      <button type="button" class="tb pri" id="lvAiSync" title="보컬 대역 분석 및 AI로 가사 싱크를 자동 정렬해요">AI 자동 싱크</button>
       <button type="button" class="tb" id="lvTapStart" aria-pressed="false" title="노래를 들으며 Enter/Space로 직접 찍기">탭 싱크</button>
       <button type="button" class="tb ghost" id="lvLrcSave" style="margin-left:auto">LRC 저장</button>
      </div>
@@ -7696,7 +7861,7 @@ html[lang="en"] .tb{font-size:11.5px}
       <button type="button" class="tb pri" id="lvTapHit" hidden style="flex:1">지금 줄 찍기 (Enter / Space)</button>
       <button type="button" class="tb ghost" id="lvTapBack" hidden>한 줄 뒤로</button>
      </div>
-     <textarea id="lvLrcText" placeholder="가사를 그대로 붙여넣고 ‘✦ AI 자동 싱크’를 누르거나, LRC/SRT 파일을 불러오세요."></textarea>
+     <textarea id="lvLrcText" placeholder="가사를 그대로 붙여넣고 ‘AI 자동 싱크’를 누르거나, LRC/SRT 파일을 불러오세요."></textarea>
      <div class="lv-synclist" id="lvSyncList" aria-label="줄별 싱크 미세 조정"></div>
     </div>
 
@@ -9690,7 +9855,7 @@ function chg(){
  const a=S.oA,m=S.mA,R=S.rep,box=$('#chg'),ul=$('#chgList');box.hidden=!(a&&m&&R);if(box.hidden)return;ul.innerHTML='';
  const add=(k,html)=>{const li=document.createElement('li'),sp=document.createElement('span');sp.textContent=k;const d=document.createElement('div');d.innerHTML=html;li.append(sp,d);ul.append(li)};
  const esc=s=>String(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
- if(S.aiInfo){const ai=S.aiInfo,chHtml=ai.changes&&ai.changes.length?'<br>'+ai.changes.map(x=>`<em>${esc(x)}</em>`).join(' · '):'';add('✦ AI 디렉팅',`${ai.prompt?`“${esc(ai.prompt)}” → `:''}${esc(ai.reason||ai.summary)}${chHtml}`)}
+ if(S.aiInfo){const ai=S.aiInfo,chHtml=ai.changes&&ai.changes.length?'<br>'+ai.changes.map(x=>`<em>${esc(x)}</em>`).join(' · '):'';add('AI 디렉팅',`${ai.prompt?`“${esc(ai.prompt)}” → `:''}${esc(ai.reason||ai.summary)}${chHtml}`)}
  const d=m.lufs-a.lufs;
  add('음량',`${a.lufs.toFixed(1)} → <em>${m.lufs.toFixed(1)} LUFS</em> (${sg(d)} dB). ${d>1?'확실히 커졌어요.':d<-1?'원본이 이미 커서 스트리밍 기준에 맞춰 줄였어요.':'크기는 거의 같아요.'}`);
  if(a.bands&&m.bands){const grp=[['저음',[1,2],'묵직해졌어요','가벼워졌어요'],['중저음',[3,4],'두툼해졌어요','먹먹함이 줄었어요'],['중고음',[6,7],'보컬이 또렷해졌어요','부드러워졌어요'],['고음',[8,9],'반짝임이 늘었어요','쨍함이 줄었어요']],t=[];
@@ -10910,7 +11075,7 @@ function anSetAiBox(st){
  if(!box)return;
  if(!st){box.hidden=true;return}
  box.hidden=false;
- if(ttl)ttl.textContent=st.title||'✦ AI 곡 구조 분석';
+ if(ttl)ttl.textContent=st.title||'AI 곡 구조 분석';
  if(tags)tags.innerHTML=(st.tags||[]).filter(Boolean).map(v=>`<em>${String(v).replace(/[<&]/g,'')}</em>`).join('');
  if(txt)txt.textContent=st.text||'';
  if(re)re.disabled=!!st.busy;
@@ -10932,7 +11097,7 @@ async function anRunAI(res,buf,name,force){
  if(!(await aiAudioAsk(force))){if(typeof prog==='function')prog(100,'곡 분석을 마쳤어요. 이 기기 안에서 분석했어요.');anSetAiBox({title:'AI 정밀 분석 꺼짐',tags:['LOCAL DSP'],text:'이 기기 안에서 분석한 결과예요. AI 정밀 분석을 쓰려면 ‘AI 다시 분석’을 누르거나 설정에서 켜 주세요.',busy:false});return false}
  const my=++anAiSeq;
  res.aiBusy=true;
- anSetAiBox({title:'✦ AI가 실제 음원을 듣고 곡 구조를 분석하는 중…',tags:['AUDIO + DSP'],text:'보컬 진입, 후렴 훅 반복, 브리지 전환, 장르·분위기를 정밀 판독하고 있어요 (약 3~6초 소요).',busy:true});
+ anSetAiBox({title:'AI가 실제 음원을 듣고 곡 구조를 분석하는 중…',tags:['AUDIO + DSP'],text:'보컬 진입, 후렴 훅 반복, 브리지 전환, 장르·분위기를 정밀 판독하고 있어요 (약 3~6초 소요).',busy:true});
  try{
   const audioBase64=anEncodeCompactWav(buf);
   const dsp=anBuildDspPayload(res,buf);
@@ -10990,12 +11155,12 @@ async function anRunAI(res,buf,name,force){
   if(res.cur&&T[cur]&&T[cur].an===res&&typeof persistSoon==='function')persistSoon();
   anRender(res,res);
   if(window.msTrack)msTrack('analyze_ai_done',{usedAudio:!!data.usedAudio,genre:res.ai.genre});
-  prog(100,'✦ AI 정밀 곡 분석을 마쳤어요.');
+  prog(100,'AI 정밀 곡 분석을 마쳤어요.');
   return true;
  }catch(e){
   if(my!==anAiSeq)return false;
   res.aiBusy=false;
-  res.aiErr='AI 연결이 지연돼 로컬 DSP v5 분석 결과를 표시하고 있어요. [✦ AI 다시 분석]으로 재시도할 수 있어요.';
+  res.aiErr='AI 연결이 지연돼 로컬 DSP v5 분석 결과를 표시하고 있어요. [AI 다시 분석]으로 재시도할 수 있어요.';
   anRender(res,res);
   return false;
  }
@@ -11047,8 +11212,8 @@ function anRender(r,store){if(store)r.store=store;ANR=r.cur?ANR:r;$('#anEmpty').
  $('#anFmt').textContent=`${fmtD(m.dur)} · ${(m.sr/1000).toFixed(m.sr%1000?1:0)} kHz · ${m.ch>1?'스테레오':'모노'}`;
  ANX=r;if($('#anToMaster'))$('#anToMaster').disabled=false;
  if(ANP.bufRef&&ANP.bufRef!==anBuf())anStop(true);
- if(rs.aiBusy){anSetAiBox({title:'✦ AI가 실제 음원을 듣고 곡 구조를 분석하는 중…',tags:['AUDIO + DSP'],text:'보컬 진입, 후렴 훅 반복, 브리지 전환, 장르·분위기를 정밀 판독하고 있어요 (약 3~6초 소요).',busy:true})}
- else if(rs.ai){anSetAiBox({title:rs.ai.usedAudio?'✦ AI 음원 청취 곡 분석 완료':'✦ AI 구조 분석 완료',tags:[rs.ai.genre,rs.ai.mood],text:rs.ai.summary||'음원의 화성·보컬·편곡 흐름을 바탕으로 곡 구성을 판별했어요.'})}
+ if(rs.aiBusy){anSetAiBox({title:'AI가 실제 음원을 듣고 곡 구조를 분석하는 중…',tags:['AUDIO + DSP'],text:'보컬 진입, 후렴 훅 반복, 브리지 전환, 장르·분위기를 정밀 판독하고 있어요 (약 3~6초 소요).',busy:true})}
+ else if(rs.ai){anSetAiBox({title:rs.ai.usedAudio?'AI 음원 청취 곡 분석 완료':'AI 구조 분석 완료',tags:[rs.ai.genre,rs.ai.mood],text:rs.ai.summary||'음원의 화성·보컬·편곡 흐름을 바탕으로 곡 구성을 판별했어요.'})}
  else if(rs.aiErr){anSetAiBox({title:'로컬 DSP v5 분석 결과',tags:['FALLBACK'],text:rs.aiErr})}
  else{anSetAiBox(null)}
  anList();anSyncPlayUI();$('#anReset').hidden=!rs.edited;
@@ -12836,7 +13001,7 @@ async function aiAutoTune(opt){
  let resBands=(T[cur]&&T[cur].resBands)||S.resBands;
  if(!resBands&&typeof auxJob==='function'){
   try{
-   if(!opt.quiet)prog(25,'✦ AI 협대역 공명 스캔 중…');
+   if(!opt.quiet)prog(25,'AI 협대역 공명 스캔 중…');
    const r=await auxJob('scanRes',{chs:copies(S.orig),sr:S.sr},null,'res');
    resBands=r&&r.bands?r.bands:[];
    S.resBands=resBands;if(T[cur])T[cur].resBands=resBands;
@@ -12936,13 +13101,13 @@ async function aiAutoTune(opt){
  if(typeof autoBalanceGEQ==='function')autoBalanceGEQ(true);
  /* 10. 자동 진단 동기화 & 전체 UI/커브 갱신 */
  if(T[cur]){const dgr=diagCalc(T[cur],S.orig);T[cur].dgr=dgr;dgShow(T[cur])}
- S.custom=true;$('#pname').textContent=`✦ AI AUTO TUNE (${cls.name})`;
+ S.custom=true;$('#pname').textContent=`AI AUTO TUNE (${cls.name})`;
  outs();drawEQ();drawBal();if(typeof drawCmp==='function')drawCmp();if(typeof updateLiveTL==='function')updateLiveTL();
  markDirty();if(typeof histNow==='function')histNow();if(typeof liveSync==='function')liveSync();if(typeof lvRender==='function')lvRender();
  const summary=tags.slice(0,5).join(' · ')||'밸런스 최적화';
- if($('#qmAiLog')){$('#qmAiLog').textContent='✦ '+summary;$('#qmAiLog').hidden=false}
- if($('#proAiLog')){$('#proAiLog').textContent='✦ '+summary;$('#proAiLog').hidden=false}
- if(!opt.quiet)prog(100,`✦ AI AUTO TUNE 완료: ${summary}`);
+ if($('#qmAiLog')){$('#qmAiLog').textContent=''+summary;$('#qmAiLog').hidden=false}
+ if($('#proAiLog')){$('#proAiLog').textContent=''+summary;$('#proAiLog').hidden=false}
+ if(!opt.quiet)prog(100,`AI AUTO TUNE 완료: ${summary}`);
  if(window.msTrack)msTrack('ai_auto_tune',{mode:QM.mode,genre:cls.id});
  return summary;
 }
@@ -13077,17 +13242,17 @@ function aiDirect(raw,opt){
  }
  if(!tags.length){if(!opt.quiet)prog(0,'이해할 수 있는 음향 키워드가 없어요. 예: 보컬 선명하게, 저음 단단하게, 따뜻하게, 귀 편하게');return null}
  const uniq=[...new Set(tags)].slice(0,5).join(' · ');
- S.custom=true;$('#pname').textContent=`✦ AI: ${uniq}`;
+ S.custom=true;$('#pname').textContent=`AI: ${uniq}`;
  outs();drawEQ();drawBal();if(typeof drawCmp==='function')drawCmp();if(typeof updateLiveTL==='function')updateLiveTL();
  markDirty();if(typeof histNow==='function')histNow();if(typeof liveSync==='function')liveSync();if(typeof lvRender==='function')lvRender();
  const changes=aiDiffVals(before,aiSnapVals());
  const reason=`요청하신 방향에 맞춰 [${uniq}] 설정을 즉시 반영했어요.`;
  S.aiInfo={prompt:txt,summary:uniq,reason,changes,at:Date.now()};
  if(typeof chg==='function')chg();
- if($('#qmAiLog')){$('#qmAiLog').textContent='✦ '+uniq;$('#qmAiLog').hidden=false}
- if($('#proAiLog')){$('#proAiLog').textContent='✦ '+uniq;$('#proAiLog').hidden=false}
+ if($('#qmAiLog')){$('#qmAiLog').textContent=''+uniq;$('#qmAiLog').hidden=false}
+ if($('#proAiLog')){$('#proAiLog').textContent=''+uniq;$('#proAiLog').hidden=false}
  setAiReason(changes.length?`${reason} (${changes.slice(0,6).join(' · ')})`:reason);
- if(!opt.quiet)prog(100,`✦ AI 디렉팅 적용: ${uniq}`);
+ if(!opt.quiet)prog(100,`AI 디렉팅 적용: ${uniq}`);
  if(window.msTrack)msTrack('ai_director',{tags:uniq});
  return uniq;
 }
@@ -13100,7 +13265,7 @@ async function aiRefineHeadroom(){
  $('#clip').value=clamp((+$('#clip').value||20)+15,20,75);
  $('#st1').value=clamp(+(+$('#st1').value+0.5).toFixed(1),1.5,4.5);
  S.custom=true;outs();drawEQ();drawBal();markDirty();
- if($('#qmAiLog')){$('#qmAiLog').textContent='✦ AI 헤드룸·피크 최적화 완료';$('#qmAiLog').hidden=false}
+ if($('#qmAiLog')){$('#qmAiLog').textContent='AI 헤드룸·피크 최적화 완료';$('#qmAiLog').hidden=false}
  await qmReMaster();
 }
 if($('#aiTuneBtn'))$('#aiTuneBtn').addEventListener('click',async()=>{const b=$('#aiTuneBtn');b.disabled=true;try{await aiAutoTune({quiet:false})}finally{b.disabled=false}});
@@ -13158,15 +13323,15 @@ function aiApplyCloudParams(p,opt,promptTxt){
  const sum=String(p.summary||'AI 맞춤 튜닝').slice(0,44);
  const reason=String(p.reason||'').slice(0,160);
  S.aiInfo={prompt:promptTxt||'',summary:sum,reason:reason||`[${sum}] 방향으로 마스터링 체인을 맞춤 튜닝했어요.`,changes,at:Date.now()};
- S.custom=true;$('#pname').textContent=`✦ AI: ${sum}`;
+ S.custom=true;$('#pname').textContent=`AI: ${sum}`;
  outs();drawEQ();drawBal();if(typeof drawCmp==='function')drawCmp();if(typeof updateLiveTL==='function')updateLiveTL();
  markDirty();if(typeof histNow==='function')histNow();if(typeof liveSync==='function')liveSync();if(typeof lvRender==='function')lvRender();
  if(typeof chg==='function')chg();
  if(typeof qmSync==='function')qmSync();
- if($('#qmAiLog')){$('#qmAiLog').textContent='✦ AI · '+sum;$('#qmAiLog').hidden=false}
- if($('#proAiLog')){$('#proAiLog').textContent='✦ AI · '+sum;$('#proAiLog').hidden=false}
+ if($('#qmAiLog')){$('#qmAiLog').textContent='AI · '+sum;$('#qmAiLog').hidden=false}
+ if($('#proAiLog')){$('#proAiLog').textContent='AI · '+sum;$('#proAiLog').hidden=false}
  setAiReason(changes.length?`${S.aiInfo.reason} (${changes.slice(0,6).join(' · ')})`:S.aiInfo.reason);
- if(!opt.quiet)prog(100,reason?`✦ AI 디렉팅 완료: ${reason}`:`✦ AI 디렉팅 적용: ${sum}`);
+ if(!opt.quiet)prog(100,reason?`AI 디렉팅 완료: ${reason}`:`AI 디렉팅 적용: ${sum}`);
  if(window.msTrack)msTrack('ai_director_cloud',{summary:sum});
  return sum;
 }
@@ -13184,9 +13349,9 @@ async function aiDirectSmart(raw,opt){
  const url=AI_CLOUD_URL();
  let fellBack=false;
  if(url){
-  if(!opt.quiet)prog(35,'✦ CLOUD AI가 곡을 분석하고 튜닝 중…');
+  if(!opt.quiet)prog(35,'CLOUD AI가 곡을 분석하고 튜닝 중…');
   setAiReason('CLOUD AI · 곡의 음량·주파수 밸런스를 분석하고 맞춤 파라미터를 계산하는 중…');
-  if($('#qmAiLog')&&!$('#pgQuick').hidden){$('#qmAiLog').textContent='✦ CLOUD AI 분석 중…';$('#qmAiLog').hidden=false}
+  if($('#qmAiLog')&&!$('#pgQuick').hidden){$('#qmAiLog').textContent='CLOUD AI 분석 중…';$('#qmAiLog').hidden=false}
   try{
    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8500);
    const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:txt,lang:typeof msLang==='function'?msLang():'ko',metrics:aiCollectMetrics()}),signal:ctl.signal});
@@ -13196,8 +13361,8 @@ async function aiDirectSmart(raw,opt){
     if(data&&data.ok&&data.params){
      const applied=aiApplyCloudParams(data.params,opt,txt);
      if(applied){
-      if($('#qmAiLog'))$('#qmAiLog').textContent='✦ CLOUD AI · '+($('#qmAiLog').textContent||'').replace(/^✦\s*(CLOUD AI · )?/,'');
-      if($('#proAiLog'))$('#proAiLog').textContent='✦ CLOUD AI · '+($('#proAiLog').textContent||'').replace(/^✦\s*(CLOUD AI · )?/,'');
+      if($('#qmAiLog'))$('#qmAiLog').textContent='CLOUD AI · '+($('#qmAiLog').textContent||'').replace(/^(?:✦\s*)?(CLOUD AI · )?/,'');
+      if($('#proAiLog'))$('#proAiLog').textContent='CLOUD AI · '+($('#proAiLog').textContent||'').replace(/^(?:✦\s*)?(CLOUD AI · )?/,'');
       AI_HIST.push(txt);if(AI_HIST.length>8)AI_HIST.shift();return applied;
      }
     }
@@ -13207,10 +13372,10 @@ async function aiDirectSmart(raw,opt){
  }
  AI_HIST.push(txt);if(AI_HIST.length>8)AI_HIST.shift();
  const loc=aiDirect(txt,opt);
- const tag=fellBack?'✦ LOCAL ENGINE (폴백)':'✦ LOCAL ENGINE';
+ const tag=fellBack?'LOCAL ENGINE (폴백)':'LOCAL ENGINE';
  if(loc){
-  if($('#qmAiLog')&&!$('#qmAiLog').hidden)$('#qmAiLog').textContent=tag+' · '+$('#qmAiLog').textContent.replace(/^✦\s*/,'');
-  if($('#proAiLog')&&!$('#proAiLog').hidden)$('#proAiLog').textContent=tag+' · '+$('#proAiLog').textContent.replace(/^✦\s*/,'');
+  if($('#qmAiLog')&&!$('#qmAiLog').hidden)$('#qmAiLog').textContent=tag+' · '+$('#qmAiLog').textContent.replace(/^(?:✦\s*)?/,'');
+  if($('#proAiLog')&&!$('#proAiLog').hidden)$('#proAiLog').textContent=tag+' · '+$('#proAiLog').textContent.replace(/^(?:✦\s*)?/,'');
   if(fellBack)setAiReason('클라우드 AI 응답 지연/제한으로 로컬 DSP 엔진으로 자동 전환해 적용했어요.');
  }
  return loc;
@@ -13913,7 +14078,7 @@ async function stPreloadInst(instId,ctxOpt,quiet){
     if(r.ok){const ab=await r.arrayBuffer();if(ab.byteLength>128)ST_SF.raw.set(k,ab)}
    });
    await Promise.all(jobs);
-   if(!quiet&&$('#stHint')&&!$('#pgDaw').hidden){const nm=(ST_INSTS[instId]||{}).n||instId;$('#stHint').textContent=`✦ ${nm} 스튜디오 멀티샘플 로딩 완료 (실제 악기 음원 활성)`}
+   if(!quiet&&$('#stHint')&&!$('#pgDaw').hidden){const nm=(ST_INSTS[instId]||{}).n||instId;$('#stHint').textContent=`${nm} 스튜디오 멀티샘플 로딩 완료 (실제 악기 음원 활성)`}
   }catch(e){ST_SF.avail=false;return false}
  }
  const ctx=ctxOpt||ST.ctx;
@@ -16090,7 +16255,7 @@ async function mxRunAI(it,forceCues,verbose){
  if(!(await aiAudioAsk(!!verbose))){if(verbose)prog(0,'AI 분석을 보내지 않았어요. 기기 안에서 분석한 BPM·키·큐는 그대로 쓸 수 있어요.');return false}
  if(typeof anEncodeCompactWav!=='function'||typeof anBuildDspPayload!=='function')return false;
  it.aiBusy=true;mxLib();for(const d of MX.decks)if(d.t===it)mxDeckUI(d.i);
- if(verbose)prog(35,`✦ ‘${it.name}’ AI 곡 분석 및 DJ 믹싱 큐 생성 중…`);
+ if(verbose)prog(35,`‘${it.name}’ AI 곡 분석 및 DJ 믹싱 큐 생성 중…`);
  try{
   const audioBase64=anEncodeCompactWav(it.buf);
   const dsp=anBuildDspPayload(it.an,it.buf);
@@ -16139,11 +16304,11 @@ async function mxRunAI(it,forceCues,verbose){
   it.dirty=true;mxSaveSoon();mxLib();
   for(const d of MX.decks)if(d.t===it){if(canOverwrite)mxDeckFill(d);mxDeckUI(d.i)}
   if(window.msTrack)msTrack('mixbox_ai_cues',{usedAudio:!!data.usedAudio,cues:(it.hc||[]).filter(Boolean).length});
-  if(verbose)prog(100,`✦ ‘${it.name}’ AI 곡 분석 및 DJ 믹싱 큐 ${(it.hc||[]).filter(Boolean).length}개를 배치했어요.`);
+  if(verbose)prog(100,`‘${it.name}’ AI 곡 분석 및 DJ 믹싱 큐 ${(it.hc||[]).filter(Boolean).length}개를 배치했어요.`);
   return true;
  }catch(e){
   it.aiBusy=false;mxLib();for(const d of MX.decks)if(d.t===it)mxDeckUI(d.i);
-  if(verbose)prog(0,'AI 서버 연결이 지연됐어요. 잠시 후 [✦ AI 큐]를 다시 눌러 주세요.');
+  if(verbose)prog(0,'AI 서버 연결이 지연됐어요. 잠시 후 [AI 큐]를 다시 눌러 주세요.');
   return false;
  }
 }
@@ -16155,7 +16320,7 @@ function mxLib(){const tb=$('#mxLib'),q=($('#mxSrch').value||'').trim().toLowerC
  MX.lib.forEach((it,k)=>{const an=it.an,bpm=an&&an.bpm?an.bpm:0,cam=mxCam(it),txt=`${it.name} ${cam} ${bpm?bpm.toFixed(0):''}`.toLowerCase();if(q&&!txt.includes(q))return;if(MX.compatOnly&&!mxCompat(it))return;
   const on=MX.decks.findIndex(d=>d.t===it),tr=document.createElement('tr');tr.draggable=true;tr.dataset.id=it.id;if(on>=0)tr.className='on'+(on+1);if(MX.libSel===it.id)tr.classList.add('selrow');
   const secs=an&&an.sections&&an.sections.length?an.sections:null,cf=secs?Math.round(secs.reduce((p,s)=>p+(s.conf||.6),0)/secs.length*100):0;
-  const secCell=it.aiBusy?'<span style="color:#ffd23a">✦ AI 분석 중</span>':an&&an.ai?'<span style="color:#6dff9a">✦ AI 큐</span>':secs?`<span style="color:${cf>=75?'#6dff9a':'#ffc23a'}">● ${cf}%</span><span class="mxbeta">DSP</span>`:an?'<span style="color:#5d626a">—</span>':'분석 중';
+  const secCell=it.aiBusy?'<span style="color:#ffd23a">AI 분석 중</span>':an&&an.ai?'<span style="color:#6dff9a">AI 큐</span>':secs?`<span style="color:${cf>=75?'#6dff9a':'#ffc23a'}">● ${cf}%</span><span class="mxbeta">DSP</span>`:an?'<span style="color:#5d626a">—</span>':'분석 중';
   tr.innerHTML=`<td class="n">${k+1}</td><td><span style="display:block;width:16px;height:16px;border-radius:2px;background:${['#1a4c7a','#7a3a1a','#2a6a4a','#5a3a7a','#7a6a2a','#2a4a7a'][it.id%6]}"></span></td><td>${mxCompat(it)?'<span class="mxdot"></span>':''}${it.name.replace(/[<&]/g,'')}</td><td class="n">${bpm?bpm.toFixed(2)+'<span class="mxbx"><button type="button" data-bx="h" title="BPM 절반으로">½</button><button type="button" data-bx="d" title="BPM 두 배로">×2</button></span>':an?'–':'…'}</td><td class="n" style="color:${mxCompat(it)?'#6dff9a':'#9aa0a8'}">${cam||(an?'–':'…')}</td><td><canvas></canvas></td><td class="n">${fmtD(it.dur)}</td><td>${secCell}</td>
    <td><span class="ld">${[0,1,2,3].slice(0,MX.nd).map(i=>`<button type="button" data-d="${i}" style="color:${MXC[i]}" aria-label="${i+1}번 덱에 올리기">${i+1}</button>`).join('')}<button type="button" class="mxrm" data-rm="1" aria-label="${it.name.replace(/[<&"]/g,'')} 라이브러리에서 빼기" title="라이브러리에서 빼기">✕</button></span></td>`;
   tr.addEventListener('click',e=>{const rm=e.target.closest('[data-rm]');if(rm){e.stopPropagation();mxRemove(it);return}const x=e.target.closest('[data-bx]');if(x){e.stopPropagation();const nb=it.an.bpm*(x.dataset.bx==='h'?.5:2);if(nb>=40&&nb<=250){mxGridAuto(it);it.an.bpm=nb;it.dirty=true;mxSaveSoon();mxLib();if(typeof mxDeckUI==='function')MX.decks.forEach((d,i)=>{if(d.t===it)mxDeckUI(i)})}return}const b=e.target.closest('[data-d]');if(b){mxLoad(+b.dataset.d,it);return}MX.libSel=it.id;for(const r of tb.querySelectorAll('tr'))r.classList.toggle('selrow',+r.dataset.id===it.id)});
@@ -16535,10 +16700,10 @@ function mxMixBind(){const sw=(id,get,set)=>{const el=$(id);if(!el)return;const 
 
 function mxDeckUI(i){const d=MX.decks[i],el=$('#mxd'+i);if(!el)return;const q=s=>el.querySelector(s),it=d.t,bpm=mxBpm(d);
  q('[data-o=emp]').hidden=!!it;q('[data-o=ti]').textContent=it?it.name:`곡을 끌어다 놓거나 아래 목록에서 ${i+1}을 누르세요`;
- q('[data-o=sub]').textContent=it?(it.src==='master'?'MASTER STUDIO 곡':'파일')+(it.aiBusy?' · ✦ AI 곡·큐 분석 중…':it.an&&it.an.ai&&it.an.ai.genre?' · '+it.an.ai.genre:it.an?'':' · 분석 중…'):'';
+ q('[data-o=sub]').textContent=it?(it.src==='master'?'MASTER STUDIO 곡':'파일')+(it.aiBusy?' · AI 곡·큐 분석 중…':it.an&&it.an.ai&&it.an.ai.genre?' · '+it.an.ai.genre:it.an?'':' · 분석 중…'):'';
  q('[data-o=art]').style.setProperty('--art',it?`linear-gradient(135deg,${d.col}55,#0b1c2e)`:'#2a2c31');
  const secs=it&&it.an&&it.an.sections,cf=secs&&secs.length?Math.round(secs.reduce((p,s)=>p+(s.conf||.6),0)/secs.length*100):0;
- const aiTag=it&&it.aiBusy?'<span class="mxtag b">✦ AI 분석 중…</span>':it&&it.an&&it.an.ai?'<span class="mxtag">✦ AI 큐</span>':cf?`<span class="mxtag b">곡 구성 ${cf}%</span>`:'';
+ const aiTag=it&&it.aiBusy?'<span class="mxtag b">AI 분석 중…</span>':it&&it.an&&it.an.ai?'<span class="mxtag">AI 큐</span>':cf?`<span class="mxtag b">곡 구성 ${cf}%</span>`:'';
  const ek=mxKeyEff(d),sh=d.keyShift||0,camTxt=ek?`${CAM(ek)}${sh?` (${sh>0?'+':''}${sh})`:''}`:'';
  q('[data-o=tags]').innerHTML=it&&it.an?`${camTxt?`<span class="mxtag">${camTxt}</span>`:''}${aiTag}${d.klBusy?(sh?'<span class="mxtag b">키 변환 중</span>':d.kl?'<span class="mxtag b">MT 준비 중</span>':''):''}`:'';
  q('[data-o=bpm]').innerHTML=`${bpm?(bpm*d.rate).toFixed(1):'–'}<small>${d.rate>=1?'+':''}${((d.rate-1)*100).toFixed(1)}%</small>`;
@@ -16850,7 +17015,7 @@ function mxAutoStartTr(fromIdx,toIdx){
  }
  if(!toD.keySync&&fromD.t.an&&fromD.t.an.key&&toD.t.an&&toD.t.an.key&&!mxCompat(toD.t))mxKeySync(toD,true,3);
  MX.auto.tr={from:fromIdx,to:toIdx,t0:mxNow(),dur,style,inT,prevCfx,prevFx,prevVSpd,rollStage:0,braked:false,spun:false,toStarted:style!=='brake'&&style!=='backspin'};
- prog(0,`✦ AI 프로 DJ 전환 (${MX.auto.bars}마디 · ${MX_AUTO_SN[style]||style}): ‘${fromD.t.name}’ → ‘${toD.t.name}’`);
+ prog(0,`AI 프로 DJ 전환 (${MX.auto.bars}마디 · ${MX_AUTO_SN[style]||style}): ‘${fromD.t.name}’ → ‘${toD.t.name}’`);
  return true;
 }
 function mxAutoUI(){
@@ -16882,7 +17047,7 @@ function mxAutoToggle(){
  MX.master=curIdx;A.cur=curIdx;
  mxAutoPrepare(otherIdx,curIdx);
  A.on=true;clearInterval(A.timer);A.timer=setInterval(mxAutoTick,40);mxAutoUI();swSnd('lamp',true);
- prog(100,`✦ AI 오토믹스 ON (${A.bars}마디 · ${A.style==='auto'?'FX 자동(장르 맞춤)':MX_AUTO_SN[A.style]}) — 백그라운드 탭에서도 끊김 없이 자동 전환해요.`);
+ prog(100,`AI 오토믹스 ON (${A.bars}마디 · ${A.style==='auto'?'FX 자동(장르 맞춤)':MX_AUTO_SN[A.style]}) — 백그라운드 탭에서도 끊김 없이 자동 전환해요.`);
 }
 function mxAutoTriggerNow(){
  const A=MX.auto;if(!A.on||A.tr)return;
@@ -17749,14 +17914,14 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
   if($l('#lvStat'))$l('#lvStat').textContent=`한 줄 되돌림 (${LV.tapIdx+1}/${LV.lyrics.length}) → “${LV.lyrics[LV.tapIdx].text.slice(0,26)}”`;
  }
 
- /* ✦ AI 자동 싱크 (1순위 클라우드 AI 8kHz 경량 전송 → 2순위 100% 로컬 보컬 구간 VAD·간주 스킵 자동 정렬) */
+ /* AI 자동 싱크 (1순위 클라우드 AI 8kHz 경량 전송 → 2순위 100% 로컬 보컬 구간 VAD·간주 스킵 자동 정렬) */
  async function runAiAutoSync(){
   if(!LV.buf){if($l('#lvStat'))$l('#lvStat').textContent='먼저 음원을 불러오거나 샘플곡을 선택해 주세요.';return}
   const rawTxt=($l('#lvLrcText')?$l('#lvLrcText').value:'').trim();
   const plainLines=rawTxt?rawTxt.split(/\r?\n/).map(l=>l.replace(/\[\d+:\d+(?:\.\d+)?\]/g,'').trim()).filter(l=>l&&!/^\[(ti|ar|al|by|offset):/i.test(l)):[];
   const btn=$l('#lvAiSync');if(btn)btn.disabled=true;
   const st=$l('#lvStat');
-  if(st)st.textContent='✦ AI가 보컬 구간과 간주 경계를 분석해 가사 싱크를 맞추는 중…';
+  if(st)st.textContent='AI가 보컬 구간과 간주 경계를 분석해 가사 싱크를 맞추는 중…';
   let cloudNote='';
   try{
    const url=typeof AI_CLOUD_URL==='function'?AI_CLOUD_URL():'';
@@ -17780,7 +17945,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
       if(data&&data.ok&&typeof data.lrc==='string'&&data.lrc.includes('[')){
        if($l('#lvLrcText'))$l('#lvLrcText').value=data.lrc;
        LV.lyrics=parseLyrics(data.lrc);LV.scrollIdx=0;renderSyncList();renderFrame(curTime(),false);
-       if(st)st.textContent=`✦ CLOUD AI 정밀 싱크 완료 (${LV.lyrics.length}줄) · 아래 목록에서 ±0.1s 미세 조정이 가능해요.`;
+       if(st)st.textContent=`CLOUD AI 정밀 싱크 완료 (${LV.lyrics.length}줄) · 아래 목록에서 ±0.1s 미세 조정이 가능해요.`;
        return;
       }
      }else cloudNote=` (클라우드 응답 ${resp.status} → 로컬 전환)`;
@@ -17843,7 +18008,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
    LV.lyrics=synced;LV.scrollIdx=0;
    if($l('#lvLrcText'))$l('#lvLrcText').value=serializeLrc();
    renderSyncList();renderFrame(curTime(),false);
-   if(st)st.textContent=`✦ LOCAL AI 보컬 구간(${segs.length}개) 자동 싱크 완료 (${synced.length}줄 · 첫 보컬 ${fmtT(segs[0][0])})${cloudNote}`;
+   if(st)st.textContent=`LOCAL AI 보컬 구간(${segs.length}개) 자동 싱크 완료 (${synced.length}줄 · 첫 보컬 ${fmtT(segs[0][0])})${cloudNote}`;
   }finally{if(btn)btn.disabled=false}
  }
 
@@ -18102,8 +18267,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
   demo2:'Demo Beat',bkExp:'Export Backup (.msbackup)',pwaInstall:'Install as App (Desktop · Home Screen)',
   supBtn:'Support',
   /* Intro Page */
-  introOpenTop:'Open Studio',introOpenCta:'Open Studio',introDemoCta:'Try with Demo Track',
-  introDevHeading:'Included Studio Gear (7)',introSupBtn:'Support MASTER STUDIO',
+  introOpenTop:'Open Studio',introOpenCta:'Open Studio',introDemoCta:'Listen to Demo',
+  introDevHeading:'Seven units. From mastering to video, on one screen.',introSupBtn:'Support MASTER STUDIO',
   /* MS-9000 MINI */
   qmDirectPro:'PRO CONSOLE →',qmDemo:'Try Demo',qmResumeGo:'Resume',qmResumeDel:'Clear',
   qmResetTune:'Reset',qmReRun:'Re-Apply',qmSave:'Save Master',qmToPro:'Open Pro Console →',
@@ -18116,6 +18281,44 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
 
  /* 전 페이지(소개·퀵마스터·프로·DAW·MIXBOX·곡분석·오디오도구·리릭비디오·설정·모달) 완전 매핑 사전 */
  const KO2EN={
+  /* design v5 · intro & page headers */
+  '데모 듣기':'Listen to Demo',
+  '모든 곡에는':'Every track has',
+  '마지막 한 단계가 있다.':'one last step.',
+  '곡을 넣으면 마스터링까지 끝납니다.':'Drop in a track and it comes out mastered.',
+  '설치 없이 브라우저에서, 작업은 이 기기 안에서.':'No install, right in your browser, processed on this device.',
+  '중음':'Mid',
+  '고음':'High',
+  '장비 일곱 대.':'Seven units.',
+  '마스터링부터 영상까지 한 화면에서.':'From mastering to video, on one screen.',
+  '곡 하나로 끝까지.':'One track, start to finish.',
+  '장비 사이를 옮길 필요 없이.':'No exporting between tools.',
+  '마스터링한 곡을 그대로 믹스하고, 분석하고, 영상으로 내보냅니다.':'Mix, analyze, and turn your master into a video without leaving.',
+  '장르와 목적만 고르면 끝납니다. 원하는 소리는 말로 적으면 AI 디렉터가 맞춥니다.':'Pick a genre and a target. Describe the sound you want and the AI Director dials it in.',
+  'BPM과 키를 맞춘 두 곡을 섞고, 녹음한 믹스를 바로 마스터링으로 보냅니다.':'Blend two tracks with BPM and key locked, then send the recorded mix straight to mastering.',
+  '템포, 키, 곡 구성을 한 번에 읽고 마스터링과 믹스에 그대로 씁니다.':'Reads tempo, key, and structure at once, and feeds them into mastering and the mix.',
+  '가사 싱크를 맞춰 16:9와 세로 영상으로 내보냅니다.':'Sync lyrics and export 16:9 or vertical video.',
+  '원하는 소리를, 말로.':'Say the sound you want.',
+  '버튼 대신 문장으로.':'A sentence instead of knobs.',
+  '‘보컬은 촉촉하게, 저음은 단단하게.’ 이렇게 적으면 곡의 음량과 주파수 밸런스를 읽고 EQ와 컴프레서 값을 맞춘 뒤 다시 마스터링합니다. 음원 파일은 보내지 않습니다.':'Write “silky vocals, tight low end” and it reads your track’s loudness and frequency balance, sets the EQ and compressor, and masters again. Your audio file is never uploaded.',
+  '작업실 장비 그대로.':'Studio hardware, as it is.',
+  '노브를 돌리는 감각까지.':'Down to the feel of turning a knob.',
+  '설치 없음':'No install',
+  '크롬, 엣지, 사파리에서 바로 열고 앱처럼 설치할 수도 있습니다.':'Opens in Chrome, Edge, or Safari, and installs like an app.',
+  '이 기기 안에서':'On this device',
+  '마스터링과 영상 렌더링은 서버를 거치지 않습니다.':'Mastering and video rendering never touch a server.',
+  '저장 형식':'Export formats',
+  'WAV 24·32bit, FLAC, AIFF, MP3·AAC와 곡 정보 태그.':'WAV 24/32-bit, FLAC, AIFF, MP3/AAC, with metadata tags.',
+  '한국어 · English':'Korean · English',
+  '설정에서 언어를 바로 바꿉니다.':'Switch languages anytime in Settings.',
+  'KX-16 · 베타':'KX-16 · Beta',
+  '곡을 넣고 목적을 고르면 마스터링까지 한 번에 끝납니다.':'Drop a track, pick a target, and it is mastered in one pass.',
+  '오디오와 MIDI 트랙으로 곡을 만듭니다.':'Build songs with audio and MIDI tracks.',
+  'BPM과 키를 맞춰 두 곡을 섞습니다.':'Blend two tracks with BPM and key locked.',
+  '템포, 키, 곡 구성을 한 번에 읽습니다.':'Read tempo, key, and structure at a glance.',
+  '자르고 잇고, 속도와 키를 바꿉니다.':'Trim, join, and change speed or key.',
+  '가사를 맞춰 1080p 영상으로 내보냅니다.':'Sync lyrics and export 1080p video.',
+  'EQ부터 리미터까지 직접 만집니다.':'Hands-on control from EQ to limiter.',
   /* 공통 · 상단 · 설정 · 모달 */
   'MASTER STUDIO — 마스터링 · 믹스박스 · 오디오 도구':'MASTER STUDIO — Mastering · MIXBOX · DAW · Lyric Video',
   '소개':'Overview','퀵 마스터':'Quick Master','프로 마스터링':'Pro Mastering','곡 분석':'Analyzer','오디오 도구':'Audio Tools','리릭비디오':'Lyric Video',
@@ -18185,8 +18388,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
   '음량 맞춤':'Loudness Match','모노 체크':'Mono Check','모니터: 스튜디오':'Monitor: Studio',
   '스마트폰':'Smartphone','스마트폰 스피커':'Phone Speaker','이어폰':'Earbuds','카오디오':'Car Audio','클럽 PA':'Club PA',
   '유튜브 (-14)':'YouTube (-14)','유튜브 (-14 LUFS)':'YouTube (-14 LUFS)',
-  '변경됨 · 다시 적용':'Modified · Re-Apply','✦ AI 헤드룸 정리':'✦ AI Headroom Clean','✦ AI 디렉터':'✦ AI Director','AI 적용':'Apply AI',
-  '✦ AI 사운드 엔지니어':'✦ AI Sound Engineer','보컬 앞으로':'Vocals Forward','저음 펀치':'Punchy Bass','먹먹함 제거':'Clear Mud',
+  '변경됨 · 다시 적용':'Modified · Re-Apply','AI 헤드룸 정리':'AI Headroom Clean','AI 디렉터':'AI Director','AI 적용':'Apply AI',
+  'AI 사운드 엔지니어':'AI Sound Engineer','보컬 앞으로':'Vocals Forward','저음 펀치':'Punchy Bass','먹먹함 제거':'Clear Mud',
   '웜 아날로그':'Warm Analog','귀 편하게':'Smooth Highs','넓고 화사하게':'Wide & Airy',
   'AI 기능은 API 토큰이 소모되므로 정식 배포 전에는 사용이 일부 제한될 수 있어요. (제한 시 로컬 DSP 엔진으로 자동 전환)':'Cloud AI may be rate-limited prior to full release (automatically falls back to local DSP engine).',
   '저음':'Bass','보컬':'Vocal','공기감':'Air','폭':'Width',
@@ -18317,17 +18520,17 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
   '다음 곡 전환 →':'Next Track →','내보내기':'Export','MASTER STUDIO로 보내기':'Send to MASTER STUDIO',
   '이번 세션':'This Session','곡을 넣으면 AI가 BPM·키·구성·DJ 큐를 잡아요':'Drop tracks for AI BPM, Key, Structure & DJ Hot Cues',
   '덱과 키·BPM이 어울림':'Harmonic & BPM match with deck','마스터링 곡 가져오기':'Import from Mastering',
-  '✦ AI 큐':'✦ AI Cues','제목':'Title','미리보기':'Preview','곡 구성':'Structure','덱에 올리기':'Load to Deck',
+  'AI 큐':'AI Cues','제목':'Title','미리보기':'Preview','곡 구성':'Structure','덱에 올리기':'Load to Deck',
   '곡 파일을 고르거나 여기에 끌어다 놓으세요. 곡마다 AI가 BPM, 키, 곡 구성과 DJ 믹싱용 핫 큐(MIX IN·DROP·MIX OUT)를 자동으로 잡아줘요.':'Drop or choose tracks. AI detects BPM, key, structure, and DJ Hot Cues (MIX IN · DROP · MIX OUT) automatically.',
 
   /* 곡 분석 (QUESTRA SA-7) */
-  '다른 파일 분석':'Analyze Another File','✦ AI 곡 분석':'✦ AI Track Analysis','마스터링 자동 세팅':'Auto-Set Mastering',
+  '다른 파일 분석':'Analyze Another File','AI 곡 분석':'AI Track Analysis','마스터링 자동 세팅':'Auto-Set Mastering',
   '마스터링 화면에 연 곡을 분석하거나, 파일이 있으면 화면 어디든 끌어다 놓으세요':'Analyze the current mastering track or drop any audio file anywhere here.',
   'AI 곡 분석은 API 토큰이 소모되므로 정식 배포 전에는 사용이 일부 제한될 수 있어요. (제한 시 로컬 DSP 분석으로 자동 전환)':'Cloud AI analysis may be rate-limited prior to full release (auto-falls back to local DSP).',
   '곡을 열거나 여기에 끌어다 놓으면 템포, 조성, 곡 구성, 음량을 한눈에 보여 줘요.':'Open or drop a track to inspect BPM, musical key, song sections, and loudness.',
   '분석할 파일 열기':'Open File to Analyze','탭으로 재기':'Tap Tempo','소리 성격':'Sonic Character','밝기':'Brightness',
   '스테레오 상관도':'Stereo Correlation','좌우 크기 차이':'L/R Balance','길이 · 형식':'Length · Format',
-  '✦ AI 곡 구조 분석':'✦ AI Song Structure','✦ AI 다시 분석':'✦ Re-Analyze with AI','확신도':'Confidence',
+  'AI 곡 구조 분석':'AI Song Structure','AI 다시 분석':'Re-Analyze with AI','확신도':'Confidence',
   '▶ 여기서 이 구간 바로 듣기':'▶ Play This Section','마스터링 화면에서 반복 구간으로 보내기':'Send Loop to Mastering',
   '여기서 둘로 나누기':'Split Here','다음 구간과 합치기':'Merge with Next','속도·나누기에서 이 구성대로 나누기':'Split by Sections in Tools',
   '파형을 클릭하면 그 위치부터 바로 들려요 (Space 재생/일시정지)':'Click waveform to seek & play (Space to play/pause)',
@@ -18386,7 +18589,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
   '중앙 골드 프레임 포커스':'Centered Gold Frame Focus',
   '배경 영상·사진 풀화면':'Full-Bleed Photo / Video',
   '샴페인 골드 실시간 채움':'Champagne Gold Live Fill',
-  '✦ AI 자동 싱크':'✦ AI Auto-Sync','탭 싱크':'Tap Sync','LRC 저장':'Save LRC',
+  'AI 자동 싱크':'AI Auto-Sync','탭 싱크':'Tap Sync','LRC 저장':'Save LRC',
   '지금 줄 찍기 (Enter / Space)':'Mark Line Now (Enter / Space)','한 줄 뒤로':'Step Back (Backspace)',
   '전체 싱크 오프셋':'Global Sync Offset','글자 크기':'Font Size','가사 글꼴':'Lyrics Font',
   'SUIT 모던':'SUIT Modern','Barlow 콘덴스드':'Barlow Condensed','Serif 클래식':'Serif Classic',
