@@ -6208,60 +6208,55 @@ html[lang="en"] .tb{font-size:11.5px}
 #pgIntro .in-ft a{color:#a5b0c4;text-decoration:none;margin-left:14px}
 #pgIntro .in-ft a:hover{color:#f4ca64}
 @media(max-width:760px){#pgIntro .in-hero h1,#pgIntro .in-hero-sub{font-size:36px}#pgIntro .in-hd,#pgIntro .in-main,#pgIntro .in-ft{padding-left:16px;padding-right:16px}#pgIntro .in-cta{padding:24px 20px}}
-/* ================= CINEVA MV-1 · VISUAL LYRIC CONSOLE ================= */
-#pgLyric .lv-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:16px;padding:16px;align-items:start}
-#pgLyric .lv-stage{background:#0b0e14;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:12px;align-items:center}
-#pgLyric #lvCanvas{width:100%;max-height:540px;object-fit:contain;border-radius:6px;background:#05070a;cursor:ns-resize;display:block}
+/* ================= CINEVA MV-1 · VISUAL LYRIC CONSOLE (v4.3 4-TAB STUDIO) ================= */
+#pgLyric .lv-studio{display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px;padding:16px;align-items:start}
+#pgLyric .lv-side{background:#121620;border:1px solid rgba(255,255,255,.09);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+#pgLyric .lv-tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid rgba(255,255,255,.09);background:#0d1018}
+#pgLyric .lv-tabs button{height:40px;background:transparent;border:0;border-bottom:2px solid transparent;color:#8c98b0;font-size:12.5px;font-weight:700;cursor:pointer}
+#pgLyric .lv-tabs button[aria-pressed="true"]{color:#f4ca64;border-bottom-color:#e8b856;background:#141925}
+#pgLyric .lv-pane{padding:12px;display:flex;flex-direction:column;gap:8px;max-height:600px;overflow-y:auto}
+#pgLyric .lv-pane[hidden]{display:none}
+#pgLyric .lv-fcard{background:#0c1018;border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+#pgLyric .lv-fhd{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:#8c98b0}
+#pgLyric .lv-flink{color:#f4ca64;font-weight:700;cursor:pointer;text-decoration:underline}
+#pgLyric .lv-fcard b{font-size:12.5px;color:#eef1f6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pgLyric .lv-fcard small{font-size:11px;color:#78849c;line-height:1.45}
+#pgLyric .lv-clr{align-self:flex-start;background:none;border:0;padding:0;color:#8c98b0;font-size:11px;text-decoration:underline;cursor:pointer;margin-top:2px}
+#pgLyric .lv-chkcard{display:flex;align-items:flex-start;gap:9px;background:#161b26;border:1px solid rgba(255,255,255,.09);border-radius:6px;padding:10px 12px;cursor:pointer}
+#pgLyric .lv-chkcard input{margin-top:2px;accent-color:#e8b856}
+#pgLyric .lv-chkcard b{display:block;font-size:12.5px;color:#eef1f6}
+#pgLyric .lv-chkcard small{display:block;font-size:11px;color:#8c98b0;margin-top:2px}
+#pgLyric .lv-tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#pgLyric .lv-tgrid button{background:#0c1018;border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;color:#eef1f6}
+#pgLyric .lv-tgrid button b{font-size:12px;color:#eef1f6}
+#pgLyric .lv-tgrid button small{font-size:10.5px;color:#8c98b0}
+#pgLyric .lv-tgrid button[aria-pressed="true"]{background:#1c170d;border-color:#e8b856;box-shadow:inset 0 0 0 1px #e8b856}
+#pgLyric .lv-tgrid button[aria-pressed="true"] b{color:#f4ca64}
+#pgLyric .lv-preview{background:#121620;border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px}
+#pgLyric .lv-phd{display:flex;align-items:center;justify-content:space-between}
+#pgLyric .lv-phd b{font-size:13px;color:#eef1f6}
+#pgLyric .lv-rseg{display:inline-flex;border:1px solid rgba(255,255,255,.14);border-radius:5px;overflow:hidden}
+#pgLyric .lv-rseg button{height:28px;padding:0 12px;background:#0c1018;color:#a5b0c4;border:0;font-size:11.5px;font-weight:700;cursor:pointer}
+#pgLyric .lv-rseg button[aria-pressed="true"]{background:#e8b856;color:#141008}
+#pgLyric #lvCanvas{width:100%;max-height:520px;object-fit:contain;border-radius:6px;background:#06080c;display:block}
 #pgLyric .lv-trans{width:100%;display:flex;align-items:center;gap:10px}
 #pgLyric #lvSeek{flex:1;accent-color:#e8b856}
+#pgLyric .lv-curline{margin:0;font-size:12.5px;color:#c7cfde;min-height:18px}
 #pgLyric .lv-progbar{width:100%;height:5px;background:#1a202c;border-radius:3px;overflow:hidden}
 #pgLyric .lv-progbar i{display:block;height:100%;width:0;background:#e8b856;transition:width .12s}
-#pgLyric .lv-panel{display:flex;flex-direction:column;gap:12px}
-#pgLyric .lv-box{background:#141822;border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
-#pgLyric .lv-box h4{margin:0;font-family:"Barlow Semi Condensed",sans-serif;font-size:12px;letter-spacing:.12em;color:#e8b856;text-transform:uppercase}
-#pgLyric .lv-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#pgLyric .lv-tpls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-#pgLyric .lv-tpls button{height:32px;background:#0e121a;color:#c7cfde;border:1px solid rgba(255,255,255,.1);border-radius:5px;font-size:11.5px;font-weight:600;cursor:pointer}
-#pgLyric .lv-tpls button[aria-pressed="true"]{background:#e8b856;color:#141008;border-color:#e8b856}
+#pgLyric .lv-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #pgLyric .lv-inp,#pgLyric .lv-sel,#pgLyric #lvLrcText{width:100%;background:#0c1018;color:#eef1f6;border:1px solid rgba(255,255,255,.14);border-radius:5px;padding:6px 8px;font-size:12px;box-sizing:border-box}
 #pgLyric #lvLrcText{min-height:110px;resize:vertical;font-family:monospace;line-height:1.5}
 #pgLyric .lv-fld{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#c7cfde}
 #pgLyric .lv-fld input[type=range]{flex:1;accent-color:#e8b856}
-#pgLyric .lv-synclist{max-height:150px;overflow-y:auto;background:#0a0d14;border:1px solid rgba(255,255,255,.09);border-radius:5px;padding:4px;display:flex;flex-direction:column;gap:3px}
-#pgLyric .lv-srow{display:flex;align-items:center;gap:6px;padding:3px 5px;border-radius:4px;font-size:11.5px;color:#c7cfde}
+#pgLyric .lv-synclist{max-height:220px;overflow-y:auto;background:#0a0d14;border:1px solid rgba(255,255,255,.09);border-radius:5px;padding:4px;display:flex;flex-direction:column;gap:3px}
+#pgLyric .lv-srow{display:flex;align-items:center;gap:5px;padding:3px 5px;border-radius:4px;font-size:11.5px;color:#c7cfde}
 #pgLyric .lv-srow.tap-cur{background:rgba(232,184,86,.18);outline:1px solid #e8b856;color:#fff}
 #pgLyric .lv-st{background:#161c28;color:#e8b856;border:1px solid rgba(232,184,86,.35);border-radius:3px;padding:1px 5px;font-family:monospace;font-size:10.5px;cursor:pointer;flex:none}
 #pgLyric .lv-stxt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pgLyric .lv-sn{background:#141822;color:#a5b0c4;border:1px solid rgba(255,255,255,.12);border-radius:3px;padding:1px 5px;font-size:10px;cursor:pointer;flex:none}
 #pgLyric .lv-sn:hover{border-color:#e8b856;color:#ffe08a}
-#pgLyric .lv-grid.lv-ws{grid-template-columns:minmax(320px,400px) minmax(0,1fr);gap:16px}
-#pgLyric .lv-side{background:#121620;border:1px solid rgba(255,255,255,.09);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
-#pgLyric .lv-tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid rgba(255,255,255,.09);background:#0d1018}
-#pgLyric .lv-tabs button{height:40px;background:none;border:0;border-bottom:2px solid transparent;color:#8c98b0;font-size:12.5px;font-weight:700;cursor:pointer}
-#pgLyric .lv-tabs button[aria-pressed="true"]{color:#f4ca64;border-bottom-color:#e8b856;background:#141925}
-#pgLyric .lv-pane{padding:12px;display:flex;flex-direction:column;gap:10px;max-height:600px;overflow-y:auto}
-#pgLyric .lv-pane[hidden]{display:none!important}
-#pgLyric .lv-card{background:#161b26;border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:11px 12px;display:flex;flex-direction:column;gap:4px}
-#pgLyric .lv-card-hd{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:#8c98b0}
-#pgLyric .lv-card b{font-size:13px;color:#eef1f6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#pgLyric .lv-card small{font-size:11px;color:#7d89a0}
-#pgLyric .lv-pick{color:#f4ca64;font-weight:700;cursor:pointer;font-size:11.5px}
-#pgLyric .lv-clr{background:none;border:0;color:#8c98b0;font-size:11px;cursor:pointer;margin-left:8px;text-decoration:underline}
-#pgLyric .lv-chkcard{display:flex;align-items:flex-start;gap:9px;background:#141822;border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:10px 12px;cursor:pointer}
-#pgLyric .lv-chkcard b{display:block;font-size:12.5px;color:#eef1f6}
-#pgLyric .lv-chkcard small{font-size:11px;color:#8c98b0}
-#pgLyric .lv-tplgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#pgLyric .lv-tplgrid button{height:auto;padding:10px;text-align:left;display:flex;flex-direction:column;gap:3px;background:#151a25;border:1px solid rgba(255,255,255,.1);border-radius:6px;cursor:pointer}
-#pgLyric .lv-tplgrid button b{font-size:12px;color:#eef1f6}
-#pgLyric .lv-tplgrid button span{font-size:10.5px;color:#8c98b0}
-#pgLyric .lv-tplgrid button[aria-pressed="true"]{background:#241e12;border-color:#e8b856}
-#pgLyric .lv-tplgrid button[aria-pressed="true"] b{color:#ffe08a}
-#pgLyric .lv-stage-hd{width:100%;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#c7cfde}
-#pgLyric .lv-rseg{display:flex;border:1px solid rgba(255,255,255,.14);border-radius:5px;overflow:hidden}
-#pgLyric .lv-rseg button{padding:5px 12px;background:#121620;color:#9aa6bd;border:0;font-size:11.5px;font-weight:700;cursor:pointer}
-#pgLyric .lv-rseg button[aria-pressed="true"]{background:#e8b856;color:#141008}
-#pgLyric .lv-curline{width:100%;font-size:12.5px;color:#e8b856;padding:4px 2px;min-height:18px}
-@media(max-width:960px){#pgLyric .lv-grid{grid-template-columns:1fr}}
+@media(max-width:960px){#pgLyric .lv-studio{grid-template-columns:1fr}}
 .daw-fmt{gap:2px}.daw-fmt span{padding:0 9px!important}
 .daw-plgact button[data-act=tog]{min-width:34px;flex:none;text-align:center}
 /* 모바일 MIXBOX: 덱 1 → 믹서 → 덱 2를 세로로 쌓고 화면 폭에 맞춰 축소 (--mxz는 mixbox.js mxFit이 계산) */
@@ -7618,99 +7613,103 @@ html[lang="en"] .tb{font-size:11.5px}
   <span class="sp"></span>
   <button type="button" class="tb ghost" id="lvDemo">샘플곡 체험</button>
   <button type="button" class="tb" id="lvFromMaster">마스터 음원 불러오기</button>
-  <button type="button" class="tb pri" id="lvExport" disabled>영상 만들기</button>
+  <button type="button" class="tb pri" id="lvExport" disabled>영상 만들기 (1080p)</button>
   <button type="button" class="tb ghost" id="lvCancel" hidden>취소</button>
   <p class="pgmsg" id="pmLyric">전원이 꺼져 있어요</p>
  </div>
  <div class="devbody">
-  <div class="lv-grid lv-ws">
-   <!-- 좌측 4탭 패널 (파일 / 템플릿 / 가사 / 꾸미기) -->
-   <div class="lv-side">
-    <div class="lv-tabs" id="lvTabs" role="tablist" aria-label="리릭비디오 편집 탭">
+  <div class="lv-studio">
+   <!-- 좌측 4탭 워크스페이스 (파일 / 템플릿 / 가사 / 꾸미기) -->
+   <aside class="lv-side">
+    <div class="lv-tabs" id="lvTabs" role="tablist" aria-label="리릭비디오 작업 탭">
      <button type="button" data-pane="lvPaneFile" aria-pressed="true">파일</button>
      <button type="button" data-pane="lvPaneTpl" aria-pressed="false">템플릿</button>
-     <button type="button" data-pane="lvPaneLrc" aria-pressed="false">가사</button>
+     <button type="button" data-pane="lvPaneLrc" aria-pressed="false">가사 · AI</button>
      <button type="button" data-pane="lvPaneStyle" aria-pressed="false">꾸미기</button>
     </div>
 
+    <!-- TAB 1: 파일 -->
     <div class="lv-pane" id="lvPaneFile">
-     <div class="lv-card">
-      <div class="lv-card-hd"><span>음원</span><label for="lvAudioFile" class="lv-pick" tabindex="0">파일 선택</label></div>
-      <b id="lvAudioNm">음원을 선택하거나 샘플곡을 체험해 보세요</b>
-      <small>WAV · MP3 · FLAC · M4A · 100% 브라우저 로컬 처리</small>
-      <input type="file" id="lvAudioFile" class="hid" accept="audio/*,.wav,.mp3,.flac,.m4a,.aac,.ogg">
+     <input type="file" id="lvAudioFile" class="hid" accept="audio/*,.wav,.mp3,.flac,.m4a,.aac,.ogg">
+     <input type="file" id="lvLrcFile" class="hid" accept=".lrc,.srt,.txt,text/plain">
+     <input type="file" id="lvImgFile" class="hid" accept="image/*">
+     <input type="file" id="lvBgImgFile" class="hid" accept="image/*">
+     <input type="file" id="lvBgVidFile" class="hid" accept="video/mp4,video/webm,video/*">
+     <div class="lv-fcard">
+      <div class="lv-fhd"><span>음원 (WAV · MP3 · FLAC)</span><label for="lvAudioFile" class="lv-flink" tabindex="0">파일 선택</label></div>
+      <b id="lvAudioNm">선택된 음원 없음</b>
+      <small>서버에 올리지 않고 브라우저 안에서 로컬 처리돼요.</small>
      </div>
-     <div class="lv-card">
-      <div class="lv-card-hd"><span>시간이 있는 가사 (LRC · SRT)</span><label for="lvLrcFile" class="lv-pick" tabindex="0">파일 선택</label></div>
-      <b id="lvLrcNm">없으면 가사 탭에서 붙여넣고 탭 싱크로 맞출 수 있어요</b>
-      <input type="file" id="lvLrcFile" class="hid" accept=".lrc,.srt,.txt,text/plain">
+     <div class="lv-fcard">
+      <div class="lv-fhd"><span>시간이 있는 가사 (LRC · SRT)</span><label for="lvLrcFile" class="lv-flink" tabindex="0">파일 선택</label></div>
+      <b id="lvLrcNm">없으면 ‘가사 · AI’ 탭에서 AI 자동 싱크 가능</b>
      </div>
-     <label class="lv-chkcard"><input type="checkbox" id="lvInstOnly"><span><b>가사 없는 곡(연주곡)이에요</b><small>켜면 가사 없이 비주얼·스펙트럼 영상만 만들어요</small></span></label>
-     <div class="lv-card">
-      <div class="lv-card-hd"><span>앨범 커버</span><div><label for="lvImgFile" class="lv-pick" tabindex="0">사진 선택</label><button type="button" class="lv-clr" id="lvImgClr">빼기</button></div></div>
+     <label class="lv-chkcard"><input type="checkbox" id="lvInstOnly"><div><b>가사 없는 곡(연주곡)이에요</b><small>켜면 자막 없이 오디오 반응형 영상만 만들어요.</small></div></label>
+     <div class="lv-fcard">
+      <div class="lv-fhd"><span>앨범 커버</span><label for="lvImgFile" class="lv-flink" tabindex="0">사진 선택</label></div>
       <b id="lvImgNm">없음 (기본 스튜디오 커버)</b>
-      <small>JPG · PNG · WebP · 템플릿의 커버 자리에 들어가요</small>
-      <input type="file" id="lvImgFile" class="hid" accept="image/*">
+      <button type="button" class="lv-clr" id="lvImgClr">앨범 커버 빼기</button>
      </div>
-     <div class="lv-card">
-      <div class="lv-card-hd"><span>가사 배경 사진 (선택)</span><label for="lvBgImgFile" class="lv-pick" tabindex="0">사진 선택</label></div>
-      <b id="lvBgImgNm">없으면 앨범 커버·템플릿 배경을 써요</b>
-      <input type="file" id="lvBgImgFile" class="hid" accept="image/*">
+     <div class="lv-fcard">
+      <div class="lv-fhd"><span>가사 배경 사진 (선택)</span><label for="lvBgImgFile" class="lv-flink" tabindex="0">사진 선택</label></div>
+      <b id="lvBgImgNm">없으면 앨범 커버 또는 템플릿 배경 사용</b>
      </div>
-     <div class="lv-card">
-      <div class="lv-card-hd"><span>배경 영상 · 자유 모드 (선택)</span><label for="lvBgVidFile" class="lv-pick" tabindex="0">영상 선택</label></div>
-      <b id="lvBgVidNm">영상 없이도 만들 수 있어요</b>
-      <small>MP4 · WebM · 짧으면 자동 반복 · 영상 소리는 자동 제외</small>
-      <input type="file" id="lvBgVidFile" class="hid" accept="video/mp4,video/webm,video/*">
+     <div class="lv-fcard">
+      <div class="lv-fhd"><span>배경 영상 · 자유 모드 (MP4 · WebM)</span><label for="lvBgVidFile" class="lv-flink" tabindex="0">영상 선택</label></div>
+      <b id="lvBgVidNm">영상 없이도 만들 수 있어요 (소리 제외 반복)</b>
      </div>
-    </div>
-
-    <div class="lv-pane" id="lvPaneTpl" hidden>
-     <p class="sm" style="margin:0 0 6px">카드를 누르면 우측 미리보기에 바로 적용돼요 (10종).</p>
-     <div class="lv-tpls lv-tplgrid" id="lvTpl" role="group" aria-label="리릭비디오 템플릿 10종">
-      <button type="button" data-tpl="flow" aria-pressed="true"><b>01 / 플로우 플레이어</b><span>자켓 LP · 웨이브폼 · 스크롤</span></button>
-      <button type="button" data-tpl="vinyl" aria-pressed="false"><b>02 / LP 플레이어</b><span>회전 바이닐 · 크림 하이라이트</span></button>
-      <button type="button" data-tpl="photo" aria-pressed="false"><b>03 / 포토 프린트</b><span>따뜻한 페이퍼 · 정사각 인화</span></button>
-      <button type="button" data-tpl="editorial" aria-pressed="false"><b>04 / 에디토리얼</b><span>매거진 지면 · LYRIC SHEET</span></button>
-      <button type="button" data-tpl="clean" aria-pressed="false"><b>05 / 클린 플레이어</b><span>딥 컬러 블러 · 2줄 모던</span></button>
-      <button type="button" data-tpl="center" aria-pressed="false"><b>06 / 센터 앨범</b><span>중앙 둥근 커버 · 미니멀</span></button>
-      <button type="button" data-tpl="free" aria-pressed="false"><b>07 / 영상 자유 모드</b><span>배경 영상·사진 풀블리드</span></button>
-      <button type="button" data-tpl="cinema" aria-pressed="false"><b>08 / 시네마</b><span>2.39:1 레터박스 영화 자막</span></button>
-      <button type="button" data-tpl="karaoke" aria-pressed="false"><b>09 / 노래방</b><span>실시간 골드 프로그레스 채움</span></button>
-      <button type="button" data-tpl="neon" aria-pressed="false"><b>10 / 네온 서클</b><span>원형 커버 · 방사형 스펙트럼</span></button>
-     </div>
-    </div>
-
-    <div class="lv-pane" id="lvPaneLrc" hidden>
      <div class="lv-row">
-      <button type="button" class="tb pri" id="lvTapStart" aria-pressed="false" title="노래를 들으며 박자에 맞춰 각 줄의 시작 시점을 찍어요">탭 싱크 시작</button>
-      <button type="button" class="tb" id="lvTapHit" hidden>지금 줄 찍기 (Enter)</button>
-      <button type="button" class="tb ghost" id="lvTapBack" hidden>한 줄 뒤로</button>
+      <input type="text" id="lvTitle" class="lv-inp" placeholder="곡 제목 (Title)" style="flex:1">
+      <input type="text" id="lvArtist" class="lv-inp" placeholder="아티스트 (Artist)" style="flex:1">
+     </div>
+    </div>
+
+    <!-- TAB 2: 템플릿 10종 -->
+    <div class="lv-pane" id="lvPaneTpl" hidden>
+     <p class="sm" style="margin:0 0 8px">누르면 우측 미리보기에 바로 적용돼요 (16:9 · 9:16 모두 무겹침 지원).</p>
+     <div class="lv-tgrid" id="lvTpl" role="group" aria-label="리릭비디오 템플릿 10종">
+      <button type="button" data-tpl="flow" aria-pressed="true"><b>01 / 플로우 플레이어</b><small>커버 뒤 LP · 웨이브폼</small></button>
+      <button type="button" data-tpl="vinyl" aria-pressed="false"><b>02 / LP 플레이어</b><small>회전 LP · 크림 박스</small></button>
+      <button type="button" data-tpl="photo" aria-pressed="false"><b>03 / 포토 프린트</b><small>인화지 · 미니멀 가사</small></button>
+      <button type="button" data-tpl="editorial" aria-pressed="false"><b>04 / 에디토리얼</b><small>잡지 지면 · 가사 시트</small></button>
+      <button type="button" data-tpl="clean" aria-pressed="false"><b>05 / 클린 플레이어</b><small>딥 블러 · 깔끔한 2줄</small></button>
+      <button type="button" data-tpl="center" aria-pressed="false"><b>06 / 센터 앨범</b><small>중앙 커버 · 2줄 포커스</small></button>
+      <button type="button" data-tpl="free" aria-pressed="false"><b>07 / 영상 자유 모드</b><small>배경 영상·사진 풀화면</small></button>
+      <button type="button" data-tpl="cinema" aria-pressed="false"><b>08 / 시네마</b><small>2.39:1 영화 레터박스</small></button>
+      <button type="button" data-tpl="karaoke" aria-pressed="false"><b>09 / 노래방</b><small>실시간 골드 채움</small></button>
+      <button type="button" data-tpl="neon" aria-pressed="false"><b>10 / 네온 서클</b><small>원형 스펙트럼 링</small></button>
+     </div>
+    </div>
+
+    <!-- TAB 3: 가사 · AI 싱크 -->
+    <div class="lv-pane" id="lvPaneLrc" hidden>
+     <div class="lv-row" style="margin-bottom:6px">
+      <button type="button" class="tb pri" id="lvAiSync" title="보컬 대역 분석 및 AI로 가사 싱크를 자동 정렬해요">✦ AI 자동 싱크</button>
+      <button type="button" class="tb" id="lvTapStart" aria-pressed="false" title="노래를 들으며 Enter/Space로 직접 찍기">탭 싱크</button>
       <button type="button" class="tb ghost" id="lvLrcSave" style="margin-left:auto">LRC 저장</button>
      </div>
-     <textarea id="lvLrcText" placeholder="[00:01.00] LRC/SRT 또는 일반 가사를 붙여넣고 ‘탭 싱크 시작’을 누르세요"></textarea>
+     <div class="lv-row" style="margin-bottom:6px">
+      <button type="button" class="tb pri" id="lvTapHit" hidden style="flex:1">지금 줄 찍기 (Enter / Space)</button>
+      <button type="button" class="tb ghost" id="lvTapBack" hidden>한 줄 뒤로</button>
+     </div>
+     <textarea id="lvLrcText" placeholder="가사를 그대로 붙여넣고 ‘✦ AI 자동 싱크’를 누르거나, LRC/SRT 파일을 불러오세요."></textarea>
      <div class="lv-synclist" id="lvSyncList" aria-label="줄별 싱크 미세 조정"></div>
-     <div class="lv-fld"><span>전체 싱크 오프셋</span><input type="range" id="lvOffset" min="-5" max="5" step="0.1" value="0"><b class="num" id="lvOffsetV">+0.0s</b></div>
     </div>
 
+    <!-- TAB 4: 꾸미기 -->
     <div class="lv-pane" id="lvPaneStyle" hidden>
-     <div class="lv-box">
-      <h4>TITLE · ARTIST</h4>
-      <input type="text" id="lvTitle" class="lv-inp" placeholder="곡 제목 (Title)">
-      <input type="text" id="lvArtist" class="lv-inp" placeholder="아티스트 (Artist)">
+     <div class="lv-fcard">
+      <div class="lv-fld"><span>전체 싱크 오프셋</span><input type="range" id="lvOffset" min="-5" max="5" step="0.1" value="0"><b class="num" id="lvOffsetV">+0.0s</b></div>
+      <div class="lv-fld"><span>글자 크기</span><input type="range" id="lvFsize" min="28" max="72" step="2" value="44"></div>
+      <div class="lv-fld"><span>가사 글꼴</span><select id="lvFont" class="lv-sel" style="width:auto" aria-label="가사 글꼴"><option value="SUIT Variable">SUIT 모던</option><option value="Barlow Semi Condensed">Barlow 콘덴스드</option><option value="Georgia">Serif 클래식</option></select></div>
      </div>
-     <div class="lv-box">
-      <h4>TYPOGRAPHY · SAFE AREA</h4>
-      <div class="lv-fld"><span>글꼴</span><select id="lvFont" class="lv-sel" style="width:auto" aria-label="가사 글꼴"><option value="SUIT Variable">SUIT 모던</option><option value="Barlow Semi Condensed">Barlow 콘덴스드</option><option value="Georgia">Serif 클래식</option></select></div>
-      <div class="lv-fld"><span>글자 크기</span><input type="range" id="lvFsize" min="30" max="80" step="2" value="44"></div>
-      <label class="sw"><input type="checkbox" id="lvSafe">9:16 쇼츠·릴스 안전 영역 가이드 표시</label>
-     </div>
+     <label class="lv-chkcard"><input type="checkbox" id="lvSafe"><div><b>쇼츠 · 릴스 안전 영역 가이드 표시</b><small>9:16 세로 미리보기에서 유튜브·틱톡 UI 가림 구역을 확인해요 (영상 저장엔 미포함).</small></div></label>
     </div>
-   </div>
+   </aside>
 
    <!-- 우측 대형 실시간 미리보기 -->
-   <div class="lv-stage">
-    <div class="lv-stage-hd">
+   <section class="lv-preview" aria-label="리릭비디오 미리보기">
+    <div class="lv-phd">
      <b>미리보기</b>
      <div class="lv-rseg" id="lvRatioSeg" role="group" aria-label="화면 비율">
       <button type="button" data-r="16:9" aria-pressed="true">16:9</button>
@@ -7723,13 +7722,13 @@ html[lang="en"] .tb{font-size:11.5px}
      <input type="range" id="lvSeek" min="0" max="1000" value="0" disabled aria-label="재생 위치">
      <span class="num" id="lvTime">0:00 / 0:00</span>
     </div>
-    <div class="lv-curline" id="lvCurLine">샘플곡 체험이나 음원을 올려 바로 미리 보세요.</div>
+    <p class="lv-curline" id="lvCurLine">지금은 자막이 없는 구간이에요.</p>
     <div class="lv-progbar"><i id="lvProg"></i></div>
-    <p class="sm" id="lvStat" style="margin:0;width:100%">1080p 60fps · 다른 탭에서 작업해도 계속 만들어져요 · 100% 브라우저 로컬 처리</p>
-   </div>
+    <p class="sm" id="lvStat" style="margin:0;width:100%">‘샘플곡 체험’이나 ‘마스터 음원 불러오기’로 바로 시작해 보세요. 100% 브라우저 로컬 처리돼요.</p>
+   </section>
   </div>
  </div>
- <div class="devfoot"><span>MODEL MV-1 · SERIAL Nº 0403</span><span>CINEVA · VISUAL LYRIC ENGINE</span></div>
+ <div class="devfoot"><span>MODEL MV-1 · SERIAL Nº 0401</span><span>CINEVA · VISUAL LYRIC ENGINE</span></div>
 </div>
 
 <footer class="notes"><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v4.3</span></footer>
@@ -17797,6 +17796,101 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
   finally{LV.rendering=false;LV.cancelReq=false;if(cancelBtn)cancelBtn.hidden=true;updatePlayUI()}
  }
 
+
+ /* ✦ AI 자동 싱크: 1순위 클라우드 AI(동의 시 압축 모노 WAV 전송) → 2순위 100% 로컬 보컬 대역(300~3400Hz) VAD·온셋 자동 정렬 */
+ async function runAiAutoSync(){
+  if(!LV.buf){if($l('#lvStat'))$l('#lvStat').textContent='먼저 음원을 불러오거나 샘플곡을 선택해 주세요.';return}
+  const rawTxt=($l('#lvLrcText')?$l('#lvLrcText').value:'').trim();
+  const plainLines=rawTxt?rawTxt.split(/\r?\n/).map(l=>l.replace(/\[\d+:\d+(?:\.\d+)?\]/g,'').trim()).filter(l=>l&&!/^\[(ti|ar|al|by|offset):/i.test(l)):[];
+  const btn=$l('#lvAiSync');if(btn)btn.disabled=true;
+  const st=$l('#lvStat');
+  if(st)st.textContent='✦ AI가 보컬 구간과 호흡 경계를 분석해 가사 싱크를 맞추는 중…';
+  try{
+   /* 1순위: 클라우드 AI (사용자가 AI 음원 전송에 동의한 경우) */
+   const url=typeof AI_CLOUD_URL==='function'?AI_CLOUD_URL():'';
+   const allowAudio=$l('#aiAudioOn')&&$l('#aiAudioOn').checked;
+   if(url&&allowAudio){
+    try{
+     /* 16kHz 모노 16-bit WAV로 경량 압축 */
+     const dur=Math.min(LV.buf.duration,300),srT=16000,nOut=Math.floor(dur*srT);
+     const L0=LV.buf.getChannelData(0),R0=LV.buf.numberOfChannels>1?LV.buf.getChannelData(1):L0,ratio=LV.buf.sampleRate/srT;
+     const wavBuf=new ArrayBuffer(44+nOut*2),dv=new DataView(wavBuf),u8=new Uint8Array(wavBuf);
+     const ws=(o,s)=>{for(let i=0;i<s.length;i++)u8[o+i]=s.charCodeAt(i)};
+     ws(0,'RIFF');dv.setUint32(4,36+nOut*2,true);ws(8,'WAVE');ws(12,'fmt ');dv.setUint32(16,16,true);
+     dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,srT,true);dv.setUint32(28,srT*2,true);
+     dv.setUint16(32,2,true);dv.setUint16(34,16,true);ws(36,'data');dv.setUint32(40,nOut*2,true);
+     for(let i=0;i<nOut;i++){const j=Math.min(L0.length-1,Math.floor(i*ratio));const v=Math.max(-1,Math.min(1,(L0[j]+R0[j])*0.5));dv.setInt16(44+i*2,v*32767,true)}
+     let bin='';for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
+     const audioBase64=btoa(bin);
+     const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),18000);
+     const resp=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'lyric_sync',name:LV.title||LV.name,lyrics:plainLines.join('\n'),audioBase64,audioMime:'audio/wav'}),signal:ctl.signal});
+     clearTimeout(tm);
+     if(resp.ok){
+      const data=await resp.json();
+      if(data&&data.ok&&typeof data.lrc==='string'&&data.lrc.includes('[')){
+       if($l('#lvLrcText'))$l('#lvLrcText').value=data.lrc;
+       LV.lyrics=parseLyrics(data.lrc);LV.scrollIdx=0;renderSyncList();renderFrame(curTime(),false);
+       if(st)st.textContent=`✦ CLOUD AI 정밀 싱크 완료 (${LV.lyrics.length}줄) · 아래 목록에서 ±0.1s 미세 조정이 가능해요.`;
+       if(btn)btn.disabled=false;return;
+      }
+     }
+    }catch(e){}
+   }
+   /* 2순위: 100% 로컬 보컬 대역(300~3400Hz) VAD + 프레이즈 온셋 자동 싱크 */
+   if(!plainLines.length){
+    if(st)st.textContent='로컬 AI 싱크는 가사 텍스트가 필요해요. 가사를 붙여넣고 다시 눌러 주세요 (또는 설정에서 AI 음원 전송을 켜면 자동 받아쓰기를 시도해요).';
+    if(btn)btn.disabled=false;return;
+   }
+   const sr=LV.buf.sampleRate,L=LV.buf.getChannelData(0),R=LV.buf.numberOfChannels>1?LV.buf.getChannelData(1):L;
+   const hop=Math.max(1,Math.floor(sr*0.05)),nf=Math.floor(L.length/hop);
+   /* 1차 차분+이동평균 기반 보컬 중역(300~3400Hz) 활성 에너지 추정 */
+   const env=new Float32Array(nf);
+   const aHp=Math.exp(-2*Math.PI*300/sr),aLp=1-Math.exp(-2*Math.PI*3400/sr);
+   let hpZ=0,lpZ=0,maxE=1e-9;
+   for(let f=0;f<nf;f++){
+    let sum=0;const base=f*hop;
+    for(let k=0;k<hop;k+=2){
+     const x=(L[base+k]+R[base+k])*0.5;
+     hpZ=aHp*(hpZ+x-(base+k>0?(L[base+k-1]+R[base+k-1])*0.5:0));
+     lpZ+=aLp*(hpZ-lpZ);sum+=lpZ*lpZ;
+    }
+    const rms=Math.sqrt(sum/(hop/2));env[f]=rms;if(rms>maxE)maxE=rms;
+   }
+   /* 보컬 시작점(인트로 스킵)과 종료점 탐색 */
+   const thr=maxE*0.18;
+   let fStart=0,fEnd=nf-1;
+   for(let f=0;f<nf;f++){if(env[f]>thr){fStart=Math.max(0,f-2);break}}
+   for(let f=nf-1;f>=0;f--){if(env[f]>thr*0.8){fEnd=Math.min(nf-1,f+4);break}}
+   const tStart=fStart*0.05,tEnd=Math.max(tStart+plainLines.length*0.8,fEnd*0.05),span=tEnd-tStart;
+   /* 온셋 피크 후보 수집 */
+   const onsets=[];
+   for(let f=fStart+1;f<fEnd-1;f++){
+    const diff=env[f]-env[f-1];
+    if(diff>maxE*0.06&&env[f]>thr)onsets.push(f*0.05);
+   }
+   /* 글자 수(음절) 비례 배분 + 가장 가까운 보컬 온셋 스냅(±0.45s) */
+   const weights=plainLines.map(l=>Math.max(4,l.replace(/\s+/g,'').length));
+   const totW=weights.reduce((a,b)=>a+b,0);
+   let accW=0,prevT=Math.max(0,tStart-0.2);
+   const synced=[];
+   for(let i=0;i<plainLines.length;i++){
+    let est=tStart+(accW/totW)*span;
+    accW+=weights[i];
+    /* ±0.45초 내 가장 가까운 온셋으로 스냅 */
+    let best=est,bd=0.45;
+    for(const o of onsets){const dd=Math.abs(o-est);if(dd<bd&&o>=prevT+0.35){bd=dd;best=o}}
+    const t=Math.max(prevT+0.35,best);
+    prevT=t;
+    synced.push({t:+t.toFixed(2),end:0,text:plainLines[i],synced:true});
+   }
+   for(let i=0;i<synced.length;i++)synced[i].end=i+1<synced.length?synced[i+1].t:Math.min(LV.buf.duration,synced[i].t+4.2);
+   LV.lyrics=synced;LV.scrollIdx=0;
+   if($l('#lvLrcText'))$l('#lvLrcText').value=serializeLrc();
+   renderSyncList();renderFrame(curTime(),false);
+   if(st)st.textContent=`✦ LOCAL AI 보컬 대역 자동 싱크 완료 (${synced.length}줄 · 첫 보컬 ${fmtT(tStart)} 감지) · 재생 후 ±0.1s 또는 탭 싱크로 다듬어 보세요.`;
+  }finally{if(btn)btn.disabled=false}
+ }
+
  function bindLyric(){
   const pg=$l('#pgLyric');if(!pg||pg._bound)return;pg._bound=true;
   /* 좌측 4탭 전환 (파일 / 템플릿 / 가사 / 꾸미기) */
@@ -17876,6 +17970,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
   if($l('#lvTitle'))$l('#lvTitle').addEventListener('input',e=>{LV.title=e.target.value;renderFrame(curTime(),false)});
   if($l('#lvArtist'))$l('#lvArtist').addEventListener('input',e=>{LV.artist=e.target.value;renderFrame(curTime(),false)});
   if($l('#lvLrcText'))$l('#lvLrcText').addEventListener('input',e=>{LV.lyrics=parseLyrics(e.target.value);renderSyncList();renderFrame(curTime(),false)});
+  if($l('#lvAiSync'))$l('#lvAiSync').addEventListener('click',runAiAutoSync);
   if($l('#lvTapStart'))$l('#lvTapStart').addEventListener('click',()=>setTapMode(!LV.tapMode));
   if($l('#lvTapHit'))$l('#lvTapHit').addEventListener('click',tapMarkCurrent);
   if($l('#lvTapBack'))$l('#lvTapBack').addEventListener('click',()=>{if(LV.tapIdx>0){LV.tapIdx--;renderSyncList()}});
