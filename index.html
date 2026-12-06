@@ -17877,8 +17877,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
   if(!S||!S.orig){if($l('#lvStat'))$l('#lvStat').textContent='마스터링 화면에 불러온 곡이 없어요. 먼저 곡을 열거나 샘플곡을 써 보세요.';return}
   stopPlay(true);
   LV.buf=S.mbuf||S.orig;
-  const mdT=($l('#mdTitle')?$l('#mdTitle').value:'').trim();
-  const mdA=($l('#mdArtist')?$l('#mdArtist').value:'').trim();
+  const mdT=($l('#metaTitle')?$l('#metaTitle').value:'').trim();
+  const mdA=($l('#metaArtist')?$l('#metaArtist').value:'').trim();
   LV.name=(S.name||'Master Track').replace(/\.[^.]+$/,'');
   LV.title=mdT||LV.name;
   if(mdA)LV.artist=mdA;
@@ -18086,9 +18086,9 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
  bindLyric();
 })();
 
-/* ================= MASTER STUDIO i18n (KO / EN) + SUPPORT LINK CONFIG ================= */
+/* ================= MASTER STUDIO FULL i18n (KO / EN · ALL 8 PAGES) + SUPPORT LINK CONFIG ================= */
 (function(){
- /* 후원 링크 설정: 리틀리(국내) / Buy Me a Coffee 또는 Ko-fi(해외) 주소를 넣으면 즉시 외부 페이지로 연결돼요 */
+ /* 후원 링크 설정: 리틀리(국내) / Buy Me a Coffee 또는 Ko-fi(해외) 주소를 넣으면 버튼이 자동 노출돼요 */
  const MS_SUPPORT_URL={ko:'',en:''};
  const LK='masterstudio.lang';
 
@@ -18102,60 +18102,270 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
   demo2:'Demo Beat',bkExp:'Export Backup (.msbackup)',pwaInstall:'Install as App (Desktop · Home Screen)',
   supBtn:'Support',
   /* Intro Page */
-  introOpenTop:'Open Studio',introHeroH1:'Drop one track.\nMastered in seconds.',
-  introHeroSub:'Right inside your browser.',
-  introHeroDesc:'Built with the tactile soul of real studio hardware. Mastering, DJ mixing, track analysis, audio tools, DAW, and lyric video in one place.',
-  introOpenCta:'Open Studio',introDemoCta:'Try with Demo Track',
-  introDevHeading:'Included Studio Gear',introSupBtn:'Support MASTER STUDIO',
+  introOpenTop:'Open Studio',introOpenCta:'Open Studio',introDemoCta:'Try with Demo Track',
+  introDevHeading:'Included Studio Gear (7)',introSupBtn:'Support MASTER STUDIO',
   /* MS-9000 MINI */
   qmDirectPro:'PRO CONSOLE →',qmDemo:'Try Demo',qmResumeGo:'Resume',qmResumeDel:'Clear',
   qmResetTune:'Reset',qmReRun:'Re-Apply',qmSave:'Save Master',qmToPro:'Open Pro Console →',
   qmLoopClr:'Clear Loop',qmUndo:'Undo',qmRedo:'Redo',
   /* MS-9000 PRO */
   resetAll:'Reset All',resetChain:'Reset Chain',save:'Save Master',savePack:'3-Loudness Pack',
-  /* CINEVA MV-1 Lyric Video */
-  lvDemo:'Try Sample',lvFromMaster:'Import from Mastering',lvExport:'Render Video (1080p 60fps)',lvCancel:'Cancel'
+  /* CINEVA MV-1 */
+  lvDemo:'Try Sample',lvFromMaster:'Import Master',lvExport:'Render Video (1080p)',lvCancel:'Cancel'
  };
 
- /* 텍스트 노드 정확 매칭 사전 (KO → EN) — 원본 한국어 저장 후 무손실 왕복 전환 */
+ /* 전 페이지(소개·퀵마스터·프로·DAW·MIXBOX·곡분석·오디오도구·리릭비디오·설정·모달) 완전 매핑 사전 */
  const KO2EN={
+  /* 공통 · 상단 · 설정 · 모달 */
+  'MASTER STUDIO — 마스터링 · 믹스박스 · 오디오 도구':'MASTER STUDIO — Mastering · MIXBOX · DAW · Lyric Video',
   '소개':'Overview','퀵 마스터':'Quick Master','프로 마스터링':'Pro Mastering','곡 분석':'Analyzer','오디오 도구':'Audio Tools','리릭비디오':'Lyric Video',
-  '앨범 만들기':'Album Mode','데모 비트':'Demo Beat','도움말':'Help','후원하기':'Support',
-  '화면 크기':'UI Scale','작게':'Small','기본':'Default','크게':'Large','아주 크게':'Extra Large',
-  '색 테마':'Color Theme','전원 스위치 소리':'Power Switch SFX','켜기':'On','끄기':'Off',
-  '곡을 재생하는 동안엔 작게':'Lower while playing audio','작업 백업 · 복원':'Backup & Restore',
-  '백업 저장 (.msbackup)':'Export Backup (.msbackup)','백업 불러오기':'Import Backup',
+  '이 곡을 지울까요? 버전과 설정도 함께 사라져요.':'Delete this track? All versions and settings will be removed.',
+  '지우기':'Delete','취소':'Cancel','앨범 만들기':'Album Mode','데모 비트':'Demo Beat','후원하기':'Support','도움말':'Help',
+  '언어 · Language':'Language · 언어','화면 크기':'UI Scale','작게':'Small','기본':'Default','크게':'Large','아주 크게':'Extra Large',
+  '색 테마':'Color Theme','마스터링 스튜디오':'Mastering Studio','TG 블루 그레이':'TG Blue Gray','네이비 콘솔':'Navy Console',
+  '블랙 스튜디오':'Black Studio','월넛 우드':'Walnut Wood','그린 룸':'Green Room','실버 알루미늄':'Silver Aluminum','빈티지 크림':'Vintage Cream',
+  '전원 스위치 소리':'Power Switch SFX','켜기':'On','끄기':'Off','곡을 재생하는 동안엔 작게':'Lower while playing audio',
+  '언어와 화면 설정은 이 브라우저에 자동 기억돼요.':'Language and display settings are saved automatically in this browser.',
+  '브라우저 저장 공간 확인 중…':'Checking browser storage…',
+  '작업 백업 · 복원':'Backup & Restore','백업 저장 (.msbackup)':'Export Backup (.msbackup)','백업 불러오기':'Import Backup',
+  '프리셋 · 테마 · MIXBOX 큐/분석 · DAW 설정을 파일 하나로 보관해요.':'Save presets, theme, MIXBOX cues/analysis, and DAW settings in one file.',
+  '앱으로 설치하기 (바탕화면 · 홈 화면)':'Install as App (Desktop · Home Screen)',
   'AI 정밀 분석':'AI Deep Analysis','AI 분석에 음원 보내기':'Send audio for AI analysis',
-  '개인정보 안내':'Privacy Notice','개인정보와 데이터':'Privacy & Data','라이선스 · 음원 이용 안내':'Licenses & Audio Usage',
-  '언어 · Language':'Language · 언어',
-  /* MINI */
+  '방문·기능 사용 통계는 구글 애널리틱스로 익명 집계해요(쿠키 사용).':'Anonymous visit & feature stats via Google Analytics (cookies).',
+  '개인정보 안내':'Privacy Notice','개인정보와 데이터':'Privacy & Data','라이선스 · 음원 이용 안내':'Licenses & Audio Usage','라이선스':'Licenses',
+  '데스크톱 크롬이나 엣지 권장':'Desktop Chrome or Edge recommended','전체 도움말':'Full Guide',
+  '마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용':'All mastering runs locally on your device · AI audio upload only with consent · Anonymous analytics',
+  '전원이 꺼져 있어요.':'Power is off.','전원이 꺼져 있어요':'Power is off','전원을 켜 주세요':'Please turn on the power',
+  '왼쪽 위 빨간 전원 버튼이나 이 창을 눌러 켜 주세요.':'Click the red power switch at top-left or this banner to turn on.',
+  'STANDBY · 전원이 꺼져 있어요 — 우측 상단':'STANDBY · Power is off — click the top-right',
+  '스위치나 이 배너를 눌러 켜 주세요 (파일을 끌어다 놓아도 자동 켜짐)':'switch or this banner to power on (or drop a file to auto-power on)',
+  'AI 정밀 분석을 쓸까요?':'Use AI Deep Analysis?',
+  'AI가 곡 구조·장르·DJ 큐를 더 정확히 잡도록':'To detect song structure, genre, and DJ cues more accurately,',
+  '음원(압축본)과 파일 이름':'a compressed audio copy and filename',
+  '을 분석 서버로 보내요. 분석에는 Google Gemini가 쓰이고, MASTER STUDIO는 음원을 저장하지 않아요.':'are sent to the analysis server (powered by Google Gemini). MASTER STUDIO never stores your audio.',
+  '보내지 않아도 BPM·키·곡 구성은 이 기기 안에서 분석돼요. 나중에 설정에서 바꿀 수 있어요.':'Even without uploading, BPM, key, and structure are analyzed locally. You can change this anytime in Settings.',
+  '보내지 않기':'Keep Local Only','보내고 분석하기':'Send & Analyze',
+
+  /* 소개 페이지 (#pgIntro) */
+  '장비':'Gear','마스터링':'Mastering','사양':'Specs','스튜디오 열기':'Open Studio',
+  '곡 파일 하나 올리면':'Drop one track.','마스터링까지 끝.':'Mastered in seconds.','브라우저에서 바로.':'Right inside your browser.',
+  '작업실 아웃보드 장비를 만지는 감성 그대로 만들었어요. 마스터링, DJ 믹스, 곡 분석, 편집, DAW, 그리고 1080p 가사 영상까지 한 곳에서 끝납니다.':'Built with the tactile soul of real studio hardware. Mastering, DJ mixing, track analysis, audio editing, DAW, and 1080p lyric video — all in one place.',
+  '데모 곡으로 먼저 듣기':'Try with Demo Track','장르만 고르고 실행.':'Pick a genre and run.',
+  '곡을 넣으면 먼저 들어 보고 고칠 곳을 표시해요. 원본과 결과는 같은 음량으로 맞춰 비교하고, 리니어 페이즈 EQ · FLAC 24비트 · 메타데이터 태그까지 지원해요.':'Analyzes your track first and highlights issues. Compare Original vs. Master loudness-matched, with Linear-Phase EQ, 24-bit FLAC, and metadata tags.',
+  'BPM은 맞춰 둘게요.':'We lock the BPM.','음악에 집중하세요.':'Focus on the music.',
+  'AI 오토믹스 12종 프로 전환 스킬, LR4 EQ, Split Cue, MIDI Learn까지 갖췄어요. 녹음한 믹스는 클릭 한 번으로 마스터링에 넘길 수 있어요.':'Includes 12 AI Auto-Mix transitions, LR4 EQ, Split Cue, and MIDI Learn. Send your recorded mix straight to mastering in one click.',
+  '템포, 키, 곡 구성을':'Tempo, key, and structure','한 번에.':'at a glance.',
+  '인트로부터 후렴까지 구간을 잡아 줘요. 수정한 구간은 MIXBOX와 마스터링 후렴 리프트에도 그대로 연동돼요.':'Detects Intro through Chorus automatically. Edited sections sync directly with MIXBOX cues and Mastering Chorus Lift.',
+  '자를 때, 이을 때,':'Trim, stitch,','속도를 바꿀 때.':'and change speed.',
+  '두 곡을 이을 때는 BPM을 맞추고 저음부터 자연스럽게 넘겨 줘요. 속도만, 키만 따로 바꿀 수도 있어요.':'Beatmatches and bass-swaps smoothly when stitching tracks, or adjust tempo and pitch independently.',
+  '녹음하고 편집하고.':'Record, arrange, and mix.',
+  '오디오와 MIDI 트랙에 악기 45종, 이펙터 16종을 브라우저 안에서 바로 다뤄 보세요.':'Work with audio & MIDI tracks, 45 built-in instruments, and 16 studio effects right in your browser.',
+  '마스터링 다음은,':'After mastering,','가사 영상 1분 컷.':'lyric video in 1 minute.',
+  '마스터링한 음원과 LRC/SRT 가사를 넣어 유튜브 가로(16:9)와 쇼츠·릴스 세로(9:16, Safe Area 자동 회피) 1080p 60fps 영상을 브라우저에서 바로 뽑아요.':'Combine your master with LRC/SRT lyrics to render 1080p 60fps horizontal (16:9) or vertical (9:16) videos directly in the browser.',
+  '들어 있는 장비 7종':'7 Included Studio Units',
+  '설치 없음 · 오프라인 PWA':'No Install · Offline PWA',
+  '크롬·엣지·사파리에서 바로 열고, 바탕화면 앱처럼 설치할 수 있어요.':'Open immediately in Chrome, Edge, or Safari, or install as a desktop app.',
+  '내 기기 안에서 처리':'100% Local Processing',
+  '마스터링·리릭비디오 모두 서버 업로드 없이 로컬에서 처리돼요.':'Mastering and lyric video render locally with zero server upload.',
+  '프로 출력 포맷':'Pro Export Formats',
+  'WAV 24/32f, FLAC 24-bit, AIFF, MP3/AAC와 메타데이터 태그 지원.':'Supports WAV 24/32f, FLAC 24-bit, AIFF, MP3/AAC, and embedded metadata tags.',
+  '한글 · English 완벽 지원':'Full Korean & English',
+  '설정창에서 언어를 바로 바꾸고, 외국인 접속 시 영문으로 자동 열려요.':'Switch language anytime in Settings, with automatic detection for global visitors.',
+  '일단 곡 하나 넣어 보세요.':'Drop a track and hear it.','샘플곡과 데모 비트가 바로 준비되어 있어요.':'Demo beats and sample tracks are ready right away.',
+
+  /* 퀵 마스터 (MS-9000 MINI) */
   '음원 발매':'Streaming Release','유튜브 · 영상':'YouTube · Video','팟캐스트 · 보이스':'Podcast · Voice','레퍼런스 매칭':'Reference Match',
   '자동':'Auto','팝':'Pop','힙합':'Hip-Hop','록':'Rock','어쿠스틱':'Acoustic',
   '투명':'Clean','웜 테이프':'Warm Tape','펀치':'Punch','화사함':'Airy',
+  '약하게':'Subtle','표준':'Standard','진하게':'Heavy','자연스럽게':'Natural','보통':'Balanced',
+  '기준 곡을 선택하세요':'Choose a reference track','열기':'Open','구간 반복 해제':'Clear Loop','곡 변경':'Change Track',
   '음원 · 영상 파일 드롭':'Drop Audio or Video File','파일 선택':'Choose File','데모 체험':'Try Demo',
-  '드롭 즉시 자동 마스터링':'Auto-master on drop','곡 변경':'Change Track',
+  '드롭 즉시 자동 마스터링':'Auto-master on drop','지난 작업이 남아 있어요':'Previous session found','이어하기':'Resume','이어서 하기':'Resume',
   'A 원본':'A Original','B 마스터':'B Master','Δ 차이':'Δ Delta','R 레퍼런스':'R Reference',
-  '음량 맞춤':'Loudness Match','모노 체크':'Mono Check',
-  '저음':'Bass','보컬':'Vocal','공기감':'Air','폭':'Width',
-  '초기화':'Reset','다시 적용':'Re-Apply','⬇ 마스터 저장':'Save Master',
-  '프로 콘솔 열기 →':'Open Pro Console →','구간 반복 해제':'Clear Loop',
-  '↩ 실행 취소':'Undo','↪ 다시 실행':'Redo','AI 적용':'Apply AI',
-  '보컬 앞으로':'Vocals Forward','저음 펀치':'Punchy Bass','먹먹함 제거':'Clear Mud',
+  '음량 맞춤':'Loudness Match','모노 체크':'Mono Check','모니터: 스튜디오':'Monitor: Studio',
+  '스마트폰':'Smartphone','스마트폰 스피커':'Phone Speaker','이어폰':'Earbuds','카오디오':'Car Audio','클럽 PA':'Club PA',
+  '유튜브 (-14)':'YouTube (-14)','유튜브 (-14 LUFS)':'YouTube (-14 LUFS)',
+  '변경됨 · 다시 적용':'Modified · Re-Apply','✦ AI 헤드룸 정리':'✦ AI Headroom Clean','✦ AI 디렉터':'✦ AI Director','AI 적용':'Apply AI',
+  '✦ AI 사운드 엔지니어':'✦ AI Sound Engineer','보컬 앞으로':'Vocals Forward','저음 펀치':'Punchy Bass','먹먹함 제거':'Clear Mud',
   '웜 아날로그':'Warm Analog','귀 편하게':'Smooth Highs','넓고 화사하게':'Wide & Airy',
-  /* PRO */
-  '전체 리셋':'Reset All','체인 리셋':'Reset Chain','세부 조절':'Advanced',
-  '리니어 페이즈 EQ':'Linear-Phase EQ','앞뒤 무음 자르기':'Trim Silence',
-  '메이크업':'Makeup','리미터 성향':'Limiter Mode','스테레오 링크':'Stereo Link',
-  '투명 (Transparent)':'Transparent','펀치 (Punchy)':'Punchy','크리스프 (Crisp)':'Crisp',
-  '모니터: 스튜디오':'Monitor: Studio','스마트폰':'Smartphone','이어폰':'Earbuds','카오디오':'Car Audio','클럽 PA':'Club PA','유튜브 (-14)':'YouTube (-14)',
-  '메타데이터 태그 (제목 · 아티스트 · 앨범 · ISRC)':'Metadata Tags (Title · Artist · Album · ISRC)',
-  /* MIXBOX */
-  'AI 오토믹스':'AI Auto-Mix','다음 곡 전환 →':'Next Track →','내보내기':'Export','MASTER STUDIO로 보내기':'Send to MASTER STUDIO',
-  /* MS-9000 MINI 분석 모달 */
+  'AI 기능은 API 토큰이 소모되므로 정식 배포 전에는 사용이 일부 제한될 수 있어요. (제한 시 로컬 DSP 엔진으로 자동 전환)':'Cloud AI may be rate-limited prior to full release (automatically falls back to local DSP engine).',
+  '저음':'Bass','보컬':'Vocal','공기감':'Air','폭':'Width',
+  '↩ 실행 취소':'Undo','↪ 다시 실행':'Redo','초기화':'Reset','다시 적용':'Re-Apply',
+  'FLAC 24-bit (무손실)':'FLAC 24-bit (Lossless)','MP4 오디오 (AAC)':'MP4 Audio (AAC)','⬇ 마스터 저장':'Save Master',
+  '10밴드 EQ · 멀티밴드 · FET 컴프레서 · 실시간 모니터링':'10-Band EQ · Multiband · FET Compressor · Live Metering',
+  '프로 콘솔 열기 →':'Open Pro Console →',
   '곡을 분석하고 있어요':'Analyzing your track','음원 디코딩 및 음량·주파수 계측 중…':'Decoding audio & measuring loudness and spectrum…',
   '잠시만 기다려 주세요 · 브라우저 안에서 안전하게 처리 중':'Please wait · Processed privately in your browser',
-  /* CINEVA MV-1 전체 UI */
-  '파일':'Files','템플릿':'Templates','가사 · AI':'Lyrics · AI','꾸미기':'Style','미리보기':'Preview',
+
+  /* 프로 마스터링 (MS-9000 PRO) */
+  '곡':'Track','곡 열기':'Open Track','장르':'Genre','처리 강도':'Intensity',
+  '레퍼런스 곡 넣기':'Load Reference','빼기':'Remove','음량도 맞춤':'Match Loudness','스테레오 폭도 맞춤':'Match Stereo Width',
+  '고칠 점':'Issues','필요한 것만':'Fixes Only','자동 진단':'Auto Diagnose','곡을 열 때 자동 진단':'Auto-diagnose on load',
+  '음량':'Loudness','간편 음압 슬라이더':'Quick Loudness Slider','상업 음원 표준':'Commercial Standard',
+  '시중 음원은 대부분 -11 안팎이에요. 스트리밍 앱이 큰 곡을 -14로 줄여 재생해도, 꽉 찬 밀도와 공간감은 그대로 남아요.':'Most commercial releases sit around -11 LUFS. Even when streaming platforms normalize to -14, full density and punch remain.',
+  '실행':'Run','마스터링 실행':'Run Mastering','저장':'Export',
+  '앞뒤 무음 자르기':'Trim Silence','무음 -60 dB':'Silence -60 dB','무음 -72 dB (권장)':'Silence -72 dB (Rec)','무음 -80 dB (여운 보존)':'Silence -80 dB (Keep Tails)',
+  '원본 샘플레이트':'Original Sample Rate','페이드아웃 없음':'No Fade Out','페이드 1초':'Fade 1s','페이드 3초':'Fade 3s','페이드 5초':'Fade 5s','페이드 8초':'Fade 8s',
+  '페이드인 없음':'No Fade In','페이드인 0.5초':'Fade In 0.5s','페이드인 1초':'Fade In 1s','페이드인 2초':'Fade In 2s',
+  '디더: 노이즈 셰이핑':'Dither: Noise Shaping','디더: TPDF':'Dither: TPDF','디더 없음':'No Dither',
+  '메타데이터 태그 (제목 · 아티스트 · 앨범 · ISRC)':'Metadata Tags (Title · Artist · Album · ISRC)',
+  '마스터 파일 저장':'Save Master File','앨범 전체 저장 (zip 1개)':'Save Full Album (.zip)','음량별 3종 묶음 저장':'3-Loudness Pack',
+  '24비트는 유통용 표준이에요. 고른 형식 파일로 바로 저장됩니다.':'24-bit is the distribution standard. Saves directly in your chosen format.',
+  '설정 불러오기':'Load Preset','자동 A/B':'Auto A/B','1초':'1s','2초':'2s','5초':'5s','10초':'10s','20초':'20s',
+  '같은 구간 비교':'Sync Position','이어서 재생':'Continuous','바로 미리 듣기':'Instant Preview','음량 맞춰 비교':'Loudness Match','모노':'Mono',
+  '코덱: 무손실':'Codec: Lossless','MP3 128k (저비트)':'MP3 128k (Low)','MP3 320k (고음질)':'MP3 320k (High)',
+  'AAC 128k (스트리밍)':'AAC 128k (Stream)','AAC 256k (고음질)':'AAC 256k (High)',
+  '전체 리셋':'Reset All','곡을 열면 바로 분석합니다.':'Load a track to analyze immediately.',
+  '앨범':'Album','곡끼리 톤 맞추기':'Match Album Tone','곡 추가':'Add Track','길이':'Length','원본':'Original','마스터':'Master',
+  '트루 피크':'True Peak','음량 보정':'Gain Trim','상태':'Status','타임라인':'Timeline','누르면 이동, 드래그하면 구간 반복':'Click to seek, drag to loop',
+  '파형':'Waveform','리미터':'Limiter','곡 파일을 여기에 끌어다 놓으세요':'Drop audio files here',
+  'WAV, MP3, FLAC, M4A. 처리는 이 브라우저 안에서만 이뤄집니다.':'WAV, MP3, FLAC, M4A. Processed 100% inside your browser.',
+  '데모 비트로 시작':'Start with Demo Beat','스펙트럼':'Spectrum','재생하면 지금 듣는 소리를 보여 줍니다':'Play audio to view live spectrum',
+  '모양':'Style','곡선':'Curve','스펙트럼 모양':'Spectrum Style','LED 막대':'LED Bars','막대 + 피크':'Bars + Peak','네온 곡선':'Neon Curve',
+  '대칭 파형':'Mirror Wave','원형':'Radial','점 매트릭스':'Dot Matrix','겹친 산':'Layered Peaks','반사 막대':'Reflected Bars',
+  '스펙트로그램':'Spectrogram','동심원 웨이브':'Concentric Wave','3D 점 지형':'3D Terrain','네온 산맥':'Neon Ridge',
+  '톤 밸런스':'Tonal Balance','레퍼런스':'Reference','새 설정':'New Preset','매칭 강도':'Match Strength',
+  '10밴드 EQ':'10-Band EQ','모두 0으로':'Zero All','켜짐':'Active','전체':'Full','저음역':'Low','중음역':'Mid','고음역':'High',
+  '번호를 누르면 바로 적용':'Click a number to apply','빨간 LED = 적용 중 · 다시 누르면 더 세게':'Red LED = Active · Click again for stronger effect',
+  '페이더에 마우스를 올리면 그 대역이 어떤 소리인지 알려 드려요. 무엇부터 만질지 모르겠으면 위의 처방을 눌러 보세요.':'Hover any fader to see what that band affects, or click a quick fix above.',
+  '자동 톤 보정 위에 그대로 더해져요. 31Hz와 16kHz는 셸프':'Stacked on top of Auto Tone. 31Hz & 16kHz are shelving bands.',
+  '마스터 컴프레서':'Master Compressor','프리셋':'Preset','임계값':'Threshold','비율':'Ratio','소프트 니':'Soft Knee','믹스':'Mix',
+  '어택':'Attack','릴리즈':'Release','저음 무시':'SC HPF','메이크업':'Makeup','감쇄':'GR',
+  '평균 / 최대 감쇄. 메이크업은 자동: 줄어든 음량은 리미터 단계가 목표까지 다시 올려요':'Avg / Max GR. Makeup is automatic — the limiter restores target loudness.',
+  '마스터링 체인':'Mastering Chain','장르에 맞춰 자동 설정':'Auto-Set by Genre','내 프리셋':'My Presets','더보기':'More',
+  '고른 프리셋 지우기':'Delete Selected Preset','프리셋 내보내기 (파일)':'Export Preset File','프리셋 가져오기':'Import Preset',
+  '체인 리셋':'Reset Chain','세부 조절':'Advanced','톤 EQ':'Tone EQ','곡선에 톤 매칭 EQ가 포함되어 있습니다.':'Curve includes Tone Matching EQ.',
+  '저음 90Hz':'Low 90Hz','따뜻함 250Hz':'Warmth 250Hz','선명함 3.2kHz':'Presence 3.2kHz','공기감 11kHz':'Air 11kHz',
+  '장르 톤 밸런스 자동 보정':'Auto Genre Tonal Balance','리니어 페이즈 EQ':'Linear-Phase EQ',
+  '거침 정리':'De-Harsh','강도':'Strength','강하게':'Strong','공명 스캔':'Resonance Scan','스캔 전':'Not Scanned',
+  '공명 노치':'Resonance Notch','끔':'Off','최대 감쇄':'Max GR','3밴드 압축':'3-Band Comp',
+  '저음 비율':'Low Ratio','중음 비율':'Mid Ratio','고음 비율':'High Ratio','평균 감쇄':'Avg GR','저':'L','중':'M','고':'H',
+  '글루 · 트랜지언트':'Glue · Transient','배음':'Harmonics','공기감 복원':'Air Exciter','타격감':'Punch','여운':'Sustain',
+  '스테레오 · 공간':'Stereo · Space','공간감':'Space','앰비언스':'Ambience','프리딜레이':'Pre-Delay','공간 타입':'Room Type',
+  '스튜디오 룸':'Studio Room','플레이트':'Plate','홀 · 에어':'Hall · Air','120Hz 아래 저음 모노':'Mono Bass < 120Hz',
+  '저음 모노':'Mono Bass','120Hz 아래':'Below 120Hz','후렴 다이내믹 리프트':'Chorus Dynamic Lift','상관도 원본에서 마스터':'Correlation (Orig → Master)',
+  '항상 켜짐':'Always On','목표 음량':'Target Loudness','트루 피크 상한':'True Peak Ceiling','-1.0 dBTP 권장':'-1.0 dBTP (Rec)',
+  '-0.3 dBTP 음압 우선':'-0.3 dBTP (Max Loud)','리미터 성향':'Limiter Mode','투명 (Transparent)':'Transparent','펀치 (Punchy)':'Punchy','크리스프 (Crisp)':'Crisp',
+  '타격음 여유':'Transient Room','소프트 클립':'Soft Clip','스테레오 링크':'Stereo Link','입력 게인':'Input Gain','출력 트림':'Output Trim',
+  '음량 정규화':'Loudness Norm','최대 감쇄 1단과 2단':'Max GR (Stage 1 / 2)','클리퍼가 깎은 봉우리':'Clipper Shaved Peaks',
+  '정밀 처리':'Precision Tools','저음 컷':'Low Cut','고음 컷':'High Cut','디에서':'De-Esser','디에서 주파수':'De-Ess Freq',
+  '정밀 EQ는 톤 EQ와 함께, 디에서는 거침 정리 단계에서 처리돼요':'Precision EQ runs with Tone EQ; De-Esser runs in the De-Harsh stage.',
+  '라우드니스':'Loudness','순간':'Momentary','단기':'Short-Term','통합':'Integrated',
+  '위상 · 스테레오':'Phase · Stereo','재생하면 좌우 상관도를 실시간으로 보여 줘요':'Play audio to view real-time stereo correlation.',
+  '결과 리포트':'Master Report','마스터링하면 원본과 결과를 여기서 비교해요':'Run mastering to compare Original vs. Master metrics here.',
+  'QC 복사':'Copy QC','실시간 풀이':'Live Guide','마지막 버전과 비교':'Compare Last Version','마스터링 품질 점수':'Mastering Quality Score',
+  '원본과 마스터':'Original vs. Master','통합 LUFS':'Integrated LUFS','최대 단기 LUFS':'Max Short-Term LUFS',
+  '트루 피크 dBTP':'True Peak dBTP','스테레오 폭 dB':'Stereo Width dB','위상 상관':'Phase Corr','클리핑 구간':'Clipped Samples',
+  '7대역 에너지 · 거침 지수':'7-Band Energy · Harshness','리미터 부하 진단':'Limiter Load Check','원클릭 정리':'1-Click Fix',
+  '플랫폼 기준 점검':'Streaming Platform Check','-1 dBTP로 고치기':'Fix to -1 dBTP',
+  '마스터링이 끝나면 유튜브·스포티파이·애플 뮤직 기준으로 어떻게 재생될지 점검해 드려요.':'Checks playback normalization for YouTube, Spotify, and Apple Music after mastering.',
+  '이렇게 바뀌었어요':'What Changed','용어 풀이':'Glossary',
+  '곡 전체의 평균 크기. 유튜브, 스포티파이, 멜론 등은 대개 -14 근처로 맞춰 재생합니다.':'Average track loudness. Streaming platforms normalize playback near -14 LUFS.',
+  '소리의 가장 높은 순간. -1 dBTP 아래여야 MP3나 AAC로 바뀔 때 찌그러지지 않습니다.':'Highest inter-sample peak. Keep below -1 dBTP to avoid MP3/AAC clipping.',
+  '최고점과 평균 크기의 차이. 클수록 타격감과 숨 쉴 여유가 남아 있습니다.':'Gap between peak and average loudness. Higher means more punch and headroom.',
+  '조용한 부분과 큰 부분의 차이. 발라드는 크고, EDM은 작은 편입니다.':'Difference between quiet and loud sections (wider in ballads, tighter in EDM).',
+  '커진 소리는 무조건 좋게 들리는 착각이 있어서, 같은 크기로 맞춰 톤만 비교하게 해 줍니다.':'Prevents louder-sounds-better bias so you judge pure tone quality fairly.',
+
+  /* KRONIX DAW (KX-16) */
+  '⌂ 허브':'⌂ Hub','⌨ 단축키':'⌨ Keys','✂ 분할':'✂ Split','⧉ 복제':'⧉ Dup','A 오토메이션':'A Auto',
+  '💾 저장':'💾 Save','📂 열기':'📂 Open','마스터링으로':'Send to Master','+ 오디오':'+ Audio','+ 녹음':'+ Rec',
+  '+ 악기 추가':'+ Add Instrument','+ 드럼':'+ Drums','+ 그룹 버스':'+ Group Bus','자동 밸런스':'Auto Balance','비우기':'Clear',
+  '기본 마이크 / 인터페이스':'Default Mic / Interface','스테레오':'Stereo','대기':'Arm',
+  '원클릭 빠른 작업':'1-Click Studio Macros','🎙 보컬 녹음 준비':'🎙 Vocal Rec Setup','✨ 보컬 선명하게':'✨ Crisp Vocals',
+  '🔊 드럼·베이스 펀치':'🔊 Drum & Bass Punch','🎯 박자 자동맞춤':'🎯 Auto Quantize','⚖ 원클릭 자동믹싱':'⚖ 1-Click Auto-Mix','💿 마스터링 완성':'💿 Send to Mastering',
+  '키보드 A~L 연주 · Z/X 옥타브 전환 · USB MIDI 건반 자동 인식':'Play A–L keys · Z/X octave shift · USB MIDI auto-detected',
+  'KRONIX DAW KX-16 · 트랙 헤더에서 볼륨·팬을 바로 조절하고 [+ 그룹 버스]로 트랙을 묶어 믹싱해 보세요. 우측 Control Room에서 DIM/MONO 모니터를 제어할 수 있어요.':'KRONIX DAW KX-16 · Adjust track volume/pan directly, route via [+ Group Bus], and monitor DIM/MONO in Control Room.',
+  '트랙 선택':'Track Inspector','트랙을 추가하면 속성·악기 프리셋·리전 정보가 표시돼요.':'Add a track to inspect settings, instrument presets, and regions.',
+  '슬롯 에디터':'Insert Editor','믹서의 인서트 슬롯(CH EQ · COMP · +)을 누르면 여기서 조절할 수 있어요.':'Click any mixer insert slot (CH EQ · COMP · +) to edit here.',
+  '오디오 스템을 끌어다 놓거나, 마이크 녹음 · 가상 악기 MIDI · 그룹 버스로 프로 믹싱을 시작하세요':'Drop audio stems, record mic/instruments, or start mixing with MIDI & Group Buses.',
+  '+ 오디오 스템':'+ Audio Stems','마이크 · 악기 녹음':'Record Mic / Instrument','🎹 MIDI 피아노 데모':'🎹 MIDI Piano Demo','📂 .msdaw 열기':'📂 Open .msdaw',
+  'REF 없음':'No REF','KRONIX KX-16 · 16종 프로 인서트 · Multi-EQ 레이더 · 그룹 버스 · Control Room REF A/B':'KRONIX KX-16 · 16 Pro Inserts · Multi-EQ Radar · Group Bus · Control Room REF A/B',
+  '작은 룸':'Small Room','홀':'Hall','스냅':'Snap','코드':'Chord','단음':'Single','코드 진행 채우기':'Fill Chord Progression','노트 비우기':'Clear Notes',
+  '빈 칸=입력 · 드래그=이동 · 오른쪽 끝 드래그=길이 조절 · 우클릭/더블클릭=삭제':'Click=Add · Drag=Move · Drag right edge=Resize · Right/Double-click=Delete',
+  '장르 칩을 골라 프리셋을 클릭하면 즉시 1초 코드 미리듣기가 재생돼요':'Select a genre chip and click a preset for an instant 1s chord preview.',
+  '모든 트랙의 EQ 커브를 한 화면에서 비교해요':'Compare all track EQ curves in one overlay.',
+  '⚡ 충돌 자동 정리':'⚡ Auto-Clear Masking','전체 EQ 켜기':'Enable All EQ','패턴 프리셋 선택…':'Choose Pattern Preset…',
+  '힙합 그루브':'Hip-Hop Groove','하우스 4/4':'House 4/4','트랩 하이햇':'Trap Hi-Hats','패턴 비우기':'Clear Pattern',
+  '패드를 클릭해 비트를 찍으면 메인 타임라인과 오프라인 믹스에 바로 반영돼요':'Click pads to program beats — syncs live with the timeline and mixdown.',
+  '셰이프 생성…':'Generate Shape…','생성':'Generate','타임라인 적용':'Apply to Timeline','키':'Key','옥타브':'Octave','4마디 자동 배치':'Auto-Place 4 Bars',
+  '패드 클릭=화음 연주 · Shift+클릭=현재 플레이헤드에 MIDI 삽입 · 우측 5도권=조바꿈':'Click=Play Chord · Shift+Click=Insert MIDI at Playhead · Circle of 5ths=Transpose',
+  '선택 트랙에 실시간 모듈레이션 적용':'Apply live modulation to selected track','전체 끄기':'Bypass All','건반':'Keys',
+  '템플릿으로 1초 만에 작업을 시작하거나 기존 .msdaw 프로젝트를 여세요':'Start in 1 second with a template or open an existing .msdaw project.',
+  '✕ 닫기':'✕ Close','오디오 엔진 대기 중 · 48.0 kHz Stereo':'Audio Engine Ready · 48.0 kHz Stereo',
+  '빈 프로젝트':'Blank Project','트랙 없이 깨끗하게 시작':'Start clean with no tracks',
+  '보컬 + MR 녹음 믹싱':'Vocal + Backing Track','보컬 녹음 트랙(R 대기) + UltraComp 세팅':'Armed vocal track + UltraComp preset',
+  '비트메이킹 스타터':'Beatmaking Starter','16스텝 드럼 + 딥 서브 베이스 + 그랜드 피아노 코드':'16-step drums + deep sub bass + grand piano chords',
+  '풀 프로덕션 그룹 믹싱':'Full Production Group Mix','드럼·베이스·신스 + 2개 그룹 버스(DRUM/MUSIC) 자동 라우팅':'Drums/Bass/Synth routed to DRUM & MUSIC group buses',
+  '📂 .msdaw 프로젝트 열기':'📂 Open .msdaw Project',
+  '모든 작업은 브라우저에 자동 저장되며 언제든 .msdaw로 백업할 수 있어요':'Auto-saved in browser; export .msdaw backup anytime.',
+  'KRONIX KX-16 · 단축키 안내':'KRONIX KX-16 · Keyboard Shortcuts',
+  'KRONIX DAW 화면에서 바로 쓸 수 있는 프로 단축키예요 (? 키로 언제든 열기/닫기)':'Pro shortcuts for KRONIX DAW (press ? anytime to toggle).',
+  '트랜스포트 · 녹음':'Transport · Record','재생 / 정지':'Play / Stop','녹음 시작 / 정지':'Record Start / Stop','처음으로 이동':'Return to Start',
+  '구간 반복 (Cycle)':'Loop Cycle','메트로놈 켜기/끄기':'Toggle Metronome','컴퓨터 건반 연주':'Musical Typing Keyboard',
+  '트랙 · 편집 · 믹싱':'Tracks · Edit · Mix','선택 트랙 뮤트':'Mute Selected Track','선택 트랙 솔로':'Solo Selected Track',
+  '플레이헤드 분할':'Split at Playhead','선택 트랙 복제':'Duplicate Track','오토메이션 편집':'Edit Automation',
+  'MIDI 박자 자동맞춤':'Quantize MIDI','트랙 위 / 아래 이동':'Select Prev / Next Track','실행 취소 / 다시 실행':'Undo / Redo',
+  '프로젝트 파일 저장':'Save Project File','화면 · 에디터 전환':'Views · Editors','타임라인 축소 / 확대':'Zoom Timeline Out / In',
+  '좌측 / 하단 / 우측 존':'Left / Bottom / Right Zone','단축키 창 열기 / 닫기':'Toggle Shortcuts',
+
+  /* MIXBOX (AVANTEK XDJ-MX4) */
+  '파형 S':'Wave S','AI 오토믹스':'AI Auto-Mix','FX 자동 (장르 맞춤)':'Auto FX (Genre Match)',
+  '루프 롤 빌드업':'Loop Roll Build','바이닐 브레이크':'Vinyl Brake','백스핀 드롭':'Backspin Drop','트랜스 게이트 찹':'Trance Gate Chop',
+  '스파이럴 워프':'Spiral Warp','헬릭스 업리프트':'Helix Uplift','더블 드롭 컷':'Double Drop Cut','에코 아웃':'Echo Out',
+  '필터 스윕':'Filter Sweep','리버브 워시':'Reverb Wash','덥 에코':'Dub Echo','클린 베이스 교체':'Clean Bass Swap',
+  '4마디':'4 Bars','8마디':'8 Bars','16마디':'16 Bars','32마디':'32 Bars',
+  '다음 곡 전환 →':'Next Track →','내보내기':'Export','MASTER STUDIO로 보내기':'Send to MASTER STUDIO',
+  '이번 세션':'This Session','곡을 넣으면 AI가 BPM·키·구성·DJ 큐를 잡아요':'Drop tracks for AI BPM, Key, Structure & DJ Hot Cues',
+  '덱과 키·BPM이 어울림':'Harmonic & BPM match with deck','마스터링 곡 가져오기':'Import from Mastering',
+  '✦ AI 큐':'✦ AI Cues','제목':'Title','미리보기':'Preview','곡 구성':'Structure','덱에 올리기':'Load to Deck',
+  '곡 파일을 고르거나 여기에 끌어다 놓으세요. 곡마다 AI가 BPM, 키, 곡 구성과 DJ 믹싱용 핫 큐(MIX IN·DROP·MIX OUT)를 자동으로 잡아줘요.':'Drop or choose tracks. AI detects BPM, key, structure, and DJ Hot Cues (MIX IN · DROP · MIX OUT) automatically.',
+
+  /* 곡 분석 (QUESTRA SA-7) */
+  '다른 파일 분석':'Analyze Another File','✦ AI 곡 분석':'✦ AI Track Analysis','마스터링 자동 세팅':'Auto-Set Mastering',
+  '마스터링 화면에 연 곡을 분석하거나, 파일이 있으면 화면 어디든 끌어다 놓으세요':'Analyze the current mastering track or drop any audio file anywhere here.',
+  'AI 곡 분석은 API 토큰이 소모되므로 정식 배포 전에는 사용이 일부 제한될 수 있어요. (제한 시 로컬 DSP 분석으로 자동 전환)':'Cloud AI analysis may be rate-limited prior to full release (auto-falls back to local DSP).',
+  '곡을 열거나 여기에 끌어다 놓으면 템포, 조성, 곡 구성, 음량을 한눈에 보여 줘요.':'Open or drop a track to inspect BPM, musical key, song sections, and loudness.',
+  '분석할 파일 열기':'Open File to Analyze','탭으로 재기':'Tap Tempo','소리 성격':'Sonic Character','밝기':'Brightness',
+  '스테레오 상관도':'Stereo Correlation','좌우 크기 차이':'L/R Balance','길이 · 형식':'Length · Format',
+  '✦ AI 곡 구조 분석':'✦ AI Song Structure','✦ AI 다시 분석':'✦ Re-Analyze with AI','확신도':'Confidence',
+  '▶ 여기서 이 구간 바로 듣기':'▶ Play This Section','마스터링 화면에서 반복 구간으로 보내기':'Send Loop to Mastering',
+  '여기서 둘로 나누기':'Split Here','다음 구간과 합치기':'Merge with Next','속도·나누기에서 이 구성대로 나누기':'Split by Sections in Tools',
+  '파형을 클릭하면 그 위치부터 바로 들려요 (Space 재생/일시정지)':'Click waveform to seek & play (Space to play/pause)',
+  '구간 반복':'Loop Section','곡 구성은 AI·음향 분석 결과예요.':'Sections are detected via AI & acoustic analysis.',
+  '아래 파형을 누르면 그 위치부터 바로 재생되고, 위 구간 띠를 누르면 이름을 바꾸거나 나눌 수 있어요. 경계선은 끌어 옮길 수 있어요.':'Click waveform to play; click section bars to rename/split or drag boundaries.',
+  '분석값으로 되돌리기':'Reset to Analysis',
+
+  /* 오디오 도구 (NOVIAN TE-4) */
+  '자르기 · 루프':'Trim · Loop','이어 붙이기':'Stitch · Mix','속도 · 변환 · 나누기':'Speed · Convert · Split',
+  '파형을 드래그해 구간을 고르세요':'Drag on the waveform to select a region','지금 곡 가져오기':'Import Current Track','파일 열기':'Open File',
+  '파일을 열거나 여기에 끌어다 놓으세요 (영상 파일은 소리만 읽어요)':'Open or drop audio/video files (extracts audio from video).',
+  '고른 구간':'Selection','루프 결과':'Loop Preview','반복 재생':'Loop Play','시작 (초)':'Start (s)','끝 (초)':'End (s)',
+  '페이드 인 (초)':'Fade In (s)','페이드 아웃 (초)':'Fade Out (s)','루프 반복 횟수':'Loop Repeats','이음매 겹침 (ms)':'Crossfade (ms)',
+  '무음 빼고 고르기':'Auto-Trim Silence','구간 저장':'Save Selection','루프 저장':'Save Loop',
+  '여러 파일을 순서대로 한 파일로 합쳐요. 곡 사이를 누르면 DJ처럼 섞을 수 있어요':'Stitch multiple tracks in order — click between tracks for DJ transitions.',
+  '파일 추가':'Add Files','목록 비우기':'Clear List',
+  '파일을 두 개 이상 넣으면 ▲▼로 순서를 바꿔 한 파일로 합칠 수 있어요.':'Add 2+ files and reorder with ▲▼ to merge into one track.',
+  '파형을 누르면 그 위치부터 들려요. 곡이 겹치는 노란 칸(전환)을 누르면 아래에서 섞는 방법을 바꿀 수 있어요.':'Click waveform to play; click yellow transition zones to customize the mix.',
+  '곡을 두 개 이상 넣으면 전환을 고를 수 있어요':'Add 2+ tracks to customize transitions','섞는 방법':'Mix Style','DJ 믹스':'DJ Mix',
+  '모든 전환에 적용':'Apply to All','기본 전환 (모든 곡 사이)':'Default Transition (All)','곡 사이 간격 (초)':'Gap (s)','크로스페이드 (초)':'Crossfade (s)',
+  '컷':'Cut','BPM 맞추기':'Match BPM','뒤 곡 템포를 앞 곡에 맞춤':'Match next track tempo to previous',
+  '키 유지':'Keep Pitch','키도 같이 변함':'Shift Pitch with Tempo','유지: 음높이 그대로 · 변함: 음질이 더 깨끗':'Keep: preserves key · Shift: cleaner fidelity',
+  '나가는 곡':'Outgoing','들어오는 곡':'Incoming','전환 방식':'Transition','베이스 교체':'Bass Swap','필터 페이드':'Filter Fade',
+  '그냥 겹치기':'Simple Overlap','곡끼리 음량 맞추기':'Match Track Loudness','합쳐 저장':'Merge & Save',
+  '빠르기, 채널, 샘플레이트를 바꾸거나 한 파일을 여러 개로 나눠요':'Change speed, channels, sample rate, or split one file into parts.',
+  '파일을 넣으면 같은 설정으로 한 번에 바꿔요.':'Drop multiple files to batch-convert with the same settings.',
+  '파일을 넣으면 파형과 나눌 위치가 보여요':'Load a file to view waveform and split markers',
+  '점선 = 자동 추천 위치 · 실선 = 직접 고친 위치':'Dashed = Auto marker · Solid = Custom marker',
+  '▶ 고른 지점 앞뒤 3초':'▶ Preview ±3s','자동 위치로 되돌리기':'Reset Auto Markers',
+  '빠르기':'Speed','채널':'Channels','원본 그대로':'Keep Original','샘플레이트':'Sample Rate','나누기':'Split Mode',
+  '나누지 않음':'No Split','일정 길이로':'Fixed Length','무음에서 나누기':'Split on Silence','곡 구성대로':'By Song Sections',
+  '길이 (초)':'Length (s)','무음 길이 (초)':'Min Silence (s)','무음 기준 (dB)':'Silence Thresh (dB)','한 곡 최소 길이 (초)':'Min Track Len (s)',
+  '빠르기만 바꾸면 소리가 조금 끊기는 느낌이 생길 수 있어요. ±30%를 넘게 바꿀수록 소리가 달라져요.':'Large speed changes (>±30%) without pitch shift may introduce artifacts.',
+  '첫 파일의 앞 20초를 지금 설정으로 들려줘요':'Previews the first 20s with current settings','변환해서 저장':'Convert & Save',
+
+  /* CINEVA MV-1 (리릭비디오) */
+  '샘플곡 체험':'Try Sample','마스터 음원 불러오기':'Import Master','영상 만들기 (1080p)':'Render Video (1080p)',
+  '파일':'Files','템플릿':'Templates','가사 · AI':'Lyrics · AI','꾸미기':'Style',
   '음원 (WAV · MP3 · FLAC)':'Audio (WAV · MP3 · FLAC)','선택된 음원 없음':'No audio selected',
   '서버에 올리지 않고 브라우저 안에서 로컬 처리돼요.':'Processed locally in your browser — never uploaded.',
   '시간이 있는 가사 (LRC · SRT)':'Timed Lyrics (LRC · SRT)',
@@ -18178,20 +18388,23 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
   '샴페인 골드 실시간 채움':'Champagne Gold Live Fill',
   '✦ AI 자동 싱크':'✦ AI Auto-Sync','탭 싱크':'Tap Sync','LRC 저장':'Save LRC',
   '지금 줄 찍기 (Enter / Space)':'Mark Line Now (Enter / Space)','한 줄 뒤로':'Step Back (Backspace)',
-  '전체 싱크 오프셋':'Global Sync Offset','가사 글꼴':'Lyrics Font','글자 크기':'Font Size',
+  '전체 싱크 오프셋':'Global Sync Offset','글자 크기':'Font Size','가사 글꼴':'Lyrics Font',
+  'SUIT 모던':'SUIT Modern','Barlow 콘덴스드':'Barlow Condensed','Serif 클래식':'Serif Classic',
   '쇼츠 · 릴스 안전 영역 가이드 표시':'Show Shorts / Reels Safe Area Guide',
   '9:16 세로 미리보기에서 유튜브·틱톡 UI 가림 구역을 확인해요 (영상 저장엔 미포함).':'Check vertical UI overlays in 9:16 preview (excluded from export).',
-  '음원 열기':'Load Audio','가사 (LRC/SRT)':'Lyrics (LRC/SRT)','커버 사진':'Cover Art',
-  '샘플곡 체험':'Try Sample','마스터 음원 불러오기':'Import Master','영상 만들기 (1080p)':'Render Video (1080p)',
-  '영상 렌더링 (1080p 60fps)':'Render Video (1080p 60fps)','쇼츠 안전 영역 가이드':'Shorts Safe Area Guide',
-  '가사 싱크 조절':'Lyrics Sync Offset','가사 세로 위치':'Lyrics Y Position','취소':'Cancel',
-  '지금은 자막이 없는 구간이에요.':'No active lyric at this position.'
+  '지금은 자막이 없는 구간이에요.':'No active lyric at this position.',
+  '‘샘플곡 체험’이나 ‘마스터 음원 불러오기’로 바로 시작해 보세요. 100% 브라우저 로컬 처리돼요.':'Click Try Sample or Import Master — or drop audio, cover, video, or LRC anywhere here.',
+  '위 칸에 가사를 입력하면 여기서 줄별 싱크를 미세 조정할 수 있어요.':'Paste lyrics above to fine-tune per-line timing (±0.1s) here.',
+  /* DAW 45종 악기 + 긴 안내 문구 */
+  '🔥 트랩 808 서브 베이스':'🔥 Trap 808 Sub Bass','🔥 EDM 리스 베이스':'🔥 EDM Reese Bass','⚡ 페스티벌 슈퍼소우':'⚡ Festival Supersaw','⚡ 애시드 303 레조넌트':'⚡ Acid 303 Resonant','🎺 트랩 신스 브라스':'🎺 Trap Synth Brass','🎺 아날로그 폴리 브라스':'🎺 Analog Poly Brass','🎛 스퀘어 웨스트코스트 리드':'🎛 West Coast Square Lead','🎛 5도 파워 리드 신스':'🎛 5th Power Lead Synth','🎛 EDM 드롭 베이스+리드':'🎛 EDM Drop Bass+Lead','🔊 하우스 펀치 신스 베이스':'🔊 House Punch Synth Bass','💥 힙합 오케스트라 히트':'💥 Hip-Hop Orchestra Hit','🥁 일렉트로 신스 탐·퍼커션':'🥁 Electro Synth Tom·Perc','🎹 그랜드 피아노':'🎹 Grand Piano','🎹 브라이트 팝 피아노':'🎹 Bright Pop Piano','🎹 일렉트릭 피아노':'🎹 Electric Piano','🎹 FM 크리스탈 일렉 피아노':'🎹 FM Crystal E-Piano','🎹 펑크 클라비넷':'🎹 Funk Clavinet','🎹 재즈 오르간':'🎹 Jazz Organ','🎹 하프시코드':'🎹 Harpsichord','🎸 나일론 기타':'🎸 Nylon Guitar','🎸 스틸 어쿠스틱 기타':'🎸 Steel Acoustic Guitar','🎸 클린 일렉 기타':'🎸 Clean Electric Guitar','🎸 록 오버드라이브 기타':'🎸 Rock Overdrive Guitar','🎸 메탈 디스토션 기타':'🎸 Metal Distortion Guitar','🔊 핑거 · 서브 베이스':'🔊 Finger · Sub Bass','🔊 펑크 슬랩 베이스':'🔊 Funk Slap Bass','🔊 아날로그 신스 베이스':'🔊 Analog Synth Bass','🎻 스트링 앙상블':'🎻 String Ensemble','🎻 솔로 바이올린':'🎻 Solo Violin','🎻 솔로 첼로':'🎻 Solo Cello','🎻 피치카토 스트링':'🎻 Pizzicato Strings','🎤 시네마틱 콰이어':'🎤 Cinematic Choir','🎺 스튜디오 브라스':'🎺 Studio Brass','🎺 스튜디오 트럼펫':'🎺 Studio Trumpet','🎷 알토 색소폰':'🎷 Alto Saxophone','🪈 에어리 플루트':'🪈 Airy Flute','🪘 트랩 · 로파이 칼림바':'🪘 Trap · Lo-Fi Kalimba','🎵 재즈 비브라폰':'🎵 Jazz Vibraphone','🪘 우드 마림바':'🪘 Wood Marimba','🔔 크리스탈 첼레스타':'🔔 Crystal Celesta','🪕 오리엔탈 코토 · 가야금':'🪕 Oriental Koto · Gayageum','🪕 사이키델릭 시타르':'🪕 Psychedelic Sitar','🥁 시네마틱 타이코 드럼':'🥁 Cinematic Taiko Drum','✨ 오케스트라 하프/플럭':'✨ Orchestral Harp/Pluck','🎛 아날로그 리드 신스':'🎛 Analog Lead Synth','☁ 웜 스트링 패드':'☁ Warm String Pad','☁ 폴리 신스 패드':'☁ Poly Synth Pad','☁ 스페이스 콰이어 패드':'☁ Space Choir Pad','☁ 헤일로 쉬머 패드':'☁ Halo Shimmer Pad','켜면 곡 분석과 MIXBOX에서 음원(압축본)과 파일 이름이 분석 서버로 전송돼요. 분석에는 Google Gemini가 쓰이고, MASTER STUDIO는 음원을 저장하지 않아요. 끄면 모든 분석이 이 기기 안에서만 이뤄져요.':'When enabled, a compressed audio copy and filename are sent to the analysis server (Google Gemini). MASTER STUDIO never stores your audio. When off, all analysis runs locally.','💡 컴퓨터 건반(T)이 켜져 있을 때는 A~L·Z/X가 악기 연주 키로 우선 작동하며, Space·1~8·[ ]·↑↓·⌘Z는 그대로 사용할 수 있어요.':'💡 When Musical Typing (T) is on, A–L and Z/X play notes while Space, 1–8, [ ], ↑↓, and ⌘Z keep working normally.'
  };
 
  const PH_EN={
-  qmAiDirIn:'Describe the sound you want — e.g. warmer vocals, punchier bass, smoother highs',
-  proAiDirIn:'Describe your target sound — e.g. crisp vocals, tight sub bass, wide chorus',
-  metaTitle:'Track Title',metaArtist:'Artist',metaAlbum:'Album',metaIsrc:'ISRC (optional)',
+  qmAiDirIn:'Describe your target sound — e.g. warmer vocals, punchier bass, smoother highs',
+  proAiDirIn:'Describe your target sound — e.g. crisp vocals, tight sub bass, YouTube-ready',
+  metaTitle:'Track Title',metaArtist:'Artist',metaAlbum:'Album',metaIsrc:'ISRC Code',
+  preIn:'Preset name (e.g. My Ballad)',
+  mxSrch:'Search track, key, BPM',
   lvTitle:'Track Title',lvArtist:'Artist Name',
   lvLrcText:'Paste lyrics and click AI Auto-Sync, or drop an LRC / SRT file.'
  };
@@ -18211,31 +18424,32 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
  let curLang=detectInitLang();
  window.msLang=()=>curLang;
 
+ function translateNode(node,lang){
+  const p=node.parentElement;
+  if(!p||p.tagName==='SCRIPT'||p.tagName==='STYLE'||p.tagName==='TEXTAREA')return;
+  if(!origText.has(node))origText.set(node,node.nodeValue);
+  const raw=origText.get(node),tr=raw.trim();
+  if(!tr)return;
+  if(lang==='ko'){
+   if(node.nodeValue!==raw)node.nodeValue=raw;
+  }else if(KO2EN[tr]){
+   const next=raw.replace(tr,KO2EN[tr]);
+   if(node.nodeValue!==next)node.nodeValue=next;
+  }
+ }
+
  function walkAndTranslate(root,lang){
   if(!root)return;
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
   let node;
-  while((node=w.nextNode())){
-   const p=node.parentElement;
-   if(!p||p.tagName==='SCRIPT'||p.tagName==='STYLE'||p.tagName==='TEXTAREA')continue;
-   if(!origText.has(node))origText.set(node,node.nodeValue);
-   const raw=origText.get(node),tr=raw.trim();
-   if(!tr)continue;
-   if(lang==='ko'){
-    if(node.nodeValue!==raw)node.nodeValue=raw;
-   }else if(KO2EN[tr]){
-    node.nodeValue=raw.replace(tr,KO2EN[tr]);
-   }
-  }
+  while((node=w.nextNode()))translateNode(node,lang);
  }
 
  function applyLang(lang,save){
   curLang=lang==='en'?'en':'ko';
   document.documentElement.lang=curLang;
   if(save){try{localStorage.setItem(LK,curLang)}catch(e){}}
-  /* 라디오 동기화 */
   document.querySelectorAll('input[name="msLang"]').forEach(r=>{r.checked=r.value===curLang});
-  /* 네비게이션 탭 */
   document.querySelectorAll('.vtabs a[data-v]').forEach(a=>{
    const k=a.dataset.v;
    if(!a.dataset.ko)a.dataset.ko=a.childNodes[0]&&a.childNodes[0].nodeType===3?a.childNodes[0].nodeValue:a.textContent;
@@ -18247,21 +18461,17 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
     else a.textContent=a.dataset.ko;
    }
   });
-  /* ID 기반 핵심 블록 번역 */
   for(const [id,enTxt] of Object.entries(EN_ID)){
    const el=document.getElementById(id);if(!el)continue;
    if(el.dataset.ko===undefined)el.dataset.ko=el.textContent;
    el.textContent=curLang==='en'?enTxt:el.dataset.ko;
   }
-  /* 플레이스홀더 번역 */
   for(const [id,enPh] of Object.entries(PH_EN)){
    const el=document.getElementById(id);if(!el)continue;
    if(origPh[id]===undefined)origPh[id]=el.placeholder||'';
    el.placeholder=curLang==='en'?enPh:origPh[id];
   }
-  /* 일반 텍스트 노드 번역 */
   walkAndTranslate(document.body,curLang);
-  /* 문서 제목 */
   document.title=curLang==='en'
    ?'MASTER STUDIO — Browser Mastering · MIXBOX · DAW · Lyric Video'
    :'MASTER STUDIO — 마스터링 · 믹스박스 · 리릭비디오 · 오디오 도구';
@@ -18277,6 +18487,28 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
   if(url)window.open(url,'_blank','noopener,noreferrer');
  }
 
+ /* 동적 DOM 업데이트 시 영어 모드 자동 번역 유지 */
+ let moTimer=0;
+ function startObserver(){
+  if(typeof MutationObserver==='undefined'||!document.body)return;
+  const mo=new MutationObserver(muts=>{
+   if(curLang!=='en')return;
+   clearTimeout(moTimer);
+   moTimer=setTimeout(()=>{
+    for(const m of muts){
+     if(m.type==='characterData'&&m.target)translateNode(m.target,'en');
+     else if(m.addedNodes&&m.addedNodes.length){
+      m.addedNodes.forEach(n=>{
+       if(n.nodeType===3)translateNode(n,'en');
+       else if(n.nodeType===1)walkAndTranslate(n,'en');
+      });
+     }
+    }
+   },40);
+  });
+  mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+ }
+
  document.addEventListener('change',e=>{
   if(e.target&&e.target.name==='msLang')applyLang(e.target.value,true);
  });
@@ -18285,8 +18517,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
  });
 
  window.msApplyLang=applyLang;
- /* 초기 언어 + 후원 버튼 상태 적용 */
- const initI18n=()=>{applyLang(curLang,false);syncSupportVisibility()};
+ const initI18n=()=>{applyLang(curLang,false);syncSupportVisibility();startObserver()};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initI18n);
  else initI18n();
 })();
