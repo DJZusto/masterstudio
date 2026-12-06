@@ -12507,6 +12507,26 @@ $('#stFile').addEventListener('change',e=>{stAdd(e.target.files);e.target.value=
 $('#stClear').addEventListener('click',()=>{if(ST.rec.on)stRecStop();stStop();ST.tr=[];ST.G=null;ST.off=0;ST.loop=null;ST.loopOn=false;ST.sel=0;ST.slot=0;stRender();stDraw();$('#stHint').textContent='보컬·드럼·베이스·반주 스템 파일을 끌어다 놓거나, [+ 녹음 트랙] · [REC]로 마이크·악기를 바로 녹음할 수 있어요.'});
 for(const l of $$('label[for=stFile]'))l.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#stFile').click()}});
 addEventListener('route',()=>{const h=curH();if(h!=='daw'){if(ST.rec.on)stRecStop();if(ST.playing)stStop()}if(!h.startsWith('tools'))tlStop();if(h!=='analyze'&&typeof anStop==='function')anStop(false)});
+/* 파일 끌어다 놓기 안전망: 페이지 어디에 놓아도 브라우저가 파일을 직접 열지 않고, 지금 화면의 불러오기로 보낸다.
+   각 화면의 원래 드롭 처리가 먼저 받으면(defaultPrevented) 그대로 두고, 받지 못한 자리(제목 줄·빈 여백·첫 화면)만 이어 준다 */
+{const hasFiles=e=>!!(e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files'));let relay=false;
+ const vis=sel=>{const el=$(sel);return el&&!el.hidden&&el.offsetParent!==null?el:null};
+ const target=()=>{
+  if(vis('#pgQuick'))return $('#qmDrop');
+  if(vis('#pgDaw'))return $('#stTlWrap');
+  if(vis('#pgStems'))return $('#pgStems');
+  if(vis('#pgLyric'))return $('#pgLyric');
+  if(vis('#pgTools')){for(const s of ['#joinList','#spList'])if(vis(s))return $(s);const cw=$('#cutWave');return cw?cw.parentElement:null}
+  return null};
+ const relayTo=(el,files)=>{if(!el||!files.length)return;const dt=new DataTransfer();for(const f of files)dt.items.add(f);relay=true;try{el.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}))}finally{relay=false}};
+ /* 각 화면의 문서 단위 드롭 처리보다 늦게 등록해야 중복 처리가 없다 */
+ setTimeout(()=>{
+ document.addEventListener('dragover',e=>{if(e.defaultPrevented||!hasFiles(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy'});
+ document.addEventListener('drop',e=>{if(relay||e.defaultPrevented||!hasFiles(e))return;e.preventDefault();const files=[...e.dataTransfer.files];if(!files.length)return;
+  const el=target();if(el){relayTo(el,files);return}
+  /* 첫 화면·도움말 등 받을 곳이 없는 화면에 놓으면 퀵 마스터로 넘어가 바로 마스터링 */
+  const go=()=>relayTo($('#qmDrop'),files);if(curH()==='quick'){go();return}
+  const once=()=>{removeEventListener('route',once);setTimeout(go,60)};addEventListener('route',once);location.hash='#quick'})},0)}
 addEventListener('resize',()=>{if(!$('#pgDaw').hidden)stDraw()});
 
 /* ---------- 시작 ---------- */
