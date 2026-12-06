@@ -1,0 +1,6 @@
+Open-License Multi-Sample Pack for KRONIX DAW (45 Multi-Sampled Instruments x 9 Key Zones = 405 MP3s)
+Source: gleitz/midi-js-soundfonts (MusyngKite / FluidR3_GM)
+Repository: https://github.com/gleitz/midi-js-soundfonts
+Licenses:
+- Musyng Kite Soundfont: Creative Commons Attribution Share-Alike 3.0 (CC-BY-SA 3.0)
+- FluidR3_GM Soundfont: Creative Commons Attribution 3.0 (CC-BY 3.0)
