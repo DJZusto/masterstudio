@@ -6631,6 +6631,7 @@ body:has(#pgIntro:not([hidden])) #appView>header.top,body:has(#pgIntro:not([hidd
       <button type="button" data-dir="따뜻한 아날로그 테이프 질감">웜 아날로그</button>
       <button type="button" data-dir="귀 편하고 부드럽게 치찰음 줄이기">귀 편하게</button>
       <button type="button" data-dir="더 넓고 화사한 공기감">넓고 화사하게</button>
+      <button type="button" data-dir="밝은데 쏘지 않게">밝은데 안 쏘게</button>
      </div>
      <span class="pro-ailog" id="proAiLog" hidden></span>
      <div class="ai-reason" id="proAiReason" hidden><b>AI 사운드 엔지니어</b><p id="proAiReasonTxt"></p></div>
@@ -6671,7 +6672,9 @@ body:has(#pgIntro:not([hidden])) #appView>header.top,body:has(#pgIntro:not([hidd
        <div class="kn"><label for="sat">배음</label><input type="range" id="sat" min="0" max="100" step="5"><output class="num"></output></div>
        <div class="kn"><label for="air">공기감 복원</label><input type="range" id="air" min="0" max="100" step="5" value="50"><output class="num"></output></div>
        <div class="kn"><label for="tra">타격감</label><input type="range" id="tra" min="-100" max="100" step="5" value="0"><output class="num"></output></div>
-       <div class="kn"><label for="trs">여운</label><input type="range" id="trs" min="-100" max="100" step="5" value="0"><output class="num"></output></div></div>
+       <div class="kn"><label for="trs">여운</label><input type="range" id="trs" min="-100" max="100" step="5" value="0"><output class="num"></output></div>
+       <div class="kn adv-only" title="글루가 킥·베이스에 먼저 반응해 전체가 출렁이지 않도록, 이 주파수 아래는 압축 판단에서 뺍니다"><label for="gsc">저음 무시</label><select id="gsc"><option value="0">끔</option><option value="60">60 Hz</option><option value="90" selected>90 Hz</option><option value="120">120 Hz</option></select><span></span></div>
+       <div class="kn adv-only" title="자동: 짧은 피크엔 빠르게, 길게 눌린 구간엔 천천히 풀립니다"><label for="grl">릴리즈</label><select id="grl"><option value="auto" selected>자동</option><option value="fast">고정 140 ms</option></select><span></span></div></div>
       <div class="plate sm" aria-hidden="true"><span>OPTO GLUE</span><span>TRANSIENT · TAPE · AIR</span></div><div class="hwm tall" aria-label="글루 감쇄 미터"><canvas id="hw3"></canvas></div>
       <div class="ro"><span>평균 감쇄</span><b class="num" id="r3">–</b></div></div>
  
@@ -6710,7 +6713,8 @@ body:has(#pgIntro:not([hidden])) #appView>header.top,body:has(#pgIntro:not([hidd
         <div class="kn"><label for="hpf">저음 컷</label><input type="range" id="hpf" min="20" max="200" step="5" value="20"><output class="num"></output></div>
         <div class="kn"><label for="lpf">고음 컷</label><input type="range" id="lpf" min="8000" max="20000" step="500" value="20000"><output class="num"></output></div>
         <div class="kn"><label for="ds">디에서</label><input type="range" id="ds" min="0" max="8" step="0.5" value="0"><output class="num"></output></div>
-        <div class="kn"><label for="dsf">디에서 주파수</label><input type="range" id="dsf" min="3000" max="10000" step="250" value="6500"><output class="num"></output></div></div>
+        <div class="kn"><label for="dsf">디에서 주파수</label><input type="range" id="dsf" min="3000" max="10000" step="250" value="6500"><output class="num"></output></div>
+        <div class="kn" title="스플릿: 치찰음 대역만 줄입니다. 와이드: 치찰음이 날 때 전체를 아주 살짝 낮춥니다(최대 3dB)"><label for="dsMode">디에서 방식</label><select id="dsMode"><option value="split" selected>스플릿</option><option value="wide">와이드</option></select><span></span></div></div>
       <div class="ro"><span>정밀 EQ는 톤 EQ와 함께, 디에서는 거침 정리 단계에서 처리돼요</span><b class="num" id="r6">–</b></div></div>
     </div>
    
@@ -7064,6 +7068,7 @@ body:has(#pgIntro:not([hidden])) #appView>header.top,body:has(#pgIntro:not([hidd
      <button type="button" data-dir="따뜻한 아날로그 테이프 질감">웜 아날로그</button>
      <button type="button" data-dir="귀 편하고 부드럽게 치찰음 줄이기">귀 편하게</button>
      <button type="button" data-dir="더 넓고 화사한 공기감">넓고 화사하게</button>
+     <button type="button" data-dir="밝은데 쏘지 않게">밝은데 안 쏘게</button>
     </div>
     <p class="ai-beta-note qm"><i>BETA</i>AI 기능은 API 토큰이 소모되므로 정식 배포 전에는 사용이 일부 제한될 수 있어요. (제한 시 로컬 DSP 엔진으로 자동 전환)</p>
     <div class="qm-sliders">
@@ -7323,7 +7328,10 @@ body:has(#pgIntro:not([hidden])) #appView>header.top,body:has(#pgIntro:not([hidd
         <label class="daw-chk"><input type="checkbox" id="stBusGlue" checked><span>Bus Glue Comp</span></label>
         <label class="daw-chk"><input type="checkbox" id="stBusLim" checked><span>True-Peak -1dB</span></label>
        </div>
-       <label class="daw-mfld"><span>AUX REVERB</span><select id="stRt"><option value="room">작은 룸</option><option value="hall" selected>홀</option><option value="plate">플레이트</option></select></label>
+       <label class="daw-mfld"><span>AUX REVERB</span><select id="stRt"><option value="room">작은 룸</option><option value="chamber">챔버</option><option value="hall" selected>홀</option><option value="plate">플레이트</option></select></label>
+       <label class="daw-mfld" title="보컬과 잔향 사이 간격. 20~50ms면 보컬이 덜 묻혀요"><span>PRE-DELAY</span><select id="stRpd"><option value="0">0 ms</option><option value="20">20 ms</option><option value="35" selected>35 ms</option><option value="50">50 ms</option></select></label>
+       <label class="daw-mfld" title="잔향의 좌우 폭. 줄이면 보컬 공간이 가운데로 모여요"><span>VERB WIDTH</span><select id="stRw"><option value="100">100%</option><option value="70" selected>70%</option><option value="50">50%</option></select></label>
+       <label class="daw-chk" title="보컬이 나올 때 잔향의 500Hz 부근을 자동으로 낮춰 보컬이 묻히지 않게"><input type="checkbox" id="stRduck" checked><span>Vocal Duck</span></label>
        <div class="daw-mfad">
         <div class="daw-vfad"><input type="range" id="stMv" min="-12" max="6" step="0.5" value="0" aria-label="마스터 볼륨"></div>
         <div class="daw-vmtr"><i id="stMm"></i></div>
@@ -8435,11 +8443,14 @@ function tone(sr,o,half){
  if(e[1])L.push(rbj('pk',250,0.9,e[1]*gk,sr));
  if(e[2])L.push(rbj('pk',3200,0.9,e[2]*gk,sr));
  if(e[3])L.push(rbj('hs',11000,S2,e[3]*gk,sr));
+ /* 부스트 짝 컷: 저음·공기감을 올릴 때 바로 옆 대역(240Hz·6.5kHz)을 살짝 덜어 먹먹함·쏘는 느낌 없이 열리게 */
+ for(const [f,q,g] of tonePair(e))L.push(rbj('pk',f,q,g*gk,sr));
  /* 정밀 EQ: 종류·주파수·게인·폭을 직접 */
  L.push(...userF(sr,o,half));
  if(o.match)for(const [f,g] of o.match)if(Math.abs(g)>0.05&&f<sr*0.45)L.push(rbj('pk',f,1.0,g*gk,sr));
  return L;
 }
+function tonePair(e){const r=[];if(e[0]>0.05)r.push([240,1.0,-0.3*e[0]]);if(e[3]>0.05)r.push([6500,1.2,-0.3*e[3]]);return r}
 /* 사용자가 직접 만진 EQ(정밀 EQ, 10밴드 EQ): 자동 톤 보정이 이 변화를 되돌리지 않도록 따로 모은다 */
 const GQ=[31.5,63,125,250,500,1000,2000,4000,8000,16000];
 function userF(sr,o,half){const gk=half?0.5:1,L=[];
@@ -8487,11 +8498,13 @@ function run(chs,sr,o,det){
  const T=lin?null:chs.map(()=>tone(sr,o).map(c=>new BQ(c)));
  const PMS=lin?{m:[],s:[]}:peqMS(sr,o),pM=PMS.m.map(c=>new BQ(c)),pS=PMS.s.map(c=>new BQ(c)),hasPMS=pM.length>0||pS.length>0;
  /* 다이내믹 EQ 슬롯: 0=3.5kHz, 1=8.5kHz (고음 거침 정리), 2=디에서(치찰음, 주파수 지정) */
- const den=[o.clean>0,o.clean>0,o.ds>0],dmx=[(o.dynMax||[2,3])[0],(o.dynMax||[2,3])[1],o.ds||0],dynOn=den[0]||den[2];
+ const wideDs=o.dsw===true,den=[o.clean>0,o.clean>0,o.ds>0],dmx=[(o.dynMax||[2,3])[0],(o.dynMax||[2,3])[1],o.ds||0],dynOn=den[0]||den[2];
  const BPF=[[3500,1.0,'bp'],[8500,0.8,'bp'],[Math.min(o.dsf||6500,sr*0.42),1.0,'bp']].map(([f,q,t])=>chs.map(()=>new BQ(rbj(t,f,q,0,sr))));
  const XO=chs.map(()=>xover(sr,140,4000));
  /* 입력부 사이드 저역 모노화(110Hz): 새츄레이션·컴프레서 앞단에서 저역 센터 기둥을 먼저 고정해 퍼짐 원천 차단 */
  const SMONO=nc===2&&o.mono?{hp:lr4(sr,'hp',110),ap:new BQ(rbj('ap',110,S2,0,sr))}:null;
+ /* 리미터 전 M/S 정리: 사이드 100Hz 아래 컷(저음 모노가 꺼져 있을 때) + 가운데 200Hz 넓게 -1.5dB */
+ const MSC=nc===2&&o.msc?{hp:o.mono?null:lr4(sr,'hp',100),ap:o.mono?null:new BQ(rbj('ap',100,S2,0,sr)),pk:new BQ(rbj('pk',200,0.8,-1.5,sr))}:null;
  const SW=ap&&nc===2&&(o.mono||Math.abs(o.width-1)>1e-3||o.space>0.05)?{lp:lr4(sr,'lp',120),hp:lr4(sr,'hp',120),ap:new BQ(rbj('ap',120,S2,0,sr)),sp:o.space>0.05?new BQ(rbj('hs',2800,S2,o.space,sr)):null}:null;
  const AMB=ap&&o.amb>0.001?makeAmb(sr,o.ambT||'room',o.ambD??16,o.amb):null;
  /* 마스터 컴프레서: 임계값·비율·어택·릴리즈·메이크업 게인 그대로 (5ms RMS 검출, 소프트 니) */
@@ -8507,12 +8520,17 @@ function run(chs,sr,o,det){
  const mb=[0,1,2].map(k=>({e:1e-12,a:tc(mbT[k]),aA:tcK(mbA[k]),aR:tcK(mbR[k]),s:0,g:1,step:0,sum:0,on:0,tot:0}));
  /* 버스(글루) 컴프레서: 32ms 어택으로 킥·스네어 타격 통과, 140ms 릴리즈로 쫀쫀한 결속감 */
  const gl={e:1e-12,a:tc(0.012),aA:tcK(0.032),aR:tcK(0.14),s:0,g:1,step:0,sum:0,on:0,tot:0};
+ /* 글루 검출부 저음 무시(사이드체인 HPF): 킥·베이스에 컴프가 먼저 반응해 전체가 출렁이는 것을 막는다 */
+ const GSC=o.gsc>20&&o.gsc<sr*0.45?chs.map(()=>new BQ(rbj('hp',o.gsc,S2,0,sr))):null,GD=GSC?chs.map(()=>new Float32Array(B)):null;
+ /* 자동 릴리즈: 짧은 피크엔 빠르게(120ms), 길게 눌린 구간엔 천천히(0.7s) 풀려 펌핑 없이 붙는다 */
+ const GAUTO=o.grl==='auto';if(GAUTO){gl.aR=tcK(0.12);gl.s2=0;gl.aA2=tcK(0.3);gl.aR2=tcK(0.7)}
  /* 2x 오버샘플링 공기감 익사이터 & 120Hz+ 배음 새츄레이션 (에일리어싱 원천 차단) */
  const AIR=ap&&o.air>0.01?{m:0.18*o.air,a:tc(0.01),t:new Float32Array(B),c:chs.map(()=>({g:[new BQ(rbj('hp',3800,S2,0,sr)),new BQ(rbj('lp',7000,S2,0,sr))],h:[new BQ(rbj('hp',10000,0.5412,0,sr)),new BQ(rbj('hp',10000,1.3066,0,sr))],e:1e-9,p:0}))}:null;
  const SAT={k:o.sat>0?1.05*o.sat:0,b:0.04,hp:1-Math.exp(-2*Math.PI*120/sr),z:chs.map(()=>[0,0]),p:chs.map(()=>0)};
  const nd=Math.ceil(N/D),nk=Math.ceil(N/K);
- const log=ap?null:{b:[new Float32Array(nd),new Float32Array(nd),new Float32Array(nd)],mb:[0,1,2].map(()=>new Float32Array(nk)),glue:new Float32Array(nk),gD:new Float32Array(nd),tc:{mb:mb.map(m=>[m.aA,m.aR]),gl:[gl.aA,gl.aR]}};
+ const log=ap?null:{b:[new Float32Array(nd),new Float32Array(nd),new Float32Array(nd)],mb:[0,1,2].map(()=>new Float32Array(nk)),glue:new Float32Array(nk),gD:new Float32Array(nd),tc:{mb:mb.map(m=>[m.aA,m.aR]),gl:GAUTO?[gl.aA,gl.aR,gl.aA2,gl.aR2]:[gl.aA,gl.aR]}};
  const ctl=(m,gr,mkp)=>{m.s+=(gr<m.s?m.aA:m.aR)*(gr-m.s);m.step=(db2l(m.s+mkp)-m.g)/K;m.tot++;if(m.s<-0.1){m.on++;m.sum-=m.s}};
+ const ctl2=(m,gr,mkp)=>{m.s+=(gr<m.s?m.aA:m.aR)*(gr-m.s);m.s2+=(gr<m.s2?m.aA2:m.aR2)*(gr-m.s2);const se=m.s<m.s2?m.s:m.s2;m.step=(db2l(se+mkp)-m.g)/K;m.tot++;if(se<-0.1){m.on++;m.sum-=se}};
 
  for(let s=0;s<N;s+=B){
   const n=Math.min(B,N-s),X=[];
@@ -8537,6 +8555,12 @@ function run(chs,sr,o,det){
    SMONO.ap.run(sM,sM,n);SMONO.hp[0].run(sH,sH,n);SMONO.hp[1].run(sH,sH,n);
    for(let i=0;i<n;i++){const M=sM[i],sd=sH[i];x0[i]=M+sd;x1[i]=M-sd}
   }
+  if(MSC){
+   for(let i=0;i<n;i++){sM[i]=(x0[i]+x1[i])*0.5;sH[i]=(x0[i]-x1[i])*0.5}
+   if(MSC.hp){MSC.ap.run(sM,sM,n);MSC.hp[0].run(sH,sH,n);MSC.hp[1].run(sH,sH,n)}
+   MSC.pk.run(sM,sM,n);
+   for(let i=0;i<n;i++){const M=sM[i],sd=sH[i];x0[i]=M+sd;x1[i]=M-sd}
+  }
 
   /* 2) 고음 거침 정리 & 디에서 (다이내믹 EQ) */
   if(dynOn){
@@ -8547,9 +8571,11 @@ function run(chs,sr,o,det){
     for(let i=0;i<n;i++){
      const p=st?(q0[i]*q0[i]+q1[i]*q1[i])*0.5:q0[i]*q0[i];e+=dE*(p-e);
      if(ap){
-      if(i%K===0){const f=pw2db(FE[i]);let cut=0;if(f>act){cut=-gc(pw2db(e)-f,th,3,k<2?3:2);cut=cut>mx?mx:cut}
+      if(i%K===0){const f=pw2db(FE[i]);let cut=0;if(f>act){cut=-gc(pw2db(e)-f,th,3,k<2?3:2);cut=cut>mx?mx:cut;if(wideDs&&k===2){cut*=0.5;if(cut>3)cut=3}}
        d.s+=(-cut<d.s?d.aA:d.aR)*(-cut-d.s);d.step=(db2l(d.s)-d.g)/K;d.tot++;if(d.s<-0.3)d.on++;if(-d.s>d.max)d.max=-d.s}
-      d.g+=d.step;const gm=d.g-1;x0[i]+=gm*q0[i];if(st)x1[i]+=gm*q1[i];
+      d.g+=d.step;
+      /* 와이드 디에서: 치찰음이 감지되면 그 순간 전체 대역을 살짝 낮춘다(스플릿은 치찰 대역만) */
+      if(wideDs&&k===2){x0[i]*=d.g;if(st)x1[i]*=d.g}else{const gm=d.g-1;x0[i]+=gm*q0[i];if(st)x1[i]+=gm*q1[i]}
      }else if(i%D===0)log.b[k][(s+i)/D]=pw2db(e)-pw2db(FE[i]);
     }
     be[k]=e;
@@ -8575,9 +8601,11 @@ function run(chs,sr,o,det){
   }
 
   /* 4) 버스(글루) 컴프레서: 전체 결속감 먼저 확보 */
-  {const a=gl.a,th=ap?det.gT:0,mk=ap?det.gM:0;let e=gl.e;for(let i=0;i<n;i++){
-   const p=st?(x0[i]*x0[i]+x1[i]*x1[i])*0.5:x0[i]*x0[i];e+=a*(p-e);
-   if(ap){if(i%K===0)ctl(gl,gc(pw2db(e),th,o.glue,6),mk);x0[i]*=(gl.g+=gl.step);if(st)x1[i]*=gl.g}
+  {const a=gl.a,th=ap?det.gT:0,mk=ap?det.gM:0;let e=gl.e,g0=x0,g1=x1;
+   if(GSC){g0=GD[0];g0.set(x0.subarray(0,n));GSC[0].run(g0,g0,n);if(st){g1=GD[1];g1.set(x1.subarray(0,n));GSC[1].run(g1,g1,n)}else g1=g0}
+   for(let i=0;i<n;i++){
+   const p=st?(g0[i]*g0[i]+g1[i]*g1[i])*0.5:g0[i]*g0[i];e+=a*(p-e);
+   if(ap){if(i%K===0)(GAUTO?ctl2:ctl)(gl,gc(pw2db(e),th,o.glue,6),mk);x0[i]*=(gl.g+=gl.step);if(st)x1[i]*=gl.g}
    else if(i%K===0){log.glue[(s+i)/K]=pw2db(e);if(i%D===0)log.gD[(s+i)/D]=pw2db(e)}
   }gl.e=e}
 
@@ -8630,7 +8658,7 @@ function thresholds(log,o){
  const pct=(a,p,I)=>{I=I||idx;if(few)return 200;const v=I.map(i=>a[i]).sort((x,y)=>x-y);return v[Math.min(v.length-1,Math.floor(p*v.length))]};
  /* 실제와 똑같은 어택·릴리즈로 감쇄를 미리 돌려보고, 그 대역의 평균 에너지가 그대로 남도록 보충 게인을 정한다.
     (압축은 들쭉날쭉함만 줄이고 고음·저음 양은 바꾸지 않게) */
- const est=(a,t,r,c)=>{if(few||r<=1.0001)return 0;let s=0,P=0,Pg=0;for(let i=0;i<a.length;i++){const v=a[i],gr=gc(v,t,r,6);s+=(gr<s?c[0]:c[1])*(gr-s);const p=Math.pow(10,v/10);P+=p;Pg+=p*Math.pow(10,s/10)}return P>0?-10*Math.log10(Pg/P):0};
+ const est=(a,t,r,c)=>{if(few||r<=1.0001)return 0;const du=c.length>2;let s=0,s2=0,P=0,Pg=0;for(let i=0;i<a.length;i++){const v=a[i],gr=gc(v,t,r,6);s+=(gr<s?c[0]:c[1])*(gr-s);let se=s;if(du){s2+=(gr<s2?c[2]:c[3])*(gr-s2);if(s2<se)se=s2}const p=Math.pow(10,v/10);P+=p;Pg+=p*Math.pow(10,se/10)}return P>0?-10*Math.log10(Pg/P):0};
  const ig=o.ig||0,mbT=[0,1,2].map(k=>pct(log.mb[k],0.75)-ig),mbM=mbT.map((t,k)=>est(log.mb[k],t,o.mb[k],log.tc.mb[k]));
  const gT=pct(log.glue,0.8)-ig,gM=est(log.glue,gT,o.glue,log.tc.gl);
  const en=[o.clean>0,o.clean>0,o.ds>0],dthr=[0,1,2].map(k=>!en[k]?200:k<2?pct(log.b[k],0.92,idD)+2:pct(log.b[2],0.5,idD)+Math.max(1,5-0.5*(o.ds||0)));
@@ -9324,7 +9352,8 @@ const FIXES=[
  {id:'hiss',n:'치지직 잡음 줄이기',h:'고음의 금속성 지글거림',d:{eq3:-4.5,ds:5,lpf:-6000}},
  {id:'shimmer',n:'디지털 쉬머 정리',h:'5~12kHz 금속성 잔향·거침만 마스터링 전 동적으로 정리',flag:'shimmer'},
  {id:'lr',n:'좌우 쏠림 맞추기',h:'한쪽이 더 크게 들릴 때',flag:'lr'},
- {id:'wide',n:'더 넓게',h:'소리가 가운데 몰려 있을 때',d:{wid:18,spc:1}}];
+ {id:'wide',n:'더 넓게',h:'소리가 가운데 몰려 있을 때',d:{wid:18,spc:1}},
+ {id:'msclean',n:'리미터 전 정리',h:'저음이 퍼지고 리미터가 일찍 걸릴 때: 사이드 100Hz 아래 컷, 가운데 200Hz 살짝 정리',flag:'msclean'}];
 $('#fixes').innerHTML=FIXES.map(f=>`<label class="fx" title="${f.h}"><input type="checkbox" name="fx" value="${f.id}" aria-describedby="fxh"><span>${f.n}</span></label>`).join('')+'<p class="fxh" id="fxh">마우스를 올리면 언제 쓰는지 나와요</p>';
 for(const l of $$('.fx')){const h=()=>$('#fxh').textContent=l.title;l.addEventListener('pointerenter',h);l.querySelector('input').addEventListener('focus',h)}
 $('#fixes').addEventListener('pointerleave',()=>$('#fxh').textContent='마우스를 올리면 언제 쓰는지 나와요');
@@ -9508,8 +9537,8 @@ function opts(t){
   width:on(4)?+$('#wid').value/100:1,mono:on(4)&&$('#mono').checked,space:on(4)?+$('#spc').value:0,amb:on(4)&&$('#amb')?+$('#amb').value/100:0,ambD:$('#ambD')?+$('#ambD').value:16,ambT:$('#ambT')?$('#ambT').value:'room',chorusLift:on(4)&&$('#chLift')&&$('#chLift').checked,chorusSecs:cSecs,st1:+$('#st1').value,clip:+$('#clip').value/100,limMode:$('#limMode')?$('#limMode').value:'trans',limLink:$('#limLink')?+$('#limLink').value/100:1,
   geq:on(6)&&geqVals().some(v=>Math.abs(v)>0.05)?geqVals():null,cmp:on(7)?{th:+$('#cth').value,r:+$('#crt').value,a:+$('#cat').value,rl:+$('#crl').value,kn:+$('#ckn').value,mx:+$('#cmx').value/100,sc:+$('#csc').value,mk:$('#cmk')?+$('#cmk').value:0}:null,
   tr:on(3)&&(+$('#tra').value||+$('#trs').value)?{a:+$('#tra').value/100,s:+$('#trs').value/100}:null,ig:+$('#ig').value,trim:+$('#otr').value,norm:$('#norm').checked,
-  target:clamp(+(tgt()+trkOff).toFixed(1),-24,-7),tp:+$('#tp').value,name:REF?'레퍼런스 매칭':g.n,sat:on(3)?+$('#sat').value/100:0,air:on(3)?+$('#air').value/100:0,lr:hasFx('lr'),shimmer:hasFx('shimmer'),
-  hpf:on(5)?+$('#hpf').value:0,lpf:on(5)&&+$('#lpf').value<20000?+$('#lpf').value:0,ds:on(5)?+$('#ds').value:0,dsf:+$('#dsf').value,peq:on(5)?peqVals():null,
+  target:clamp(+(tgt()+trkOff).toFixed(1),-24,-7),tp:+$('#tp').value,name:REF?'레퍼런스 매칭':g.n,sat:on(3)?+$('#sat').value/100:0,air:on(3)?+$('#air').value/100:0,lr:hasFx('lr'),shimmer:hasFx('shimmer'),msc:hasFx('msclean'),gsc:on(3)&&$('#gsc')?+$('#gsc').value:0,grl:$('#grl')?$('#grl').value:'fast',
+  hpf:on(5)?+$('#hpf').value:0,lpf:on(5)&&+$('#lpf').value<20000?+$('#lpf').value:0,ds:on(5)?+$('#ds').value:0,dsf:+$('#dsf').value,dsw:on(5)&&$('#dsMode')?$('#dsMode').value==='wide':false,peq:on(5)?peqVals():null,
   mt:on(0)&&targetShape()?{b:Array.from(targetShape().b),s:+$('#mst').value/100*(REF?1:0.7)}:on(0)&&$('#atb').checked&&!on(6)?{b:autoShape().b,...abNow(),auto:1}:null}}
 
 /* ---------- EQ 곡선 ---------- */
@@ -9525,14 +9554,16 @@ function magDb(c,f,sr){const w=2*Math.PI*f/sr,cr=Math.cos(w),ci=-Math.sin(w),c2r
 function fit(cv){const W=cv.clientWidth,H=cv.clientHeight,d=devicePixelRatio||1;cv.width=W*d;cv.height=H*d;const c=cv.getContext('2d');c.scale(d,d);return [c,W,H]}
 const fx=(f,W)=>Math.log(f/20)/Math.log(1000)*W;
 /* 지금 설정의 고정 EQ 곡선(톤 EQ·정밀 EQ·10밴드). 그래프와 톤 밸런스 예상선이 같이 쓴다 */
-function eqF(sr){const on=$('#by0').checked,e=[0,1,2,3].map(i=>on?+$('#eq'+i).value:0),F=[rbj('hp',28,0.5412,0,sr),rbj('hp',28,1.3066,0,sr),rbj('ls',90,0.7071,e[0],sr),rbj('pk',250,0.9,e[1],sr),rbj('pk',3200,0.9,e[2],sr),rbj('hs',11000,0.7071,e[3],sr)];
+/* 부스트 짝 컷(엔진 tonePair와 같은 규칙): 저음 부스트 → 240Hz, 공기감 부스트 → 6.5kHz를 30%만큼 덜어 낸다 */
+function tonePairF(e,sr){const r=[];if(e[0]>0.05)r.push(rbj('pk',240,1.0,-0.3*e[0],sr));if(e[3]>0.05)r.push(rbj('pk',6500,1.2,-0.3*e[3],sr));return r}
+function eqF(sr){const on=$('#by0').checked,e=[0,1,2,3].map(i=>on?+$('#eq'+i).value:0),F=[rbj('hp',28,0.5412,0,sr),rbj('hp',28,1.3066,0,sr),rbj('ls',90,0.7071,e[0],sr),rbj('pk',250,0.9,e[1],sr),rbj('pk',3200,0.9,e[2],sr),rbj('hs',11000,0.7071,e[3],sr),...tonePairF(e,sr)];
  if($('#by5').checked){const hp=+$('#hpf').value,lp=+$('#lpf').value;if(hp>20)F.push(rbj('hp',hp,0.7071,0,sr),rbj('hp',hp,0.7071,0,sr));if(lp<20000)F.push(rbj('lp',lp,0.7071,0,sr),rbj('lp',lp,0.7071,0,sr));for(const b of peqVals())if(Math.abs(b.g)>0.05&&b.m!=='s')F.push(rbj(b.t,b.f,b.q,b.g,sr))}
  if($('#by6').checked)geqVals().forEach((g,k)=>{if(Math.abs(g)>0.05)F.push(rbj(k===0?'ls':k===9?'hs':'pk',k===0?45:k===9?12000:BC[k],k===0||k===9?0.7071:1.4,g,sr))});
  return F}
 /* 새 설정을 누르는 즉시 그리는 '예상' 톤: 원본 + EQ 곡선 + 장르 자동 보정(사용자 EQ는 되돌리지 않는 규칙). 미리 듣기가 끝나면 실제 측정값으로 바뀐다 */
 function predictBands(){const o=S.oA&&S.oA.bands;if(!o)return null;const sr=S.sr||48000,F=eqF(sr),nm=b=>{let m=0,n=0;for(let k=2;k<=7;k++)if(isFinite(b[k])){m+=b[k];n++}m/=n||1;return b.map(v=>v-m)};
  const g=GENRES.find(x=>x.id===rv('genre')),k0=+rv('amt'),be=$('#by0').checked?(REF?[0,0,0,0]:g.eq.map((v,i)=>clamp(Math.round(v*k0*2)/2,-6,i===2?3:6))):[0,0,0,0];
- const BF=[rbj('hp',28,0.5412,0,sr),rbj('hp',28,1.3066,0,sr),rbj('ls',90,0.7071,be[0],sr),rbj('pk',250,0.9,be[1],sr),rbj('pk',3200,0.9,be[2],sr),rbj('hs',11000,0.7071,be[3],sr)];
+ const BF=[rbj('hp',28,0.5412,0,sr),rbj('hp',28,1.3066,0,sr),rbj('ls',90,0.7071,be[0],sr),rbj('pk',250,0.9,be[1],sr),rbj('pk',3200,0.9,be[2],sr),rbj('hs',11000,0.7071,be[3],sr),...tonePairF(be,sr)];
  let pb=nm(BC.map((f,k)=>o[k]+BF.reduce((s,c)=>s+magDb(c,f,sr),0))),p=nm(BC.map((f,k)=>o[k]+F.reduce((s,c)=>s+magDb(c,f,sr),0)));
  const ts=targetShape(),au=!ts&&$('#by0').checked&&$('#atb').checked&&!$('#by6').checked?autoShape():null,t=ts?ts.b:au?au.b:null;
  if(t){const a=abNow(),tol=ts?0:a.tol,d=pb.map((v,k)=>{if(!isFinite(v)||!isFinite(t[k]))return 0;const df=t[k]-v,x=Math.sign(df)*Math.max(0,Math.abs(df)-tol)*(ts?+$('#mst').value/100*(REF?1:0.7):a.s);return clamp(x,-(ts?BLIM[k]:a.lim),ts?BLIM[k]:a.lim)});p=nm(p.map((v,k)=>v+d[k]))}
@@ -9743,6 +9774,7 @@ if($('#limFix'))$('#limFix').addEventListener('click',()=>{
   $('#st1').value=clamp(+(+$('#st1').value+0.5).toFixed(1),0,5);act.push(`1단 여유 ${$('#st1').value} dB`);
   for(const id of ['mb0','mb1','mb2'])$('#'+id).value=clamp(+(+$('#'+id).value+0.15).toFixed(2),1,4);act.push('3밴드 압축 보강');
  }
+ if(d.cause==='sub'||d.cause==='lowMid'){const mc=document.querySelector('input[name=fx][value=msclean]');if(mc&&!mc.checked){mc.checked=true;act.push('리미터 전 M/S 정리')}}
  S.custom=true;outs();markDirty();if(typeof histNow==='function')histNow();
  prog(100,`리미터 원클릭 정리를 적용했어요 (${act.join(', ')}). 실시간으로 들어 보거나 ‘새 버전 만들기’로 다시 마스터링해 보세요.`);
 });
@@ -10207,7 +10239,7 @@ $('#resetAll').addEventListener('click',()=>{
  $('#ig').value=0;$('#st1').value=0;$('#clip').value=0;$('#otr').value=0;$('#tp').value='-1';$('#norm').checked=true;
  if($('#limMode'))$('#limMode').value='trans';if($('#limLink'))$('#limLink').value=100;
  $('#atb').checked=false;if($('#linPh'))$('#linPh').checked=false;
- $('#hpf').value=20;$('#lpf').value=20000;$('#ds').value=0;$('#dsf').value=6500;
+ $('#hpf').value=20;$('#lpf').value=20000;$('#ds').value=0;$('#dsf').value=6500;if($('#dsMode'))$('#dsMode').value='split';if($('#gsc'))$('#gsc').value='90';if($('#grl'))$('#grl').value='auto';
  $('#cth').value=0;$('#crt').value=1;$('#ckn').value=0;$('#cmx').value=0;$('#cat').value=20;$('#crl').value=180;$('#csc').value=0;if($('#cmk'))$('#cmk').value=0;
  if(typeof peqSet==='function')peqSet([]);
  S.geqMan=true;if(typeof geqSet==='function')geqSet([]);
@@ -10228,7 +10260,7 @@ if($('#resetChain'))$('#resetChain').addEventListener('click',()=>{
  $('#ig').value=0;$('#st1').value=0;$('#clip').value=0;$('#otr').value=0;$('#tp').value='-1';$('#norm').checked=true;
  if($('#limMode'))$('#limMode').value='trans';if($('#limLink'))$('#limLink').value=100;
  $('#atb').checked=false;if($('#linPh'))$('#linPh').checked=false;
- $('#hpf').value=20;$('#lpf').value=20000;$('#ds').value=0;$('#dsf').value=6500;
+ $('#hpf').value=20;$('#lpf').value=20000;$('#ds').value=0;$('#dsf').value=6500;if($('#dsMode'))$('#dsMode').value='split';if($('#gsc'))$('#gsc').value='90';if($('#grl'))$('#grl').value='auto';
  if(typeof peqSet==='function')peqSet([]);
  S.custom=true;
  $('#pname').textContent='체인 리셋 (0 / 중립 상태)';
@@ -10503,12 +10535,12 @@ $('#adv').addEventListener('change',e=>{document.body.classList.toggle('simple',
 for(const el of $$('.rack input, .rack select'))el.addEventListener(el.type==='range'?'input':'change',()=>{S.custom=true;markDirty();$('#pname').textContent='직접 조절한 설정'});
 /* ---------- 버전 ---------- */
 function snapUI(){return {amt:rv('amt'),genre:rv('genre'),loud:rv('loud'),dyn:rv('dyn'),resAmt:$('#resAmt')?+$('#resAmt').value:0,eq:[0,1,2,3].map(i=>+$('#eq'+i).value),mb:[0,1,2].map(i=>+$('#mb'+i).value),glue:+$('#glue').value,sat:+$('#sat').value,air:+$('#air').value,atb:$('#atb').checked,linPh:$('#linPh')?$('#linPh').checked:false,wid:+$('#wid').value,
- mono:$('#mono').checked,st1:+$('#st1').value,tp:$('#tp').value,limMode:$('#limMode')?$('#limMode').value:'trans',limLink:$('#limLink')?+$('#limLink').value:100,by:[0,1,2,3,4,5,6,7].map(i=>$('#by'+i).checked),clip:+$('#clip').value,spc:+$('#spc').value,amb:$('#amb')?+$('#amb').value:0,ambD:$('#ambD')?+$('#ambD').value:16,ambT:$('#ambT')?$('#ambT').value:'room',chLift:$('#chLift')?$('#chLift').checked:false,geq:geqVals(),cmp:['cth','crt','cat','crl','ckn','cmx','csc','cmk'].map(i=>$('#'+i)?+$('#'+i).value:0),fx:fxOn(),hpf:+$('#hpf').value,lpf:+$('#lpf').value,ds:+$('#ds').value,dsf:+$('#dsf').value,peq:peqVals(true),mst:+$('#mst').value,tra:+$('#tra').value,trs:+$('#trs').value,ig:+$('#ig').value,otr:+$('#otr').value,norm:$('#norm').checked,custom:!!S.custom,ref:!!REF}}
+ mono:$('#mono').checked,st1:+$('#st1').value,tp:$('#tp').value,limMode:$('#limMode')?$('#limMode').value:'trans',limLink:$('#limLink')?+$('#limLink').value:100,by:[0,1,2,3,4,5,6,7].map(i=>$('#by'+i).checked),clip:+$('#clip').value,spc:+$('#spc').value,amb:$('#amb')?+$('#amb').value:0,ambD:$('#ambD')?+$('#ambD').value:16,ambT:$('#ambT')?$('#ambT').value:'room',chLift:$('#chLift')?$('#chLift').checked:false,geq:geqVals(),cmp:['cth','crt','cat','crl','ckn','cmx','csc','cmk'].map(i=>$('#'+i)?+$('#'+i).value:0),fx:fxOn(),hpf:+$('#hpf').value,lpf:+$('#lpf').value,ds:+$('#ds').value,dsf:+$('#dsf').value,dsMode:$('#dsMode')?$('#dsMode').value:'split',gsc:$('#gsc')?$('#gsc').value:'90',grl:$('#grl')?$('#grl').value:'auto',peq:peqVals(true),mst:+$('#mst').value,tra:+$('#tra').value,trs:+$('#trs').value,ig:+$('#ig').value,otr:+$('#otr').value,norm:$('#norm').checked,custom:!!S.custom,ref:!!REF}}
 function applyUI(u){const ck=(n,v)=>{const e=document.querySelector(`input[name=${n}][value="${v}"]`);if(e)e.checked=true;else if(n==='loud'&&$('#loudCust')){$('#loudCust').value=v;$('#loudCust').checked=true}};
  ck('genre',u.genre);if(u.amt)ck('amt',u.amt);ck('loud',u.loud==='ref'&&!REF?'-14':u.loud);ck('dyn',u.dyn);syncEzLoud();if($('#resAmt'))$('#resAmt').value=u.resAmt??0;
  u.eq.forEach((v,i)=>$('#eq'+i).value=v);u.mb.forEach((v,i)=>$('#mb'+i).value=v);$('#glue').value=u.glue;$('#sat').value=u.sat??0;$('#air').value=u.air??50;$('#atb').checked=u.atb??true;if($('#linPh'))$('#linPh').checked=!!u.linPh;$('#wid').value=u.wid;$('#mono').checked=u.mono;$('#st1').value=u.st1;$('#tp').value=u.tp;if($('#limMode'))$('#limMode').value=u.limMode||'trans';if($('#limLink'))$('#limLink').value=u.limLink??100;
  u.by.forEach((v,i)=>$('#by'+i).checked=v);if(u.by.length<8){$('#by6').checked=true;$('#by7').checked=false}$('#clip').value=u.clip??clipFor(+u.loud||-14);$('#spc').value=u.spc??0;if($('#amb'))$('#amb').value=u.amb??0;if($('#ambD'))$('#ambD').value=u.ambD??16;if($('#ambT'))$('#ambT').value=u.ambT||'room';if($('#chLift'))$('#chLift').checked=!!u.chLift;geqSet(u.geq||[]);if(u.cmp)['cth','crt','cat','crl','ckn','cmx','csc','cmk'].forEach((id,i)=>{if(u.cmp[i]!=null&&$('#'+id))$('#'+id).value=u.cmp[i]});for(const i of $$('input[name=fx]'))i.checked=(u.fx||[]).includes(i.value);
- if(u.hpf!=null){$('#hpf').value=u.hpf;$('#lpf').value=u.lpf;$('#ds').value=u.ds;$('#dsf').value=u.dsf}if(u.peq)peqSet(u.peq);$('#mst').value=u.mst;$('#mst').nextElementSibling.textContent=u.mst+'%';$('#tra').value=u.tra??0;$('#trs').value=u.trs??0;$('#ig').value=u.ig??0;$('#otr').value=u.otr??0;$('#norm').checked=u.norm??true;S.custom=u.custom;
+ if(u.hpf!=null){$('#hpf').value=u.hpf;$('#lpf').value=u.lpf;$('#ds').value=u.ds;$('#dsf').value=u.dsf}if($('#dsMode'))$('#dsMode').value=u.dsMode||'split';if($('#gsc'))$('#gsc').value=u.gsc??'90';if($('#grl'))$('#grl').value=u.grl||'auto';if(u.peq)peqSet(u.peq);$('#mst').value=u.mst;$('#mst').nextElementSibling.textContent=u.mst+'%';$('#tra').value=u.tra??0;$('#trs').value=u.trs??0;$('#ig').value=u.ig??0;$('#otr').value=u.otr??0;$('#norm').checked=u.norm??true;S.custom=u.custom;
  const g=GENRES.find(x=>x.id===u.genre);$('#pname').textContent=u.custom?'직접 조절한 설정':REF?`톤은 레퍼런스, 다이내믹은 ${g.n} 장르 기준으로 자동 설정됨`:`${g.n} 장르에 맞춰 자동 설정됨`;outs();drawBal()}
 function vlabel(o){const an={1:'자연',1.7:'',2.5:'진하게'}[+rv('amt')]||'';return `${o.name}${an?' '+an:''} ${o.target}${S.custom?' 수정':''}`}
 function versUI(){const t=T[cur],box=$('#vers'),vs=t&&t.vers||[];box.hidden=album()||!vs.length;if(box.hidden)return;
@@ -12103,7 +12135,7 @@ function stRenderInsp(){
  ttl.textContent=`TR ${ST.sel+1} · ${t.nm}`;sub.textContent=`INSERT SLOT ${ST.slot+1} / 6`;
  const sl=t.slots[ST.slot];
  if(!sl){
-  body.innerHTML=`<div class="daw-addplg"><p class="daw-inspempty" style="margin-bottom:4px">슬롯 ${ST.slot+1}에 추가할 프로 플러그인 (16종)</p>${Object.values(ST_PLUGINS).map(P=>`<button type="button" data-add="${P.id}"><span>${P.name}</span><small>${P.cat}</small></button>`).join('')}</div>`;
+  body.innerHTML=`<div class="daw-addplg"><p class="daw-inspempty" style="margin-bottom:4px">슬롯 ${ST.slot+1}에 추가할 프로 플러그인 (${Object.keys(ST_PLUGINS).length}종)</p>${Object.values(ST_PLUGINS).map(P=>`<button type="button" data-add="${P.id}"><span>${P.name}</span><small>${P.cat}</small></button>`).join('')}</div>`;
   body.onclick=e=>{const b=e.target.closest('[data-add]');if(!b)return;t.slots[ST.slot]=mkSlot(b.dataset.add,true);stRebuildGraph();stRender();if(typeof dawSaveSoon==='function')dawSaveSoon()};
   return;
  }
@@ -12114,7 +12146,7 @@ function stRenderInsp(){
  const preHtml=preList?`<div class="daw-prechips">${preList.map(([pn],pi)=>`<button type="button" data-pre="${pi}">${pn}</button>`).join('')}</div>`:'';
  const uiList=isEz?P.ui.slice(0,2):P.ui;
  body.innerHTML=`<div class="daw-plgcard" style="--pa:${acc}"><div class="daw-plghd"><b>${P.name}</b><div class="daw-plgact"><button type="button" data-act="tog" aria-pressed="${sl.on}">${sl.on?'ON':'BYPASS'}</button><button type="button" data-act="up" title="위로 이동" ${ST.slot===0?'disabled':''}>↑</button><button type="button" data-act="dn" title="아래로 이동" ${ST.slot===5?'disabled':''}>↓</button><button type="button" class="rm" data-act="del" title="플러그인 제거">✕</button></div></div>
-  <div class="daw-plg-bar"><div class="daw-ezpro" role="group" aria-label="플러그인 뷰 모드"><button type="button" data-act="ez" aria-pressed="${isEz}">EZ</button><button type="button" data-act="pro" aria-pressed="${!isEz}">PRO</button></div><button type="button" class="daw-ab-btn" data-act="ab" aria-pressed="${!!sl._abOn}" title="현재 세팅(A)과 직전 비교 세팅(B) 원클릭 전환">A/B ${sl._abOn?'B':'A'}</button></div>
+  <div class="daw-plg-bar"><div class="daw-ezpro" role="group" aria-label="플러그인 뷰 모드"><button type="button" data-act="ez" aria-pressed="${isEz}">EZ</button><button type="button" data-act="pro" aria-pressed="${!isEz}">PRO</button></div><button type="button" class="daw-ab-btn" data-act="ab" aria-pressed="${!!sl._abOn}" title="현재 세팅(A)과 직전 비교 세팅(B) 원클릭 전환">A/B ${sl._abOn?'B':'A'}</button><button type="button" class="daw-ab-btn" data-act="lm" aria-pressed="${!!sl.lm}" title="켜고 끌 때 같은 크기로 들리게 맞춰, 커져서 좋게 들리는 착각 없이 비교합니다. 재생 중에 자동으로 맞춰져요">${sl.lm?`음량 맞춤 ${sg(+(sl.lmDb||0).toFixed(1))} dB`:'음량 맞춤'}</button></div>
   ${preHtml}
   <div class="${isEz?'daw-ezbox':'daw-prm'}">${uiList.map(([k,lb,mn,mx,st,fmt])=>`<label><span>${lb}<b class="num" data-po="${k}">${fmt(sl.p[k])}</b></span><input type="range" data-pk="${k}" min="${mn}" max="${mx}" step="${st}" value="${sl.p[k]}"></label>`).join('')}</div></div>`;
  body.oninput=e=>{const k=e.target.dataset&&e.target.dataset.pk;if(!k)return;sl.p[k]=+e.target.value;const row=P.ui.find(x=>x[0]===k);const o=body.querySelector(`[data-po=${k}]`);if(o&&row)o.textContent=row[5](sl.p[k]);stApply();if(sl.id==='eq3'&&typeof stEqThumbSVG==='function'){const chEl=$$('#strips .daw-ch')[ST.sel];const old=chEl&&chEl.querySelector('.daw-eqthumb');if(old)old.outerHTML=stEqThumbSVG(t);if(typeof stMeqDraw==='function'&&$('#dawPaneEq')&&!$('#dawPaneEq').hidden)stMeqDraw()}if(typeof dawSaveSoon==='function')dawSaveSoon()};
@@ -12123,6 +12155,7 @@ function stRenderInsp(){
   if(pb&&preList&&preList[+pb.dataset.pre]){sl._ab={...sl.p};sl._abOn=false;Object.assign(sl.p,preList[+pb.dataset.pre][1]);sl.on=true;stApply();stRender();if(typeof dawSaveSoon==='function')dawSaveSoon();return}
   const a=e.target.dataset&&e.target.dataset.act;if(!a)return;
   if(a==='ez'||a==='pro'){if(typeof DAW!=='undefined'){DAW.plgMode=a;stRenderInsp()}return}
+  if(a==='lm'){sl.lm=!sl.lm;if(!sl.lm)sl.lmDb=0;stRebuildGraph();stRenderInsp();if(typeof dawSaveSoon==='function')dawSaveSoon();return}
   if(a==='ab'){if(!sl._ab){sl._ab={...P.def()};sl._abOn=true}else{const tmp={...sl.p};Object.assign(sl.p,sl._ab);sl._ab=tmp;sl._abOn=!sl._abOn}stApply();stRenderInsp();return}
   if(a==='tog'){sl.on=!sl.on;stApply();stRender();if(typeof dawSaveSoon==='function')dawSaveSoon()}
   else if(a==='del'){t.slots[ST.slot]=null;stRebuildGraph();stRender();if(typeof dawSaveSoon==='function')dawSaveSoon()}
@@ -12131,14 +12164,18 @@ function stRenderInsp(){
 }
 
 /* 리버브 잔향 IR */
-function stIR(ctx,type){const P={room:[0.55,0.006,6000],hall:[1.9,0.018,4500],plate:[1.3,0.004,8000]}[type]||[1.9,0.018,4500],sr=ctx.sampleRate,n=Math.round(sr*(P[0]+0.1)),b=ctx.createBuffer(2,n,sr);let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647*2-1};
+function stIR(ctx,type){const P={room:[0.55,0.006,6000],hall:[1.9,0.018,4500],plate:[1.3,0.004,8000],chamber:[1.05,0.010,7000]}[type]||[1.9,0.018,4500],sr=ctx.sampleRate,n=Math.round(sr*(P[0]+0.1)),b=ctx.createBuffer(2,n,sr);let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647*2-1};
  for(let c=0;c<2;c++){const x=b.getChannelData(c);let lp=0;const a=Math.exp(-2*Math.PI*P[2]/sr),pd=Math.round(P[1]*sr);for(let i=0;i<n;i++){const t=i/sr,env=i<pd?0:Math.exp(-6.9*(t-P[1])/P[0]);lp=a*lp+(1-a)*rnd();x[i]=lp*env*0.6}}return b}
 
 function stGraph(ctx,sync){
  const nodes=[],bus=ctx.createGain(),glue=ctx.createDynamicsCompressor(),lim=ctx.createDynamicsCompressor(),mv=ctx.createGain();
  glue.knee.value=8;glue.attack.value=0.025;glue.release.value=0.18;
  lim.knee.value=0;lim.attack.value=0.002;lim.release.value=0.06;
- const rvIn=ctx.createGain(),conv=ctx.createConvolver();conv.buffer=stIR(ctx,$('#stRt').value);rvIn.connect(conv).connect(bus);
+ /* 리버브 리턴: 프리딜레이 → IR → 저역·고역 정리(200Hz / 9kHz) → 보컬 덕킹 500Hz 벨 → 리버브 폭(M/S) */
+ const rvIn=ctx.createGain(),rvPre=ctx.createDelay(0.2),conv=ctx.createConvolver(),rvHp=ctx.createBiquadFilter(),rvLp=ctx.createBiquadFilter(),rvDuck=ctx.createBiquadFilter(),rvW=stMsWidth(ctx),duck=stDuckDet(ctx);
+ conv.buffer=stIR(ctx,$('#stRt').value);rvHp.type='highpass';rvHp.frequency.value=200;rvHp.Q.value=QBW;rvLp.type='lowpass';rvLp.frequency.value=9000;rvLp.Q.value=QBW;
+ rvDuck.type='peaking';rvDuck.frequency.value=500;rvDuck.Q.value=0.8;rvDuck.gain.value=0;
+ rvIn.connect(rvPre).connect(conv).connect(rvHp).connect(rvLp).connect(rvDuck).connect(rvW.in);rvW.out.connect(bus);duck.out.connect(rvDuck.gain);
  const dlIn=ctx.createGain(),dl=ctx.createDelay(1.0),dlFb=ctx.createGain(),dlLp=ctx.createBiquadFilter();
  dl.delayTime.value=60/ST.bpm*0.5;dlFb.gain.value=0.35;dlLp.type='lowpass';dlLp.frequency.value=4800;
  dlIn.connect(dl);dl.connect(dlLp).connect(dlFb).connect(dl);dlLp.connect(bus);
@@ -12146,9 +12183,13 @@ function stGraph(ctx,sync){
  const grpMap=new Map();
  for(const t of ST.tr){
   const inp=ctx.createGain(),pNodes=[];let curN=inp;
-  for(const sl of t.slots){if(sl&&ST_PLUGINS[sl.id]){const pn=ST_PLUGINS[sl.id].build(ctx);curN.connect(pn.in);curN=pn.out;pNodes.push({sl,pn})}}
+  for(const sl of t.slots){if(sl&&ST_PLUGINS[sl.id]){const pn=ST_PLUGINS[sl.id].build(ctx),lmG=ctx.createGain();let anI=null,anO=null;
+   /* 음량 맞춤: 켜고 끌 때 같은 크기로 비교하도록 플러그인 뒤에 보정 게인. 실시간일 때만 입·출력을 재서 갱신한다 */
+   if(sync&&sl.lm){anI=ctx.createAnalyser();anO=ctx.createAnalyser();anI.fftSize=anO.fftSize=2048;curN.connect(anI);pn.out.connect(anO)}
+   curN.connect(pn.in);pn.out.connect(lmG);curN=lmG;pNodes.push({sl,pn,lmG,anI,anO})}}
   const g=ctx.createGain(),p=ctx.createStereoPanner(),sndRv=ctx.createGain(),sndDl=ctx.createGain(),an=sync?ctx.createAnalyser():null;
   curN.connect(g).connect(p);p.connect(sndRv).connect(rvIn);p.connect(sndDl).connect(dlIn);
+  if(t.role==='vocal'&&t.type!=='group')p.connect(duck.in);
   if(an){an.fftSize=1024;p.connect(an)}
   if(t.type==='group'&&t.gid)grpMap.set(t.gid,inp);
   nodes.push({t,inp,pNodes,g,p,sndRv,sndDl,an});
@@ -12157,7 +12198,7 @@ function stGraph(ctx,sync){
   const dst=(n.t.type!=='group'&&n.t.bus&&grpMap.has(n.t.bus))?grpMap.get(n.t.bus):bus;
   n.p.connect(dst);
  }
- return {bus,glue,lim,mv,rvIn,conv,dl,nodes};
+ return {bus,glue,lim,mv,rvIn,rvPre,conv,rvW,duck,rvDuck,dl,nodes};
 }
 function stSet(G,ctx,now){
  const solo=ST.tr.some(t=>t.s),T=now?0.02:0,s=(pr,v)=>now?pr.setTargetAtTime(v,ctx.currentTime,T):(pr.value=v);
@@ -12165,9 +12206,10 @@ function stSet(G,ctx,now){
  s(G.glue.threshold,bg?-16:0);s(G.glue.ratio,bg?2.2:1);
  s(G.lim.threshold,bl?-1.0:0);s(G.lim.ratio,bl?20:1);
  s(G.mv.gain,db2l(+$('#stMv').value));s(G.dl.delayTime,clamp(60/ST.bpm*0.5,0.08,0.95));
+ if(G.rvPre)s(G.rvPre.delayTime,($('#stRpd')?+$('#stRpd').value:35)/1000);if(G.rvW)G.rvW.set(($('#stRw')?+$('#stRw').value:70)/100,s);if(G.duck)s(G.duck.g.gain,$('#stRduck')&&!$('#stRduck').checked?0:1);
  for(const n of G.nodes){
   const t=n.t,on=!t.m&&(!solo||t.s||(t.type==='group'&&ST.tr.some(c=>c.s&&c.bus===t.gid))),sign=t.ph?-1:1;
-  for(const {sl,pn} of n.pNodes)ST_PLUGINS[sl.id].apply(pn,sl.p,sl.on,ctx,now);
+  for(const {sl,pn,lmG} of n.pNodes){ST_PLUGINS[sl.id].apply(pn,sl.p,sl.on,ctx,now);if(lmG)s(lmG.gain,sl.on&&sl.lm?db2l(clamp(sl.lmDb||0,-18,18)):1)}
   s(n.g.gain,on?db2l(t.vol)*sign:0);s(n.p.pan,t.pan);s(n.sndRv.gain,on?t.rv:0);s(n.sndDl.gain,on?t.dl:0);
  }
 }
@@ -12194,6 +12236,13 @@ function stApply(){if(ST.G)stSet(ST.G,ST.ctx,true)}
 
 $('#stMv').addEventListener('input',e=>{$('#stMvV').textContent=sg(+e.target.value)+' dB';if($('#stTopVol'))$('#stTopVol').value=e.target.value;stApply()});
 $('#stRt').addEventListener('change',()=>{if(ST.G)ST.G.conv.buffer=stIR(ST.ctx,$('#stRt').value)});
+for(const id of ['#stRpd','#stRw','#stRduck'])if($(id))$(id).addEventListener('change',()=>{stApply();if(typeof dawSaveSoon==='function')dawSaveSoon()});
+/* 음량 맞춤 측정: 재생 중 0.25초마다 플러그인 입·출력 RMS를 비교해 보정 게인을 천천히 따라가게 */
+function stLmTick(){if(!ST.G||!ST.playing)return;const now=ST.ctx.currentTime;if(now-(ST.lmT||0)<0.25)return;ST.lmT=now;const bi=ST.lmBi||(ST.lmBi=new Float32Array(2048)),bo=ST.lmBo||(ST.lmBo=new Float32Array(2048));let ch=false;
+ const r=a=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*a[i];return 10*Math.log10(s/a.length+1e-12)};
+ for(const n of ST.G.nodes)for(const q of n.pNodes){if(!q.anI||!q.sl.on||!q.sl.lm)continue;q.anI.getFloatTimeDomainData(bi);q.anO.getFloatTimeDomainData(bo);const di=r(bi),dO=r(bo);if(di<-50||dO<-70)continue;
+  const tg=clamp(di-dO,-18,18);q.sl.lmDb=+((q.sl.lmDb||0)+0.3*(tg-(q.sl.lmDb||0))).toFixed(2);q.lmG.gain.setTargetAtTime(db2l(q.sl.lmDb),now,0.05);ch=true}
+ if(ch){const b=document.querySelector('#stInspBody [data-act=lm]');const t=ST.tr[ST.sel],sl=t&&t.slots[ST.slot];if(b&&sl&&sl.lm)b.textContent=`음량 맞춤 ${sg(+(sl.lmDb||0).toFixed(1))} dB`}}
 for(const id of ['#stBusGlue','#stBusLim'])if($(id))$(id).addEventListener('change',stApply);
 if($('#stBpm'))$('#stBpm').addEventListener('change',e=>{ST.bpm=clamp(+$('#stBpm').value||120,40,240);$('#stBpm').value=ST.bpm;stApply();stDraw()});
 if($('#stMet'))$('#stMet').addEventListener('click',()=>{ST.met=!ST.met;$('#stMet').setAttribute('aria-pressed',ST.met);if(ST.playing){if(ST.met)stMetStart(ST.off);else stMetStop()}});
@@ -12231,7 +12280,7 @@ function stPlay(from,isRec){
   if(!ST.rec.capturing&&ST.loopOn&&ST.loop&&p>=ST.loop.b){stPlay(ST.loop.a);return}
   if(!ST.rec.capturing&&curD>0&&p>=curD){stStop();ST.off=0;stDraw();return}
   ST.off=p;$('#stT').textContent=`${fmtT(p)} / ${fmtT(Math.max(curD,p))}`;if($('#stBarLcd')){const bt=p/(60/ST.bpm),bar=Math.floor(bt/4)+1,b1=Math.floor(bt%4)+1,dv=Math.floor((bt%1)*4)+1;$('#stBarLcd').textContent=`${String(bar).padStart(3,'0')} · ${b1} · ${dv}`}
-  if(typeof stGlitchTick==='function')stGlitchTick(p);
+  if(typeof stGlitchTick==='function')stGlitchTick(p);stLmTick();
   const bars=$$('#strips .daw-vmtr i');
   ST.G.nodes.forEach((n,i)=>{if(ST.rec.capturing&&i===ST.rec.trIdx)return;n.an.getFloatTimeDomainData(lv);let s=0;for(const v of lv)s+=v*v;const db=10*Math.log10(s/lv.length+1e-12);if(bars[i])bars[i].style.height=clamp((db+54)/54*100,0,100)+'%'});
   ST.an.getFloatTimeDomainData(lm);let pk=0;for(const v of lm){const a=Math.abs(v);if(a>pk)pk=a}
@@ -12641,7 +12690,7 @@ function autoBalanceGEQ(silent,k0=0,k1=9,lab='EQ 자동 밸런스'){
  if(!S.oA||!S.oA.bands){if(!silent)prog(0,'곡을 먼저 열면 톤을 재서 자동으로 맞춰요.');return false}
  if(silent&&!$('#atb').checked&&!targetShape()){geqSet([]);geqOut();drawEQ();return false}
  const ins=$$('#geq input'),cur=ins.map(i=>+i.value),sr=S.sr||48000,o=S.oA.bands,on0=$('#by0').checked,e0=[0,1,2,3].map(i=>on0?+$('#eq'+i).value:0);
- const F=[rbj('hp',28,0.5412,0,sr),rbj('hp',28,1.3066,0,sr),rbj('ls',90,0.7071,e0[0],sr),rbj('pk',250,0.9,e0[1],sr),rbj('pk',3200,0.9,e0[2],sr),rbj('hs',11000,0.7071,e0[3],sr)];
+ const F=[rbj('hp',28,0.5412,0,sr),rbj('hp',28,1.3066,0,sr),rbj('ls',90,0.7071,e0[0],sr),rbj('pk',250,0.9,e0[1],sr),rbj('pk',3200,0.9,e0[2],sr),rbj('hs',11000,0.7071,e0[3],sr),...tonePairF(e0,sr)];
  if($('#by5').checked){const hp=+$('#hpf').value,lp=+$('#lpf').value;if(hp>20)F.push(rbj('hp',hp,0.7071,0,sr),rbj('hp',hp,0.7071,0,sr));if(lp<20000)F.push(rbj('lp',lp,0.7071,0,sr),rbj('lp',lp,0.7071,0,sr));for(const b of peqVals())if(Math.abs(b.g)>0.05)F.push(rbj(b.t,b.f,b.q,b.g,sr))}
  let p=BC.map((f,k)=>o[k]+F.reduce((s,c)=>s+magDb(c,f,sr),0)),pm=0,pn=0;for(let k=2;k<=7;k++)if(isFinite(p[k])){pm+=p[k];pn++}pm/=pn||1;p=p.map(v=>v-pm);
  const t=(targetShape()||autoShape()).b;
@@ -13142,6 +13191,14 @@ function aiDirect(raw,opt){
   const neg=/(덜|줄여|빼|낮춰|적게|약하게|안\s|없애|하지\s?마|less|reduce|no\s)/i.test(cl)?-1:1;
   const mult=/(조금|살짝|약간|미세|slightly|bit)/i.test(cl)?0.6:/(많이|확|강하게|엄청|아주|훨씬|much|very|heavy)/i.test(cl)?1.45:1.0;
   const k=neg*mult;
+  /* 밝은데 안 쏘게: 고음 셸프·공기감은 올리고, 거친 피크는 튈 때만 누르는 다이내믹 EQ·디에서를 함께 건다 */
+  if(/(밝|화사|bright|airy).{0,10}(쏘지|안\s?쏘|쨍하지|날카롭지|not\s?harsh|without\s?harsh|no\s?harsh)/i.test(cl)){
+   const mk=Math.abs(mult);
+   adj('#eq3',1.5*mk,0.5);adj('#air',15*mk,5);$('#by0').checked=true;$('#by3').checked=true;
+   $('#by1').checked=true;const d2=document.querySelector('input[name=dyn][value="2"]');if(d2)d2.checked=true;
+   if(+$('#ds').value<1.5)$('#ds').value=1.5;if(+$('#dsf').value<6500)$('#dsf').value=7000;$('#by5').checked=true;
+   tags.push('밝게 · 거친 피크만 제어');continue;
+  }
   if(/(보컬|가사|목소리|선명|또렷|명료|클리어|vocal|voice|clear|presence)/i.test(cl)){
    adj('#eq2',1.5*k,0.5);adj('#eq1',-0.5*k,0.5);$('#by0').checked=true;
    const r2=$('#peq .pq[data-i="1"]');if(r2){const gEl=r2.querySelector('[data-k=g]');r2.querySelector('[data-k=m]').value='m';r2.querySelector('[data-k=f]').value='2800';gEl.value=clamp(Math.round((+gEl.value+1.0*k)*2)/2,-6,6);peqOut(r2);$('#by5').checked=true}
@@ -13838,7 +13895,155 @@ ST_PLUGINS.graincloud={id:'graincloud',short:'GRAINCLD',name:'KRONIX GrainCloud 
 };
 
 /* 플러그인 시그니처 액센트 컬러 */
+/* ================= v4.9 보컬 믹싱 도구: 빼는 EQ · 스플릿/와이드 디에서 · 더하는 EQ · 보컬 폭 · M/S EQ =================
+   사이드체인이 없는 Web Audio에서도 정확히 동작하도록, 검출(정류 → 엔벨로프) → 게인 곡선(WaveShaper) → VCA(Gain/Biquad 파라미터)
+   경로를 그래프 안에서 만든다. 실시간 재생과 오프라인 내보내기(OfflineAudioContext)가 같은 소리를 낸다. */
+/* Web Audio의 lowpass/highpass Q는 dB 단위: 버터워스 0.7071 = -3.01dB, 4차 섹션 0.5412/1.3066 = -5.33/+2.32dB, 임계 감쇠 0.5 = -6.02dB */
+const QBW=-3.0103,QB4A=-5.333,QB4B=2.323,QCRIT=-6.0206;
+const stSm=(ctx,now)=>(pr,v)=>now?pr.setTargetAtTime(v,ctx.currentTime,0.02):(pr.value=v);
+const ST_ABS_CURVE=(()=>{const n=4097,c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=Math.abs(i*2/(n-1)-1);return c})();
+/* 엔벨로프(평균 절댓값, 선형) → VCA 게인(선형). K배 미리 키운 엔벨로프를 받아 임계값 위를 ratio로 줄이고 최대 max dB까지 */
+function stGrCurve(th,rt,max,K){const n=4097,c=new Float32Array(n),sl=1-1/Math.max(1.01,rt);for(let i=0;i<n;i++){const u=i*2/(n-1)-1;let g=1;if(u>0){const db=20*Math.log10(u/K+1e-9),ov=db-th;if(ov>0)g=Math.pow(10,-Math.min(max,ov*sl)/20)}c[i]=g}return c}
+/* 엔벨로프(선형) → 덕킹 dB(Biquad gain 파라미터에 더해짐) */
+function stDuckCurve(depth){const n=4097,c=new Float32Array(n);for(let i=0;i<n;i++){const u=i*2/(n-1)-1;let d=0;if(u>0){const db=20*Math.log10(u+1e-9);d=-depth*Math.max(0,Math.min(1,(db+48)/24))}c[i]=d}return c}
+function stEnvDet(ctx,lpHz){const rect=ctx.createWaveShaper(),l1=ctx.createBiquadFilter(),l2=ctx.createBiquadFilter();rect.curve=ST_ABS_CURVE;for(const l of [l1,l2]){l.type='lowpass';l.frequency.value=lpHz;l.Q.value=QCRIT}rect.connect(l1).connect(l2);return {in:rect,out:l2}}
+function stUpmix(ctx){const g=ctx.createGain();g.channelCount=2;g.channelCountMode='explicit';g.channelInterpretation='speakers';return g}
+function stMsWidth(ctx){const up=stUpmix(ctx),sp=ctx.createChannelSplitter(2),mg=ctx.createChannelMerger(2),l0=ctx.createGain(),r0=ctx.createGain(),l1=ctx.createGain(),r1=ctx.createGain();
+ up.connect(sp);sp.connect(l0,0);sp.connect(r0,1);sp.connect(l1,0);sp.connect(r1,1);l0.connect(mg,0,0);r0.connect(mg,0,0);l1.connect(mg,0,1);r1.connect(mg,0,1);
+ const set=(k,sfn)=>{const a=0.5*(1+k),b=0.5*(1-k),f=sfn||((pr,v)=>pr.value=v);f(l0.gain,a);f(r0.gain,b);f(l1.gain,b);f(r1.gain,a)};set(1);return {in:up,out:mg,set}}
+/* 보컬 덕킹 검출기: 보컬 트랙 합 → 엔벨로프(6Hz) → 리버브 리턴 500Hz 벨의 gain(dB)에 직접 더한다 */
+function stDuckDet(ctx){const inp=ctx.createGain();inp.channelCount=1;inp.channelCountMode='explicit';inp.channelInterpretation='speakers';
+ const env=stEnvDet(ctx,6),map=ctx.createWaveShaper(),g=ctx.createGain();map.curve=stDuckCurve(5);inp.connect(env.in);env.out.connect(map).connect(g);return {in:inp,out:g,g}}
+
+ST_PLUGINS.vclean={id:'vclean',short:'V-CLEAN',name:'KRONIX Vocal Clean EQ',cat:'EQ',
+ def:()=>({mf:280,mg:-2.5,hp:80,mq:1.0,lift:0.8,nf:1200,ng:0}),
+ ui:[['mf','Mud Freq',150,500,5,v=>v+' Hz'],['mg','Mud Cut',-8,0,0.5,v=>sg(v)+' dB'],['hp','HPF',20,200,5,v=>v<=20?'끔':v+' Hz'],['mq','Mud Width (Q)',0.5,3,0.1,v=>(+v).toFixed(1)],['lift','Body Lift',0,3,0.5,v=>'+'+(+v).toFixed(1)+' dB'],['nf','Narrow Cut Freq',400,2500,10,v=>v+' Hz'],['ng','Narrow Cut',-6,0,0.5,v=>sg(v)+' dB']],
+ build(ctx){const hp=ctx.createBiquadFilter(),body=ctx.createBiquadFilter(),mud=ctx.createBiquadFilter(),nc=ctx.createBiquadFilter();
+  hp.type='highpass';hp.Q.value=QBW;body.type='peaking';body.Q.value=1.2;mud.type='peaking';nc.type='peaking';nc.Q.value=6;
+  hp.connect(body).connect(mud).connect(nc);return {in:hp,out:nc,hp,body,mud,nc}},
+ apply(n,p,on,ctx,now){const s=stSm(ctx,now);s(n.hp.frequency,on&&p.hp>20?p.hp:1);s(n.body.frequency,Math.max(60,p.mf*0.55));s(n.body.gain,on?p.lift:0);
+  s(n.mud.frequency,p.mf);s(n.mud.Q,p.mq);s(n.mud.gain,on?p.mg:0);s(n.nc.frequency,p.nf);s(n.nc.gain,on?p.ng:0)}};
+
+ST_PLUGINS.deess={id:'deess',short:'DE-ESS',name:'KRONIX Split/Wide De-Esser',cat:'DYN',
+ def:()=>({f:7500,th:-42,rt:4,mode:0}),
+ ui:[['f','Frequency',4000,10000,100,v=>(v/1000).toFixed(1)+' kHz'],['th','Threshold',-60,-10,1,v=>v+' dB'],['rt','Ratio',1.5,10,0.5,v=>(+v).toFixed(1)+':1'],['mode','Mode',0,1,1,v=>+v?'Wide · 전체를 살짝':'Split · 치찰음만']],
+ build(ctx){const inp=ctx.createGain(),out=ctx.createGain(),la=ctx.createDelay(0.02);la.delayTime.value=0;inp.connect(la);
+  const L=[0,1].map(()=>ctx.createBiquadFilter()),H=[0,1].map(()=>ctx.createBiquadFilter()),D=[0,1].map(()=>ctx.createBiquadFilter());
+  for(const f of L){f.type='lowpass';f.Q.value=QBW}for(const f of [...H,...D]){f.type='highpass';f.Q.value=QBW}
+  const hiV=ctx.createGain(),wV=ctx.createGain(),gS=ctx.createGain(),gW=ctx.createGain(),env=stEnvDet(ctx,60),pre=ctx.createGain(),map=ctx.createWaveShaper();
+  hiV.gain.value=0;wV.gain.value=0;pre.gain.value=4;
+  /* 검출: 치찰 대역(LR4 하이패스)의 평균 절댓값 */
+  inp.connect(D[0]).connect(D[1]).connect(env.in);env.out.connect(pre).connect(map);map.connect(hiV.gain);map.connect(wV.gain);
+  /* 스플릿: 저역은 그대로, 치찰 대역만 VCA / 와이드: 전체를 VCA */
+  la.connect(L[0]).connect(L[1]).connect(gS);la.connect(H[0]).connect(H[1]).connect(hiV).connect(gS);gS.connect(out);
+  la.connect(wV).connect(gW).connect(out);
+  return {in:inp,out,L,H,D,map,gS,gW,key:''}},
+ apply(n,p,on,ctx,now){const s=stSm(ctx,now),w=on&&+p.mode>=1;
+  for(const f of [...n.L,...n.H,...n.D])s(f.frequency,p.f);
+  const key=[on,w,p.th,p.rt].join('|');if(n.key!==key){n.key=key;n.map.curve=on?stGrCurve(p.th,w?Math.max(1.5,p.rt*0.6):p.rt,w?6:14,4):stGrCurve(100,1.01,0,4)}
+  /* 바이패스는 와이드 경로(VCA=1)로 원음 그대로 통과 */
+  s(n.gS.gain,on&&!w?1:0);s(n.gW.gain,on&&!w?0:1)}};
+
+ST_PLUGINS.vtone={id:'vtone',short:'P&A',name:'KRONIX Presence & Air EQ',cat:'EQ',
+ def:()=>({pg:1.5,ag:2,pf:3200,af:10000,dip:60}),
+ ui:[['pg','Presence',0,6,0.5,v=>'+'+(+v).toFixed(1)+' dB'],['ag','Air',0,6,0.5,v=>'+'+(+v).toFixed(1)+' dB'],['pf','Presence Freq',2000,5000,100,v=>(v/1000).toFixed(1)+' kHz'],['af','Air Shelf',8000,16000,500,v=>(v/1000).toFixed(1)+' kHz'],['dip','Shelf Dip (짝 컷)',0,100,5,v=>v+'%']],
+ build(ctx){const pr=ctx.createBiquadFilter(),dp=ctx.createBiquadFilter(),ai=ctx.createBiquadFilter();pr.type='peaking';pr.Q.value=0.8;dp.type='peaking';dp.Q.value=1.2;ai.type='highshelf';
+  pr.connect(dp).connect(ai);return {in:pr,out:ai,pr,dp,ai}},
+ apply(n,p,on,ctx,now){const s=stSm(ctx,now);s(n.pr.frequency,p.pf);s(n.pr.gain,on?p.pg:0);s(n.ai.frequency,p.af);s(n.ai.gain,on?p.ag:0);
+  /* 셸프 바로 아래를 살짝 덜어 에어가 쏘지 않고 열리게 (풀텍식 부스트+컷) */
+  s(n.dp.frequency,p.af*0.62);s(n.dp.gain,on?-p.ag*(p.dip/100)*0.5:0)}};
+
+ST_PLUGINS.vwide={id:'vwide',short:'V-WIDE',name:'KRONIX Vocal Width (Doubler)',cat:'SPACE',
+ def:()=>({amt:25,dt:40,tm:12}),
+ ui:[['amt','Width',0,100,5,v=>v+'%'],['dt','Detune',0,100,5,v=>v+'%'],['tm','Time',5,25,1,v=>v+' ms']],
+ build(ctx){const inp=ctx.createGain(),out=ctx.createGain(),hp=ctx.createBiquadFilter(),dL=ctx.createDelay(0.05),dR=ctx.createDelay(0.05),mg=ctx.createChannelMerger(2),wet=ctx.createGain();
+  const oL=ctx.createOscillator(),oR=ctx.createOscillator(),gL=ctx.createGain(),gR=ctx.createGain();
+  hp.type='highpass';hp.frequency.value=180;hp.Q.value=QBW;oL.frequency.value=0.61;oR.frequency.value=0.47;oL.connect(gL).connect(dL.delayTime);oR.connect(gR).connect(dR.delayTime);oL.start();oR.start();
+  inp.connect(out);inp.connect(hp);hp.connect(dL).connect(mg,0,0);hp.connect(dR).connect(mg,0,1);mg.connect(wet).connect(out);
+  return {in:inp,out,dL,dR,gL,gR,wet}},
+ apply(n,p,on,ctx,now){const s=stSm(ctx,now),t=p.tm/1000,dep=0.00005+0.00055*(p.dt/100);
+  s(n.dL.delayTime,t);s(n.dR.delayTime,t*1.37);s(n.gL.gain,on?dep:0);s(n.gR.gain,on?-dep:0);
+  /* 켜진 걸 잊을 정도: 100%에서도 원음 대비 약 -9dB */
+  s(n.wet.gain,on?0.35*(p.amt/100):0)}};
+
+ST_PLUGINS.mseq={id:'mseq',short:'M/S EQ',name:'KRONIX Mid/Side EQ',cat:'EQ',
+ def:()=>({mg:0,m3:0,shp:120,sh:0,mf:500}),
+ ui:[['mg','Mid Bell',-6,6,0.5,v=>sg(v)+' dB'],['m3','Mid 3kHz',-6,6,0.5,v=>sg(v)+' dB'],['shp','Side HPF',20,300,5,v=>v<=20?'끔':v+' Hz'],['sh','Side Air 8kHz',-3,6,0.5,v=>sg(v)+' dB'],['mf','Mid Bell Freq',200,2000,10,v=>v+' Hz']],
+ build(ctx){const up=stUpmix(ctx),sp=ctx.createChannelSplitter(2),mg=ctx.createChannelMerger(2);
+  const mL=ctx.createGain(),mR=ctx.createGain(),sL=ctx.createGain(),sR=ctx.createGain(),mid=ctx.createGain(),side=ctx.createGain();
+  mL.gain.value=0.5;mR.gain.value=0.5;sL.gain.value=0.5;sR.gain.value=-0.5;mid.channelCount=side.channelCount=1;mid.channelCountMode=side.channelCountMode='explicit';
+  up.connect(sp);sp.connect(mL,0);sp.connect(mR,1);sp.connect(sL,0);sp.connect(sR,1);mL.connect(mid);mR.connect(mid);sL.connect(side);sR.connect(side);
+  const b1=ctx.createBiquadFilter(),b3=ctx.createBiquadFilter(),sh1=ctx.createBiquadFilter(),sh2=ctx.createBiquadFilter(),ss=ctx.createBiquadFilter();
+  b1.type='peaking';b1.Q.value=1;b3.type='peaking';b3.frequency.value=3000;b3.Q.value=1;sh1.type=sh2.type='highpass';sh1.Q.value=QB4A;sh2.Q.value=QB4B;ss.type='highshelf';ss.frequency.value=8000;
+  const toL=ctx.createGain(),toR=ctx.createGain(),sToL=ctx.createGain(),sToR=ctx.createGain();sToR.gain.value=-1;
+  mid.connect(b1).connect(b3);b3.connect(toL).connect(mg,0,0);b3.connect(toR).connect(mg,0,1);
+  side.connect(sh1).connect(sh2).connect(ss);ss.connect(sToL).connect(mg,0,0);ss.connect(sToR).connect(mg,0,1);
+  return {in:up,out:mg,b1,b3,sh1,sh2,ss}},
+ apply(n,p,on,ctx,now){const s=stSm(ctx,now);s(n.b1.frequency,p.mf);s(n.b1.gain,on?p.mg:0);s(n.b3.gain,on?p.m3:0);
+  const hz=on&&p.shp>20?p.shp:1;s(n.sh1.frequency,hz);s(n.sh2.frequency,hz);s(n.ss.gain,on?p.sh:0)}};
+
+/* ---------- 보컬 자동 분석 → 보컬 기본 체인 ---------- */
+function stFFT(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+ for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const p=i+k,q=p+len/2,tr=re[q]*cr-im[q]*ci,ti=re[q]*ci+im[q]*cr;re[q]=re[p]-tr;im[q]=im[p]-ti;re[p]+=tr;im[p]+=ti;const nr=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nr}}}}
+function stVoxAnalyze(buf){
+ const sr=buf.sampleRate,N=4096,chs=chOf(buf),L=chs[0].length,mono=new Float32Array(L);for(const x of chs)for(let i=0;i<L;i++)mono[i]+=x[i]/chs.length;
+ /* 50ms RMS 분포: 컴프 기준점 */
+ const W=Math.round(sr*0.05),rms=[];for(let i=0;i+W<=L;i+=W){let s=0;for(let j=i;j<i+W;j++)s+=mono[j]*mono[j];rms.push(10*Math.log10(s/W+1e-12))}
+ const voiced=rms.filter(v=>v>-45).sort((a,b)=>a-b),pct=(a,p)=>a.length?a[Math.min(a.length-1,Math.floor(p*a.length))]:-30;
+ /* 평균 스펙트럼(목소리 구간만) */
+ const win=new Float32Array(N);for(let i=0;i<N;i++)win[i]=0.5-0.5*Math.cos(2*Math.PI*i/(N-1));
+ const nb=N/2,acc=new Float64Array(nb),hiAcc=new Float64Array(nb);let cnt=0;const frames=[];
+ const step=Math.max(N,Math.floor((L-N)/400));
+ for(let st=0;st+N<=L;st+=step){let s=0;for(let i=0;i<N;i++)s+=mono[st+i]*mono[st+i];const db=10*Math.log10(s/N+1e-12);if(db<-45)continue;
+  const re=new Float32Array(N),im=new Float32Array(N);for(let i=0;i<N;i++)re[i]=mono[st+i]*win[i];stFFT(re,im);
+  const mag=new Float32Array(nb);for(let k=0;k<nb;k++){mag[k]=re[k]*re[k]+im[k]*im[k];acc[k]+=mag[k]}cnt++;frames.push(mag)}
+ const bin=f=>Math.max(1,Math.min(nb-1,Math.round(f*N/sr))),dbA=k=>10*Math.log10(acc[k]/Math.max(1,cnt)+1e-20);
+ /* 옥타브 평활 기준선 대비 튀는 곳 찾기 */
+ const smooth=(k,oct)=>{const a=Math.max(1,Math.floor(k/Math.pow(2,oct/2))),b=Math.min(nb-1,Math.ceil(k*Math.pow(2,oct/2)));let s=0;for(let j=a;j<=b;j++)s+=acc[j];return 10*Math.log10(s/(b-a+1)/Math.max(1,cnt)+1e-20)};
+ const peakIn=(f1,f2,oct,res)=>{let best=null;for(let k=bin(f1);k<=bin(f2);k+=res){let s=0,c=0;for(let j=k;j<k+res&&j<nb;j++){s+=acc[j];c++}const v=10*Math.log10(s/c/Math.max(1,cnt)+1e-20)-smooth(k,oct);if(!best||v>best.ex)best={f:Math.round((k+res/2)*sr/N),ex:v}}return best};
+ const mud=cnt?peakIn(150,480,2,3):null,nar=cnt?peakIn(500,2400,0.5,1):null;
+ /* 치찰음: 5~10kHz 에너지가 가장 큰 상위 10% 프레임의 평균 스펙트럼 피크 */
+ let sib=7500;if(frames.length){const e=frames.map(m=>{let s=0;for(let k=bin(5000);k<=bin(10000);k++)s+=m[k];return s}),th=[...e].sort((a,b)=>b-a)[Math.max(0,Math.floor(e.length*0.1)-1)];
+  const sp=new Float64Array(nb);frames.forEach((m,i)=>{if(e[i]>=th)for(let k=0;k<nb;k++)sp[k]+=m[k]});let bk=bin(7500),bv=-1;for(let k=bin(5000);k<=bin(10000);k++){let s=0;for(let j=k-2;j<=k+2;j++)s+=sp[j];if(s>bv){bv=s;bk=k}}sib=Math.round(bk*sr/N/100)*100}
+ /* 치찰 대역 엔벨로프(LR4 하이패스 · 10ms 평균 절댓값) 분포 → 디에서 기준점 */
+ const hp=new Float32Array(mono);{const q=[0.7071,0.7071];for(const Q of q){const w0=2*Math.PI*sib/sr,c=Math.cos(w0),al=Math.sin(w0)/(2*Q),b0=(1+c)/2/(1+al),b1=-(1+c)/(1+al),b2=b0,a1=-2*c/(1+al),a2=(1-al)/(1+al);let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<L;i++){const x=hp[i],y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;hp[i]=y}}}
+ const W2=Math.round(sr*0.01),hv=[];for(let i=0;i+W2<=L;i+=W2){let s=0;for(let j=i;j<i+W2;j++)s+=Math.abs(hp[j]);hv.push(20*Math.log10(s/W2+1e-9))}hv.sort((a,b)=>a-b);
+ const pres=cnt?dbA(bin(3000))-smooth(bin(3000),2):0,air=cnt?smooth(bin(12000),1)-smooth(bin(3000),1):-20;
+ return {loud:pct(voiced,0.95),med:pct(voiced,0.5),mud,nar,sib,sibTh:pct(hv,0.97),pres,air,voicedPct:rms.length?voiced.length/rms.length:0}}
+/* 체인을 건 뒤에도 보컬 크기가 체인 전과 같도록: 오프라인으로 20초를 렌더해 목소리 구간 RMS 차이만큼 트랙 볼륨을 보정 */
+async function stChainLevelMatch(t,slots){
+ const buf=t.buf,sr=buf.sampleRate,secs=Math.min(20,buf.duration),st=Math.max(0,Math.min(buf.duration-secs,buf.duration*0.35)),N=Math.floor(secs*sr);
+ const go=async withFx=>{const ctx=new OfflineAudioContext(2,N,sr),src=ctx.createBufferSource();src.buffer=buf;let cur=src;
+  if(withFx)for(const sl of slots){if(!sl||!ST_PLUGINS[sl.id])continue;const pn=ST_PLUGINS[sl.id].build(ctx);ST_PLUGINS[sl.id].apply(pn,sl.p,sl.on,ctx,false);cur.connect(pn.in);cur=pn.out}
+  cur.connect(ctx.destination);src.start(0,st);const r=await ctx.startRendering();return [r.getChannelData(0),r.getChannelData(1)]};
+ const vr=(c,ref)=>{const W=Math.round(sr*0.05);let s=0,n=0;for(let i=0;i+W<=c[0].length;i+=W){let e=0,er=0;for(let j=i;j<i+W;j++){e+=(c[0][j]*c[0][j]+c[1][j]*c[1][j])*0.5;er+=(ref[0][j]*ref[0][j]+ref[1][j]*ref[1][j])*0.5}if(10*Math.log10(er/W+1e-12)>-45){s+=e;n+=W}}return n?10*Math.log10(s/n+1e-12):null};
+ const dry=await go(false),wet=await go(true),a=vr(dry,dry),b=vr(wet,dry);
+ return a==null||b==null?0:+(a-b).toFixed(1)}
+function stVoxChain(t){
+ if(!t||!t.buf){$('#stHint').textContent='보컬 체인은 오디오가 들어 있는 트랙에 만들 수 있어요.';return}
+ const a=stVoxAnalyze(t.buf);
+ const mf=a.mud?clamp(Math.round(a.mud.f/5)*5,150,500):280,mg=a.mud?-clamp(+(1.5+Math.max(0,a.mud.ex)*0.6).toFixed(1),1.5,5):-2.5;
+ const narOn=a.nar&&a.nar.ex>3,nf=narOn?clamp(Math.round(a.nar.f/10)*10,400,2500):1200,ng=narOn?-clamp(Math.round((a.nar.ex-2)*2)/2,0.5,4):0;
+ const th=clamp(Math.round(a.loud-6),-40,-6);
+ const dsTh=clamp(Math.round(a.sibTh-3),-60,-10),dsF=clamp(a.sib,4000,10000);
+ const pg=a.pres<-1?2.5:a.pres>2?0.5:1.5,ag=a.air<-28?3:a.air<-20?2:1;
+ /* 체인 전 상태를 버전으로 남겨 언제든 되돌릴 수 있게 */
+ if(!t.versions)t.versions=[{nm:'V1',notes:null,offset:t.offset||0,vol:t.vol,pan:t.pan,slots:t.slots.map(x=>x?{id:x.id,on:x.on,p:{...x.p}}:null)}],t.verIdx=0;
+ t.versions[t.verIdx]={nm:t.versions[t.verIdx]?t.versions[t.verIdx].nm:'V1',notes:t.notes?t.notes.map(n=>({...n})):null,offset:t.offset||0,vol:t.vol,pan:t.pan,slots:t.slots.map(x=>x?{id:x.id,on:x.on,p:{...x.p}}:null)};
+ t.slots=[mkSlot('sat',true,{drv:12,tone:12000,mix:30}),mkSlot('vclean',true,{hp:80,mf,mg,mq:1.0,lift:0.8,nf,ng}),mkSlot('comp',true,{th,rt:3,at:12,rl:150,mk:2}),mkSlot('deess',true,{f:dsF,th:dsTh,rt:4,mode:0}),mkSlot('vtone',true,{pg,ag,pf:3200,af:10000,dip:60}),mkSlot('vwide',true,{amt:25,dt:40,tm:12})];
+ const nv={nm:'보컬 체인',notes:null,offset:t.offset||0,vol:t.vol,pan:t.pan,slots:t.slots.map(x=>x?{id:x.id,on:x.on,p:{...x.p}}:null)};t.versions.push(nv);t.verIdx=t.versions.length-1;
+ if(!t.rv)t.rv=0.16;ST.slot=1;
+ stRebuildGraph();stRender();stDraw();if(typeof stSyncLeftInsp==='function')stSyncLeftInsp();if(typeof dawSaveSoon==='function')dawSaveSoon();
+ const msg=`‘${t.nm}’에 보컬 기본 체인을 만들었어요: 먹먹함 ${mf}Hz ${sg(mg)}dB${narOn?` · 좁은 공진 ${nf}Hz ${sg(ng)}dB`:''} · 컴프 3:1 (기준 ${th}dB) · 디에서 ${(dsF/1000).toFixed(1)}kHz · 존재감 +${pg} · 에어 +${ag}.`;
+ $('#stHint').textContent=msg+' 음량을 체인 전과 맞추는 중…';
+ const vol0=t.vol,slots=t.slots;
+ stChainLevelMatch(t,slots).then(d=>{if(t.slots!==slots)return;t.vol=clamp(Math.round((vol0+d)*2)/2,-36,12);nv.vol=t.vol;stApply();stRender();if(typeof dawSaveSoon==='function')dawSaveSoon();
+  $('#stHint').textContent=`${msg} 체인 전과 같은 크기로 들리도록 볼륨을 ${sg(t.vol-vol0)} dB 맞췄어요. 버전 목록에서 이전 상태로 돌아갈 수 있어요.`}).catch(()=>{$('#stHint').textContent=msg+' 버전 목록에서 이전 상태로 돌아갈 수 있어요.'});
+ return a;
+}
+
 const ST_PLG_COLOR={
+ vclean:'#e8b856',deess:'#ff7a6b',vtone:'#ffd68a',vwide:'#9fd0ff',mseq:'#7fe0c8',
  eq3:'#4fa8ff',comp:'#f2c230',sat:'#ff8a5c',delay:'#52d9c6',width:'#70a8ff',gain:'#a0aebf',
  chorus:'#7ce0ff',filter:'#9b7be0',ultracomp:'#48e0b8',
  hyperband:'#40e8ff',airlift:'#c2ecff',velvet:'#b580ff',heatsat:'#ff9440',amplab:'#f2c230',glitch:'#ff5ca8',graincloud:'#58f5c8'
@@ -13857,7 +14062,12 @@ const ST_PLG_PRESETS={
  glitch:[['4마디끝 스터터',{mode:0,rate:12,autoBar:4,mix:90}],['8마디끝 테이프스톱',{mode:1,rate:8,autoBar:8,mix:100}],['4마디끝 게이트찹',{mode:2,rate:16,autoBar:4,mix:85}],['상시 로파이 크러시',{mode:3,rate:8,autoBar:0,mix:70}]],
  graincloud:[['보컬 더킹 쉬머',{size:45,shimmer:50,duck:65,mix:32}],['시네마틱 몽환 패드',{size:80,shimmer:85,duck:20,mix:58}],['클린 스튜디오 룸',{size:25,shimmer:20,duck:50,mix:24}]],
  sat:[['테이프 웜',{drv:25,tone:11000,mix:35}],['아날로그 크런치',{drv:60,tone:7500,mix:55}]],
- delay:[['슬랩백 120ms',{ms:120,fb:18,mix:18}],['스테레오 에코',{ms:320,fb:40,mix:24}]]
+ delay:[['슬랩백 120ms',{ms:120,fb:18,mix:18}],['스테레오 에코',{ms:320,fb:40,mix:24}]],
+ vclean:[['여성 보컬',{hp:100,mf:300,mg:-2.5,mq:1.0,lift:0.8,nf:1200,ng:0}],['남성 보컬',{hp:80,mf:230,mg:-3,mq:1.0,lift:1,nf:1000,ng:0}],['근접 녹음 정리',{hp:90,mf:260,mg:-4.5,mq:0.8,lift:1,nf:1200,ng:0}]],
+ deess:[['스플릿 기본',{f:7500,th:-42,rt:4,mode:0}],['와이드 가볍게',{f:7000,th:-40,rt:3,mode:1}],['강한 치찰음',{f:6500,th:-48,rt:6,mode:0}]],
+ vtone:[['자연스럽게',{pg:1,ag:1.5,pf:3200,af:10000,dip:60}],['또렷하게',{pg:2.5,ag:2,pf:3000,af:10000,dip:60}],['에어 많이',{pg:1,ag:4,pf:3500,af:12000,dip:80}]],
+ vwide:[['거의 안 들리게',{amt:15,dt:30,tm:10}],['기본',{amt:25,dt:40,tm:12}],['넓게',{amt:45,dt:55,tm:16}]],
+ mseq:[['보컬 자리 만들기 (반주 버스)',{mg:-2.5,m3:-1.5,shp:120,sh:2.5,mf:470}],['사이드 저음 정리',{mg:0,m3:0,shp:120,sh:0,mf:500}],['넓고 화사하게',{mg:0,m3:0,shp:100,sh:2,mf:500}]]
 };
 
 /* 채널 스트립 상단 미니 EQ 커브 SVG 생성 */
@@ -14507,11 +14717,12 @@ function stSyncLeftInsp(){
   <label class="daw-meta-fld"><span>신스 프리셋</span><select id="stInstPre"><option value="">프리셋 선택…</option>${ST_INST_PRESETS.map(P=>`<option value="${P.id}">${P.n} (${P.g})</option>`).join('')}</select></label>`:''}
   <div class="daw-meta-row"><span>${isGrp?'라우팅':'리전'}</span><b class="num">${isGrp?`${grpCnt}개 트랙 합산`:`${(t.offset||0).toFixed(2)}s · ${isMidi?(t.notes?t.notes.length:0)+' notes':(t.buf?t.buf.duration.toFixed(1)+'s':'비어 있음')}`}</b></div>
   <div class="daw-ver-row"><select id="stVerSel" aria-label="트랙 버전 전환">${t.versions.map((v,vi)=>`<option value="${vi}"${vi===t.verIdx?' selected':''}>${v.nm}</option>`).join('')}</select><button type="button" id="stVerNew" title="현재 트랙 상태를 새 버전으로 복제해 A/B 비교">+ 버전</button></div>
-  <div class="daw-chstrip"><span>원클릭 장르 채널 스트립</span><select id="stChStripSel" aria-label="원클릭 장르 채널 스트립 프리셋"><option value="">풀 체인 선택…</option><option value="kpop_vox">✨ K-Pop 보컬 완성</option><option value="city_gtr">🎸 시티팝 클린 기타</option><option value="edm_drum">🥁 EDM·힙합 펀치 드럼</option><option value="dream_pad">☁ 몽환 시네마틱 패드</option><option value="funk_bass">🔊 펑키 베이스 어택</option></select></div>`;
+  <div class="daw-chstrip"><span>원클릭 장르 채널 스트립</span><select id="stChStripSel" aria-label="원클릭 장르 채널 스트립 프리셋"><option value="">풀 체인 선택…</option><option value="vox_auto">보컬 기본 체인 (자동 분석)</option><option value="kpop_vox">✨ K-Pop 보컬 완성</option><option value="city_gtr">🎸 시티팝 클린 기타</option><option value="edm_drum">🥁 EDM·힙합 펀치 드럼</option><option value="dream_pad">☁ 몽환 시네마틱 패드</option><option value="funk_bass">🔊 펑키 베이스 어택</option></select>${!isMidi&&!isGrp&&t.buf?`<div class="daw-ver-row"><button type="button" id="stVoxBtn" style="flex:1;height:24px" title="트랙을 분석해 먹먹한 대역·치찰음 주파수·컴프 기준점을 찾아 6단 보컬 체인을 만듭니다">보컬 기본 체인 · 자동 분석</button></div>`:''}</div>`;
  const isel=$('#stInstSel');
  if(isel)isel.addEventListener('change',()=>{t.inst=isel.value;t.type=t.inst==='drums'?'drum':'midi';t.sp={...(ST_INSTS[t.inst]||ST_INSTS.piano).def};stPreloadInst(t.inst,ST.ctx,false);stRender();stDraw();stRenderSmart();stRenderSeq();dawSaveSoon()});
  const psel=$('#stInstPre');
  if(psel)psel.addEventListener('change',()=>{const pr=ST_INST_PRESETS.find(x=>x.id===psel.value);if(!pr)return;t.inst=pr.inst;t.type=pr.inst==='drums'?'drum':'midi';t.sp={...pr.sp};stPreloadInst(t.inst,ST.ctx,false);stRender();stDraw();stRenderSmart();dawSaveSoon();$('#stHint').textContent=`‘${pr.n}’ 프리셋을 적용했어요.`});
+ const vbtn=$('#stVoxBtn');if(vbtn)vbtn.addEventListener('click',()=>stVoxChain(t));
  const csel=$('#stChStripSel');
  if(csel)csel.addEventListener('change',()=>{if(csel.value&&typeof stApplyChStrip==='function')stApplyChStrip(t,csel.value);csel.value=''});
  const snapVer=()=>({nm:t.versions[t.verIdx]?t.versions[t.verIdx].nm:'V1',notes:t.notes?t.notes.map(n=>({...n})):null,offset:t.offset||0,vol:t.vol,pan:t.pan,slots:t.slots.map(x=>x?{id:x.id,on:x.on,p:{...x.p}}:null)});
@@ -14740,7 +14951,7 @@ function dawSerialize(includeAudio){
   app:'KRONIX DAW',model:'KX-16',v:1,at:Date.now(),
   bpm:ST.bpm,key:$('#stKey')?$('#stKey').value:'C maj',mv:+$('#stMv').value||0,
   glue:$('#stBusGlue')?$('#stBusGlue').checked:true,lim:$('#stBusLim')?$('#stBusLim').checked:true,
-  rt:$('#stRt')?$('#stRt').value:'hall',
+  rt:$('#stRt')?$('#stRt').value:'hall',rpd:$('#stRpd')?+$('#stRpd').value:35,rw:$('#stRw')?+$('#stRw').value:70,rduck:$('#stRduck')?$('#stRduck').checked:true,
   tracks:ST.tr.map(t=>({
    nm:t.nm,type:t.type||'audio',gid:t.gid||null,bus:t.bus||null,inst:t.inst||null,sp:t.sp||null,notes:t.notes||null,
    offset:t.offset||0,role:t.role,vol:t.vol,pan:t.pan,rv:t.rv,dl:t.dl,ph:t.ph,m:t.m,s:t.s,
@@ -14758,6 +14969,7 @@ async function dawLoadProject(data){
  if($('#stBusGlue')&&data.glue!=null)$('#stBusGlue').checked=!!data.glue;
  if($('#stBusLim')&&data.lim!=null)$('#stBusLim').checked=!!data.lim;
  if($('#stRt')&&data.rt)$('#stRt').value=data.rt;
+ if($('#stRpd')&&data.rpd!=null)$('#stRpd').value=String(data.rpd);if($('#stRw')&&data.rw!=null)$('#stRw').value=String(data.rw);if($('#stRduck')&&data.rduck!=null)$('#stRduck').checked=!!data.rduck;
  for(const mt of data.tracks){
   let buf=null,env=null;
   if(mt.wavB64){
@@ -15277,6 +15489,7 @@ function stApplyChStrip(t,id){
   dream_pad:{nm:'몽환 시네마틱 패드',rv:0.25,slots:[mkSlot('eq3',true,{hp:120,lo:-2,md:0,hi:2}),mkSlot('graincloud',true,{size:80,shimmer:85,duck:25,mix:55}),mkSlot('velvet',true,{mode:2,mix:50,warm:6500}),null,null,null]},
   funk_bass:{nm:'펑키 베이스 어택',rv:0.02,slots:[mkSlot('eq3',true,{hp:32,lo:3.5,md:-1.5,hi:1.5}),mkSlot('hyperband',true,{depth:45,lo:2.5,md:1,hi:2,time:65,mix:80}),mkSlot('airlift',true,{midAir:65,hiAir:30,trim:-1}),null,null,null]}
  };
+ if(id==='vox_auto'){stVoxChain(t);return}
  const c=map[id];if(!c)return;
  t.slots=c.slots;t.rv=c.rv;ST.slot=0;
  stRebuildGraph();stRender();stDraw();dawSaveSoon();
@@ -15610,7 +15823,9 @@ function makeLiveDSP(sr){
   sub:mk2(()=>[new BQ(rbj('hp',28,0.5412,0)),new BQ(rbj('hp',28,1.3066,0))]),
   sMonoAp:new BQ(rbj('ap',110,S2,0)),sMonoHp:[new BQ(rbj('hp',110,S2,0)),new BQ(rbj('hp',110,S2,0))],
   hpf:mk2(()=>[new BQ(),new BQ()]),lpf:mk2(()=>[new BQ(),new BQ()]),
-  eq:mk2(()=>[new BQ(),new BQ(),new BQ(),new BQ()]),
+  eq:mk2(()=>[new BQ(),new BQ(),new BQ(),new BQ(),new BQ(),new BQ()]),
+  mscAp:new BQ(rbj('ap',100,S2,0)),mscHp:[new BQ(rbj('hp',100,S2,0)),new BQ(rbj('hp',100,S2,0))],mscPk:new BQ(rbj('pk',200,0.8,-1.5)),
+  gsc:mk2(()=>new BQ()),
   peq:mk2(()=>[new BQ(),new BQ(),new BQ(),new BQ()]),
   geq:mk2(()=>Array.from({length:10},()=>new BQ())),
   mat:mk2(()=>Array.from({length:10},()=>new BQ())),
@@ -15648,7 +15863,8 @@ function makeLiveDSP(sr){
  const trC={fa:tc(0.0008),sa:tc(0.025),rl:tc(0.15),fr:tc(0.03),srl:tc(0.4),smA:tc(0.0004),smR:tc(0.004),dc:1-Math.exp(-2*Math.PI*25/sr)};
  const mbT=[0.025,0.012,0.008],mbA=[0.032,0.014,0.006],mbR=[0.22,0.14,0.09];
  const mb=[0,1,2].map(k=>({e:1e-12,a:tc(mbT[k]),aA:tcK(mbA[k]),aR:tcK(mbR[k]),s:0,g:1,step:0}));
- const gl={e:1e-12,a:tc(0.012),aA:tcK(0.032),aR:tcK(0.14),s:0,g:1,step:0};
+ const gl={e:1e-12,a:tc(0.012),aA:tcK(0.032),aR:tcK(0.14),s:0,g:1,step:0,s2:0,aA2:tcK(0.3),aR2:tcK(0.7)};
+ const glRF=tcK(0.14),glRA=tcK(0.12);let gscOn=false,glAuto=false;
  const cm={e:1e-12,a:tc(0.005),aA:tcK(0.01),aR:tcK(0.15),s:0,g:1,step:0};
  const dyn=[0,1,2].map(()=>({e:1e-12,base:-18,s:0,g:1,step:0,aA:tcK(0.004),aR:tcK(0.12)}));
  const resSt=[0,1,2].map(()=>({e:1e-12,base:-22,s:0,g:1,step:0,aA:tcK(0.005),aR:tcK(0.09),max:0,on:false}));
@@ -15661,7 +15877,7 @@ function makeLiveDSP(sr){
  let P={eq:[0,0,0,0],clean:0,dynMax:[2,3],resAmt:0,resBands:null,shimmer:false,mb:[1,1,1],glue:1,width:1,mono:false,space:0,amb:0,ambD:16,ambT:'room',chorusLift:false,limMode:'trans',limLink:1,st1:3,clip:0,sat:0,air:0,hpf:0,lpf:0,ds:0,dsf:6500,ig:0,trim:0,target:-14,tp:-1,norm:true,origI:-14,tr:null,cmp:null,peq:null,geq:null,match:null,lrG:[1,1]};
  const sm={pre:1,out:1,wid:1,sat:0,air:0,amb:0,cmMx:1};
  let tPre=1,tOut=1,tWid=1,tSat=0,tAir=0,tAmb=0,tCmMx=1,scOn=false,swOn=false,spOn=false,airOn=false,trOn=false,cmOn=false,resOn=false,shOn=false,clOn=false;
- const active={hpf:false,lpf:false,eq:[false,false,false,false],peq:[false,false,false,false],peqMode:['st','st','st','st'],geq:Array(10).fill(false),mat:Array(10).fill(false)};
+ const active={hpf:false,lpf:false,eq:[false,false,false,false,false,false],peq:[false,false,false,false],peqMode:['st','st','st','st'],geq:Array(10).fill(false),mat:Array(10).fill(false)};
 
  function update(o){
   if(!o)return;P=o;
@@ -15680,6 +15896,11 @@ function makeLiveDSP(sr){
   for(let c=0;c<2;c++){F.hpf[c][0].set(cHp);F.hpf[c][1].set(cHp);F.lpf[c][0].set(cLp);F.lpf[c][1].set(cLp)}
   const eq=o.eq||[0,0,0,0],eqCfg=[['ls',90,S2],['pk',250,0.9],['pk',3200,0.9],['hs',11000,S2]];
   for(let k=0;k<4;k++){const on=Math.abs(eq[k])>0.05;active.eq[k]=on;const cf=on?rbj(eqCfg[k][0],eqCfg[k][1],eqCfg[k][2],eq[k]):BYP;F.eq[0][k].set(cf);F.eq[1][k].set(cf)}
+  /* 부스트 짝 컷(엔진 tonePair와 동일): 저음 부스트 → 240Hz, 공기감 부스트 → 6.5kHz를 30%만큼 덜기 */
+  {const pr=[eq[0]>0.05?[240,1.0,-0.3*eq[0]]:null,eq[3]>0.05?[6500,1.2,-0.3*eq[3]]:null];for(let j=0;j<2;j++){const q=pr[j],on=!!q;active.eq[4+j]=on;const cf=on?rbj('pk',q[0],q[1],q[2]):BYP;F.eq[0][4+j].set(cf);F.eq[1][4+j].set(cf)}}
+  /* 글루 검출부 저음 무시 + 자동 릴리즈 */
+  gscOn=o.gsc>20&&o.gsc<sr*0.45;{const cf=gscOn?rbj('hp',o.gsc,S2,0):BYP;F.gsc[0].set(cf);F.gsc[1].set(cf)}
+  glAuto=o.grl==='auto';gl.aR=glAuto?glRA:glRF;
   for(let k=0;k<4;k++){const b=o.peq&&o.peq[k],on=!!(b&&Math.abs(b.g)>0.05&&b.f>15&&b.f<sr*0.45);active.peq[k]=on;active.peqMode[k]=(b&&b.m)||'st';const cf=on?rbj(b.t||'pk',b.f,b.q||1,b.g):BYP;F.peq[0][k].set(cf);F.peq[1][k].set(cf)}
   for(let k=0;k<10;k++){const g=o.geq?o.geq[k]||0:0,on=Math.abs(g)>0.05&&GQ[k]<sr*0.45;active.geq[k]=on;const cf=on?rbj(k===0?'ls':k===9?'hs':'pk',k===0?45:k===9?12000:GQ[k],k===0||k===9?S2:1.4,g):BYP;F.geq[0][k].set(cf);F.geq[1][k].set(cf)}
   for(let k=0;k<10;k++){const m=o.match&&o.match[k],on=!!(m&&Math.abs(m[1])>0.05&&m[0]<sr*0.45);active.mat[k]=on;const cf=on?rbj('pk',m[0],1.0,m[1]):BYP;F.mat[0][k].set(cf);F.mat[1][k].set(cf)}
@@ -15697,7 +15918,8 @@ function makeLiveDSP(sr){
   const n=inL.length,o=P,ig=o.ig||0,lrL=o.lrG?o.lrG[0]:1,lrR=o.lrG?o.lrG[1]:1;
   const mbR0=o.mb?o.mb[0]:1,mbR1=o.mb?o.mb[1]:1,mbR2=o.mb?o.mb[2]:1,glR=o.glue||1;
   const mbThr=[-23-ig,-21-ig,-27-ig],mbMkp=[mbR0>1?(1-1/mbR0)*1.2:0,mbR1>1?(1-1/mbR1)*1.1:0,mbR2>1?(1-1/mbR2)*1.0:0];
-  const glThr=-16-ig,glMkp=glR>1?(1-1/glR)*1.0:0;
+  const glThr=-16-ig-(gscOn?3:0),glMkp=glR>1?(1-1/glR)*1.0:0;
+  const dsWide=o.dsw===true;
   const den0=o.clean>0,den2=o.ds>0,dmx0=(o.dynMax||[2,3])[0],dmx1=(o.dynMax||[2,3])[1],dmx2=o.ds||0;
   const lmP={trans:[0.04,0.28,0],punch:[0.022,0.16,0.05],crisp:[0.03,0.21,0.12]}[o.limMode||'trans']||[0.04,0.28,0];
   const limRelF=tc(lmP[0]),limRelS=tc(lmP[1]),lLink=o.limLink==null?1:Math.max(0,Math.min(1,o.limLink));
@@ -15737,7 +15959,7 @@ function makeLiveDSP(sr){
    x0=F.sub[0][1].step(F.sub[0][0].step(x0));x1=F.sub[1][1].step(F.sub[1][0].step(x1));
    if(active.hpf){x0=F.hpf[0][1].step(F.hpf[0][0].step(x0));x1=F.hpf[1][1].step(F.hpf[1][0].step(x1))}
    if(active.lpf){x0=F.lpf[0][1].step(F.lpf[0][0].step(x0));x1=F.lpf[1][1].step(F.lpf[1][0].step(x1))}
-   for(let k=0;k<4;k++)if(active.eq[k]){x0=F.eq[0][k].step(x0);x1=F.eq[1][k].step(x1)}
+   for(let k=0;k<6;k++)if(active.eq[k]){x0=F.eq[0][k].step(x0);x1=F.eq[1][k].step(x1)}
    for(let k=0;k<4;k++)if(active.peq[k]){
     const pm=active.peqMode[k];
     if(pm==='m'){const m=F.peq[0][k].step((x0+x1)*0.5),s=(x0-x1)*0.5;x0=m+s;x1=m-s}
@@ -15749,6 +15971,8 @@ function makeLiveDSP(sr){
 
    /* 입력부 사이드 저역 모노화 (110Hz 아래 사이드 컷) */
    if(o.mono){const M0=F.sMonoAp.step((x0+x1)*0.5),S0=F.sMonoHp[1].step(F.sMonoHp[0].step((x0-x1)*0.5));x0=M0+S0;x1=M0-S0}
+   /* 리미터 전 M/S 정리: 사이드 100Hz 아래 컷(저음 모노가 꺼져 있을 때) + 가운데 200Hz -1.5dB */
+   if(o.msc){let M0=(x0+x1)*0.5,S0=(x0-x1)*0.5;if(!o.mono){M0=F.mscAp.step(M0);S0=F.mscHp[1].step(F.mscHp[0].step(S0))}M0=F.mscPk.step(M0);x0=M0+S0;x1=M0-S0}
 
    /* 다이내믹 EQ + 디에서 */
    if(den0||den2){
@@ -15760,11 +15984,11 @@ function makeLiveDSP(sr){
      if((cnt&31)===0){
       const fDb=pw2db(fe),rel=pw2db(d.e)-fDb;
       if(fDb>-55){d.base+=dSlow*(rel-d.base);const marg=k<2?3.5:Math.max(1,4.5-0.45*dmx2);
-       let cut=-gc(rel,d.base+marg,3,k<2?3:2);const mx=k===0?dmx0:k===1?dmx1:dmx2;if(cut>mx)cut=mx;
+       let cut=-gc(rel,d.base+marg,3,k<2?3:2);const mx=k===0?dmx0:k===1?dmx1:dmx2;if(cut>mx)cut=mx;if(dsWide&&k===2){cut*=0.5;if(cut>3)cut=3}
        d.s+=(-cut<d.s?d.aA:d.aR)*(-cut-d.s)}else d.s+=d.aR*(0-d.s);
       d.step=(db2l(d.s)-d.g)/K;if(-d.s>mPk.dyn[k])mPk.dyn[k]=-d.s;
      }
-     d.g+=d.step;const gm=d.g-1;x0+=gm*q0;x1+=gm*q1;
+     d.g+=d.step;if(dsWide&&k===2){x0*=d.g;x1*=d.g}else{const gm=d.g-1;x0+=gm*q0;x1+=gm*q1}
     }
    }
    /* 자동 협대역 공명 동적 노치 (Q=6~10) */
@@ -15804,8 +16028,8 @@ function makeLiveDSP(sr){
    }
 
    /* 버스(글루) 압축 */
-   gl.e+=gl.a*((x0*x0+x1*x1)*0.5-gl.e);
-   if((cnt&31)===0){const gr=gc(pw2db(gl.e),glThr,glR,6);gl.s+=(gr<gl.s?gl.aA:gl.aR)*(gr-gl.s);gl.step=(db2l(gl.s+glMkp)-gl.g)/K;if(-gl.s>mPk.glue)mPk.glue=-gl.s}
+   {const g0=gscOn?F.gsc[0].step(x0):x0,g1=gscOn?F.gsc[1].step(x1):x1;gl.e+=gl.a*((g0*g0+g1*g1)*0.5-gl.e)}
+   if((cnt&31)===0){const gr=gc(pw2db(gl.e),glThr,glR,6);gl.s+=(gr<gl.s?gl.aA:gl.aR)*(gr-gl.s);let se=gl.s;if(glAuto){gl.s2+=(gr<gl.s2?gl.aA2:gl.aR2)*(gr-gl.s2);if(gl.s2<se)se=gl.s2}else gl.s2=gl.s;gl.step=(db2l(se+glMkp)-gl.g)/K;if(-se>mPk.glue)mPk.glue=-se}
    gl.g+=gl.step;x0*=gl.g;x1*=gl.g;
 
    /* 3밴드 LR4 분할 및 압축 */
@@ -15915,7 +16139,7 @@ function liveParams(){
  }
  if(o.mt&&S.oA&&S.oA.bands){
   const ob=S.oA.bands,be=o.baseEq||o.eq||[0,0,0,0];
-  const baseF=[rbj('ls',90,0.7071,be[0],sr),rbj('pk',250,0.9,be[1],sr),rbj('pk',3200,0.9,be[2],sr),rbj('hs',11000,0.7071,be[3],sr)];
+  const baseF=[rbj('ls',90,0.7071,be[0],sr),rbj('pk',250,0.9,be[1],sr),rbj('pk',3200,0.9,be[2],sr),rbj('hs',11000,0.7071,be[3],sr),...tonePairF(be,sr)];
   const er=BC.map(f=>f<sr*0.45?baseF.reduce((s,c)=>s+magDb(c,f,sr),0):0);let em=0;for(let k=2;k<=7;k++)em+=er[k];em/=6;
   const oe=ob.map((v,k)=>v+er[k]-em);
   let d=BC.map((_,k)=>isFinite(o.mt.b[k])&&isFinite(oe[k])?o.mt.b[k]-oe[k]:0);
@@ -18281,6 +18505,9 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
 
  /* 전 페이지(소개·퀵마스터·프로·DAW·MIXBOX·곡분석·오디오도구·리릭비디오·설정·모달) 완전 매핑 사전 */
  const KO2EN={
+  /* v4.9 · mixing upgrades */
+  '보컬 기본 체인 · 자동 분석':'Vocal Chain · Auto Analyze','보컬 기본 체인 (자동 분석)':'Vocal Chain (Auto Analyze)','음량 맞춤':'Level Match','챔버':'Chamber',
+  '디에서 방식':'De-Ess Mode','스플릿':'Split','와이드':'Wide','고정 140 ms':'Fixed 140 ms','밝은데 안 쏘게':'Bright, Not Harsh','리미터 전 정리':'Pre-Limiter Cleanup',
   /* design v5 · intro & page headers */
   '데모 듣기':'Listen to Demo',
   '모든 곡에는':'Every track has',
