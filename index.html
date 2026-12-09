@@ -7452,6 +7452,23 @@ html body[data-theme] .mod .kgrid>.kk:not(#_){min-width:0!important;max-width:10
 /* DAW 트랙 이름 인앱 편집 */
 .daw-th-edit{width:100%;min-width:0;height:22px;padding:0 6px;border:1px solid #e8b856;border-radius:3px;background:#0b0e14;color:#fff;font:700 11.5px/1 "SUIT Variable",sans-serif;outline:none}
 
+
+/* ===== 후원 버튼 · 선택 메뉴 ===== */
+header.top #supBtn.sup-btn:not(#_){color:#e8b856!important;font-weight:700!important}
+header.top #supBtn.sup-btn:not(#_)::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#e8b856;margin-right:7px;vertical-align:middle;position:relative;top:-1px;box-shadow:0 0 0 3px rgba(232,184,86,.18)}
+header.top #supBtn.sup-btn:not(#_):hover{color:#ffd98a!important}
+#pgIntro .i8-menu-l#introSupBtn:not(#_){color:#e8b856}
+#pgIntro .i8-menu-l#introSupBtn:not(#_):hover{color:#ffd98a}
+#supMenu{position:fixed;z-index:99999;width:268px;padding:8px;border-radius:12px;background:#15171c;border:1px solid #3a3326;box-shadow:0 24px 60px rgba(0,0,0,.6);font-family:"SUIT Variable",sans-serif}
+#supMenu .sm-h{padding:8px 10px 10px;font-size:12px;font-weight:700;color:#8d8b86;letter-spacing:.01em}
+#supMenu a{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;color:#f2efe8;text-decoration:none}
+#supMenu a:hover,#supMenu a:focus-visible{background:#221e16;outline:none}
+#supMenu a i{flex:none;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:15px;background:#fee500;color:#191600}
+#supMenu a.bm i{background:#ffdd00;color:#0d0c22;font-size:17px}
+#supMenu a span{display:flex;flex-direction:column;gap:2px;min-width:0}
+#supMenu a b{font-size:14px;font-weight:700}
+#supMenu a small{font-size:12px;color:#9a978f}
+
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-40CHXKV25K"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());if(/^https?:/.test(location.protocol))gtag("config","G-40CHXKV25K",{anonymize_ip:true});</script>
@@ -19705,7 +19722,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
 /* ================= MASTER STUDIO FULL i18n (KO / EN · ALL 8 PAGES) + SUPPORT LINK CONFIG ================= */
 (function(){
  /* 후원 링크 설정: 리틀리(국내) / Buy Me a Coffee 또는 Ko-fi(해외) 주소를 넣으면 버튼이 자동 노출돼요 */
- const MS_SUPPORT_URL={ko:'',en:''};
+ const MS_SUPPORT_URL={ko:'https://qr.kakaopay.com/FTo1Np90K',en:'https://buymeacoffee.com/masterstudio'};
  const LK='masterstudio.lang';
 
  const EN_NAV={
@@ -20295,12 +20312,32 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
  /* 후원 버튼 표시 동기화: 링크가 등록된 경우에만 노출 (빈 버튼 노출 방지) */
  function syncSupportVisibility(){
   const hasUrl=!!(MS_SUPPORT_URL.ko||MS_SUPPORT_URL.en);
-  ['supBtn','introSupBtn'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=!hasUrl});
+  ['supBtn','introSupBtn'].forEach(id=>{const el=document.getElementById(id);if(el){el.hidden=!hasUrl;el.setAttribute('aria-haspopup','menu');el.setAttribute('aria-expanded','false')}});
  }
- function openSupport(){
-  const url=MS_SUPPORT_URL[curLang]||MS_SUPPORT_URL.ko||MS_SUPPORT_URL.en;
-  if(url)window.open(url,'_blank','noopener,noreferrer');
+ /* 후원: 버튼 아래 작은 선택 메뉴 (카카오페이 · Buy Me a Coffee) */
+ function closeSupport(){const m=document.getElementById('supMenu');if(m)m.remove();document.querySelectorAll('#supBtn,#introSupBtn').forEach(b=>b.setAttribute('aria-expanded','false'))}
+ function openSupport(btn){
+  if(document.getElementById('supMenu')){closeSupport();return}
+  const en=curLang==='en';
+  const opts=[];
+  if(MS_SUPPORT_URL.ko)opts.push({u:MS_SUPPORT_URL.ko,t:en?'KakaoPay':'카카오페이',d:en?'Korea · scan QR':'국내 · QR로 바로 송금',ic:'K',c:'kp'});
+  if(MS_SUPPORT_URL.en)opts.push({u:MS_SUPPORT_URL.en,t:'Buy Me a Coffee',d:en?'Card · worldwide':'해외 카드 · 전 세계',ic:'☕',c:'bm'});
+  if(en)opts.reverse();
+  if(!opts.length)return;
+  if(opts.length===1){window.open(opts[0].u,'_blank','noopener,noreferrer');return}
+  const m=document.createElement('div');m.id='supMenu';m.setAttribute('role','menu');m.setAttribute('translate','no');
+  m.innerHTML='<div class="sm-h">'+(en?'Support MASTER STUDIO':'MASTER STUDIO 응원하기')+'</div>'+opts.map(o=>'<a role="menuitem" class="'+o.c+'" href="'+o.u+'" target="_blank" rel="noopener noreferrer"><i>'+o.ic+'</i><span><b>'+o.t+'</b><small>'+o.d+'</small></span></a>').join('');
+  document.body.appendChild(m);
+  const r=btn.getBoundingClientRect(),W=m.offsetWidth;
+  m.style.top=(r.bottom+8)+'px';m.style.left=Math.max(8,Math.min(innerWidth-W-8,r.right-W))+'px';
+  btn.setAttribute('aria-expanded','true');
+  m.addEventListener('click',e=>{if(e.target.closest('a'))setTimeout(closeSupport,0)});
+  const f=m.querySelector('a');if(f&&btn.matches(':focus-visible'))f.focus();
  }
+ document.addEventListener('pointerdown',e=>{const m=document.getElementById('supMenu');if(m&&!e.target.closest('#supMenu,#supBtn,#introSupBtn'))closeSupport()},true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('supMenu'))closeSupport()});
+ window.addEventListener('scroll',()=>{if(document.getElementById('supMenu'))closeSupport()},{passive:true});
+ window.addEventListener('resize',closeSupport);
 
  /* 동적 DOM 업데이트 시 영어 모드 자동 번역 유지 */
  /* 동적 DOM 업데이트 시 영어 모드 자동 번역 유지 (배치 누적 처리) */
@@ -20329,7 +20366,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
   if(e.target&&e.target.name==='msLang')applyLang(e.target.value,true);
  });
  document.addEventListener('click',e=>{
-  if(e.target&&e.target.closest('#supBtn,#introSupBtn')){e.preventDefault();openSupport()}
+  if(e.target&&e.target.closest('#supBtn,#introSupBtn')){e.preventDefault();openSupport(e.target.closest('#supBtn,#introSupBtn'))}
  });
 
  window.msApplyLang=applyLang;
