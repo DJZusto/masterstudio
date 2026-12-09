@@ -1,5 +1,5 @@
 const CACHE='masterstudio-v6.0';
-const ASSETS=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const ASSETS=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./intro/v8/logo.svg','./intro/v8/ko/hero.jpg','./intro/v8/en/hero.jpg'];
 
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).catch(()=>{}));
