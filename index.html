@@ -7186,7 +7186,8 @@ html body #v5Bridge.v5-bridge-sym:not(#_)::before{left:11px!important}
 html body #v5Bridge.v5-bridge-sym:not(#_)::after{right:11px!important}
 /* 진공관 창: 좌우 동일한 포트홀 + 크롬 링 + 유리 반사, 라벨은 아래 각인 */
 html body #v5Bridge:not(#_) .v5-tube-bay{
-  min-height:128px!important;border-radius:48px 48px 8px 8px!important;
+  height:100%!important;min-height:128px!important;align-self:stretch!important;padding:0!important;
+  border-radius:48px 48px 8px 8px!important;
   background:var(--v5-tube_single,var(--v5-tube)) center 42%/cover no-repeat!important;
   border:0!important;
   box-shadow:0 0 0 2px #07080b,0 0 0 4px #24272e,0 -1px 0 4px rgba(255,255,255,.07),inset 0 10px 22px rgba(0,0,0,.75),inset 0 -6px 14px rgba(0,0,0,.6),0 8px 16px rgba(0,0,0,.6)!important;
@@ -10633,11 +10634,11 @@ html body[data-theme=studio] #tcConsole.tcpn::after{bottom:6px!important;top:aut
 }
 .tc-brand b{
  display:block;font-family:"Barlow Semi Condensed",var(--sans);font-size:15.5px;font-weight:800;
- letter-spacing:.08em;color:#121722;text-shadow:0 1px 0 rgba(255,255,255,.72);line-height:1.1;
+ letter-spacing:.08em;color:#f3efe4;text-shadow:0 1px 2px rgba(0,0,0,.85);line-height:1.1;
 }
 .tc-brand small{
  display:block;margin-top:2px;font-family:"Barlow Semi Condensed",var(--sans);font-size:10px;font-weight:700;
- letter-spacing:.15em;color:#394354;text-shadow:0 1px 0 rgba(255,255,255,.55);
+ letter-spacing:.15em;color:#cdd8ce;text-shadow:0 1px 2px rgba(0,0,0,.78);
 }
 /* 실버 패널 속 오목 다크 글래스 OLED 톤 커브 디스플레이 */
 .tc-lcd{
@@ -10676,7 +10677,7 @@ html body[data-theme=studio] #tcConsole .tc-acts .sw{
  display:inline-flex!important;align-items:center!important;gap:6px!important;cursor:pointer!important;
  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
  font:800 11px/1 "Barlow Semi Condensed",var(--sans)!important;letter-spacing:.08em!important;
- color:#151b26!important;text-shadow:0 1px 0 rgba(255,255,255,.68)!important;
+ color:#f0ede4!important;text-shadow:0 1px 2px rgba(0,0,0,.85)!important;
  padding:2px 4px 2px 30px!important;position:relative!important;min-height:30px!important;width:auto!important;user-select:none!important;
 }
 html body #tcConsole .tc-acts .sw input,
