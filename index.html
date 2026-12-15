@@ -22909,30 +22909,123 @@ function showStudioBoard(hash){
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const q=s=>dom.querySelector(s);
  const ticketNote=t('접수 코드는 다시 발급되지 않습니다. 다른 사람에게 공유하지 마세요.','Keep your receipt private. It cannot be recovered.');
- dom.innerHTML=`<style>:host{display:block;min-height:100vh;background:#0b0d10;color:#f2f1ed;font:16px/1.65 'SUIT Variable',system-ui,sans-serif;word-break:keep-all;color-scheme:dark}
-*{box-sizing:border-box}main{max-width:1040px;padding:0 32px 60px;margin:auto}a{color:inherit;text-decoration:none}a:hover{color:#ebbe70}
-header,footer,.hero,.actions{display:flex;align-items:center;justify-content:space-between;gap:16px}
-header,footer{padding:24px 0;font-size:14px;border-bottom:1px solid #303338}.logo{font-weight:850;letter-spacing:2px}.logo i{color:#686c70;margin:0 6px}.open,button,.primary{display:inline-block;padding:10px 18px;border:1px solid #62646a;border-radius:30px;color:inherit;background:transparent;cursor:pointer;font:inherit;font-weight:650;font-size:14px;line-height:1.5;font-family:inherit;font-size:14px;white-space:nowrap}
-.hero{margin:62px 0 44px}.wave{display:flex;gap:3px;align-items:center;width:30%;height:96px;flex:none}.wave i{background:#edb764;flex:1;border-radius:2px;opacity:.8}
-small{color:#edbc70;font-size:12px;letter-spacing:1.5px;font-weight:750}h1{font-size:clamp(34px,5vw,54px);letter-spacing:-.045em;line-height:1.25;margin:10px 0}h2{margin:0 0 18px;line-height:1.4;overflow-wrap:anywhere}p,time,footer{color:#b7bec9}p{margin:4px 0 16px}nav{display:flex;gap:30px;border-bottom:1px solid #373b43}nav a{padding:12px 0;color:#b7bec9;font-weight:650}nav [aria-current]{color:#f3c67f;border-bottom:2px solid}
-#msg{color:#ffce82;min-height:25px;margin:8px 0}details{border-bottom:1px solid #2e343b}summary{display:grid;grid-template-columns:96px 1fr auto 28px;align-items:center;gap:18px;padding:22px 0;cursor:pointer}summary::-webkit-details-marker{display:none}summary:after{content:'+';text-align:center;color:#e5b25d;font-size:22px}details[open] summary:after{content:'−'}strong{font-size:19px;overflow-wrap:anywhere}.kind{font-weight:700;font-size:13px;text-align:center;color:#ffcd80;background:#302619;border-radius:6px;padding:5px}.notice{color:#a8dfdf;background:#193235}time{font-size:14px}
-.copy{white-space:pre-wrap;overflow-wrap:anywhere;color:#d2d7de}details .copy{padding:0 36px 32px 114px}form,article{max-width:740px;background:#14181e;border-radius:14px;padding:30px;margin:0 auto 18px;border:1px solid #30353c}
-.kind.free{color:#b7d9ff;background:#19283a}.kind.work{color:#d8bfff;background:#2a1f3d}.kind.tip{color:#9fe8c4;background:#173327}
-.comm-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:12px 0 20px;border-bottom:1px solid #2e343b;flex-wrap:wrap}.comm-head h2{margin:0 0 4px}.comm-head p{margin:0;font-size:14px}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.meta-author{color:#e6e9ef;font-weight:600}
-.admin-ans{margin-top:18px;padding:14px 16px;border-radius:10px;background:#171d26;border:1px solid #384354;border-left:3px solid #efbd64}.admin-ans small{display:block;margin-bottom:6px}.empty-comm{padding:36px 0;text-align:center}
-label{display:block;font-size:14px;font-weight:630}input,textarea,select{display:block;width:100%;border-radius:7px;background:#090c10;border:1px solid #424852;color:#fff;font:400 16px/1.5 'SUIT Variable',sans-serif;padding:12px;margin:6px 0 20px}textarea{resize:vertical}textarea::placeholder{color:#9da6b1}form p{font-size:14px}.primary{background:#efbd6a;color:#17130e;border:none;font-weight:750;padding:13px 24px}button:hover{border-color:#f6cc87}.primary:hover{background:#ffd48e;color:#111}button:disabled{opacity:.5}hr{border:0;border-bottom:1px solid #444;margin:22px 0}footer{margin-top:60px;border:0;border-top:1px solid #303338}.actions{margin-top:20px}
-@media(max-width:680px){main{padding:0 18px 40px}header{padding:16px 0}.logo small,.logo i,.wave{display:none}.logo{font-size:12px;letter-spacing:1px}.open{padding:8px 10px;font-size:12px}.hero{margin:38px 0 24px}nav{gap:17px;font-size:14px;overflow-x:auto}summary{grid-template-columns:auto 1fr auto;gap:10px;padding:14px 0}summary strong{grid-row:2;grid-column:1/4;font-size:17px}details .copy{padding:4px 0 22px}form,article{padding:18px}.form-row{grid-template-columns:1fr}input[readonly]{font-size:13px}time{font-size:12px}h2{font-size:20px}}
+ dom.innerHTML=`<style>:host{display:block;min-height:100vh;background:#0b0c0e;color:#f0f1f4;font:15px/1.6 'SUIT Variable',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;word-break:keep-all;color-scheme:dark;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+main{max-width:960px;padding:0 28px 72px;margin:0 auto}
+a{color:inherit;text-decoration:none}
+
+/* Top bar */
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px;border-bottom:1px solid #1d2026}
+.logo{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.14em;color:#f0f1f4}
+.logo i{color:#3c414b;font-style:normal}
+.logo small{color:#7c828d;font-size:11.5px;font-weight:600;letter-spacing:.1em}
+.open{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border:1px solid #2a2e36;border-radius:4px;font-size:12.5px;font-weight:600;color:#cfd3da;background:transparent;transition:border-color .15s,color .15s,background .15s}
+.open:hover{border-color:#525866;color:#fff;background:#14171c}
+
+/* Editorial header (no gimmick wave) */
+.hero{padding:40px 0 24px}
+.hero-meta{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.14em;color:#cfa45a;text-transform:uppercase;margin-bottom:10px}
+h1{font-size:clamp(24px,3.2vw,30px);font-weight:700;letter-spacing:-.03em;line-height:1.25;margin:0 0 8px;color:#f5f6f8}
+.hero p{margin:0;font-size:14px;color:#868c98;line-height:1.55}
+
+/* Tab navigation */
+nav{display:flex;align-items:center;gap:24px;border-bottom:1px solid #1d2026;margin-bottom:4px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{position:relative;padding:12px 0;font-size:13.5px;font-weight:600;color:#7c828d;white-space:nowrap;transition:color .15s}
+nav a:hover{color:#cfd3da}
+nav a[aria-current="page"]{color:#f5f6f8}
+nav a[aria-current="page"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#cfa45a}
+
+#msg{color:#e0b566;font-size:13px;min-height:22px;margin:10px 0 4px}
+
+/* Swiss editorial index list */
+.list-head{display:grid;grid-template-columns:76px 1fr auto 18px;gap:16px;padding:10px 4px;border-bottom:1px solid #262a32;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#626875}
+details{border-bottom:1px solid #1a1d23;transition:background .12s}
+details:hover{background:rgba(255,255,255,.018)}
+details[open]{background:rgba(255,255,255,.012)}
+summary{display:grid;grid-template-columns:76px 1fr auto 18px;align-items:center;gap:16px;padding:15px 4px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"›";text-align:center;color:#555b68;font-size:16px;line-height:1;transition:transform .16s ease,color .15s}
+details[open] summary::after{transform:rotate(90deg);color:#cfa45a}
+summary strong{font-size:15px;font-weight:600;color:#eceef2;letter-spacing:-.015em;overflow-wrap:anywhere;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ans-dot{font-size:10.5px;font-weight:600;color:#cfa45a;border:1px solid rgba(207,164,90,.35);background:rgba(207,164,90,.08);padding:1px 6px;border-radius:3px;letter-spacing:.02em}
+time{font-size:12.5px;color:#737986;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meta-author{color:#b7bcc7;font-weight:500}
+
+/* Understated flat hairline tags */
+.kind{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.02em;text-align:center;padding:3px 0;border-radius:3px;border:1px solid #2a2f38;background:#13161b;color:#9ea5b3;width:68px}
+.kind.notice{color:#e2bc72;border-color:rgba(207,164,90,.38);background:rgba(207,164,90,.08)}
+.kind.update{color:#cfd5df;border-color:#343a46;background:#171a20}
+.kind.free{color:#a8b4c4;border-color:#2c323d;background:#13161c}
+.kind.work{color:#c9b8e8;border-color:rgba(182,160,224,.32);background:rgba(182,160,224,.07)}
+.kind.tip{color:#9fd4b9;border-color:rgba(130,196,162,.32);background:rgba(130,196,162,.07)}
+
+/* Post reading body */
+.copy{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px;line-height:1.75;color:#c7ccd6}
+details .copy{margin:0 24px 22px 96px;padding:2px 0 2px 16px;border-left:1px solid #262a33;max-width:72ch}
+.admin-ans{margin-top:16px;padding:12px 15px;border-radius:4px;background:#12151a;border:1px solid #232730;border-left:2px solid #cfa45a}
+.admin-ans small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;color:#cfa45a;margin-bottom:5px;text-transform:uppercase}
+.admin-ans div{color:#e2e5ec;font-size:14px;line-height:1.68}
+
+/* Community toolbar */
+.comm-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0 16px;flex-wrap:wrap}
+.comm-head h2{margin:0 0 2px;font-size:17px;font-weight:650;letter-spacing:-.02em;color:#f0f1f4}
+.comm-head p{margin:0;font-size:13px;color:#7c828d}
+.empty-comm{padding:48px 0;text-align:center;color:#737986;font-size:14px;border-bottom:1px solid #1a1d23}
+
+/* Forms & cards */
+form,article{max-width:680px;background:#101216;border-radius:6px;padding:26px;margin:16px 0 20px;border:1px solid #20242c}
+#commFormWrap form{max-width:none;margin:0 0 20px;background:#0f1115}
+h2{font-size:18px;font-weight:650;letter-spacing:-.02em;margin:0 0 16px;color:#f3f4f6;overflow-wrap:anywhere}
+label{display:block;font-size:12.5px;font-weight:600;color:#a5abb8;letter-spacing:-.01em}
+.form-row{display:grid;grid-template-columns:160px 1fr;gap:12px}
+input,textarea,select{display:block;width:100%;border-radius:4px;background:#090b0d;border:1px solid #282d36;color:#f2f3f5;font:400 14.5px/1.55 'SUIT Variable',system-ui,sans-serif;padding:10px 12px;margin:6px 0 16px;transition:border-color .15s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#cfa45a}
+textarea{resize:vertical}
+textarea::placeholder,input::placeholder{color:#5c6370}
+form p{font-size:12.5px;color:#7c828d;margin:0 0 18px;line-height:1.6}
+article small{display:block;font-size:11.5px;font-weight:600;letter-spacing:.06em;color:#cfa45a;margin-bottom:6px;text-transform:uppercase}
+
+/* Buttons */
+button,.primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border:1px solid #2e333d;border-radius:4px;color:#d6dae2;background:#15181f;cursor:pointer;font:600 13px/1.2 'SUIT Variable',system-ui,sans-serif;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+button:hover{border-color:#4d5463;color:#fff;background:#1b1f28}
+.primary{background:#f0f1f4;color:#0b0c0e;border-color:#f0f1f4;font-weight:700;padding:10px 18px}
+.primary:hover{background:#ffffff;border-color:#ffffff;color:#000}
+button:disabled{opacity:.38;cursor:default}
+
+.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+form .actions{justify-content:flex-start;margin-top:4px}
+hr{border:0;border-bottom:1px solid #22262e;margin:20px 0}
+
+/* Footer */
+footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:56px;padding-top:20px;border-top:1px solid #1d2026;font-size:12.5px;color:#6d7380}
+footer a:hover{color:#e2e5ec}
+
+@media(max-width:680px){
+ main{padding:0 16px 48px}
+ .logo small,.logo i{display:none}
+ .hero{padding:28px 0 18px}
+ .list-head{display:none}
+ summary{grid-template-columns:auto 1fr auto;gap:8px 10px;padding:13px 2px}
+ summary strong{grid-row:2;grid-column:1/4;font-size:14.5px}
+ .kind{width:auto;padding:2px 8px}
+ details .copy{margin:0 4px 18px 4px;padding:2px 0 2px 12px}
+ form,article{padding:18px}
+ .form-row{grid-template-columns:1fr}
+ time{font-size:11.5px}
+}
 </style>
- <main><header><a href="#intro" class="logo">MASTER STUDIO <i> / </i> <small>BY ZUSTO</small></a><a href="#quick" class="open">${t('스튜디오 열기','Open studio')} ↗</a></header>
- <section class="hero"><div><small>STUDIO BOARD</small><h1>${t('소식과 게시판','News & board')}</h1><p>${t('업데이트 소식을 확인하고, 공개 게시판에서 자유롭게 소통하거나 운영자에게 비공개 문의를 남기세요.','Follow releases, share in the public community board, or send a private message to the studio.')}</p></div><div class="wave" aria-hidden="true">${Array.from({length:44},(_,i)=>`<i style="height:${Math.round(6+90*Math.pow(Math.sin(i*.21),2)*(.4+.6*Math.abs(Math.cos(i*.71))))}%"></i>`).join('')}</div></section>
+ <main>
+ <header><a href="#intro" class="logo">MASTER STUDIO <i>/</i> <small>BOARD</small></a><a href="#master" class="open">${t('스튜디오로 돌아가기','Back to studio')} ↗</a></header>
+ <section class="hero"><div class="hero-meta">MASTER STUDIO · RELEASE &amp; COMMUNITY</div><h1>${t('소식 · 게시판','News & Board')}</h1><p>${t('업데이트 기록, 자유로운 공개 게시판, 비공개 1:1 문의를 한곳에서 관리합니다.','Release notes, public community posts, and private inquiries in one place.')}</p></section>
  <nav>${[['news','board',t('공지 · 업데이트','News')],['community','board-community',t('공개 게시판','Community')],['write','board-write',t('비공개 문의','Private inquiry')],['check','board-check',t('답변 확인','My reply')]].map(([k,h,label])=>`<a href="#${h}" ${view===k?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
  <div role="status" id="msg"></div><section id="body"></section>
- <footer><a href="#intro">← ${t('홈으로','Home')}</a><a href="#help-privacy">${t('개인정보와 데이터','Privacy')}</a></footer></main>`;
+ <footer><a href="#intro">← ${t('소개 페이지','Intro')}</a><a href="#help-privacy">${t('개인정보와 데이터','Privacy')}</a></footer>
+ </main>`;
  const box=q('#body'),msg=q('#msg');
- const date=r=>new Date(r.created).toLocaleDateString(en?'en-US':'ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'short',day:'numeric'});
+ const date=r=>new Date(r.created).toLocaleDateString(en?'en-US':'ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});
  async function api(op,data){
-  msg.textContent=t('처리 중…','Working…');
+  msg.textContent=t('불러오는 중…','Loading…');
   try{
    const r=await fetch('https://masterstudio-ai.shinil5858.workers.dev/hub/'+op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(15000)});
    if(!r.ok){
@@ -22950,33 +23043,35 @@ label{display:block;font-size:14px;font-weight:630}input,textarea,select{display
   const load=async()=>{
    const result=await api('list',{offset});
    if(!result){box.innerHTML=`<button>${t('다시 시도','Retry')}</button>`;q('button').onclick=load;return}
-   box.innerHTML=result.rows.map((r,i)=>`<details ${i?'':'open'}><summary><span class="kind ${r.kind==='notice'?'notice':''}">${kinds[r.kind]}</span><strong>${esc(en&&r.id==='v67'&&r.title==='v6.7 · 스튜디오 소식과 문의'?'v6.7 · Studio news and support':r.title)}</strong><time>${date(r)}</time></summary><div class="copy">${esc(en&&r.id==='v67'&&r.title==='v6.7 · 스튜디오 소식과 문의'?'Follow announcements and updates here. Send a private message and check the reply with your receipt code. Online AI limits reset at midnight KST.':r.body)}</div></details>`).join('')||`<p>${t('아직 게시된 소식이 없습니다.','No announcements yet.')}</p>`;
+   const head=`<div class="list-head"><span>${t('분류','Type')}</span><span>${t('제목','Title')}</span><span>${t('날짜','Date')}</span><span></span></div>`;
+   box.innerHTML=(result.rows.length?head:'')+(result.rows.map((r,i)=>`<details ${i?'':'open'}><summary><span class="kind ${esc(r.kind)}">${kinds[r.kind]||esc(r.kind)}</span><strong>${esc(en&&r.id==='v67'&&r.title==='v6.7 · 스튜디오 소식과 문의'?'v6.7 · Studio news and support':r.title)}</strong><time>${date(r)}</time></summary><div class="copy">${esc(en&&r.id==='v67'&&r.title==='v6.7 · 스튜디오 소식과 문의'?'Follow announcements and updates here. Send a private message and check the reply with your receipt code. Online AI limits reset at midnight KST.':r.body)}</div></details>`).join('')||`<p class="empty-comm">${t('아직 게시된 소식이 없습니다.','No announcements yet.')}</p>`);
    if(offset||result.more){
-    box.insertAdjacentHTML('beforeend',`<div class="actions"><button id="prev" ${offset?'':'disabled'}>${t('이전','Previous')}</button><button id="next" ${result.more?'':'disabled'}>${t('다음','Next')}</button></div>`);
+    box.insertAdjacentHTML('beforeend',`<div class="actions"><button id="prev" ${offset?'':'disabled'}>← ${t('이전','Previous')}</button><button id="next" ${result.more?'':'disabled'}>${t('다음','Next')} →</button></div>`);
     q('#prev').onclick=()=>{offset-=20;load()};q('#next').onclick=()=>{offset+=20;load()};
    }
   };load();return;
  }
  if(view==='community'){
   let offset=0,composerOpen=false;
-  box.innerHTML=`<div class="comm-head"><div><h2>${t('공개 게시판','Public community board')}</h2><p>${t('마스터링 후기, 작업 팁, 자유로운 이야기를 누구나 보고 남길 수 있습니다.','Share mastering feedback, tips, and open discussions visible to everyone.')}</p></div><button type="button" class="primary" id="commToggle">${t('글쓰기','Write post')} ✎</button></div>
+  box.innerHTML=`<div class="comm-head"><div><h2>${t('공개 게시판','Community')}</h2><p>${t('마스터링 후기, 작업 팁, 자유로운 이야기를 누구나 보고 남길 수 있습니다.','Open space for mastering notes, tips, and feedback.')}</p></div><button type="button" class="primary" id="commToggle">${t('새 글 쓰기','New post')}</button></div>
   <div id="commFormWrap" hidden><form id="commForm">
    <div class="form-row"><label>${t('분류','Category')}<select name="kind"><option value="free">${kinds.free}</option><option value="work">${kinds.work}</option><option value="tip">${kinds.tip}</option></select></label>
    <label>${t('닉네임 (선택)','Nickname (optional)')}<input name="author" maxlength="24" autocomplete="off" placeholder="${t('익명','Anonymous')}"></label></div>
-   <label>${t('제목','Title')}<input name="title" required maxlength="100" autocomplete="off"></label>
-   <label>${t('내용','Message')}<textarea name="body" required maxlength="3000" rows="5" placeholder="${t('누구나 볼 수 있는 공개 글입니다. 개인정보나 연락처는 적지 마세요.','This post is public. Do not include personal or contact information.')}"></textarea></label>
-   <div class="actions"><button class="primary">${t('공개로 올리기','Publish publicly')} ↗</button><button type="button" id="commCancel">${t('닫기','Cancel')}</button></div>
+   <label>${t('제목','Title')}<input name="title" required maxlength="100" autocomplete="off" placeholder="${t('제목을 입력하세요','Enter a title')}"></label>
+   <label>${t('내용','Message')}<textarea name="body" required maxlength="3000" rows="5" placeholder="${t('누구나 볼 수 있는 공개 글입니다. 개인정보나 연락처는 적지 마세요.','Public post. Do not include personal or contact information.')}"></textarea></label>
+   <div class="actions"><button class="primary">${t('등록','Publish')}</button><button type="button" id="commCancel">${t('취소','Cancel')}</button></div>
   </form></div><div id="commList"></div>`;
   const wrap=q('#commFormWrap'),listEl=q('#commList'),toggleBtn=q('#commToggle');
-  const setOpen=v=>{composerOpen=v;wrap.hidden=!v;toggleBtn.textContent=v?t('작성 닫기','Close'):t('글쓰기','Write post')+' ✎'};
+  const setOpen=v=>{composerOpen=v;wrap.hidden=!v;toggleBtn.textContent=v?t('작성 닫기','Close'):t('새 글 쓰기','New post')};
   toggleBtn.onclick=()=>setOpen(!composerOpen);
   q('#commCancel').onclick=()=>setOpen(false);
   const load=async()=>{
    const result=await api('community_list',{offset});
    if(!result){listEl.innerHTML=`<button id="commRetry">${t('다시 시도','Retry')}</button>`;q('#commRetry').onclick=load;return}
-   listEl.innerHTML=result.rows.map((r,i)=>`<details ${i===0?'open':''}><summary><span class="kind ${esc(r.kind)}">${kinds[r.kind]||esc(r.kind)}</span><strong>${esc(r.title)}</strong><time><span class="meta-author">${esc(r.author||t('익명','Anonymous'))}</span> · ${date(r)}</time></summary><div class="copy">${esc(r.body)}${r.answer?`<div class="admin-ans"><small>${t('운영자 답변','Studio reply')}</small><div>${esc(r.answer)}</div></div>`:''}</div></details>`).join('')||`<p class="empty-comm">${t('아직 공개 글이 없습니다. 첫 글을 남겨보세요!','No public posts yet. Be the first to share!')}</p>`;
+   const head=`<div class="list-head"><span>${t('분류','Type')}</span><span>${t('제목','Title')}</span><span>${t('작성자 · 날짜','Author · Date')}</span><span></span></div>`;
+   listEl.innerHTML=(result.rows.length?head:'')+(result.rows.map((r,i)=>`<details ${i===0?'open':''}><summary><span class="kind ${esc(r.kind)}">${kinds[r.kind]||esc(r.kind)}</span><strong>${esc(r.title)}${r.answer?`<span class="ans-dot">${t('답변','Reply')}</span>`:''}</strong><time><span class="meta-author">${esc(r.author||t('익명','Anonymous'))}</span> · ${date(r)}</time></summary><div class="copy">${esc(r.body)}${r.answer?`<div class="admin-ans"><small>MASTER STUDIO · ${t('운영자 답변','Studio reply')}</small><div>${esc(r.answer)}</div></div>`:''}</div></details>`).join('')||`<p class="empty-comm">${t('아직 공개 글이 없습니다. 첫 글을 남겨보세요.','No public posts yet.')}</p>`);
    if(offset||result.more){
-    listEl.insertAdjacentHTML('beforeend',`<div class="actions"><button id="prev" ${offset?'':'disabled'}>${t('이전','Previous')}</button><button id="next" ${result.more?'':'disabled'}>${t('다음','Next')}</button></div>`);
+    listEl.insertAdjacentHTML('beforeend',`<div class="actions"><button id="prev" ${offset?'':'disabled'}>← ${t('이전','Previous')}</button><button id="next" ${result.more?'':'disabled'}>${t('다음','Next')} →</button></div>`);
     q('#prev').onclick=()=>{offset-=20;load()};q('#next').onclick=()=>{offset+=20;load()};
    }
   };
@@ -22989,26 +23084,26 @@ label{display:block;font-size:14px;font-weight:630}input,textarea,select{display
   load();return;
  }
  if(view==='write'){
-  box.innerHTML=`<form><h2>${t('운영자에게 비공개로 보내기','Message the studio privately')}</h2>
+  box.innerHTML=`<form><h2>${t('비공개 1:1 문의','Private inquiry')}</h2>
    <label>${t('분류','Category')}<select name="kind"><option value="question">${kinds.question}</option><option value="idea">${kinds.idea}</option></select></label>
-   <label>${t('제목','Title')}<input name="title" required maxlength="100" autocomplete="off"></label>
+   <label>${t('제목','Title')}<input name="title" required maxlength="100" autocomplete="off" placeholder="${t('문의 제목을 입력하세요','Enter a subject')}"></label>
    <label>${t('내용','Message')}<textarea name="body" required maxlength="3000" rows="7" placeholder="${t('오류 문의라면 기기와 브라우저, 문제가 발생한 단계를 알려주세요.','For issues, include your device, browser and steps to reproduce.')}"></textarea></label>
-   <p>${t('비공개로 접수합니다. 글과 답변은 90일간 조회 가능하며 이후 자동 삭제됩니다. 연락처, 비밀번호, 음원 링크 등 민감한 정보는 적지 마세요.','Private messages and replies are available for 90 days and then automatically deleted. Do not include contact details, passwords or music links.')}</p>
-   <button class="primary">${t('비공개로 접수','Send privately')} ↗</button></form>`;
+   <p>${t('비공개로 접수되며 글과 답변은 90일간 조회 후 자동 삭제됩니다. 연락처, 비밀번호, 음원 링크 등 민감한 정보는 적지 마세요.','Private messages and replies stay accessible for 90 days before automatic deletion. Avoid sharing personal details or passwords.')}</p>
+   <div class="actions"><button class="primary">${t('비공개로 접수','Submit privately')}</button></div></form>`;
   q('form').onsubmit=async e=>{
-   e.preventDefault();const form=e.target,button=form.querySelector('button');if(button.disabled)return;
+   e.preventDefault();const form=e.target,button=form.querySelector('button.primary');if(button.disabled)return;
    button.disabled=true;const result=await api('submit',Object.fromEntries(new FormData(form)));button.disabled=false;
    if(!result){msg.scrollIntoView();return}
-   box.innerHTML=`<article><small>${t('접수 완료','Sent')}</small><h2>${t('접수 코드를 저장해 주세요','Save your receipt code')}</h2><p>${ticketNote}</p><input readonly aria-label="Receipt" value="${esc(result.ticket)}"><div class="actions"><button class="primary">${t('코드 복사','Copy code')}</button><a href="#board-check">${t('답변 확인','Check reply')} →</a></div></article>`;
-   q('button').onclick=async()=>{const input=q('input');input.select();try{await navigator.clipboard.writeText(input.value);msg.textContent=t('복사했습니다.','Copied.')}catch{msg.textContent=t('선택된 코드를 복사하세요.','Copy the selected code.')}};
+   box.innerHTML=`<article><small>${t('접수 완료','Submitted')}</small><h2>${t('접수 코드를 보관해 주세요','Save your receipt code')}</h2><p>${ticketNote}</p><input readonly aria-label="Receipt" value="${esc(result.ticket)}"><div class="actions"><button class="primary">${t('코드 복사','Copy code')}</button><a class="open" href="#board-check">${t('답변 확인','Check reply')} →</a></div></article>`;
+   q('button.primary').onclick=async()=>{const input=q('input');input.select();try{await navigator.clipboard.writeText(input.value);msg.textContent=t('복사했습니다.','Copied.')}catch{msg.textContent=t('선택된 코드를 복사하세요.','Copy the selected code.')}};
    box.scrollIntoView();
   };return;
  }
- box.innerHTML=`<form><h2>${t('비공개 답변 확인','Check your private reply')}</h2><label>${t('접수 코드 32자리','32-character receipt code')}<input name="ticket" required pattern="[a-fA-F0-9]{32}" maxlength="32" autocomplete="off" spellcheck="false"></label><button class="primary">${t('조회','Look up')}</button></form><div id="reply"></div>`;
+ box.innerHTML=`<form><h2>${t('비공개 답변 확인','Check your private reply')}</h2><label>${t('접수 코드 32자리','32-character receipt code')}<input name="ticket" required pattern="[a-fA-F0-9]{32}" maxlength="32" autocomplete="off" spellcheck="false" placeholder="32자리 영문·숫자 코드"></label><div class="actions"><button class="primary">${t('조회','Look up')}</button></div></form><div id="reply"></div>`;
  q('form').onsubmit=async e=>{
-  e.preventDefault();const dest=q('#reply'),button=q('button');dest.replaceChildren();button.disabled=true;
+  e.preventDefault();const dest=q('#reply'),button=q('button.primary');dest.replaceChildren();button.disabled=true;
   const r=await api('lookup',Object.fromEntries(new FormData(e.target)));button.disabled=false;
-  if(r)dest.innerHTML=`<article><small>${kinds[r.kind]} · ${date(r)}</small><h2>${esc(r.title)}</h2><div class="copy">${esc(r.body)}</div><hr><small>${t('운영자 답변','Studio reply')}</small><div class="copy">${esc(r.answer||t('답변을 기다리고 있습니다.','Waiting for a reply.'))}</div></article>`;
+  if(r)dest.innerHTML=`<article><small>${kinds[r.kind]||esc(r.kind)} · ${date(r)}</small><h2>${esc(r.title)}</h2><div class="copy">${esc(r.body)}</div><hr><small>MASTER STUDIO · ${t('운영자 답변','Studio reply')}</small><div class="copy">${esc(r.answer||t('답변을 기다리고 있습니다.','Waiting for a reply.'))}</div></article>`;
  };
 }
 
