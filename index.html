@@ -12683,7 +12683,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
  if(a.classList.contains('q')&&h.startsWith('help-')&&$('#helpView').hidden)return;e.preventDefault();go(h)});
 for(const b of $$('.toc button'))b.addEventListener('click',()=>go(b.dataset.go));
 function nav(){const h=curH(),help=h==='help'||h.startsWith('help-');
- const board=['board','board-write','board-check'].includes(h);
+ const board=['board','board-community','board-write','board-check'].includes(h);
  const hub=$('#studioBoard');hub.hidden=!board;
  if(!board&&hub.shadowRoot)hub.shadowRoot.replaceChildren();
  if(board){
@@ -22904,8 +22904,8 @@ function showStudioBoard(hash){
  const dom=root.shadowRoot||root.attachShadow({mode:'open'});
  dom.onkeydown=e=>{if(e.target.matches('input,textarea,select'))e.stopPropagation()};
  const en=document.documentElement.lang==='en',t=(ko,english)=>en?english:ko;
- const view=hash==='board-write'?'write':hash==='board-check'?'check':'news';
- const kinds={notice:t('공지','Notice'),update:t('업데이트','Update'),question:t('문의','Question'),idea:t('의견','Feedback')};
+ const view=hash==='board-community'?'community':hash==='board-write'?'write':hash==='board-check'?'check':'news';
+ const kinds={notice:t('공지','Notice'),update:t('업데이트','Update'),free:t('자유','General'),work:t('작업물','Track'),tip:t('팁','Tip'),question:t('문의','Question'),idea:t('의견','Feedback')};
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const q=s=>dom.querySelector(s);
  const ticketNote=t('접수 코드는 다시 발급되지 않습니다. 다른 사람에게 공유하지 마세요.','Keep your receipt private. It cannot be recovered.');
@@ -22917,12 +22917,16 @@ header,footer{padding:24px 0;font-size:14px;border-bottom:1px solid #303338}.log
 small{color:#edbc70;font-size:12px;letter-spacing:1.5px;font-weight:750}h1{font-size:clamp(34px,5vw,54px);letter-spacing:-.045em;line-height:1.25;margin:10px 0}h2{margin:0 0 18px;line-height:1.4;overflow-wrap:anywhere}p,time,footer{color:#b7bec9}p{margin:4px 0 16px}nav{display:flex;gap:30px;border-bottom:1px solid #373b43}nav a{padding:12px 0;color:#b7bec9;font-weight:650}nav [aria-current]{color:#f3c67f;border-bottom:2px solid}
 #msg{color:#ffce82;min-height:25px;margin:8px 0}details{border-bottom:1px solid #2e343b}summary{display:grid;grid-template-columns:96px 1fr auto 28px;align-items:center;gap:18px;padding:22px 0;cursor:pointer}summary::-webkit-details-marker{display:none}summary:after{content:'+';text-align:center;color:#e5b25d;font-size:22px}details[open] summary:after{content:'−'}strong{font-size:19px;overflow-wrap:anywhere}.kind{font-weight:700;font-size:13px;text-align:center;color:#ffcd80;background:#302619;border-radius:6px;padding:5px}.notice{color:#a8dfdf;background:#193235}time{font-size:14px}
 .copy{white-space:pre-wrap;overflow-wrap:anywhere;color:#d2d7de}details .copy{padding:0 36px 32px 114px}form,article{max-width:740px;background:#14181e;border-radius:14px;padding:30px;margin:0 auto 18px;border:1px solid #30353c}
+.kind.free{color:#b7d9ff;background:#19283a}.kind.work{color:#d8bfff;background:#2a1f3d}.kind.tip{color:#9fe8c4;background:#173327}
+.comm-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:12px 0 20px;border-bottom:1px solid #2e343b;flex-wrap:wrap}.comm-head h2{margin:0 0 4px}.comm-head p{margin:0;font-size:14px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.meta-author{color:#e6e9ef;font-weight:600}
+.admin-ans{margin-top:18px;padding:14px 16px;border-radius:10px;background:#171d26;border:1px solid #384354;border-left:3px solid #efbd64}.admin-ans small{display:block;margin-bottom:6px}.empty-comm{padding:36px 0;text-align:center}
 label{display:block;font-size:14px;font-weight:630}input,textarea,select{display:block;width:100%;border-radius:7px;background:#090c10;border:1px solid #424852;color:#fff;font:400 16px/1.5 'SUIT Variable',sans-serif;padding:12px;margin:6px 0 20px}textarea{resize:vertical}textarea::placeholder{color:#9da6b1}form p{font-size:14px}.primary{background:#efbd6a;color:#17130e;border:none;font-weight:750;padding:13px 24px}button:hover{border-color:#f6cc87}.primary:hover{background:#ffd48e;color:#111}button:disabled{opacity:.5}hr{border:0;border-bottom:1px solid #444;margin:22px 0}footer{margin-top:60px;border:0;border-top:1px solid #303338}.actions{margin-top:20px}
-@media(max-width:680px){main{padding:0 18px 40px}header{padding:16px 0}.logo small,.logo i,.wave{display:none}.logo{font-size:12px;letter-spacing:1px}.open{padding:8px 10px;font-size:12px}.hero{margin:38px 0 24px}nav{gap:17px;font-size:14px}summary{grid-template-columns:auto 1fr auto;gap:10px;padding:14px 0}summary strong{grid-row:2;grid-column:1/4;font-size:17px}details .copy{padding:4px 0 22px}form,article{padding:18px}input[readonly]{font-size:13px}time{font-size:12px}h2{font-size:20px}}
+@media(max-width:680px){main{padding:0 18px 40px}header{padding:16px 0}.logo small,.logo i,.wave{display:none}.logo{font-size:12px;letter-spacing:1px}.open{padding:8px 10px;font-size:12px}.hero{margin:38px 0 24px}nav{gap:17px;font-size:14px;overflow-x:auto}summary{grid-template-columns:auto 1fr auto;gap:10px;padding:14px 0}summary strong{grid-row:2;grid-column:1/4;font-size:17px}details .copy{padding:4px 0 22px}form,article{padding:18px}.form-row{grid-template-columns:1fr}input[readonly]{font-size:13px}time{font-size:12px}h2{font-size:20px}}
 </style>
  <main><header><a href="#intro" class="logo">MASTER STUDIO <i> / </i> <small>BY ZUSTO</small></a><a href="#quick" class="open">${t('스튜디오 열기','Open studio')} ↗</a></header>
- <section class="hero"><div><small>STUDIO BOARD</small><h1>${t('소식과 문의','News & support')}</h1><p>${t('새로운 기능을 살펴보고, 작업 중 궁금한 점이나 제안을 남겨주세요.','Explore the latest releases, ask a question or suggest a feature.')}</p></div><div class="wave" aria-hidden="true">${Array.from({length:44},(_,i)=>`<i style="height:${Math.round(6+90*Math.pow(Math.sin(i*.21),2)*(.4+.6*Math.abs(Math.cos(i*.71))))}%"></i>`).join('')}</div></section>
- <nav>${[['news','board',t('공지 · 업데이트','News')],['write','board-write',t('문의 · 의견 쓰기','Write')],['check','board-check',t('답변 확인','My reply')]].map(([k,h,label])=>`<a href="#${h}" ${view===k?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
+ <section class="hero"><div><small>STUDIO BOARD</small><h1>${t('소식과 게시판','News & board')}</h1><p>${t('업데이트 소식을 확인하고, 공개 게시판에서 자유롭게 소통하거나 운영자에게 비공개 문의를 남기세요.','Follow releases, share in the public community board, or send a private message to the studio.')}</p></div><div class="wave" aria-hidden="true">${Array.from({length:44},(_,i)=>`<i style="height:${Math.round(6+90*Math.pow(Math.sin(i*.21),2)*(.4+.6*Math.abs(Math.cos(i*.71))))}%"></i>`).join('')}</div></section>
+ <nav>${[['news','board',t('공지 · 업데이트','News')],['community','board-community',t('공개 게시판','Community')],['write','board-write',t('비공개 문의','Private inquiry')],['check','board-check',t('답변 확인','My reply')]].map(([k,h,label])=>`<a href="#${h}" ${view===k?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
  <div role="status" id="msg"></div><section id="body"></section>
  <footer><a href="#intro">← ${t('홈으로','Home')}</a><a href="#help-privacy">${t('개인정보와 데이터','Privacy')}</a></footer></main>`;
  const box=q('#body'),msg=q('#msg');
@@ -22932,14 +22936,14 @@ label{display:block;font-size:14px;font-weight:630}input,textarea,select{display
   try{
    const r=await fetch('https://masterstudio-ai.shinil5858.workers.dev/hub/'+op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(15000)});
    if(!r.ok){
-    msg.textContent=r.status===404?t('접수 코드를 확인해 주세요. 접수 후 90일 동안 조회할 수 있습니다.','Check the code. Receipts expire after 90 days.'):r.status===429?t('오늘의 접수 한도에 도달했습니다. 한국 시간 자정 이후 다시 시도해 주세요.','Daily submission limit reached. Try again after midnight KST.'):t('처리할 수 없습니다. 입력 내용을 확인해 주세요.','Check your entries and try again.');
+    msg.textContent=r.status===404?t('접수 코드를 확인해 주세요. 접수 후 90일 동안 조회할 수 있습니다.','Check the code. Receipts expire after 90 days.'):r.status===429?t('오늘의 작성 한도에 도달했습니다. 한국 시간 자정 이후 다시 시도해 주세요.','Daily posting limit reached. Try again after midnight KST.'):t('처리할 수 없습니다. 입력 내용을 확인해 주세요.','Check your entries and try again.');
     return null;
    }
    const value=await r.json();msg.textContent='';return value;
   }catch{msg.textContent=t('게시판에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.','Unable to reach the board. Check your connection and try again.');return null}
  }
  if(!/^https?:$/.test(location.protocol)){
-  box.innerHTML=`<a class="primary" href="https://masterstudio.work/#${view==='write'?'board-write':view==='check'?'board-check':'board'}">${t('온라인 게시판 열기','Open online board')} ↗</a>`;return;
+  box.innerHTML=`<a class="primary" href="https://masterstudio.work/#${view==='community'?'board-community':view==='write'?'board-write':view==='check'?'board-check':'board'}">${t('온라인 게시판 열기','Open online board')} ↗</a>`;return;
  }
  if(view==='news'){
   let offset=0;
@@ -22953,8 +22957,39 @@ label{display:block;font-size:14px;font-weight:630}input,textarea,select{display
    }
   };load();return;
  }
+ if(view==='community'){
+  let offset=0,composerOpen=false;
+  box.innerHTML=`<div class="comm-head"><div><h2>${t('공개 게시판','Public community board')}</h2><p>${t('마스터링 후기, 작업 팁, 자유로운 이야기를 누구나 보고 남길 수 있습니다.','Share mastering feedback, tips, and open discussions visible to everyone.')}</p></div><button type="button" class="primary" id="commToggle">${t('글쓰기','Write post')} ✎</button></div>
+  <div id="commFormWrap" hidden><form id="commForm">
+   <div class="form-row"><label>${t('분류','Category')}<select name="kind"><option value="free">${kinds.free}</option><option value="work">${kinds.work}</option><option value="tip">${kinds.tip}</option></select></label>
+   <label>${t('닉네임 (선택)','Nickname (optional)')}<input name="author" maxlength="24" autocomplete="off" placeholder="${t('익명','Anonymous')}"></label></div>
+   <label>${t('제목','Title')}<input name="title" required maxlength="100" autocomplete="off"></label>
+   <label>${t('내용','Message')}<textarea name="body" required maxlength="3000" rows="5" placeholder="${t('누구나 볼 수 있는 공개 글입니다. 개인정보나 연락처는 적지 마세요.','This post is public. Do not include personal or contact information.')}"></textarea></label>
+   <div class="actions"><button class="primary">${t('공개로 올리기','Publish publicly')} ↗</button><button type="button" id="commCancel">${t('닫기','Cancel')}</button></div>
+  </form></div><div id="commList"></div>`;
+  const wrap=q('#commFormWrap'),listEl=q('#commList'),toggleBtn=q('#commToggle');
+  const setOpen=v=>{composerOpen=v;wrap.hidden=!v;toggleBtn.textContent=v?t('작성 닫기','Close'):t('글쓰기','Write post')+' ✎'};
+  toggleBtn.onclick=()=>setOpen(!composerOpen);
+  q('#commCancel').onclick=()=>setOpen(false);
+  const load=async()=>{
+   const result=await api('community_list',{offset});
+   if(!result){listEl.innerHTML=`<button id="commRetry">${t('다시 시도','Retry')}</button>`;q('#commRetry').onclick=load;return}
+   listEl.innerHTML=result.rows.map((r,i)=>`<details ${i===0?'open':''}><summary><span class="kind ${esc(r.kind)}">${kinds[r.kind]||esc(r.kind)}</span><strong>${esc(r.title)}</strong><time><span class="meta-author">${esc(r.author||t('익명','Anonymous'))}</span> · ${date(r)}</time></summary><div class="copy">${esc(r.body)}${r.answer?`<div class="admin-ans"><small>${t('운영자 답변','Studio reply')}</small><div>${esc(r.answer)}</div></div>`:''}</div></details>`).join('')||`<p class="empty-comm">${t('아직 공개 글이 없습니다. 첫 글을 남겨보세요!','No public posts yet. Be the first to share!')}</p>`;
+   if(offset||result.more){
+    listEl.insertAdjacentHTML('beforeend',`<div class="actions"><button id="prev" ${offset?'':'disabled'}>${t('이전','Previous')}</button><button id="next" ${result.more?'':'disabled'}>${t('다음','Next')}</button></div>`);
+    q('#prev').onclick=()=>{offset-=20;load()};q('#next').onclick=()=>{offset+=20;load()};
+   }
+  };
+  q('#commForm').onsubmit=async e=>{
+   e.preventDefault();const form=e.target,btn=form.querySelector('button.primary');if(btn.disabled)return;
+   btn.disabled=true;const res=await api('community_post',Object.fromEntries(new FormData(form)));btn.disabled=false;
+   if(!res){msg.scrollIntoView();return}
+   form.reset();setOpen(false);offset=0;await load();msg.textContent=t('공개 게시판에 등록했습니다.','Published to the community board.');
+  };
+  load();return;
+ }
  if(view==='write'){
-  box.innerHTML=`<form><h2>${t('운영자에게 보내기','Message the studio')}</h2>
+  box.innerHTML=`<form><h2>${t('운영자에게 비공개로 보내기','Message the studio privately')}</h2>
    <label>${t('분류','Category')}<select name="kind"><option value="question">${kinds.question}</option><option value="idea">${kinds.idea}</option></select></label>
    <label>${t('제목','Title')}<input name="title" required maxlength="100" autocomplete="off"></label>
    <label>${t('내용','Message')}<textarea name="body" required maxlength="3000" rows="7" placeholder="${t('오류 문의라면 기기와 브라우저, 문제가 발생한 단계를 알려주세요.','For issues, include your device, browser and steps to reproduce.')}"></textarea></label>
