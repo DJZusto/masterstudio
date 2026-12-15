@@ -6578,7 +6578,11 @@ body.pwroff .v5-tube-bay{filter:grayscale(1) brightness(.22)}
 }
 /* 옐로우 브러시드 아노다이징 메탈 (#m4 스테레오·공간, #m8 마스터 컴프레서) */
 html body[data-theme=studio] #m4,
-html body[data-theme=studio] #m8{
+body[data-theme=studio] #m8 .kgrid{
+  background:linear-gradient(180deg,rgba(255,225,139,.53),rgba(255,214,112,.58));
+  border-radius:4px;
+}
+html body[data-theme=studio] #geqSec #m8{
   background-image:linear-gradient(180deg,rgba(250,210,104,.83),rgba(223,174,63,.87)),var(--v5-face_yellow,linear-gradient(#edbd53,#d8a444))!important;
   background-size:100% 100%,360px 360px!important;
   background-repeat:no-repeat,repeat!important;
