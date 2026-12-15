@@ -7487,7 +7487,7 @@ header.top #supBtn.sup-btn:not(#_):hover{color:#ffd98a!important}
 <div id="appView">
 <header class="top">
  <div class="pwr"><button type="button" class="rocker" id="pwr" aria-pressed="true" aria-label="메인 전원 끄기" title="메인 전원"><span>I</span><span>O</span></button><span class="pwtag" aria-hidden="true">POWER</span></div>
- <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v6.7</span>
+ <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v6.8</span>
  <nav class="vtabs" aria-label="작업 화면"><a href="#intro" data-v="intro">소개</a><a href="#quick" data-v="quick" aria-current="page">퀵 마스터</a><a href="#master" data-v="master">프로 마스터링</a><a href="#daw" data-v="daw">KRONIX DAW<span class="beta-tag">BETA</span></a><a href="#stems" data-v="stems">MIXBOX</a><a href="#analyze" data-v="analyze">곡 분석</a><a href="#tools" data-v="tools">오디오 도구</a><a href="#lyric" data-v="lyric">리릭비디오</a></nav>
  <div class="file" id="fileBox" hidden><b id="fname"></b><span id="finfo"></span><button type="button" class="fdel" id="fDel" aria-label="지금 곡 지우기" title="지금 곡 지우기">✕</button><span class="fdelq" id="fDelQ" hidden role="alertdialog" aria-label="곡 지우기 확인"><span>이 곡을 지울까요? 버전과 설정도 함께 사라져요.</span><button type="button" class="fdy" id="fDelY">지우기</button><button type="button" class="fdn" id="fDelN">취소</button></span></div>
  <div class="sp"></div>
@@ -7938,7 +7938,7 @@ header.top #supBtn.sup-btn:not(#_):hover{color:#ffd98a!important}
 <footer class="i8-foot"><div class="i8-wrap">
  <img data-ms-logo alt="" width="58" height="22">
  <span class="i8-fl"><a href="#board" class="board-link"><span class="i7k">소식·문의</span><span class="i7e" translate="no">Board</span></a><a href="#intro-devices"><span class="i7k">장비</span><span class="i7e" translate="no">Gear</span></a><a href="#help"><span class="i7k">도움말</span><span class="i7e" translate="no">Help</span></a><a href="#help-privacy"><span class="i7k">개인정보와 데이터</span><span class="i7e" translate="no">Privacy &amp; Data</span></a><a href="#help-licenses"><span class="i7k">라이선스</span><span class="i7e" translate="no">Licenses</span></a></span>
- <span class="i8-by">Master Studio · By Zusto</span><span class="i8-ver" translate="no">v6.7</span>
+ <span class="i8-by">Master Studio · By Zusto</span><span class="i8-ver" translate="no">v6.8</span>
 </div></footer>
 </section>
 <div class="ms-ph" data-for="pgQuick"><h1>퀵 마스터</h1><span class="ms-ph-m">MS-9000 MINI</span><p>곡을 넣고 목적을 고르면 마스터링까지 한 번에 끝납니다.</p></div>
@@ -8973,7 +8973,7 @@ header.top #supBtn.sup-btn:not(#_):hover{color:#ffd98a!important}
  <div class="devfoot"><span>MODEL MV-1 · SERIAL Nº 0401</span><span>CINEVA · VISUAL LYRIC ENGINE</span></div>
 </div>
 
-<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v6.7</span></footer>
+<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v6.8</span></footer>
 </div>
 <div id="helpView" hidden>
  <header class="top">
@@ -15418,10 +15418,11 @@ async function aiAutoTune(opt){
 }
 /* AI DIRECTOR — 한국어·영어 자연어 멀티 의도 → 실시간 DSP 파라미터 델타 매핑 */
 function aiSnapVals(){
- return {eq0:+$('#eq0').value,eq1:+$('#eq1').value,eq2:+$('#eq2').value,eq3:+$('#eq3').value,mb0:+$('#mb0').value,mb1:+$('#mb1').value,mb2:+$('#mb2').value,glue:+$('#glue').value,sat:+$('#sat').value,air:+$('#air').value,wid:+$('#wid').value,spc:+$('#spc').value,amb:$('#amb')?+$('#amb').value:0,tra:+$('#tra').value,clip:+$('#clip').value,ds:+$('#ds').value,hpf:+$('#hpf').value,lpf:+$('#lpf').value,resAmt:$('#resAmt')?+$('#resAmt').value:0,mono:$('#mono').checked,target:tgt(),tp:+$('#tp').value};
+ return {eq0:+$('#eq0').value,eq1:+$('#eq1').value,eq2:+$('#eq2').value,eq3:+$('#eq3').value,mb0:+$('#mb0').value,mb1:+$('#mb1').value,mb2:+$('#mb2').value,glue:+$('#glue').value,sat:+$('#sat').value,air:+$('#air').value,wid:+$('#wid').value,spc:+$('#spc').value,amb:$('#amb')?+$('#amb').value:0,tra:+$('#tra').value,clip:+$('#clip').value,ds:+$('#ds').value,hpf:+$('#hpf').value,lpf:+$('#lpf').value,resAmt:$('#resAmt')?+$('#resAmt').value:0,mono:$('#mono').checked,chLift:$('#chLift')?$('#chLift').checked:false,limMode:$('#limMode')?$('#limMode').value:'trans',peq:typeof peqVals==='function'?peqVals(true):[],toneChars:(S.toneOn&&Array.isArray(S.toneChars))?S.toneChars.map(x=>({id:x.id,amt:x.amt})):[],target:tgt(),tp:+$('#tp').value};
 }
 function aiDiffVals(a,b){
  const ch=[],f1=(v,u='')=>(v>0?'+':'')+v.toFixed(1)+u;
+ const lmMap={trans:'투명',punch:'펀치',crisp:'크리스프'};
  const cmp=(k,lb,fn)=>{if(a[k]!==b[k])ch.push(`${lb} ${fn(a[k])}→${fn(b[k])}`)};
  cmp('eq0','저음 90Hz',v=>f1(v,'dB'));cmp('eq1','따뜻함 250Hz',v=>f1(v,'dB'));cmp('eq2','보컬 3.2kHz',v=>f1(v,'dB'));cmp('eq3','공기감 11kHz',v=>f1(v,'dB'));
  cmp('mb0','3밴드 저음',v=>v.toFixed(2)+':1');cmp('mb1','3밴드 중음',v=>v.toFixed(2)+':1');cmp('mb2','3밴드 고음',v=>v.toFixed(2)+':1');
@@ -15430,6 +15431,16 @@ function aiDiffVals(a,b){
  cmp('tra','타격감',v=>(v>0?'+':'')+Math.round(v)+'%');cmp('clip','소프트 클립',v=>Math.round(v)+'%');
  cmp('ds','디에서',v=>v.toFixed(1)+'dB');cmp('hpf','HPF',v=>Math.round(v)+'Hz');cmp('lpf','LPF',v=>(v/1000).toFixed(1)+'kHz');
  cmp('resAmt','공명 노치',v=>Math.round(v)+'%');cmp('mono','저음 모노',v=>v?'ON':'OFF');
+ cmp('chLift','코러스 리프트',v=>v?'ON':'OFF');cmp('limMode','리미터',v=>lmMap[v]||v);
+ if(JSON.stringify(a.peq)!==JSON.stringify(b.peq)){
+  const act=(b.peq||[]).filter(x=>Math.abs(x.g)>0.05);
+  const mLb={st:'ST',m:'M',s:'S'};
+  ch.push(act.length?'정밀EQ '+act.slice(0,2).map(x=>`${mLb[x.m]||'ST'} ${x.f>=1000?(x.f/1000).toFixed(1)+'k':Math.round(x.f)}Hz ${f1(x.g,'dB')}`).join(', '):'정밀EQ 초기화');
+ }
+ if(JSON.stringify(a.toneChars)!==JSON.stringify(b.toneChars)){
+  const tName=id=>(typeof TONE_CHARS!=='undefined'&&TONE_CHARS.find(t=>t.id===id)?.n)||id;
+  ch.push(b.toneChars&&b.toneChars.length?'톤 캐릭터 '+b.toneChars.map(x=>`${tName(x.id)} ${x.amt}%`).join(', '):'톤 캐릭터 OFF');
+ }
  if(Math.abs(a.target-b.target)>0.1)ch.push(`목표 ${a.target}→${b.target} LUFS`);
  if(Math.abs(a.tp-b.tp)>0.05)ch.push(`트루 피크 ${a.tp.toFixed(1)}→${b.tp.toFixed(1)} dBTP`);
  return ch;
@@ -15589,11 +15600,30 @@ const AI_CLOUD_URL=()=>{try{return window.MS_AI_URL||localStorage.getItem('maste
 const AI_HIST=[];
 function aiCollectMetrics(){
  const a=S.oA||{},m=S.mA||{};
+ const b=Array.isArray(a.bands)&&a.bands.length>=10?a.bands:null;
+ let shimmerDb=null,mudDb=null,hfCutoffKhz=null,lrDb=null;
+ if(b){
+  const g=typeof autoShape==='function'?autoShape().b:b;
+  const d=b.map((v,k)=>isFinite(v)&&isFinite(g[k])?v-g[k]:0);
+  shimmerDb=+Math.max(d[8],(d[8]+d[9])/2-(d[5]+d[6])/2).toFixed(1);
+  mudDb=+Math.max((d[3]+d[4])/2,(b[3]+b[4])/2-(b[2]+b[5])/2).toFixed(1);
+  hfCutoffKhz=(b[8]-b[6]<-24)?10:(b[9]-b[7]<-24||(b[9]<-60&&b[8]>-48))?14:(b[9]-b[8]<-14)?16:20;
+ }
+ if(S.orig&&S.orig.numberOfChannels>1){
+  let L=0,R=0;const x=S.orig.getChannelData(0),y=S.orig.getChannelData(1),st=Math.max(3,Math.floor(x.length/24000));
+  for(let i=0;i<x.length;i+=st){L+=x[i]*x[i];R+=y[i]*y[i]}
+  if(L>0&&R>0)lrDb=+(10*Math.log10(L/R)).toFixed(1);
+ }
+ const resRaw=(T[cur]&&T[cur].resBands)||S.resBands||[];
+ const resBands=resRaw.slice(0,3).map(r=>({f:Math.round(r.f||0),prom:+Number(r.prom||0).toFixed(1),q:+Number(r.q||4).toFixed(1)}));
+ const dgr=(T[cur]&&T[cur].dgr)||(S.orig&&T[cur]&&T[cur].oA&&typeof diagCalc==='function'?diagCalc(T[cur],S.orig):[]);
+ const plr=(a.tp!=null&&a.lufs!=null&&isFinite(a.tp-a.lufs))?+(a.tp-a.lufs).toFixed(1):null;
  return {
   genre:rv('genre'),target:tgt(),tp:+$('#tp').value,
-  orig:{lufs:a.lufs!=null?+a.lufs.toFixed(1):null,tp:a.tp!=null?+a.tp.toFixed(1):null,lra:a.lra!=null?+a.lra.toFixed(1):null,corr:a.corr!=null?+a.corr.toFixed(2):null,bands:a.bands?a.bands.map(v=>isFinite(v)?+v.toFixed(1):0):null},
+  orig:{lufs:a.lufs!=null?+a.lufs.toFixed(1):null,tp:a.tp!=null?+a.tp.toFixed(1):null,lra:a.lra!=null?+a.lra.toFixed(1):null,corr:a.corr!=null?+a.corr.toFixed(2):null,bands:b?b.map(v=>isFinite(v)?+v.toFixed(1):0):null},
   master:m.lufs!=null?{lufs:+m.lufs.toFixed(1),tp:+m.tp.toFixed(1),lra:+m.lra.toFixed(1)}:null,
-  cur:{eq0:+$('#eq0').value,eq1:+$('#eq1').value,eq2:+$('#eq2').value,eq3:+$('#eq3').value,mb0:+$('#mb0').value,mb1:+$('#mb1').value,mb2:+$('#mb2').value,glue:+$('#glue').value,sat:+$('#sat').value,air:+$('#air').value,wid:+$('#wid').value,spc:+$('#spc').value,amb:$('#amb')?+$('#amb').value:0,tra:+$('#tra').value,clip:+$('#clip').value,ds:+$('#ds').value,hpf:+$('#hpf').value,lpf:+$('#lpf').value},
+  preState:{plr,lra:a.lra!=null?+a.lra.toFixed(1):null,lrDb,shimmerDb,mudDb,hfCutoffKhz,resBands,diagFlags:Array.isArray(dgr)?dgr.map(x=>x.id):[]},
+  cur:{eq0:+$('#eq0').value,eq1:+$('#eq1').value,eq2:+$('#eq2').value,eq3:+$('#eq3').value,mb0:+$('#mb0').value,mb1:+$('#mb1').value,mb2:+$('#mb2').value,glue:+$('#glue').value,sat:+$('#sat').value,air:+$('#air').value,wid:+$('#wid').value,spc:+$('#spc').value,amb:$('#amb')?+$('#amb').value:0,tra:+$('#tra').value,clip:+$('#clip').value,ds:+$('#ds').value,hpf:+$('#hpf').value,lpf:+$('#lpf').value,resAmt:$('#resAmt')?+$('#resAmt').value:0,mono:$('#mono').checked,chLift:$('#chLift')?$('#chLift').checked:false,limMode:$('#limMode')?$('#limMode').value:'trans',peq:typeof peqVals==='function'?peqVals(true):[],toneChars:(S.toneOn&&Array.isArray(S.toneChars))?S.toneChars.map(x=>({id:x.id,amt:x.amt})):[]},
   history:AI_HIST.slice(-4)
  };
 }
@@ -15620,8 +15650,50 @@ function aiApplyCloudParams(p,opt,promptTxt){
  if(setR('#ds',p.ds,0,6,0.5)){$('#by5').checked=true;changed++}
  if(setR('#hpf',p.hpf,20,80,2)){$('#by5').checked=true;changed++}
  if(setR('#lpf',p.lpf,12000,20000,500)){$('#by5').checked=true;changed++}
- if(setR('#resAmt',p.resAmt,0,80,5)){$('#by1').checked=true;changed++}
+ if(setR('#resAmt',p.resAmt,0,80,5)){
+  $('#by1').checked=true;changed++;
+  const hasRes=((T[cur]&&T[cur].resBands&&T[cur].resBands.length)||(S.resBands&&S.resBands.length));
+  if(p.resAmt>0&&!hasRes&&S.orig&&typeof auxJob==='function'){
+   auxJob('scanRes',{chs:copies(S.orig),sr:S.sr},null,'res').then(r=>{
+    const bands=(r&&r.bands)||[];S.resBands=bands;if(T[cur])T[cur].resBands=bands;
+    if(typeof resUI==='function')resUI(bands);
+    if(bands.length){markDirty();if(typeof liveSync==='function')liveSync();}
+   }).catch(()=>{});
+  }
+ }
  if(typeof p.mono==='boolean'&&$('#mono').checked!==p.mono){$('#mono').checked=p.mono;$('#by4').checked=true;changed++}
+ if(typeof p.chLift==='boolean'&&$('#chLift')&&$('#chLift').checked!==p.chLift){$('#chLift').checked=p.chLift;if(p.chLift)$('#by4').checked=true;changed++}
+ if(typeof p.limMode==='string'&&['trans','punch','crisp'].includes(p.limMode)&&$('#limMode')&&$('#limMode').value!==p.limMode){$('#limMode').value=p.limMode;changed++}
+ if(Array.isArray(p.peq)&&p.peq.length&&typeof peqSet==='function'){
+  const curPeq=typeof peqVals==='function'?peqVals(true):[];
+  const nextPeq=[0,1,2,3].map(i=>{
+   const b=p.peq[i];
+   if(b&&typeof b==='object'&&isFinite(+b.f)&&isFinite(+b.g)){
+    return {t:['pk','ls','hs'].includes(b.t)?b.t:'pk',m:['st','m','s'].includes(b.m)?b.m:'st',f:clamp(Math.round(+b.f),20,20000),g:clamp(Math.round(+b.g*2)/2,-6,6),q:clamp(Number((+b.q||1).toFixed(1)),0.3,8)};
+   }
+   return curPeq[i]||PEQD[i];
+  });
+  if(JSON.stringify(curPeq)!==JSON.stringify(nextPeq)){
+   peqSet(nextPeq);
+   if(nextPeq.some(x=>Math.abs(x.g)>0.05))$('#by5').checked=true;
+   changed++;
+  }
+ }
+ if(Array.isArray(p.toneChars)&&typeof TONE_CHARS!=='undefined'){
+  const validIds=new Set(TONE_CHARS.map(t=>t.id));
+  const nextTc=[];const seen=new Set();
+  for(const x of p.toneChars){
+   if(!x||typeof x!=='object'||!validIds.has(x.id)||seen.has(x.id))continue;
+   seen.add(x.id);nextTc.push({id:x.id,amt:clamp(Math.round((+x.amt||55)/5)*5,0,100)});
+   if(nextTc.length>=3)break;
+  }
+  const prevTc=(S.toneOn&&Array.isArray(S.toneChars))?S.toneChars:[];
+  if(JSON.stringify(prevTc)!==JSON.stringify(nextTc)){
+   S.toneChars=nextTc;S.toneOn=nextTc.length>0;
+   if(typeof syncLibUI==='function')syncLibUI();
+   changed++;
+  }
+ }
  if(typeof p.target==='number'&&isFinite(p.target)){
   const prevT=tgt(),nv=clamp(Math.round(p.target),-23,-9),vs=String(nv);
   if(Math.abs(nv-prevT)>0.1){
@@ -15631,10 +15703,21 @@ function aiApplyCloudParams(p,opt,promptTxt){
    syncEzLoud();changed++;
   }
  }
+ if(!changed&&p.noop===true&&p.reason){
+  const sum=String(p.summary||'원곡 상태 유지 권장').slice(0,44);
+  const reason=String(p.reason).slice(0,180);
+  S.aiInfo={prompt:promptTxt||'',summary:sum,reason,changes:[],at:Date.now()};
+  if($('#qmAiLog')){$('#qmAiLog').textContent='AI · '+sum;$('#qmAiLog').hidden=false}
+  if($('#proAiLog')){$('#proAiLog').textContent='AI · '+sum;$('#proAiLog').hidden=false}
+  setAiReason(reason);
+  if(!opt.quiet)prog(100,`AI 판단: ${reason}`);
+  if(window.msTrack)msTrack('ai_director_cloud',{summary:sum,noop:true});
+  return sum;
+ }
  if(!changed)return null;
  const changes=aiDiffVals(before,aiSnapVals());
  const sum=String(p.summary||'AI 맞춤 튜닝').slice(0,44);
- const reason=String(p.reason||'').slice(0,160);
+ const reason=String(p.reason||'').slice(0,180);
  S.aiInfo={prompt:promptTxt||'',summary:sum,reason:reason||`[${sum}] 방향으로 마스터링 체인을 맞춤 튜닝했어요.`,changes,at:Date.now()};
  S.custom=true;$('#pname').textContent=`AI: ${sum}`;
  outs();drawEQ();drawBal();if(typeof drawCmp==='function')drawCmp();if(typeof updateLiveTL==='function')updateLiveTL();
@@ -15666,7 +15749,7 @@ async function aiDirectSmart(raw,opt){
   setAiReason('CLOUD AI · 곡의 음량·주파수 밸런스를 분석하고 맞춤 파라미터를 계산하는 중…');
   if($('#qmAiLog')&&!$('#pgQuick').hidden){$('#qmAiLog').textContent='CLOUD AI 분석 중…';$('#qmAiLog').hidden=false}
   try{
-   const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8500);
+   const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),9500);
    const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:txt,lang:typeof msLang==='function'?msLang():'ko',metrics:aiCollectMetrics()}),signal:ctl.signal});
    clearTimeout(tm);
    if(res.status===429)await showCloudLimit(res);
