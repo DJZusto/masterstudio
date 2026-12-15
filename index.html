@@ -10057,14 +10057,77 @@ function toneSatSample(y,st,sk,sb,t0,nrm,hp){
  const nz=st.z1+hp*(r-st.z1);st.z1=nz;
  return yd+(r-nz)*0.72;
 }
+/* 무할당 4배 오버샘플 공기감 익사이터 (TONE_HB1·TONE_HB2 2단 캐스케이드 하프밴드 FIR, ≥92dB 저지대 감쇠) */
+function toneMakeAir(){
+ return {
+  x1:new Float64Array(16),d1e:new Float64Array(16),d1o:new Float64Array(16),w1:0,
+  u2:new Float64Array(8),d2e:new Float64Array(8),d2o:new Float64Array(8),w2:0,
+  e:1e-9
+ };
+}
+function toneAirSample(v,st,a){
+ st.e+=a*(v*v-st.e);
+ const r=Math.sqrt(2*st.e)+1e-7,invR=1/r;
+ const C1=TONE_HB1,C2=TONE_HB2,x1=st.x1,d1e=st.d1e,d1o=st.d1o,u2=st.u2,d2e=st.d2e,d2o=st.d2o;
+ const w1=st.w1;
+ x1[w1]=v;
+ const u0=x1[(w1-8)&15];
+ let u1=0;for(let k=0;k<16;k++)u1+=C1[k]*x1[(w1-k)&15];
+ const nl=q=>{let h=q*invR;if(h>1.5)h=1.5;else if(h<-1.5)h=-1.5;const h2=h*h;return (2*h2-1+0.5*(4*h2*h-3*h))*r};
+ let w2=st.w2;
+ u2[w2]=u0;
+ let q0=u2[(w2-4)&7],q1=0;for(let k=0;k<8;k++)q1+=C2[k]*u2[(w2-k)&7];
+ d2e[w2]=nl(q0);d2o[w2]=nl(q1);
+ let s2=0;for(let k=0;k<8;k++)s2+=C2[k]*d2o[(w2-k)&7];
+ const v0=0.5*(d2e[(w2-3)&7]+s2);
+ w2=(w2+1)&7;
+ u2[w2]=u1;
+ q0=u2[(w2-4)&7];q1=0;for(let k=0;k<8;k++)q1+=C2[k]*u2[(w2-k)&7];
+ d2e[w2]=nl(q0);d2o[w2]=nl(q1);
+ s2=0;for(let k=0;k<8;k++)s2+=C2[k]*d2o[(w2-k)&7];
+ const v1=0.5*(d2e[(w2-3)&7]+s2);
+ st.w2=(w2+1)&7;
+ d1o[w1]=v0;d1e[w1]=v1;
+ let s1=0;for(let k=0;k<16;k++)s1+=C1[k]*d1o[(w1-k)&15];
+ st.w1=(w1+1)&15;
+ return 0.5*(d1e[(w1-8)&15]+s1);
+}
+/* Vicanek 아날로그 매칭 2차 필터 (나이퀴스트 주파수 크램핑 제거 + 부스트/컷 완전 역상 대칭) */
+function toneMatchedPk(f,Q,g,sr){
+ if(Math.abs(g)<1e-4)return [1,0,0,0,0];
+ const fc=Math.max(10,Math.min(f,sr*0.495)),w0=2*Math.PI*fc/sr;
+ const G=Math.pow(10,Math.abs(g)/20),A=Math.sqrt(G),q=Math.max(0.1,Q);
+ const al=w0/(2*q*A),a2=Math.exp(-2*al);
+ const a1=al<w0?-2*Math.exp(-al)*Math.cos(Math.sqrt(Math.max(0,w0*w0-al*al))):-2*Math.exp(-al)*Math.cosh(Math.sqrt(Math.max(0,al*al-w0*w0)));
+ const A0=(1+a1+a2)*(1+a1+a2),A1=(1-a1+a2)*(1-a1+a2),A2=-4*a2;
+ const ph0=Math.pow(Math.cos(w0*0.5),2),ph1=Math.pow(Math.sin(w0*0.5),2),ph2=4*ph0*ph1;
+ const rN=Math.PI/w0,dN=1-rN*rN,H2N=(dN*dN+Math.pow(rN*A/q,2))/(dN*dN+Math.pow(rN/(A*q),2));
+ const B0=A0,B1=A1*H2N,B2=(G*G*(A0*ph0+A1*ph1+A2*ph2)-B0*ph0-B1*ph1)/Math.max(1e-12,ph2);
+ const s0=Math.sqrt(Math.max(0,B0)),s1=Math.sqrt(Math.max(0,B1)),W=0.5*(s0+s1);
+ const b0=0.5*(W+Math.sqrt(Math.max(0,W*W+B2))),b1=0.5*(s0-s1),b2=-B2/(4*Math.max(1e-12,b0));
+ return g>=0?[b0,b1,b2,a1,a2]:[1/b0,a1/b0,a2/b0,b1/b0,b2/b0];
+}
+function toneMatchedHs(f,Q,g,sr){
+ if(Math.abs(g)<1e-4)return [1,0,0,0,0];
+ const fc=Math.max(10,Math.min(f,sr*0.495)),w0=2*Math.PI*fc/sr;
+ const G=Math.pow(10,Math.abs(g)/20),A=Math.sqrt(G),q=Math.max(0.25,Q);
+ const wp=Math.min(w0*Math.sqrt(A),Math.PI*0.92),al=wp/(2*q),a2=Math.exp(-2*al);
+ const a1=al<wp?-2*Math.exp(-al)*Math.cos(Math.sqrt(Math.max(0,wp*wp-al*al))):-2*Math.exp(-al)*Math.cosh(Math.sqrt(Math.max(0,al*al-wp*wp)));
+ const A0=(1+a1+a2)*(1+a1+a2),A1=(1-a1+a2)*(1-a1+a2),A2=-4*a2;
+ const ph0=Math.pow(Math.cos(w0*0.5),2),ph1=Math.pow(Math.sin(w0*0.5),2),ph2=4*ph0*ph1;
+ const xN=Math.PI/w0,xN2=xN*xN,nr=1-A*xN2,ni=(Math.sqrt(A)/q)*xN,dr=A-xN2;
+ const H2N=G*(nr*nr+ni*ni)/(dr*dr+ni*ni);
+ const B0=A0,B1=A1*H2N;
+ let B2=(G*(A0*ph0+A1*ph1+A2*ph2)-B0*ph0-B1*ph1)/Math.max(1e-12,ph2);
+ const s0=Math.sqrt(Math.max(0,B0)),s1=Math.sqrt(Math.max(0,B1)),W=0.5*(s0+s1);
+ const minB2=-W*W*0.999;if(B2<minB2)B2=minB2;
+ const b0=0.5*(W+Math.sqrt(Math.max(0,W*W+B2))),b1=0.5*(s0-s1),b2=-B2/(4*Math.max(1e-12,b0));
+ return g>=0?[b0,b1,b2,a1,a2]:[1/b0,a1/b0,a2/b0,b1/b0,b2/b0];
+}
 function toneHfCoef(hfRoll,sr){
  const d=hfRoll>0?(hfRoll>24?24:hfRoll):0;
  if(d<0.05)return null;
- const fc=Math.min(6500,sr*0.45);
- const A=Math.pow(10,-d/40),w=2*Math.PI*fc/sr,c=Math.cos(w),al=Math.sin(w)/(2*0.7071),sA=Math.sqrt(A);
- const b0=A*((A+1)+(A-1)*c+2*sA*al),b1=-2*A*((A-1)+(A+1)*c),b2=A*((A+1)+(A-1)*c-2*sA*al);
- const a0=(A+1)-(A-1)*c+2*sA*al,a1=2*((A-1)-(A+1)*c),a2=(A+1)-(A-1)*c-2*sA*al;
- return [b0/a0,b1/a0,b2/a0,a1/a0,a2/a0];
+ return toneMatchedHs(Math.min(6500,sr*0.45),0.7071,-d,sr);
 }
 /* 360° 바이노럴 공간음향 (고정 서라운드 + 8D 오토 회전, 무할당 링버퍼) */
 function toneMake360(sr){
@@ -10139,15 +10202,15 @@ function tone360Sample(x0,x1,sp,orb,st){
 
 
 function rbj(t,f,Q,g,sr){
+ if(t==='pk')return toneMatchedPk(f,Q,g,sr);
+ if(t==='hs')return toneMatchedHs(f,Q,g,sr);
  const A=Math.pow(10,g/40),w=2*Math.PI*Math.min(f,sr*0.49)/sr,c=Math.cos(w),al=Math.sin(w)/(2*Q),sA=Math.sqrt(A);let b0,b1,b2,a0,a1,a2;
  switch(t){
   case'lp':b0=(1-c)/2;b1=1-c;b2=b0;a0=1+al;a1=-2*c;a2=1-al;break;
   case'hp':b0=(1+c)/2;b1=-(1+c);b2=b0;a0=1+al;a1=-2*c;a2=1-al;break;
   case'bp':b0=al;b1=0;b2=-al;a0=1+al;a1=-2*c;a2=1-al;break;
   case'ap':b0=1-al;b1=-2*c;b2=1+al;a0=1+al;a1=-2*c;a2=1-al;break;
-  case'pk':b0=1+al*A;b1=-2*c;b2=1-al*A;a0=1+al/A;a1=-2*c;a2=1-al/A;break;
   case'ls':b0=A*((A+1)-(A-1)*c+2*sA*al);b1=2*A*((A-1)-(A+1)*c);b2=A*((A+1)-(A-1)*c-2*sA*al);a0=(A+1)+(A-1)*c+2*sA*al;a1=-2*((A-1)+(A+1)*c);a2=(A+1)+(A-1)*c-2*sA*al;break;
-  case'hs':b0=A*((A+1)+(A-1)*c+2*sA*al);b1=-2*A*((A-1)+(A+1)*c);b2=A*((A+1)+(A-1)*c-2*sA*al);a0=(A+1)-(A-1)*c+2*sA*al;a1=2*((A-1)-(A+1)*c);a2=(A+1)-(A-1)*c-2*sA*al;break;
  }
  return [b0/a0,b1/a0,b2/a0,a1/a0,a2/a0];
 }
@@ -10228,11 +10291,12 @@ function run(chs,sr,o,det){
   srcChs=ap?chs:chs.map(x=>new Float32Array(x));
   const tC=tone(sr,o,true);for(let c=0;c<nc;c++)filtfilt(srcChs[c],tC);
   const pL=peqMS(sr,o,true);
-  if(pL.m.length||pL.s.length){
+  if(pL.m.length||pL.s.length||(st&&o.mono)){
    if(st){
     const mm=new Float32Array(N),ss=new Float32Array(N),a=srcChs[0],b=srcChs[1];
     for(let i=0;i<N;i++){mm[i]=(a[i]+b[i])*0.5;ss[i]=(a[i]-b[i])*0.5}
     if(pL.m.length)filtfilt(mm,pL.m);if(pL.s.length)filtfilt(ss,pL.s);
+    if(o.mono)filtfilt(ss,[rbj('hp',110,S2,0,sr)]);
     for(let i=0;i<N;i++){a[i]=mm[i]+ss[i];b[i]=mm[i]-ss[i]}
    }else if(pL.m.length)filtfilt(srcChs[0],pL.m);
   }
@@ -10242,38 +10306,38 @@ function run(chs,sr,o,det){
  /* 다이내믹 EQ 슬롯: 0=3.5kHz, 1=8.5kHz (고음 거침 정리), 2=디에서(치찰음, 주파수 지정) */
  const wideDs=o.dsw===true,den=[o.clean>0,o.clean>0,o.ds>0],dmx=[(o.dynMax||[2,3])[0],(o.dynMax||[2,3])[1],o.ds||0],dynOn=den[0]||den[2];
  const BPF=[[3500,1.0,'bp'],[8500,0.8,'bp'],[Math.min(o.dsf||6500,sr*0.42),1.0,'bp']].map(([f,q,t])=>chs.map(()=>new BQ(rbj(t,f,q,0,sr))));
- const XO=chs.map(()=>xover(sr,140,4000));
+ const XO=lin?null:chs.map(()=>xover(sr,140,4000));
  /* 입력부 사이드 저역 모노화(110Hz): 새츄레이션·컴프레서 앞단에서 저역 센터 기둥을 먼저 고정해 퍼짐 원천 차단 */
- const SMONO=nc===2&&o.mono?{hp:lr4(sr,'hp',110),ap:new BQ(rbj('ap',110,S2,0,sr))}:null;
+ const SMONO=!lin&&nc===2&&o.mono?{hp:lr4(sr,'hp',110),ap:new BQ(rbj('ap',110,S2,0,sr))}:null;
  /* 리미터 전 M/S 정리: 사이드 100Hz 아래 컷(저음 모노가 꺼져 있을 때) + 가운데 200Hz 넓게 -1.5dB */
  const MSC=nc===2&&o.msc?{hp:o.mono?null:lr4(sr,'hp',100),ap:o.mono?null:new BQ(rbj('ap',100,S2,0,sr)),pk:new BQ(rbj('pk',200,0.8,-1.5,sr))}:null;
- const SW=ap&&nc===2&&(o.mono||Math.abs(o.width-1)>1e-3||o.space>0.05)?{lp:lr4(sr,'lp',120),hp:lr4(sr,'hp',120),ap:new BQ(rbj('ap',120,S2,0,sr)),sp:o.space>0.05?new BQ(rbj('hs',2800,S2,o.space,sr)):null}:null;
+ const SW=ap&&nc===2&&(o.mono||Math.abs(o.width-1)>1e-3||o.space>0.05)?{lp:lin||o.mono?null:lr4(sr,'lp',120),hp:lin||o.mono?null:lr4(sr,'hp',120),ap:lin||o.mono?null:new BQ(rbj('ap',120,S2,0,sr)),sp:o.space>0.05?new BQ(rbj('hs',2800,S2,o.space,sr)):null}:null;
  const T360=ap&&st&&o.tone&&((o.tone.sp360||0)>1e-4||(o.tone.orb360||0)>1e-4)?toneMake360(sr):null;
  const AMB=ap&&o.amb>0.001?makeAmb(sr,o.ambT||'room',o.ambD??16,o.amb):null;
  /* 마스터 컴프레서: 임계값·비율·어택·릴리즈·메이크업 게인 그대로 (5ms RMS 검출, 소프트 니) */
  const CM=ap&&o.cmp?{e:1e-12,a:tc(0.005),aA:tcK(Math.max(0.0005,o.cmp.a/1000)),aR:tcK(Math.max(0.01,o.cmp.rl/1000)),s:0,g:1,step:0,sum:0,on:0,tot:0,max:0,
   kn:o.cmp.kn??6,mx:Math.max(0,Math.min(1,o.cmp.mx??1)),mk:o.cmp.mk||0,sc:(o.cmp.sc||0)>20?chs.map(()=>[new BQ(rbj('hp',o.cmp.sc,0.5412,0,sr)),new BQ(rbj('hp',o.cmp.sc,1.3066,0,sr))]):null,d:[new Float32Array(B),new Float32Array(B)]}:null;
  const mk=()=>chs.map(()=>new Float32Array(B));
- const W=mk(),Q=mk(),LO=mk(),MI=mk(),HI=mk(),tmp=new Float32Array(B),P=new Float32Array(B),FE=new Float32Array(B),sM=new Float32Array(B),sL=new Float32Array(B),sH=new Float32Array(B);
- const dA=tc(0.002),dR=tc(0.04),dE=tc(0.008);
- let fe=1e-12;const be=[1e-12,1e-12,1e-12];
- /* 다이내믹 EQ 게인: 어택 4ms, 릴리즈 120ms로 거친 피크만 부드럽게 제어 */
- const dyn=[0,1,2].map(()=>({s:0,g:1,step:0,aA:tcK(0.004),aR:tcK(0.12),max:0,on:0,tot:0}));
- const mbT=[0.025,0.012,0.008],mbA=[0.032,0.014,0.006],mbR=[0.22,0.14,0.09];
- const mb=[0,1,2].map(k=>({e:1e-12,a:tc(mbT[k]),aA:tcK(mbA[k]),aR:tcK(mbR[k]),s:0,g:1,step:0,sum:0,on:0,tot:0}));
+ const W=mk(),Q=mk(),LO=mk(),MI=mk(),HI=mk(),tmp=new Float32Array(B),P=new Float32Array(B),FE=new Float32Array(B),FES=new Float32Array(B),sM=new Float32Array(B),sL=new Float32Array(B),sH=new Float32Array(B);
+ const dA=tc(0.002),dR=tc(0.04),dE=tc(0.008),dEs=tc(0.0015);
+ let fe=1e-12,feS=1e-12;const be=[1e-12,1e-12,1e-12];
+ /* 다이내믹 EQ 게인: 거침 정리(4ms/120ms), 디에서(0.8ms/60ms 고속 치찰음 어택) */
+ const dyn=[0,1,2].map(k=>({s:0,g:1,step:0,aA:tcK(k===2?0.0008:0.004),aR:tcK(k===2?0.06:0.12),max:0,on:0,tot:0}));
+ const mbT=[0.025,0.012,0.008],mbA=[0.032,0.014,0.006],mbR=[0.14,0.14,0.09];
+ const mb=[0,1,2].map(k=>k===0?{e:1e-12,a:tc(mbT[0]),aA:tcK(mbA[0]),aR:tcK(mbR[0]),s:0,s2:0,aA2:tcK(0.25),aR2:tcK(0.45),g:1,step:0,sum:0,on:0,tot:0}:{e:1e-12,a:tc(mbT[k]),aA:tcK(mbA[k]),aR:tcK(mbR[k]),s:0,g:1,step:0,sum:0,on:0,tot:0});
  /* 버스(글루) 컴프레서: 32ms 어택으로 킥·스네어 타격 통과, 140ms 릴리즈로 쫀쫀한 결속감 */
  const gl={e:1e-12,a:tc(0.012),aA:tcK(0.032),aR:tcK(0.14),s:0,g:1,step:0,sum:0,on:0,tot:0};
  /* 글루 검출부 저음 무시(사이드체인 HPF): 킥·베이스에 컴프가 먼저 반응해 전체가 출렁이는 것을 막는다 */
  const GSC=o.gsc>20&&o.gsc<sr*0.45?chs.map(()=>new BQ(rbj('hp',o.gsc,S2,0,sr))):null,GD=GSC?chs.map(()=>new Float32Array(B)):null;
  /* 자동 릴리즈: 짧은 피크엔 빠르게(120ms), 길게 눌린 구간엔 천천히(0.7s) 풀려 펌핑 없이 붙는다 */
  const GAUTO=o.grl==='auto';if(GAUTO){gl.aR=tcK(0.12);gl.s2=0;gl.aA2=tcK(0.3);gl.aR2=tcK(0.7)}
- /* 4x 오버샘플링 120Hz+ 배음 새츄레이션(정확히 19샘플 지연 보정) + 공기감 익사이터 + 5Hz DC 블로커 */
- const AIR=ap&&o.air>0.01?{m:0.18*o.air,a:tc(0.01),t:new Float32Array(B),c:chs.map(()=>({g:[new BQ(rbj('hp',3800,S2,0,sr)),new BQ(rbj('lp',7000,S2,0,sr))],h:[new BQ(rbj('hp',10000,0.5412,0,sr)),new BQ(rbj('hp',10000,1.3066,0,sr))],e:1e-9,p:0}))}:null;
+ /* 4x 오버샘플링 120Hz+ 배음 새츄레이션(정확히 19샘플 지연 보정) + 4x 공기감 익사이터 + 5Hz DC 블로커 */
+ const AIR=ap&&o.air>0.01?{m:0.18*o.air,a:tc(0.01),t:new Float32Array(B),c:chs.map(()=>({g:[new BQ(rbj('hp',3800,S2,0,sr)),new BQ(rbj('lp',7000,S2,0,sr))],h:[new BQ(rbj('hp',10000,0.5412,0,sr)),new BQ(rbj('hp',10000,1.3066,0,sr))],st:toneMakeAir()}))}:null;
  const SAT={k:o.sat>0?1.05*o.sat:0,b:toneSatBias(o.tone&&o.tone.even),hp:1-Math.exp(-2*Math.PI*120/sr),st:chs.map(()=>toneMakeSat())};
  const dcR=Math.exp(-2*Math.PI*5/sr),dcX=new Float64Array(nc),dcY=new Float64Array(nc);
  const satDelay=ap&&SAT.k>0?TONE_SAT_DELAY:0,totN=N+satDelay;
  const nd=Math.ceil(N/D),nk=Math.ceil(N/K);
- const log=ap?null:{b:[new Float32Array(nd),new Float32Array(nd),new Float32Array(nd)],mb:[0,1,2].map(()=>new Float32Array(nk)),glue:new Float32Array(nk),gD:new Float32Array(nd),tc:{mb:mb.map(m=>[m.aA,m.aR]),gl:GAUTO?[gl.aA,gl.aR,gl.aA2,gl.aR2]:[gl.aA,gl.aR]}};
+ const log=ap?null:{b:[new Float32Array(nd),new Float32Array(nd),new Float32Array(nd)],mb:[0,1,2].map(()=>new Float32Array(nk)),glue:new Float32Array(nk),gD:new Float32Array(nd),tc:{mb:mb.map(m=>m.aR2?[m.aA,m.aR,m.aA2,m.aR2]:[m.aA,m.aR]),gl:GAUTO?[gl.aA,gl.aR,gl.aA2,gl.aR2]:[gl.aA,gl.aR]}};
  const ctl=(m,gr,mkp)=>{m.s+=(gr<m.s?m.aA:m.aR)*(gr-m.s);m.step=(db2l(m.s+mkp)-m.g)/K;m.tot++;if(m.s<-0.1){m.on++;m.sum-=m.s}};
  const ctl2=(m,gr,mkp)=>{m.s+=(gr<m.s?m.aA:m.aR)*(gr-m.s);m.s2+=(gr<m.s2?m.aA2:m.aR2)*(gr-m.s2);const se=m.s<m.s2?m.s:m.s2;m.step=(db2l(se+mkp)-m.g)/K;m.tot++;if(se<-0.1){m.on++;m.sum-=se}};
 
@@ -10318,37 +10382,34 @@ function run(chs,sr,o,det){
 
   /* 2) 고음 거침 정리 & 디에서 (다이내믹 EQ) */
   if(dynOn){
-   for(let i=0;i<n;i++){const p=st?(x0[i]*x0[i]+x1[i]*x1[i])*0.5:x0[i]*x0[i];fe+=dE*(p-fe);FE[i]=fe}
+   for(let i=0;i<n;i++){const p=st?(x0[i]*x0[i]+x1[i]*x1[i])*0.5:x0[i]*x0[i];fe+=dE*(p-fe);FE[i]=fe;feS+=dEs*(p-feS);FES[i]=feS}
    for(let k=0;k<3;k++){if(!den[k])continue;
     for(let c=0;c<nc;c++)BPF[k][c].run(X[c],Q[c],n);
-    const q0=Q[0],q1=st?Q[1]:Q[0],d=dyn[k],mx=dmx[k],th=ap?det.dthr[k]:0,act=ap?det.act:0;let e=be[k];
+    const q0=Q[0],q1=st?Q[1]:Q[0],d=dyn[k],mx=dmx[k],th=ap?det.dthr[k]:0,act=ap?det.act:0,eC=k===2?dEs:dE,fA=k===2?FES:FE;let e=be[k];
     for(let i=0;i<n;i++){
-     const p=st?(q0[i]*q0[i]+q1[i]*q1[i])*0.5:q0[i]*q0[i];e+=dE*(p-e);
+     const p=st?(q0[i]*q0[i]+q1[i]*q1[i])*0.5:q0[i]*q0[i];e+=eC*(p-e);
      if(ap){
-      if(i%K===0){const f=pw2db(FE[i]);let cut=0;if(f>act){cut=-gc(pw2db(e)-f,th,3,k<2?3:2);cut=cut>mx?mx:cut;if(wideDs&&k===2){cut*=0.5;if(cut>3)cut=3}}
+      if(i%K===0){const f=pw2db(fA[i]);let cut=0;if(f>act){cut=-gc(pw2db(e)-f,th,3,k<2?3:2);cut=cut>mx?mx:cut;if(wideDs&&k===2){cut*=0.5;if(cut>3)cut=3}}
        d.s+=(-cut<d.s?d.aA:d.aR)*(-cut-d.s);d.step=(db2l(d.s)-d.g)/K;d.tot++;if(d.s<-0.3)d.on++;if(-d.s>d.max)d.max=-d.s}
       d.g+=d.step;
       /* 와이드 디에서: 치찰음이 감지되면 그 순간 전체 대역을 살짝 낮춘다(스플릿은 치찰 대역만) */
       if(wideDs&&k===2){x0[i]*=d.g;if(st)x1[i]*=d.g}else{const gm=d.g-1;x0[i]+=gm*q0[i];if(st)x1[i]+=gm*q1[i]}
-     }else if(i%D===0)log.b[k][(s+i)/D]=pw2db(e)-pw2db(FE[i]);
+     }else if(i%D===0)log.b[k][(s+i)/D]=pw2db(e)-pw2db(fA[i]);
     }
     be[k]=e;
    }
   }
 
-  /* 3) 4x 오버샘플링 미세 새츄레이션(120Hz+ 배음) + 2x 공기감 익사이터 + 5Hz DC 블로커 */
+  /* 3) 4x 오버샘플링 미세 새츄레이션(120Hz+ 배음) + 4x 공기감 익사이터 + 5Hz DC 블로커 */
   if(ap){
    const sk=SAT.k,sb=SAT.b,hp=SAT.hp;
    if(sk>0){const t0=toneSatT0(sk,sb),nrm=toneSatNrm(sk,t0);
     for(let c=0;c<nc;c++){const x=X[c],st=SAT.st[c];
      for(let i=0;i<n;i++)x[i]=toneSatSample(x[i],st,sk,sb,t0,nrm,hp)}}
-   if(AIR)for(let c=0;c<nc;c++){const x=X[c],t=AIR.t,C=AIR.c[c],a=AIR.a,m=AIR.m;let e=C.e,pv=C.p,ph=0;
+   if(AIR)for(let c=0;c<nc;c++){const x=X[c],t=AIR.t,C=AIR.c[c],a=AIR.a,m=AIR.m,ast=C.st;
     t.set(x.subarray(0,n));C.g[0].run(t,t,n);C.g[1].run(t,t,n);
-    for(let i=0;i<n;i++){const v=t[i],vm=0.5*(pv+v);e+=a*(v*v-e);const r=Math.sqrt(2*e)+1e-7;
-     const qm=vm/r,hm=qm>1.5?1.5:qm<-1.5?-1.5:qm,h0=(2*hm*hm-1+0.5*(4*hm*hm*hm-3*hm))*r;
-     const q=v/r,h=q>1.5?1.5:q<-1.5?-1.5:q,h1=(2*h*h-1+0.5*(4*h*h*h-3*h))*r;
-     t[i]=0.25*ph+0.5*h0+0.25*h1;ph=h1;pv=v}
-    C.p=pv;C.h[0].run(t,t,n);C.h[1].run(t,t,n);for(let i=0;i<n;i++)x[i]+=m*t[i];C.e=e}
+    for(let i=0;i<n;i++)t[i]=toneAirSample(t[i],ast,a);
+    C.h[0].run(t,t,n);C.h[1].run(t,t,n);for(let i=0;i<n;i++)x[i]+=m*t[i]}
    for(let c=0;c<nc;c++){const x=X[c];let px=dcX[c],py=dcY[c];for(let i=0;i<n;i++){const v=x[i],y=v-px+dcR*py;px=v;py=y;x[i]=y}dcX[c]=px;dcY[c]=Math.abs(py)<1e-25?0:py}
   }
 
@@ -10361,49 +10422,108 @@ function run(chs,sr,o,det){
    else if(i%K===0){log.glue[(s+i)/K]=pw2db(e);if(i%D===0)log.gD[(s+i)/D]=pw2db(e)}
   }gl.e=e}
 
-  /* 5) 3밴드 멀티밴드 압축 (LR4 140Hz / 4kHz) */
-  for(let c=0;c<nc;c++)split(XO[c],X[c],LO[c],MI[c],HI[c],tmp,n);
-  const BD=[LO,MI,HI];
-  for(let k=0;k<3;k++){
-   const m=mb[k],b0=BD[k][0],b1=st?BD[k][1]:BD[k][0],a=m.a,th=ap?det.mbT[k]:0,mk=ap?det.mbM[k]:0,r=o.mb[k];let e=m.e;
-   for(let i=0;i<n;i++){
-    const p=st?(b0[i]*b0[i]+b1[i]*b1[i])*0.5:b0[i]*b0[i];e+=a*(p-e);
-    if(ap){if(i%K===0)ctl(m,gc(pw2db(e),th,r,6),mk);m.g+=m.step;b0[i]*=m.g;if(st)b1[i]*=m.g}
-    else if(i%K===0)log.mb[k][(s+i)/K]=pw2db(e);
+  if(!lin){
+   /* 5) 3밴드 멀티밴드 압축 (LR4 140Hz / 4kHz) */
+   for(let c=0;c<nc;c++)split(XO[c],X[c],LO[c],MI[c],HI[c],tmp,n);
+   const BD=[LO,MI,HI];
+   for(let k=0;k<3;k++){
+    const m=mb[k],b0=BD[k][0],b1=st?BD[k][1]:BD[k][0],a=m.a,th=ap?det.mbT[k]:0,mk=ap?det.mbM[k]:0,r=o.mb[k];let e=m.e;
+    for(let i=0;i<n;i++){
+     const p=st?(b0[i]*b0[i]+b1[i]*b1[i])*0.5:b0[i]*b0[i];e+=a*(p-e);
+     if(ap){if(i%K===0)(k===0?ctl2:ctl)(m,gc(pw2db(e),th,r,6),mk);m.g+=m.step;b0[i]*=m.g;if(st)b1[i]*=m.g}
+     else if(i%K===0)log.mb[k][(s+i)/K]=pw2db(e);
+    }
+    m.e=e;
    }
-   m.e=e;
+   if(ap)for(let c=0;c<nc;c++){const x=X[c],a=LO[c],b=MI[c],d=HI[c];for(let i=0;i<n;i++)x[i]=a[i]+b[i]+d[i]}
+
+   /* 6) 마스터 컴프레서 (m8 + 메이크업 게인 지원) */
+   if(CM){const a=CM.a,th=o.cmp.th,r=o.cmp.r,kn=CM.kn,mx=CM.mx,mkp=CM.mk;let e=CM.e,d0=x0,d1=x1;
+    if(CM.sc){d0=CM.d[0];d0.set(x0.subarray(0,n));CM.sc[0][0].run(d0,d0,n);CM.sc[0][1].run(d0,d0,n);if(st){d1=CM.d[1];d1.set(x1.subarray(0,n));CM.sc[1][0].run(d1,d1,n);CM.sc[1][1].run(d1,d1,n)}}
+    for(let i=0;i<n;i++){
+    const p=st?(d0[i]*d0[i]+d1[i]*d1[i])*0.5:d0[i]*d0[i];e+=a*(p-e);
+    if(i%K===0){ctl(CM,gc(pw2db(e),th,r,kn),mkp);if(-CM.s>CM.max)CM.max=-CM.s}
+    const g=(1-mx)+mx*(CM.g+=CM.step);x0[i]*=g;if(st)x1[i]*=g}CM.e=e}
+
+   /* 스테레오 폭 + 120Hz 이하 모노 (o.mono 활성 시 110Hz SMONO로 저역 이미 정리됨 → 중복 올패스 생략) */
+   if(SW){
+    const kh=o.width;
+    if(o.mono){
+     for(let i=0;i<n;i++){sM[i]=(x0[i]+x1[i])*0.5;sH[i]=(x0[i]-x1[i])*0.5}
+     if(SW.sp)SW.sp.run(sH,sH,n);
+     for(let i=0;i<n;i++){const M=sM[i],sd=kh*sH[i];x0[i]=M+sd;x1[i]=M-sd}
+    }else{
+     for(let i=0;i<n;i++){sM[i]=(x0[i]+x1[i])*0.5;const sd=(x0[i]-x1[i])*0.5;sL[i]=sd;sH[i]=sd}
+     SW.ap.run(sM,sM,n);
+     SW.lp[0].run(sL,sL,n);SW.lp[1].run(sL,sL,n);SW.hp[0].run(sH,sH,n);SW.hp[1].run(sH,sH,n);
+     if(SW.sp)SW.sp.run(sH,sH,n);
+     for(let i=0;i<n;i++){const M=sM[i],sd=kh*sH[i]+sL[i];x0[i]=M+sd;x1[i]=M-sd}
+    }
+   }
+
+   /* 360° 바이노럴 공간음향 (고정 서라운드 + 8D 오토 회전) */
+   if(T360){const sp=o.tone.sp360||0,orb=o.tone.orb360||0;for(let i=0;i<n;i++){const o3=tone360Sample(x0[i],x1[i],sp,orb,T360);x0[i]=o3[0];x1[i]=o3[1]}}
+
+   /* 마스터링 전용 공간감 (260Hz 이하 저음 컷 + 프리딜레이 + 4라인 Hadamard FDN) */
+   if(AMB)AMB.run(x0,x1,n,st);
   }
-  if(ap)for(let c=0;c<nc;c++){const x=X[c],a=LO[c],b=MI[c],d=HI[c];for(let i=0;i<n;i++)x[i]=a[i]+b[i]+d[i]}
-
-  /* 6) 마스터 컴프레서 (m8 + 메이크업 게인 지원) */
-  if(CM){const a=CM.a,th=o.cmp.th,r=o.cmp.r,kn=CM.kn,mx=CM.mx,mkp=CM.mk;let e=CM.e,d0=x0,d1=x1;
-   if(CM.sc){d0=CM.d[0];d0.set(x0.subarray(0,n));CM.sc[0][0].run(d0,d0,n);CM.sc[0][1].run(d0,d0,n);if(st){d1=CM.d[1];d1.set(x1.subarray(0,n));CM.sc[1][0].run(d1,d1,n);CM.sc[1][1].run(d1,d1,n)}}
-   for(let i=0;i<n;i++){
-   const p=st?(d0[i]*d0[i]+d1[i]*d1[i])*0.5:d0[i]*d0[i];e+=a*(p-e);
-   if(i%K===0){ctl(CM,gc(pw2db(e),th,r,kn),mkp);if(-CM.s>CM.max)CM.max=-CM.s}
-   const g=(1-mx)+mx*(CM.g+=CM.step);x0[i]*=g;if(st)x1[i]*=g}CM.e=e}
-
-  /* 스테레오 폭 + 120Hz 이하 모노 */
-  if(SW){
-   for(let i=0;i<n;i++){sM[i]=(x0[i]+x1[i])*0.5;const sd=(x0[i]-x1[i])*0.5;sL[i]=sd;sH[i]=sd}
-   SW.ap.run(sM,sM,n);
-   SW.lp[0].run(sL,sL,n);SW.lp[1].run(sL,sL,n);SW.hp[0].run(sH,sH,n);SW.hp[1].run(sH,sH,n);
-   /* 공간감: 좌우 차이(사이드) 성분의 2.5kHz 위만 살짝 올려 소리가 스피커 밖으로 퍼지게. 가운데(보컬·킥)는 그대로 */
-   if(SW.sp)SW.sp.run(sH,sH,n);
-   const kl=o.mono?0:1,kh=o.width;
-   for(let i=0;i<n;i++){const M=sM[i],sd=kh*sH[i]+kl*sL[i];x0[i]=M+sd;x1[i]=M-sd}
-  }
-
-  /* 360° 바이노럴 공간음향 (고정 서라운드 + 8D 오토 회전) */
-  if(T360){const sp=o.tone.sp360||0,orb=o.tone.orb360||0;for(let i=0;i<n;i++){const o3=tone360Sample(x0[i],x1[i],sp,orb,T360);x0[i]=o3[0];x1[i]=o3[1]}}
-
-  /* 마스터링 전용 공간감 (260Hz 이하 저음 컷 + 프리딜레이 + 4라인 Hadamard FDN) */
-  if(AMB)AMB.run(x0,x1,n,st);
 
   /* 4x 새츄레이션 그룹 딜레이(19샘플) 정확히 0샘플로 보정해 제자리 기록 */
   if(satDelay>0){
    const i0=s<satDelay?satDelay-s:0,i1=Math.min(n,N+satDelay-s);
-   if(i1>i0)for(let c=0;c<nc;c++)chs[c].set(X[c].subarray(i0,i1),s+i0-satDelay);
+   if(i1>i0)for(let c=0;c<nc;c++)srcChs[c].set(X[c].subarray(i0,i1),s+i0-satDelay);
+  }else if(lin&&!ap){
+   for(let c=0;c<nc;c++)srcChs[c].set(X[c].subarray(0,n),s);
+  }
+ }
+ /* 리니어 페이즈 모드: 영위상(Zero-Phase) filtfilt 3밴드 크로스오버(|H_L|^2+|H_H|^2=1, 위상 회전 0°) + 영위상 M/S 후단 처리 */
+ if(lin){
+  const cL1=[rbj('lp',140,S2,0,sr)],cH1=[rbj('hp',140,S2,0,sr)],cL2=[rbj('lp',4000,S2,0,sr)],cH2=[rbj('hp',4000,S2,0,sr)];
+  const LOf=srcChs.map(x=>{const y=new Float32Array(x);filtfilt(y,cL1);return y});
+  const MIf=srcChs.map(x=>{const y=new Float32Array(x);filtfilt(y,cH1);return y});
+  const HIf=MIf.map(y=>{const z=new Float32Array(y);filtfilt(z,cH2);filtfilt(y,cL2);return z});
+  const BDf=[LOf,MIf,HIf];
+  for(let k=0;k<3;k++){
+   const m=mb[k],b0=BDf[k][0],b1=st?BDf[k][1]:BDf[k][0],a=m.a,th=ap?det.mbT[k]:0,mk=ap?det.mbM[k]:0,r=o.mb[k];let e=m.e;
+   for(let i=0;i<N;i++){
+    const p=st?(b0[i]*b0[i]+b1[i]*b1[i])*0.5:b0[i]*b0[i];e+=a*(p-e);
+    if(ap){if(i%K===0)(k===0?ctl2:ctl)(m,gc(pw2db(e),th,r,6),mk);m.g+=m.step;b0[i]*=m.g;if(st)b1[i]*=m.g}
+    else if(i%K===0)log.mb[k][i/K]=pw2db(e);
+   }
+   m.e=e;
+  }
+  if(ap){
+   for(let c=0;c<nc;c++){const x=srcChs[c],a=LOf[c],b=MIf[c],d=HIf[c];for(let i=0;i<N;i++)x[i]=a[i]+b[i]+d[i]}
+   if(CM){
+    for(let s=0;s<N;s+=B){
+     const n=Math.min(B,N-s),x0=srcChs[0].subarray(s,s+n),x1=st?srcChs[1].subarray(s,s+n):x0;
+     const a=CM.a,th=o.cmp.th,r=o.cmp.r,kn=CM.kn,mx=CM.mx,mkp=CM.mk;let e=CM.e,d0=x0,d1=x1;
+     if(CM.sc){d0=CM.d[0];d0.set(x0);CM.sc[0][0].run(d0,d0,n);CM.sc[0][1].run(d0,d0,n);if(st){d1=CM.d[1];d1.set(x1);CM.sc[1][0].run(d1,d1,n);CM.sc[1][1].run(d1,d1,n)}}
+     for(let i=0;i<n;i++){const p=st?(d0[i]*d0[i]+d1[i]*d1[i])*0.5:d0[i]*d0[i];e+=a*(p-e);
+      if(i%K===0){ctl(CM,gc(pw2db(e),th,r,kn),mkp);if(-CM.s>CM.max)CM.max=-CM.s}
+      const g=(1-mx)+mx*(CM.g+=CM.step);x0[i]*=g;if(st)x1[i]*=g}CM.e=e;
+    }
+   }
+   /* 리니어 페이즈 영위상 M/S 스테레오 폭 + 공간감 (미드 위상 0° 유지) */
+   if(SW){
+    const a=srcChs[0],b=srcChs[1],ss=new Float32Array(N),kh=o.width;
+    for(let i=0;i<N;i++)ss[i]=(a[i]-b[i])*0.5;
+    if(o.mono){
+     if(o.space>0.05)filtfilt(ss,[rbj('hs',2800,S2,o.space*0.5,sr)]);
+     for(let i=0;i<N;i++){const M=(a[i]+b[i])*0.5,sd=kh*ss[i];a[i]=M+sd;b[i]=M-sd}
+    }else{
+     const sLf=new Float32Array(ss);filtfilt(sLf,[rbj('lp',120,S2,0,sr)]);filtfilt(ss,[rbj('hp',120,S2,0,sr)]);
+     if(o.space>0.05)filtfilt(ss,[rbj('hs',2800,S2,o.space*0.5,sr)]);
+     for(let i=0;i<N;i++){const M=(a[i]+b[i])*0.5,sd=kh*ss[i]+sLf[i];a[i]=M+sd;b[i]=M-sd}
+    }
+   }
+   if(T360||AMB){
+    for(let s=0;s<N;s+=B){
+     const n=Math.min(B,N-s),x0=srcChs[0].subarray(s,s+n),x1=st?srcChs[1].subarray(s,s+n):x0;
+     if(T360){const sp=o.tone.sp360||0,orb=o.tone.orb360||0;for(let i=0;i<n;i++){const o3=tone360Sample(x0[i],x1[i],sp,orb,T360);x0[i]=o3[0];x1[i]=o3[1]}}
+     if(AMB)AMB.run(x0,x1,n,st);
+    }
+   }
   }
  }
  if(!ap)return log;
@@ -10465,7 +10585,7 @@ function truePeak(chs){
  let m=0;
  for(let c=0;c<chs.length;c++){
   const x=chs[c],N=x.length;let sp=0;for(let i=0;i<N;i++){const a=x[i]<0?-x[i]:x[i];if(a>sp)sp=a}
-  let mx=sp;const th=sp*0.7;
+  let mx=sp;const th=sp*0.5;
   for(let n=11;n<N-13;n++){const a=x[n]<0?-x[n]:x[n],b=x[n+1]<0?-x[n+1]:x[n+1];if(a<th&&b<th)continue;const v=isp(x,n);if(v>mx)mx=v}
   if(mx>m)m=mx;
  }
@@ -10522,31 +10642,37 @@ function box(a,M){const r=new Float64Array(M);let s=0;for(let i=0;i<a.length;i++
    회복 시간은 감쇄가 얼마나 오래 이어졌는지에 따라 rf~rs 사이에서 자동으로 바뀐다. */
 function limStage(chs,ceil,o,sc){
  const N=chs[0].length,sr=o.sr,L=Math.max(2,Math.round(sr*o.la)),req=sc.req,mn=sc.mn,dq=sc.dq,x0=chs[0],st=chs.length>1,x1=st?chs[1]:chs[0];
- const link=o.link==null?1:Math.max(0,Math.min(1,o.link));
+ const link=o.link==null?1:Math.max(0,Math.min(1,o.link)),ceilSafe=ceil*0.9999;
  const nT=32,tab=new Float64Array(nT+1);for(let k=0;k<=nT;k++)tab[k]=Math.exp(-1/(sr*(o.rf+(o.rs-o.rf)*k/nT)));
  const aAct=1-Math.exp(-1/(sr*0.4)),M1=(L>>1)+1,M2=L-M1+2;
  const solveEnv=(rArr,outArr)=>{
-  for(let i=0;i<N;i++){const p=rArr[i];rArr[i]=p>ceil?ceil/p:1}
+  for(let i=0;i<N;i++){const p=rArr[i];rArr[i]=p>ceilSafe?ceilSafe/p:1}
   let h=0,t=0;for(let i=N-1;i>=0;i--){const r=rArr[i];while(t>h&&rArr[dq[t-1]]>=r)t--;dq[t++]=i;while(dq[h]>i+L)h++;outArr[i]=rArr[dq[h]]}
-  let env=1,act=0;
-  for(let i=0;i<N;i++){const m=outArr[i];act+=aAct*((m<0.995?1:0)-act);if(m<env)env=m;else env=m+(env-m)*tab[(act*nT+0.5)|0];outArr[i]=env}
+  let envDb=0,act=0;
+  for(let i=0;i<N;i++){
+   const m=outArr[i],mDb=m<1?8.685889638065035*Math.log(m>1e-12?m:1e-12):0;
+   const grAmt=mDb<0?(-mDb>=6?1:-mDb*0.16666666666666666):0;
+   act+=aAct*(grAmt-act);
+   if(mDb<envDb)envDb=mDb;else envDb=mDb+(envDb-mDb)*tab[(act*nT+0.5)|0];
+   outArr[i]=envDb<0?Math.exp(envDb*0.11512925464970229):1;
+  }
   box(outArr,M1);box(outArr,M2);
  };
  if(!st||link>=0.995){
   for(let i=0;i<N;i++){const a=x0[i]<0?-x0[i]:x0[i],b=x1[i]<0?-x1[i]:x1[i];req[i]=a>b?a:b}
-  if(o.tp){const th=ceil*0.7;
+  if(o.tp){const th=ceil*0.5;
    for(let c=0;c<chs.length;c++){const x=chs[c];for(let n=11;n<N-13;n++){const a=x[n]<0?-x[n]:x[n],b=x[n+1]<0?-x[n+1]:x[n+1];if(a<th&&b<th)continue;
     const v=isp(x,n);if(v>req[n])req[n]=v;if(v>req[n+1])req[n+1]=v}}}
   solveEnv(req,mn);
   let mg=1,cnt=0,sum=0;const gr=o.gr,kb=gr?gr.length/N:0;
   for(let i=0;i<N;i++){const g=mn[i];if(g<mg)mg=g;if(g<0.9989){cnt++;sum+=1-g}if(gr){const b=(i*kb)|0;if(g<gr[b])gr[b]=g}
-   let v=x0[i]*g;x0[i]=v>ceil?ceil:v<-ceil?-ceil:v;if(st){v=x1[i]*g;x1[i]=v>ceil?ceil:v<-ceil?-ceil:v}}
+   x0[i]*=g;if(st)x1[i]*=g}
   return {max:-l2db(mg),pct:cnt/N,avg:cnt?-l2db(1-sum/cnt):0};
  }
  /* 스테레오 언링크 리미터: L/R 독립 엔벨로프와 링크 엔벨로프를 link(0~1) 비율로 혼합 */
  const rL=sc.rL||(sc.rL=new Float32Array(N)),rR=sc.rR||(sc.rR=new Float32Array(N)),mL=sc.mL||(sc.mL=new Float32Array(N)),mR=sc.mR||(sc.mR=new Float32Array(N));
  for(let i=0;i<N;i++){const a=x0[i]<0?-x0[i]:x0[i],b=x1[i]<0?-x1[i]:x1[i];rL[i]=a;rR[i]=b;req[i]=a>b?a:b}
- if(o.tp){const th=ceil*0.7;
+ if(o.tp){const th=ceil*0.5;
   for(let c=0;c<2;c++){const x=chs[c],rc=c?rR:rL;for(let n=11;n<N-13;n++){const a=x[n]<0?-x[n]:x[n],b=x[n+1]<0?-x[n+1]:x[n+1];if(a<th&&b<th)continue;
    const v=isp(x,n);if(v>rc[n])rc[n]=v;if(v>rc[n+1])rc[n+1]=v;if(v>req[n])req[n]=v;if(v>req[n+1])req[n+1]=v}}}
  solveEnv(req,mn);solveEnv(rL,mL);solveEnv(rR,mR);
@@ -10554,8 +10680,7 @@ function limStage(chs,ceil,o,sc){
  for(let i=0;i<N;i++){
   const gL=Math.min(1,link*mn[i]+ul*mL[i]),gR=Math.min(1,link*mn[i]+ul*mR[i]),g=gL<gR?gL:gR;
   if(g<mg)mg=g;if(g<0.9989){cnt++;sum+=1-g}if(gr){const b=(i*kb)|0;if(g<gr[b])gr[b]=g}
-  let v=x0[i]*gL;x0[i]=v>ceil?ceil:v<-ceil?-ceil:v;
-  v=x1[i]*gR;x1[i]=v>ceil?ceil:v<-ceil?-ceil:v;
+  x0[i]*=gL;x1[i]*=gR;
  }
  return {max:-l2db(mg),pct:cnt/N,avg:cnt?-l2db(1-sum/cnt):0};
 }
@@ -10567,10 +10692,16 @@ function sclip(chs,thr,res){
  const N=chs[0].length,kn=thr*(1-db2l(-1.5)),t0=thr-kn,lo=t0*0.75,M=HB4.M,P=HB4.P,L=2*M;let mx=0,cnt=0;
  const f=v=>{const a=v<0?-v:v;if(a<=t0)return 0;const y=t0+kn*Math.tanh((a-t0)/kn),d=a-y;if(d>mx*a)mx=d/a;return v<0?d:-d};
  for(const x of chs){res.fill(0);
-  for(let n=M;n<N-M;n++){const a=x[n]<0?-x[n]:x[n],b=x[n+1]<0?-x[n+1]:x[n+1];if(a<lo&&b<lo)continue;
-   const r0=f(x[n]);if(r0){res[n]+=0.25*r0;cnt++}
+  for(let n=-M;n<N+M;n++){
+   const c0=n<0?0:n>=N?N-1:n,c1=n+1<0?0:n+1>=N?N-1:n+1;
+   const a=x[c0]<0?-x[c0]:x[c0],b=x[c1]<0?-x[c1]:x[c1];if(a<lo&&b<lo)continue;
+   if(n>=0&&n<N){const r0=f(x[n]);if(r0){res[n]+=0.25*r0;cnt++}}
    const base=n-M+1;
-   for(let p=0;p<3;p++){const C=P[p];let v=0;for(let j=0;j<L;j++)v+=C[j]*x[base+j];const rp=f(v);if(rp){const h=0.25*rp;for(let j=0;j<L;j++)res[base+j]+=C[j]*h}}}
+   if(n>=M&&n<N-M){
+    for(let p=0;p<3;p++){const C=P[p];let v=0;for(let j=0;j<L;j++)v+=C[j]*x[base+j];const rp=f(v);if(rp){const h=0.25*rp;for(let j=0;j<L;j++)res[base+j]+=C[j]*h}}
+   }else{
+    for(let p=0;p<3;p++){const C=P[p];let v=0;for(let j=0;j<L;j++){const k=base+j;v+=C[j]*x[k<0?0:k>=N?N-1:k]}const rp=f(v);if(rp){const h=0.25*rp;for(let j=0;j<L;j++){const k=base+j;if(k>=0&&k<N)res[k]+=C[j]*h}}}
+   }}
   for(let n=0;n<N;n++)x[n]+=res[n]}
  return {max:-l2db(1-Math.min(0.99,mx)),pct:cnt/(N*chs.length)}}
 
@@ -10583,19 +10714,19 @@ function neutral(chs,sr,sw,mono,hpf,lpf,linPhase){
    for(const f of SUB(sr))new BQ(f).run(x,x,N);
    if(hpf>20&&hpf<sr*0.45){new BQ(rbj('hp',hpf,S2,0,sr)).run(x,x,N);new BQ(rbj('hp',hpf,S2,0,sr)).run(x,x,N)}
    if(lpf>0&&lpf<sr*0.45){new BQ(rbj('lp',lpf,S2,0,sr)).run(x,x,N);new BQ(rbj('lp',lpf,S2,0,sr)).run(x,x,N)}
-  }
-  if(mono&&nc===2)new BQ(rbj('ap',110,S2,0,sr)).run(x,x,N);
-  const X=xover(sr,140,4000),lo=new Float32Array(N),mi=new Float32Array(N),hi=new Float32Array(N),tmp=new Float32Array(N);split(X,x,lo,mi,hi,tmp,N);for(let i=0;i<N;i++)x[i]=lo[i]+mi[i]+hi[i]}
- if(sw&&nc===2){const x0=o[0],x1=o[1],sM=new Float32Array(N),sL=new Float32Array(N),sH=new Float32Array(N);for(let i=0;i<N;i++){sM[i]=(x0[i]+x1[i])*0.5;sL[i]=sH[i]=(x0[i]-x1[i])*0.5}
+   if(mono&&nc===2)new BQ(rbj('ap',110,S2,0,sr)).run(x,x,N);
+   const X=xover(sr,140,4000),lo=new Float32Array(N),mi=new Float32Array(N),hi=new Float32Array(N),tmp=new Float32Array(N);split(X,x,lo,mi,hi,tmp,N);for(let i=0;i<N;i++)x[i]=lo[i]+mi[i]+hi[i]
+  }}
+ if(!linPhase&&!mono&&sw&&nc===2){const x0=o[0],x1=o[1],sM=new Float32Array(N),sL=new Float32Array(N),sH=new Float32Array(N);for(let i=0;i<N;i++){sM[i]=(x0[i]+x1[i])*0.5;sL[i]=sH[i]=(x0[i]-x1[i])*0.5}
   new BQ(rbj('ap',120,S2,0,sr)).run(sM,sM,N);
   for(const f of lr4(sr,'lp',120))f.run(sL,sL,N);for(const f of lr4(sr,'hp',120))f.run(sH,sH,N);
   for(let i=0;i<N;i++){const M=sM[i],sd=sL[i]+sH[i];x0[i]=M+sd;x1[i]=M-sd}}
  return o}
 
-/* AI·디지털 음원 전용 프리-클리닝: 순수 동적 5.5~11kHz 쉬머 억제 (고정 LPF/컷 없이 원음 공기감·바디 100% 보존) */
+/* AI·디지털 음원 전용 프리-클리닝: 순수 동적 5.5~11kHz 쉬머 억제 (전대역 어택 정합 + 15ms 지속 게이트로 드럼 타격 오작동 방지) */
 function preClean(chs,sr){
  const N=chs[0].length,nc=chs.length;
- const atk=1-Math.exp(-1/(0.005*sr)),rel=1-Math.exp(-1/(0.065*sr)),mRel=1-Math.exp(-1/(0.08*sr));
+ const atk=1-Math.exp(-1/(0.005*sr)),rel=1-Math.exp(-1/(0.065*sr)),mRel=1-Math.exp(-1/(0.08*sr)),dAtk=1-Math.exp(-1/(0.015*sr)),dRel=1-Math.exp(-1/(0.045*sr));
  const bpC=rbj('bp',7800,0.85,0,sr);
  let maxDuck=0,sumDuck=0,cnt=0;
  const sEnv=new Float32Array(N),mEnv=new Float32Array(N),shBuf=chs.map(()=>new Float32Array(N));
@@ -10604,14 +10735,15 @@ function preClean(chs,sr){
   new BQ(bpC).run(x,sb,N);
   for(let i=0;i<N;i++){const a=sb[i]*sb[i],b=x[i]*x[i];if(a>sEnv[i])sEnv[i]=a;if(b>mEnv[i])mEnv[i]=b}
  }
- let es=0,em=0.01;
+ let es=0,em=0.01,dk=0;
  for(let i=0;i<N;i++){
   const sv=Math.sqrt(sEnv[i]),mv=Math.sqrt(mEnv[i]);
-  es+=((sv>es)?atk:rel)*(sv-es);em+=mRel*(mv-em);
-  const ratio=sv>0.002?es/(em+0.005):0,over=ratio>0.18?(ratio-0.18)/0.45:0;
-  const duck=over>0?Math.min(0.44,over*0.36):0;
-  if(duck>0){const db=-l2db(1-duck);if(db>maxDuck)maxDuck=db;sumDuck+=db;cnt++}
-  sEnv[i]=duck;
+  es+=((sv>es)?atk:rel)*(sv-es);em+=((mv>em)?atk:mRel)*(mv-em);
+  const ratio=sv>0.002?es/(em+0.005):0,over=ratio>0.22?(ratio-0.22)/0.45:0;
+  const tgt=over>0?Math.min(0.44,over*0.36):0;
+  dk+=((tgt>dk)?dAtk:dRel)*(tgt-dk);
+  if(dk>0.005){const db=-l2db(1-dk);if(db>maxDuck)maxDuck=db;sumDuck+=db;cnt++}
+  sEnv[i]=dk;
  }
  for(let c=0;c<nc;c++){
   const x=chs[c],sb=shBuf[c];
@@ -10676,14 +10808,14 @@ function applyResNotch(chs,sr,bands,amt){
   const relArr=new Float32Array(feArr.length);let be=1e-12,rCnt=0;
   for(let i=0;i<N;i++){const p=st?(q0[i]*q0[i]+q1[i]*q1[i])*0.5:q0[i]*q0[i];be+=aE*(p-be);if((i&31)===0){const idx=i>>5;relArr[idx]=feArr[idx]>-55?pw2db(be)-feArr[idx]:-99;if(feArr[idx]>-55)rCnt++}}
   const act=Array.from(relArr).filter(v=>v>-90).sort((a,b)=>a-b);
-  const thr=act.length?act[Math.floor(act.length*0.35)]-Math.min(2.0,(b.prom||3)*0.12):-22;
+  const thr=act.length?act[Math.floor(act.length*0.72)]+0.5:-18;
   const mx=Math.min(5.0,(b.maxCut||3.0)*Math.max(0,Math.min(1,amt)));
   let s=0,g=1,step=0,mxG=0,sumG=0,onG=0;
   const x0=chs[0],x1=st?chs[1]:x0;
   for(let i=0;i<N;i++){
    if((i&31)===0){
     const idx=i>>5;let cut=0;
-    if(feArr[idx]>-55){cut=-gc(relArr[idx],thr,3.5,2.5);if(cut>mx)cut=mx}
+    if(feArr[idx]>-55){cut=-gc(relArr[idx],thr,3.5,3.0);if(cut>mx)cut=mx}
     s+=(-cut<s?aA:aR)*(-cut-s);step=(db2l(s)-g)/K2;
     if(-s>mxG)mxG=-s;if(s<-0.2){sumG+=-s;onG++}
    }
@@ -11404,12 +11536,13 @@ function opts(t){
   mt:on(0)&&targetShape()?{b:Array.from(targetShape().b),s:+$('#mst').value/100*(REF?1:0.7)}:on(0)&&$('#atb').checked&&!on(6)?{b:autoShape().b,...abNow(),auto:1}:null}}
 
 /* ---------- EQ 곡선 ---------- */
-function rbj(t,f,Q,g,sr){const A=10**(g/40),w=2*Math.PI*f/sr,c=Math.cos(w),al=Math.sin(w)/(2*Q),sA=Math.sqrt(A);let b0,b1,b2,a0,a1,a2;
+function rbj(t,f,Q,g,sr){
+ if(t==='pk'){if(Math.abs(g)<1e-4)return [1,0,0,0,0];const fc=Math.max(10,Math.min(f,sr*0.495)),w0=2*Math.PI*fc/sr,G=Math.pow(10,Math.abs(g)/20),A=Math.sqrt(G),q=Math.max(0.1,Q),al=w0/(2*q*A),a2=Math.exp(-2*al),a1=al<w0?-2*Math.exp(-al)*Math.cos(Math.sqrt(Math.max(0,w0*w0-al*al))):-2*Math.exp(-al)*Math.cosh(Math.sqrt(Math.max(0,al*al-w0*w0))),A0=(1+a1+a2)*(1+a1+a2),A1=(1-a1+a2)*(1-a1+a2),A2=-4*a2,ph0=Math.pow(Math.cos(w0*0.5),2),ph1=Math.pow(Math.sin(w0*0.5),2),ph2=4*ph0*ph1,rN=Math.PI/w0,dN=1-rN*rN,H2N=(dN*dN+Math.pow(rN*A/q,2))/(dN*dN+Math.pow(rN/(A*q),2)),B0=A0,B1=A1*H2N,B2=(G*G*(A0*ph0+A1*ph1+A2*ph2)-B0*ph0-B1*ph1)/Math.max(1e-12,ph2),s0=Math.sqrt(Math.max(0,B0)),s1=Math.sqrt(Math.max(0,B1)),W=0.5*(s0+s1),b0=0.5*(W+Math.sqrt(Math.max(0,W*W+B2))),b1=0.5*(s0-s1),b2=-B2/(4*Math.max(1e-12,b0));return g>=0?[b0,b1,b2,a1,a2]:[1/b0,a1/b0,a2/b0,b1/b0,b2/b0]}
+ if(t==='hs'||(t!=='hp'&&t!=='lp'&&t!=='ls')){if(Math.abs(g)<1e-4)return [1,0,0,0,0];const fc=Math.max(10,Math.min(f,sr*0.495)),w0=2*Math.PI*fc/sr,G=Math.pow(10,Math.abs(g)/20),A=Math.sqrt(G),q=Math.max(0.25,Q),wp=Math.min(w0*Math.sqrt(A),Math.PI*0.92),al=wp/(2*q),a2=Math.exp(-2*al),a1=al<wp?-2*Math.exp(-al)*Math.cos(Math.sqrt(Math.max(0,wp*wp-al*al))):-2*Math.exp(-al)*Math.cosh(Math.sqrt(Math.max(0,al*al-wp*wp))),A0=(1+a1+a2)*(1+a1+a2),A1=(1-a1+a2)*(1-a1+a2),A2=-4*a2,ph0=Math.pow(Math.cos(w0*0.5),2),ph1=Math.pow(Math.sin(w0*0.5),2),ph2=4*ph0*ph1,xN=Math.PI/w0,xN2=xN*xN,nr=1-A*xN2,ni=(Math.sqrt(A)/q)*xN,dr=A-xN2,H2N=G*(nr*nr+ni*ni)/(dr*dr+ni*ni),B0=A0,B1=A1*H2N;let B2=(G*(A0*ph0+A1*ph1+A2*ph2)-B0*ph0-B1*ph1)/Math.max(1e-12,ph2);const s0=Math.sqrt(Math.max(0,B0)),s1=Math.sqrt(Math.max(0,B1)),W=0.5*(s0+s1),minB2=-W*W*0.999;if(B2<minB2)B2=minB2;const b0=0.5*(W+Math.sqrt(Math.max(0,W*W+B2))),b1=0.5*(s0-s1),b2=-B2/(4*Math.max(1e-12,b0));return g>=0?[b0,b1,b2,a1,a2]:[1/b0,a1/b0,a2/b0,b1/b0,b2/b0]}
+ const A=10**(g/40),w=2*Math.PI*f/sr,c=Math.cos(w),al=Math.sin(w)/(2*Q),sA=Math.sqrt(A);let b0,b1,b2,a0,a1,a2;
  if(t==='hp'){b0=(1+c)/2;b1=-(1+c);b2=b0;a0=1+al;a1=-2*c;a2=1-al}
  else if(t==='lp'){b0=(1-c)/2;b1=1-c;b2=b0;a0=1+al;a1=-2*c;a2=1-al}
- else if(t==='pk'){b0=1+al*A;b1=-2*c;b2=1-al*A;a0=1+al/A;a1=-2*c;a2=1-al/A}
- else if(t==='ls'){b0=A*((A+1)-(A-1)*c+2*sA*al);b1=2*A*((A-1)-(A+1)*c);b2=A*((A+1)-(A-1)*c-2*sA*al);a0=(A+1)+(A-1)*c+2*sA*al;a1=-2*((A-1)+(A+1)*c);a2=(A+1)+(A-1)*c-2*sA*al}
- else{b0=A*((A+1)+(A-1)*c+2*sA*al);b1=-2*A*((A-1)+(A+1)*c);b2=A*((A+1)+(A-1)*c-2*sA*al);a0=(A+1)-(A-1)*c+2*sA*al;a1=2*((A-1)-(A+1)*c);a2=(A+1)-(A-1)*c-2*sA*al}
+ else{b0=A*((A+1)-(A-1)*c+2*sA*al);b1=2*A*((A-1)-(A+1)*c);b2=A*((A+1)-(A-1)*c-2*sA*al);a0=(A+1)+(A-1)*c+2*sA*al;a1=-2*((A-1)+(A+1)*c);a2=(A+1)+(A-1)*c-2*sA*al}
  return [b0/a0,b1/a0,b2/a0,a1/a0,a2/a0]}
 function magDb(c,f,sr){const w=2*Math.PI*f/sr,cr=Math.cos(w),ci=-Math.sin(w),c2r=Math.cos(2*w),c2i=-Math.sin(2*w);
  const nr=c[0]+c[1]*cr+c[2]*c2r,ni=c[1]*ci+c[2]*c2i,dr=1+c[3]*cr+c[4]*c2r,di=c[3]*ci+c[4]*c2i;return 10*Math.log10((nr*nr+ni*ni)/(dr*dr+di*di))}
@@ -12287,9 +12420,19 @@ function id3Tag(meta){
 function wav(chs,sr,bits,meta){const n=chs[0].length,c=chs.length,bp=bits/8,len=n*c*bp,info=wavInfoChunk(meta),iLen=info?info.length:0,u=new Uint8Array(44+len+iLen),v=new DataView(u.buffer);
  const w=(o,s)=>{for(let i=0;i<s.length;i++)u[o+i]=s.charCodeAt(i)};
  w(0,'RIFF');v.setUint32(4,36+len+iLen,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,c,true);v.setUint32(24,sr,true);v.setUint32(28,sr*c*bp,true);v.setUint16(32,c*bp,true);v.setUint16(34,bits,true);w(36,'data');v.setUint32(40,len,true);
- let o=44;const E=new Float64Array(c),DM=($('#dith')||{}).value||'ns';for(let i=0;i<n;i++)for(let k=0;k<c;k++){const x=chs[k][i];
-  if(bits===16){/* TPDF 디더 + 1차 노이즈 셰이핑: 양자화 잡음을 귀가 둔한 고음 쪽으로 밀어 조용한 끝부분이 더 깨끗 */const w=x*32767-(DM==='ns'?E[k]:0),q=Math.max(-32768,Math.min(32767,Math.round(DM==='none'?w:w+Math.random()-Math.random())));E[k]=q-w;v.setInt16(o,q,true);o+=2}
-  else{const q=Math.max(-8388608,Math.min(8388607,Math.round(x*8388607)));u[o]=q&255;u[o+1]=(q>>8)&255;u[o+2]=(q>>16)&255;o+=3}}
+ let o=44;const DM=(typeof $==='function'&&$('#dith')||{}).value||'ns';
+ const NS9=[2.412,-3.370,3.937,-4.174,3.353,-2.205,1.281,-0.569,0.0847],nsE=bits===16&&DM==='ns'?Array.from({length:c},()=>new Float64Array(9)):null;let nsP=0;
+ for(let i=0;i<n;i++){
+  for(let k=0;k<c;k++){const x=chs[k][i];
+   if(bits===16){
+    let w=x*32767;
+    if(nsE){const eb=nsE[k];let fb=0;for(let m=0;m<9;m++)fb+=NS9[m]*eb[(nsP-m+9)%9];w-=fb;const q=Math.max(-32768,Math.min(32767,Math.round(w+Math.random()-Math.random())));const e=q-w;eb[(nsP+1)%9]=e>1.5?1.5:e<-1.5?-1.5:e;v.setInt16(o,q,true)}
+    else{const q=Math.max(-32768,Math.min(32767,Math.round(DM==='none'?w:w+Math.random()-Math.random())));v.setInt16(o,q,true)}
+    o+=2;
+   }else{const d=DM==='none'?0:Math.random()-Math.random(),q=Math.max(-8388608,Math.min(8388607,Math.round(x*8388607+d)));u[o]=q&255;u[o+1]=(q>>8)&255;u[o+2]=(q>>16)&255;o+=3}
+  }
+  if(nsE)nsP=(nsP+1)%9;
+ }
  if(info)u.set(info,44+len);
  return u}
 /* 순수 JS 무손실 FLAC 인코더 (RFC 9639, 16/24-bit + VORBIS_COMMENT 메타데이터) */
@@ -12320,6 +12463,8 @@ function flacEnc(chs,sr,bits=24,meta){
   parts.push(vc);
  }
  /* Audio Frames (Verbatim Subframes — 100% Bit-Exact Lossless) */
+ const DM=(typeof $==='function'&&$('#dith')||{}).value||'ns',NS9=[2.412,-3.370,3.937,-4.174,3.353,-2.205,1.281,-0.569,0.0847];
+ const nsE=bits===16&&DM==='ns'?Array.from({length:C},()=>new Float64Array(9)):null,nsP=nsE?new Int32Array(C):null;
  let fno=0;
  for(let pos=0;pos<N;pos+=B,fno++){
   const n=Math.min(B,N-pos),bsCode=n===4096?12:7,fnB=utf8Num(fno);
@@ -12332,8 +12477,10 @@ function flacEnc(chs,sr,bits=24,meta){
   for(let c=0;c<C;c++){
    frame[o++]=0x02;
    const x=chs[c];
-   if(bits===16){for(let i=0;i<n;i++){const q=Math.max(-32768,Math.min(32767,Math.round(x[pos+i]*32767)));frame[o++]=(q>>8)&255;frame[o++]=q&255}}
-   else{for(let i=0;i<n;i++){const q=Math.max(-8388608,Math.min(8388607,Math.round(x[pos+i]*8388607)));frame[o++]=(q>>16)&255;frame[o++]=(q>>8)&255;frame[o++]=q&255}}
+   if(bits===16){
+    if(nsE){const eb=nsE[c];let p=nsP[c];for(let i=0;i<n;i++){let fb=0;for(let m=0;m<9;m++)fb+=NS9[m]*eb[(p-m+9)%9];const w=x[pos+i]*32767-fb,q=Math.max(-32768,Math.min(32767,Math.round(w+Math.random()-Math.random()))),e=q-w;p=(p+1)%9;eb[p]=e>1.5?1.5:e<-1.5?-1.5:e;frame[o++]=(q>>8)&255;frame[o++]=q&255}nsP[c]=p}
+    else{for(let i=0;i<n;i++){const w=x[pos+i]*32767,q=Math.max(-32768,Math.min(32767,Math.round(DM==='none'?w:w+Math.random()-Math.random())));frame[o++]=(q>>8)&255;frame[o++]=q&255}}
+   }else{for(let i=0;i<n;i++){const d=DM==='none'?0:Math.random()-Math.random(),q=Math.max(-8388608,Math.min(8388607,Math.round(x[pos+i]*8388607+d)));frame[o++]=(q>>16)&255;frame[o++]=(q>>8)&255;frame[o++]=q&255}}
   }
   const c16=crc16(frame.subarray(0,o));frame[o++]=(c16>>8)&255;frame[o++]=c16&255;
   parts.push(frame);
@@ -13752,7 +13899,7 @@ function aiff(chs,sr){const n=chs[0].length,c=chs.length,len=n*c*3,u=new Uint8Ar
  w(0,'FORM');v.setUint32(4,46+len);w(8,'AIFF');w(12,'COMM');v.setUint32(16,18);v.setUint16(20,c);v.setUint32(22,n);v.setUint16(26,24);
  const e=Math.floor(Math.log2(sr));v.setUint16(28,16383+e);v.setUint32(30,Math.round(sr*Math.pow(2,31-e))>>>0);v.setUint32(34,0);
  w(38,'SSND');v.setUint32(42,8+len);v.setUint32(46,0);v.setUint32(50,0);
- let o=54;for(let i=0;i<n;i++)for(let k=0;k<c;k++){const q=Math.max(-8388608,Math.min(8388607,Math.round(chs[k][i]*8388607)));u[o]=(q>>16)&255;u[o+1]=(q>>8)&255;u[o+2]=q&255;o+=3}return u}
+ let o=54;const DM=(typeof $==='function'&&$('#dith')||{}).value||'ns';for(let i=0;i<n;i++)for(let k=0;k<c;k++){const d=DM==='none'?0:Math.random()-Math.random(),q=Math.max(-8388608,Math.min(8388607,Math.round(chs[k][i]*8388607+d)));u[o]=(q>>16)&255;u[o+1]=(q>>8)&255;u[o+2]=q&255;o+=3}return u}
 const SVT={w24:'24비트는 유통용 표준이에요.',w16:'16비트는 CD 규격이고 디더를 넣어 저장해요.',flac:'FLAC 24비트는 무손실 압축으로 WAV와 음질이 100% 같고 메타데이터도 함께 저장돼요.',mp3:'MP3는 범용 공유·미리 듣기용이에요. 저장 후 최고점을 다시 재요.',m4a:'M4A(AAC)는 아이폰·맥·스트리밍에 잘 맞는 고효율 압축 형식이에요.',mp4:'MP4(AAC)는 영상 편집·SNS 업로드용으로 바로 쓰기 좋은 오디오 컨테이너예요.',w32f:'32비트 플로트는 다른 프로그램에서 더 손볼 때 써요. 유통사에는 보통 24비트를 올려요.',aif:'AIFF는 맥·프로 오디오 환경에서 많이 쓰는 무손실 형식이에요.'};
 function svUI(){$('#sv').textContent=(SVT[rv('fmt')]||'')+' 고른 형식 파일로 바로 저장됩니다.'}
 for(const r of $$('input[name=fmt]'))r.addEventListener('change',svUI);svUI();
@@ -19412,14 +19559,77 @@ function toneSatSample(y,st,sk,sb,t0,nrm,hp){
  const nz=st.z1+hp*(r-st.z1);st.z1=nz;
  return yd+(r-nz)*0.72;
 }
+/* 무할당 4배 오버샘플 공기감 익사이터 (TONE_HB1·TONE_HB2 2단 캐스케이드 하프밴드 FIR, ≥92dB 저지대 감쇠) */
+function toneMakeAir(){
+ return {
+  x1:new Float64Array(16),d1e:new Float64Array(16),d1o:new Float64Array(16),w1:0,
+  u2:new Float64Array(8),d2e:new Float64Array(8),d2o:new Float64Array(8),w2:0,
+  e:1e-9
+ };
+}
+function toneAirSample(v,st,a){
+ st.e+=a*(v*v-st.e);
+ const r=Math.sqrt(2*st.e)+1e-7,invR=1/r;
+ const C1=TONE_HB1,C2=TONE_HB2,x1=st.x1,d1e=st.d1e,d1o=st.d1o,u2=st.u2,d2e=st.d2e,d2o=st.d2o;
+ const w1=st.w1;
+ x1[w1]=v;
+ const u0=x1[(w1-8)&15];
+ let u1=0;for(let k=0;k<16;k++)u1+=C1[k]*x1[(w1-k)&15];
+ const nl=q=>{let h=q*invR;if(h>1.5)h=1.5;else if(h<-1.5)h=-1.5;const h2=h*h;return (2*h2-1+0.5*(4*h2*h-3*h))*r};
+ let w2=st.w2;
+ u2[w2]=u0;
+ let q0=u2[(w2-4)&7],q1=0;for(let k=0;k<8;k++)q1+=C2[k]*u2[(w2-k)&7];
+ d2e[w2]=nl(q0);d2o[w2]=nl(q1);
+ let s2=0;for(let k=0;k<8;k++)s2+=C2[k]*d2o[(w2-k)&7];
+ const v0=0.5*(d2e[(w2-3)&7]+s2);
+ w2=(w2+1)&7;
+ u2[w2]=u1;
+ q0=u2[(w2-4)&7];q1=0;for(let k=0;k<8;k++)q1+=C2[k]*u2[(w2-k)&7];
+ d2e[w2]=nl(q0);d2o[w2]=nl(q1);
+ s2=0;for(let k=0;k<8;k++)s2+=C2[k]*d2o[(w2-k)&7];
+ const v1=0.5*(d2e[(w2-3)&7]+s2);
+ st.w2=(w2+1)&7;
+ d1o[w1]=v0;d1e[w1]=v1;
+ let s1=0;for(let k=0;k<16;k++)s1+=C1[k]*d1o[(w1-k)&15];
+ st.w1=(w1+1)&15;
+ return 0.5*(d1e[(w1-8)&15]+s1);
+}
+/* Vicanek 아날로그 매칭 2차 필터 (나이퀴스트 주파수 크램핑 제거 + 부스트/컷 완전 역상 대칭) */
+function toneMatchedPk(f,Q,g,sr){
+ if(Math.abs(g)<1e-4)return [1,0,0,0,0];
+ const fc=Math.max(10,Math.min(f,sr*0.495)),w0=2*Math.PI*fc/sr;
+ const G=Math.pow(10,Math.abs(g)/20),A=Math.sqrt(G),q=Math.max(0.1,Q);
+ const al=w0/(2*q*A),a2=Math.exp(-2*al);
+ const a1=al<w0?-2*Math.exp(-al)*Math.cos(Math.sqrt(Math.max(0,w0*w0-al*al))):-2*Math.exp(-al)*Math.cosh(Math.sqrt(Math.max(0,al*al-w0*w0)));
+ const A0=(1+a1+a2)*(1+a1+a2),A1=(1-a1+a2)*(1-a1+a2),A2=-4*a2;
+ const ph0=Math.pow(Math.cos(w0*0.5),2),ph1=Math.pow(Math.sin(w0*0.5),2),ph2=4*ph0*ph1;
+ const rN=Math.PI/w0,dN=1-rN*rN,H2N=(dN*dN+Math.pow(rN*A/q,2))/(dN*dN+Math.pow(rN/(A*q),2));
+ const B0=A0,B1=A1*H2N,B2=(G*G*(A0*ph0+A1*ph1+A2*ph2)-B0*ph0-B1*ph1)/Math.max(1e-12,ph2);
+ const s0=Math.sqrt(Math.max(0,B0)),s1=Math.sqrt(Math.max(0,B1)),W=0.5*(s0+s1);
+ const b0=0.5*(W+Math.sqrt(Math.max(0,W*W+B2))),b1=0.5*(s0-s1),b2=-B2/(4*Math.max(1e-12,b0));
+ return g>=0?[b0,b1,b2,a1,a2]:[1/b0,a1/b0,a2/b0,b1/b0,b2/b0];
+}
+function toneMatchedHs(f,Q,g,sr){
+ if(Math.abs(g)<1e-4)return [1,0,0,0,0];
+ const fc=Math.max(10,Math.min(f,sr*0.495)),w0=2*Math.PI*fc/sr;
+ const G=Math.pow(10,Math.abs(g)/20),A=Math.sqrt(G),q=Math.max(0.25,Q);
+ const wp=Math.min(w0*Math.sqrt(A),Math.PI*0.92),al=wp/(2*q),a2=Math.exp(-2*al);
+ const a1=al<wp?-2*Math.exp(-al)*Math.cos(Math.sqrt(Math.max(0,wp*wp-al*al))):-2*Math.exp(-al)*Math.cosh(Math.sqrt(Math.max(0,al*al-wp*wp)));
+ const A0=(1+a1+a2)*(1+a1+a2),A1=(1-a1+a2)*(1-a1+a2),A2=-4*a2;
+ const ph0=Math.pow(Math.cos(w0*0.5),2),ph1=Math.pow(Math.sin(w0*0.5),2),ph2=4*ph0*ph1;
+ const xN=Math.PI/w0,xN2=xN*xN,nr=1-A*xN2,ni=(Math.sqrt(A)/q)*xN,dr=A-xN2;
+ const H2N=G*(nr*nr+ni*ni)/(dr*dr+ni*ni);
+ const B0=A0,B1=A1*H2N;
+ let B2=(G*(A0*ph0+A1*ph1+A2*ph2)-B0*ph0-B1*ph1)/Math.max(1e-12,ph2);
+ const s0=Math.sqrt(Math.max(0,B0)),s1=Math.sqrt(Math.max(0,B1)),W=0.5*(s0+s1);
+ const minB2=-W*W*0.999;if(B2<minB2)B2=minB2;
+ const b0=0.5*(W+Math.sqrt(Math.max(0,W*W+B2))),b1=0.5*(s0-s1),b2=-B2/(4*Math.max(1e-12,b0));
+ return g>=0?[b0,b1,b2,a1,a2]:[1/b0,a1/b0,a2/b0,b1/b0,b2/b0];
+}
 function toneHfCoef(hfRoll,sr){
  const d=hfRoll>0?(hfRoll>24?24:hfRoll):0;
  if(d<0.05)return null;
- const fc=Math.min(6500,sr*0.45);
- const A=Math.pow(10,-d/40),w=2*Math.PI*fc/sr,c=Math.cos(w),al=Math.sin(w)/(2*0.7071),sA=Math.sqrt(A);
- const b0=A*((A+1)+(A-1)*c+2*sA*al),b1=-2*A*((A-1)+(A+1)*c),b2=A*((A+1)+(A-1)*c-2*sA*al);
- const a0=(A+1)-(A-1)*c+2*sA*al,a1=2*((A-1)-(A+1)*c),a2=(A+1)-(A-1)*c-2*sA*al;
- return [b0/a0,b1/a0,b2/a0,a1/a0,a2/a0];
+ return toneMatchedHs(Math.min(6500,sr*0.45),0.7071,-d,sr);
 }
 /* 360° 바이노럴 공간음향 (고정 서라운드 + 8D 오토 회전, 무할당 링버퍼) */
 function toneMake360(sr){
@@ -19494,15 +19704,15 @@ function tone360Sample(x0,x1,sp,orb,st){
 
  function rbj(t,f,Q,g){
   if(t==='byp'||f<=0||f>=sr*0.48)return BYP;
+  if(t==='pk')return toneMatchedPk(f,Q,g,sr);
+  if(t==='hs')return toneMatchedHs(f,Q,g,sr);
   const A=Math.pow(10,g/40),w=2*Math.PI*Math.min(f,sr*0.49)/sr,c=Math.cos(w),al=Math.sin(w)/(2*Q),sA=Math.sqrt(A);let b0,b1,b2,a0,a1,a2;
   switch(t){
    case'lp':b0=(1-c)/2;b1=1-c;b2=b0;a0=1+al;a1=-2*c;a2=1-al;break;
    case'hp':b0=(1+c)/2;b1=-(1+c);b2=b0;a0=1+al;a1=-2*c;a2=1-al;break;
    case'bp':b0=al;b1=0;b2=-al;a0=1+al;a1=-2*c;a2=1-al;break;
    case'ap':b0=1-al;b1=-2*c;b2=1+al;a0=1+al;a1=-2*c;a2=1-al;break;
-   case'pk':b0=1+al*A;b1=-2*c;b2=1-al*A;a0=1+al/A;a1=-2*c;a2=1-al/A;break;
    case'ls':b0=A*((A+1)-(A-1)*c+2*sA*al);b1=2*A*((A-1)-(A+1)*c);b2=A*((A+1)-(A-1)*c-2*sA*al);a0=(A+1)+(A-1)*c+2*sA*al;a1=-2*((A-1)+(A+1)*c);a2=(A+1)+(A-1)*c-2*sA*al;break;
-   case'hs':b0=A*((A+1)+(A-1)*c+2*sA*al);b1=-2*A*((A-1)+(A+1)*c);b2=A*((A+1)+(A-1)*c-2*sA*al);a0=(A+1)-(A-1)*c+2*sA*al;a1=2*((A-1)-(A+1)*c);a2=(A+1)-(A-1)*c-2*sA*al;break;
    default:return BYP;
   }
   return [b0/a0,b1/a0,b2/a0,a1/a0,a2/a0];
@@ -19563,20 +19773,42 @@ function tone360Sample(x0,x1,sp,orb,st){
   for(let k=0;k<4;k++){ambB[k].fill(0);ambI[k]=0;ambLp[k]=0}
  }
  ambCfg('room',16);
- const dE=tc(0.008),dSlow=tcK(1.2),airA=tc(0.01),satHp=1-Math.exp(-2*Math.PI*120/sr);
+ const dE=tc(0.008),dEs=tc(0.0015),dSlow=tcK(1.2),airA=tc(0.01),satHp=1-Math.exp(-2*Math.PI*120/sr);
  const trC={fa:tc(0.0008),sa:tc(0.025),rl:tc(0.15),fr:tc(0.03),srl:tc(0.4),smA:tc(0.0004),smR:tc(0.004),dc:1-Math.exp(-2*Math.PI*25/sr)};
- const mbT=[0.025,0.012,0.008],mbA=[0.032,0.014,0.006],mbR=[0.22,0.14,0.09];
- const mb=[0,1,2].map(k=>({e:1e-12,a:tc(mbT[k]),aA:tcK(mbA[k]),aR:tcK(mbR[k]),s:0,g:1,step:0}));
+ const mbT=[0.025,0.012,0.008],mbA=[0.032,0.014,0.006],mbR=[0.14,0.14,0.09];
+ const mb=[0,1,2].map(k=>k===0?{e:1e-12,a:tc(mbT[0]),aA:tcK(mbA[0]),aR:tcK(mbR[0]),s:0,s2:0,aA2:tcK(0.25),aR2:tcK(0.45),g:1,step:0}:{e:1e-12,a:tc(mbT[k]),aA:tcK(mbA[k]),aR:tcK(mbR[k]),s:0,g:1,step:0});
  const gl={e:1e-12,a:tc(0.012),aA:tcK(0.032),aR:tcK(0.14),s:0,g:1,step:0,s2:0,aA2:tcK(0.3),aR2:tcK(0.7)};
  const glRF=tcK(0.14),glRA=tcK(0.12);let gscOn=false,glAuto=false;
  const cm={e:1e-12,a:tc(0.005),aA:tcK(0.01),aR:tcK(0.15),s:0,g:1,step:0};
- const dyn=[0,1,2].map(()=>({e:1e-12,base:-18,s:0,g:1,step:0,aA:tcK(0.004),aR:tcK(0.12)}));
+ const dyn=[0,1,2].map(k=>({e:1e-12,base:-18,s:0,g:1,step:0,aA:tcK(k===2?0.0008:0.004),aR:tcK(k===2?0.06:0.12)}));
  const resSt=[0,1,2].map(()=>({e:1e-12,base:-22,s:0,g:1,step:0,aA:tcK(0.005),aR:tcK(0.09),max:0,on:false}));
- const satSt=[toneMakeSat(),toneMakeSat()],t360=toneMake360(sr),airE=[1e-9,1e-9],airP=[0,0],airH=[0,0],trS={e1:0,e2:0,e3:0,e4:0,g:1,tg:1,dc0:0,dc1:0};
+ const satSt=[toneMakeSat(),toneMakeSat()],airSt=[toneMakeAir(),toneMakeAir()],t360=toneMake360(sr),trS={e1:0,e2:0,e3:0,e4:0,g:1,tg:1,dc0:0,dc1:0};
  const dcR=Math.exp(-2*Math.PI*5/sr);let dcX0=0,dcY0=0,dcX1=0,dcY1=0;
- const shC={atk:tc(0.005),rel:tc(0.065),mRel:tc(0.08)};let shEs=0,shEm=0.01;
- let fe=1e-12,limEnv=1,limEnvL=1,limEnvR=1,limAct=0,clEnv=0,cnt=0;
- const limAtk=tc(0.0004),limActC=tc(0.4),smP=tc(0.012),clEnvC=tc(0.35);
+ const shC={atk:tc(0.005),rel:tc(0.065),mRel:tc(0.08),dAtk:tc(0.015),dRel:tc(0.045)};let shEs=0,shEm=0.01,shDk=0;
+ let fe=1e-12,feS=1e-12,clEnv=0,clX0=0,clF0=0,clX1=0,clF1=0,clWas=0,clPrevThr=0,cnt=0;
+ const limActC=tc(0.4),smP=tc(0.012),clEnvC=tc(0.35);
+ /* 1.5ms 룩어헤드 리미터: O(1) 단조 덱 + 로그(dB) 자동 릴리즈 + 박스카 어택 스무더(하드클립 0) */
+ const limLa=Math.max(8,Math.round(sr*0.0015)),limCap=limLa+2;
+ const limDL=new Float32Array(limLa),limDR=new Float32Array(limLa);let limW=0;
+ const mkLimTr=()=>{
+  const dI=new Int32Array(limCap),dV=new Float32Array(limCap),bx=new Float64Array(limLa).fill(1);
+  let h=0,t=0,envDb=0,act=0,bxS=limLa,bxI=0;
+  return (pk,ceSafe,rf,rs,idx)=>{
+   while(t!==h){const p=(t-1+limCap)%limCap;if(dV[p]<=pk)t=p;else break}
+   dI[t]=idx;dV[t]=pk;t=(t+1)%limCap;
+   const expIdx=idx-limLa;
+   while(h!==t&&dI[h]<=expIdx)h=(h+1)%limCap;
+   const wPk=dV[h],m=wPk>ceSafe?ceSafe/wPk:1;
+   const mDb=m<1?8.685889638065035*Math.log(m>1e-12?m:1e-12):0;
+   const grAmt=mDb<0?(-mDb>=6?1:-mDb*0.16666666666666666):0;
+   act+=limActC*(grAmt-act);
+   if(mDb<envDb)envDb=mDb;else envDb=mDb+(envDb-mDb)*Math.exp(-1/(sr*(rf+(rs-rf)*act)));
+   const env=envDb<0?Math.exp(envDb*0.11512925464970229):1;
+   bxS+=env-bx[bxI];bx[bxI]=env;if(++bxI>=limLa){bxI=0;let s=0;for(let j=0;j<limLa;j++)s+=bx[j];bxS=s}
+   return bxS/limLa;
+  };
+ };
+ const limTrM=mkLimTr(),limTrL=mkLimTr(),limTrR=mkLimTr();
  const mPk={dyn:[0,0,0],mb:[0,0,0],glue:0,cmp:0,lim:0,clip:0};
 
  let P={eq:[0,0,0,0],clean:0,dynMax:[2,3],resAmt:0,resBands:null,shimmer:false,mb:[1,1,1],glue:1,width:1,mono:false,space:0,amb:0,ambD:16,ambT:'room',chorusLift:false,limMode:'trans',limLink:1,st1:3,clip:0,sat:0,air:0,hpf:0,lpf:0,ds:0,dsf:6500,ig:0,trim:0,target:-14,tp:-1,norm:true,origI:-14,tr:null,cmp:null,peq:null,geq:null,tone:null,match:null,lrG:[1,1]};
@@ -19635,8 +19867,8 @@ function tone360Sample(x0,x1,sp,orb,st){
   const dsWide=o.dsw===true;
   const den0=o.clean>0,den2=o.ds>0,dmx0=(o.dynMax||[2,3])[0],dmx1=(o.dynMax||[2,3])[1],dmx2=o.ds||0;
   const lmP={trans:[0.04,0.28,0],punch:[0.022,0.16,0.05],crisp:[0.03,0.21,0.12]}[o.limMode||'trans']||[0.04,0.28,0];
-  const limRelF=tc(lmP[0]),limRelS=tc(lmP[1]),lLink=o.limLink==null?1:Math.max(0,Math.min(1,o.limLink));
-  const ce=db2l((o.tp??-1)-0.15),cl=Math.max(0,Math.min(1,(o.clip||0)+lmP[2])),clThr=cl>0?db2l((o.tp??-1)-0.15-3.2*cl):10,clKn=clThr*0.18;
+  const limRf=lmP[0],limRs=lmP[1],lLink=o.limLink==null?1:Math.max(0,Math.min(1,o.limLink));
+  const ce=db2l((o.tp??-1)-0.15),ceSafe=ce*0.9999,cl=Math.max(0,Math.min(1,(o.clip||0)+lmP[2])),clThr=cl>0?db2l((o.tp??-1)-0.15-3.2*cl):10,clKn=clThr*0.18;
   const trA=o.tr?o.tr.a||0:0,trSv=o.tr?o.tr.s||0:0;
   const cmTh=cmOn?o.cmp.th:-20,cmRa=cmOn?o.cmp.r:1,cmKn=cmOn?(o.cmp.kn??6):6,cmMk=cmOn?(o.cmp.mk||0):0;
   const kl=o.mono?0:1,clLiftK=(o.target??-14)>-11.5?0.041:0.0777;
@@ -19651,10 +19883,11 @@ function tone360Sample(x0,x1,sp,orb,st){
    if(shOn){
     const sb0=F.shBp[0].step(x0),sb1=F.shBp[1].step(x1);
     const sv=Math.max(sb0<0?-sb0:sb0,sb1<0?-sb1:sb1),mv=Math.max(x0<0?-x0:x0,x1<0?-x1:x1);
-    shEs+=(sv>shEs?shC.atk:shC.rel)*(sv-shEs);shEm+=shC.mRel*(mv-shEm);
-    const ratio=sv>0.002?shEs/(shEm+0.005):0,over=ratio>0.18?(ratio-0.18)/0.45:0;
-    const duck=over>0?Math.min(0.44,over*0.36):0;
-    x0-=sb0*duck;x1-=sb1*duck;
+    shEs+=(sv>shEs?shC.atk:shC.rel)*(sv-shEs);shEm+=(mv>shEm?shC.atk:shC.mRel)*(mv-shEm);
+    const ratio=sv>0.002?shEs/(shEm+0.005):0,over=ratio>0.22?(ratio-0.22)/0.45:0;
+    const tgtDk=over>0?Math.min(0.44,over*0.36):0;
+    shDk+=(tgtDk>shDk?shC.dAtk:shC.dRel)*(tgtDk-shDk);
+    x0-=sb0*shDk;x1-=sb1*shDk;
    }
 
    /* 트랜지언트 셰이퍼 */
@@ -19694,13 +19927,13 @@ function tone360Sample(x0,x1,sp,orb,st){
 
    /* 다이내믹 EQ + 디에서 */
    if(den0||den2){
-    const pF=(x0*x0+x1*x1)*0.5;fe+=dE*(pF-fe);
+    const pF=(x0*x0+x1*x1)*0.5;fe+=dE*(pF-fe);feS+=dEs*(pF-feS);
     for(let k=0;k<3;k++){
      if((k<2&&!den0)||(k===2&&!den2))continue;
      const q0=F.bpf[k][0].step(x0),q1=F.bpf[k][1].step(x1),d=dyn[k];
-     d.e+=dE*((q0*q0+q1*q1)*0.5-d.e);
+     d.e+=(k===2?dEs:dE)*((q0*q0+q1*q1)*0.5-d.e);
      if((cnt&31)===0){
-      const fDb=pw2db(fe),rel=pw2db(d.e)-fDb;
+      const fDb=pw2db(k===2?feS:fe),rel=pw2db(d.e)-fDb;
       if(fDb>-55){d.base+=dSlow*(rel-d.base);const marg=k<2?3.5:Math.max(1,4.5-0.45*dmx2);
        let cut=-gc(rel,d.base+marg,3,k<2?3:2);const mx=k===0?dmx0:k===1?dmx1:dmx2;if(cut>mx)cut=mx;if(dsWide&&k===2){cut*=0.5;if(cut>3)cut=3}
        d.s+=(-cut<d.s?d.aA:d.aR)*(-cut-d.s)}else d.s+=d.aR*(0-d.s);
@@ -19717,30 +19950,23 @@ function tone360Sample(x0,x1,sp,orb,st){
      d.e+=dE*((q0*q0+q1*q1)*0.5-d.e);
      if((cnt&31)===0){
       const fDb=pw2db(fe),rel=pw2db(d.e)-fDb;
-      if(fDb>-55){d.base+=dSlow*(rel-d.base);let cut=-gc(rel,d.base-0.6,3.5,2.5);if(cut>d.max)cut=d.max;d.s+=(-cut<d.s?d.aA:d.aR)*(-cut-d.s)}else d.s+=d.aR*(0-d.s);
+      if(fDb>-55){d.base+=dSlow*(rel-d.base);let cut=-gc(rel,d.base+1.5,3.5,3.0);if(cut>d.max)cut=d.max;d.s+=(-cut<d.s?d.aA:d.aR)*(-cut-d.s)}else d.s+=d.aR*(0-d.s);
       d.step=(db2l(d.s)-d.g)/K;
      }
      d.g+=d.step;const gm=d.g-1;x0+=gm*q0;x1+=gm*q1;
     }
    }
 
-   /* 4x 오버샘플링 미세 배음(120Hz+ 테이프·진공관 포화) + 2x 공기감 익사이터 + 5Hz DC 블로커 */
+   /* 4x 오버샘플링 미세 배음(120Hz+ 테이프·진공관 포화) + 4x 공기감 익사이터 + 5Hz DC 블로커 */
    if(sm.sat>1e-4){
     const sk=sm.sat,sb=toneSatBias(sm.even),t0=toneSatT0(sk,sb),nrm=toneSatNrm(sk,t0);
     x0=toneSatSample(x0,satSt[0],sk,sb,t0,nrm,satHp);
     x1=toneSatSample(x1,satSt[1],sk,sb,t0,nrm,satHp);
    }
    if(airOn){
-    let a0=F.airG[0][1].step(F.airG[0][0].step(x0));airE[0]+=airA*(a0*a0-airE[0]);
-    let ar0=Math.sqrt(2*airE[0])+1e-7,am0=0.5*(airP[0]+a0),qm0=am0/ar0;if(qm0>1.5)qm0=1.5;else if(qm0<-1.5)qm0=-1.5;
-    let q0=a0/ar0;if(q0>1.5)q0=1.5;else if(q0<-1.5)q0=-1.5;
-    const ha0=(2*qm0*qm0-1+0.5*(4*qm0*qm0*qm0-3*qm0))*ar0,hb0=(2*q0*q0-1+0.5*(4*q0*q0*q0-3*q0))*ar0;
-    a0=F.airH[0][1].step(F.airH[0][0].step(0.25*airH[0]+0.5*ha0+0.25*hb0));airH[0]=hb0;airP[0]=a0;x0+=sm.air*a0;
-    let a1=F.airG[1][1].step(F.airG[1][0].step(x1));airE[1]+=airA*(a1*a1-airE[1]);
-    let ar1=Math.sqrt(2*airE[1])+1e-7,am1=0.5*(airP[1]+a1),qm1=am1/ar1;if(qm1>1.5)qm1=1.5;else if(qm1<-1.5)qm1=-1.5;
-    let q1=a1/ar1;if(q1>1.5)q1=1.5;else if(q1<-1.5)q1=-1.5;
-    const ha1=(2*qm1*qm1-1+0.5*(4*qm1*qm1*qm1-3*qm1))*ar1,hb1=(2*q1*q1-1+0.5*(4*q1*q1*q1-3*q1))*ar1;
-    a1=F.airH[1][1].step(F.airH[1][0].step(0.25*airH[1]+0.5*ha1+0.25*hb1));airH[1]=hb1;airP[1]=a1;x1+=sm.air*a1;
+    const a0=F.airH[0][1].step(F.airH[0][0].step(toneAirSample(F.airG[0][1].step(F.airG[0][0].step(x0)),airSt[0],airA)));
+    const a1=F.airH[1][1].step(F.airH[1][0].step(toneAirSample(F.airG[1][1].step(F.airG[1][0].step(x1)),airSt[1],airA)));
+    x0+=sm.air*a0;x1+=sm.air*a1;
    }
    {const y0=x0-dcX0+dcR*dcY0;dcX0=x0;dcY0=Math.abs(y0)<1e-25?0:y0;x0=y0;const y1=x1-dcX1+dcR*dcY1;dcX1=x1;dcY1=Math.abs(y1)<1e-25?0:y1;x1=y1}
 
@@ -19756,7 +19982,7 @@ function tone360Sample(x0,x1,sp,orb,st){
    const bP=[(lo0*lo0+lo1*lo1)*0.5,(mi0*mi0+mi1*mi1)*0.5,(hi0*hi0+hi1*hi1)*0.5],bR=[mbR0,mbR1,mbR2];
    for(let k=0;k<3;k++){
     const m=mb[k];m.e+=m.a*(bP[k]-m.e);
-    if((cnt&31)===0){const gr=gc(pw2db(m.e),mbThr[k],bR[k],6);m.s+=(gr<m.s?m.aA:m.aR)*(gr-m.s);m.step=(db2l(m.s+mbMkp[k])-m.g)/K;if(-m.s>mPk.mb[k])mPk.mb[k]=-m.s}
+    if((cnt&31)===0){const gr=gc(pw2db(m.e),mbThr[k],bR[k],6);m.s+=(gr<m.s?m.aA:m.aR)*(gr-m.s);let se=m.s;if(k===0){m.s2+=(gr<m.s2?m.aA2:m.aR2)*(gr-m.s2);if(m.s2<se)se=m.s2}m.step=(db2l(se+mbMkp[k])-m.g)/K;if(-se>mPk.mb[k])mPk.mb[k]=-se}
     m.g+=m.step;
    }
    x0=lo0*mb[0].g+mi0*mb[1].g+hi0*mb[2].g;x1=lo1*mb[0].g+mi1*mb[1].g+hi1*mb[2].g;
@@ -19813,25 +20039,31 @@ function tone360Sample(x0,x1,sp,orb,st){
    /* 출력 게인 + 소프트 클리퍼 + 캐릭터/언링크 리미터 */
    x0*=sm.out;x1*=sm.out;
    if(cl>0){
-    const a0=x0<0?-x0:x0;if(a0>clThr){const y=clThr+clKn*Math.tanh((a0-clThr)/clKn),cgr=-l2db(y/a0);if(cgr>mPk.clip)mPk.clip=cgr;x0=x0<0?-y:y}
-    const a1=x1<0?-x1:x1;if(a1>clThr){const y=clThr+clKn*Math.tanh((a1-clThr)/clKn),cgr=-l2db(y/a1);if(cgr>mPk.clip)mPk.clip=cgr;x1=x1<0?-y:y}
-   }
-   const aL=x0<0?-x0:x0,aR=x1<0?-x1:x1,pk=aL>aR?aL:aR,req=pk>ce?ce/pk:1;
-   limAct+=limActC*((req<0.995?1:0)-limAct);
-   const lRel=limRelF+(limRelS-limRelF)*limAct;
-   if(req<limEnv)limEnv+=limAtk*(req-limEnv);else limEnv+=lRel*(req-limEnv);
+    const clAd=v=>{const a=v<0?-v:v;if(a<=clThr)return 0.5*v*v;const d=a-clThr,u=d/clKn;return 0.5*clThr*clThr+clThr*d+clKn*clKn*(u+Math.log(0.5*(1+Math.exp(-2*u))))};
+    const clFn=v=>{const a=v<0?-v:v;if(a<=clThr)return v;const y=clThr+clKn*Math.tanh((a-clThr)/clKn);return v<0?-y:y};
+    const f0=clAd(x0),f1=clAd(x1);
+    if(!clWas||Math.abs(clThr-clPrevThr)>1e-6){clX0=x0;clF0=f0;clX1=x1;clF1=f1;clWas=1;clPrevThr=clThr}
+    const dx0=x0-clX0,m0=0.5*(x0+clX0),y0=(dx0>1e-5||dx0<-1e-5)?(f0-clF0)/dx0:clFn(m0);
+    const am0=m0<0?-m0:m0;if(am0>clThr){const ay0=y0<0?-y0:y0;if(ay0>0&&ay0<am0){const cgr=-l2db(ay0/am0);if(cgr>mPk.clip)mPk.clip=cgr}}
+    clX0=x0;clF0=f0;x0=y0;
+    const dx1=x1-clX1,m1=0.5*(x1+clX1),y1=(dx1>1e-5||dx1<-1e-5)?(f1-clF1)/dx1:clFn(m1);
+    const am1=m1<0?-m1:m1;if(am1>clThr){const ay1=y1<0?-y1:y1;if(ay1>0&&ay1<am1){const cgr=-l2db(ay1/am1);if(cgr>mPk.clip)mPk.clip=cgr}}
+    clX1=x1;clF1=f1;x1=y1;
+   }else clWas=0;
+   const aL=x0<0?-x0:x0,aR=x1<0?-x1:x1,pk=aL>aR?aL:aR;
+   limDL[limW]=x0;limDR[limW]=x1;if(++limW>=limLa)limW=0;
+   let d0=limDL[limW],d1=limDR[limW];
+   const gM=limTrM(pk,ceSafe,limRf,limRs,cnt);
    if(lLink>=0.995){
-    const lgr=-l2db(limEnv);if(lgr>mPk.lim)mPk.lim=lgr;
-    x0*=limEnv;x1*=limEnv;
+    const lgr=-l2db(gM);if(lgr>mPk.lim)mPk.lim=lgr;
+    d0*=gM;d1*=gM;
    }else{
-    const rL=aL>ce?ce/aL:1,rR=aR>ce?ce/aR:1;
-    if(rL<limEnvL)limEnvL+=limAtk*(rL-limEnvL);else limEnvL+=lRel*(rL-limEnvL);
-    if(rR<limEnvR)limEnvR+=limAtk*(rR-limEnvR);else limEnvR+=lRel*(rR-limEnvR);
-    const gL=lLink*limEnv+(1-lLink)*limEnvL,gR=lLink*limEnv+(1-lLink)*limEnvR;
+    const gL0=limTrL(aL,ceSafe,limRf,limRs,cnt),gR0=limTrR(aR,ceSafe,limRf,limRs,cnt);
+    const gL=lLink*gM+(1-lLink)*gL0,gR=lLink*gM+(1-lLink)*gR0;
     const lgr=-l2db(gL<gR?gL:gR);if(lgr>mPk.lim)mPk.lim=lgr;
-    x0*=gL;x1*=gR;
+    d0*=gL;d1*=gR;
    }
-   outL[i]=x0>ce?ce:x0<-ce?-ce:x0;outR[i]=x1>ce?ce:x1<-ce?-ce:x1;
+   outL[i]=d0>ce?ce:d0<-ce?-ce:d0;outR[i]=d1>ce?ce:d1<-ce?-ce:d1;
    cnt++;
   }
   return mPk;
