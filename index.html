@@ -11223,6 +11223,173 @@ html body #appView #pgDaw:not(#_) .kx-wkv{font:700 8.5px/1 ui-monospace,Menlo,mo
   html body #appView #pgDaw:not(#_) .kx-wk-grid.seven{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 html body #appView #pgDaw:not(#_) #dawPaneWtFmPro[hidden]{display:none!important}
+</style><style id="dawauto01">
+/* ============================================================================
+ * PHASE 08-1 — KRONIX PRO AUTOMATION CURVE EDITOR & PDC (#dawPaneAutoPdc)
+ * Amber-Gold (#f5c768) Curves & Electric Emerald (#34d399) Phase-Lock Matrix
+ * ============================================================================ */
+html body #appView #pgDaw:not(#_) #dawPaneAutoPdc{
+  padding:12px 14px 14px;
+  background:linear-gradient(180deg,#12151c 0%,#0b0e13 100%);
+  border-top:1px solid rgba(255,255,255,.07);
+}
+html body #appView #pgDaw:not(#_) .kx-ap-empty{
+  padding:30px 22px;text-align:center;border-radius:7px;
+  background:linear-gradient(180deg,#1b1f28,#11141a);
+  border:1px solid rgba(255,255,255,.1);color:#9da7b8;font-size:13px;
+}
+html body #appView #pgDaw:not(#_) .kx-ap-deck{
+  border-radius:7px;padding:12px 14px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.045) 0%,rgba(0,0,0,.22) 100%),
+    url(./intro/v70/finish.png),
+    linear-gradient(180deg,#20242c 0%,#141820 55%,#0e1117 100%);
+  background-blend-mode:normal,overlay,normal;
+  border:1px solid rgba(255,255,255,.11);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 24px rgba(0,0,0,.65);
+  display:flex;flex-direction:column;gap:10px;
+}
+html body #appView #pgDaw:not(#_) .kx-ap-hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;justify-content:space-between}
+html body #appView #pgDaw:not(#_) .kx-ap-plate{
+  padding:5px 11px;border-radius:4px;
+  background:linear-gradient(180deg,#1f1a0f,#120e07);
+  border:1px solid rgba(245,199,104,.48);
+  box-shadow:inset 0 1px 0 rgba(255,230,170,.2),0 2px 6px rgba(0,0,0,.6);
+}
+html body #appView #pgDaw:not(#_) .kx-ap-plate b{display:block;font:800 11px/1.1 ui-monospace,Menlo,monospace;letter-spacing:.13em;color:#f5c768}
+html body #appView #pgDaw:not(#_) .kx-ap-plate span{display:block;font:700 8.5px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.09em;color:#a89468;margin-top:2px}
+html body #appView #pgDaw:not(#_) .kx-ap-shapes{display:flex;flex-wrap:wrap;gap:4px}
+html body #appView #pgDaw:not(#_) .kx-ap-btn{
+  height:25px;padding:0 9px;border-radius:4px;border:1px solid #080a0e;cursor:pointer;
+  background:linear-gradient(180deg,#303642,#1e222b 60%,#14171e);
+  color:#cbd3e1;font:700 10.5px/1 "SUIT Variable",sans-serif;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 3px rgba(0,0,0,.6);
+}
+html body #appView #pgDaw:not(#_) .kx-ap-btn:hover{border-color:rgba(245,199,104,.55);color:#fff}
+html body #appView #pgDaw:not(#_) .kx-ap-btn.danger{color:#ff948a}
+html body #appView #pgDaw:not(#_) .kx-ap-hacts{display:flex;gap:6px;align-items:center}
+html body #appView #pgDaw:not(#_) .kx-ap-bars{display:inline-flex;align-items:center;gap:5px;font:800 9px/1 ui-monospace,Menlo,monospace;color:#8f9db3}
+html body #appView #pgDaw:not(#_) .kx-ap-bars select{height:25px;border-radius:4px;background:#0e1219;color:#e5eef9;border:1px solid rgba(255,255,255,.14);padding:0 6px;font:700 10.5px/1 ui-monospace,Menlo,monospace}
+html body #appView #pgDaw:not(#_) .kx-ap-pdcsw{
+  height:25px;padding:0 10px;border-radius:4px;border:1px solid #080a0e;cursor:pointer;
+  background:linear-gradient(180deg,#2d323c,#1a1e26);color:#8d96a6;
+  font:800 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;white-space:nowrap;
+}
+html body #appView #pgDaw:not(#_) .kx-ap-pdcsw[aria-pressed=true]{
+  background:linear-gradient(180deg,#5eead4,#10b981);color:#041c13;border-color:#a7f3d0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 0 10px rgba(52,211,153,.35);
+}
+html body #appView #pgDaw:not(#_) .kx-ap-main{display:grid;grid-template-columns:minmax(360px,1.42fr) minmax(300px,1fr);gap:10px;align-items:stretch}
+html body #appView #pgDaw:not(#_) .kx-ap-mod{
+  border-radius:6px;padding:10px 11px;display:flex;flex-direction:column;gap:8px;min-width:0;
+  background:linear-gradient(180deg,#151921,#0e1117);
+  border:1px solid color-mix(in srgb,var(--mc,#f5c768) 32%,rgba(255,255,255,.09));
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.78),0 1px 0 rgba(255,255,255,.06);
+}
+html body #appView #pgDaw:not(#_) .kx-ap-mhd{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.07)}
+html body #appView #pgDaw:not(#_) .kx-ap-mhd b{font:800 9.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.11em;color:#e5ebf4}
+html body #appView #pgDaw:not(#_) .kx-ap-badge{font:700 8.5px/1 ui-monospace,Menlo,monospace;color:#6ee7b7;background:#0a1c15;border:1px solid rgba(52,211,153,.4);border-radius:3px;padding:2px 6px;white-space:nowrap}
+html body #appView #pgDaw:not(#_) .kx-apseg{display:grid;gap:3px;padding:2px;border-radius:4px;background:#080b10;border:1px solid rgba(255,255,255,.07)}
+html body #appView #pgDaw:not(#_) .kx-apseg.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+html body #appView #pgDaw:not(#_) .kx-apseg.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+html body #appView #pgDaw:not(#_) .kx-apseg button{height:22px;padding:0 6px;border-radius:3px;border:1px solid transparent;background:transparent;color:#8792a6;font:800 8.5px/1 ui-monospace,Menlo,monospace;cursor:pointer;white-space:nowrap}
+html body #appView #pgDaw:not(#_) .kx-apseg button[aria-pressed=true]{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--lc,var(--mc,#f5c768)) 28%,#1c2330),#121721);
+  border-color:var(--lc,var(--mc,#f5c768));color:#fff;
+}
+html body #appView #pgDaw:not(#_) .kx-ap-cvwrap{border-radius:5px;border:1px solid #040609;overflow:hidden;background:#070a10;box-shadow:inset 0 3px 10px #000,0 1px 0 rgba(255,255,255,.08)}
+html body #appView #pgDaw:not(#_) #kxAutoCv{display:block;width:100%;height:176px;cursor:crosshair;touch-action:none}
+html body #appView #pgDaw:not(#_) .kx-ap-tip{font:600 10.5px/1.35 "SUIT Variable",sans-serif;color:#8594ac}
+html body #appView #pgDaw:not(#_) .kx-pdc-tbl{display:flex;flex-direction:column;gap:4px;flex:1;max-height:198px;overflow-y:auto}
+html body #appView #pgDaw:not(#_) .kx-pdc-row{
+  display:grid;grid-template-columns:minmax(90px,1.25fr) 72px 72px 68px;gap:6px;align-items:center;
+  padding:4px 7px;border-radius:4px;background:#090c12;border:1px solid rgba(255,255,255,.06);
+  font:700 10px/1.1 ui-monospace,Menlo,monospace;color:#cbd5e1;min-width:0;cursor:pointer;
+}
+html body #appView #pgDaw:not(#_) .kx-pdc-row.hd{background:transparent;border-color:transparent;padding:2px 7px;color:#6e7e94;font-size:8.5px;letter-spacing:.08em;cursor:default}
+html body #appView #pgDaw:not(#_) .kx-pdc-row.sel{border-color:rgba(52,211,153,.48);background:#0b1714}
+html body #appView #pgDaw:not(#_) .kx-pdc-row b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:"SUIT Variable",sans-serif;font-size:11px;color:#e8effa;min-width:0}
+html body #appView #pgDaw:not(#_) .kx-pdc-row em{font-style:normal;text-align:right;color:#93a3ba;font-variant-numeric:tabular-nums;white-space:nowrap}
+html body #appView #pgDaw:not(#_) .kx-pdc-row em.comp{color:#6ee7b7}
+html body #appView #pgDaw:not(#_) .kx-pdc-off{
+  width:100%;min-width:0;max-width:100%;box-sizing:border-box;min-height:0;height:22px;line-height:20px;
+  border-radius:3px;border:1px solid rgba(255,255,255,.15);
+  background:#121722;color:#f5c768;font:700 10px/20px ui-monospace,Menlo,monospace;text-align:right;padding:0 5px;margin:0;
+}
+html body #appView #pgDaw:not(#_) .kx-pdc-foot{font:600 10.5px/1.35 "SUIT Variable",sans-serif;color:#7e948c;margin-top:auto}
+@media(max-width:1180px){html body #appView #pgDaw:not(#_) .kx-ap-main{grid-template-columns:1fr}}
+@media(max-width:760px){
+  html body #appView #pgDaw:not(#_) #dawPaneAutoPdc{padding:10px 8px}
+  html body #appView #pgDaw:not(#_) .kx-apseg.four{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  html body #appView #pgDaw:not(#_) .kx-apseg.five{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  html body #appView #pgDaw:not(#_) .kx-pdc-row{grid-template-columns:minmax(0,1fr) 50px 54px 52px;gap:4px;padding:4px 5px;font-size:9px}
+  html body #appView #pgDaw:not(#_) .kx-pdc-row.hd{font-size:7.5px;padding:2px 5px}
+  html body #appView #pgDaw:not(#_) .kx-pdc-off{font-size:9.5px;padding:0 3px}
+}
+html body #appView #pgDaw:not(#_) #dawPaneAutoPdc[hidden]{display:none!important}
+</style><style id="dawpreset01">
+/* ============================================================================
+ * PHASE 08-2 — KRONIX PRO PRESET VAULT & SESSION SNAPSHOTS (#dawPanePresets)
+ * Champagne Gold (#f5c768) & Ice Cyan (#38bdf8) on Dark Anodized KX-16 Chassis
+ * ============================================================================ */
+html body #appView #pgDaw:not(#_) #dawPanePresets{padding:12px 14px 14px;background:linear-gradient(180deg,#12151c 0%,#0b0e13 100%);border-top:1px solid rgba(255,255,255,.07)}
+html body #appView #pgDaw:not(#_) .kx-pv-deck{border-radius:7px;padding:12px 14px;background:linear-gradient(180deg,rgba(255,255,255,.045) 0%,rgba(0,0,0,.22) 100%),url(./intro/v70/finish.png),linear-gradient(180deg,#20242c 0%,#141820 55%,#0e1117 100%);background-blend-mode:normal,overlay,normal;border:1px solid rgba(255,255,255,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 24px rgba(0,0,0,.65);display:flex;flex-direction:column;gap:10px}
+html body #appView #pgDaw:not(#_) .kx-pv-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+html body #appView #pgDaw:not(#_) .kx-pv-plate{padding:5px 11px;border-radius:4px;background:linear-gradient(180deg,#1f1a0f,#120e07);border:1px solid rgba(245,199,104,.48);box-shadow:inset 0 1px 0 rgba(255,230,170,.2),0 2px 6px rgba(0,0,0,.6)}
+html body #appView #pgDaw:not(#_) .kx-pv-plate b{display:block;font:800 11px/1.1 ui-monospace,Menlo,monospace;letter-spacing:.13em;color:#f5c768}
+html body #appView #pgDaw:not(#_) .kx-pv-plate span{display:block;font:700 8.5px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.09em;color:#a89468;margin-top:2px}
+html body #appView #pgDaw:not(#_) .kx-pv-hacts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+html body #appView #pgDaw:not(#_) .kx-pv-search{width:210px;max-width:100%;height:26px;min-height:0;box-sizing:border-box;border-radius:4px;border:1px solid rgba(255,255,255,.14);background:#090c12;color:#e8effa;padding:0 9px;font:600 11px/24px "SUIT Variable",sans-serif}
+html body #appView #pgDaw:not(#_) .kx-pv-search::placeholder{color:#6f7e96}
+html body #appView #pgDaw:not(#_) .kx-pv-btn{height:26px;padding:0 10px;border-radius:4px;border:1px solid #080a0e;cursor:pointer;background:linear-gradient(180deg,#303642,#1e222b 60%,#14171e);color:#cbd3e1;font:700 10.5px/1 "SUIT Variable",sans-serif;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 3px rgba(0,0,0,.6)}
+html body #appView #pgDaw:not(#_) .kx-pv-btn:hover:not(:disabled){border-color:rgba(245,199,104,.55);color:#fff}
+html body #appView #pgDaw:not(#_) .kx-pv-btn:disabled{opacity:.42;cursor:not-allowed}
+html body #appView #pgDaw:not(#_) .kx-pv-btn.gold{background:linear-gradient(180deg,#f5c768,#c8922d);color:#120d04;border-color:#fde68a;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 2px 6px rgba(0,0,0,.55)}
+html body #appView #pgDaw:not(#_) .kx-pv-btn.cyan{background:linear-gradient(180deg,#38bdf8,#0284c7);color:#041624;border-color:#7dd3fc}
+html body #appView #pgDaw:not(#_) .kx-pv-btn.danger{color:#ff948a}
+html body #appView #pgDaw:not(#_) .kx-pv-main{display:grid;grid-template-columns:minmax(380px,1.55fr) minmax(280px,1fr);gap:10px;align-items:stretch}
+html body #appView #pgDaw:not(#_) .kx-pv-mod{border-radius:6px;padding:10px 11px;display:flex;flex-direction:column;gap:8px;min-width:0;background:linear-gradient(180deg,#151921,#0e1117);border:1px solid color-mix(in srgb,var(--mc,#f5c768) 32%,rgba(255,255,255,.09));box-shadow:inset 0 2px 6px rgba(0,0,0,.78),0 1px 0 rgba(255,255,255,.06)}
+html body #appView #pgDaw:not(#_) .kx-pv-mhd{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.07)}
+html body #appView #pgDaw:not(#_) .kx-pv-mhd b{font:800 9.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.11em;color:#e5ebf4}
+html body #appView #pgDaw:not(#_) .kx-pv-cnt{font:700 8.5px/1 ui-monospace,Menlo,monospace;color:#f5c768;background:#1b1509;border:1px solid rgba(245,199,104,.38);border-radius:3px;padding:2px 6px;white-space:nowrap}
+html body #appView #pgDaw:not(#_) .kx-pv-cats{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:4px;background:#080b10;border:1px solid rgba(255,255,255,.07)}
+html body #appView #pgDaw:not(#_) .kx-pv-cats button{height:22px;padding:0 8px;border-radius:3px;border:1px solid transparent;background:transparent;color:#8792a6;font:800 8.5px/1 ui-monospace,Menlo,monospace;cursor:pointer;white-space:nowrap}
+html body #appView #pgDaw:not(#_) .kx-pv-cats button[aria-pressed=true]{background:linear-gradient(180deg,#2a2315,#16130b);border-color:#f5c768;color:#fff}
+html body #appView #pgDaw:not(#_) .kx-pv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:6px;max-height:212px;overflow-y:auto;padding-right:2px}
+html body #appView #pgDaw:not(#_) .kx-pv-card{display:flex;flex-direction:column;gap:5px;padding:7px 8px;border-radius:5px;min-width:0;background:linear-gradient(180deg,#121620,#0a0d13);border:1px solid rgba(255,255,255,.08);transition:border-color .12s}
+html body #appView #pgDaw:not(#_) .kx-pv-card:hover{border-color:rgba(245,199,104,.45)}
+html body #appView #pgDaw:not(#_) .kx-pv-card.user{border-color:rgba(56,189,248,.32)}
+html body #appView #pgDaw:not(#_) .kx-pv-ctop{display:flex;align-items:center;justify-content:space-between;gap:4px}
+html body #appView #pgDaw:not(#_) .kx-pv-tag{font:800 7.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;padding:2px 5px;border-radius:3px;color:var(--tc,#f5c768);background:color-mix(in srgb,var(--tc,#f5c768) 14%,#080a0f);border:1px solid color-mix(in srgb,var(--tc,#f5c768) 38%,transparent);white-space:nowrap}
+html body #appView #pgDaw:not(#_) .kx-pv-eng{font:700 8px/1 ui-monospace,Menlo,monospace;color:#7888a0;white-space:nowrap}
+html body #appView #pgDaw:not(#_) .kx-pv-name{font:700 11.5px/1.2 "SUIT Variable",sans-serif;color:#eef3fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #appView #pgDaw:not(#_) .kx-pv-desc{font:500 9.5px/1.25 "SUIT Variable",sans-serif;color:#8292aa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #appView #pgDaw:not(#_) .kx-pv-cacts{display:flex;gap:4px;margin-top:auto}
+html body #appView #pgDaw:not(#_) .kx-pv-cacts button{flex:1;height:21px;padding:0 6px;border-radius:3px;border:1px solid rgba(255,255,255,.11);cursor:pointer;background:#171c27;color:#dbe4f3;font:700 9.5px/1 "SUIT Variable",sans-serif;white-space:nowrap}
+html body #appView #pgDaw:not(#_) .kx-pv-cacts button.apply:hover{background:#f5c768;color:#110d04;border-color:#fde68a}
+html body #appView #pgDaw:not(#_) .kx-pv-cacts button.aud{flex:0 0 auto;color:#7dd3fc;border-color:rgba(56,189,248,.3)}
+html body #appView #pgDaw:not(#_) .kx-pv-cacts button.aud:hover{background:#0ea5e9;color:#031522}
+html body #appView #pgDaw:not(#_) .kx-pv-cacts button.del{flex:0 0 auto;color:#ff948a;border-color:rgba(248,113,113,.3)}
+html body #appView #pgDaw:not(#_) .kx-pv-snap{border-radius:5px;padding:8px 9px;background:#090c12;border:1px solid rgba(56,189,248,.22);display:flex;flex-direction:column;gap:6px}
+html body #appView #pgDaw:not(#_) .kx-pv-srow{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 10px/1.2 ui-monospace,Menlo,monospace}
+html body #appView #pgDaw:not(#_) .kx-pv-srow span{color:#7c8da6}
+html body #appView #pgDaw:not(#_) .kx-pv-srow b{color:#e8effa;font-family:"SUIT Variable",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #appView #pgDaw:not(#_) .kx-pv-slots{display:flex;flex-wrap:wrap;gap:4px}
+html body #appView #pgDaw:not(#_) .kx-pv-chip{font:800 8.5px/1 ui-monospace,Menlo,monospace;padding:3px 6px;border-radius:3px;background:#111722;border:1px solid rgba(56,189,248,.32);color:#bae6fd}
+html body #appView #pgDaw:not(#_) .kx-pv-chip.off{opacity:.45;border-color:rgba(255,255,255,.12);color:#8594ab}
+html body #appView #pgDaw:not(#_) .kx-pv-savebox{display:flex;gap:5px;align-items:center}
+html body #appView #pgDaw:not(#_) .kx-pv-nameinp{flex:1;min-width:0;height:26px;min-height:0;box-sizing:border-box;border-radius:4px;border:1px solid rgba(255,255,255,.15);background:#0a0d14;color:#f5c768;padding:0 8px;font:600 11px/24px "SUIT Variable",sans-serif}
+html body #appView #pgDaw:not(#_) .kx-pv-io{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+html body #appView #pgDaw:not(#_) .kx-pv-status{font:600 10.5px/1.35 "SUIT Variable",sans-serif;color:#8ea1bc;padding:6px 8px;border-radius:4px;background:#0a0e16;border:1px solid rgba(255,255,255,.06);margin-top:auto}
+@media(max-width:1180px){html body #appView #pgDaw:not(#_) .kx-pv-main{grid-template-columns:1fr}}
+@media(max-width:760px){
+  html body #appView #pgDaw:not(#_) #dawPanePresets{padding:10px 8px}
+  html body #appView #pgDaw:not(#_) .kx-pv-search{width:100%}
+  html body #appView #pgDaw:not(#_) .kx-pv-hacts{width:100%}
+  html body #appView #pgDaw:not(#_) .kx-pv-grid{grid-template-columns:1fr;max-height:240px}
+  html body #appView #pgDaw:not(#_) .kx-pv-savebox{flex-direction:column;align-items:stretch}
+}
+html body #appView #pgDaw:not(#_) #dawPanePresets[hidden]{display:none!important}
 </style><style id="lyric01">
 /* ============================================================================
  * CINEVA MV-1 — VISUAL LYRIC CONSOLE (Design 01: Broadcast Reference Deck)
@@ -13928,7 +14095,7 @@ html body[data-theme=studio] #appView #pgMaster .shell #album :is(.tb,.x,.al-ain
 <div id="appView">
 <header class="top">
  <div class="pwr"><button type="button" class="rocker" id="pwr" aria-pressed="true" aria-label="메인 전원 끄기" title="메인 전원"><span>I</span><span>O</span></button><span class="pwtag" aria-hidden="true">POWER</span></div>
- <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v7.3</span>
+ <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v7.4</span>
  <nav class="vtabs" aria-label="작업 화면"><a href="#intro" data-v="intro">소개</a><a href="#quick" data-v="quick" aria-current="page">퀵 마스터</a><a href="#master" data-v="master">프로 마스터링</a><a href="#daw" data-v="daw">KRONIX DAW<span class="beta-tag">BETA</span></a><a href="#stems" data-v="stems">MIXBOX</a><a href="#analyze" data-v="analyze">곡 분석</a><a href="#tools" data-v="tools">오디오 도구</a><a href="#lyric" data-v="lyric">리릭비디오</a></nav>
  <div class="file" id="fileBox" hidden><b id="fname"></b><span id="finfo"></span><button type="button" class="fdel" id="fDel" aria-label="지금 곡 지우기" title="지금 곡 지우기">✕</button><span class="fdelq" id="fDelQ" hidden role="alertdialog" aria-label="곡 지우기 확인"><span>이 곡을 지울까요? 버전과 설정도 함께 사라져요.</span><button type="button" class="fdy" id="fDelY">지우기</button><button type="button" class="fdn" id="fDelN">취소</button></span></div>
  <div class="sp"></div>
@@ -14384,7 +14551,7 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
 <footer class="i8-foot"><div class="i8-wrap">
  <img data-ms-logo alt="" width="58" height="22">
  <span class="i8-fl"><a href="#board" class="board-link"><span class="i7k">소식·문의</span><span class="i7e" translate="no">Board</span></a><a href="#intro-devices"><span class="i7k">장비</span><span class="i7e" translate="no">Gear</span></a><a href="#help"><span class="i7k">도움말</span><span class="i7e" translate="no">Help</span></a><a href="#help-privacy"><span class="i7k">개인정보와 데이터</span><span class="i7e" translate="no">Privacy &amp; Data</span></a><a href="#help-licenses"><span class="i7k">라이선스</span><span class="i7e" translate="no">Licenses</span></a></span>
- <span class="i8-by">Master Studio · By Zusto</span><span class="i8-ver" translate="no">v7.3</span>
+ <span class="i8-by">Master Studio · By Zusto</span><span class="i8-ver" translate="no">v7.4</span>
 </div></footer>
 </section>
 <div class="ms-ph" data-for="pgQuick"><h1>퀵 마스터</h1><span class="ms-ph-m">MS-9000 MINI</span><p>곡을 넣고 목적을 고르면 마스터링까지 한 번에 끝납니다.</p></div>
@@ -14842,6 +15009,8 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
       <button type="button" data-dw="samplerpro" aria-pressed="false">프로 샘플러</button>
       <button type="button" data-dw="wtfmpro" aria-pressed="false">웨이브테이블 · FM</button>
       <button type="button" data-dw="aimix" aria-pressed="false">AI 믹싱</button>
+      <button type="button" data-dw="autopdc" aria-pressed="false">자동화 · 지연보상</button>
+      <button type="button" data-dw="presets" aria-pressed="false">프리셋 보관함</button>
      </div>
      <span class="daw-dsub">KRONIX KX-16 · 16종 프로 인서트 · Multi-EQ 레이더 · 그룹 버스 · Control Room REF A/B</span>
     </div>
@@ -14872,6 +15041,12 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
 
     <!-- PANE 1J: KRONIX PRO WAVETABLE & FM SYNTH (PHASE 07-2) -->
     <div class="daw-pane kx-wt-pane" id="dawPaneWtFmPro" hidden></div>
+
+    <!-- PANE 1K: KRONIX PRO AUTOMATION CURVE EDITOR & AUTOMATIC PDC (PHASE 08-1) -->
+    <div class="daw-pane kx-ap-pane" id="dawPaneAutoPdc" hidden></div>
+
+    <!-- PANE 1L: KRONIX PRO PRESET VAULT & SESSION SNAPSHOTS (PHASE 08-2) -->
+    <div class="daw-pane kx-pv-pane" id="dawPanePresets" hidden></div>
 
     <!-- PANE 1: MIXER CONSOLE -->
     <div class="daw-pane" id="dawPaneMix">
@@ -15470,7 +15645,7 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
  <div class="devfoot"><span>MODEL MV-1 · SERIAL Nº 0401</span><span>CINEVA · VISUAL LYRIC ENGINE</span></div>
 </div>
 
-<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v7.3</span></footer>
+<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v7.4</span></footer>
 </div>
 <div id="helpView" hidden>
  <header class="top">
@@ -21348,7 +21523,7 @@ function stRender(){
    if(ST.sel!==i&&e.target.tagName!=='INPUT'){ST.sel=i;stRender();stDraw()}});
   box.append(ch);
  });
- stRenderInsp();stLoopUI();if(typeof stSyncLeftInsp==='function')stSyncLeftInsp();if(typeof stRenderSmart==='function'&&!$('#dawPaneSmart').hidden)stRenderSmart();if(typeof stRenderSeq==='function'&&!$('#dawPaneSeq').hidden)stRenderSeq();if(typeof stPrDraw==='function'&&!$('#dawPanePr').hidden)stPrDraw();if(typeof stRenderMods==='function'&&$('#dawPaneMod')&&!$('#dawPaneMod').hidden)stRenderMods();if(typeof stMeqDraw==='function'&&$('#dawPaneEq')&&!$('#dawPaneEq').hidden)stMeqDraw();if(typeof kxChStripSync==='function')kxChStripSync();if(typeof kxDynProSync==='function')kxDynProSync();if(typeof kxSynthProSync==='function')kxSynthProSync();if(typeof kxDrumProSync==='function')kxDrumProSync();if(typeof kxSpaceFxSync==='function')kxSpaceFxSync();if(typeof kxSamplerProSync==='function')kxSamplerProSync();if(typeof kxSidechainSync==='function')kxSidechainSync();if(typeof kxWtFmProSync==='function')kxWtFmProSync();}
+ stRenderInsp();stLoopUI();if(typeof stSyncLeftInsp==='function')stSyncLeftInsp();if(typeof stRenderSmart==='function'&&!$('#dawPaneSmart').hidden)stRenderSmart();if(typeof stRenderSeq==='function'&&!$('#dawPaneSeq').hidden)stRenderSeq();if(typeof stPrDraw==='function'&&!$('#dawPanePr').hidden)stPrDraw();if(typeof stRenderMods==='function'&&$('#dawPaneMod')&&!$('#dawPaneMod').hidden)stRenderMods();if(typeof stMeqDraw==='function'&&$('#dawPaneEq')&&!$('#dawPaneEq').hidden)stMeqDraw();if(typeof kxChStripSync==='function')kxChStripSync();if(typeof kxDynProSync==='function')kxDynProSync();if(typeof kxSynthProSync==='function')kxSynthProSync();if(typeof kxDrumProSync==='function')kxDrumProSync();if(typeof kxSpaceFxSync==='function')kxSpaceFxSync();if(typeof kxSamplerProSync==='function')kxSamplerProSync();if(typeof kxSidechainSync==='function')kxSidechainSync();if(typeof kxWtFmProSync==='function')kxWtFmProSync();if(typeof kxAutoPdcSync==='function')kxAutoPdcSync();if(typeof kxPresetVaultSync==='function')kxPresetVaultSync();}
 function stOut(el,t){el.querySelector('[data-o=vol]').textContent=sg(t.vol)+' dB';el.querySelector('[data-o=pan]').textContent=t.pan?(t.pan<0?'L':'R')+Math.abs(Math.round(t.pan*100)):'C';el.querySelector('[data-o=rv]').textContent=Math.round(t.rv*100)+'%';el.querySelector('[data-o=dl]').textContent=Math.round(t.dl*100)+'%'}
 function stRemove(i){if(ST.rec.on)stRecStop();const rm=ST.tr[i];ST.tr.splice(i,1);if(rm&&rm.type==='group'&&rm.gid)ST.tr.forEach(x=>{if(x.bus===rm.gid)x.bus=null});if(ST.sel>=ST.tr.length)ST.sel=Math.max(0,ST.tr.length-1);stStop();stBuild();stRender();stDraw();if(typeof dawSaveSoon==='function')dawSaveSoon()}
 
@@ -21417,11 +21592,12 @@ function stGraph(ctx,sync){
    if(sync&&sl.lm){anI=ctx.createAnalyser();anO=ctx.createAnalyser();anI.fftSize=anO.fftSize=2048;curN.connect(anI);pn.out.connect(anO)}
    curN.connect(pn.in);pn.out.connect(lmG);curN=lmG;pNodes.push({sl,pn,lmG,anI,anO})}}
   const g=ctx.createGain(),p=ctx.createStereoPanner(),sndRv=ctx.createGain(),sndDl=ctx.createGain(),an=sync?ctx.createAnalyser():null;
-  curN.connect(g).connect(p);p.connect(sndRv).connect(rvIn);p.connect(sndDl).connect(dlIn);
+  const pdcDelay=ctx.createDelay(0.5);pdcDelay.delayTime.value=0;
+  curN.connect(pdcDelay).connect(g).connect(p);p.connect(sndRv).connect(rvIn);p.connect(sndDl).connect(dlIn);
   if(t.role==='vocal'&&t.type!=='group')p.connect(duck.in);
   if(an){an.fftSize=1024;p.connect(an)}
   if(t.type==='group'&&t.gid)grpMap.set(t.gid,inp);
-  nodes.push({t,inp,pNodes,g,p,sndRv,sndDl,an});
+  nodes.push({t,inp,pNodes,pdcDelay,g,p,sndRv,sndDl,an});
  }
  for(const n of nodes){
   const dst=(n.t.type!=='group'&&n.t.bus&&grpMap.has(n.t.bus))?grpMap.get(n.t.bus):bus;
@@ -21435,7 +21611,8 @@ function stGraph(ctx,sync){
    }
   }
  }
- return {bus,glue,lim,mv,rvIn,rvPre,conv,rvW,duck,rvDuck,dl,nodes};
+ if(typeof kxApplyPdcGraph==='function')kxApplyPdcGraph(ctx,nodes);
+ return {bus,glue,lim,mv,rvIn,rvPre,conv,rvW,duck,rvDuck,dl,dlIn,dlFb,dlLp,nodes};
 }
 function stChannelOn(t,solo){
  return !t.m&&(!solo||t.s||(t.type==='group'&&ST.tr.some(c=>c.s&&c.bus===t.gid)));
@@ -21459,9 +21636,18 @@ function stApplyCR(){
  ST.crMon.gain.setTargetAtTime(db2l(cr.vol+(cr.dim?-20:0)),ST.ctx.currentTime,0.015);
  ST.crMon.channelCount=cr.mono?1:2;ST.crMon.channelCountMode=cr.mono?'explicit':'max';
 }
+function stDisposeGraph(G){
+ if(!G)return {stopped:0,disconnected:0};
+ let stopped=0,disconnected=0;const seen=new Set();
+ const clean=nd=>{if(!nd||typeof nd!=='object'||seen.has(nd))return;seen.add(nd);if(typeof nd.stop==='function'){try{nd.stop(0);stopped++}catch(e){}}if(typeof nd.disconnect==='function'){try{nd.disconnect();disconnected++}catch(e){}}};
+ const walk=obj=>{if(!obj||typeof obj!=='object')return;if(typeof obj.dispose==='function'){try{obj.dispose()}catch(e){}}if(typeof obj.disconnect==='function'||typeof obj.stop==='function'){clean(obj);return}for(const v of Object.values(obj)){if(Array.isArray(v))v.forEach(clean);else if(v&&typeof v==='object')clean(v)}};
+ if(Array.isArray(G.nodes))for(const n of G.nodes){if(Array.isArray(n.pNodes))for(const q of n.pNodes){walk(q.pn);clean(q.lmG);clean(q.anI);clean(q.anO)}clean(n.inp);clean(n.pdcDelay);clean(n.g);clean(n.p);clean(n.sndRv);clean(n.sndDl);clean(n.an)}
+ ['bus','glue','lim','mv','rvIn','rvPre','conv','rvW','duck','rvDuck','dl','dlIn','dlFb','dlLp'].forEach(k=>walk(G[k]));
+ return {stopped,disconnected};
+}
 function stBuild(){
  if(!ST.ctx)return;
- if(ST.G){try{ST.G.mv.disconnect()}catch(e){}}
+ if(ST.G){stDisposeGraph(ST.G)}
  if(ST.crMon){try{ST.crMon.disconnect()}catch(e){}}
  ST.G=stGraph(ST.ctx,true);
  ST.G.byTrack=new Map(ST.G.nodes.map(n=>[n.t,n]));
@@ -25927,7 +26113,7 @@ ST_PLUGINS.amplab={id:'amplab',short:'AMPLAB',name:'KRONIX AmpLab Guitar Suite',
   inp.connect(dry).connect(out);
   inp.connect(ws).connect(cabHp).connect(cabLp).connect(bEq).connect(mEq).connect(tEq).connect(wahF).connect(wet).connect(out);
   wahF.connect(spDl).connect(spG).connect(wet);
-  return {in:inp,out,dry,wet,ws,bEq,mEq,tEq,wahF,wahG,spG};
+  return {in:inp,out,dry,wet,ws,bEq,mEq,tEq,wahF,wahLfo,wahG,spG};
  },
  apply(n,p,on,ctx,now){
   const s=(pr,v)=>now?pr.setTargetAtTime(v,ctx.currentTime,0.02):(pr.value=v),w=on?p.mix/100:0;
@@ -26055,7 +26241,7 @@ ST_PLUGINS.vwide={id:'vwide',short:'V-WIDE',name:'KRONIX Vocal Width (Doubler)',
   const oL=ctx.createOscillator(),oR=ctx.createOscillator(),gL=ctx.createGain(),gR=ctx.createGain();
   hp.type='highpass';hp.frequency.value=180;hp.Q.value=QBW;oL.frequency.value=0.61;oR.frequency.value=0.47;oL.connect(gL).connect(dL.delayTime);oR.connect(gR).connect(dR.delayTime);oL.start();oR.start();
   inp.connect(out);inp.connect(hp);hp.connect(dL).connect(mg,0,0);hp.connect(dR).connect(mg,0,1);mg.connect(wet).connect(out);
-  return {in:inp,out,dL,dR,gL,gR,wet}},
+  return {in:inp,out,dL,dR,oL,oR,gL,gR,wet}},
  apply(n,p,on,ctx,now){const s=stSm(ctx,now),t=p.tm/1000,dep=0.00005+0.00055*(p.dt/100);
   s(n.dL.delayTime,t);s(n.dR.delayTime,t*1.37);s(n.gL.gain,on?dep:0);s(n.gR.gain,on?-dep:0);
   /* 켜진 걸 잊을 정도: 100%에서도 원음 대비 약 -9dB */
@@ -27058,8 +27244,9 @@ function stRegDup(){
  $('#stHint').textContent=`‘${t.nm}’ 트랙을 복제했어요.`;
 }
 
-/* 오토메이션 커브 평가 & Web Audio 스케줄링 (실시간 + 오프라인 공용) */
+/* 오토메이션 커브 평가 & Web Audio 스케줄링 (실시간 + 오프라인 공용 · PHASE 08-1 곡선/멀티레인 지원) */
 function stAutoSchedule(ctx,n,fromSec,nowT){
+ if(typeof kxAutoSchedule==='function'){kxAutoSchedule(ctx,n,fromSec,nowT);return}
  const t=n.t;if(!t.auto)return;
  const solo=ST.tr.some(x=>x.s),on=!t.m&&(!solo||t.s),sign=t.ph?-1:1;
  const applyLane=(pts,param,toVal)=>{
@@ -27177,7 +27364,7 @@ function stLivePlayNote(pitch,vel=100){
 
 function dawSetDrawer(mode){
  DAW.drawer=mode;
- const map={mix:'#dawPaneMix',chstrip:'#dawPaneChStrip',dynpro:'#dawPaneDynPro',spacefx:'#dawPaneSpaceFx',sidechain:'#dawPaneSidechain',synthpro:'#dawPaneSynthPro',drumpro:'#dawPaneDrumPro',samplerpro:'#dawPaneSamplerPro',wtfmpro:'#dawPaneWtFmPro',aimix:'#dawPaneAiMix',eq:'#dawPaneEq',pr:'#dawPanePr',mp:'#dawPaneMp',cp:'#dawPaneCp',mod:'#dawPaneMod',smart:'#dawPaneSmart',seq:'#dawPaneSeq'};
+ const map={mix:'#dawPaneMix',chstrip:'#dawPaneChStrip',dynpro:'#dawPaneDynPro',spacefx:'#dawPaneSpaceFx',sidechain:'#dawPaneSidechain',synthpro:'#dawPaneSynthPro',drumpro:'#dawPaneDrumPro',samplerpro:'#dawPaneSamplerPro',wtfmpro:'#dawPaneWtFmPro',aimix:'#dawPaneAiMix',autopdc:'#dawPaneAutoPdc',presets:'#dawPanePresets',eq:'#dawPaneEq',pr:'#dawPanePr',mp:'#dawPaneMp',cp:'#dawPaneCp',mod:'#dawPaneMod',smart:'#dawPaneSmart',seq:'#dawPaneSeq'};
  for(const [k,sel] of Object.entries(map)){const el=$(sel);if(el)el.hidden=k!==mode}
  for(const b of $$('.daw-dtabs button'))b.setAttribute('aria-pressed',b.dataset.dw===mode);
  requestAnimationFrame(()=>{
@@ -27190,6 +27377,8 @@ function dawSetDrawer(mode){
   if(mode==='samplerpro'&&typeof kxSamplerProRender==='function')kxSamplerProRender();
   if(mode==='wtfmpro'&&typeof kxWtFmProRender==='function')kxWtFmProRender();
   if(mode==='aimix'&&typeof kxAiMixRender==='function')kxAiMixRender();
+  if(mode==='autopdc'&&typeof kxAutoPdcRender==='function')kxAutoPdcRender();
+  if(mode==='presets'&&typeof kxPresetVaultRender==='function')kxPresetVaultRender();
   if(mode==='eq'&&typeof stMeqDraw==='function')stMeqDraw();
   if(mode==='pr')stPrDraw();
   if(mode==='mp')stRenderMp();
@@ -27478,13 +27667,13 @@ function b64ToU8(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i
 function dawSerialize(includeAudio){
  return {
   app:'KRONIX DAW',model:'KX-16',v:1,at:Date.now(),
-  bpm:ST.bpm,key:$('#stKey')?$('#stKey').value:'C maj',mv:+$('#stMv').value||0,
+  bpm:ST.bpm,key:$('#stKey')?$('#stKey').value:'C maj',mv:+$('#stMv').value||0,pdcOn:ST.pdcOn!==false,
   glue:$('#stBusGlue')?$('#stBusGlue').checked:true,lim:$('#stBusLim')?$('#stBusLim').checked:true,
   rt:$('#stRt')?$('#stRt').value:'hall',rpd:$('#stRpd')?+$('#stRpd').value:35,rw:$('#stRw')?+$('#stRw').value:70,rduck:$('#stRduck')?$('#stRduck').checked:true,
   tracks:ST.tr.map(t=>({
    tid:t.tid||null,nm:t.nm,type:t.type||'audio',gid:t.gid||null,bus:t.bus||null,inst:t.inst||null,sp:t.sp?(()=>{const {sf2,...r}=t.sp;return r})():null,notes:t.notes||null,
-   offset:t.offset||0,role:t.role,vol:t.vol,pan:t.pan,rv:t.rv,dl:t.dl,ph:t.ph,m:t.m,s:t.s,aiLocked:!!t.aiLocked,
-   slots:t.slots,auto:t.auto||{vol:[],pan:[]},
+   offset:t.offset||0,pdcOffMs:t.pdcOffMs||0,role:t.role,vol:t.vol,pan:t.pan,rv:t.rv,dl:t.dl,ph:t.ph,m:t.m,s:t.s,aiLocked:!!t.aiLocked,
+   slots:t.slots,auto:t.auto||{vol:[],pan:[],rv:[],dl:[]},
    wavB64:includeAudio&&t.buf?u8ToB64(wav(chOf(t.buf),t.buf.sampleRate,16)):null
   }))
  };
@@ -27493,6 +27682,7 @@ async function dawLoadProject(data){
  if(!data||!Array.isArray(data.tracks))throw new Error('올바른 .msdaw 프로젝트 파일이 아니에요');
  stStop();ST.tr=[];
  ST.bpm=clamp(+data.bpm||120,40,240);if($('#stBpm'))$('#stBpm').value=ST.bpm;
+ ST.pdcOn=data.pdcOn!==false;
  if($('#stKey')&&data.key)$('#stKey').value=data.key;
  if($('#stMv')&&data.mv!=null){$('#stMv').value=data.mv;$('#stMvV').textContent=sg(+data.mv)+' dB';if($('#stTopVol'))$('#stTopVol').value=data.mv}
  if($('#stBusGlue')&&data.glue!=null)$('#stBusGlue').checked=!!data.glue;
@@ -27506,7 +27696,7 @@ async function dawLoadProject(data){
    buf=await new OfflineAudioContext(2,1,48000).decodeAudioData(u.buffer);
    env=envOf(chOf(buf),1600);
   }
-  ST.tr.push({tid:mt.tid||null,nm:mt.nm||'트랙',type:mt.type||(mt.notes?'midi':'audio'),gid:mt.gid||null,bus:mt.bus||null,inst:mt.inst||null,sp:mt.sp||null,notes:mt.notes||null,buf,env,offset:mt.offset||0,role:mt.role||'other',vol:mt.vol||0,pan:mt.pan||0,rv:mt.rv||0,dl:mt.dl||0,ph:!!mt.ph,m:!!mt.m,s:!!mt.s,aiLocked:!!mt.aiLocked,arm:false,mon:false,I:null,slots:mt.slots||[mkSlot('eq3',true),mkSlot('comp',false),null,null,null,null],auto:mt.auto||{vol:[],pan:[]}});
+  ST.tr.push({tid:mt.tid||null,nm:mt.nm||'트랙',type:mt.type||(mt.notes?'midi':'audio'),gid:mt.gid||null,bus:mt.bus||null,inst:mt.inst||null,sp:mt.sp||null,notes:mt.notes||null,buf,env,offset:mt.offset||0,pdcOffMs:mt.pdcOffMs||0,role:mt.role||'other',vol:mt.vol||0,pan:mt.pan||0,rv:mt.rv||0,dl:mt.dl||0,ph:!!mt.ph,m:!!mt.m,s:!!mt.s,aiLocked:!!mt.aiLocked,arm:false,mon:false,I:null,slots:mt.slots||[mkSlot('eq3',true),mkSlot('comp',false),null,null,null,null],auto:mt.auto||{vol:[],pan:[],rv:[],dl:[]}});
  }
  ST.sel=0;ST.slot=0;ST.off=0;stBuild();stRender();stDraw();
  $('#stHint').textContent=`KRONIX 프로젝트(${ST.tr.length}개 트랙 · ${ST.bpm} BPM)를 불러왔어요.`;
@@ -32118,7 +32308,7 @@ let kxSidechainRender = null, kxSidechainSync = null;
         softClip.connect(monoBypass).connect(postMono); softClip.connect(loLp).connect(loMono).connect(monoActive).connect(postMono); softClip.connect(hiHp).connect(monoActive);
         const parDry = ctx.createGain(), parWet = ctx.createGain(), trimG = ctx.createGain();
         inp.connect(parDry).connect(trimG); postMono.connect(parWet).connect(trimG); trimG.connect(globWet).connect(out);
-        return { in: inp, out, keyIn, globDry, globWet, selfTap, extTap, scHpf, scLpf, listenG, envLp, duckShaper, envGain, mountPump, pumpGain, _pumpKey: '', softClip, monoBypass, monoActive, loLp, hiHp, parDry, parWet, trimG };
+        return { in: inp, out, keyIn, globDry, globWet, selfTap, extTap, scHpf, scLpf, listenG, envLp, duckShaper, envGain, mountPump, pumpGain, unity, _pumpKey: '', softClip, monoBypass, monoActive, loLp, hiHp, parDry, parWet, trimG, dispose(){ if(pumpSrc){ try{ pumpSrc.stop(); pumpSrc.disconnect(); }catch(e){} pumpSrc=null; } } };
       },
       apply(n, p, on, ctx, now){
         const q = normalizeScParams(p), setP = (pr, v) => { if (now && pr.setTargetAtTime) pr.setTargetAtTime(v, ctx.currentTime, 0.012); else pr.value = v; };
@@ -32746,6 +32936,729 @@ let kxPlayWtFmProNote = null, kxWtFmProRender = null, kxWtFmProSync = null;
     previewStop,
     commitAsNewTrack,
     getPreviewState: () => ({ playing: PV.playing, activeVoices: PV.activeVoices, hasPattern: !!PV.pattern })
+  };
+})();
+
+/* ============================================================================
+ * PHASE 08-1 — KRONIX PRO AUTOMATION CURVE EDITOR & AUTOMATIC DELAY COMPENSATION (PDC)
+ * - Multi-Lane Curvature Automation (VOL / PAN / RV SEND / DL SEND) with Linear/Smooth/Exp/Log/Step curves
+ * - 100% Backwards-Compatible with legacy t.auto.vol / t.auto.pan arrays & .msdaw projects
+ * - Real Automatic Plugin Delay Compensation (PDC) + Manual Track Offset (-50..+100 ms)
+ * - Identical RT (stPlay) & Offline (stRender2) curve scheduling & phase-aligned PDC DelayNodes
+ * ============================================================================ */
+let kxAutoSchedule = null, kxApplyPdcGraph = null, kxAutoPdcRender = null, kxAutoPdcSync = null;
+(function initKronixAutoPdc(){
+  'use strict';
+
+  const clampNum = (v, lo, hi) => Math.max(lo, Math.min(hi, Number.isFinite(v) ? v : lo));
+  const db2lin = db => Math.pow(10, db / 20);
+
+  const AUTO_LANES = [
+    { id:'vol', lbl:'VOLUME',  ko:'볼륨 (dB)',    min:-36, max:12,  def:0,   unit:' dB', col:'#f5c768', fmt:v=>(v>0?'+':'')+v.toFixed(1)+' dB' },
+    { id:'pan', lbl:'PAN',     ko:'팬 (L/R)',     min:-1,  max:1,   def:0,   unit:'',    col:'#38bdf8', fmt:v=>Math.abs(v)<0.02?'C':(v<0?'L':'R')+Math.round(Math.abs(v)*100) },
+    { id:'rv',  lbl:'RV SEND', ko:'리버브 센드',   min:0,   max:0.6, def:0.12,unit:'%',   col:'#a78bfa', fmt:v=>Math.round(v*100)+'%' },
+    { id:'dl',  lbl:'DL SEND', ko:'딜레이 센드',   min:0,   max:0.5, def:0.08,unit:'%',   col:'#34d399', fmt:v=>Math.round(v*100)+'%' }
+  ];
+  const LANE_MAP = Object.fromEntries(AUTO_LANES.map(l => [l.id, l]));
+
+  const CURVE_MODES = [
+    { id:'lin',    lbl:'LINEAR' },
+    { id:'smooth', lbl:'SMOOTH S' },
+    { id:'exp',    lbl:'EXP' },
+    { id:'log',    lbl:'LOG' },
+    { id:'step',   lbl:'STEP' }
+  ];
+
+  function shapeProgress(u, curve){
+    const x = clampNum(u, 0, 1);
+    if (curve === 'step') return x >= 1 ? 1 : 0;
+    if (curve === 'smooth') return x * x * (3 - 2 * x);
+    if (curve === 'exp') return Math.pow(x, 2.4);
+    if (curve === 'log') return 1 - Math.pow(1 - x, 2.4);
+    if (typeof curve === 'number' && Math.abs(curve) > 0.01) return Math.pow(x, Math.pow(3, clampNum(curve, -1, 1)));
+    return x;
+  }
+
+  function evalAutoCurve(pts, tSec, fallbackVal = 0){
+    if (!Array.isArray(pts) || !pts.length) return fallbackVal;
+    const sorted = pts.slice().sort((a, b) => a.t - b.t);
+    if (tSec <= sorted[0].t) return sorted[0].v;
+    if (tSec >= sorted[sorted.length - 1].t) return sorted[sorted.length - 1].v;
+    for (let i = 0; i + 1 < sorted.length; i++) {
+      const a = sorted[i], b = sorted[i + 1];
+      if (tSec >= a.t && tSec <= b.t) {
+        const dt = Math.max(1e-5, b.t - a.t);
+        return a.v + (b.v - a.v) * shapeProgress((tSec - a.t) / dt, a.c || 'lin');
+      }
+    }
+    return sorted[sorted.length - 1].v;
+  }
+
+  function scheduleCurvedLane(param, pts, fromSec, nowT, toVal, maxDurSec = 180){
+    if (!Array.isArray(pts) || pts.length < 2) return;
+    const sorted = pts.slice().sort((a, b) => a.t - b.t);
+    param.cancelScheduledValues(nowT);
+    const vStart = evalAutoCurve(sorted, fromSec, sorted[0].v);
+    param.setValueAtTime(toVal(vStart), nowT);
+    for (let i = 0; i + 1 < sorted.length; i++) {
+      const a = sorted[i], b = sorted[i + 1];
+      if (b.t <= fromSec) continue;
+      if (a.t > fromSec + maxDurSec) break;
+      const t0 = Math.max(fromSec, a.t), t1 = Math.min(fromSec + maxDurSec, b.t);
+      const curve = a.c || 'lin';
+      if (curve === 'step') {
+        param.setValueAtTime(toVal(a.v), nowT + (t0 - fromSec));
+        param.setValueAtTime(toVal(b.v), nowT + (t1 - fromSec));
+      } else if (curve === 'lin' || (typeof curve === 'number' && Math.abs(curve) < 0.01)) {
+        param.linearRampToValueAtTime(toVal(b.v), nowT + (t1 - fromSec));
+      } else {
+        const sub = 16;
+        for (let k = 1; k <= sub; k++) {
+          const ts = t0 + (k / sub) * (t1 - t0);
+          param.linearRampToValueAtTime(toVal(evalAutoCurve(sorted, ts, b.v)), nowT + (ts - fromSec));
+        }
+      }
+    }
+  }
+
+  const PLUGIN_LAT_48K = {
+    dynpro:    192,
+    ultracomp: 192,
+    hyperband: 256,
+    heatsat:    96,
+    amplab:     96,
+    spacefx:    64,
+    sidechain:  64,
+    eq8:        32,
+    mseq:       32,
+    deess:      96
+  };
+
+  function getPluginLatencySamples(sl, sr = 48000){
+    if (!sl || !sl.on) return 0;
+    if (sl.id === 'pdc_test' && sl.p && Number.isFinite(sl.p.latMs)) return Math.round((sl.p.latMs / 1000) * sr);
+    return Math.round((PLUGIN_LAT_48K[sl.id] || 0) * (sr / 48000));
+  }
+
+  function getTrackLatencySamples(t, sr = 48000){
+    if (!t) return 0;
+    let total = 0;
+    if (Array.isArray(t.slots)) for (const sl of t.slots) total += getPluginLatencySamples(sl, sr);
+    if (t.pdcExtraMs && t.pdcExtraMs > 0) total += Math.round((t.pdcExtraMs / 1000) * sr);
+    return total;
+  }
+
+  function computeProjectPdc(tracks, sr = 48000, autoPdcOn = true){
+    if (!Array.isArray(tracks) || !tracks.length) return { maxLatSmp: 0, maxLatMs: 0, baseShiftMs: 0, rows: [] };
+    const raw = tracks.map(t => {
+      const plugSmp = getTrackLatencySamples(t, sr);
+      const userMs = clampNum(t && t.pdcOffMs != null ? +t.pdcOffMs : 0, -50, 100);
+      return { t, plugSmp, userMs, userSmp: Math.round((userMs / 1000) * sr) };
+    });
+    const maxPlug = autoPdcOn ? Math.max(0, ...raw.map(r => r.plugSmp)) : 0;
+    const baseShiftSmp = -Math.min(0, ...raw.map(r => r.userSmp));
+    const rows = raw.map((r, i) => {
+      const autoCompSmp = autoPdcOn ? Math.max(0, maxPlug - r.plugSmp) : 0;
+      const netDelaySmp = Math.max(0, autoCompSmp + r.userSmp + baseShiftSmp);
+      return {
+        idx: i, name: r.t.nm || `TR ${i + 1}`,
+        plugSmp: r.plugSmp, plugMs: +(r.plugSmp / sr * 1000).toFixed(2),
+        autoCompSmp, autoCompMs: +(autoCompSmp / sr * 1000).toFixed(2),
+        userMs: +r.userMs.toFixed(1),
+        netDelaySmp, netDelaySec: netDelaySmp / sr, netDelayMs: +(netDelaySmp / sr * 1000).toFixed(2),
+        aligned: autoPdcOn
+      };
+    });
+    return { maxLatSmp: maxPlug, maxLatMs: +(maxPlug / sr * 1000).toFixed(2), baseShiftMs: +(baseShiftSmp / sr * 1000).toFixed(2), rows };
+  }
+
+  kxAutoSchedule = function(ctx, n, fromSec, nowT){
+    const t = n && n.t; if (!t || !t.auto) return;
+    const solo = ST.tr.some(x => x.s), on = !t.m && (!solo || t.s), sign = t.ph ? -1 : 1;
+    if (on && t.auto.vol && t.auto.vol.length >= 2) scheduleCurvedLane(n.g.gain, t.auto.vol, fromSec, nowT, db => db2lin(db) * sign);
+    if (t.auto.pan && t.auto.pan.length >= 2) scheduleCurvedLane(n.p.pan, t.auto.pan, fromSec, nowT, pv => clampNum(pv, -1, 1));
+    if (on && n.sndRv && t.auto.rv && t.auto.rv.length >= 2) scheduleCurvedLane(n.sndRv.gain, t.auto.rv, fromSec, nowT, rv => clampNum(rv, 0, 0.8));
+    if (on && n.sndDl && t.auto.dl && t.auto.dl.length >= 2) scheduleCurvedLane(n.sndDl.gain, t.auto.dl, fromSec, nowT, dl => clampNum(dl, 0, 0.8));
+  };
+
+  kxApplyPdcGraph = function(ctx, nodes){
+    if (!ctx || !Array.isArray(nodes) || !nodes.length) return;
+    const sr = ctx.sampleRate || 48000;
+    const pdc = computeProjectPdc(nodes.map(n => n.t), sr, ST.pdcOn !== false);
+    nodes.forEach((n, i) => {
+      const row = pdc.rows[i];
+      if (n.pdcDelay && row) n.pdcDelay.delayTime.value = clampNum(row.netDelaySec, 0, 0.45);
+    });
+  };
+
+  const UI = { lane: 'vol', curve: 'smooth', bars: 4, selPt: -1 };
+  const isEn = () => document.documentElement.lang === 'en';
+  const L = (ko, en) => isEn() ? en : ko;
+  const getSelTrack = () => (typeof ST !== 'undefined' && Array.isArray(ST.tr)) ? (ST.tr[ST.sel] || null) : null;
+  const ensureAutoLane = (t, id) => { t.auto = t.auto || { vol:[], pan:[], rv:[], dl:[] }; if (!Array.isArray(t.auto[id])) t.auto[id] = []; return t.auto[id]; };
+
+  function applyAutoPreset(t, kind){
+    const lane = LANE_MAP[UI.lane] || AUTO_LANES[0];
+    const bpm = ST.bpm || 120, barSec = (60 / bpm) * 4, totSec = barSec * UI.bars;
+    const arr = ensureAutoLane(t, lane.id);
+    arr.length = 0;
+    if (kind === 'fadein') {
+      arr.push({ t: 0, v: lane.id === 'vol' ? -30 : lane.min, c: 'log' }, { t: barSec * 1.5, v: lane.def, c: 'lin' }, { t: totSec, v: lane.def, c: 'lin' });
+    } else if (kind === 'fadeout') {
+      arr.push({ t: 0, v: lane.def, c: 'lin' }, { t: totSec - barSec * 1.5, v: lane.def, c: 'exp' }, { t: totSec, v: lane.id === 'vol' ? -32 : lane.min, c: 'lin' });
+    } else if (kind === 'swell') {
+      const hi = lane.id === 'vol' ? 4 : (lane.id === 'pan' ? 0.85 : lane.max * 0.9);
+      const lo = lane.id === 'vol' ? -14 : (lane.id === 'pan' ? -0.85 : lane.min);
+      arr.push({ t: 0, v: lo, c: 'smooth' }, { t: totSec * 0.5, v: hi, c: 'smooth' }, { t: totSec, v: lo, c: 'lin' });
+    } else if (kind === 'stepgate') {
+      const hi = lane.id === 'vol' ? 0 : (lane.id === 'pan' ? 0.8 : lane.max * 0.85);
+      const lo = lane.id === 'vol' ? -24 : (lane.id === 'pan' ? -0.8 : lane.min);
+      for (let b = 0; b < UI.bars * 2; b++) arr.push({ t: b * (barSec * 0.5), v: b % 2 === 0 ? hi : lo, c: 'step' });
+      arr.push({ t: totSec, v: hi, c: 'lin' });
+    }
+    UI.selPt = arr.length ? 0 : -1;
+    if (typeof stDraw === 'function') stDraw();
+    if (typeof dawSaveSoon === 'function') dawSaveSoon();
+    if (typeof kxAutoPdcRender === 'function') kxAutoPdcRender();
+  }
+
+  function drawAutoCanvas(t){
+    const cv = document.getElementById('kxAutoCv'); if (!cv || !t) return;
+    const rect = cv.parentElement.getBoundingClientRect();
+    const W = Math.max(260, Math.round(rect.width - 2)), H = 176, dpr = window.devicePixelRatio || 1;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr;
+    const c = cv.getContext('2d'); c.scale(dpr, dpr);
+
+    const lane = LANE_MAP[UI.lane] || AUTO_LANES[0];
+    const bpm = ST.bpm || 120, barSec = (60 / bpm) * 4, totSec = barSec * UI.bars;
+    const padL = 42, padR = 14, padT = 18, padB = 20, gw = W - padL - padR, gh = H - padT - padB;
+    const xOf = sec => padL + clampNum(sec / totSec, 0, 1) * gw;
+    const yOf = val => padT + (1 - clampNum((val - lane.min) / (lane.max - lane.min), 0, 1)) * gh;
+
+    const bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#070a10'); bg.addColorStop(1, '#0b1018');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+
+    c.font = '700 8px ui-monospace, Menlo, monospace';
+    for (let g = 0; g <= 4; g++) {
+      const u = g / 4, val = lane.max - u * (lane.max - lane.min), y = Math.round(padT + u * gh) + 0.5;
+      c.strokeStyle = Math.abs(val - lane.def) < 0.05 ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.055)';
+      c.beginPath(); c.moveTo(padL, y); c.lineTo(W - padR, y); c.stroke();
+      c.fillStyle = '#6f7e96'; c.fillText(lane.fmt(val), 4, y + 3);
+    }
+    c.textAlign = 'center';
+    for (let b = 0; b <= UI.bars * 4; b++) {
+      const isBar = b % 4 === 0, x = Math.round(xOf((b / 4) * barSec)) + 0.5;
+      c.strokeStyle = isBar ? 'rgba(255,255,255,.13)' : 'rgba(255,255,255,.04)';
+      c.beginPath(); c.moveTo(x, padT); c.lineTo(x, padT + gh); c.stroke();
+      if (isBar && b < UI.bars * 4) { c.fillStyle = '#8b99b0'; c.fillText('BAR ' + (b / 4 + 1), x + (gw / UI.bars) * 0.5, H - 5); }
+    }
+    c.textAlign = 'start';
+
+    const pts = ensureAutoLane(t, lane.id).slice().sort((a, b) => a.t - b.t);
+    const fallback = t[lane.id] != null ? t[lane.id] : lane.def;
+
+    c.beginPath();
+    const steps = 180;
+    for (let i = 0; i <= steps; i++) {
+      const ts = (i / steps) * totSec;
+      const x = xOf(ts), y = yOf(evalAutoCurve(pts, ts, fallback));
+      if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.strokeStyle = lane.col; c.lineWidth = 2.2; c.stroke();
+    c.lineTo(padL + gw, padT + gh); c.lineTo(padL, padT + gh); c.closePath();
+    c.fillStyle = lane.col + '22'; c.fill();
+
+    pts.forEach((pt, idx) => {
+      const x = xOf(pt.t), y = yOf(pt.v), isSel = idx === UI.selPt;
+      c.beginPath(); c.arc(x, y, isSel ? 6 : 4.5, 0, Math.PI * 2);
+      c.fillStyle = isSel ? '#fff' : lane.col; c.fill();
+      c.strokeStyle = '#070a10'; c.lineWidth = 1.6; c.stroke();
+    });
+
+    c.fillStyle = '#9aa8bd';
+    const hdrTxt = W < 360
+      ? `${lane.lbl} · ${pts.length} PTS · ${UI.curve.toUpperCase()} (${totSec.toFixed(1)}s)`
+      : `${lane.lbl} · ${pts.length} PTS · CURVE: ${UI.curve.toUpperCase()} · ${UI.bars} BARS (${totSec.toFixed(1)}s)`;
+    c.fillText(hdrTxt, padL, 12);
+  }
+
+  kxAutoPdcRender = function renderAutoPdcPane(){
+    const pane = document.getElementById('dawPaneAutoPdc'); if (!pane) return;
+    if (typeof ST.pdcOn !== 'boolean') ST.pdcOn = true;
+    const t = getSelTrack();
+    const sr = (ST.ctx && ST.ctx.sampleRate) || 48000;
+    const pdc = computeProjectPdc(ST.tr, sr, ST.pdcOn !== false);
+    const lane = LANE_MAP[UI.lane] || AUTO_LANES[0];
+
+    if (!t) {
+      pane.innerHTML = `<div class="kx-ap-empty"><p>${L('트랙을 추가하면 멀티레인 자동화 커브 에디터와 자동 플러그인 지연 보상(PDC)을 사용할 수 있어요.', 'Add a track to use the Multi-Lane Automation Curve Editor & Automatic PDC.')}</p></div>`;
+      return;
+    }
+
+    const pts = ensureAutoLane(t, lane.id);
+    pane.innerHTML = `
+      <div class="kx-ap-deck">
+        <div class="kx-ap-hd">
+          <div class="kx-ap-plate">
+            <b>CH ${String(ST.sel + 1).padStart(2, '0')} · AUTOMATION CURVES &amp; PDC</b>
+            <span>${String(t.nm || '').replace(/[<&]/g, '')} · SAMPLE-ACCURATE CURVES · MAX PDC ${pdc.maxLatMs.toFixed(2)} ms (${pdc.maxLatSmp} smp)</span>
+          </div>
+          <div class="kx-ap-shapes" role="group" aria-label="${L('자동화 퀵 셰이프', 'Automation Quick Shapes')}">
+            <button type="button" class="kx-ap-btn" data-ashp="fadein">${L('페이드 인', 'Fade In')}</button>
+            <button type="button" class="kx-ap-btn" data-ashp="fadeout">${L('페이드 아웃', 'Fade Out')}</button>
+            <button type="button" class="kx-ap-btn" data-ashp="swell">${L('스웰 곡선', 'Swell')}</button>
+            <button type="button" class="kx-ap-btn" data-ashp="stepgate">${L('스텝 게이트', 'Step Gate')}</button>
+            <button type="button" class="kx-ap-btn danger" data-ashp="clear">${L('레인 비우기', 'Clear')}</button>
+          </div>
+          <div class="kx-ap-hacts">
+            <label class="kx-ap-bars"><span>BARS</span><select id="kxAutoBars">${[2,4,8].map(b => `<option value="${b}"${UI.bars === b ? ' selected' : ''}>${b} BAR</option>`).join('')}</select></label>
+            <button type="button" class="kx-ap-pdcsw" id="kxAutoPdcToggle" aria-pressed="${ST.pdcOn !== false}">${ST.pdcOn !== false ? 'AUTO PDC ON' : 'PDC OFF'}</button>
+          </div>
+        </div>
+        <div class="kx-ap-main">
+          <section class="kx-ap-mod" style="--mc:${lane.col}">
+            <div class="kx-ap-mhd">
+              <div class="kx-apseg four" role="group" aria-label="${L('자동화 파라미터 레인', 'Automation Parameter Lane')}">
+                ${AUTO_LANES.map(ln => `<button type="button" data-alane="${ln.id}" aria-pressed="${UI.lane === ln.id}" style="--lc:${ln.col}">${L(ln.ko, ln.lbl)}</button>`).join('')}
+              </div>
+              <div class="kx-apseg five" role="group" aria-label="${L('곡선 모양', 'Curve Tension Mode')}">
+                ${CURVE_MODES.map(cm => `<button type="button" data-acrv="${cm.id}" aria-pressed="${UI.curve === cm.id}">${cm.lbl}</button>`).join('')}
+              </div>
+            </div>
+            <div class="kx-ap-cvwrap"><canvas id="kxAutoCv" aria-label="Curved Automation Canvas"></canvas></div>
+            <div class="kx-ap-tip">${L('클릭: 포인트 추가 · 드래그: 시간/값 이동 · 더블클릭: 포인트 삭제 · 선택한 곡선 모양(SMOOTH S / EXP / LOG / STEP)으로 실시간 및 바운스가 동일하게 작동해요.', 'Click: Add point · Drag: Move · Double-click: Delete · Selected curve shape runs identically in RT & Offline render.')}</div>
+          </section>
+          <section class="kx-ap-mod pdc" style="--mc:#34d399">
+            <div class="kx-ap-mhd">
+              <b>02 · DELAY COMPENSATION MATRIX (PDC)</b>
+              <span class="kx-ap-badge">${ST.pdcOn !== false ? `PHASE LOCKED · ${pdc.maxLatMs.toFixed(2)} ms` : 'UNCOMPENSATED'}</span>
+            </div>
+            <div class="kx-pdc-tbl" role="table" aria-label="Track Delay Compensation Table">
+              <div class="kx-pdc-row hd" role="row">
+                <span>TRACK</span><span>PLUGIN LAT</span><span>AUTO PDC</span><span>OFFSET (ms)</span>
+              </div>
+              ${pdc.rows.map(r => `
+                <div class="kx-pdc-row${r.idx === ST.sel ? ' sel' : ''}" role="row" data-pdc-ti="${r.idx}">
+                  <b title="${String(r.name).replace(/"/g, '')}">${r.idx + 1}. ${String(r.name).replace(/[<&]/g, '')}</b>
+                  <em class="num">${r.plugMs.toFixed(2)} ms</em>
+                  <em class="num comp">+${r.autoCompMs.toFixed(2)} ms</em>
+                  <input type="number" class="kx-pdc-off" data-pdc-off="${r.idx}" min="-50" max="100" step="0.5" value="${r.userMs}" aria-label="${String(r.name).replace(/"/g, '')} Manual Offset ms">
+                </div>
+              `).join('')}
+            </div>
+            <div class="kx-pdc-foot">
+              <span>${L('오버샘플링·룩어헤드 인서트 지연을 트랙별 DelayNode로 자동 위상 정렬하고, 수동 오프셋(-50~+100ms)으로 그루브/인터페이스 지연을 미세 보정해요.', 'Aligns oversampled/lookahead plugin latency across tracks automatically + manual -50..+100ms timing offset.')}</span>
+            </div>
+          </section>
+        </div>
+      </div>`;
+
+    drawAutoCanvas(t);
+
+    const cv = document.getElementById('kxAutoCv');
+    if (cv) {
+      const bpm = ST.bpm || 120, barSec = (60 / bpm) * 4, totSec = barSec * UI.bars;
+      const padL = 42, padR = 14, padT = 18, padB = 20;
+      const toModel = e => {
+        const r = cv.getBoundingClientRect();
+        const x = (e.clientX - r.left) * (cv.clientWidth / r.width);
+        const y = (e.clientY - r.top) * (cv.clientHeight / r.height);
+        const gw = cv.clientWidth - padL - padR, gh = cv.clientHeight - padT - padB;
+        const rawT = clampNum((x - padL) / gw, 0, 1) * totSec;
+        const snap = barSec / 4;
+        const tSec = e.shiftKey ? rawT : Math.round(rawT / snap) * snap;
+        const val = lane.max - clampNum((y - padT) / gh, 0, 1) * (lane.max - lane.min);
+        return { x, y, tSec: +tSec.toFixed(4), val: +val.toFixed(3), gw, gh };
+      };
+      const hitIdx = (x, y, gw, gh) => {
+        const xOf = sec => padL + clampNum(sec / totSec, 0, 1) * gw;
+        const yOf = val => padT + (1 - clampNum((val - lane.min) / (lane.max - lane.min), 0, 1)) * gh;
+        return pts.findIndex(p => Math.hypot(xOf(p.t) - x, yOf(p.v) - y) <= 10);
+      };
+      let dragPt = null;
+      cv.onpointerdown = e => {
+        e.preventDefault();
+        const m = toModel(e), hi = hitIdx(m.x, m.y, m.gw, m.gh);
+        if (hi >= 0) { dragPt = pts[hi]; UI.selPt = hi; }
+        else { dragPt = { t: m.tSec, v: m.val, c: UI.curve }; pts.push(dragPt); pts.sort((a, b) => a.t - b.t); UI.selPt = pts.indexOf(dragPt); }
+        cv.setPointerCapture(e.pointerId);
+        drawAutoCanvas(t); if (typeof stDraw === 'function') stDraw();
+      };
+      cv.onpointermove = e => {
+        if (!dragPt) return;
+        const m = toModel(e);
+        dragPt.t = m.tSec; dragPt.v = m.val;
+        pts.sort((a, b) => a.t - b.t); UI.selPt = pts.indexOf(dragPt);
+        drawAutoCanvas(t); if (typeof stDraw === 'function') stDraw();
+      };
+      cv.onpointerup = () => { if (dragPt) { dragPt = null; if (typeof dawSaveSoon === 'function') dawSaveSoon(); } };
+      cv.ondblclick = e => {
+        const m = toModel(e), hi = hitIdx(m.x, m.y, m.gw, m.gh);
+        if (hi >= 0) { pts.splice(hi, 1); UI.selPt = -1; drawAutoCanvas(t); if (typeof stDraw === 'function') stDraw(); if (typeof dawSaveSoon === 'function') dawSaveSoon(); }
+      };
+    }
+
+    pane.querySelectorAll('[data-alane]').forEach(b => { b.onclick = () => { UI.lane = b.dataset.alane; UI.selPt = -1; kxAutoPdcRender(); }; });
+    pane.querySelectorAll('[data-acrv]').forEach(b => {
+      b.onclick = () => { UI.curve = b.dataset.acrv; pts.forEach(p => { p.c = UI.curve; }); kxAutoPdcRender(); if (typeof dawSaveSoon === 'function') dawSaveSoon(); };
+    });
+    pane.querySelectorAll('[data-ashp]').forEach(b => {
+      b.onclick = () => {
+        if (b.dataset.ashp === 'clear') { pts.length = 0; UI.selPt = -1; kxAutoPdcRender(); if (typeof stDraw === 'function') stDraw(); if (typeof dawSaveSoon === 'function') dawSaveSoon(); }
+        else applyAutoPreset(t, b.dataset.ashp);
+      };
+    });
+    const bSel = document.getElementById('kxAutoBars');
+    if (bSel) bSel.onchange = () => { UI.bars = +bSel.value; kxAutoPdcRender(); };
+    const pdcBtn = document.getElementById('kxAutoPdcToggle');
+    if (pdcBtn) pdcBtn.onclick = () => { ST.pdcOn = !(ST.pdcOn !== false); if (typeof stRebuildGraph === 'function') stRebuildGraph(); kxAutoPdcRender(); if (typeof dawSaveSoon === 'function') dawSaveSoon(); };
+    pane.querySelectorAll('[data-pdc-off]').forEach(inp => {
+      inp.onclick = e => e.stopPropagation();
+      inp.onchange = () => {
+        const tr = ST.tr[+inp.dataset.pdcOff]; if (!tr) return;
+        tr.pdcOffMs = clampNum(+inp.value || 0, -50, 100);
+        if (typeof stRebuildGraph === 'function') stRebuildGraph();
+        kxAutoPdcRender(); if (typeof dawSaveSoon === 'function') dawSaveSoon();
+      };
+    });
+    pane.querySelectorAll('[data-pdc-ti]').forEach(row => {
+      row.onclick = e => {
+        if (e.target.closest('input')) return;
+        const idx = +row.dataset.pdcTi;
+        if (Number.isInteger(idx) && idx >= 0 && idx < ST.tr.length && idx !== ST.sel) {
+          ST.sel = idx; if (typeof stRender === 'function') stRender(); if (typeof stDraw === 'function') stDraw();
+        }
+      };
+    });
+  };
+
+  kxAutoPdcSync = function syncAutoPdc(){
+    const tabBtn = document.querySelector('#pgDaw .daw-dtabs button[data-dw="autopdc"]');
+    if (tabBtn) tabBtn.textContent = L('자동화 · 지연보상', 'Automation · PDC');
+    const pane = document.getElementById('dawPaneAutoPdc');
+    if (pane && !pane.hidden) kxAutoPdcRender();
+  };
+
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver(() => kxAutoPdcSync()).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  }
+
+  window.KRONIX_AUTO_PDC = {
+    AUTO_LANES, LANE_MAP, CURVE_MODES,
+    shapeProgress, evalAutoCurve, scheduleCurvedLane,
+    getPluginLatencySamples, getTrackLatencySamples, computeProjectPdc,
+    applyAutoPreset, render: () => kxAutoPdcRender && kxAutoPdcRender()
+  };
+})();
+
+/* ============================================================================
+ * PHASE 08-2 — KRONIX PRO PRESET VAULT & SESSION SNAPSHOTS (#dawPanePresets)
+ * - Unified Preset Browser across ALL KRONIX Pro engines (CHAIN / SYNTH / DRUM / SAMPLER / FX)
+ * - User Preset Vault (Save / Apply / Delete / JSON .kxpreset Export & Import)
+ * - 1-Click Undo Last Preset Apply (exact diff=0 snapshot restoration)
+ * - Paired with stDisposeGraph() deterministic AudioNode teardown (0 zombie sources)
+ * ============================================================================ */
+let kxPresetVaultRender = null, kxPresetVaultSync = null;
+(function initKronixPresetVault(){
+  'use strict';
+  const STORAGE_KEY = 'kx:user_presets_v1';
+  const CAT_COLORS = { CHAIN:'#f5c768', SYNTH:'#a78bfa', DRUM:'#f59e0b', SAMPLER:'#38bdf8', FX:'#34d399', USER:'#67e8f9' };
+  const deepClone = o => JSON.parse(JSON.stringify(o));
+
+  const FACTORY_PRESETS = [
+    { id:'ch_vox_pro', cat:'CHAIN', eng:'EQ8 · DYN · FX', name:'Vocal Broadcast Pro', ko:'보컬 브로드캐스트 체인', desc:'HPF 90Hz + 에어 10kHz + 튜브 컴프 + 보컬 플레이트', enDesc:'90Hz HPF + 10k Air + Tube Comp + Vocal Plate',
+      chain:[
+        { id:'eq8', on:true, p:{ bypass:false, b:[{on:true,t:'highpass',f:90,g:0,q:0.71},{on:true,t:'peaking',f:240,g:-2.5,q:1.6},{on:true,t:'peaking',f:3200,g:2.6,q:1.2},{on:true,t:'highshelf',f:10500,g:2.4,q:0.71}] } },
+        { id:'dynpro', on:true, p:{ bypass:false, gateOn:true, gTh:-44, compOn:true, cTh:-18, cRat:3.2, cAtk:12, cRel:110, cMake:3.5, satOn:true, satMode:'tube', satDrv:24 } },
+        { id:'spacefx', on:true, p:{ bypass:false, modOn:false, dlyOn:true, dlyMix:14, revOn:true, revType:'plate', revMix:18, revDecay:1.6 } }
+      ] },
+    { id:'ch_drum_bus', cat:'CHAIN', eng:'DYN · EQ8 · SC', name:'Punchy Drum Bus', ko:'펀치 드럼 버스 체인', desc:'병렬 펀치 컴프 + 미드 스쿱 EQ8 + 버스 글루', enDesc:'Parallel Punch Comp + Mid Scoop EQ8 + Bus Glue',
+      chain:[
+        { id:'dynpro', on:true, p:{ bypass:false, gateOn:false, compOn:true, cTh:-16, cRat:4.0, cAtk:18, cRel:85, cMix:65, cMake:2.5, satOn:true, satMode:'console', satDrv:32 } },
+        { id:'eq8', on:true, p:{ bypass:false, b:[{on:true,t:'lowshelf',f:75,g:2.2,q:0.71},{on:true,t:'peaking',f:420,g:-2.8,q:1.5},{on:true,t:'highshelf',f:9000,g:1.8,q:0.71}] } },
+        { id:'sidechain', on:true, p:{ bypass:false, mode:'self', th:-15, ratio:3.0, atk:10, rel:120, glueMix:45, monoSub:true, monoHz:110 } }
+      ] },
+    { id:'ch_bass_pump', cat:'CHAIN', eng:'EQ8 · SC · SAT', name:'EDM Sub & 1/4 Pump', ko:'EDM 서브 · 4분음표 펌프', desc:'저역 정리 + 1/4박 펌핑 사이드체인 + 테이프 드라이브', enDesc:'Sub Sculpt + 1/4 BPM Pump Sidechain + Tape Drive',
+      chain:[
+        { id:'eq8', on:true, p:{ bypass:false, b:[{on:true,t:'highpass',f:32,g:0,q:0.71},{on:true,t:'peaking',f:62,g:3.0,q:1.3},{on:true,t:'lowpass',f:4800,g:0,q:0.71}] } },
+        { id:'sidechain', on:true, p:{ bypass:false, mode:'pump', pumpDiv:'1/4', pumpShape:'deep', depth:78, monoSub:true, monoHz:130 } },
+        { id:'dynpro', on:true, p:{ bypass:false, gateOn:false, compOn:false, satOn:true, satMode:'tape', satDrv:38 } }
+      ] },
+    { id:'ch_dream_pad', cat:'CHAIN', eng:'EQ8 · SPACEFX', name:'Wide Ambient Space', ko:'와이드 앰비언트 공간 체인', desc:'하이패스 + 코러스 모듈레이션 + 시머 홀 리버브', enDesc:'HPF + Stereo Chorus + Shimmer Hall Reverb',
+      chain:[
+        { id:'eq8', on:true, p:{ bypass:false, b:[{on:true,t:'highpass',f:140,g:0,q:0.71},{on:true,t:'highshelf',f:8500,g:2.2,q:0.71}] } },
+        { id:'spacefx', on:true, p:{ bypass:false, modOn:true, modType:'chorus', modMix:36, dlyOn:true, dlyPing:true, dlyMix:24, revOn:true, revType:'shimmer', revMix:34, revDecay:3.4 } }
+      ] },
+    { id:'ch_ac_polish', cat:'CHAIN', eng:'EQ8 · DYN · ROOM', name:'Acoustic Clean Strip', ko:'어쿠스틱 클린 스트립', desc:'공진 억제 + 부드러운 컴프 + 내추럴 스튜디오 룸', enDesc:'Body Trim + Gentle Comp + Natural Studio Room',
+      chain:[
+        { id:'eq8', on:true, p:{ bypass:false, b:[{on:true,t:'highpass',f:75,g:0,q:0.71},{on:true,t:'peaking',f:280,g:-2.0,q:1.8},{on:true,t:'highshelf',f:11000,g:2.0,q:0.71}] } },
+        { id:'dynpro', on:true, p:{ bypass:false, gateOn:false, compOn:true, cTh:-20, cRat:2.2, cAtk:22, cRel:150, cMake:1.5, satOn:false } },
+        { id:'spacefx', on:true, p:{ bypass:false, modOn:false, dlyOn:false, revOn:true, revType:'room', revMix:16, revDecay:1.1 } }
+      ] },
+    { id:'syn_warm_poly', cat:'SYNTH', eng:'ANALOG PRO', name:'Warm Poly Brass', ko:'웜 폴리 브라스 신스', desc:'5V 스테레오 유니즌 · 24dB 필터 엔벨로프', enDesc:'5V Stereo Unison · 24dB Filter Sweep',
+      inst:'analog_pro', sp:{ o1w:'sawtooth', o2w:'sawtooth', o2det:11, uni:5, udet:22, uwid:80, ftype:'lp24', cut:2200, res:2.4, fenv:3800, aa:0.02, ad:0.35, as:0.62, ar:0.42 } },
+    { id:'syn_sub_808', cat:'SYNTH', eng:'ANALOG PRO', name:'Deep Analog Sub', ko:'딥 아날로그 서브 베이스', desc:'사각+서브 오실레이터 · 저역 집중 LP24', enDesc:'Square + Sub Osc · Focused LP24 Low-End',
+      inst:'analog_pro', sp:{ o1w:'triangle', o2w:'sine', sub:0.85, uni:1, ftype:'lp24', cut:520, res:1.2, fenv:900, aa:0.005, ad:0.25, as:0.78, ar:0.22 } },
+    { id:'syn_wt_glass', cat:'SYNTH', eng:'WTFM PRO', name:'Glass FM Pluck', ko:'글래스 2-Op FM 플럭', desc:'벨 FM 3.0× 배음 · 선명한 어택 플럭', enDesc:'3.0× Bell FM Harmonics · Crisp Pluck',
+      inst:'wtfm_pro', sp:{ wt:'bell', pos:0.42, fmRatio:3, fmAmt:1.8, fmWave:'sine', uni:3, udet:14, uwid:72, fltType:'lp24', cut:5200, res:1.5, aa:0.004, ad:0.28, as:0.18, ar:0.35 } },
+    { id:'syn_wt_growl', cat:'SYNTH', eng:'WTFM PRO', name:'Metallic Morph Bass', ko:'메탈릭 모핑 베이스', desc:'웨이브테이블 모핑 + 2.0× FM 배음 드라이브', enDesc:'Wavetable Morph + 2.0× FM Drive Bass',
+      inst:'wtfm_pro', sp:{ wt:'digital', pos:0.78, fmRatio:2, fmAmt:2.4, fmWave:'triangle', uni:5, udet:18, uwid:68, fltType:'lp24', cut:1850, res:3.2, aa:0.006, ad:0.22, as:0.72, ar:0.18 } },
+    { id:'drm_modern', cat:'DRUM', eng:'DRUM PRO', name:'Modern Pop / Hip-Hop Kit', ko:'모던 팝·힙합 8패드 킷', desc:'타이트 킥·크리스프 스네어·16스텝 스윙 14%', enDesc:'Tight Kick · Crisp Snare · 14% Groove Swing',
+      inst:'drum_pro', sp:{ kit:'modern', swing:14 } },
+    { id:'drm_house', cat:'DRUM', eng:'DRUM PRO', name:'Club House 4-on-Floor', ko:'클럽 하우스 포온더플로어', desc:'펀치 클럽 킥·오픈 하이햇·클래식 클랩', enDesc:'Club 4/4 Kick · Open Hat · Classic Clap',
+      inst:'drum_pro', sp:{ kit:'house', swing:8 } },
+    { id:'smp_grand', cat:'SAMPLER', eng:'SAMPLER PRO', name:'Concert Grand Piano', ko:'콘서트 그랜드 피아노 (3-Zone)', desc:'3존 멀티샘플 PCM · GATE · 내추럴 어택', enDesc:'3-Zone Multi-Sample PCM · Gate Mode',
+      inst:'sampler_pro', sp:{ bank:'piano', mode:'gate', cut:12000, aa:0.004, ar:0.35 } },
+    { id:'smp_ep', cat:'SAMPLER', eng:'SAMPLER PRO', name:'Warm Electric Piano', ko:'웜 일렉트릭 피아노 (3-Zone)', desc:'벨 톤 3존 멀티샘플 · 시티팝/R&B', enDesc:'Warm Bell 3-Zone EP · City Pop / R&B',
+      inst:'sampler_pro', sp:{ bank:'ep', mode:'gate', cut:8600, aa:0.005, ar:0.42 } },
+    { id:'smp_strings', cat:'SAMPLER', eng:'SAMPLER PRO', name:'Lush String Ensemble', ko:'스트링 앙상블 (LOOP)', desc:'부드러운 어택 · 서스테인 루프 패드', enDesc:'Slow Attack · Sustain Loop Ensemble',
+      inst:'sampler_pro', sp:{ bank:'strings', mode:'loop', cut:7200, aa:0.22, ar:0.65 } },
+    { id:'fx_eq_air', cat:'FX', eng:'EQ8', name:'Master Air & Clean Low', ko:'8밴드 에어 · 저역 정리', desc:'35Hz HPF + 250Hz 컷 + 12kHz 하이셸프', enDesc:'35Hz HPF + 250Hz Dip + 12kHz Air Shelf',
+      chain:[{ id:'eq8', on:true, p:{ bypass:false, b:[{on:true,t:'highpass',f:35,g:0,q:0.71},{on:true,t:'peaking',f:250,g:-2.2,q:1.5},{on:true,t:'highshelf',f:12000,g:2.6,q:0.71}] } }] },
+    { id:'fx_space_hall', cat:'FX', eng:'SPACE FX', name:'Concert Hall Reverb', ko:'콘서트 홀 공간계', desc:'프리딜레이 28ms · 홀 IR 2.6초 · 저역 정리', enDesc:'28ms Pre-Delay · 2.6s Hall IR · HPF Clean',
+      chain:[{ id:'spacefx', on:true, p:{ bypass:false, modOn:false, dlyOn:false, revOn:true, revType:'hall', revPre:28, revDecay:2.6, revMix:26 } }] },
+    { id:'fx_sc_duck', cat:'FX', eng:'SIDECHAIN', name:'Classic 1/4 Ducking', ko:'클래식 1/4박 사이드체인 덕킹', desc:'BPM 동기화 1/4박 펌핑 · 120Hz 서브 모노', enDesc:'BPM-Synced 1/4 Pump · 120Hz Sub Mono',
+      chain:[{ id:'sidechain', on:true, p:{ bypass:false, mode:'pump', pumpDiv:'1/4', pumpShape:'smooth', depth:70, monoSub:true, monoHz:120 } }] }
+  ];
+
+  function loadUserPresets(){
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.filter(x => x && typeof x.id === 'string' && typeof x.name === 'string') : [];
+    } catch(e) { return []; }
+  }
+  function saveUserPresets(arr){ try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); } catch(e) {} }
+
+  const UI = { cat: 'ALL', q: '', lastUndo: null, status: null };
+  const isEn = () => document.documentElement.lang === 'en';
+  const L = (ko, en) => isEn() ? en : ko;
+  const getSelTrack = () => (typeof ST !== 'undefined' && Array.isArray(ST.tr)) ? (ST.tr[ST.sel] || null) : null;
+  const esc = s => String(s || '').replace(/[<&"]/g, c => ({'<':'&lt;','&':'&amp;','"':'&quot;'}[c]));
+  const getAllPresets = () => [...loadUserPresets().map(u => ({ ...u, cat: 'USER', isUser: true })), ...FACTORY_PRESETS];
+
+  function snapshotTrack(t){
+    if (!t) return null;
+    return {
+      idx: ST.sel, inst: t.inst || null, type: t.type || 'audio',
+      sp: t.sp ? deepClone(t.sp) : null,
+      slots: Array.isArray(t.slots) ? deepClone(t.slots) : [null,null,null,null,null,null],
+      vol: t.vol || 0, pan: t.pan || 0, rv: t.rv || 0, dl: t.dl || 0, pdcOffMs: t.pdcOffMs || 0
+    };
+  }
+
+  function applyPresetById(id){
+    const pr = getAllPresets().find(x => x.id === id); if (!pr) return false;
+    let t = getSelTrack();
+    if (!t && pr.inst && typeof stAddMidiTrack === 'function') { const idx = stAddMidiTrack(pr.inst, false, true); t = ST.tr[idx]; }
+    if (!t) {
+      UI.status = { ko: '먼저 트랙을 추가한 뒤 프리셋을 적용해 주세요.', en: 'Add a track first before applying a preset.' };
+      if (kxPresetVaultRender) kxPresetVaultRender();
+      return false;
+    }
+    UI.lastUndo = snapshotTrack(t);
+    if (pr.isUser && pr.snap) {
+      if (pr.snap.inst) { t.inst = pr.snap.inst; t.type = pr.snap.type || t.type; }
+      if (pr.snap.sp) t.sp = deepClone(pr.snap.sp);
+      if (Array.isArray(pr.snap.slots)) t.slots = deepClone(pr.snap.slots);
+      t.vol = pr.snap.vol != null ? pr.snap.vol : t.vol; t.pan = pr.snap.pan != null ? pr.snap.pan : t.pan;
+      t.rv  = pr.snap.rv  != null ? pr.snap.rv  : t.rv;  t.dl  = pr.snap.dl  != null ? pr.snap.dl  : t.dl;
+      t.pdcOffMs = pr.snap.pdcOffMs || 0;
+    } else if (pr.chain) {
+      const nextSlots = [null, null, null, null, null, null];
+      pr.chain.slice(0, 6).forEach((item, idx) => {
+        const sl = mkSlot(item.id, item.on !== false);
+        if (sl && item.p) {
+          if (item.id === 'eq8' && Array.isArray(item.p.b) && sl.p && Array.isArray(sl.p.b)) {
+            item.p.b.forEach((bd, bi) => { if (sl.p.b[bi]) Object.assign(sl.p.b[bi], bd); });
+            sl.p.bypass = !!item.p.bypass;
+          } else sl.p = Object.assign(sl.p || {}, deepClone(item.p));
+        }
+        nextSlots[idx] = sl;
+      });
+      t.slots = nextSlots;
+    } else if (pr.inst) {
+      t.inst = pr.inst;
+      if (t.type !== 'audio') t.type = pr.inst === 'drum_pro' ? 'drum' : 'midi';
+      const baseDef = (typeof ST_INSTS !== 'undefined' && ST_INSTS[pr.inst] && ST_INSTS[pr.inst].def) ? deepClone(ST_INSTS[pr.inst].def) : {};
+      t.sp = Object.assign(baseDef, deepClone(pr.sp || {}));
+    }
+    if (typeof stRebuildGraph === 'function') stRebuildGraph();
+    if (typeof stRender === 'function') stRender();
+    if (typeof stDraw === 'function') stDraw();
+    if (typeof dawSaveSoon === 'function') dawSaveSoon();
+    UI.status = { ko: `‘${pr.ko || pr.name}’ 프리셋을 ${t.nm}에 적용했어요. [직전 상태 복원]으로 되돌릴 수 있어요.`, en: `Applied "${pr.name}" to ${t.nm}. Click Restore Previous anytime.` };
+    if (kxPresetVaultRender) kxPresetVaultRender();
+    return true;
+  }
+
+  function undoLastPreset(){
+    const u = UI.lastUndo; if (!u || !ST.tr[u.idx]) return false;
+    const t = ST.tr[u.idx];
+    t.inst = u.inst; t.type = u.type; t.sp = u.sp ? deepClone(u.sp) : null; t.slots = deepClone(u.slots);
+    t.vol = u.vol; t.pan = u.pan; t.rv = u.rv; t.dl = u.dl; t.pdcOffMs = u.pdcOffMs;
+    UI.lastUndo = null;
+    if (typeof stRebuildGraph === 'function') stRebuildGraph();
+    if (typeof stRender === 'function') stRender();
+    if (typeof stDraw === 'function') stDraw();
+    if (typeof dawSaveSoon === 'function') dawSaveSoon();
+    UI.status = { ko: '프리셋 적용 직전 상태로 정확히 복원했어요 (diff=0).', en: 'Restored exact track state prior to preset apply (diff=0).' };
+    if (kxPresetVaultRender) kxPresetVaultRender();
+    return true;
+  }
+
+  function saveCurrentAsUserPreset(name){
+    const t = getSelTrack(); if (!t) return null;
+    const clean = String(name || '').trim() || `${t.nm} Snapshot`;
+    const activeSlots = (t.slots || []).filter(Boolean).map(s => s.id.toUpperCase()).join(' · ');
+    const entry = {
+      id: 'usr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+      cat: 'USER', eng: (t.inst ? t.inst.toUpperCase() : (activeSlots || 'STRIP')).slice(0, 22),
+      name: clean, ko: clean,
+      desc: `${t.type.toUpperCase()} · ${activeSlots || 'Dry'} · VOL ${t.vol} dB`,
+      enDesc: `${t.type.toUpperCase()} · ${activeSlots || 'Dry'} · VOL ${t.vol} dB`,
+      snap: snapshotTrack(t)
+    };
+    const arr = loadUserPresets(); arr.unshift(entry); saveUserPresets(arr);
+    UI.status = { ko: `‘${clean}’ 사용자 프리셋을 보관함에 저장했어요.`, en: `Saved user preset "${clean}" to Vault.` };
+    if (kxPresetVaultRender) kxPresetVaultRender();
+    return entry;
+  }
+
+  function deleteUserPreset(id){
+    saveUserPresets(loadUserPresets().filter(x => x.id !== id));
+    UI.status = { ko: '사용자 프리셋을 삭제했어요.', en: 'Deleted user preset.' };
+    if (kxPresetVaultRender) kxPresetVaultRender();
+  }
+
+  function exportUserPresetsJson(){
+    return JSON.stringify({ app: 'KRONIX DAW', format: 'kxpreset-v1', exportedAt: new Date().toISOString(), presets: loadUserPresets() }, null, 2);
+  }
+
+  function importUserPresetsJson(text){
+    const parsed = JSON.parse(text);
+    const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.presets) ? parsed.presets : null);
+    if (!list) throw new Error('Invalid .kxpreset JSON');
+    const valid = list.filter(x => x && typeof x.name === 'string' && x.snap && typeof x.snap === 'object');
+    const existing = loadUserPresets(), byId = new Set(existing.map(x => x.id));
+    let added = 0;
+    for (const item of valid) {
+      const nid = item.id && !byId.has(item.id) ? item.id : ('usr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5));
+      byId.add(nid); existing.unshift({ ...item, id: nid, cat: 'USER' }); added++;
+    }
+    saveUserPresets(existing);
+    UI.status = { ko: `사용자 프리셋 ${added}건을 가져왔어요.`, en: `Imported ${added} user preset(s).` };
+    if (kxPresetVaultRender) kxPresetVaultRender();
+    return added;
+  }
+
+  kxPresetVaultRender = function renderPresetVaultPane(){
+    const pane = document.getElementById('dawPanePresets'); if (!pane) return;
+    const t = getSelTrack(), all = getAllPresets(), q = UI.q.trim().toLowerCase();
+    const filtered = all.filter(p => (UI.cat === 'ALL' || p.cat === UI.cat) && (!q || `${p.name} ${p.ko || ''} ${p.eng} ${p.cat} ${p.desc || ''}`.toLowerCase().includes(q)));
+    const userCount = all.filter(p => p.isUser).length;
+    const cats = [['ALL', L('전체','ALL')], ['CHAIN', L('채널 체인','CHAIN')], ['SYNTH', L('신스','SYNTH')], ['DRUM', L('드럼','DRUM')], ['SAMPLER', L('샘플러','SAMPLER')], ['FX', 'FX / EQ'], ['USER', L(`내 프리셋 (${userCount})`, `USER (${userCount})`)]];
+    const activeSlots = t && Array.isArray(t.slots) ? t.slots.filter(Boolean) : [];
+    const pdcLat = (t && window.KRONIX_AUTO_PDC) ? (window.KRONIX_AUTO_PDC.getTrackLatencySamples(t, 48000) / 48).toFixed(2) : '0.00';
+    const statusText = UI.status ? L(UI.status.ko, UI.status.en) : L('전 KRONIX 신스·드럼·샘플러·FX·풀 채널 체인을 한 곳에서 검색하고 1클릭 적용·복원할 수 있어요.', 'Search, apply, save & restore presets across all KRONIX engines in one vault.');
+
+    pane.innerHTML = `
+      <div class="kx-pv-deck">
+        <div class="kx-pv-hd">
+          <div class="kx-pv-plate">
+            <b>KRONIX PRO PRESET VAULT · UNIFIED LIBRARY</b>
+            <span>${all.length} PRESETS · CHAINS · SYNTHS · DRUMS · SAMPLER · FX · USER SNAPSHOTS</span>
+          </div>
+          <div class="kx-pv-hacts">
+            <input type="search" class="kx-pv-search" id="kxPvSearch" value="${esc(UI.q)}" placeholder="${L('프리셋·엔진·장르 검색…', 'Search presets, engines…')}" aria-label="${L('프리셋 검색', 'Search presets')}">
+            <button type="button" class="kx-pv-btn" id="kxPvUndo" ${UI.lastUndo ? '' : 'disabled'}>${L('직전 상태 복원', 'Restore Previous')}</button>
+          </div>
+        </div>
+        <div class="kx-pv-main">
+          <section class="kx-pv-mod" style="--mc:#f5c768">
+            <div class="kx-pv-mhd"><b>01 · UNIFIED PRESET BROWSER</b><span class="kx-pv-cnt">${filtered.length} / ${all.length}</span></div>
+            <div class="kx-pv-cats" role="group" aria-label="${L('프리셋 카테고리', 'Preset Category')}">${cats.map(([cid, lbl]) => `<button type="button" data-pvcat="${cid}" aria-pressed="${UI.cat === cid}">${lbl}</button>`).join('')}</div>
+            <div class="kx-pv-grid" id="kxPvGrid">
+              ${filtered.length ? filtered.map(p => `
+                <article class="kx-pv-card${p.isUser ? ' user' : ''}" data-pvid="${esc(p.id)}">
+                  <div class="kx-pv-ctop"><span class="kx-pv-tag" style="--tc:${CAT_COLORS[p.cat] || '#f5c768'}">${p.cat}</span><span class="kx-pv-eng">${esc(p.eng)}</span></div>
+                  <div class="kx-pv-name" title="${esc(L(p.ko || p.name, p.name))}">${esc(L(p.ko || p.name, p.name))}</div>
+                  <div class="kx-pv-desc" title="${esc(L(p.desc, p.enDesc || p.desc))}">${esc(L(p.desc, p.enDesc || p.desc))}</div>
+                  <div class="kx-pv-cacts">
+                    <button type="button" class="apply" data-pvapply="${esc(p.id)}">${L('트랙에 적용', 'Apply')}</button>
+                    ${p.inst ? `<button type="button" class="aud" data-pvaud="${esc(p.id)}" title="${L('코드 미리듣기', 'Audition')}">▶</button>` : ''}
+                    ${p.isUser ? `<button type="button" class="del" data-pvdel="${esc(p.id)}" title="${L('삭제', 'Delete')}">✕</button>` : ''}
+                  </div>
+                </article>`).join('') : `<div style="padding:18px;color:#7e8ea6;font-size:12px">${L('조건에 맞는 프리셋이 없어요.', 'No presets match your filter.')}</div>`}
+            </div>
+          </section>
+          <section class="kx-pv-mod" style="--mc:#38bdf8">
+            <div class="kx-pv-mhd"><b>02 · TRACK SNAPSHOT &amp; USER VAULT</b><span class="kx-pv-cnt" style="color:#7dd3fc;background:#091a26;border-color:rgba(56,189,248,.4)">${userCount} SAVED</span></div>
+            <div class="kx-pv-snap">
+              <div class="kx-pv-srow"><span>TARGET TRACK</span><b>${t ? `CH ${String(ST.sel + 1).padStart(2, '0')} · ${esc(t.nm)}` : L('선택된 트랙 없음', 'No track selected')}</b></div>
+              <div class="kx-pv-srow"><span>ENGINE / PDC</span><b>${t ? `${esc((t.inst || t.type || 'AUDIO').toUpperCase())} · ${pdcLat} ms` : '-'}</b></div>
+              <div class="kx-pv-slots">${activeSlots.length ? activeSlots.map(s => `<span class="kx-pv-chip${s.on ? '' : ' off'}">${esc(s.id.toUpperCase())}${s.on ? '' : ' (BYP)'}</span>`).join('') : `<span class="kx-pv-chip off">${L('인서트 없음 (DRY)', 'NO INSERTS (DRY)')}</span>`}</div>
+            </div>
+            <div class="kx-pv-savebox">
+              <input type="text" class="kx-pv-nameinp" id="kxPvSaveName" placeholder="${L('새 프리셋 이름 입력…', 'New user preset name…')}" value="${t ? esc(t.nm + ' Custom') : ''}">
+              <button type="button" class="kx-pv-btn gold" id="kxPvSaveBtn" ${t ? '' : 'disabled'}>${L('현재 트랙 저장', 'Save Snapshot')}</button>
+            </div>
+            <div class="kx-pv-io">
+              <button type="button" class="kx-pv-btn" id="kxPvExport" ${userCount ? '' : 'disabled'}>${L('JSON 내보내기', 'Export .kxpreset')}</button>
+              <button type="button" class="kx-pv-btn cyan" id="kxPvImportBtn">${L('JSON 불러오기', 'Import .kxpreset')}</button>
+              <input type="file" id="kxPvImportFile" accept=".json,.kxpreset" hidden>
+            </div>
+            <div class="kx-pv-status">${esc(statusText)}</div>
+          </section>
+        </div>
+      </div>`;
+
+    const srch = document.getElementById('kxPvSearch');
+    if (srch) srch.oninput = () => { UI.q = srch.value; const pos = srch.selectionStart; kxPresetVaultRender(); const s2 = document.getElementById('kxPvSearch'); if (s2) { s2.focus(); s2.setSelectionRange(pos, pos); } };
+    pane.querySelectorAll('[data-pvcat]').forEach(b => { b.onclick = () => { UI.cat = b.dataset.pvcat; kxPresetVaultRender(); }; });
+    pane.querySelectorAll('[data-pvapply]').forEach(b => { b.onclick = () => applyPresetById(b.dataset.pvapply); });
+    pane.querySelectorAll('[data-pvaud]').forEach(b => {
+      b.onclick = () => { applyPresetById(b.dataset.pvaud); if (typeof stLivePlayNote === 'function') [60, 64, 67].forEach((n, i) => setTimeout(() => stLivePlayNote(n, 86), i * 35)); };
+    });
+    pane.querySelectorAll('[data-pvdel]').forEach(b => { b.onclick = () => deleteUserPreset(b.dataset.pvdel); });
+    const undoBtn = document.getElementById('kxPvUndo'); if (undoBtn) undoBtn.onclick = undoLastPreset;
+    const saveBtn = document.getElementById('kxPvSaveBtn'); if (saveBtn) saveBtn.onclick = () => { const inp = document.getElementById('kxPvSaveName'); saveCurrentAsUserPreset(inp ? inp.value : ''); };
+    const expBtn = document.getElementById('kxPvExport');
+    if (expBtn) expBtn.onclick = () => {
+      const blob = new Blob([exportUserPresetsJson()], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'kronix-presets.kxpreset.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      UI.status = { ko: '사용자 프리셋 JSON을 내보냈어요.', en: 'Exported user presets JSON.' };
+      kxPresetVaultRender();
+    };
+    const impBtn = document.getElementById('kxPvImportBtn'), impFile = document.getElementById('kxPvImportFile');
+    if (impBtn && impFile) {
+      impBtn.onclick = () => impFile.click();
+      impFile.onchange = async () => {
+        const f = impFile.files && impFile.files[0]; impFile.value = ''; if (!f) return;
+        try { importUserPresetsJson(await f.text()); }
+        catch(err) { UI.status = { ko: '올바른 .kxpreset JSON 파일이 아니에요.', en: 'Invalid .kxpreset JSON file.' }; kxPresetVaultRender(); }
+      };
+    }
+  };
+
+  kxPresetVaultSync = function syncPresetVault(){
+    const tabBtn = document.querySelector('#pgDaw .daw-dtabs button[data-dw="presets"]');
+    if (tabBtn) tabBtn.textContent = L('프리셋 보관함', 'Preset Vault');
+    const pane = document.getElementById('dawPanePresets');
+    if (pane && !pane.hidden) kxPresetVaultRender();
+  };
+
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver(() => kxPresetVaultSync()).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  }
+
+  window.KRONIX_PRESET_VAULT = {
+    FACTORY_PRESETS, getAllPresets, applyPresetById, undoLastPreset,
+    saveCurrentAsUserPreset, deleteUserPreset, exportUserPresetsJson, importUserPresetsJson,
+    render: () => kxPresetVaultRender && kxPresetVaultRender()
   };
 })();
 
