@@ -7791,7 +7791,7 @@ html body[data-theme=studio] #appView #pgMaster .shell .rackzone:has(#by4:checke
 html body[data-theme=studio] #appView #pgMaster .shell .rackzone:has(#by5:checked) #signal-route button[data-unit='5']:after{content:'IN';color:#a2dea5}
 html body[data-theme=studio] #appView #pgMaster .shell .rackzone:has(#by6:checked) #signal-route button[data-unit='6']:after{content:'IN';color:#a2dea5}
 html body[data-theme=studio] #appView #pgMaster .shell .rackzone:has(#by7:checked) #signal-route button[data-unit='7']:after{content:'IN';color:#a2dea5}
-html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] .mh .q{position:static!important;transform:none!important;flex:none!important;margin:0!important;opacity:.86!important;border-color:currentColor!important}
+html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] .mh .q{position:relative!important;transform:none!important;flex:none!important;margin:0!important;opacity:.86!important;border-color:currentColor!important}
 html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] .mh h3:before{width:2px;margin-right:9px;box-shadow:4px 0 var(--plate)}
 html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] .mh:after{max-width:100%}
 html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] .kd svg>g[transform]>g>path[stroke-linecap=round]{stroke-width:3px!important}
@@ -16397,7 +16397,7 @@ html body[data-theme=studio] #tcConsole .tc-acts .sw::after{display:none!importa
 /* 42종 브러시드 실버 500-시리즈 톤 모듈 카드 */
 .tc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:8px}
 .tc-card{
- position:relative;display:flex;flex-direction:column;gap:6px;padding:9px 10px 8px;border-radius:5px;
+ position:relative;display:flex;flex-direction:column;gap:6px;padding:9px 10px 8px;border-radius:5px;cursor:pointer;
  background-color:#cfd5df;
  background-image:linear-gradient(180deg,rgba(239,242,248,.76),rgba(204,210,222,.84)),var(--v5-champagne,none);
  background-size:100% 100%,240px 240px;
@@ -16642,9 +16642,9 @@ section[aria-labelledby=h-rk].ms-folded>.rack{display:none!important}
 @media(max-width:480px){
  #lvLrcNm,#lvBgImgNm,#pgStems .mxd-hint,#pgStems .mxdeck .mxhint{white-space:normal!important;word-break:break-word!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3!important}
 }
-/* M5: 24px 미만 터치 영역 보강 (시각 크기 유지 · 전원 UI 제외) */
+/* M5: 24px 미만 터치 영역 보강 (시각 크기 유지 · 전원 UI 제외 · position:relative 강제로 모듈 덮임 원천 차단) */
 a.q,.tc-slot-x,.lib-tchip,#m7 .gmini button,#m7 .grs,.ms-fold-btn{position:relative}
-a.q::before,.tc-slot-x::before,.lib-tchip::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:24px;min-height:24px;width:100%;height:100%}
+a.q::before,.tc-slot-x::before,.lib-tchip::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:24px;height:24px}
 #m7 .gmini button::before{content:"";position:absolute;left:-3px;right:-3px;top:-7px;bottom:-7px}
 /* 상단 헤더 자동저장·앨범 만들기 글자 겹침 방지 + 마스터링 체인 .rackh 1줄 정렬 */
 #appView>header.top .saved{flex:0 0 auto!important;white-space:nowrap!important;font-size:11.5px!important}
@@ -23846,8 +23846,8 @@ function ai04CheckPostRender(){
  ai04Render();
  return 'ok';
 }
-if($('#qmAiPrevBtn'))$('#qmAiPrevBtn').addEventListener('click',()=>{const v=($('#qmAiDirIn')?$('#qmAiDirIn').value:'').trim();if(v)ai04Preview(v,'quick')});
-if($('#proAiPrevBtn'))$('#proAiPrevBtn').addEventListener('click',()=>{const v=($('#proAiDirIn')?$('#proAiDirIn').value:'').trim();if(v)ai04Preview(v,'pro')});
+if($('#qmAiPrevBtn'))$('#qmAiPrevBtn').addEventListener('click',()=>{const inp=$('#qmAiDirIn'),v=(inp?inp.value:'').trim();if(v){ai04Preview(v,'quick');return}if(inp)inp.focus();const log=$('#qmAiLog');if(log){log.hidden=false;log.textContent=document.documentElement.lang==='en'?'Enter a sound direction first to compare before applying.':'비교할 사운드 방향을 먼저 입력해 주세요.'}});
+if($('#proAiPrevBtn'))$('#proAiPrevBtn').addEventListener('click',()=>{const inp=$('#proAiDirIn'),v=(inp?inp.value:'').trim();if(v){ai04Preview(v,'pro');return}if(inp)inp.focus();const log=$('#proAiLog');if(log){log.hidden=false;log.textContent=document.documentElement.lang==='en'?'Enter a sound direction first to compare before applying.':'비교할 사운드 방향을 먼저 입력하거나 아래 칩을 눌러 주세요.'}});
 for(const boxId of ['#proAiComp','#qmAiComp']){
  const box=$(boxId);if(!box)continue;
  box.addEventListener('change',e=>{
@@ -25950,7 +25950,7 @@ function renderTcConsole(){
   }
   syncLibUI();tcApplyLive(true);
  };
- for(const hd of host.querySelectorAll('.tc-card-hd'))hd.onclick=()=>{if(dis)return;const tid=hd.dataset.toggle;const exists=(S.toneChars||[]).some(x=>x.id===tid);if(!exists&&(S.toneChars||[]).length>=4)return;toggleTone(tid)};
+ for(const card of host.querySelectorAll('.tc-card'))card.onclick=e=>{if(dis||e.target.closest('.lib-sw,.lib-tsl,input'))return;const tid=card.dataset.tid;const exists=(S.toneChars||[]).some(x=>x.id===tid);if(!exists&&(S.toneChars||[]).length>=4)return;toggleTone(tid)};
  for(const c of host.querySelectorAll('.tc-chk'))c.onchange=()=>toggleTone(c.dataset.tid,c.checked);
  for(const sl of host.querySelectorAll('.tc-rng')){
   sl.oninput=()=>{
