@@ -7583,11 +7583,15 @@ html body[data-theme=studio] #appView #pgMaster .shell .mside #report .ph .mk{ma
 @container(min-width:600px){
  html body[data-theme=studio] #appView #pgMaster .shell .rackzone section[aria-labelledby=h-rk]>.rack{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>:is(#m3,#m5).mod .body{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
- html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>:is(#m3,#m5).mod .body>.kgrid{grid-column:1/-1;grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>:is(#m3,#m5).mod .body>.kgrid{grid-column:1/-1;grid-template-columns:repeat(6,minmax(0,1fr))!important;row-gap:8px!important;column-gap:4px!important;align-items:start}
+ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>:is(#m3,#m5).mod .body>.kgrid>.kk{grid-column:span 2}
+ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>:is(#m3,#m5).mod .body>.kgrid>.kk:nth-child(4){grid-column:2/span 2}
+ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>:is(#m3,#m5).mod .body>.kgrid>.kk:nth-child(5){grid-column:4/span 2}
+ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>#m5.mod .body>.kgrid>.sw.nrm{grid-column:1/-1;justify-self:center;margin-top:4px!important}
  html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>#m5 .body>.nrm{grid-column:1/-1;flex-direction:row!important;justify-content:center}
  html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>#m5 .body>.kn:first-child{grid-column:1/-1;flex-direction:row!important;justify-content:center}
  html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>#m4 .body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
- html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>#m4 .body>.kgrid,html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>#m4 .body>.kn{grid-column:1/-1}
+ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>#m4 .body>.kgrid,html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>#m4 .body>.kn,html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>#m4 .body>.s360-trig{grid-column:1/-1}
  html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>#m0 .ro{display:grid!important;grid-template-columns:1fr 1fr}
  html body[data-theme=studio] #appView #pgMaster .shell .rackzone #m1 .body{display:grid;grid-template-columns:1fr 1fr;align-items:center}
  html body[data-theme=studio] #appView #pgMaster .shell .rackzone #m1 .m1-res{grid-column:2;grid-row:1/3}
@@ -7652,7 +7656,7 @@ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>#m6 .pk .
  html body[data-theme=studio] #appView #pgMaster .shell .rackzone #m7 .geqb{min-width:0}
  html body[data-theme=studio] #appView #pgMaster .shell #v5Bridge{padding-inline:10px!important}
 }
-html body[data-theme=studio] #appView #pgMaster .shell .rackzone #m7 #geq{overflow-x:auto;max-width:100%;grid-template-columns:44px repeat(10,minmax(32px,1fr))!important;scrollbar-color:#8e806a #171717;scrollbar-width:thin}
+html body[data-theme=studio] #appView #pgMaster .shell .rackzone #m7 #geq{overflow-x:auto;max-width:100%;grid-template-columns:60px repeat(10,minmax(30px,1fr))!important;scrollbar-color:#8e806a #171717;scrollbar-width:thin}
 @media(max-width:620px){html body[data-theme=studio] #appView #pgMaster .shell .rackzone #m7 #geq{grid-template-columns:repeat(10,minmax(32px,1fr))!important}}
 @container(max-width:300px){html body[data-theme=studio] #appView #pgMaster .shell .rackzone #m7 #geq{grid-template-columns:repeat(10,minmax(32px,1fr))!important}}
 /* Mill finish, stove enamel and recessed edge returns */
@@ -7895,7 +7899,9 @@ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] 
 html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] .mh h3:before{content:none!important}
 html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] .mh:after{color:var(--silk)!important;letter-spacing:.09em!important;font:700 10px/1.2 Menlo,monospace!important}
 html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id].off .mh:after{background:#140f0b!important;color:#ffca7b!important;letter-spacing:.15em!important}
-html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] .mh .q{opacity:.7!important;width:18px!important;height:18px!important;line-height:16px!important}
+html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] .mh{align-items:center}
+html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] .mh .q{top:auto!important;margin:0 0 0 6px!important;opacity:.92!important;width:18px!important;height:18px!important;line-height:16px!important;border-radius:50%;background:rgba(0,0,0,.28)!important;color:#eef3fa!important;border:1px solid rgba(238,243,250,.46)!important}
+html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id]#m4 .mh .q{background:rgba(255,255,255,.55)!important;color:#161d26!important;border:1px solid rgba(22,29,38,.48)!important}
 html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] .body{gap:5px!important;min-width:0}
 html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] .plate:not(.wideplate){padding:3px 0!important;gap:3px 6px!important;min-height:0!important;line-height:1.15!important}
 html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] .plate:not(.wideplate) b{font-size:10px!important}
@@ -14149,7 +14155,7 @@ html body[data-theme=studio] #appView #pgMaster .shell #album :is(.tb,.x,.al-ain
 <div id="appView">
 <header class="top">
  <div class="pwr"><button type="button" class="rocker" id="pwr" aria-pressed="true" aria-label="메인 전원 끄기" title="메인 전원"><span>I</span><span>O</span></button><span class="pwtag" aria-hidden="true">POWER</span></div>
- <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v7.5</span>
+ <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.0</span>
  <nav class="vtabs" aria-label="작업 화면"><a href="#intro" data-v="intro">소개</a><a href="#quick" data-v="quick" aria-current="page">퀵 마스터</a><a href="#master" data-v="master">프로 마스터링</a><a href="#daw" data-v="daw">KRONIX DAW<span class="beta-tag">BETA</span></a><a href="#stems" data-v="stems">MIXBOX</a><a href="#analyze" data-v="analyze">곡 분석</a><a href="#tools" data-v="tools">오디오 도구</a><a href="#lyric" data-v="lyric">리릭비디오</a></nav>
  <div class="file" id="fileBox" hidden><b id="fname"></b><span id="finfo"></span><button type="button" class="fdel" id="fDel" aria-label="지금 곡 지우기" title="지금 곡 지우기">✕</button><span class="fdelq" id="fDelQ" hidden role="alertdialog" aria-label="곡 지우기 확인"><span>이 곡을 지울까요? 버전과 설정도 함께 사라져요.</span><button type="button" class="fdy" id="fDelY">지우기</button><button type="button" class="fdn" id="fDelN">취소</button></span></div>
  <div class="sp"></div>
@@ -14443,7 +14449,8 @@ html body[data-theme=studio] #appView #pgMaster .shell #album :is(.tb,.x,.al-ain
        <div class="kn"><label for="ambD">프리딜레이</label><input type="range" id="ambD" min="0" max="40" step="2" value="16"><output class="num"></output></div>
        <div class="kn adv-only"><label for="ambT">공간 타입</label><select id="ambT"><option value="room">스튜디오 룸</option><option value="plate">플레이트</option><option value="air">홀 · 에어</option></select><span></span></div>
        <label class="sw adv-only" style="color:var(--ink)"><input type="checkbox" id="mono" checked>120Hz 아래 저음 모노</label><div class="kn simple-only"><label>저음 모노</label><output id="monoOut">120Hz 아래</output></div>
-       <label class="sw adv-only" style="color:var(--ink)" title="후렴 구간에서만 스테레오 폭·공기감·에너지를 부드럽게 열어 편곡적 대비를 살려요"><input type="checkbox" id="chLift">후렴 다이내믹 리프트</label></div>
+       <label class="sw adv-only" style="color:var(--ink)" title="후렴 구간에서만 스테레오 폭·공기감·에너지를 부드럽게 열어 편곡적 대비를 살려요"><input type="checkbox" id="chLift">후렴 다이내믹 리프트</label>
+       <button type="button" class="s360-trig" id="s360Open" title="특정 구간 또는 전곡에 360° 바이노럴 서라운드 / 8D 오토 회전을 적용해요"><span class="s360-tlbl">360° / 8D</span><b class="s360-tval num" id="s360TrigVal">끔</b></button></div>
       <div class="hwm wide" aria-label="좌우 상관도 미터"><canvas id="hw4"></canvas></div><div class="plate sm" aria-hidden="true"><span>M/S WIDTH</span><span>AMBIENCE · LIFT</span></div>
       <div class="ro"><span>상관도 원본에서 마스터</span><b class="num" id="r4">–</b></div></div>
  
@@ -14462,6 +14469,113 @@ html body[data-theme=studio] #appView #pgMaster .shell #album :is(.tb,.x,.al-ain
        <label class="sw nrm" title="끄면 목표 음량으로 키우지 않고 원본 크기를 그대로 둔 채 최고점만 지킵니다"><input type="checkbox" id="norm" checked>음량 정규화</label></div>
       <div class="hwm tall" aria-label="리미터 감쇄 미터"><canvas id="hw5"></canvas></div>
       <div class="ro"><span>최대 감쇄 1단과 2단</span><b class="num" id="r5">–</b></div><div class="ro"><span>클리퍼가 깎은 봉우리</span><b class="num" id="r7">–</b></div></div>
+
+     <div class="mod wide s360-bay ms-folded" id="m4x">
+      <div class="mh s360-mh">
+       <span class="idx num">5B</span>
+       <span class="led" id="s360Led" aria-hidden="true"></span>
+       <h3 id="s360Title">360° / 8D 구간 라우터</h3>
+       <span class="s360-silk">S-4 STEREO FIELD</span>
+       <div class="s360-hctrl">
+        <div class="s360-seg" id="s360Scope" role="radiogroup" aria-label="360°/8D 적용 범위">
+         <button type="button" data-s360-scope="off" class="on">끔</button>
+         <button type="button" data-s360-scope="full">전곡 적용</button>
+         <button type="button" data-s360-scope="secs">특정 구간만 적용</button>
+        </div>
+        <span class="s360-stat num" id="s360Stat">비활성 (원음)</span>
+        <button type="button" class="tb ms-fold-btn" id="s360Fold" aria-expanded="false">▸ 펼치기</button>
+       </div>
+      </div>
+      <div class="s360-body" id="s360Body">
+       <div class="s360-gbar" id="s360Gbar">
+        <div class="s360-gctrl">
+         <label for="s360DefMode" id="s360DefLbl">전곡 기본 모드</label>
+         <select id="s360DefMode">
+          <option value="sp">360° 바이노럴 서라운드</option>
+          <option value="orb">8D 오토 회전</option>
+          <option value="both" selected>360° 서라운드 + 8D 회전</option>
+         </select>
+         <label for="s360Depth" id="s360DepthLbl">공간 강도</label>
+         <input type="range" id="s360Depth" min="10" max="100" step="5" value="75">
+         <output id="s360DepthOut" class="num">75%</output>
+        </div>
+        <div class="s360-note"><b class="num">0.35s</b> <span id="s360NoteTxt">구간 경계 무클릭 크로스페이드 · 저역(&lt;115Hz) 센터 고정 · 헤드폰 권장</span></div>
+       </div>
+       <div class="s360-wfcard" id="s360WfCard">
+        <div class="s360-wftop">
+         <div class="s360-wftitle"><span class="s360-step">2</span><span id="s360WfTitle">파형 타임라인 · 드래그 구간 선택 &amp; 적용 구간 미리보기</span></div>
+         <div class="s360-leg">
+          <span><i class="s360-dot sp"></i><span id="s360LegSp">360° 서라운드</span></span>
+          <span><i class="s360-dot orb"></i><span id="s360LegOrb">8D 회전</span></span>
+          <span><i class="s360-dot both"></i><span id="s360LegBoth">360° + 8D</span></span>
+          <span><i class="s360-dot drag"></i><span id="s360LegDrag">드래그 선택</span></span>
+         </div>
+        </div>
+        <div class="s360-wfwrap" id="s360WfWrap">
+         <canvas id="s360Wf" width="1000" height="96" role="img" aria-label="360°/8D 구간 선택 파형 타임라인"></canvas>
+        </div>
+        <div class="s360-wffoot">
+         <div class="s360-dragro"><span id="s360DragLbl">현재 드래그 범위:</span> <b id="s360DragRange" class="num">–</b></div>
+         <div class="s360-crow">
+          <button type="button" class="s360-btn ghost sm" id="s360FromLoop" hidden>상단 루프 가져오기</button>
+          <select id="s360DragMode" aria-label="드래그 구간 모드">
+           <option value="sp">360° 서라운드</option>
+           <option value="orb">8D 회전</option>
+           <option value="both">360° + 8D</option>
+          </select>
+          <button type="button" class="s360-btn teal" id="s360AddDrag">+ 드래그 구간 추가</button>
+         </div>
+        </div>
+       </div>
+       <div class="s360-methods" id="s360Methods">
+        <div class="s360-box">
+         <div class="s360-boxh">
+          <h4><span class="s360-step">1</span><span id="s360M1Title">자동 분석 구간 칩 클릭</span></h4>
+          <button type="button" class="s360-btn ghost sm" id="s360AutoScan">구간 자동 분석</button>
+         </div>
+         <div class="s360-chips" id="s360Chips"></div>
+         <div class="s360-crow s360-mt">
+          <label for="s360ChipMode" class="s360-sub" id="s360ChipLbl">칩 클릭 시 적용 모드:</label>
+          <select id="s360ChipMode">
+           <option value="sp">360° 서라운드</option>
+           <option value="orb">8D 회전</option>
+           <option value="both">360° + 8D</option>
+          </select>
+         </div>
+        </div>
+        <div class="s360-box">
+         <div class="s360-boxh">
+          <h4><span class="s360-step">3</span><span id="s360M3Title">시작 · 끝 시간 직접 입력</span></h4>
+          <span class="s360-sub num" id="s360DurHint">mm:ss 또는 초</span>
+         </div>
+         <div class="s360-crow">
+          <div class="s360-fld"><label for="s360Start" id="s360StartLbl">시작</label><input type="text" id="s360Start" class="s360-tin num" placeholder="00:00"></div>
+          <div class="s360-fld"><label for="s360End" id="s360EndLbl">끝</label><input type="text" id="s360End" class="s360-tin num" placeholder="00:15"></div>
+          <div class="s360-fld s360-grow"><label for="s360InMode" id="s360InModeLbl">적용 모드</label>
+           <select id="s360InMode">
+            <option value="sp">360° 서라운드</option>
+            <option value="orb" selected>8D 회전</option>
+            <option value="both">360° + 8D</option>
+           </select>
+          </div>
+          <div class="s360-fld s360-end"><button type="button" class="s360-btn pri" id="s360AddManual">+ 구간 추가</button></div>
+         </div>
+         <div class="s360-err" id="s360Err" role="alert"></div>
+        </div>
+       </div>
+       <div class="s360-listcard" id="s360ListCard">
+        <div class="s360-listh">
+         <h4><span id="s360ListTitle">적용 구간 목록</span> <span class="s360-silk num" id="s360ListCount">0</span></h4>
+         <div class="s360-crow">
+          <button type="button" class="s360-btn ghost sm" id="s360AllOn">전체 켜기</button>
+          <button type="button" class="s360-btn ghost sm" id="s360AllOff">전체 끄기</button>
+          <button type="button" class="s360-btn ghost sm" id="s360Clear">목록 비우기</button>
+         </div>
+        </div>
+        <div class="s360-items" id="s360List"></div>
+       </div>
+      </div>
+     </div>
  
      <div class="mod wide" id="m6"><div class="mh"><span class="idx num">7</span><h3>정밀 처리</h3><span class="led" aria-hidden="true"></span><a class="q" href="#help-pro" aria-label="정밀 처리 도움말" title="정밀 처리 도움말">?</a><label class="sw"><input type="checkbox" id="by5" checked>켜짐</label><button type="button" class="tb ms-fold-btn" data-fold="m6" aria-expanded="true">▾ 접기</button></div>
       <div class="body pbody">
@@ -14618,7 +14732,7 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
 <footer class="i8-foot"><div class="i8-wrap">
  <img data-ms-logo alt="" width="58" height="22">
  <span class="i8-fl"><a href="#board" class="board-link"><span class="i7k">소식·문의</span><span class="i7e" translate="no">Board</span></a><a href="#intro-devices"><span class="i7k">장비</span><span class="i7e" translate="no">Gear</span></a><a href="#help"><span class="i7k">도움말</span><span class="i7e" translate="no">Help</span></a><a href="#help-privacy"><span class="i7k">개인정보와 데이터</span><span class="i7e" translate="no">Privacy &amp; Data</span></a><a href="#help-licenses"><span class="i7k">라이선스</span><span class="i7e" translate="no">Licenses</span></a></span>
- <span class="i8-by">Master Studio · By Zusto</span><span class="i8-ver" translate="no">v7.5</span>
+ <span class="i8-by">Master Studio · By Zusto</span><span class="i8-ver" translate="no">v8.0</span>
 </div></footer>
 </section>
 <div class="ms-ph" data-for="pgQuick"><h1>퀵 마스터</h1><span class="ms-ph-m">MS-9000 MINI</span><p>곡을 넣고 목적을 고르면 마스터링까지 한 번에 끝납니다.</p></div>
@@ -15721,7 +15835,7 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
  <div class="devfoot"><span>MODEL MV-1 · SERIAL Nº 0401</span><span>CINEVA · VISUAL LYRIC ENGINE</span></div>
 </div>
 
-<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v7.5</span></footer>
+<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.0</span></footer>
 </div>
 <div id="helpView" hidden>
  <header class="top">
@@ -16608,7 +16722,7 @@ section[aria-labelledby=h-rk] .rack .body{gap:4px!important}
 section[aria-labelledby=h-rk] .rack .kgrid{row-gap:3px!important;column-gap:2px!important}
 html body[data-theme] section[aria-labelledby=h-rk] :is(#m3,#m5).mod .kgrid:not(#_){grid-template-columns:repeat(3,minmax(0,1fr))!important}
 body[data-theme=studio] section[aria-labelledby=h-rk] .rack .kd svg{width:52px!important;height:49px!important}
-body[data-theme=studio] section[aria-labelledby=h-rk] :is(#m3,#m5) .kd svg{width:46px!important;height:43px!important}
+body[data-theme=studio] section[aria-labelledby=h-rk] :is(#m3,#m5) .kd svg{width:54px!important;height:51px!important}
 section[aria-labelledby=h-rk] .rack .kk>label{font-size:10px!important}
 section[aria-labelledby=h-rk] .rack .kd output{font-size:10.5px!important}
 section[aria-labelledby=h-rk] .rack .plate{margin:4px 0 2px!important}
@@ -16888,6 +17002,130 @@ html[lang="en"] #genres label span,html[lang="en"] #genres button{font-size:11px
 @media(max-width:1024px){
  .kx-aimix-grid,.kx-aimix-cards{grid-template-columns:1fr}
 }
+/* === S-4 STEREO FIELD · 360° / 8D 구간 라우터 & PHASE 01-I 장비 디벨롭 (v8.0) === */
+html body[data-theme=studio] #m7 .gmt{left:3px;right:3px;font-size:9px;letter-spacing:.06em;overflow:hidden}
+html body[data-theme=studio] #m7 .gmk{left:5px;right:5px;top:27px}
+html body[data-theme=studio] #m7 .gmlogo{top:56px;left:3px;right:3px;pointer-events:none}
+html body[data-theme=studio] #m7 .gmlogo b{font-size:12.5px;line-height:1.05;white-space:normal}
+html body[data-theme=studio] #m7 .gmlogo span{margin-top:4px;font-size:5.8px;line-height:1.2;letter-spacing:.06em}
+html body[data-theme=studio] #m7 #geq .gscale{top:138px;bottom:56px;left:8px;font-size:9.5px}
+html body[data-theme=studio] #m7 .grs{left:5px;right:5px;width:auto;font-size:7.5px;letter-spacing:.02em}
+.s360-trig{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;margin-top:6px;padding:6px 10px;border-radius:5px;border:1px solid rgba(15,20,28,.72);background:linear-gradient(180deg,#1b222e 0%,#0e131b 100%);box-shadow:inset 0 1px 3px rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.78);color:#e6eef8;font-size:11px;font-weight:750;cursor:pointer;transition:border-color .15s,background .15s}
+.s360-trig:hover{border-color:#3fb7a6;background:linear-gradient(180deg,#232c3b 0%,#121924 100%)}
+.s360-trig.active{border-color:#3fb7a6;box-shadow:inset 0 1px 3px rgba(0,0,0,.75),0 0 0 1px rgba(63,183,166,.35)}
+.s360-tlbl{color:#dbe4f2;letter-spacing:.05em;white-space:nowrap}
+.s360-tval{font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;background:rgba(63,183,166,.14);border:1px solid rgba(63,183,166,.35);color:#a9f0e4;white-space:nowrap}
+.s360-trig.active .s360-tval{background:rgba(63,183,166,.26);border-color:#3fb7a6;color:#d6fff8}
+#m4x.s360-bay{--cap:#3fb7a6;background:linear-gradient(180deg,#25272d 0%,#15171c 100%);border:1px solid #090a0d;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 8px rgba(0,0,0,.45);border-radius:5px;margin-top:10px;padding:10px 14px;display:flex;flex-direction:column;gap:12px}
+#m4x.s360-bay.ms-folded .s360-body{display:none}
+#m4x.s360-bay.off{opacity:.58}
+#m4x .s360-mh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0;padding:0;border:0}
+#m4x .s360-mh h3{margin:0;font-size:13.5px;font-weight:800;color:#eef1f6}
+#m4x .s360-mh .led{width:9px;height:9px;border-radius:50%;background:#3fb7a6;box-shadow:0 0 8px rgba(63,183,166,.85);margin:0}
+#m4x .s360-mh .led.off{background:#3c465e;box-shadow:none}
+.s360-silk{font:700 10px ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.11em;color:#aab4ca;text-transform:uppercase;padding:2px 7px;border-radius:4px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);white-space:nowrap}
+.s360-hctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto}
+.s360-seg{display:inline-flex;background:#080b11;border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:2px;gap:2px}
+.s360-seg button{border:0;background:transparent;color:#aab4ca;font-size:11.5px;font-weight:750;padding:4px 10px;border-radius:6px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.s360-seg button:hover{color:#eef1f6}
+.s360-seg button.on{background:#3fb7a6;color:#061614}
+.s360-stat{font:700 11px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#eef1f6;background:rgba(63,183,166,.14);border:1px solid rgba(63,183,166,.38);padding:3px 9px;border-radius:999px;white-space:nowrap}
+.s360-body{display:flex;flex-direction:column;gap:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.09)}
+.s360-gbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:9px;background:rgba(8,11,17,.65);border:1px solid rgba(255,255,255,.09)}
+.s360-gctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.s360-gctrl label{font-size:11.5px;font-weight:700;color:#aab4ca}
+.s360-gctrl input[type="range"]{width:128px;accent-color:#f2c230}
+.s360-gctrl output{font:800 12px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#f2c230;min-width:38px}
+.s360-note{font-size:11px;color:#aab4ca;display:inline-flex;align-items:center;gap:5px}
+.s360-note b{color:#3fb7a6}
+.s360-wfcard{background:#080b11;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px 12px}
+.s360-wftop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.s360-wftitle{display:flex;align-items:center;gap:7px;font-weight:750;font-size:12.5px;color:#eef1f6}
+.s360-step{width:19px;height:19px;border-radius:5px;background:rgba(242,194,48,.16);border:1px solid rgba(242,194,48,.42);color:#f2c230;font:800 10.5px ui-monospace,"SF Mono",Menlo,Consolas,monospace;display:grid;place-items:center;flex:none}
+.s360-leg{display:flex;flex-wrap:wrap;align-items:center;gap:9px;font-size:11px;color:#aab4ca}
+.s360-leg>span{display:inline-flex;align-items:center;gap:4px}
+.s360-dot{width:8px;height:8px;border-radius:3px;display:inline-block;flex:none}
+.s360-dot.sp{background:#3fb7a6}
+.s360-dot.orb{background:#f2c230}
+.s360-dot.both{background:linear-gradient(135deg,#3fb7a6 50%,#f2c230 50%)}
+.s360-dot.drag{background:rgba(255,255,255,.32);border:1px dashed #fff}
+.s360-wfwrap{position:relative;border-radius:7px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:#05080f;cursor:crosshair;user-select:none;touch-action:none}
+#s360Wf{display:block;width:100%;height:96px}
+.s360-wffoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08)}
+.s360-dragro{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:#cfd7e6}
+.s360-dragro b{color:#f2c230;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.s360-methods{display:grid;grid-template-columns:1.15fr 1fr;gap:12px}
+.s360-box{background:linear-gradient(180deg,#1f273a 0%,#192030 100%);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:11px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.s360-boxh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.s360-boxh h4{margin:0;font-size:12.5px;font-weight:800;color:#eef1f6;display:flex;align-items:center;gap:6px}
+.s360-sub{font-size:11px;color:#aab4ca}
+.s360-chips{display:flex;flex-wrap:wrap;gap:6px}
+.s360-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:7px;border:1px solid rgba(255,255,255,.16);background:rgba(7,10,17,.72);color:#eef1f6;font-size:12px;font-weight:700;cursor:pointer;transition:border-color .15s,background .15s}
+.s360-chip small{font:600 10.5px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#aab4ca}
+.s360-chip:hover{border-color:rgba(242,194,48,.55)}
+.s360-chip.on{background:rgba(63,183,166,.18);border-color:#3fb7a6;color:#f4fffd}
+.s360-chip.on small{color:#a8efe5}
+.s360-chip.on.m-orb{background:rgba(242,194,48,.18);border-color:#f2c230;color:#fff9e4}
+.s360-chip.on.m-orb small{color:#f9dc7a}
+.s360-chip.on.m-both{background:linear-gradient(135deg,rgba(63,183,166,.22),rgba(242,194,48,.22));border-color:#98d37b}
+.s360-crow{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.s360-mt{margin-top:auto}
+.s360-fld{display:flex;flex-direction:column;gap:3px;min-width:0;flex:0 0 auto}
+.s360-fld label{font-size:10.5px;font-weight:700;color:#aab4ca}
+.s360-grow{flex:1 1 120px;min-width:110px}
+.s360-end{align-self:flex-end}
+#m4x .s360-tin{width:76px;max-width:76px;flex:none;background:#080b11;color:#eef1f6;border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:5px 7px;font:600 12px ui-monospace,"SF Mono",Menlo,Consolas,monospace;text-align:center;min-height:30px}
+#m4x .s360-tin:focus{outline:none;border-color:#f2c230}
+.s360-btn{border:1px solid rgba(255,255,255,.16);background:#242e44;color:#eef1f6;font-size:12px;font-weight:750;padding:5px 11px;border-radius:7px;cursor:pointer;min-height:30px;white-space:nowrap;transition:background .15s,border-color .15s}
+.s360-btn:hover:not(:disabled){background:#2d3a55;border-color:rgba(255,255,255,.28)}
+.s360-btn:disabled{opacity:.45;cursor:not-allowed}
+.s360-btn.pri{background:#f2c230;color:#1a1408;border-color:#f2c230}
+.s360-btn.pri:hover:not(:disabled){background:#f7cf54}
+.s360-btn.teal{background:#3fb7a6;color:#061614;border-color:#3fb7a6}
+.s360-btn.teal:hover:not(:disabled){background:#52cbb9}
+.s360-btn.sm{padding:3px 8px;min-height:26px;font-size:11px}
+.s360-btn.ghost{background:transparent;color:#aab4ca}
+.s360-btn.ghost:hover:not(:disabled){color:#eef1f6;background:rgba(255,255,255,.06)}
+.s360-err{font-size:11px;color:#ff8674;min-height:14px}
+.s360-listcard{background:linear-gradient(180deg,#1f273a 0%,#192030 100%);border:1px solid rgba(255,255,255,.14);border-radius:10px;overflow:hidden}
+.s360-listh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.22)}
+.s360-listh h4{margin:0;font-size:12.5px;font-weight:800;color:#eef1f6;display:flex;align-items:center;gap:7px}
+.s360-items{display:flex;flex-direction:column}
+.s360-row{display:grid;grid-template-columns:auto 1.1fr auto auto auto auto;align-items:center;gap:9px;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.s360-row:last-child{border-bottom:0}
+.s360-row:hover{background:rgba(255,255,255,.03)}
+.s360-row.muted{opacity:.52}
+.s360-sw{position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.s360-sw input{position:absolute;opacity:0;width:0;height:0}
+.s360-sw i{width:32px;height:18px;border-radius:999px;background:#2a3347;border:1px solid rgba(255,255,255,.18);display:inline-block;position:relative;transition:background .15s}
+.s360-sw i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#c8d1e2;transition:transform .15s,background .15s}
+.s360-sw input:checked+i{background:rgba(63,183,166,.35);border-color:#3fb7a6}
+.s360-sw input:checked+i::after{transform:translateX(14px);background:#3fb7a6}
+.s360-info{display:flex;align-items:center;gap:7px;min-width:0}
+.s360-nm{font-weight:700;font-size:12.5px;color:#eef1f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s360-srctag{font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;border:1px solid rgba(255,255,255,.14);color:#aab4ca;background:#080b11;flex:none}
+.s360-time{font:700 12px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#eef1f6;background:#080b11;padding:3px 7px;border-radius:5px;border:1px solid rgba(255,255,255,.09);white-space:nowrap}
+.s360-dur{font:600 11px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#aab4ca;min-width:40px;text-align:right;white-space:nowrap}
+.s360-msel{border-radius:6px;background:#080b11;border:1px solid rgba(255,255,255,.16);color:#eef1f6;font-size:11.5px;font-weight:700;padding:3px 7px}
+.s360-msel.m-sp{border-color:rgba(63,183,166,.6);color:#9ff3e7}
+.s360-msel.m-orb{border-color:rgba(242,194,48,.65);color:#ffe28a}
+.s360-msel.m-both{border-color:rgba(152,211,123,.7);color:#dcf7c8}
+.s360-del{width:26px;height:26px;border-radius:6px;border:1px solid rgba(255,255,255,.12);background:transparent;color:#aab4ca;cursor:pointer;font-size:14px;display:grid;place-items:center}
+.s360-del:hover{border-color:rgba(229,83,61,.6);color:#ff8674;background:rgba(229,83,61,.12)}
+.s360-empty{padding:16px;text-align:center;color:#aab4ca;font-size:12px}
+.s360-dim{opacity:.42;pointer-events:none;filter:saturate(.4)}
+@media(max-width:860px){
+ .s360-methods{grid-template-columns:1fr}
+ .s360-row{grid-template-columns:auto 1fr auto;row-gap:7px}
+ .s360-time{grid-column:1/3}
+ .s360-dur{display:none}
+ .s360-msel{grid-column:1/3;width:100%}
+ .s360-del{grid-column:3;grid-row:1}
+}
+@media(max-width:480px){
+ .s360-hctrl{margin-left:0;width:100%}
+ .s360-seg button{padding:4px 7px;font-size:11px}
+}
 </style>
 <script type="text/plain" id="wk">'use strict';
 /* MASTER ROOM 처리 엔진 (Web Worker에서 실행) */
@@ -16907,18 +17145,23 @@ function toneSatBias(even){
 }
 function toneSatT0(sk,sb){return Math.tanh(sk*sb)}
 function toneSatNrm(sk,t0){const d=sk*(1-t0*t0);return d>1e-9?1/d:1}
-function toneMakeSat(){
+function toneMakeSat(sr){
+ const fs=sr>0?sr:48000,w=2*Math.PI*Math.min(120,fs*0.45)/fs,c=Math.cos(w),al=Math.sin(w)/Math.SQRT2,a0=1+al;
  return {
   x1:new Float64Array(16),d1e:new Float64Array(16),d1o:new Float64Array(16),w1:0,
   u2:new Float64Array(8),d2e:new Float64Array(8),d2o:new Float64Array(8),w2:0,
-  dry:new Float64Array(32),wd:0,z1:0
+  dry:new Float64Array(32),wd:0,
+  hc:[(1+c)/(2*a0),-(1+c)/a0,(1+c)/(2*a0),-2*c/a0,(1-al)/a0],
+  px1:0,px2:0,py1:0,py2:0,qx1:0,qx2:0,qy1:0,qy2:0
  };
 }
-/* 무할당 4배 오버샘플 새츄레이션 (2x→2x 캐스케이드 하프밴드 FIR, 정확히 19샘플 정수 그룹 딜레이) */
+/* 무할당 4배 오버샘플 새츄레이션 (전후단 120Hz 2차 버터워스 HPF로 808 서브-보컬 IMD 및 차음 저역 뭉침 이중 차단 + 정확히 19샘플 정수 그룹 딜레이) */
 function toneSatSample(y,st,sk,sb,t0,nrm,hp){
- const C1=TONE_HB1,C2=TONE_HB2,x1=st.x1,d1e=st.d1e,d1o=st.d1o,u2=st.u2,d2e=st.d2e,d2o=st.d2o,dry=st.dry;
+ const C1=TONE_HB1,C2=TONE_HB2,x1=st.x1,d1e=st.d1e,d1o=st.d1o,u2=st.u2,d2e=st.d2e,d2o=st.d2o,dry=st.dry,hc=st.hc;
+ const u=hc[0]*y+hc[1]*st.px1+hc[2]*st.px2-hc[3]*st.py1-hc[4]*st.py2;
+ st.px2=st.px1;st.px1=y;st.py2=st.py1;st.py1=u;
  const w1=st.w1,wd=st.wd;
- x1[w1]=y;dry[wd]=y;
+ x1[w1]=u;dry[wd]=y;
  const u0=x1[(w1-8)&15];
  let u1=0;for(let k=0;k<16;k++)u1+=C1[k]*x1[(w1-k)&15];
  /* Stage 2 (2x→4x→NL→4x→2x) on u0 then u1 */
@@ -16943,8 +17186,9 @@ function toneSatSample(y,st,sk,sb,t0,nrm,hp){
  const r=0.5*(d1e[(w1-8)&15]+s1);
  const yd=dry[(wd-TONE_SAT_DELAY)&31];
  st.w1=(w1+1)&15;st.wd=(wd+1)&31;
- const nz=st.z1+hp*(r-st.z1);st.z1=nz;
- return yd+(r-nz)*0.72;
+ const rHp=hc[0]*r+hc[1]*st.qx1+hc[2]*st.qx2-hc[3]*st.qy1-hc[4]*st.qy2;
+ st.qx2=st.qx1;st.qx1=r;st.qy2=st.qy1;st.qy1=rHp;
+ return yd+rHp*0.72;
 }
 /* 무할당 4배 오버샘플 공기감 익사이터 (TONE_HB1·TONE_HB2 2단 캐스케이드 하프밴드 FIR, ≥92dB 저지대 감쇠) */
 function toneMakeAir(){
@@ -17064,8 +17308,8 @@ function tone360Sample(x0,x1,sp,orb,st){
   st.ph+=(6.283185307179586*(0.12+0.06*k))/st.sr;
   if(st.ph>=6.283185307179586)st.ph-=6.283185307179586;
   const pan=Math.sin(st.ph),front=Math.cos(st.ph);
-  const dL=pan>0?1+pan*k*st.dItd:1;
-  const dR=pan<0?1+(-pan)*k*st.dItd:1;
+  const dL=pan>0?pan*k*st.dItd:0;
+  const dR=pan<0?(-pan)*k*st.dItd:0;
   let pL=wi-dL;if(pL<0)pL+=len;const iL0=pL|0,fL=pL-iL0,iL1=iL0+1<len?iL0+1:0;
   let pR=wi-dR;if(pR<0)pR+=len;const iR0=pR|0,fR=pR-iR0,iR1=iR0+1<len?iR0+1:0;
   const oL0=bL[iL0]+(bL[iL1]-bL[iL0])*fL;
@@ -17089,6 +17333,10 @@ function tone360Sample(x0,x1,sp,orb,st){
  return st.out;
 }
 
+/* 트루 피크: 4배 오버샘플링, 위상당 24탭 윈도드 싱크 보간 (일반 미터보다 약간 보수적으로 읽도록) */
+const TPC=(()=>{const o=new Float64Array(72);for(let p=1;p<=3;p++){const f=p/4,c=[];let sm=0;for(let k=-11;k<=12;k++){const t=k-f,v=Math.sin(Math.PI*t)/(Math.PI*t)*(0.5+0.5*Math.cos(Math.PI*t/12.5));c.push(v);sm+=v}for(let k=0;k<24;k++)o[(p-1)*24+k]=c[k]/sm}return o})();
+function isp(x,n){const C=TPC;let m=0;for(let p=0;p<72;p+=24){let v=0;for(let k=0;k<24;k++)v+=C[p+k]*x[n-11+k];if(v<0)v=-v;if(v>m)m=v}return m}
+
 
 function rbj(t,f,Q,g,sr){
  if(t==='pk')return toneMatchedPk(f,Q,g,sr);
@@ -17105,6 +17353,7 @@ function rbj(t,f,Q,g,sr){
 }
 class BQ{
  constructor(c){this.c=c;this.x1=0;this.x2=0;this.y1=0;this.y2=0}
+ step(v){const c=this.c,o=c[0]*v+c[1]*this.x1+c[2]*this.x2-c[3]*this.y1-c[4]*this.y2;this.x2=this.x1;this.x1=v;this.y2=this.y1;this.y1=o;return o}
  run(x,y,n){
   const c=this.c,b0=c[0],b1=c[1],b2=c[2],a1=c[3],a2=c[4];let x1=this.x1,x2=this.x2,y1=this.y1,y2=this.y2;
   for(let i=0;i<n;i++){const v=x[i],o=b0*v+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=v;y2=y1;y1=o;y[i]=o}
@@ -17192,19 +17441,43 @@ function run(chs,sr,o,det){
  }
  const T=lin?null:chs.map(()=>tone(sr,o).map(c=>new BQ(c)));
  const PMS=lin?{m:[],s:[]}:peqMS(sr,o),pM=PMS.m.map(c=>new BQ(c)),pS=PMS.s.map(c=>new BQ(c)),hasPMS=pM.length>0||pS.length>0;
- /* 다이내믹 EQ 슬롯: 0=3.5kHz, 1=8.5kHz (고음 거침 정리), 2=디에서(치찰음, 주파수 지정) */
+ /* 다이내믹 EQ 슬롯: 0=3.5kHz, 1=8.5kHz (고음 거침 정리), 2=디에서(치찰음, 주파수 지정)
+    기준 레벨(FE/FES)은 200Hz 2차 HPF로 서브(808) 마스킹을 제거해 드롭 구간에서도 치찰음·거침 검출을 일정하게 유지한다 */
  const wideDs=o.dsw===true,den=[o.clean>0,o.clean>0,o.ds>0],dmx=[(o.dynMax||[2,3])[0],(o.dynMax||[2,3])[1],o.ds||0],dynOn=den[0]||den[2];
  const BPF=[[3500,1.0,'bp'],[8500,0.8,'bp'],[Math.min(o.dsf||6500,sr*0.42),1.0,'bp']].map(([f,q,t])=>chs.map(()=>new BQ(rbj(t,f,q,0,sr))));
- const XO=lin?null:chs.map(()=>xover(sr,140,4000));
+ const DREF=dynOn?chs.map(()=>new BQ(rbj('hp',200,S2,0,sr))):null;
+ const mbOn=!!(o.mb&&(o.mb[0]>1.0001||o.mb[1]>1.0001||o.mb[2]>1.0001));
+ const XO=lin||!mbOn?null:chs.map(()=>xover(sr,140,4000));
  /* 입력부 사이드 저역 모노화(110Hz): 새츄레이션·컴프레서 앞단에서 저역 센터 기둥을 먼저 고정해 퍼짐 원천 차단 */
  const SMONO=!lin&&nc===2&&o.mono?{hp:lr4(sr,'hp',110),ap:new BQ(rbj('ap',110,S2,0,sr))}:null;
  /* 리미터 전 M/S 정리: 사이드 100Hz 아래 컷(저음 모노가 꺼져 있을 때) + 가운데 200Hz 넓게 -1.5dB */
  const MSC=nc===2&&o.msc?{hp:o.mono?null:lr4(sr,'hp',100),ap:o.mono?null:new BQ(rbj('ap',100,S2,0,sr)),pk:new BQ(rbj('pk',200,0.8,-1.5,sr))}:null;
  const SW=ap&&nc===2&&(o.mono||Math.abs(o.width-1)>1e-3||o.space>0.05)?{lp:lin||o.mono?null:lr4(sr,'lp',120),hp:lin||o.mono?null:lr4(sr,'hp',120),ap:lin||o.mono?null:new BQ(rbj('ap',120,S2,0,sr)),sp:o.space>0.05?new BQ(rbj('hs',2800,S2,o.space,sr)):null}:null;
- const T360=ap&&st&&o.tone&&((o.tone.sp360||0)>1e-4||(o.tone.orb360||0)>1e-4)?toneMake360(sr):null;
+ const T360=ap&&st&&o.tone&&((o.tone.sp360||0)>1e-4||(o.tone.orb360||0)>1e-4||(Array.isArray(o.tone.secs360)&&o.tone.secs360.length))?toneMake360(sr):null;
+ const secs360=T360&&Array.isArray(o.tone.secs360)&&o.tone.secs360.length?o.tone.secs360.filter(q=>q&&q[1]>q[0]):null;
+ const baseSp360=o.tone?(o.tone.sp360||0):0,baseOrb360=o.tone?(o.tone.orb360||0):0,d360=o.tone&&o.tone.depth360!=null?Math.max(0,Math.min(1.3,o.tone.depth360)):1;
+ const a360=tc(0.35);
+ let tgtSp360=baseSp360,tgtOrb360=baseOrb360;
+ const upd360=sec=>{
+  if(!secs360){tgtSp360=baseSp360;tgtOrb360=baseOrb360;return}
+  let sp=0,orb=0;
+  for(let j=0;j<secs360.length;j++){
+   const q=secs360[j];
+   if(sec>=q[0]&&sec<q[1]){
+    const m=q[2];
+    if(m==='sp'){if(0.78*d360>sp)sp=0.78*d360}
+    else if(m==='orb'){if(0.24*d360>sp)sp=0.24*d360;if(0.85*d360>orb)orb=0.85*d360}
+    else if(m==='both'){if(0.78*d360>sp)sp=0.78*d360;if(0.85*d360>orb)orb=0.85*d360}
+    else{if(baseSp360>sp)sp=baseSp360;if(baseOrb360>orb)orb=baseOrb360}
+   }
+  }
+  tgtSp360=sp>1?1:sp;tgtOrb360=orb>1?1:orb;
+ };
+ upd360(0);let envSp360=tgtSp360,envOrb360=tgtOrb360;
  const AMB=ap&&o.amb>0.001?makeAmb(sr,o.ambT||'room',o.ambD??16,o.amb):null;
- /* 마스터 컴프레서: 임계값·비율·어택·릴리즈·메이크업 게인 그대로 (5ms RMS 검출, 소프트 니) */
- const CM=ap&&o.cmp?{e:1e-12,a:tc(0.005),aA:tcK(Math.max(0.0005,o.cmp.a/1000)),aR:tcK(Math.max(0.01,o.cmp.rl/1000)),s:0,g:1,step:0,sum:0,on:0,tot:0,max:0,
+ /* 마스터 컴프레서: 임계값·비율·어택·릴리즈·메이크업 게인 그대로 (어택 연동 0.5~5ms RMS 검출, 소프트 니) */
+ const cmAtk=ap&&o.cmp?Math.max(0.0005,o.cmp.a/1000):0.01;
+ const CM=ap&&o.cmp?{e:1e-12,a:tc(Math.min(0.005,Math.max(0.0005,cmAtk*0.5))),aA:tcK(cmAtk),aR:tcK(Math.max(0.01,o.cmp.rl/1000)),s:0,g:1,step:0,sum:0,on:0,tot:0,max:0,
   kn:o.cmp.kn??6,mx:Math.max(0,Math.min(1,o.cmp.mx??1)),mk:o.cmp.mk||0,sc:(o.cmp.sc||0)>20?chs.map(()=>[new BQ(rbj('hp',o.cmp.sc,0.5412,0,sr)),new BQ(rbj('hp',o.cmp.sc,1.3066,0,sr))]):null,d:[new Float32Array(B),new Float32Array(B)]}:null;
  const mk=()=>chs.map(()=>new Float32Array(B));
  const W=mk(),Q=mk(),LO=mk(),MI=mk(),HI=mk(),tmp=new Float32Array(B),P=new Float32Array(B),FE=new Float32Array(B),FES=new Float32Array(B),sM=new Float32Array(B),sL=new Float32Array(B),sH=new Float32Array(B);
@@ -17216,13 +17489,13 @@ function run(chs,sr,o,det){
  const mb=[0,1,2].map(k=>k===0?{e:1e-12,a:tc(mbT[0]),aA:tcK(mbA[0]),aR:tcK(mbR[0]),s:0,s2:0,aA2:tcK(0.25),aR2:tcK(0.45),g:1,step:0,sum:0,on:0,tot:0}:{e:1e-12,a:tc(mbT[k]),aA:tcK(mbA[k]),aR:tcK(mbR[k]),s:0,g:1,step:0,sum:0,on:0,tot:0});
  /* 버스(글루) 컴프레서: 32ms 어택으로 킥·스네어 타격 통과, 140ms 릴리즈로 쫀쫀한 결속감 */
  const gl={e:1e-12,a:tc(0.012),aA:tcK(0.032),aR:tcK(0.14),s:0,g:1,step:0,sum:0,on:0,tot:0};
- /* 글루 검출부 저음 무시(사이드체인 HPF): 킥·베이스에 컴프가 먼저 반응해 전체가 출렁이는 것을 막는다 */
- const GSC=o.gsc>20&&o.gsc<sr*0.45?chs.map(()=>new BQ(rbj('hp',o.gsc,S2,0,sr))):null,GD=GSC?chs.map(()=>new Float32Array(B)):null;
+ /* 글루 검출부 저음 무시(24dB/oct 4차 버터워스 사이드체인 HPF): 킥·서브에 컴프가 먼저 반응해 중역이 출렁이는 것을 차단 */
+ const GSC=o.gsc>20&&o.gsc<sr*0.45?chs.map(()=>[new BQ(rbj('hp',o.gsc,0.5412,0,sr)),new BQ(rbj('hp',o.gsc,1.3066,0,sr))]):null,GD=GSC?chs.map(()=>new Float32Array(B)):null;
  /* 자동 릴리즈: 짧은 피크엔 빠르게(120ms), 길게 눌린 구간엔 천천히(0.7s) 풀려 펌핑 없이 붙는다 */
  const GAUTO=o.grl==='auto';if(GAUTO){gl.aR=tcK(0.12);gl.s2=0;gl.aA2=tcK(0.3);gl.aR2=tcK(0.7)}
  /* 4x 오버샘플링 120Hz+ 배음 새츄레이션(정확히 19샘플 지연 보정) + 4x 공기감 익사이터 + 5Hz DC 블로커 */
  const AIR=ap&&o.air>0.01?{m:0.18*o.air,a:tc(0.01),t:new Float32Array(B),c:chs.map(()=>({g:[new BQ(rbj('hp',3800,S2,0,sr)),new BQ(rbj('lp',7000,S2,0,sr))],h:[new BQ(rbj('hp',10000,0.5412,0,sr)),new BQ(rbj('hp',10000,1.3066,0,sr))],st:toneMakeAir()}))}:null;
- const SAT={k:o.sat>0?1.05*o.sat:0,b:toneSatBias(o.tone&&o.tone.even),hp:1-Math.exp(-2*Math.PI*120/sr),st:chs.map(()=>toneMakeSat())};
+ const SAT={k:o.sat>0?1.05*o.sat:0,b:toneSatBias(o.tone&&o.tone.even),hp:1-Math.exp(-2*Math.PI*120/sr),st:chs.map(()=>toneMakeSat(sr))};
  const dcR=Math.exp(-2*Math.PI*5/sr),dcX=new Float64Array(nc),dcY=new Float64Array(nc);
  const satDelay=ap&&SAT.k>0?TONE_SAT_DELAY:0,totN=N+satDelay;
  const nd=Math.ceil(N/D),nk=Math.ceil(N/K);
@@ -17269,9 +17542,11 @@ function run(chs,sr,o,det){
    for(let i=0;i<n;i++){const M=sM[i],sd=sH[i];x0[i]=M+sd;x1[i]=M-sd}
   }
 
-  /* 2) 고음 거침 정리 & 디에서 (다이내믹 EQ) */
+  /* 2) 고음 거침 정리 & 디에서 (다이내믹 EQ, 200Hz HPF 참조로 808 서브 마스킹 차단) */
   if(dynOn){
-   for(let i=0;i<n;i++){const p=st?(x0[i]*x0[i]+x1[i]*x1[i])*0.5:x0[i]*x0[i];fe+=dE*(p-fe);FE[i]=fe;feS+=dEs*(p-feS);FES[i]=feS}
+   for(let c=0;c<nc;c++)DREF[c].run(X[c],Q[c],n);
+   const r0=Q[0],r1=st?Q[1]:Q[0];
+   for(let i=0;i<n;i++){const p=st?(r0[i]*r0[i]+r1[i]*r1[i])*0.5:r0[i]*r0[i];fe+=dE*(p-fe);FE[i]=fe;feS+=dEs*(p-feS);FES[i]=feS}
    for(let k=0;k<3;k++){if(!den[k])continue;
     for(let c=0;c<nc;c++)BPF[k][c].run(X[c],Q[c],n);
     const q0=Q[0],q1=st?Q[1]:Q[0],d=dyn[k],mx=dmx[k],th=ap?det.dthr[k]:0,act=ap?det.act:0,eC=k===2?dEs:dE,fA=k===2?FES:FE;let e=be[k];
@@ -17304,7 +17579,7 @@ function run(chs,sr,o,det){
 
   /* 4) 버스(글루) 컴프레서: 전체 결속감 먼저 확보 */
   {const a=gl.a,th=ap?det.gT:0,mk=ap?det.gM:0;let e=gl.e,g0=x0,g1=x1;
-   if(GSC){g0=GD[0];g0.set(x0.subarray(0,n));GSC[0].run(g0,g0,n);if(st){g1=GD[1];g1.set(x1.subarray(0,n));GSC[1].run(g1,g1,n)}else g1=g0}
+   if(GSC){g0=GD[0];g0.set(x0.subarray(0,n));GSC[0][0].run(g0,g0,n);GSC[0][1].run(g0,g0,n);if(st){g1=GD[1];g1.set(x1.subarray(0,n));GSC[1][0].run(g1,g1,n);GSC[1][1].run(g1,g1,n)}else g1=g0}
    for(let i=0;i<n;i++){
    const p=st?(g0[i]*g0[i]+g1[i]*g1[i])*0.5:g0[i]*g0[i];e+=a*(p-e);
    if(ap){if(i%K===0)(GAUTO?ctl2:ctl)(gl,gc(pw2db(e),th,o.glue,6),mk);x0[i]*=(gl.g+=gl.step);if(st)x1[i]*=gl.g}
@@ -17312,19 +17587,21 @@ function run(chs,sr,o,det){
   }gl.e=e}
 
   if(!lin){
-   /* 5) 3밴드 멀티밴드 압축 (LR4 140Hz / 4kHz) */
-   for(let c=0;c<nc;c++)split(XO[c],X[c],LO[c],MI[c],HI[c],tmp,n);
-   const BD=[LO,MI,HI];
-   for(let k=0;k<3;k++){
-    const m=mb[k],b0=BD[k][0],b1=st?BD[k][1]:BD[k][0],a=m.a,th=ap?det.mbT[k]:0,mk=ap?det.mbM[k]:0,r=o.mb[k];let e=m.e;
-    for(let i=0;i<n;i++){
-     const p=st?(b0[i]*b0[i]+b1[i]*b1[i])*0.5:b0[i]*b0[i];e+=a*(p-e);
-     if(ap){if(i%K===0)(k===0?ctl2:ctl)(m,gc(pw2db(e),th,r,6),mk);m.g+=m.step;b0[i]*=m.g;if(st)b1[i]*=m.g}
-     else if(i%K===0)log.mb[k][(s+i)/K]=pw2db(e);
+   /* 5) 3밴드 멀티밴드 압축 (LR4 140Hz / 4kHz; 전 밴드 1:1이면 크로스오버 완전 바이패스로 저역 위상 번짐 제거) */
+   if(mbOn){
+    for(let c=0;c<nc;c++)split(XO[c],X[c],LO[c],MI[c],HI[c],tmp,n);
+    const BD=[LO,MI,HI];
+    for(let k=0;k<3;k++){
+     const m=mb[k],b0=BD[k][0],b1=st?BD[k][1]:BD[k][0],a=m.a,th=ap?det.mbT[k]:0,mk=ap?det.mbM[k]:0,r=o.mb[k];let e=m.e;
+     for(let i=0;i<n;i++){
+      const p=st?(b0[i]*b0[i]+b1[i]*b1[i])*0.5:b0[i]*b0[i];e+=a*(p-e);
+      if(ap){if(i%K===0)(k===0?ctl2:ctl)(m,gc(pw2db(e),th,r,6),mk);m.g+=m.step;b0[i]*=m.g;if(st)b1[i]*=m.g}
+      else if(i%K===0)log.mb[k][(s+i)/K]=pw2db(e);
+     }
+     m.e=e;
     }
-    m.e=e;
+    if(ap)for(let c=0;c<nc;c++){const x=X[c],a=LO[c],b=MI[c],d=HI[c];for(let i=0;i<n;i++)x[i]=a[i]+b[i]+d[i]}
    }
-   if(ap)for(let c=0;c<nc;c++){const x=X[c],a=LO[c],b=MI[c],d=HI[c];for(let i=0;i<n;i++)x[i]=a[i]+b[i]+d[i]}
 
    /* 6) 마스터 컴프레서 (m8 + 메이크업 게인 지원) */
    if(CM){const a=CM.a,th=o.cmp.th,r=o.cmp.r,kn=CM.kn,mx=CM.mx,mkp=CM.mk;let e=CM.e,d0=x0,d1=x1;
@@ -17350,8 +17627,11 @@ function run(chs,sr,o,det){
     }
    }
 
-   /* 360° 바이노럴 공간음향 (고정 서라운드 + 8D 오토 회전) */
-   if(T360){const sp=o.tone.sp360||0,orb=o.tone.orb360||0;for(let i=0;i<n;i++){const o3=tone360Sample(x0[i],x1[i],sp,orb,T360);x0[i]=o3[0];x1[i]=o3[1]}}
+   /* 360° 바이노럴 공간음향 (고정 서라운드 + 8D 오토 회전; secs360 지정 시 구간별 개별 모드 + 0.35s 크로스페이드) */
+   if(T360){
+    if(secs360){for(let i=0;i<n;i++){if((i&31)===0)upd360((s+i)/sr);envSp360+=a360*(tgtSp360-envSp360);envOrb360+=a360*(tgtOrb360-envOrb360);const o3=tone360Sample(x0[i],x1[i],envSp360,envOrb360,T360);x0[i]=o3[0];x1[i]=o3[1]}}
+    else{for(let i=0;i<n;i++){const o3=tone360Sample(x0[i],x1[i],baseSp360,baseOrb360,T360);x0[i]=o3[0];x1[i]=o3[1]}}
+   }
 
    /* 마스터링 전용 공간감 (260Hz 이하 저음 컷 + 프리딜레이 + 4라인 Hadamard FDN) */
    if(AMB)AMB.run(x0,x1,n,st);
@@ -17367,22 +17647,24 @@ function run(chs,sr,o,det){
  }
  /* 리니어 페이즈 모드: 영위상(Zero-Phase) filtfilt 3밴드 크로스오버(|H_L|^2+|H_H|^2=1, 위상 회전 0°) + 영위상 M/S 후단 처리 */
  if(lin){
-  const cL1=[rbj('lp',140,S2,0,sr)],cH1=[rbj('hp',140,S2,0,sr)],cL2=[rbj('lp',4000,S2,0,sr)],cH2=[rbj('hp',4000,S2,0,sr)];
-  const LOf=srcChs.map(x=>{const y=new Float32Array(x);filtfilt(y,cL1);return y});
-  const MIf=srcChs.map(x=>{const y=new Float32Array(x);filtfilt(y,cH1);return y});
-  const HIf=MIf.map(y=>{const z=new Float32Array(y);filtfilt(z,cH2);filtfilt(y,cL2);return z});
-  const BDf=[LOf,MIf,HIf];
-  for(let k=0;k<3;k++){
-   const m=mb[k],b0=BDf[k][0],b1=st?BDf[k][1]:BDf[k][0],a=m.a,th=ap?det.mbT[k]:0,mk=ap?det.mbM[k]:0,r=o.mb[k];let e=m.e;
-   for(let i=0;i<N;i++){
-    const p=st?(b0[i]*b0[i]+b1[i]*b1[i])*0.5:b0[i]*b0[i];e+=a*(p-e);
-    if(ap){if(i%K===0)(k===0?ctl2:ctl)(m,gc(pw2db(e),th,r,6),mk);m.g+=m.step;b0[i]*=m.g;if(st)b1[i]*=m.g}
-    else if(i%K===0)log.mb[k][i/K]=pw2db(e);
+  if(mbOn){
+   const cL1=[rbj('lp',140,S2,0,sr)],cH1=[rbj('hp',140,S2,0,sr)],cL2=[rbj('lp',4000,S2,0,sr)],cH2=[rbj('hp',4000,S2,0,sr)];
+   const LOf=srcChs.map(x=>{const y=new Float32Array(x);filtfilt(y,cL1);return y});
+   const MIf=srcChs.map(x=>{const y=new Float32Array(x);filtfilt(y,cH1);return y});
+   const HIf=MIf.map(y=>{const z=new Float32Array(y);filtfilt(z,cH2);filtfilt(y,cL2);return z});
+   const BDf=[LOf,MIf,HIf];
+   for(let k=0;k<3;k++){
+    const m=mb[k],b0=BDf[k][0],b1=st?BDf[k][1]:BDf[k][0],a=m.a,th=ap?det.mbT[k]:0,mk=ap?det.mbM[k]:0,r=o.mb[k];let e=m.e;
+    for(let i=0;i<N;i++){
+     const p=st?(b0[i]*b0[i]+b1[i]*b1[i])*0.5:b0[i]*b0[i];e+=a*(p-e);
+     if(ap){if(i%K===0)(k===0?ctl2:ctl)(m,gc(pw2db(e),th,r,6),mk);m.g+=m.step;b0[i]*=m.g;if(st)b1[i]*=m.g}
+     else if(i%K===0)log.mb[k][i/K]=pw2db(e);
+    }
+    m.e=e;
    }
-   m.e=e;
+   if(ap)for(let c=0;c<nc;c++){const x=srcChs[c],a=LOf[c],b=MIf[c],d=HIf[c];for(let i=0;i<N;i++)x[i]=a[i]+b[i]+d[i]}
   }
   if(ap){
-   for(let c=0;c<nc;c++){const x=srcChs[c],a=LOf[c],b=MIf[c],d=HIf[c];for(let i=0;i<N;i++)x[i]=a[i]+b[i]+d[i]}
    if(CM){
     for(let s=0;s<N;s+=B){
      const n=Math.min(B,N-s),x0=srcChs[0].subarray(s,s+n),x1=st?srcChs[1].subarray(s,s+n):x0;
@@ -17409,7 +17691,10 @@ function run(chs,sr,o,det){
    if(T360||AMB){
     for(let s=0;s<N;s+=B){
      const n=Math.min(B,N-s),x0=srcChs[0].subarray(s,s+n),x1=st?srcChs[1].subarray(s,s+n):x0;
-     if(T360){const sp=o.tone.sp360||0,orb=o.tone.orb360||0;for(let i=0;i<n;i++){const o3=tone360Sample(x0[i],x1[i],sp,orb,T360);x0[i]=o3[0];x1[i]=o3[1]}}
+     if(T360){
+      if(secs360){for(let i=0;i<n;i++){if((i&31)===0)upd360((s+i)/sr);envSp360+=a360*(tgtSp360-envSp360);envOrb360+=a360*(tgtOrb360-envOrb360);const o3=tone360Sample(x0[i],x1[i],envSp360,envOrb360,T360);x0[i]=o3[0];x1[i]=o3[1]}}
+      else{for(let i=0;i<n;i++){const o3=tone360Sample(x0[i],x1[i],baseSp360,baseOrb360,T360);x0[i]=o3[0];x1[i]=o3[1]}}
+     }
      if(AMB)AMB.run(x0,x1,n,st);
     }
    }
@@ -17426,12 +17711,20 @@ function thresholds(log,o){
  const act=Math.max(-80,mx-45),mk=ix=>{const r=[];for(let i=0;i<ix.length;i++)if(ix[i]>act)r.push(i);return r},idx=mk(g),idD=mk(log.gD);
  const few=idx.length<40*D/K;
  const pct=(a,p,I)=>{I=I||idx;if(few)return 200;const v=I.map(i=>a[i]).sort((x,y)=>x-y);return v[Math.min(v.length-1,Math.floor(p*v.length))]};
+ /* 희소 타격 대역(하이햇 등)에서 무음 간격이 임계값을 바닥까지 끌어내리지 않도록 에너지 가중 분위수(40%)로 하한을 보호한다 */
+ const thrPick=(a,p,frac)=>{if(few)return 200;const v=idx.map(i=>a[i]).sort((x,y)=>x-y),base=v[Math.min(v.length-1,Math.floor(p*v.length))];
+  let tot=0;for(let i=0;i<v.length;i++)tot+=Math.pow(10,v[i]/10);
+  if(!(tot>0))return base;
+  const goal=tot*frac;let acc=0,wv=base;
+  for(let i=0;i<v.length;i++){acc+=Math.pow(10,v[i]/10);if(acc>=goal){wv=v[i];break}}
+  return wv>base?wv:base};
  /* 실제와 똑같은 어택·릴리즈로 감쇄를 미리 돌려보고, 그 대역의 평균 에너지가 그대로 남도록 보충 게인을 정한다.
     (압축은 들쭉날쭉함만 줄이고 고음·저음 양은 바꾸지 않게) */
  const est=(a,t,r,c)=>{if(few||r<=1.0001)return 0;const du=c.length>2;let s=0,s2=0,P=0,Pg=0;for(let i=0;i<a.length;i++){const v=a[i],gr=gc(v,t,r,6);s+=(gr<s?c[0]:c[1])*(gr-s);let se=s;if(du){s2+=(gr<s2?c[2]:c[3])*(gr-s2);if(s2<se)se=s2}const p=Math.pow(10,v/10);P+=p;Pg+=p*Math.pow(10,se/10)}return P>0?-10*Math.log10(Pg/P):0};
- const ig=o.ig||0,mbT=[0,1,2].map(k=>pct(log.mb[k],0.75)-ig),mbM=mbT.map((t,k)=>est(log.mb[k],t,o.mb[k],log.tc.mb[k]));
- const gT=pct(log.glue,0.8)-ig,gM=est(log.glue,gT,o.glue,log.tc.gl);
- const en=[o.clean>0,o.clean>0,o.ds>0],dthr=[0,1,2].map(k=>!en[k]?200:k<2?pct(log.b[k],0.92,idD)+2:pct(log.b[2],0.5,idD)+Math.max(1,5-0.5*(o.ds||0)));
+ const ig=o.ig||0,mbT=[0,1,2].map(k=>thrPick(log.mb[k],0.75,0.40)-ig),mbM=mbT.map((t,k)=>est(log.mb[k],t,o.mb[k],log.tc.mb[k]));
+ const gT=thrPick(log.glue,0.8,0.40)-ig,gM=est(log.glue,gT,o.glue,log.tc.gl);
+ const en=[o.clean>0,o.clean>0,o.ds>0],clMarg=o.clean>=2?2.5:4.5;
+ const dthr=[0,1,2].map(k=>!en[k]?200:k<2?pct(log.b[k],0.5,idD)+clMarg:pct(log.b[2],0.5,idD)+Math.max(1,5-0.5*(o.ds||0)));
  return {act,mbT,mbM,gT,gM,dthr};
 }
 
@@ -17467,17 +17760,38 @@ function loud(chs,sr){
  for(let i=0;i<n;i++){a4+=S[i];if(i>=4)a4-=S[i-4];a30+=S[i];if(i>=30)a30-=S[i-30];mom[i]=Math.max(-70,L(a4/(Math.min(i+1,4)*seg)));st[i]=Math.max(-70,L(a30/(Math.min(i+1,30)*seg)))}
  return {I,LRA,mom,st};
 }
-/* 트루 피크: 4배 오버샘플링, 위상당 24탭 윈도드 싱크 보간 (일반 미터보다 약간 보수적으로 읽도록) */
-const TPC=(()=>{const o=new Float64Array(72);for(let p=1;p<=3;p++){const f=p/4,c=[];let sm=0;for(let k=-11;k<=12;k++){const t=k-f,v=Math.sin(Math.PI*t)/(Math.PI*t)*(0.5+0.5*Math.cos(Math.PI*t/12.5));c.push(v);sm+=v}for(let k=0;k<24;k++)o[(p-1)*24+k]=c[k]/sm}return o})();
-function isp(x,n){const C=TPC;let m=0;for(let p=0;p<72;p+=24){let v=0;for(let k=0;k<24;k++)v+=C[p+k]*x[n-11+k];if(v<0)v=-v;if(v>m)m=v}return m}
+/* 각 위상 계수 합은 1. 음수 계수 절댓값 합 × 블록 진폭 범위로 오버슈트 한계를 구한다.
+ * 파일 경계 밖은 0으로 연장하고 첫 샘플부터 마지막 샘플 사이를 모두 검사한다. */
+const TP_NEG=(()=>{let m=0;for(let p=0;p<72;p+=24){let s=0;for(let k=0;k<24;k++)s+=Math.max(0,-TPC[p+k]);m=Math.max(m,s)}return m})();
+function scanISP(x,limit,req,channel){
+ const N=x.length;
+ for(let i=0;i<N-1;i+=32){
+  const end=Math.min(i+32,N-1);
+  let lo=i<11||end+12>N?0:x[i],hi=lo;
+  for(let j=Math.max(0,i-11),e=Math.min(N,end+12);j<e;j++){
+   const v=x[j];if(v>hi)hi=v;if(v<lo)lo=v;
+  }
+  if(Math.max(hi,-lo)+(hi-lo)*TP_NEG+1e-12<limit)continue;
+  for(let n=i;n<end;n++){
+   let v=0;
+   if(n>=11&&n+12<N)v=isp(x,n);
+   else for(let p=0;p<72;p+=24){
+    let z=0;
+    for(let k=Math.max(0,11-n),e=Math.min(24,N+11-n);k<e;k++)z+=TPC[p+k]*x[n-11+k];
+    v=Math.max(v,Math.abs(z));
+   }
+   if(!req){if(v>limit)limit=v;continue}
+   if(v<=limit)continue;
+   if(v>req[n])req[n]=v;if(v>req[n+1])req[n+1]=v;
+   if(channel){if(v>channel[n])channel[n]=v;if(v>channel[n+1])channel[n+1]=v}
+  }
+ }
+ return limit;
+}
 function truePeak(chs){
  let m=0;
- for(let c=0;c<chs.length;c++){
-  const x=chs[c],N=x.length;let sp=0;for(let i=0;i<N;i++){const a=x[i]<0?-x[i]:x[i];if(a>sp)sp=a}
-  let mx=sp;const th=sp*0.5;
-  for(let n=11;n<N-13;n++){const a=x[n]<0?-x[n]:x[n],b=x[n+1]<0?-x[n+1]:x[n+1];if(a<th&&b<th)continue;const v=isp(x,n);if(v>mx)mx=v}
-  if(mx>m)m=mx;
- }
+ for(const x of chs)for(let i=0;i<x.length;i++)m=Math.max(m,Math.abs(x[i]));
+ if(m>0)for(const x of chs)m=scanISP(x,m,null,null);
  return l2db(m);
 }
 function corr(chs){if(chs.length<2)return 1;const l=chs[0],r=chs[1];let a=0,b=0,c=0;for(let i=0;i<l.length;i++){a+=l[i]*r[i];b+=l[i]*l[i];c+=r[i]*r[i]}return b>0&&c>0?a/Math.sqrt(b*c):1}
@@ -17514,12 +17828,15 @@ function measure(chs,sr,withClip){const l=loud(chs,sr);let maxST=-70;if(l.st)for
 function sideR(chs){if(chs.length<2)return -99;const a=chs[0],b=chs[1];let M=0,S=0;for(let i=0;i<a.length;i++){const m=a[i]+b[i],d=a[i]-b[i];M+=m*m;S+=d*d}return M>0&&S>0?10*Math.log10(S/M):-99}
 
 /* 트랜지언트 셰이퍼: 타격감(어택)과 여운(서스테인)을 따로 키우거나 줄인다.
-   빠른·느린 엔벨로프 두 쌍의 차이로 '소리가 막 시작되는 순간'과 '꼬리가 남는 구간'을 찾아 그때만 게인을 움직인다 */
+   어택 검출부는 150Hz 4차 버터워스 사이드체인 + 20ms 빠른 릴리즈 + 서브 보호 바닥(eRef)으로
+   808 서브 지속음 위에서도 킥·스네어 타격을 정확히 잡고 순수 서브 시작 피크 오작동을 막는다 */
 function trans(chs,sr,A,Sv){if(!A&&!Sv)return null;const N=chs[0].length,nc=chs.length,c=t=>1-Math.exp(-1/(t*sr));
- const fa=c(0.0008),sa=c(0.025),rl=c(0.15),fr=c(0.03),srl=c(0.4),smA=c(0.0004),smR=c(0.004),aDc=1-Math.exp(-2*Math.PI*25/sr),B=4;let e1=0,e2=0,e3=0,e4=0,g=1,tg=1,mx=0,mn=0;const dc=new Float64Array(nc);
- for(let i=0;i<N;i++){let v=0;for(let k=0;k<nc;k++){const s=chs[k][i];dc[k]+=aDc*(s-dc[k]);const a=Math.abs(s-dc[k]);if(a>v)v=a}
-  e1+=(v>e1?fa:rl)*(v-e1);e2+=(v>e2?sa:rl)*(v-e2);e3+=(v>e3?fa:srl)*(v-e3);e4+=(v>e4?fa:fr)*(v-e4);
-  if(i%B===0){let d=0;if(e2>1e-4){const at=Math.min(12,8.686*Math.log((e1+1e-9)/(e2+1e-9))),su=Math.min(12,8.686*Math.log((e3+1e-9)/(e4+1e-9)));
+ const fa=c(0.0008),fr1=c(0.020),sa=c(0.025),rl=c(0.15),fr=c(0.03),srl=c(0.4),smA=c(0.0004),smR=c(0.004),aDc=1-Math.exp(-2*Math.PI*25/sr);
+ const hp=chs.map(()=>[new BQ(rbj('hp',150,0.5412,0,sr)),new BQ(rbj('hp',150,1.3066,0,sr))]);
+ let e1=0,e2=0,e3=0,e4=0,eRef=0,g=1,tg=1,mx=0,mn=0;const dc=new Float64Array(nc);
+ for(let i=0;i<N;i++){let v=0,va=0;for(let k=0;k<nc;k++){const s=chs[k][i];dc[k]+=aDc*(s-dc[k]);const af=Math.abs(s-dc[k]);if(af>v)v=af;const ah=Math.abs(hp[k][1].step(hp[k][0].step(s)));if(ah>va)va=ah}
+  e1+=(va>e1?fa:fr1)*(va-e1);e2+=(va>e2?sa:rl)*(va-e2);eRef+=(v>eRef?fa:rl)*(v-eRef);e3+=(v>e3?fa:srl)*(v-e3);e4+=(v>e4?fa:fr)*(v-e4);
+  if((i&3)===0){let d=0;const fl=0.15*eRef;if(e2+fl>1e-4||e4>1e-4){const at=e2+fl>1e-4?Math.min(12,8.686*Math.log((e1+fl+1e-9)/(e2+fl+1e-9))):0,su=e4>1e-4?Math.min(12,8.686*Math.log((e3+1e-9)/(e4+1e-9))):0;
     d=A*Math.max(0,at)*0.75+Sv*Math.max(0,su)*0.6;d=d>9?9:d<-9?-9:d;if(d>mx)mx=d;if(d<mn)mn=d}tg=Math.pow(10,d/20)}
   g+=(Math.abs(tg-1)>Math.abs(g-1)?smA:smR)*(tg-g);for(let k=0;k<nc;k++)chs[k][i]*=g}
  return {max:mx,min:mn}}
@@ -17549,9 +17866,7 @@ function limStage(chs,ceil,o,sc){
  };
  if(!st||link>=0.995){
   for(let i=0;i<N;i++){const a=x0[i]<0?-x0[i]:x0[i],b=x1[i]<0?-x1[i]:x1[i];req[i]=a>b?a:b}
-  if(o.tp){const th=ceil*0.5;
-   for(let c=0;c<chs.length;c++){const x=chs[c];for(let n=11;n<N-13;n++){const a=x[n]<0?-x[n]:x[n],b=x[n+1]<0?-x[n+1]:x[n+1];if(a<th&&b<th)continue;
-    const v=isp(x,n);if(v>req[n])req[n]=v;if(v>req[n+1])req[n+1]=v}}}
+  if(o.tp)for(const x of chs)scanISP(x,ceilSafe,req,null);
   solveEnv(req,mn);
   let mg=1,cnt=0,sum=0;const gr=o.gr,kb=gr?gr.length/N:0;
   for(let i=0;i<N;i++){const g=mn[i];if(g<mg)mg=g;if(g<0.9989){cnt++;sum+=1-g}if(gr){const b=(i*kb)|0;if(g<gr[b])gr[b]=g}
@@ -17561,9 +17876,7 @@ function limStage(chs,ceil,o,sc){
  /* 스테레오 언링크 리미터: L/R 독립 엔벨로프와 링크 엔벨로프를 link(0~1) 비율로 혼합 */
  const rL=sc.rL||(sc.rL=new Float32Array(N)),rR=sc.rR||(sc.rR=new Float32Array(N)),mL=sc.mL||(sc.mL=new Float32Array(N)),mR=sc.mR||(sc.mR=new Float32Array(N));
  for(let i=0;i<N;i++){const a=x0[i]<0?-x0[i]:x0[i],b=x1[i]<0?-x1[i]:x1[i];rL[i]=a;rR[i]=b;req[i]=a>b?a:b}
- if(o.tp){const th=ceil*0.5;
-  for(let c=0;c<2;c++){const x=chs[c],rc=c?rR:rL;for(let n=11;n<N-13;n++){const a=x[n]<0?-x[n]:x[n],b=x[n+1]<0?-x[n+1]:x[n+1];if(a<th&&b<th)continue;
-   const v=isp(x,n);if(v>rc[n])rc[n]=v;if(v>rc[n+1])rc[n+1]=v;if(v>req[n])req[n]=v;if(v>req[n+1])req[n+1]=v}}}
+ if(o.tp)for(let c=0;c<2;c++)scanISP(chs[c],ceilSafe,req,c?rR:rL);
  solveEnv(req,mn);solveEnv(rL,mL);solveEnv(rR,mR);
  let mg=1,cnt=0,sum=0;const gr=o.gr,kb=gr?gr.length/N:0,ul=1-link;
  for(let i=0;i<N;i++){
@@ -17596,7 +17909,7 @@ function sclip(chs,thr,res){
 
 /* Δ 차이 듣기용: 원본에 처리 체인과 똑같은 위상 변화(28Hz 초저역, HPF/LPF, 110Hz SMONO 올패스, 대역 분할, 120Hz 사이드 분할)만 준 사본.
    이걸 빼야 '위상 때문에 생긴 가짜 차이' 없이 실제로 바뀐 소리만 남는다 */
-function neutral(chs,sr,sw,mono,hpf,lpf,linPhase){
+function neutral(chs,sr,sw,mono,hpf,lpf,linPhase,mbOn=true){
  const N=chs[0].length,nc=chs.length,o=chs.map(x=>new Float32Array(x));
  for(let c=0;c<nc;c++){const x=o[c];
   if(!linPhase){
@@ -17604,7 +17917,7 @@ function neutral(chs,sr,sw,mono,hpf,lpf,linPhase){
    if(hpf>20&&hpf<sr*0.45){new BQ(rbj('hp',hpf,S2,0,sr)).run(x,x,N);new BQ(rbj('hp',hpf,S2,0,sr)).run(x,x,N)}
    if(lpf>0&&lpf<sr*0.45){new BQ(rbj('lp',lpf,S2,0,sr)).run(x,x,N);new BQ(rbj('lp',lpf,S2,0,sr)).run(x,x,N)}
    if(mono&&nc===2)new BQ(rbj('ap',110,S2,0,sr)).run(x,x,N);
-   const X=xover(sr,140,4000),lo=new Float32Array(N),mi=new Float32Array(N),hi=new Float32Array(N),tmp=new Float32Array(N);split(X,x,lo,mi,hi,tmp,N);for(let i=0;i<N;i++)x[i]=lo[i]+mi[i]+hi[i]
+   if(mbOn){const X=xover(sr,140,4000),lo=new Float32Array(N),mi=new Float32Array(N),hi=new Float32Array(N),tmp=new Float32Array(N);split(X,x,lo,mi,hi,tmp,N);for(let i=0;i<N;i++)x[i]=lo[i]+mi[i]+hi[i]}
   }}
  if(!linPhase&&!mono&&sw&&nc===2){const x0=o[0],x1=o[1],sM=new Float32Array(N),sL=new Float32Array(N),sH=new Float32Array(N);for(let i=0;i<N;i++){sM[i]=(x0[i]+x1[i])*0.5;sL[i]=sH[i]=(x0[i]-x1[i])*0.5}
   new BQ(rbj('ap',120,S2,0,sr)).run(sM,sM,N);
@@ -17847,7 +18160,13 @@ function master(chs,sr,o,origI,prog){
  if(o.trim<0){const k=db2l(o.trim);for(const y of out)for(let i=0;i<N;i++)y[i]*=k}
  /* 최종 잔여 DC 평균 0 정렬 (M2: 전 장르 < 1e-5 보장) */
  for(const y of out){let s=0;for(let i=0;i<N;i++)s+=y[i];const dc=s/N;if(Math.abs(dc)>1e-7)for(let i=0;i<N;i++)y[i]-=dc}
- const a=measure(out,sr,true);
+ let a=measure(out,sr,true);
+ /* 짧은 신호에서는 DC 제거 자체가 피크를 올릴 수 있다. 스테레오 비율을 유지한다. */
+ if(a.TP>o.tp){
+  const k=db2l(o.tp-0.05-a.TP);
+  for(const y of out)for(let i=0;i<N;i++)y[i]*=k;
+  a=measure(out,sr,true);
+ }
  rep.lim1=r.s1;rep.lim2=r.s2;rep.clip=r.cr;rep.gain=l2db(pre)+r.g;rep.capped=capped;rep.gr=new Float32Array(NB).map((_,b)=>-l2db(r.g1[b])-l2db(r.g2[b]));
  rep.limDiag=diagnoseLimiter(chs,sr,rep.gr,r.s1,r.s2,capped);
  return {out,a,rep};
@@ -18095,7 +18414,7 @@ if(typeof self!=='undefined')self.onmessage=e=>{
   if(m.cmd==='tp'){self.postMessage({type:'done',id,tp:truePeak(m.chs)})}
   else if(m.cmd==='lufsTp'){self.postMessage({type:'done',id,I:loud(m.chs,m.sr).I,tp:truePeak(m.chs)})}
   else if(m.cmd==='analyze'){self.postMessage({type:'done',id,a:measure(m.chs,m.sr,true)})}
-  else if(m.cmd==='neutral'){const out=neutral(m.chs,m.sr,m.sw,m.mono,m.hpf,m.lpf,m.linPhase);self.postMessage({type:'done',id,out},out.map(x=>x.buffer))}
+  else if(m.cmd==='neutral'){const out=neutral(m.chs,m.sr,m.sw,m.mono,m.hpf,m.lpf,m.linPhase,m.mbOn!==false);self.postMessage({type:'done',id,out},out.map(x=>x.buffer))}
   else if(m.cmd==='preview'){const I0=loud(m.chs,m.sr).I,m0=measure(m.chs.map(x=>x.slice()),m.sr,false),b0=m0.bands,r=master(m.chs,m.sr,m.o,m.origI,()=>{});self.postMessage({type:'done',id,out:r.out,a:{I:r.a.I,TP:r.a.TP,bands:r.a.bands,wid:r.a.wid,LRA:r.a.LRA},segI:I0,segB:b0,segA:{TP:m0.TP,wid:m0.wid},rep:{lr:r.rep.lr,glue:r.rep.glue,lim2:r.rep.lim2}},r.out.map(x=>x.buffer))}
   else if(m.cmd==='song'){const r=analyzeSong(m.chs,m.sr,p=>self.postMessage({type:'p',id,p,t:'곡을 분석하는 중…'}));self.postMessage({type:'done',id,r})}
   else if(m.cmd==='scanRes'){const bands=scanResonances(m.chs,m.sr);self.postMessage({type:'done',id,bands})}
@@ -18187,7 +18506,7 @@ function matchFor(bands){
  return BC.map((f,i)=>[f,+g[i].toFixed(2)])}
 const tgt=()=>rv('loud')==='ref'&&REF?+clamp(REF.rA.lufs,-20,-7).toFixed(1):+rv('loud');
 
-const S={loop:null,lossy:false,op:'',orig:null,sr:48000,name:'',oA:null,mA:null,rep:null,mast:null,mbuf:null,pk:null,mpk:null,opk:null,mopk:null,blocked:false,dirty:false,mo:null,spaceMode:'base',toneChars:[],toneOn:true,libPreview:false,aiEditRev:0,alListRev:0,aiLastActionId:'',aiLastActionTrackId:'',_aiApplying:false};
+const S={loop:null,lossy:false,op:'',orig:null,sr:48000,name:'',oA:null,mA:null,rep:null,mast:null,mbuf:null,pk:null,mpk:null,opk:null,mopk:null,blocked:false,dirty:false,mo:null,spaceMode:'base',toneChars:[],toneOn:true,s360:{scope:'off',defMode:'both',depth:75,segs:[],dragA:0,dragB:0,nextId:1,scanning:false},libPreview:false,aiEditRev:0,alListRev:0,aiLastActionId:'',aiLastActionTrackId:'',_aiApplying:false};
 
 /* ---------- 조절값 ---------- */
 const fmtK={tra:v=>v?(v>0?'+':'')+Math.round(v)+'%':'0',trs:v=>v?(v>0?'+':'')+Math.round(v)+'%':'0',ig:v=>(v>0?'+':'')+v.toFixed(1)+' dB',otr:v=>v?v.toFixed(1)+' dB':'0 dB',ckn:v=>v?v+' dB':'하드',cmx:v=>Math.round(v)+'%',csc:v=>v?Math.round(v)+' Hz':'끔',cmk:v=>v?'+'+v.toFixed(1)+' dB':'0 dB',limLink:v=>Math.round(v)+'%',air:v=>v?Math.round(v)+'%':'끔',clip:v=>v?Math.round(v)+'%':'끔',spc:v=>v?'+'+v.toFixed(1)+' dB':'끔',amb:v=>v?Math.round(v)+'%':'끔',ambD:v=>Math.round(v)+' ms',resAmt:v=>v?Math.round(v)+'%':'끔',cth:v=>v+' dB',crt:v=>v.toFixed(1)+':1',cat:v=>(v<10?v.toFixed(1):Math.round(v))+' ms',crl:v=>Math.round(v)+' ms',eq0:v=>sg(v)+' dB',eq1:v=>sg(v)+' dB',eq2:v=>sg(v)+' dB',eq3:v=>sg(v)+' dB',mb0:v=>v.toFixed(1)+':1',mb1:v=>v.toFixed(1)+':1',mb2:v=>v.toFixed(1)+':1',glue:v=>v.toFixed(2)+':1',sat:v=>Math.round(v)+'%',hpf:v=>v<=20?'끔':Math.round(v)+' Hz',lpf:v=>v>=20000?'끔':(v/1000).toFixed(1)+' kHz',ds:v=>v?'-'+v.toFixed(1)+' dB':'끔',dsf:v=>(v/1000).toFixed(2)+' kHz',wid:v=>Math.round(v)+'%',st1:v=>v?v.toFixed(1)+' dB':'1단 끔'};
@@ -18418,10 +18737,26 @@ function opts(t){
  const effAir=on(3)?clamp(+$('#air').value/100+(tc?tc.airAdd:0),0,3.0):0;
  const effMb=on(2)?[clamp(+$('#mb0').value+(spM.mbLow||0),1,3),+$('#mb1').value,+$('#mb2').value]:[1,1,1];
  const gEq=on(0)&&!REF&&g.gEq&&g.gEq.some(v=>Math.abs(v)>0.05)?g.gEq.map(v=>+(v*ap.eq).toFixed(2)):null;
+ const s3=(t&&t!==T[cur]&&t.ui&&t.ui.s360)?t.ui.s360:S.s360;
+ let toneOut=tc&&tc.active?{eq10:tc.eq10,even:tc.even,hfRoll:tc.hfRoll,compDb:tc.compDb,sp360:tc.sp360||0,orb360:tc.orb360||0}:null;
+ if(on(4)&&s3&&s3.scope&&s3.scope!=='off'){
+  const d3=clamp((s3.depth??75)/100,0.1,1.3);
+  if(s3.scope==='full'){
+   const m=s3.defMode||'both',rSp=Math.min(1,+(m==='orb'?0.24*d3:0.78*d3).toFixed(3)),rOrb=Math.min(1,+(m==='sp'?0:0.85*d3).toFixed(3));
+   if(!toneOut)toneOut={eq10:null,even:0,hfRoll:0,compDb:0,sp360:0,orb360:0};
+   toneOut.sp360=Math.max(toneOut.sp360||0,rSp);toneOut.orb360=Math.max(toneOut.orb360||0,rOrb);toneOut.secs360=null;
+  }else if(s3.scope==='secs'){
+   const acts=(s3.segs||[]).filter(q=>q&&q.on&&q.b>q.a).map(q=>[+q.a,+q.b,q.mode||'sp']);
+   if(acts.length){
+    if(!toneOut)toneOut={eq10:null,even:0,hfRoll:0,compDb:0,sp360:0,orb360:0};
+    toneOut.depth360=+d3.toFixed(3);toneOut.secs360=acts;
+   }
+  }
+ }
  return {eq:on(0)?[0,1,2,3].map(i=>+$('#eq'+i).value):[0,0,0,0],baseEq:on(0)?(REF?[0,0,0,0]:g.eq.map((v,i)=>clamp(Math.round(v*k0*2)/2,-6,i===2?3:6))):[0,0,0,0],gEq,clubSub:on(4)?(spM.clubSub||0):0,linPhase:on(0)&&$('#linPh')?$('#linPh').checked:false,clean,dynMax:clean===2?[3,4.5]:[2,3],resAmt:on(1)&&$('#resAmt')?+$('#resAmt').value/100:0,resBands:(t&&t.resBands)||S.resBands||null,
   mb:effMb,glue:effGlue,
   width:effWid,mono:effMono,space:effSpace,amb:effAmb,ambD:$('#ambD')?+$('#ambD').value:16,ambT:$('#ambT')?$('#ambT').value:'room',chorusLift:on(4)&&$('#chLift')&&$('#chLift').checked,chorusSecs:cSecs,st1:+$('#st1').value,clip:+$('#clip').value/100,limMode:$('#limMode')?$('#limMode').value:'trans',limLink:$('#limLink')?+$('#limLink').value/100:1,
-  geq:on(6)&&geqVals().some(v=>Math.abs(v)>0.05)?geqVals():null,tone:tc&&tc.active?{eq10:tc.eq10,even:tc.even,hfRoll:tc.hfRoll,compDb:tc.compDb,sp360:tc.sp360||0,orb360:tc.orb360||0}:null,cmp:on(7)?{th:+$('#cth').value,r:+$('#crt').value,a:+$('#cat').value,rl:+$('#crl').value,kn:+$('#ckn').value,mx:+$('#cmx').value/100,sc:+$('#csc').value,mk:$('#cmk')?+$('#cmk').value:0}:null,
+  geq:on(6)&&geqVals().some(v=>Math.abs(v)>0.05)?geqVals():null,tone:toneOut,cmp:on(7)?{th:+$('#cth').value,r:+$('#crt').value,a:+$('#cat').value,rl:+$('#crl').value,kn:+$('#ckn').value,mx:+$('#cmx').value/100,sc:+$('#csc').value,mk:$('#cmk')?+$('#cmk').value:0}:null,
   tr:on(3)&&(+$('#tra').value||+$('#trs').value)?{a:+$('#tra').value/100,s:+$('#trs').value/100}:null,ig:+$('#ig').value,trim:+$('#otr').value,norm:$('#norm').checked,
   target:clamp(+(tgt()+trkOff).toFixed(1),-24,-7),tp:+$('#tp').value,name:REF?'레퍼런스 매칭':g.n,sat:effSat,air:effAir,lr:hasFx('lr'),shimmer:hasFx('shimmer'),msc:hasFx('msclean'),gsc:on(3)&&$('#gsc')?+$('#gsc').value:0,grl:$('#grl')?$('#grl').value:'fast',
   hpf:on(5)?+$('#hpf').value:0,lpf:on(5)&&+$('#lpf').value<20000?+$('#lpf').value:0,ds:on(5)?+$('#ds').value:0,dsf:+$('#dsf').value,dsw:on(5)&&$('#dsMode')?$('#dsMode').value==='wide':false,peq:on(5)?peqVals():null,
@@ -18632,11 +18967,12 @@ async function select(i){dropPv(false);clearTimeout(_contTimer);_contTimer=0;
   t.vers=t.vers||[];lruEvict(i);
   for(const v of t.vers)if(!v.mbuf&&v.blob&&(v===t.res||!album())){prog(70,'마스터 결과를 불러오는 중…');v.mbuf=mkBuf(await decodeBlob(v.blob,S.sr),S.sr)}
   if(t.res&&t.res.mbuf)setMaster(t.res);S.dirty=!!t.dirty;versUI();lruTouch(t);lruEvict(i);
-  $('#play').disabled=false;side=S.mbuf?'B':'A';abUI();showA();readouts();outs();drawAll();renderTrk();ui();
+  $('#play').disabled=false;side=S.mbuf?'B':'A';abUI();showA();readouts();outs();drawAll();if(typeof s360OnTrack==='function')s360OnTrack();renderTrk();ui();
   if(buf.duration>720&&!S.blocked){prog(100,`${tf(buf.duration)} 길이의 긴 곡이에요. 처리와 저장에 시간이 걸리고, 휴대폰에서는 메모리가 부족할 수 있어요.`)}else
   prog(S.blocked?0:100,S.blocked?'소리가 거의 없거나 0.5초보다 짧아서 음량을 잴 수 없는 파일입니다.':S.mbuf?`${t.name}: 마스터링 결과를 불러왔어요. A/B로 비교해 보세요.`:album()?'곡 분석을 마쳤어요. ‘이 곡만 마스터링’이나 ‘변경곡 일괄 마스터링’을 눌러 처리하세요.':'분석을 마쳤어요. 장르와 음량을 확인하고 ‘마스터링 실행’을 누르세요.');
   if(!S.blocked&&!album()&&!t.vers.length&&!t.dg){t.dg=1;diagRun(t,buf)}else dgShow(t)}
  catch(e){audioNotice('decode',e);prog(0,'이 파일은 브라우저에서 열 수 없습니다. WAV나 MP3로 다시 시도해 보세요.')}
+ if(typeof warmLiveLevel==='function')warmLiveLevel();
  $('#resume').hidden=true;busy(false);steps();if(typeof qmSync==='function')qmSync();persistSoon()}
 
 /* ---------- 데모 비트 (자동 생성 음원) ---------- */
@@ -18927,7 +19263,7 @@ function drawWave(){
   c.save();c.translate(xa,0);c.fillStyle='rgba(12,16,26,.55)';c.fillRect(0,0,xb-xa,H);shape(pts,grad(PVC,.95,.4),PVC,1);c.restore();
   c.fillStyle=PVC;c.font='600 10px "Barlow Semi Condensed","SUIT Variable",sans-serif';c.fillText('새 설정 미리 듣기',xa+4,12)}
  c.fillStyle='rgba(255,255,255,.08)';c.fillRect(0,mid,W,1);
- loopOv(c,W,H);const px=playX(W);c.fillStyle='#f1f2f6';c.fillRect(px-1,0,2,H)}
+ loopOv(c,W,H);const px=playX(W);c.fillStyle='#f1f2f6';c.fillRect(px-1,0,2,H);if($('#m4x')&&!$('#m4x').classList.contains('ms-folded')&&typeof s360DrawWF==='function')s360DrawWF()}
 function drawGR(){
  const [c,W,H]=fit(cg);c.fillStyle='rgba(255,255,255,.05)';for(const d of [3,6,9])c.fillRect(0,d/12*H,W,1);
  c.fillStyle='#5c6375';c.font='10px "Barlow Semi Condensed","SUIT Variable",sans-serif';c.fillText('3dB',W-24,3/12*H+11);c.fillText('6dB',W-24,6/12*H+11);
@@ -18993,7 +19329,7 @@ for(const el of [cw,cg,ch]){const box=el.parentElement,tAt=e=>{const r=el.getBou
   if(!d.moved){seek(tAt(e));return}
   if(!S.loop||S.loop.b-S.loop.a<0.5){S.loop=null;loopUI();drawAll();return}
   loopUI();seek(S.loop.a)});}
-function loopUI(){const b=$('#loopc');b.hidden=!S.loop;if(S.loop)$('#loopt').textContent=`구간 반복 ${tf(S.loop.a)}에서 ${tf(S.loop.b)}`}
+function loopUI(){const b=$('#loopc');b.hidden=!S.loop;if(S.loop)$('#loopt').textContent=`구간 반복 ${tf(S.loop.a)}에서 ${tf(S.loop.b)}`;if(typeof s360Render==='function')s360Render()}
 function clearLoop(){if(!S.loop)return;const p=pos();S.loop=null;if(S.pv)dropPv(true);loopUI();if(playing){stopSrc();startAt(p)}else drawAll()}
 $('#loopc').addEventListener('click',clearLoop);
 
@@ -19104,11 +19440,11 @@ function bGain(){return $('#match').checked&&S.mA?db2l(S.oA.lufs-S.mA.lufs):1}
 function rGain(){return $('#match').checked&&REF&&S.oA?db2l(S.oA.lufs-REF.rA.lufs):1}
 let VS=[];const vOn=x=>(side==='D'||(side==='B'&&!S.pv))&&T[cur]&&x.v===T[cur].res;
 /* Δ 차이: 원본에도 처리 체인과 같은 위상 변화를 준 사본을 만들어 빼야 진짜 바뀐 소리만 남는다 */
-const nSpec=v=>{const mo=v&&v.mo||{},st=!!(S.orig&&S.orig.numberOfChannels===2);return {sw:st&&(mo.mono||Math.abs((mo.width??1)-1)>1e-3||(mo.space||0)>0.05),mono:st&&!!mo.mono,hpf:mo.hpf||0,lpf:mo.lpf||0,linPhase:!!mo.linPhase}};
-const nKey=v=>{const s=nSpec(v);return `${s.sw?1:0}:${s.mono?1:0}:${s.hpf}:${s.lpf}:${s.linPhase?1:0}`};
+const nSpec=v=>{const mo=v&&v.mo||{},st=!!(S.orig&&S.orig.numberOfChannels===2);return {sw:st&&(mo.mono||Math.abs((mo.width??1)-1)>1e-3||(mo.space||0)>0.05),mono:st&&!!mo.mono,hpf:mo.hpf||0,lpf:mo.lpf||0,linPhase:!!mo.linPhase,mbOn:!!(mo.mb&&(mo.mb[0]>1.0001||mo.mb[1]>1.0001||mo.mb[2]>1.0001))}};
+const nKey=v=>{const s=nSpec(v);return `${s.sw?1:0}:${s.mono?1:0}:${s.hpf}:${s.lpf}:${s.linPhase?1:0}:${s.mbOn?1:0}`};
 const curN=()=>{const t=T[cur],v=t&&t.res;return v&&t.nb&&t.nb[nKey(v)]||null};
 async function ensureN(){const t=T[cur],v=t&&t.res;if(!v||curN())return;const s=nSpec(v),k=nKey(v);
- const r=await job('neutral',{chs:copies(S.orig),sr:S.sr,sw:s.sw,mono:s.mono,hpf:s.hpf,lpf:s.lpf,linPhase:s.linPhase});if(T[cur]!==t)return;t.nb=t.nb||{};t.nb[k]=mkBuf(r.out,S.sr)}
+ const r=await job('neutral',{chs:copies(S.orig),sr:S.sr,sw:s.sw,mono:s.mono,hpf:s.hpf,lpf:s.lpf,linPhase:s.linPhase,mbOn:s.mbOn});if(T[cur]!==t)return;t.nb=t.nb||{};t.nb[k]=mkBuf(r.out,S.sr)}
 const mGain=()=>S.mA?db2l(S.oA.lufs-S.mA.lufs):1;
 const CODEC={mode:'off',buf:null,forBuf:null,a:0,b:0,full:false,pk:-99,clips:0,cache:new Map(),busy:false,seq:0};
 let sC=null,gC=null;
@@ -19126,8 +19462,8 @@ function startAt(t){
  if(S.pv&&lp&&Math.abs(lp.a-S.pv.a)<1e-3){const s3=AC.createBufferSource(),g3=AC.createGain();s3.buffer=S.pv.buf;s3.loop=true;s3.loopStart=0;s3.loopEnd=S.pv.b-S.pv.a;g3.gain.value=0;s3.connect(g3).connect(AN);s3.start(0,Math.max(0,t-S.pv.a));sP=s3;gP=g3}else{sP=gP=null}
  if(REF){const s2=AC.createBufferSource(),g2=AC.createGain();s2.buffer=REF.buf;s2.loop=true;g2.gain.value=0;s2.connect(g2).connect(AN);s2.start(0,t%REF.dur);sR=s2;gR=g2}else{sR=gR=null}
  const la=typeof liveActive==='function'&&liveActive(),ca=codecActive()&&!!gC;
- const attachLive=()=>{if(!playing||!sA||gL||typeof LIVE==='undefined'||!LIVE.ready)return;gL=AC.createGain();gL.gain.value=side==='B'&&liveActive()&&!ca?liveGain():0;sA.connect(LIVE.inG);LIVE.outG.connect(gL);gL.connect(AN);liveSync();gains()};
- if(typeof LIVE!=='undefined'&&LIVE.ready){gL=AC.createGain();gL.gain.value=side==='B'&&la&&!ca?liveGain():0;sA.connect(LIVE.inG);LIVE.outG.connect(gL);gL.connect(AN);liveSync()}else{gL=null;if(typeof liveEnsure==='function')liveEnsure().then(attachLive)}
+ const attachLive=()=>{if(!playing||!sA||gL||typeof LIVE==='undefined'||!LIVE.ready)return;gL=AC.createGain();gL.gain.value=side==='B'&&liveActive()&&!ca?liveGain():0;sA.connect(LIVE.inG);LIVE.outG.connect(gL);gL.connect(AN);if(typeof liveSeek==='function')liveSeek(pos(),lp);liveSync();gains()};
+ if(typeof LIVE!=='undefined'&&LIVE.ready){gL=AC.createGain();gL.gain.value=side==='B'&&la&&!ca?liveGain():0;sA.connect(LIVE.inG);LIVE.outG.connect(gL);gL.connect(AN);if(typeof liveSeek==='function')liveSeek(t,lp);liveSync()}else{gL=null;if(typeof liveEnsure==='function')liveEnsure().then(attachLive)}
  gA.gain.value=side==='A'?1:side==='D'&&!gN?-1:0;if(gN)gN.gain.value=side==='D'?-1:0;for(const x of VS)x.g.gain.value=vOn(x)&&!la&&!ca?(side==='D'?mGain():bGain()):0;if(gC)gC.gain.value=ca&&(side==='B'||side==='D')?(side==='D'?mGain():bGain()):0;if(gR)gR.gain.value=side==='R'?rGain():0;if(gP)gP.gain.value=side==='B'&&!ca?pvGain():0;
  so=t;t0=AC.currentTime;playing=true;$('#spHint').textContent='지금 듣는 소리 (4.5dB/oct 기울기 보정)';loop()}
 let MON_N=[];
@@ -19219,7 +19555,7 @@ $('#resetAll').addEventListener('click',()=>{
  $('#cth').value=0;$('#crt').value=1;$('#ckn').value=0;$('#cmx').value=0;$('#cat').value=20;$('#crl').value=180;$('#csc').value=0;if($('#cmk'))$('#cmk').value=0;
  if(typeof peqSet==='function')peqSet([]);
  S.geqMan=true;if(typeof geqSet==='function')geqSet([]);
- S.spaceMode='base';S.toneChars=[];S.toneOn=true;if(typeof syncLibUI==='function')syncLibUI();
+ S.spaceMode='base';S.toneChars=[];S.toneOn=true;if(typeof syncLibUI==='function')syncLibUI();if(typeof s360Reset==='function')s360Reset();
  if(typeof aiClearHist==='function')aiClearHist(T[cur]);
  S.custom=true;clearLoop();
  $('#pname').textContent='전체 리셋 (0 / 중립 상태)';
@@ -19234,7 +19570,7 @@ if($('#resetChain'))$('#resetChain').addEventListener('click',()=>{
  for(const i of [0,1,2])$('#mb'+i).value=1;
  $('#glue').value=1;$('#sat').value=0;$('#air').value=0;$('#tra').value=0;$('#trs').value=0;
  $('#wid').value=100;$('#spc').value=0;$('#mono').checked=false;
- if($('#amb'))$('#amb').value=0;if($('#ambD'))$('#ambD').value=16;if($('#ambT'))$('#ambT').value='room';if($('#chLift'))$('#chLift').checked=false;
+ if($('#amb'))$('#amb').value=0;if($('#ambD'))$('#ambD').value=16;if($('#ambT'))$('#ambT').value='room';if($('#chLift'))$('#chLift').checked=false;if(typeof s360Reset==='function')s360Reset();
  $('#ig').value=0;$('#st1').value=0;$('#clip').value=0;$('#otr').value=0;$('#tp').value='-1';$('#norm').checked=true;
  if($('#limMode'))$('#limMode').value='trans';if($('#limLink'))$('#limLink').value=100;
  $('#atb').checked=false;if($('#linPh'))$('#linPh').checked=false;
@@ -19554,7 +19890,7 @@ if($('#ezLoud'))$('#ezLoud').addEventListener('input',e=>{const v=+e.target.valu
 $('#adv').addEventListener('change',e=>{document.body.classList.toggle('simple',!e.target.checked);drawEQ()});
 for(const el of $$('.rack input, .rack select'))el.addEventListener(el.type==='range'?'input':'change',()=>{S.custom=true;markDirty();$('#pname').textContent='직접 조절한 설정'});
 /* ---------- 버전 ---------- */
-function snapUI(){return {amt:rv('amt'),genre:rv('genre'),spaceMode:S.spaceMode||'base',toneChars:(S.toneChars||[]).map(t=>({id:t.id,amt:t.amt})),toneOn:S.toneOn!==false,loud:rv('loud'),dyn:rv('dyn'),resAmt:$('#resAmt')?+$('#resAmt').value:0,eq:[0,1,2,3].map(i=>+$('#eq'+i).value),mb:[0,1,2].map(i=>+$('#mb'+i).value),glue:+$('#glue').value,sat:+$('#sat').value,air:+$('#air').value,atb:$('#atb').checked,linPh:$('#linPh')?$('#linPh').checked:false,wid:+$('#wid').value,
+function snapUI(){return {amt:rv('amt'),genre:rv('genre'),spaceMode:S.spaceMode||'base',toneChars:(S.toneChars||[]).map(t=>({id:t.id,amt:t.amt})),toneOn:S.toneOn!==false,s360:typeof s360Snap==='function'?s360Snap():null,loud:rv('loud'),dyn:rv('dyn'),resAmt:$('#resAmt')?+$('#resAmt').value:0,eq:[0,1,2,3].map(i=>+$('#eq'+i).value),mb:[0,1,2].map(i=>+$('#mb'+i).value),glue:+$('#glue').value,sat:+$('#sat').value,air:+$('#air').value,atb:$('#atb').checked,linPh:$('#linPh')?$('#linPh').checked:false,wid:+$('#wid').value,
  mono:$('#mono').checked,st1:+$('#st1').value,tp:$('#tp').value,limMode:$('#limMode')?$('#limMode').value:'trans',limLink:$('#limLink')?+$('#limLink').value:100,by:[0,1,2,3,4,5,6,7].map(i=>$('#by'+i).checked),clip:+$('#clip').value,spc:+$('#spc').value,amb:$('#amb')?+$('#amb').value:0,ambD:$('#ambD')?+$('#ambD').value:16,ambT:$('#ambT')?$('#ambT').value:'room',chLift:$('#chLift')?$('#chLift').checked:false,geq:geqVals(),cmp:['cth','crt','cat','crl','ckn','cmx','csc','cmk'].map(i=>$('#'+i)?+$('#'+i).value:0),fx:fxOn(),hpf:+$('#hpf').value,lpf:+$('#lpf').value,ds:+$('#ds').value,dsf:+$('#dsf').value,dsMode:$('#dsMode')?$('#dsMode').value:'split',gsc:$('#gsc')?$('#gsc').value:'90',grl:$('#grl')?$('#grl').value:'auto',peq:peqVals(true),mst:+$('#mst').value,tra:+$('#tra').value,trs:+$('#trs').value,ig:+$('#ig').value,otr:+$('#otr').value,norm:$('#norm').checked,custom:!!S.custom,ref:!!REF}}
 function applyUI(u){const ck=(n,v)=>{const e=document.querySelector(`input[name=${n}][value="${v}"]`);if(e)e.checked=true;else if(n==='loud'&&$('#loudCust')){$('#loudCust').value=v;$('#loudCust').checked=true}};
  let gid=u.genre;if(!GENRES.find(x=>x.id===gid)){gid='bal';if(u.genre&&typeof prog==='function')prog(0,'알 수 없는 장르가 있어 ‘균형’으로 변경했어요.')}ck('genre',gid);if(u.amt)ck('amt',u.amt);ck('loud',u.loud==='ref'&&!REF?'-14':u.loud);ck('dyn',u.dyn);syncEzLoud();if($('#resAmt'))$('#resAmt').value=u.resAmt??0;
@@ -19564,7 +19900,7 @@ function applyUI(u){const ck=(n,v)=>{const e=document.querySelector(`input[name=
  u.eq.forEach((v,i)=>$('#eq'+i).value=v);u.mb.forEach((v,i)=>$('#mb'+i).value=v);$('#glue').value=u.glue;$('#sat').value=u.sat??0;$('#air').value=u.air??50;$('#atb').checked=u.atb??true;if($('#linPh'))$('#linPh').checked=!!u.linPh;$('#wid').value=u.wid;$('#mono').checked=u.mono;$('#st1').value=u.st1;$('#tp').value=u.tp;if($('#limMode'))$('#limMode').value=u.limMode||'trans';if($('#limLink'))$('#limLink').value=u.limLink??100;
  u.by.forEach((v,i)=>$('#by'+i).checked=v);if(u.by.length<8){$('#by6').checked=true;$('#by7').checked=false}$('#clip').value=u.clip??clipFor(+u.loud||-14);$('#spc').value=u.spc??0;if($('#amb'))$('#amb').value=u.amb??0;if($('#ambD'))$('#ambD').value=u.ambD??16;if($('#ambT'))$('#ambT').value=u.ambT||'room';if($('#chLift'))$('#chLift').checked=!!u.chLift;geqSet(u.geq||[]);if(u.cmp)['cth','crt','cat','crl','ckn','cmx','csc','cmk'].forEach((id,i)=>{if(u.cmp[i]!=null&&$('#'+id))$('#'+id).value=u.cmp[i]});for(const i of $$('input[name=fx]'))i.checked=(u.fx||[]).includes(i.value);
  if(u.hpf!=null){$('#hpf').value=u.hpf;$('#lpf').value=u.lpf;$('#ds').value=u.ds;$('#dsf').value=u.dsf}if($('#dsMode'))$('#dsMode').value=u.dsMode||'split';if($('#gsc'))$('#gsc').value=u.gsc??'90';if($('#grl'))$('#grl').value=u.grl||'auto';if(u.peq)peqSet(u.peq);$('#mst').value=u.mst;$('#mst').nextElementSibling.textContent=u.mst+'%';$('#tra').value=u.tra??0;$('#trs').value=u.trs??0;$('#ig').value=u.ig??0;$('#otr').value=u.otr??0;$('#norm').checked=u.norm??true;S.custom=u.custom;
- const g=GENRES.find(x=>x.id===gid)||GENRES[0];$('#pname').textContent=u.custom?'직접 조절한 설정':REF?`톤은 레퍼런스, 다이내믹은 ${g.n} 장르 기준으로 자동 설정됨`:`${g.n} 장르에 맞춰 자동 설정됨`;if(typeof syncLibUI==='function')syncLibUI();outs();drawBal()}
+ const g=GENRES.find(x=>x.id===gid)||GENRES[0];$('#pname').textContent=u.custom?'직접 조절한 설정':REF?`톤은 레퍼런스, 다이내믹은 ${g.n} 장르 기준으로 자동 설정됨`:`${g.n} 장르에 맞춰 자동 설정됨`;if(typeof s360Load==='function')s360Load(u.s360);if(typeof syncLibUI==='function')syncLibUI();outs();drawBal()}
 function vlabel(o){const en=document.documentElement.lang==='en',nm=en&&window.msT?window.msT(o.name):o.name,an={1:'자연',1.7:'',2.5:'진하게'}[+rv('amt')]||'',tn=S.toneChars&&S.toneChars.length?` +${en?'Tone':'톤'} ${S.toneChars.length}`:'';return `${nm}${an?' '+an:''}${tn} ${o.target}${S.custom?' 수정':''}`}
 function versUI(){const t=T[cur],box=$('#vers'),vs=t&&t.vers||[];box.hidden=!vs.length;if(box.hidden)return;
  const wrap=$('#vlist');wrap.innerHTML='';vs.forEach((v,k)=>{const b=document.createElement('button');b.setAttribute('aria-pressed',k===t.vi);b.title=`버전 ${k+1}: ${v.label}, ${v.mA.lufs.toFixed(1)} LUFS (${k+1} 키)`;
@@ -19901,6 +20237,384 @@ try{const p=JSON.parse(localStorage.getItem(SK)||'null');if(p){for(const n of ['
 syncEzLoud();
 for(const id of ['#genres','#loud','#adv','#osr','#pvOn'])$(id).addEventListener('change',saveP);for(const r of $$('input[name=fmt]'))r.addEventListener('change',saveP);
 {let t='';for(const v of [0,-6,-12,-18,-24,-30,-36])t+=`<span style="bottom:${(v+36)/36*100}%">${v}</span>`;$('#mscale').innerHTML=t}
+
+/* ---------- S-4 STEREO FIELD · 360° / 8D 구간 라우터 ---------- */
+const S360_I18N={
+ ko:{
+  title:'360° / 8D 구간 라우터',scOff:'끔',scFull:'전곡 적용',scSecs:'특정 구간만 적용',
+  foldOpen:'▸ 펼치기',foldClose:'▾ 접기',defLbl:'전곡 기본 모드',depthLbl:'공간 강도',
+  mSp:'360° 바이노럴 서라운드',mOrb:'8D 오토 회전',mBoth:'360° 서라운드 + 8D 회전',
+  mSpS:'360° 서라운드',mOrbS:'8D 회전',mBothS:'360° + 8D',
+  note:'구간 경계 무클릭 크로스페이드 · 저역(<115Hz) 센터 고정 · 헤드폰 권장',
+  wfTitle:'파형 타임라인 · 드래그 구간 선택 & 적용 구간 미리보기',
+  legSp:'360° 서라운드',legOrb:'8D 회전',legBoth:'360° + 8D',legDrag:'드래그 선택',
+  dragLbl:'현재 드래그 범위:',fromLoop:'상단 루프 가져오기',addDrag:'+ 드래그 구간 추가',
+  m1Title:'자동 분석 구간 칩 클릭',autoScan:'구간 자동 분석',scanning:'분석 중…',chipLbl:'칩 클릭 시 적용 모드:',
+  m3Title:'시작 · 끝 시간 직접 입력',durHint:d=>d?`mm:ss 또는 초 (곡 길이 ${d})`:'mm:ss 또는 초',
+  lblStart:'시작',lblEnd:'끝',lblMode:'적용 모드',addManual:'+ 구간 추가',
+  listTitle:'적용 구간 목록',allOn:'전체 켜기',allOff:'전체 끄기',clear:'목록 비우기',
+  srcAuto:'자동 칩',srcDrag:'파형 드래그',srcManual:'직접 입력',
+  empty:'선택된 구간이 없어요. 위 3가지 방법 중 하나로 구간을 추가해 주세요.',
+  noTrack:'곡을 불러오면 파형 드래그와 구간 자동 분석을 바로 쓸 수 있어요.',
+  noSecs:'아직 구간 분석 전이에요. 우측 ‘구간 자동 분석’을 누르면 파트를 자동으로 찾아 줘요.',
+  shortSecs:'곡이 짧거나 파트 경계가 뚜렷하지 않아 자동 구간을 나누지 못했어요. 파형 드래그나 시간 직접 입력으로 추가해 주세요.',
+  errNoTrack:'먼저 음원(또는 데모)을 불러와 주세요.',
+  errRange:d=>`시작 시간은 끝 시간보다 작고 곡 길이(${d}) 안쪽이어야 해요.`,
+  secUnit:'초',trigOff:'끔',trigFull:'전곡',trigSecs:n=>`${n}구간`,
+  statOff:'비활성 (원음)',statFull:'전곡 적용 중',statSecs:(n,t)=>`활성 ${n}구간 · ${t}`,
+  wfEmpty:'곡을 불러오면 파형이 표시돼요 (드래그해서 360°/8D 구간 선택)'
+ },
+ en:{
+  title:'360° / 8D Section Router',scOff:'Off',scFull:'Full Track',scSecs:'Selected Sections',
+  foldOpen:'▸ Expand',foldClose:'▾ Collapse',defLbl:'Full-Track Mode',depthLbl:'Spatial Depth',
+  mSp:'360° Binaural Surround',mOrb:'8D Auto Orbit',mBoth:'360° Surround + 8D Orbit',
+  mSpS:'360° Surround',mOrbS:'8D Orbit',mBothS:'360° + 8D',
+  note:'Click-free crossfade · <115Hz bass anchored · Headphones recommended',
+  wfTitle:'Waveform Timeline · Drag Selection & Active 360°/8D Zones',
+  legSp:'360° Surround',legOrb:'8D Orbit',legBoth:'360° + 8D',legDrag:'Drag Selection',
+  dragLbl:'Current Drag Range:',fromLoop:'Import Top Loop',addDrag:'+ Add Drag Range',
+  m1Title:'Auto-Detected Section Chips',autoScan:'Auto-Detect Sections',scanning:'Scanning…',chipLbl:'Chip click mode:',
+  m3Title:'Manual Start / End Input',durHint:d=>d?`mm:ss or seconds (track ${d})`:'mm:ss or seconds',
+  lblStart:'Start',lblEnd:'End',lblMode:'Mode',addManual:'+ Add Range',
+  listTitle:'Active Section List',allOn:'Enable All',allOff:'Mute All',clear:'Clear All',
+  srcAuto:'Auto Chip',srcDrag:'Drag',srcManual:'Manual',
+  empty:'No sections added yet. Use any of the 3 methods above to add a 360°/8D section.',
+  noTrack:'Load a track (or demo) to enable waveform drag and auto section detection.',
+  noSecs:'Sections not analyzed yet. Click “Auto-Detect Sections” to detect song parts locally.',
+  shortSecs:'Track is too short or uniform for auto section splits. Use waveform drag or manual time input.',
+  errNoTrack:'Please load a track (or demo) first.',
+  errRange:d=>`Start time must be less than end time within track length (${d}).`,
+  secUnit:'s',trigOff:'Off',trigFull:'Full',trigSecs:n=>`${n} sec`,
+  statOff:'Bypassed (Dry)',statFull:'Full Track Active',statSecs:(n,t)=>`${n} active · ${t}`,
+  wfEmpty:'Load a track to show waveform (drag to select a 360°/8D section)'
+ }
+};
+const S360_LBL={
+ intro:['인트로','Intro'],verse:['벌스','Verse'],pre:['프리코러스','Pre-Chorus'],
+ chorus:['후렴','Chorus'],bridge:['브릿지','Bridge'],drop:['드롭','Drop'],
+ solo:['솔로','Solo'],break:['브레이크','Break'],outro:['아웃트로','Outro'],part:['파트','Part']
+};
+function s360Fmt(sec){const s=Math.max(0,Math.round(sec||0));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function s360Parse(str){
+ str=String(str||'').trim();
+ if(/^\d+(\.\d+)?$/.test(str))return +str;
+ const m=str.match(/^(\d+):(\d{1,2})(\.\d+)?$/);
+ if(!m)return NaN;
+ const sc=+m[2]+(m[3]?+m[3]:0);
+ if(sc>=60)return NaN;
+ return +m[1]*60+sc;
+}
+function s360Snap(){
+ const s=S.s360;
+ return {scope:s.scope||'off',defMode:s.defMode||'both',depth:clamp(+(s.depth??75),10,100),
+  segs:(s.segs||[]).map(x=>({uid:x.uid,autoId:x.autoId||null,ko:x.ko,en:x.en,a:+x.a,b:+x.b,mode:x.mode||'sp',src:x.src||'manual',on:!!x.on}))};
+}
+function s360Load(u){
+ const s=S.s360;
+ if(!u||typeof u!=='object'){s.scope='off';s.defMode='both';s.depth=75;s.segs=[];s.nextId=1}
+ else{
+  s.scope=['off','full','secs'].includes(u.scope)?u.scope:'off';
+  s.defMode=['sp','orb','both'].includes(u.defMode)?u.defMode:'both';
+  s.depth=clamp(+(u.depth??75),10,100);
+  s.segs=Array.isArray(u.segs)?u.segs.filter(x=>x&&isFinite(x.a)&&isFinite(x.b)&&x.b>x.a).map((x,k)=>({
+   uid:x.uid||k+1,autoId:x.autoId||null,ko:x.ko||`구간 #${k+1}`,en:x.en||`Range #${k+1}`,
+   a:+x.a,b:+x.b,mode:['sp','orb','both'].includes(x.mode)?x.mode:'sp',src:x.src||'manual',on:x.on!==false
+  })):[];
+  s.nextId=s.segs.reduce((m,x)=>Math.max(m,x.uid||0),0)+1;
+ }
+ if($('#m4x'))$('#m4x').classList.toggle('ms-folded',s.scope==='off');
+ s360Render();
+}
+function s360Reset(){s360Load(null)}
+function s360AutoSecs(){
+ const t=T[cur],raw=t&&t.an&&Array.isArray(t.an.sections)?t.an.sections:[];
+ if(!raw.length)return [];
+ const tot={};raw.forEach(r=>{const k=r.label||'part';tot[k]=(tot[k]||0)+1});
+ const seen={};
+ return raw.filter(r=>r&&r.b>r.a).map((r,idx)=>{
+  const k=r.label||'part',pair=S360_LBL[k]||[k,k];
+  seen[k]=(seen[k]||0)+1;
+  const suf=tot[k]>1?' '+seen[k]:'';
+  return {id:`${k}_${idx}_${Math.round(r.a*10)}`,ko:pair[0]+suf,en:pair[1]+suf,a:+r.a.toFixed(1),b:+r.b.toFixed(1)};
+ });
+}
+function s360ToggleFold(force){
+ const bay=$('#m4x');if(!bay)return;
+ const next=typeof force==='boolean'?force:!bay.classList.contains('ms-folded');
+ bay.classList.toggle('ms-folded',next);
+ s360Render();
+}
+function s360Changed(){
+ S.custom=true;
+ s360Render();
+ markDirty();
+ if(typeof histNow==='function')histNow();
+}
+function s360OnTrack(){
+ const D=dur();
+ if(D>0){
+  if(!(S.s360.dragB>S.s360.dragA&&S.s360.dragB<=D)){
+   S.s360.dragA=+(D*0.25).toFixed(1);
+   S.s360.dragB=+(Math.min(D,S.s360.dragA+Math.max(4,Math.min(20,D*0.2)))).toFixed(1);
+  }
+  if($('#s360Start')&&!$('#s360Start').value)$('#s360Start').value=s360Fmt(Math.min(D*0.35,Math.max(0,D-10)));
+  if($('#s360End')&&!$('#s360End').value)$('#s360End').value=s360Fmt(Math.min(D,Math.min(D*0.35,Math.max(0,D-10))+Math.min(14,D*0.25)));
+ }
+ s360Render();
+}
+async function s360ScanNow(){
+ const t=T[cur];
+ if(!S.orig||!t||S.s360.scanning||typeof auxJob!=='function')return;
+ S.s360.scanning=true;s360Render();
+ try{
+  const r=await auxJob('song',{chs:copies(S.orig),sr:S.sr},null,'s360an');
+  if(T[cur]===t&&r&&r.r){
+   if(!t.an)t.an={...r.r};
+   else if(!Array.isArray(t.an.sections)||!t.an.sections.length)t.an.sections=r.r.sections||[];
+   if(!t.an.chorus&&Array.isArray(t.an.sections)){const fc=t.an.sections.find(x=>x.label==='chorus');if(fc)t.an.chorus={a:fc.a,b:fc.b}}
+  }
+ }catch(e){}
+ S.s360.scanning=false;s360Render();
+}
+function s360SyncBypass(){
+ const bay=$('#m4x'),by4=$('#by4');if(!bay||!by4)return;
+ bay.classList.toggle('off',!by4.checked);
+}
+function s360DrawWF(){
+ const cv=$('#s360Wf');if(!cv||!cv.clientWidth)return;
+ const dpr=devicePixelRatio||1,W=cv.clientWidth,H=96;
+ cv.width=W*dpr;cv.height=H*dpr;
+ const c=cv.getContext('2d');c.scale(dpr,dpr);
+ c.fillStyle='#05080f';c.fillRect(0,0,W,H);
+ const D=dur(),en=document.documentElement.lang==='en',L=S360_I18N[en?'en':'ko'];
+ if(!S.orig||!D||!S.pk||!S.pk.length){
+  c.fillStyle='#8c97b3';c.font='600 12px "SUIT Variable",sans-serif';c.textAlign='center';
+  c.fillText(L.wfEmpty,W/2,H/2+4);c.textAlign='start';return;
+ }
+ const secs=s360AutoSecs();
+ c.font='700 10px "SUIT Variable",sans-serif';
+ secs.forEach((s,idx)=>{
+  const x0=s.a/D*W,x1=s.b/D*W,sw=x1-x0;
+  if(idx%2===1){c.fillStyle='rgba(255,255,255,.025)';c.fillRect(x0,0,sw,H)}
+  c.strokeStyle='rgba(255,255,255,.08)';c.beginPath();c.moveTo(x0,0);c.lineTo(x0,H);c.stroke();
+  if(sw>=24){
+   c.save();c.beginPath();c.rect(x0+2,0,Math.max(0,sw-5),18);c.clip();
+   c.fillStyle='#8c97b3';c.fillText(en?s.en:s.ko,x0+4,13,Math.max(0,sw-8));
+   c.restore();
+  }
+ });
+ const st=S.s360;
+ if(st.scope==='full'){
+  const dm=st.defMode||'both';
+  c.fillStyle=dm==='sp'?'rgba(63,183,166,.18)':dm==='orb'?'rgba(242,194,48,.16)':'rgba(130,200,140,.16)';
+  c.fillRect(0,18,W,H-18);
+ }else if(st.scope==='secs'){
+  st.segs.forEach(sg=>{
+   const x0=clamp(sg.a/D,0,1)*W,x1=clamp(sg.b/D,0,1)*W,sw=Math.max(2,x1-x0);
+   if(sg.on){
+    if(sg.mode==='sp'){c.fillStyle='rgba(63,183,166,.26)';c.fillRect(x0,18,sw,H-18);c.fillStyle='#3fb7a6';c.fillRect(x0,18,sw,3)}
+    else if(sg.mode==='orb'){c.fillStyle='rgba(242,194,48,.24)';c.fillRect(x0,18,sw,H-18);c.fillStyle='#f2c230';c.fillRect(x0,18,sw,3)}
+    else{
+     const grd=c.createLinearGradient(x0,18,x1,H);grd.addColorStop(0,'rgba(63,183,166,.28)');grd.addColorStop(1,'rgba(242,194,48,.28)');
+     c.fillStyle=grd;c.fillRect(x0,18,sw,H-18);c.fillStyle='#9ce084';c.fillRect(x0,18,sw,3);
+    }
+   }else{
+    c.save();c.setLineDash([4,4]);c.strokeStyle='rgba(170,180,202,.35)';c.strokeRect(x0+0.5,20,Math.max(1,sw-1),H-22);c.restore();
+   }
+  });
+ }
+ const pk=S.pk,N=pk.length,mid=57,maxH=33,step=Math.max(1,Math.floor(N/Math.max(120,W*0.55)));
+ c.fillStyle='rgba(217,221,229,.56)';
+ for(let i=0;i<N;i+=step){
+  let v=0;for(let k=0;k<step&&i+k<N;k++)if(pk[i+k]>v)v=pk[i+k];
+  const x=i/N*W,bw=Math.max(1.2,step/N*W-0.6),h=v*maxH;
+  c.fillRect(x,mid-h,bw,Math.max(1.5,h*2));
+ }
+ if(st.scope==='secs'&&st.dragB>st.dragA){
+  const x0=clamp(st.dragA/D,0,1)*W,x1=clamp(st.dragB/D,0,1)*W;
+  c.fillStyle='rgba(255,255,255,.11)';c.fillRect(x0,18,x1-x0,H-18);
+  c.save();c.setLineDash([4,3]);c.strokeStyle='#ffffff';c.lineWidth=1.4;
+  c.strokeRect(x0+1,19,Math.max(2,x1-x0-2),H-20);c.restore();
+ }
+ const curT=pos();
+ if(curT>0&&curT<=D){const px=curT/D*W;c.fillStyle='rgba(242,194,48,.85)';c.fillRect(px-0.75,0,1.5,H)}
+}
+function s360Render(){
+ const bay=$('#m4x');if(!bay)return;
+ const en=document.documentElement.lang==='en',L=S360_I18N[en?'en':'ko'],st=S.s360,D=dur();
+ const by4On=!$('#by4')||$('#by4').checked;
+ bay.classList.toggle('off',!by4On);
+ const folded=bay.classList.contains('ms-folded');
+ $('#s360Title').textContent=L.title;
+ $('#s360Fold').textContent=folded?L.foldOpen:L.foldClose;
+ $('#s360Fold').setAttribute('aria-expanded',String(!folded));
+ $$('#s360Scope button').forEach(b=>{
+  const k=b.dataset.s360Scope;
+  b.textContent=k==='off'?L.scOff:k==='full'?L.scFull:L.scSecs;
+  b.classList.toggle('on',k===st.scope);
+ });
+ $('#s360Led').classList.toggle('off',st.scope==='off'||!by4On);
+ const acts=st.segs.filter(x=>x.on);
+ const totSec=acts.reduce((a,x)=>a+(x.b-x.a),0);
+ $('#s360Stat').textContent=st.scope==='off'?L.statOff:st.scope==='full'?L.statFull:L.statSecs(acts.length,s360Fmt(totSec));
+ if($('#s360TrigVal'))$('#s360TrigVal').textContent=st.scope==='off'?L.trigOff:st.scope==='full'?L.trigFull:L.trigSecs(acts.length);
+ if($('#s360Open'))$('#s360Open').classList.toggle('active',st.scope!=='off'&&by4On);
+
+ $('#s360DefLbl').textContent=L.defLbl;$('#s360DepthLbl').textContent=L.depthLbl;
+ $('#s360DefMode').value=st.defMode||'both';
+ const dOpts=$('#s360DefMode').options;
+ dOpts[0].text=L.mSp;dOpts[1].text=L.mOrb;dOpts[2].text=L.mBoth;
+ $('#s360Depth').value=String(st.depth??75);$('#s360DepthOut').textContent=Math.round(st.depth??75)+'%';
+ $('#s360NoteTxt').textContent=L.note;
+
+ $('#s360WfTitle').textContent=L.wfTitle;
+ $('#s360LegSp').textContent=L.legSp;$('#s360LegOrb').textContent=L.legOrb;$('#s360LegBoth').textContent=L.legBoth;$('#s360LegDrag').textContent=L.legDrag;
+ $('#s360DragLbl').textContent=L.dragLbl;$('#s360AddDrag').textContent=L.addDrag;
+ $('#s360FromLoop').textContent=L.fromLoop;$('#s360FromLoop').hidden=!(S.loop&&S.loop.b>S.loop.a);
+ $('#s360M1Title').textContent=L.m1Title;$('#s360ChipLbl').textContent=L.chipLbl;
+ $('#s360AutoScan').textContent=st.scanning?L.scanning:L.autoScan;
+ $('#s360AutoScan').disabled=!S.orig||st.scanning;
+ $('#s360M3Title').textContent=L.m3Title;$('#s360DurHint').textContent=L.durHint(D>0?s360Fmt(D):0);
+ $('#s360StartLbl').textContent=L.lblStart;$('#s360EndLbl').textContent=L.lblEnd;$('#s360InModeLbl').textContent=L.lblMode;$('#s360AddManual').textContent=L.addManual;
+ $('#s360ListTitle').textContent=L.listTitle;$('#s360AllOn').textContent=L.allOn;$('#s360AllOff').textContent=L.allOff;$('#s360Clear').textContent=L.clear;
+ for(const id of ['#s360DragMode','#s360ChipMode','#s360InMode']){
+  const el=$(id);if(!el)continue;
+  el.options[0].text=L.mSpS;el.options[1].text=L.mOrbS;el.options[2].text=L.mBothS;
+ }
+
+ $('#s360Gbar').classList.toggle('s360-dim',st.scope==='off');
+ $('#s360WfCard').classList.toggle('s360-dim',st.scope==='off');
+ const secOff=st.scope!=='secs';
+ $('#s360Methods').classList.toggle('s360-dim',secOff);
+ $('#s360ListCard').classList.toggle('s360-dim',secOff);
+
+ if(D>0&&st.dragB>st.dragA){
+  $('#s360DragRange').textContent=`${s360Fmt(st.dragA)} – ${s360Fmt(st.dragB)} (${Math.max(1,Math.round(st.dragB-st.dragA))}${L.secUnit})`;
+  $('#s360AddDrag').disabled=false;
+ }else{
+  $('#s360DragRange').textContent='–';
+  $('#s360AddDrag').disabled=true;
+ }
+
+ const chips=$('#s360Chips');chips.innerHTML='';
+ const autoSecs=s360AutoSecs();
+ if(!S.orig){
+  chips.innerHTML=`<span class="s360-sub">${L.noTrack}</span>`;
+ }else if(!autoSecs.length){
+  const scanned=!!(T[cur]&&T[cur].an&&Array.isArray(T[cur].an.sections));
+  chips.innerHTML=`<span class="s360-sub">${st.scanning?L.scanning:scanned?L.shortSecs:L.noSecs}</span>`;
+ }else{
+  autoSecs.forEach(sc=>{
+   const hit=st.segs.find(x=>x.autoId===sc.id);
+   const b=document.createElement('button');b.type='button';
+   b.className='s360-chip'+(hit?(' on m-'+hit.mode):'');
+   b.innerHTML=`<span>${en?sc.en:sc.ko}</span><small class="num">${s360Fmt(sc.a)}–${s360Fmt(sc.b)}</small>`;
+   b.onclick=()=>{
+    const idx=st.segs.findIndex(x=>x.autoId===sc.id);
+    if(idx>=0)st.segs.splice(idx,1);
+    else st.segs.push({uid:st.nextId++,autoId:sc.id,ko:sc.ko,en:sc.en,a:sc.a,b:sc.b,mode:$('#s360ChipMode').value,src:'auto',on:true});
+    st.segs.sort((x,y)=>x.a-y.a);
+    s360Changed();
+   };
+   chips.appendChild(b);
+  });
+ }
+
+ $('#s360ListCount').textContent=String(st.segs.length);
+ const list=$('#s360List');
+ if(!st.segs.length){
+  list.innerHTML=`<div class="s360-empty">${L.empty}</div>`;
+ }else{
+  list.innerHTML='';
+  st.segs.forEach(sg=>{
+   const row=document.createElement('div');row.className='s360-row'+(sg.on?'':' muted');
+   const srcTxt=sg.src==='auto'?L.srcAuto:sg.src==='drag'?L.srcDrag:L.srcManual;
+   row.innerHTML=`<label class="s360-sw" title="ON/OFF"><input type="checkbox" ${sg.on?'checked':''}><i></i></label>`+
+    `<div class="s360-info"><span class="s360-dot ${sg.mode}"></span><span class="s360-nm">${en?sg.en:sg.ko}</span><span class="s360-srctag">${srcTxt}</span></div>`+
+    `<span class="s360-time num">${s360Fmt(sg.a)} – ${s360Fmt(sg.b)}</span>`+
+    `<span class="s360-dur num">${Math.max(1,Math.round(sg.b-sg.a))}${L.secUnit}</span>`+
+    `<select class="s360-msel m-${sg.mode}" aria-label="Segment mode"><option value="sp" ${sg.mode==='sp'?'selected':''}>${L.mSpS}</option><option value="orb" ${sg.mode==='orb'?'selected':''}>${L.mOrbS}</option><option value="both" ${sg.mode==='both'?'selected':''}>${L.mBothS}</option></select>`+
+    `<button type="button" class="s360-del" aria-label="Delete">&times;</button>`;
+   row.querySelector('input').onchange=e=>{sg.on=e.target.checked;s360Changed()};
+   row.querySelector('select').onchange=e=>{sg.mode=e.target.value;s360Changed()};
+   row.querySelector('.s360-del').onclick=()=>{st.segs=st.segs.filter(x=>x.uid!==sg.uid);s360Changed()};
+   list.appendChild(row);
+  });
+ }
+ if(!folded)s360DrawWF();
+}
+if($('#m4x')){
+ if($('#s360Open'))$('#s360Open').addEventListener('click',()=>{
+  const bay=$('#m4x');if(!bay)return;
+  const openNow=bay.classList.contains('ms-folded');
+  if(openNow){bay.classList.remove('ms-folded');s360Render();bay.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  else s360ToggleFold(true);
+ });
+ $('#s360Fold').addEventListener('click',()=>s360ToggleFold());
+ $$('#s360Scope button').forEach(b=>b.addEventListener('click',()=>{
+  const next=b.dataset.s360Scope;
+  S.s360.scope=next;
+  if(next==='secs'){
+   $('#m4x').classList.remove('ms-folded');
+   const t=T[cur];
+   if(S.orig&&t&&!(t.an&&Array.isArray(t.an.sections)&&t.an.sections.length))s360ScanNow();
+  }else if(next==='full'){
+   $('#m4x').classList.remove('ms-folded');
+  }
+  s360Changed();
+ }));
+ $('#s360DefMode').addEventListener('change',e=>{S.s360.defMode=e.target.value;s360Changed()});
+ $('#s360Depth').addEventListener('input',e=>{S.s360.depth=+e.target.value;s360Changed()});
+ $('#s360AutoScan').addEventListener('click',()=>s360ScanNow());
+ $('#s360FromLoop').addEventListener('click',()=>{
+  if(!S.loop||!(S.loop.b>S.loop.a))return;
+  S.s360.dragA=+S.loop.a.toFixed(1);S.s360.dragB=+S.loop.b.toFixed(1);
+  s360Render();
+ });
+ $('#s360AddDrag').addEventListener('click',()=>{
+  const st=S.s360,D=dur();if(!D||st.dragB-st.dragA<0.5)return;
+  const n=st.segs.filter(x=>x.src==='drag').length+1;
+  st.segs.push({uid:st.nextId++,autoId:null,ko:`드래그 구간 #${n}`,en:`Drag Range #${n}`,a:+st.dragA.toFixed(1),b:+st.dragB.toFixed(1),mode:$('#s360DragMode').value,src:'drag',on:true});
+  st.segs.sort((x,y)=>x.a-y.a);
+  s360Changed();
+ });
+ $('#s360AddManual').addEventListener('click',()=>{
+  const en=document.documentElement.lang==='en',L=S360_I18N[en?'en':'ko'],D=dur();
+  if(!S.orig||!D){$('#s360Err').textContent=L.errNoTrack;return}
+  const a=s360Parse($('#s360Start').value),b=s360Parse($('#s360End').value);
+  if(!isFinite(a)||!isFinite(b)||a<0||b>D+0.5||b<=a){$('#s360Err').textContent=L.errRange(s360Fmt(D));return}
+  $('#s360Err').textContent='';
+  const st=S.s360,n=st.segs.filter(x=>x.src==='manual').length+1;
+  st.segs.push({uid:st.nextId++,autoId:null,ko:`직접 구간 #${n}`,en:`Manual Range #${n}`,a:+Math.max(0,a).toFixed(1),b:+Math.min(D,b).toFixed(1),mode:$('#s360InMode').value,src:'manual',on:true});
+  st.segs.sort((x,y)=>x.a-y.a);
+  s360Changed();
+ });
+ $('#s360AllOn').addEventListener('click',()=>{S.s360.segs.forEach(x=>x.on=true);s360Changed()});
+ $('#s360AllOff').addEventListener('click',()=>{S.s360.segs.forEach(x=>x.on=false);s360Changed()});
+ $('#s360Clear').addEventListener('click',()=>{S.s360.segs=[];s360Changed()});
+ if($('#by4'))$('#by4').addEventListener('change',()=>s360Render());
+ {
+  let drag360=false,anc360=0;
+  const wrap=$('#s360WfWrap');
+  const secOf=e=>{const D=dur(),r=wrap.getBoundingClientRect();return D?clamp((e.clientX-r.left)/Math.max(1,r.width)*D,0,D):0};
+  wrap.addEventListener('pointerdown',e=>{
+   const D=dur();if(!D||S.s360.scope!=='secs')return;
+   drag360=true;anc360=secOf(e);S.s360.dragA=anc360;S.s360.dragB=Math.min(D,anc360+Math.min(2,D*0.1));
+   try{wrap.setPointerCapture(e.pointerId)}catch(_){}
+   s360Render();
+  });
+  wrap.addEventListener('pointermove',e=>{
+   if(!drag360)return;const c=secOf(e);
+   S.s360.dragA=Math.min(anc360,c);S.s360.dragB=Math.max(anc360,c);
+   s360Render();
+  });
+  wrap.addEventListener('pointerup',()=>{drag360=false});
+  wrap.addEventListener('pointercancel',()=>{drag360=false});
+ }
+ window.addEventListener('resize',()=>{if($('#m4x')&&!$('#m4x').classList.contains('ms-folded'))s360DrawWF()});
+ new MutationObserver(()=>s360Render()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ s360Render();
+}
 
 /* ================= MASTER STUDIO 추가 기능 =================
    고칠 점, 정밀 처리, 실행 취소, 프리셋, 바로 미리 듣기, 화면 설정, 곡 분석, 오디오 도구 */
@@ -20656,7 +21370,7 @@ async function anRunAI(res,buf,name,force){
 }
 async function anRun(){if(!S.orig)return;const t=T[cur];$('#anRun').disabled=true;$('#anEmpty').hidden=true;
  try{const r=await auxJob('song',{chs:chOf(S.orig),sr:S.sr},p=>{prog(p,'곡을 분석하는 중…');$('#anHint').textContent=`기본 음향 계측 중… ${Math.round(p)}%`},'an');
-  const res={...r.r,meta:anMeta(S.orig,S.oA),cur:true};res.auto=JSON.parse(JSON.stringify(res.sections||[]));t.an=res;aiSongSave(S.orig,res,{usedAudio:false,dataSource:'local_dsp'});anRender(res,res);if(window.msTrack)msTrack('analyze_run');prog(70,'기본 계측 완료 · AI 정밀 곡 분석 중…');
+  const res={...r.r,meta:anMeta(S.orig,S.oA),cur:true};res.auto=JSON.parse(JSON.stringify(res.sections||[]));t.an=res;aiSongSave(S.orig,res,{usedAudio:false,dataSource:'local_dsp'});anRender(res,res);if(typeof s360Render==='function')s360Render();if(window.msTrack)msTrack('analyze_run');prog(70,'기본 계측 완료 · AI 정밀 곡 분석 중…');
   await anRunAI(res,S.orig,S.name)}
  catch(e){$('#anHint').textContent='분석하지 못했어요: '+e.message}
  $('#anRun').disabled=!S.orig}
@@ -20800,7 +21514,7 @@ function anDraw(){const r=ANX;const cv=$('#anWave');if(!r||!cv.clientWidth)retur
 function anSnap(t){const r=ANX,rs=r.store||r;if(!rs.bpm)return t;const bp=60/(rs.bpmAdj||rs.bpm),b0=rs.beat0||0;return b0+Math.round((t-b0)/bp)*bp}
 function anEdited(){const r=ANX;if(!r)return;const rs=r.store||r;rs.edited=true;const fc=(rs.sections||[]).find(x=>x.label==='chorus');rs.chorus=fc?{a:fc.a,b:fc.b}:null;
  if(anBuf())aiSongSave(anBuf(),rs,{manualConfirmed:true});
- if(r.cur&&T[cur]&&T[cur].an===rs&&typeof persistSoon==='function')persistSoon();for(const it of SP.items)if(it.an===rs)it.man=null;anRender(r);if(!$('#anPop').hidden)anPopOpen()}
+ if(r.cur&&T[cur]&&T[cur].an===rs&&typeof persistSoon==='function')persistSoon();for(const it of SP.items)if(it.an===rs)it.man=null;anRender(r);if(typeof s360Render==='function')s360Render();if(!$('#anPop').hidden)anPopOpen()}
 {const cv=$('#anWave');let dg=null;const tAt=e=>{const r=cv.getBoundingClientRect(),sx=cv.clientWidth/r.width,x=(e.clientX-r.left)*sx;return clamp((x-AND.x0)/(AND.x1-AND.x0),0,1)*AND.D};
  const yAt=e=>{const r=cv.getBoundingClientRect();return (e.clientY-r.top)*(cv.clientHeight/r.height)};
  const bAt=e=>{const r=ANX;if(!r)return -1;const rs=r.store||r,sc=cv.clientWidth/cv.getBoundingClientRect().width,px=7*AND.D/(AND.x1-AND.x0)/sc*sc,t=tAt(e);let k=-1,bd=px;(rs.sections||[]).forEach((s,i)=>{if(i&&Math.abs(s.a-t)<bd){bd=Math.abs(s.a-t);k=i}});return k};
@@ -22819,20 +23533,25 @@ async function aiAutoTune(opt){
 }
 /* AI DIRECTOR — 한국어·영어 자연어 멀티 의도 → 실시간 DSP 파라미터 델타 매핑 */
 function aiSnapVals(){
- return {eq0:+$('#eq0').value,eq1:+$('#eq1').value,eq2:+$('#eq2').value,eq3:+$('#eq3').value,mb0:+$('#mb0').value,mb1:+$('#mb1').value,mb2:+$('#mb2').value,glue:+$('#glue').value,sat:+$('#sat').value,air:+$('#air').value,wid:+$('#wid').value,spc:+$('#spc').value,amb:$('#amb')?+$('#amb').value:0,tra:+$('#tra').value,clip:+$('#clip').value,ds:+$('#ds').value,hpf:+$('#hpf').value,lpf:+$('#lpf').value,resAmt:$('#resAmt')?+$('#resAmt').value:0,mono:$('#mono').checked,chLift:$('#chLift')?$('#chLift').checked:false,limMode:$('#limMode')?$('#limMode').value:'trans',peq:typeof peqVals==='function'?peqVals(true):[],toneChars:(S.toneOn&&Array.isArray(S.toneChars))?S.toneChars.map(x=>({id:x.id,amt:x.amt})):[],target:tgt(),tp:+$('#tp').value};
+ const s3=S.s360||{scope:'off',depth:75,segs:[]};
+ return {eq0:+$('#eq0').value,eq1:+$('#eq1').value,eq2:+$('#eq2').value,eq3:+$('#eq3').value,mb0:+$('#mb0').value,mb1:+$('#mb1').value,mb2:+$('#mb2').value,glue:+$('#glue').value,gsc:$('#gsc')?+$('#gsc').value:90,sat:+$('#sat').value,air:+$('#air').value,wid:+$('#wid').value,spc:+$('#spc').value,amb:$('#amb')?+$('#amb').value:0,ambT:$('#ambT')?$('#ambT').value:'room',tra:+$('#tra').value,clip:+$('#clip').value,ds:+$('#ds').value,dsf:$('#dsf')?+$('#dsf').value:6500,dsMode:$('#dsMode')?$('#dsMode').value:'split',hpf:+$('#hpf').value,lpf:+$('#lpf').value,resAmt:$('#resAmt')?+$('#resAmt').value:0,mono:$('#mono').checked,chLift:$('#chLift')?$('#chLift').checked:false,limMode:$('#limMode')?$('#limMode').value:'trans',limLink:$('#limLink')?+$('#limLink').value:100,s360Scope:s3.scope||'off',s360Depth:s3.depth??75,s360Cnt:(s3.segs||[]).filter(x=>x&&x.on).length,peq:typeof peqVals==='function'?peqVals(true):[],toneChars:(S.toneOn&&Array.isArray(S.toneChars))?S.toneChars.map(x=>({id:x.id,amt:x.amt})):[],target:tgt(),tp:+$('#tp').value};
 }
 function aiDiffVals(a,b){
  const ch=[],f1=(v,u='')=>(v>0?'+':'')+v.toFixed(1)+u;
- const lmMap={trans:'투명',punch:'펀치',crisp:'크리스프'};
+ const lmMap={trans:'투명',punch:'펀치',crisp:'크리스프'},ambMap={room:'룸',plate:'플레이트',air:'홀·에어'},dsMap={split:'스플릿',wide:'와이드'},scMap={off:'끔',full:'전곡',secs:'구간'};
  const cmp=(k,lb,fn)=>{if(a[k]!==b[k])ch.push(`${lb} ${fn(a[k])}→${fn(b[k])}`)};
  cmp('eq0','저음 90Hz',v=>f1(v,'dB'));cmp('eq1','따뜻함 250Hz',v=>f1(v,'dB'));cmp('eq2','보컬 3.2kHz',v=>f1(v,'dB'));cmp('eq3','공기감 11kHz',v=>f1(v,'dB'));
  cmp('mb0','3밴드 저음',v=>v.toFixed(2)+':1');cmp('mb1','3밴드 중음',v=>v.toFixed(2)+':1');cmp('mb2','3밴드 고음',v=>v.toFixed(2)+':1');
- cmp('glue','글루',v=>v.toFixed(2)+':1');cmp('sat','배음',v=>Math.round(v)+'%');cmp('air','에어',v=>Math.round(v)+'%');
- cmp('wid','스테레오 폭',v=>Math.round(v)+'%');cmp('spc','공간감',v=>'+'+v.toFixed(1)+'dB');cmp('amb','앰비언스',v=>Math.round(v)+'%');
+ cmp('glue','글루',v=>v.toFixed(2)+':1');cmp('gsc','글루 저음무시',v=>v?v+'Hz':'끔');cmp('sat','배음',v=>Math.round(v)+'%');cmp('air','에어',v=>Math.round(v)+'%');
+ cmp('wid','스테레오 폭',v=>Math.round(v)+'%');cmp('spc','공간감',v=>'+'+v.toFixed(1)+'dB');cmp('amb','앰비언스',v=>Math.round(v)+'%');cmp('ambT','공간 타입',v=>ambMap[v]||v);
  cmp('tra','타격감',v=>(v>0?'+':'')+Math.round(v)+'%');cmp('clip','소프트 클립',v=>Math.round(v)+'%');
- cmp('ds','디에서',v=>v.toFixed(1)+'dB');cmp('hpf','HPF',v=>Math.round(v)+'Hz');cmp('lpf','LPF',v=>(v/1000).toFixed(1)+'kHz');
+ cmp('ds','디에서',v=>v.toFixed(1)+'dB');cmp('dsf','디에서 주파수',v=>(v/1000).toFixed(2)+'kHz');cmp('dsMode','디에서 방식',v=>dsMap[v]||v);
+ cmp('hpf','HPF',v=>Math.round(v)+'Hz');cmp('lpf','LPF',v=>(v/1000).toFixed(1)+'kHz');
  cmp('resAmt','공명 노치',v=>Math.round(v)+'%');cmp('mono','저음 모노',v=>v?'ON':'OFF');
- cmp('chLift','코러스 리프트',v=>v?'ON':'OFF');cmp('limMode','리미터',v=>lmMap[v]||v);
+ cmp('chLift','코러스 리프트',v=>v?'ON':'OFF');cmp('limMode','리미터',v=>lmMap[v]||v);cmp('limLink','리미터 링크',v=>Math.round(v)+'%');
+ if(a.s360Scope!==b.s360Scope||a.s360Cnt!==b.s360Cnt||a.s360Depth!==b.s360Depth){
+  ch.push(`360°/8D ${scMap[b.s360Scope]||b.s360Scope}${b.s360Scope==='secs'?`(${b.s360Cnt}구간)`:''}${b.s360Scope!=='off'?` ${Math.round(b.s360Depth)}%`:''}`);
+ }
  if(JSON.stringify(a.peq)!==JSON.stringify(b.peq)){
   const act=(b.peq||[]).filter(x=>Math.abs(x.g)>0.05);
   const mLb={st:'ST',m:'M',s:'S'};
@@ -22846,25 +23565,80 @@ function aiDiffVals(a,b){
  if(Math.abs(a.tp-b.tp)>0.05)ch.push(`트루 피크 ${a.tp.toFixed(1)}→${b.tp.toFixed(1)} dBTP`);
  return ch;
 }
+function aiApplyS360Spec(spec){
+ if(!spec||typeof spec!=='object'||!S.s360)return false;
+ const prev=typeof s360Snap==='function'?JSON.stringify(s360Snap()):'';
+ const st=S.s360;
+ const sc=['off','full','secs'].includes(spec.scope)?spec.scope:'off';
+ if(sc==='off'){
+  st.scope='off';
+ }else{
+  if(['sp','orb','both'].includes(spec.defMode))st.defMode=spec.defMode;
+  if(typeof spec.depth==='number'&&isFinite(spec.depth))st.depth=clamp(Math.round(spec.depth/5)*5,10,100);
+  if(sc==='secs'&&Array.isArray(spec.sections)&&spec.sections.length&&typeof s360AutoSecs==='function'){
+   const auto=s360AutoSecs();
+   const matched=[];
+   for(const want of spec.sections){
+    const lbl=String(want.label||'').toLowerCase(),md=['sp','orb','both'].includes(want.mode)?want.mode:'sp';
+    const hits=auto.filter(a=>a.id.startsWith(lbl+'_'));
+    hits.forEach(h=>{if(!matched.some(x=>x.autoId===h.id))matched.push({uid:st.nextId++,autoId:h.id,ko:h.ko,en:h.en,a:h.a,b:h.b,mode:md,src:'auto',on:true})});
+   }
+   if(matched.length){
+    st.scope='secs';st.segs=matched.sort((x,y)=>x.a-y.a);
+   }else{
+    st.scope='full';st.defMode=['sp','orb','both'].includes(spec.sections[0]?.mode)?spec.sections[0].mode:(st.defMode||'sp');
+   }
+  }else{
+   st.scope='full';
+  }
+  $('#by4').checked=true;
+  if($('#m4x'))$('#m4x').classList.remove('ms-folded');
+ }
+ if(typeof s360Render==='function')s360Render();
+ const next=typeof s360Snap==='function'?JSON.stringify(s360Snap()):'';
+ return prev!==next;
+}
 function aiDirect(raw,opt){
  opt=opt||{};
  const txt=(raw||'').trim();if(!txt)return null;
  if(!S.orig){if(!opt.quiet)prog(0,'곡을 먼저 열면 AI 디렉팅이 바로 적용돼요.');return null}
  if(/(리셋|초기화|원래대로|reset)/i.test(txt)){S.aiInfo=null;setAiReason('');aiAutoTune({quiet:opt.quiet});return 'AI 기본 튜닝으로 초기화'}
  const before=aiSnapVals();
+ const pre=(typeof aiCollectMetrics==='function'?aiCollectMetrics().preState:null)||{};
+ const overComp=(pre.plr!=null&&pre.plr<8.0)||(pre.lra!=null&&pre.lra<4.5);
+ const lowCorr=S.oA&&S.oA.corr!=null&&S.oA.corr<0.35;
+ const highShim=pre.shimmerDb!=null&&pre.shimmerDb>3.5;
+ const explicitLoud=/(크게|빵빵|클럽|음압|-9|loud|club)/i.test(txt);
+ const guardNotes=[];
  const clauses=txt.split(/[,·/]|그리고|하고|인데|면서|and|but/i).map(s=>s.trim()).filter(Boolean);
  const adj=(id,delta,step=0.5)=>{const el=$(id);if(!el)return;const nv=clamp(Math.round((+el.value+delta)/step)*step,+el.min,+el.max);el.value=nv};
  const tags=[];
  for(const cl of clauses){
-  const neg=/(덜|줄여|빼|낮춰|적게|약하게|안\s|없애|하지\s?마|less|reduce|no\s)/i.test(cl)?-1:1;
+  const neg=/(덜|줄여|빼|낮춰|적게|약하게|안\s|없애|하지\s?마|꺼|끄고|해제|less|reduce|no\s|off\b|disable)/i.test(cl)?-1:1;
   const mult=/(조금|살짝|약간|미세|slightly|bit)/i.test(cl)?0.6:/(많이|확|강하게|엄청|아주|훨씬|much|very|heavy)/i.test(cl)?1.45:1.0;
   const k=neg*mult;
+  /* 360° 바이노럴 서라운드 / 8D 오토 회전 (구간 지정 또는 전곡) */
+  if(/(360|바이노럴|서라운드|8d|오토\s?회전|binaural|surround|orbit)/i.test(cl)){
+   if(neg<0){
+    aiApplyS360Spec({scope:'off'});
+    tags.push('360°/8D 해제');continue;
+   }
+   const wantOrb=/(8d|회전|orbit)/i.test(cl),wantSp=/(360|서라운드|바이노럴|surround|binaural)/i.test(cl);
+   const mode=(wantOrb&&wantSp)?'both':wantOrb?'orb':'sp';
+   const depth=clamp(Math.round(75*mult/5)*5,45,95);
+   const partMap=[[/인트로|intro/i,'intro'],[/벌스|verse/i,'verse'],[/프리코러스|pre[\s-]?chorus/i,'pre'],[/후렴|코러스|chorus|드롭|drop/i,'chorus'],[/브릿지|브리지|bridge/i,'bridge'],[/아웃트로|outro/i,'outro']];
+   const secs=[];partMap.forEach(([re,lbl])=>{if(re.test(cl))secs.push({label:lbl,mode})});
+   if(lowCorr){guardNotes.push('위상 보호(360° 강도 제한)');aiApplyS360Spec({scope:secs.length?'secs':'full',defMode:mode,depth:Math.min(depth,50),sections:secs})}
+   else aiApplyS360Spec({scope:secs.length?'secs':'full',defMode:mode,depth,sections:secs});
+   tags.push(secs.length?`구간 ${mode==='orb'?'8D':mode==='both'?'360°+8D':'360°'} 적용`:`전곡 ${mode==='orb'?'8D':mode==='both'?'360°+8D':'360°'} 적용`);
+   continue;
+  }
   /* 밝은데 안 쏘게: 고음 셸프·공기감은 올리고, 거친 피크는 튈 때만 누르는 다이내믹 EQ·디에서를 함께 건다 */
   if(/(밝|화사|bright|airy).{0,10}(쏘지|안\s?쏘|쨍하지|날카롭지|not\s?harsh|without\s?harsh|no\s?harsh)/i.test(cl)){
    const mk=Math.abs(mult);
    adj('#eq3',1.5*mk,0.5);adj('#air',15*mk,5);$('#by0').checked=true;$('#by3').checked=true;
    $('#by1').checked=true;const d2=document.querySelector('input[name=dyn][value="2"]');if(d2)d2.checked=true;
-   if(+$('#ds').value<1.5)$('#ds').value=1.5;if(+$('#dsf').value<6500)$('#dsf').value=7000;$('#by5').checked=true;
+   if(+$('#ds').value<1.5)$('#ds').value=1.5;if(+$('#dsf').value<6500)$('#dsf').value=7000;if($('#dsMode'))$('#dsMode').value='split';$('#by5').checked=true;
    tags.push('밝게 · 거친 피크만 제어');continue;
   }
   if(/(보컬|가사|목소리|선명|또렷|명료|클리어|vocal|voice|clear|presence)/i.test(cl)){
@@ -22873,22 +23647,29 @@ function aiDirect(raw,opt){
    tags.push(k>0?'보컬 포커스 +':'보컬 부드럽게');
   }
   if(/(저음|베이스|킥|서브|808|묵직|단단|펀치|타격|bass|kick|sub|punch|tight)/i.test(cl)){
-   adj('#eq0',1.5*k,0.5);adj('#tra',15*k,5);adj('#mb0',0.3*k,0.1);$('#mono').checked=true;$('#by0').checked=true;$('#by3').checked=true;
+   adj('#eq0',1.5*k,0.5);adj('#tra',15*k,5);
+   if(!overComp||k<0)adj('#mb0',0.3*k,0.1);
+   else guardNotes.push('과압축 보호(저역 멀티밴드 유지)');
+   if(k>0&&$('#gsc'))$('#gsc').value=mult>1.2?'120':'90';
+   $('#mono').checked=true;$('#by0').checked=true;$('#by3').checked=true;
    tags.push(k>0?'저음·펀치 +':'저음 정리');
   }
   if(/(먹먹|답답|탁|웅웅|부밍|깔끔|맑|mud|boxy|clean|boom)/i.test(cl)){
    const dk=-Math.abs(k);
-   adj('#eq1',1.5*dk,0.5);adj('#hpf',6,2);$('#by0').checked=true;$('#by5').checked=true;
+   adj('#eq1',1.5*dk,0.5);adj('#hpf',6,2);if($('#gsc')&&+$('#gsc').value<90)$('#gsc').value='90';$('#by0').checked=true;$('#by5').checked=true;
    tags.push('먹먹함 정리');
   }
   if(/(따뜻|아날로그|테이프|빈티지|두툼|풍성|포근|warm|analog|tape|tube|vintage|thick)/i.test(cl)){
-   adj('#sat',14*k,2);adj('#glue',0.3*k,0.1);adj('#eq1',0.5*k,0.5);$('#by3').checked=true;
+   adj('#sat',14*k,2);if(!overComp||k<0)adj('#glue',0.3*k,0.1);else guardNotes.push('과압축 보호(글루 유지)');
+   adj('#eq1',0.5*k,0.5);$('#by3').checked=true;
    if($('#qmCharSw'))$('#qmCharSw').setAttribute('aria-pressed',k>0);
    tags.push(k>0?'웜 아날로그 +':'클린 톤');
   }
   if(/(귀|부드럽|쏘는|쨍|날카|치찰|치지직|편하게|차분|harsh|soft|smooth|sibil|deess)/i.test(cl)){
    const mk=Math.abs(mult);
    adj('#eq2',-1.0*mk,0.5);adj('#eq3',-1.0*mk,0.5);adj('#ds',2.0*mk,0.5);adj('#resAmt',20*mk,5);
+   if($('#dsMode'))$('#dsMode').value=/(치찰|치지직|sibil|deess)/i.test(cl)?'split':'wide';
+   if($('#dsf')&&/(치찰|sibil|deess)/i.test(cl))$('#dsf').value=6500;
    $('#by1').checked=true;$('#by5').checked=true;
    const d2=document.querySelector('input[name=dyn][value="2"]');if(d2)d2.checked=true;
    tags.push('고음·치찰음 완화');
@@ -22896,21 +23677,33 @@ function aiDirect(raw,opt){
   if(/(화사|공기|반짝|밝게|트이|시원|에어|air|bright|sparkle|crisp|shiny)/i.test(cl)){
    adj('#eq3',1.5*k,0.5);adj('#air',20*k,5);$('#by0').checked=true;$('#by3').checked=true;
    const r4=$('#peq .pq[data-i="3"]');if(r4){const gEl=r4.querySelector('[data-k=g]');r4.querySelector('[data-k=m]').value='s';r4.querySelector('[data-k=f]').value='10500';gEl.value=clamp(Math.round((+gEl.value+1.0*k)*2)/2,-6,6);peqOut(r4);$('#by5').checked=true}
+   if(k>0&&highShim){adj('#ds',1.5,0.5);if($('#dsMode'))$('#dsMode').value='split';adj('#resAmt',15,5);$('#by1').checked=true;$('#by5').checked=true;guardNotes.push('고역 쉬머 자동 제어')}
    tags.push(k>0?'공기감·화사함 +':'고음 차분하게');
   }
   if(/(넓|공간|입체|스테레오|퍼지|리버브|wide|width|stereo|space|reverb)/i.test(cl)){
-   adj('#wid',12*k,5);adj('#spc',0.8*k,0.5);if($('#amb'))adj('#amb',10*k,5);$('#by4').checked=true;
+   if(k>0&&lowCorr){$('#mono').checked=true;guardNotes.push('위상 보호(스테레오 폭 확장 제한)')}
+   else adj('#wid',12*k,5);
+   adj('#spc',0.8*k,0.5);if($('#amb'))adj('#amb',6*k,1);if($('#ambT')&&k>0)$('#ambT').value=/(홀|콘서트|시네마|hall|concert)/i.test(cl)?'air':'room';
+   if($('#chLift')&&k>0&&/(후렴|코러스|리프트|chorus|lift)/i.test(cl))$('#chLift').checked=true;
+   $('#by4').checked=true;
    tags.push(k>0?'스테레오 확장':'센터 집중');
   }
   if(/(크게|빵빵|꽉|클럽|음압|강하게|세게|볼륨|키워|올려|loud|club|big|fat|volume|boost)/i.test(cl)){
    const nv=clamp(Math.round((tgt()||-11)+1.5*k),-16,-9),vs=String(nv);
    const chip=$('#loud').querySelector(`input[name=loud][value="${vs}"]`);
    if(chip)chip.checked=true;else if($('#loudCust')){$('#loudCust').value=vs;$('#loudCust').checked=true}
-   $('#tp').value=tpFor(vs);adj('#clip',15*k,5);adj('#glue',0.3*k,0.1);syncEzLoud();
+   $('#tp').value=tpFor(vs);
+   if(!overComp||explicitLoud){adj('#clip',15*k,5);adj('#glue',0.3*k,0.1)}
+   else guardNotes.push('과압축 보호(클립·글루 유지)');
+   if(k>0&&$('#limMode'))$('#limMode').value='punch';
+   if(k>0&&$('#limLink'))$('#limLink').value=80;
+   if(k>0&&$('#gsc'))$('#gsc').value='90';
+   syncEzLoud();
    tags.push(`목표 ${nv} LUFS`);
   }
   if(/(자연|다이내믹|강약|여유|투명|원곡|숨|클래식|natural|dynamic|open|breath|classic)/i.test(cl)){
    adj('#glue',-0.5,0.1);adj('#clip',-20,5);adj('#mb0',-0.3,0.1);adj('#mb1',-0.3,0.1);adj('#mb2',-0.3,0.1);
+   if($('#limMode'))$('#limMode').value='trans';if($('#limLink'))$('#limLink').value=100;
    const nv=clamp(Math.round((tgt()||-11)-1.5),-20,-9),vs=String(nv);
    const chip=$('#loud').querySelector(`input[name=loud][value="${vs}"]`);
    if(chip)chip.checked=true;else if($('#loudCust')){$('#loudCust').value=vs;$('#loudCust').checked=true}
@@ -22926,11 +23719,11 @@ function aiDirect(raw,opt){
   if(/(방송|ebu|라디오|납품|broadcast|radio)/i.test(cl)){
    const chip=$('#loud').querySelector('input[name=loud][value="-23"]');
    if(chip)chip.checked=true;else if($('#loudCust')){$('#loudCust').value='-23';$('#loudCust').checked=true}
-   $('#tp').value='-2';syncEzLoud();
+   $('#tp').value='-2';if($('#limLink'))$('#limLink').value=100;syncEzLoud();
    tags.push('방송 EBU -23 LUFS');
   }
   if(/(팟캐스트|나레이션|나래이션|asmr|음성|말소리|podcast|speech)/i.test(cl)){
-   adj('#hpf',24,2);adj('#eq1',-1.0,0.5);adj('#eq2',1.5,0.5);adj('#ds',2.0,0.5);$('#by0').checked=true;$('#by5').checked=true;
+   adj('#hpf',24,2);adj('#eq1',-1.0,0.5);adj('#eq2',1.5,0.5);adj('#ds',2.0,0.5);if($('#dsMode'))$('#dsMode').value='split';$('#by0').checked=true;$('#by5').checked=true;
    const chip=$('#loud').querySelector('input[name=loud][value="-16"]');
    if(chip)chip.checked=true;$('#tp').value='-1';syncEzLoud();
    tags.push('팟캐스트·음성 최적화');
@@ -22940,7 +23733,8 @@ function aiDirect(raw,opt){
    tags.push('노이즈·히스 정리');
   }
   if(/(메탈|기타|드럼|스네어|어택|공격|metal|guitar|snare|attack|aggress)/i.test(cl)){
-   adj('#tra',20*k,5);adj('#eq2',1.0*k,0.5);adj('#eq1',-1.0*k,0.5);adj('#clip',15*k,5);$('#by0').checked=true;$('#by3').checked=true;
+   adj('#tra',20*k,5);adj('#eq2',1.0*k,0.5);adj('#eq1',-1.0*k,0.5);if(!overComp||k<0)adj('#clip',15*k,5);else guardNotes.push('과압축 보호(클립 유지)');
+   if(k>0&&$('#gsc'))$('#gsc').value='90';$('#by0').checked=true;$('#by3').checked=true;
    tags.push(k>0?'어택·타격 강화':'어택 부드럽게');
   }
   if(/(바이닐|엘피|\blp\b|레코드|vinyl)/i.test(cl)){
@@ -22960,18 +23754,21 @@ function aiDirect(raw,opt){
    $('#tp').value='-1';adj('#sat',12,2);adj('#eq3',-1.0,0.5);adj('#glue',-0.2,0.1);$('#by0').checked=true;$('#by3').checked=true;syncEzLoud();
    tags.push('카페·로파이 톤');
   }
-  if(/(노래방|커버|에코|울림|콘서트|karaoke|cover|concert)/i.test(cl)){
-   adj('#eq2',1.5*k,0.5);if($('#amb'))adj('#amb',15*k,5);adj('#spc',0.5*k,0.5);$('#by0').checked=true;$('#by4').checked=true;
-   tags.push('커버·공간감 보강');
+  if(/(노래방|커버|에코|울림|콘서트|홀|karaoke|cover|concert|hall)/i.test(cl)){
+   adj('#eq2',1.5*k,0.5);if($('#amb'))adj('#amb',10*k,1);if($('#ambT'))$('#ambT').value=/(콘서트|홀|concert|hall)/i.test(cl)?'air':'plate';
+   adj('#spc',0.5*k,0.5);$('#by0').checked=true;$('#by4').checked=true;
+   tags.push(/(콘서트|홀|concert|hall)/i.test(cl)?'콘서트·홀 공간감':'커버·플레이트 공간감');
   }
  }
- if(!tags.length){if(!opt.quiet)prog(0,'이해할 수 있는 음향 키워드가 없어요. 예: 보컬 선명하게, 저음 단단하게, 따뜻하게, 귀 편하게');return null}
+ if(!tags.length){if(!opt.quiet)prog(0,'이해할 수 있는 음향 키워드가 없어요. 예: 보컬 선명하게, 저음 단단하게, 브릿지만 8D 회전, 귀 편하게');return null}
+ if(overComp&&!explicitLoud&&$('#limMode'))$('#limMode').value='trans';
  const uniq=[...new Set(tags)].slice(0,5).join(' · ');
+ const gTail=guardNotes.length?` [${[...new Set(guardNotes)].join(', ')}]`:'';
  S.custom=true;$('#pname').textContent=`AI: ${uniq}`;
  outs();drawEQ();drawBal();if(typeof drawCmp==='function')drawCmp();if(typeof updateLiveTL==='function')updateLiveTL();
  markDirty();if(typeof histNow==='function')histNow();if(typeof liveSync==='function')liveSync();if(typeof lvRender==='function')lvRender();
  const changes=aiDiffVals(before,aiSnapVals());
- const reason=`요청하신 방향에 맞춰 [${uniq}] 설정을 즉시 반영했어요.`;
+ const reason=`요청하신 방향에 맞춰 [${uniq}] 설정을 즉시 반영했어요.${gTail}`;
  S.aiInfo={prompt:txt,summary:uniq,reason,changes,at:Date.now()};
  if(typeof chg==='function')chg();
  if($('#qmAiLog')){$('#qmAiLog').textContent=''+uniq;$('#qmAiLog').hidden=false}
@@ -23001,6 +23798,7 @@ function aiPostMasterAudit(mA,rep,o){
  if(limMax>3.2||limPct>14)issues.push({id:'limLoad',msg:`리미터 과부하 (최대 ${limMax} dB · ${limPct}%)`});
  if(plr!=null&&plr<6.5&&tgtL<=-12)issues.push({id:'dynCollapse',msg:`다이내믹 과압축 (PLR ${plr} dB)`});
  if(postShimmerDb!=null&&postShimmerDb>4.0)issues.push({id:'postShimmer',msg:`마스터 후 고역 쉬머 잔여 (+${postShimmerDb} dB)`});
+ if(postMudDb!=null&&postMudDb>3.5)issues.push({id:'postMud',msg:`마스터 후 250Hz 먹먹함 잔여 (+${postMudDb} dB)`});
  if(mA.corr!=null&&mA.corr<0.35)issues.push({id:'postPhase',msg:`스테레오 위상 불안정 (상관도 ${mA.corr.toFixed(2)})`});
  const postState={lufs:mA.lufs!=null?+mA.lufs.toFixed(1):null,tp:mA.tp!=null?+mA.tp.toFixed(1):null,plr,lra:mA.lra!=null?+mA.lra.toFixed(1):null,corr:mA.corr!=null?+mA.corr.toFixed(2):null,clip:mA.clip||0,limMax,limPct,clipMax,postShimmerDb,postMudDb,issues:issues.map(x=>x.id)};
  return {issues,severity:issues.length?'fix':'ok',postState};
@@ -23016,19 +23814,26 @@ function aiApplyLocalRefine(audit){
  }
  if(ids.has('limLoad')||ids.has('dynCollapse')){
   $('#hpf').value=Math.max(30,+$('#hpf').value||20);$('#by5').checked=true;
-  $('#glue').value=clamp(+(+$('#glue').value-0.2).toFixed(2),1,2.5);$('#by3').checked=true;
+  $('#glue').value=clamp(+(+$('#glue').value-0.2).toFixed(2),1,2.5);if($('#gsc')&&+$('#gsc').value<90)$('#gsc').value='90';$('#by3').checked=true;
   $('#clip').value=clamp(Math.round(((+$('#clip').value||0)-10)/5)*5,0,80);
-  if($('#limMode'))$('#limMode').value='trans';
+  if($('#limMode'))$('#limMode').value='trans';if($('#limLink'))$('#limLink').value=100;
   if(ids.has('limLoad')&&$('#st1'))$('#st1').value=clamp(+(+$('#st1').value+0.5).toFixed(1),1.5,4.5);
   ch++;
  }
  if(ids.has('postShimmer')){
-  $('#ds').value=clamp(+(+$('#ds').value+1.0).toFixed(1),0,6);$('#by5').checked=true;
+  $('#ds').value=clamp(+(+$('#ds').value+1.0).toFixed(1),0,6);if($('#dsMode'))$('#dsMode').value='split';$('#by5').checked=true;
   if($('#resAmt')){$('#resAmt').value=clamp(Math.round(((+$('#resAmt').value||0)+20)/5)*5,0,80);$('#by1').checked=true}
   ch++;
  }
+ if(ids.has('postMud')){
+  $('#eq1').value=clamp(+(+$('#eq1').value-1.0).toFixed(1),-6,6);$('#by0').checked=true;
+  if($('#gsc')&&+$('#gsc').value<90){$('#gsc').value='90';$('#by3').checked=true}
+  ch++;
+ }
  if(ids.has('postPhase')){
-  $('#wid').value=clamp(Math.min(+$('#wid').value-10,105),75,135);$('#mono').checked=true;$('#by4').checked=true;ch++;
+  $('#wid').value=clamp(Math.min(+$('#wid').value-10,105),75,135);$('#mono').checked=true;$('#by4').checked=true;
+  if(S.s360&&S.s360.scope!=='off'&&S.s360.depth>55){S.s360.depth=55;if(typeof s360Render==='function')s360Render()}
+  ch++;
  }
  if(!ch)return null;
  const changes=aiDiffVals(before,aiSnapVals());
@@ -23155,8 +23960,8 @@ function aiCollectMetrics(postState){
   genre:rv('genre'),target:tgt(),tp:+$('#tp').value,
   orig:{lufs:a.lufs!=null?+a.lufs.toFixed(1):null,tp:a.tp!=null?+a.tp.toFixed(1):null,lra:a.lra!=null?+a.lra.toFixed(1):null,corr:a.corr!=null?+a.corr.toFixed(2):null,bands:b?b.map(v=>isFinite(v)?+v.toFixed(1):0):null},
   master:m.lufs!=null?{lufs:+m.lufs.toFixed(1),tp:+m.tp.toFixed(1),lra:+m.lra.toFixed(1)}:null,
-  preState:{plr,lra:a.lra!=null?+a.lra.toFixed(1):null,lrDb,shimmerDb,mudDb,hfCutoffKhz,resBands,diagFlags:Array.isArray(dgr)?dgr.map(x=>x.id):[]},
-  cur:{eq0:+$('#eq0').value,eq1:+$('#eq1').value,eq2:+$('#eq2').value,eq3:+$('#eq3').value,mb0:+$('#mb0').value,mb1:+$('#mb1').value,mb2:+$('#mb2').value,glue:+$('#glue').value,sat:+$('#sat').value,air:+$('#air').value,wid:+$('#wid').value,spc:+$('#spc').value,amb:$('#amb')?+$('#amb').value:0,tra:+$('#tra').value,clip:+$('#clip').value,ds:+$('#ds').value,hpf:+$('#hpf').value,lpf:+$('#lpf').value,resAmt:$('#resAmt')?+$('#resAmt').value:0,mono:$('#mono').checked,chLift:$('#chLift')?$('#chLift').checked:false,limMode:$('#limMode')?$('#limMode').value:'trans',peq:typeof peqVals==='function'?peqVals(true):[],toneChars:(S.toneOn&&Array.isArray(S.toneChars))?S.toneChars.map(x=>({id:x.id,amt:x.amt})):[]},
+  preState:{plr,lra:a.lra!=null?+a.lra.toFixed(1):null,lrDb,shimmerDb,mudDb,hfCutoffKhz,resBands,diagFlags:Array.isArray(dgr)?dgr.map(x=>x.id):[],sections:T[cur]&&T[cur].an&&Array.isArray(T[cur].an.sections)?T[cur].an.sections.slice(0,12).map(s=>({label:s.label,a:+Number(s.a||0).toFixed(1),b:+Number(s.b||0).toFixed(1)})):[]},
+  cur:{eq0:+$('#eq0').value,eq1:+$('#eq1').value,eq2:+$('#eq2').value,eq3:+$('#eq3').value,mb0:+$('#mb0').value,mb1:+$('#mb1').value,mb2:+$('#mb2').value,glue:+$('#glue').value,gsc:$('#gsc')?+$('#gsc').value:90,sat:+$('#sat').value,air:+$('#air').value,wid:+$('#wid').value,spc:+$('#spc').value,amb:$('#amb')?+$('#amb').value:0,ambT:$('#ambT')?$('#ambT').value:'room',tra:+$('#tra').value,clip:+$('#clip').value,ds:+$('#ds').value,dsf:$('#dsf')?+$('#dsf').value:6500,dsMode:$('#dsMode')?$('#dsMode').value:'split',hpf:+$('#hpf').value,lpf:+$('#lpf').value,resAmt:$('#resAmt')?+$('#resAmt').value:0,mono:$('#mono').checked,chLift:$('#chLift')?$('#chLift').checked:false,limMode:$('#limMode')?$('#limMode').value:'trans',limLink:$('#limLink')?+$('#limLink').value:100,s360:S.s360?{scope:S.s360.scope,defMode:S.s360.defMode,depth:S.s360.depth,activeCount:(S.s360.segs||[]).filter(x=>x&&x.on).length}:null,peq:typeof peqVals==='function'?peqVals(true):[],toneChars:(S.toneOn&&Array.isArray(S.toneChars))?S.toneChars.map(x=>({id:x.id,amt:x.amt})):[]},
   history:aiGetHist().slice(-4)
  };
  if(postState)out.postState=postState;
@@ -23184,16 +23989,25 @@ function aiApplyCloudParams(p,opt,promptTxt){
  if(setR('#mb1',p.mb1,1,3.2,0.05)){$('#by2').checked=true;changed++}
  if(setR('#mb2',p.mb2,1,3.2,0.05)){$('#by2').checked=true;changed++}
  if(setR('#glue',p.glue,1,2.5,0.05)){$('#by3').checked=true;changed++}
+ if(typeof p.gsc==='number'&&isFinite(p.gsc)&&$('#gsc')){
+  const gv=[0,60,90,120].reduce((a,b)=>Math.abs(b-p.gsc)<Math.abs(a-p.gsc)?b:a,90);
+  if(+$('#gsc').value!==gv){$('#gsc').value=String(gv);$('#by3').checked=true;changed++}
+ }
  if(setR('#sat',p.sat,0,65,2)){$('#by3').checked=true;changed++}
  if(setR('#air',p.air,0,65,5)){$('#by3').checked=true;changed++}
  if(setR('#wid',p.wid,75,135,5)){$('#by4').checked=true;changed++}
  if(setR('#spc',p.spc,0,2.5,0.5)){$('#by4').checked=true;changed++}
- if(setR('#amb',p.amb,0,40,5)){$('#by4').checked=true;changed++}
+ if(setR('#amb',p.amb,0,25,1)){$('#by4').checked=true;changed++}
+ if(typeof p.ambT==='string'&&['room','plate','air'].includes(p.ambT)&&$('#ambT')&&$('#ambT').value!==p.ambT){$('#ambT').value=p.ambT;$('#by4').checked=true;changed++}
  if(setR('#tra',p.tra,-50,50,5)){$('#by3').checked=true;changed++}
  if(setR('#clip',p.clip,0,80,5))changed++;
  if(setR('#ds',p.ds,0,6,0.5)){$('#by5').checked=true;changed++}
+ if(setR('#dsf',p.dsf,4500,9000,250)){$('#by5').checked=true;changed++}
+ if(typeof p.dsMode==='string'&&['split','wide'].includes(p.dsMode)&&$('#dsMode')&&$('#dsMode').value!==p.dsMode){$('#dsMode').value=p.dsMode;$('#by5').checked=true;changed++}
  if(setR('#hpf',p.hpf,20,80,2)){$('#by5').checked=true;changed++}
  if(setR('#lpf',p.lpf,12000,20000,500)){$('#by5').checked=true;changed++}
+ if(setR('#limLink',p.limLink,50,100,5))changed++;
+ if(p.s360&&typeof p.s360==='object'&&aiApplyS360Spec(p.s360))changed++;
  if(setR('#resAmt',p.resAmt,0,80,5)){
   $('#by1').checked=true;changed++;
   const hasRes=((T[cur]&&T[cur].resBands&&T[cur].resBands.length)||(S.resBands&&S.resBands.length));
@@ -23374,22 +24188,27 @@ var AI04_META={
  mb1:{mod:'TRI-BAND VCA 3',ko:'중역 멀티밴드',en:'Mid Multiband',unit:':1',min:1,max:3.2,step:0.05,by:'#by2'},
  mb2:{mod:'TRI-BAND VCA 3',ko:'고역 멀티밴드',en:'High Multiband',unit:':1',min:1,max:3.2,step:0.05,by:'#by2'},
  glue:{mod:'MS GLUE 5',ko:'버스 글루',en:'Bus Glue',unit:':1',min:1,max:2.5,step:0.05,by:'#by3'},
+ gsc:{mod:'MS GLUE 5',ko:'글루 저음 무시',en:'Glue SC HPF',unit:'Hz',min:0,max:120,step:30,by:'#by3'},
  sat:{mod:'MS GLUE 5',ko:'아날로그 배음',en:'Tape Saturation',unit:'%',min:0,max:65,step:2,by:'#by3'},
  air:{mod:'MS GLUE 5',ko:'공기감 익사이터',en:'Air Exciter',unit:'%',min:0,max:65,step:5,by:'#by3'},
  tra:{mod:'MS GLUE 5',ko:'트랜지언트 어택',en:'Transient Attack',unit:'%',min:-50,max:50,step:5,by:'#by3'},
  wid:{mod:'S-4 STEREO FIELD',ko:'스테레오 폭',en:'Stereo Width',unit:'%',min:75,max:135,step:5,by:'#by4'},
  spc:{mod:'S-4 STEREO FIELD',ko:'사이드 공간감',en:'Side Space',unit:'dB',min:0,max:2.5,step:0.5,by:'#by4'},
- amb:{mod:'S-4 STEREO FIELD',ko:'마스터 앰비언스',en:'Master Ambience',unit:'%',min:0,max:40,step:5,by:'#by4'},
+ amb:{mod:'S-4 STEREO FIELD',ko:'마스터 앰비언스',en:'Master Ambience',unit:'%',min:0,max:25,step:1,by:'#by4'},
+ ambT:{mod:'S-4 STEREO FIELD',ko:'공간 타입',en:'Room Type',unit:'str',by:'#by4'},
  mono:{mod:'S-4 STEREO FIELD',ko:'120Hz 이하 모노',en:'Low Mono <120Hz',unit:'bool',by:'#by4'},
  chLift:{mod:'S-4 STEREO FIELD',ko:'후렴 리프트',en:'Chorus Lift',unit:'bool',by:'#by4'},
  resAmt:{mod:'HARMONIC DH-2',ko:'공명 노치 강도',en:'Resonance Notch',unit:'%',min:0,max:80,step:5,by:'#by1'},
  ds:{mod:'PRECISION 4',ko:'디에서',en:'De-esser',unit:'dB',min:0,max:6,step:0.5,by:'#by5'},
+ dsf:{mod:'PRECISION 4',ko:'디에서 주파수',en:'De-esser Freq',unit:'Hz',min:4500,max:9000,step:250,by:'#by5'},
+ dsMode:{mod:'PRECISION 4',ko:'디에서 방식',en:'De-esser Mode',unit:'str',by:'#by5'},
  hpf:{mod:'PRECISION 4',ko:'하이패스 필터',en:'High-Pass Filter',unit:'Hz',min:20,max:80,step:2,by:'#by5'},
  lpf:{mod:'PRECISION 4',ko:'로우패스 필터',en:'Low-Pass Filter',unit:'Hz',min:12000,max:20000,step:500,by:'#by5'},
  clip:{mod:'L-2 PEAK LIMITER',ko:'소프트 클리퍼',en:'Soft Clipper',unit:'%',min:0,max:80,step:5},
  target:{mod:'L-2 PEAK LIMITER',ko:'목표 음량',en:'Target Loudness',unit:'LUFS',min:-23,max:-9,step:1},
  tp:{mod:'L-2 PEAK LIMITER',ko:'트루 피크 상한',en:'True Peak Ceiling',unit:'dBTP',min:-2.0,max:-0.3,step:0.1},
- limMode:{mod:'L-2 PEAK LIMITER',ko:'리미터 캐릭터',en:'Limiter Character',unit:'str'}
+ limMode:{mod:'L-2 PEAK LIMITER',ko:'리미터 캐릭터',en:'Limiter Character',unit:'str'},
+ limLink:{mod:'L-2 PEAK LIMITER',ko:'리미터 스테레오 링크',en:'Limiter Stereo Link',unit:'%',min:50,max:100,step:5}
 };
 var AI04={
  state:'idle',view:'pro',seq:0,proposal:null,conflict:null,
@@ -23401,6 +24220,8 @@ function ai04ReadKey(k){
  if(k==='mono')return !!($('#mono')&&$('#mono').checked);
  if(k==='chLift')return !!($('#chLift')&&$('#chLift').checked);
  if(k==='limMode')return $('#limMode')?$('#limMode').value:'trans';
+ if(k==='dsMode')return $('#dsMode')?$('#dsMode').value:'split';
+ if(k==='ambT')return $('#ambT')?$('#ambT').value:'room';
  const el=$('#'+k);return el?+el.value:0;
 }
 function ai04FmtVal(k,v){
@@ -23424,11 +24245,11 @@ function ai04ParseLocks(rawTxt){
  for(const cl of clauses){
   if(keepRe.test(cl)){
    keepClauses.push(cl);
-   if(/(저음|베이스|서브|로우|무게|bass|low|sub|weight)/i.test(cl)){locked.add('eq0');locked.add('mb0');locked.add('hpf')}
+   if(/(저음|베이스|서브|로우|무게|bass|low|sub|weight)/i.test(cl)){locked.add('eq0');locked.add('mb0');locked.add('hpf');locked.add('gsc')}
    if(/(보컬|목소리|가사|중역|vocal|voice|mid)/i.test(cl)){locked.add('eq2');locked.add('mb1')}
-   if(/(고음|공기|에어|트레블|high|treble|air)/i.test(cl)){locked.add('eq3');locked.add('air')}
-   if(/(다이내믹|강약|펀치|여유|dynamic|punch|open)/i.test(cl)){locked.add('glue');locked.add('clip');locked.add('mb0');locked.add('mb1');locked.add('mb2')}
-   if(/(폭|스테레오|공간|width|stereo|space)/i.test(cl)){locked.add('wid');locked.add('spc');locked.add('amb')}
+   if(/(고음|공기|에어|트레블|high|treble|air)/i.test(cl)){locked.add('eq3');locked.add('air');locked.add('ds');locked.add('dsMode');locked.add('dsf')}
+   if(/(다이내믹|강약|펀치|여유|dynamic|punch|open)/i.test(cl)){locked.add('glue');locked.add('clip');locked.add('mb0');locked.add('mb1');locked.add('mb2');locked.add('limMode');locked.add('limLink')}
+   if(/(폭|스테레오|공간|width|stereo|space)/i.test(cl)){locked.add('wid');locked.add('spc');locked.add('amb');locked.add('ambT');locked.add('chLift')}
   }else changeClauses.push(cl);
  }
  return {locked,keepClauses,changeText:changeClauses.join(', ')};
@@ -23479,6 +24300,10 @@ function ai04BuildLocalTargets(changeText,lockedSet){
   const nv=m.unit==='bool'?!!val:m.unit==='str'?String(val):clamp(Math.round(val/m.step)*m.step,m.min,m.max);
   if(nv!==curVal(k))targets[k]=typeof nv==='number'?Number(nv.toFixed(2)):nv;
  };
+ const pre=(typeof aiCollectMetrics==='function'?aiCollectMetrics().preState:null)||{};
+ const overComp=(pre.plr!=null&&pre.plr<8.0)||(pre.lra!=null&&pre.lra<4.5);
+ const lowCorr=S.oA&&S.oA.corr!=null&&S.oA.corr<0.35;
+ const highShim=pre.shimmerDb!=null&&pre.shimmerDb>3.5;
  const clauses=String(changeText||'').split(/[,·/]|그리고|하고|인데|면서|and|but/i).map(s=>s.trim()).filter(Boolean);
  const tags=[];
  for(const cl of clauses){
@@ -23486,36 +24311,37 @@ function ai04BuildLocalTargets(changeText,lockedSet){
   const mult=/(조금|살짝|약간|미세|slightly|bit)/i.test(cl)?0.7:/(많이|확|강하게|엄청|아주|훨씬|much|very|heavy)/i.test(cl)?1.4:1.0;
   const k=neg*mult;
   if(/(밝|화사|bright|airy).{0,12}(쏘지|안\s?쏘|날카롭지|not\s?harsh|without\s?harsh)/i.test(cl)){
-   addDelta('eq3',1.5*Math.abs(mult));addDelta('air',15*Math.abs(mult));setAbs('ds',Math.max(2.0,curVal('ds')+1.0));addDelta('resAmt',25);tags.push('밝게·거침 제어');continue;
+   addDelta('eq3',1.5*Math.abs(mult));addDelta('air',15*Math.abs(mult));setAbs('ds',Math.max(2.0,curVal('ds')+1.0));setAbs('dsMode','split');addDelta('resAmt',25);tags.push('밝게·거침 제어');continue;
   }
   if(/(보컬|가사|목소리|선명|또렷|명료|vocal|voice|presence|clear|forward)/i.test(cl)){
    addDelta('eq2',1.5*k);if(!lockedSet.has('eq1'))addDelta('eq1',-0.5*k);tags.push(k>0?'보컬 존재감 +':'보컬 부드럽게');
   }
   if(/(저음|베이스|킥|서브|808|묵직|단단|펀치|bass|kick|sub|punch|tight)/i.test(cl)){
-   addDelta('eq0',1.5*k);addDelta('tra',15*k);addDelta('mb0',0.25*k);if(k>0)setAbs('mono',true);tags.push(k>0?'저음·펀치 +':'저음 정리');
+   addDelta('eq0',1.5*k);addDelta('tra',15*k);if(!overComp||k<0)addDelta('mb0',0.25*k);if(k>0){setAbs('mono',true);setAbs('gsc',mult>1.2?120:90)}tags.push(k>0?'저음·펀치 +':'저음 정리');
   }
   if(/(먹먹|답답|탁|웅웅|부밍|mud|boxy|boom)/i.test(cl)){
-   addDelta('eq1',-1.5*Math.abs(mult));addDelta('hpf',8);tags.push('먹먹함 정리');
+   addDelta('eq1',-1.5*Math.abs(mult));addDelta('hpf',8);if(curVal('gsc')<90)setAbs('gsc',90);tags.push('먹먹함 정리');
   }
   if(/(따뜻|아날로그|테이프|빈티지|포근|warm|analog|tape|vintage)/i.test(cl)){
-   addDelta('sat',14*k);addDelta('glue',0.25*k);tags.push(k>0?'웜 아날로그 +':'클린 톤');
+   addDelta('sat',14*k);if(!overComp||k<0)addDelta('glue',0.25*k);tags.push(k>0?'웜 아날로그 +':'클린 톤');
   }
   if(/(고음|귀|부드럽|쏘는|쨍|날카|치찰|harsh|sibil|tame|smooth|soft)/i.test(cl)){
    const mk=Math.abs(mult);
-   addDelta('ds',2.0*mk);addDelta('resAmt',25*mk);if(/(덜|줄여|부드럽|날카|harsh|tame|smooth)/i.test(cl))addDelta('eq3',-1.0*mk);
+   addDelta('ds',2.0*mk);setAbs('dsMode',/(치찰|sibil)/i.test(cl)?'split':'wide');addDelta('resAmt',25*mk);if(/(덜|줄여|부드럽|날카|harsh|tame|smooth)/i.test(cl))addDelta('eq3',-1.0*mk);
    tags.push('고역 날카로움 완화');
   }
   if(/(화사|공기|반짝|밝게|시원|에어|air|bright|sparkle|crisp)/i.test(cl)){
-   addDelta('eq3',1.5*k);addDelta('air',20*k);tags.push(k>0?'공기감 +':'고역 차분하게');
+   addDelta('eq3',1.5*k);addDelta('air',20*k);if(k>0&&highShim){addDelta('ds',1.5);setAbs('dsMode','split');addDelta('resAmt',15)}tags.push(k>0?'공기감 +':'고역 차분하게');
   }
   if(/(넓|공간|입체|스테레오|wide|width|stereo|space)/i.test(cl)){
-   addDelta('wid',10*k);addDelta('spc',0.5*k);tags.push(k>0?'스테레오 확장':'센터 집중');
+   if(!(k>0&&lowCorr))addDelta('wid',10*k);else setAbs('mono',true);
+   addDelta('spc',0.5*k);tags.push(k>0?'스테레오 확장':'센터 집중');
   }
   if(/(크게|빵빵|클럽|음압|loud|club)/i.test(cl)){
-   setAbs('target',clamp(Math.round(curVal('target')+2*k),-16,-9));addDelta('clip',15*k);tags.push('음압 보강');
+   setAbs('target',clamp(Math.round(curVal('target')+2*k),-16,-9));addDelta('clip',15*k);if(k>0){setAbs('limMode','punch');setAbs('limLink',80);setAbs('gsc',90)}tags.push('음압 보강');
   }
   if(/(자연|다이내믹|강약|여유|투명|natural|dynamic|open)/i.test(cl)){
-   addDelta('glue',-0.3);addDelta('clip',-20);setAbs('limMode','trans');setAbs('target',Math.min(curVal('target'),-14));tags.push('다이내믹 보존');
+   addDelta('glue',-0.3);addDelta('clip',-20);setAbs('limMode','trans');setAbs('limLink',100);setAbs('target',Math.min(curVal('target'),-14));tags.push('다이내믹 보존');
   }
   if(/(유튜브|스포티파이|스트리밍|youtube|spotify|streaming)/i.test(cl)){
    setAbs('target',-14);setAbs('tp',-1.0);tags.push('-14 LUFS 스트리밍');
@@ -23584,8 +24410,11 @@ function ai04ApplyValuesMap(items,onlyApproved=true){
    if($('#mono'))$('#mono').checked=!!it.proposed;
   }else if(it.key==='chLift'){
    if($('#chLift'))$('#chLift').checked=!!it.proposed;
-  }else if(it.key==='limMode'){
-   if($('#limMode'))$('#limMode').value=String(it.proposed);
+  }else if(it.key==='limMode'||it.key==='dsMode'||it.key==='ambT'){
+   if($('#'+it.key))$('#'+it.key).value=String(it.proposed);
+  }else if(it.key==='gsc'){
+   const gv=[0,60,90,120].reduce((a,b)=>Math.abs(b-Number(it.proposed))<Math.abs(a-Number(it.proposed))?b:a,90);
+   if($('#gsc'))$('#gsc').value=String(gv);
   }else{
    const el=$('#'+it.key);if(el)el.value=String(it.proposed);
   }
@@ -34087,18 +34916,23 @@ function toneSatBias(even){
 }
 function toneSatT0(sk,sb){return Math.tanh(sk*sb)}
 function toneSatNrm(sk,t0){const d=sk*(1-t0*t0);return d>1e-9?1/d:1}
-function toneMakeSat(){
+function toneMakeSat(sr){
+ const fs=sr>0?sr:48000,w=2*Math.PI*Math.min(120,fs*0.45)/fs,c=Math.cos(w),al=Math.sin(w)/Math.SQRT2,a0=1+al;
  return {
   x1:new Float64Array(16),d1e:new Float64Array(16),d1o:new Float64Array(16),w1:0,
   u2:new Float64Array(8),d2e:new Float64Array(8),d2o:new Float64Array(8),w2:0,
-  dry:new Float64Array(32),wd:0,z1:0
+  dry:new Float64Array(32),wd:0,
+  hc:[(1+c)/(2*a0),-(1+c)/a0,(1+c)/(2*a0),-2*c/a0,(1-al)/a0],
+  px1:0,px2:0,py1:0,py2:0,qx1:0,qx2:0,qy1:0,qy2:0
  };
 }
-/* 무할당 4배 오버샘플 새츄레이션 (2x→2x 캐스케이드 하프밴드 FIR, 정확히 19샘플 정수 그룹 딜레이) */
+/* 무할당 4배 오버샘플 새츄레이션 (전후단 120Hz 2차 버터워스 HPF로 808 서브-보컬 IMD 및 차음 저역 뭉침 이중 차단 + 정확히 19샘플 정수 그룹 딜레이) */
 function toneSatSample(y,st,sk,sb,t0,nrm,hp){
- const C1=TONE_HB1,C2=TONE_HB2,x1=st.x1,d1e=st.d1e,d1o=st.d1o,u2=st.u2,d2e=st.d2e,d2o=st.d2o,dry=st.dry;
+ const C1=TONE_HB1,C2=TONE_HB2,x1=st.x1,d1e=st.d1e,d1o=st.d1o,u2=st.u2,d2e=st.d2e,d2o=st.d2o,dry=st.dry,hc=st.hc;
+ const u=hc[0]*y+hc[1]*st.px1+hc[2]*st.px2-hc[3]*st.py1-hc[4]*st.py2;
+ st.px2=st.px1;st.px1=y;st.py2=st.py1;st.py1=u;
  const w1=st.w1,wd=st.wd;
- x1[w1]=y;dry[wd]=y;
+ x1[w1]=u;dry[wd]=y;
  const u0=x1[(w1-8)&15];
  let u1=0;for(let k=0;k<16;k++)u1+=C1[k]*x1[(w1-k)&15];
  /* Stage 2 (2x→4x→NL→4x→2x) on u0 then u1 */
@@ -34123,8 +34957,9 @@ function toneSatSample(y,st,sk,sb,t0,nrm,hp){
  const r=0.5*(d1e[(w1-8)&15]+s1);
  const yd=dry[(wd-TONE_SAT_DELAY)&31];
  st.w1=(w1+1)&15;st.wd=(wd+1)&31;
- const nz=st.z1+hp*(r-st.z1);st.z1=nz;
- return yd+(r-nz)*0.72;
+ const rHp=hc[0]*r+hc[1]*st.qx1+hc[2]*st.qx2-hc[3]*st.qy1-hc[4]*st.qy2;
+ st.qx2=st.qx1;st.qx1=r;st.qy2=st.qy1;st.qy1=rHp;
+ return yd+rHp*0.72;
 }
 /* 무할당 4배 오버샘플 공기감 익사이터 (TONE_HB1·TONE_HB2 2단 캐스케이드 하프밴드 FIR, ≥92dB 저지대 감쇠) */
 function toneMakeAir(){
@@ -34244,8 +35079,8 @@ function tone360Sample(x0,x1,sp,orb,st){
   st.ph+=(6.283185307179586*(0.12+0.06*k))/st.sr;
   if(st.ph>=6.283185307179586)st.ph-=6.283185307179586;
   const pan=Math.sin(st.ph),front=Math.cos(st.ph);
-  const dL=pan>0?1+pan*k*st.dItd:1;
-  const dR=pan<0?1+(-pan)*k*st.dItd:1;
+  const dL=pan>0?pan*k*st.dItd:0;
+  const dR=pan<0?(-pan)*k*st.dItd:0;
   let pL=wi-dL;if(pL<0)pL+=len;const iL0=pL|0,fL=pL-iL0,iL1=iL0+1<len?iL0+1:0;
   let pR=wi-dR;if(pR<0)pR+=len;const iR0=pR|0,fR=pR-iR0,iR1=iR0+1<len?iR0+1:0;
   const oL0=bL[iL0]+(bL[iL1]-bL[iL0])*fL;
@@ -34268,6 +35103,10 @@ function tone360Sample(x0,x1,sp,orb,st){
  st.out[0]=loL+hiL;st.out[1]=loR+hiR;
  return st.out;
 }
+
+/* 트루 피크: 4배 오버샘플링, 위상당 24탭 윈도드 싱크 보간 (일반 미터보다 약간 보수적으로 읽도록) */
+const TPC=(()=>{const o=new Float64Array(72);for(let p=1;p<=3;p++){const f=p/4,c=[];let sm=0;for(let k=-11;k<=12;k++){const t=k-f,v=Math.sin(Math.PI*t)/(Math.PI*t)*(0.5+0.5*Math.cos(Math.PI*t/12.5));c.push(v);sm+=v}for(let k=0;k<24;k++)o[(p-1)*24+k]=c[k]/sm}return o})();
+function isp(x,n){const C=TPC;let m=0;for(let p=0;p<72;p+=24){let v=0;for(let k=0;k<24;k++)v+=C[p+k]*x[n-11+k];if(v<0)v=-v;if(v>m)m=v}return m}
 
  function rbj(t,f,Q,g){
   if(t==='byp'||f<=0||f>=sr*0.48)return BYP;
@@ -34302,7 +35141,8 @@ function tone360Sample(x0,x1,sp,orb,st){
   hpf:mk2(()=>[new BQ(),new BQ()]),lpf:mk2(()=>[new BQ(),new BQ()]),
   eq:mk2(()=>[new BQ(),new BQ(),new BQ(),new BQ(),new BQ(),new BQ()]),
   mscAp:new BQ(rbj('ap',100,S2,0)),mscHp:[new BQ(rbj('hp',100,S2,0)),new BQ(rbj('hp',100,S2,0))],mscPk:new BQ(rbj('pk',200,0.8,-1.5)),
-  gsc:mk2(()=>new BQ()),
+  gsc:mk2(()=>[new BQ(),new BQ()]),
+  trHp:mk2(()=>[new BQ(rbj('hp',150,0.5412,0)),new BQ(rbj('hp',150,1.3066,0))]),
   peq:mk2(()=>[new BQ(),new BQ(),new BQ(),new BQ()]),
   geq:mk2(()=>Array.from({length:10},()=>new BQ())),
   gEq:mk2(()=>Array.from({length:10},()=>new BQ())),
@@ -34311,6 +35151,7 @@ function tone360Sample(x0,x1,sp,orb,st){
   thf:mk2(()=>new BQ()),
   mat:mk2(()=>Array.from({length:10},()=>new BQ())),
   bpf:[0,1,2].map(k=>mk2(()=>new BQ(rbj('bp',k===0?3500:k===1?8500:6500,k===1?0.8:1.0,0)))),
+  dynRef:mk2(()=>new BQ(rbj('hp',200,S2,0))),
   res:[0,1,2].map(()=>mk2(()=>new BQ(rbj('bp',3000,7.5,0)))),
   xo:mk2(()=>({l1:[new BQ(rbj('lp',140,S2,0)),new BQ(rbj('lp',140,S2,0))],h1:[new BQ(rbj('hp',140,S2,0)),new BQ(rbj('hp',140,S2,0))],l2:[new BQ(rbj('lp',4000,S2,0)),new BQ(rbj('lp',4000,S2,0))],h2:[new BQ(rbj('hp',4000,S2,0)),new BQ(rbj('hp',4000,S2,0))],ap:new BQ(rbj('ap',4000,S2,0))})),
   airG:mk2(()=>[new BQ(rbj('hp',3800,S2,0)),new BQ(rbj('lp',7000,S2,0))]),
@@ -34341,7 +35182,7 @@ function tone360Sample(x0,x1,sp,orb,st){
  }
  ambCfg('room',16);
  const dE=tc(0.008),dEs=tc(0.0015),dSlow=tcK(1.2),airA=tc(0.01),satHp=1-Math.exp(-2*Math.PI*120/sr);
- const trC={fa:tc(0.0008),sa:tc(0.025),rl:tc(0.15),fr:tc(0.03),srl:tc(0.4),smA:tc(0.0004),smR:tc(0.004),dc:1-Math.exp(-2*Math.PI*25/sr)};
+ const trC={fa:tc(0.0008),fr1:tc(0.020),sa:tc(0.025),rl:tc(0.15),fr:tc(0.03),srl:tc(0.4),smA:tc(0.0004),smR:tc(0.004),dc:1-Math.exp(-2*Math.PI*25/sr)};
  const mbT=[0.025,0.012,0.008],mbA=[0.032,0.014,0.006],mbR=[0.14,0.14,0.09];
  const mb=[0,1,2].map(k=>k===0?{e:1e-12,a:tc(mbT[0]),aA:tcK(mbA[0]),aR:tcK(mbR[0]),s:0,s2:0,aA2:tcK(0.25),aR2:tcK(0.45),g:1,step:0}:{e:1e-12,a:tc(mbT[k]),aA:tcK(mbA[k]),aR:tcK(mbR[k]),s:0,g:1,step:0});
  const gl={e:1e-12,a:tc(0.012),aA:tcK(0.032),aR:tcK(0.14),s:0,g:1,step:0,s2:0,aA2:tcK(0.3),aR2:tcK(0.7)};
@@ -34349,17 +35190,41 @@ function tone360Sample(x0,x1,sp,orb,st){
  const cm={e:1e-12,a:tc(0.005),aA:tcK(0.01),aR:tcK(0.15),s:0,g:1,step:0};
  const dyn=[0,1,2].map(k=>({e:1e-12,base:-18,s:0,g:1,step:0,aA:tcK(k===2?0.0008:0.004),aR:tcK(k===2?0.06:0.12)}));
  const resSt=[0,1,2].map(()=>({e:1e-12,base:-22,s:0,g:1,step:0,aA:tcK(0.005),aR:tcK(0.09),max:0,baseCut:0,on:false}));
- const satSt=[toneMakeSat(),toneMakeSat()],airSt=[toneMakeAir(),toneMakeAir()],t360=toneMake360(sr),trS={e1:0,e2:0,e3:0,e4:0,g:1,tg:1,dc0:0,dc1:0};
+ const satSt=[toneMakeSat(sr),toneMakeSat(sr)],airSt=[toneMakeAir(),toneMakeAir()],t360=toneMake360(sr),trS={e1:0,e2:0,e3:0,e4:0,eRef:0,g:1,tg:1,dc0:0,dc1:0};
  const dcR=Math.exp(-2*Math.PI*5/sr);let dcX0=0,dcY0=0,dcX1=0,dcY1=0;
  const shC={atk:tc(0.005),rel:tc(0.065),mRel:tc(0.08),dAtk:tc(0.015),dRel:tc(0.045)};let shEs=0,shEm=0.01,shDk=0;
- let fe=1e-12,feS=1e-12,clEnv=0,clX0=0,clF0=0,clX1=0,clF1=0,clWas=0,clPrevThr=0,cnt=0;
- const limActC=tc(0.4),smP=tc(0.012),clEnvC=tc(0.35);
+ let fe=1e-12,feS=1e-12,feRes=1e-12,clEnv=0,clX0=0,clF0=0,clX1=0,clF1=0,clWas=0,clPrevThr=0,cnt=0;
+ const modeCfg={trans:[0.04,0.28,0],punch:[0.022,0.16,0.05],crisp:[0.03,0.21,0.12]};
+ const mbThr=new Float64Array(3),mbMkp=new Float64Array(3);
+ const levelStep=tc(.085),limActC=tc(0.4),smP=tc(0.012),clEnvC=tc(0.45),a360=tc(0.35);
+ let curSample=0,loopA=-1,loopB=-1,envSp360=0,envOrb360=0,tgtSp360=0,tgtOrb360=0,d360=1,tgtCl=0,wasAmb=false,secs360=null;
+ function inSecs(sec,arr){for(let j=0;j<arr.length;j++){const q=arr[j];if(q&&sec>=q[0]&&sec<q[1])return true}return false}
+ function upd360(sec){
+  if(!secs360){tgtSp360=sm.sp360;tgtOrb360=sm.orb360;return}
+  let sp=0,orb=0;
+  for(let j=0;j<secs360.length;j++){
+   const q=secs360[j];
+   if(q&&sec>=q[0]&&sec<q[1]){
+    const m=q[2];
+    if(m==='sp'){if(0.78*d360>sp)sp=0.78*d360}
+    else if(m==='orb'){if(0.24*d360>sp)sp=0.24*d360;if(0.85*d360>orb)orb=0.85*d360}
+    else if(m==='both'){if(0.78*d360>sp)sp=0.78*d360;if(0.85*d360>orb)orb=0.85*d360}
+    else{if(sm.sp360>sp)sp=sm.sp360;if(sm.orb360>orb)orb=sm.orb360}
+   }
+  }
+  tgtSp360=sp>1?1:sp;tgtOrb360=orb>1?1:orb;
+ }
+ function seek(sec,lA,lB){curSample=Math.max(0,Math.round((sec||0)*sr));loopA=lA>=0?Math.round(lA*sr):-1;loopB=lB>lA?Math.round(lB*sr):-1;if(secs360){upd360(curSample/sr);envSp360=tgtSp360;envOrb360=tgtOrb360}if(P.chorusLift&&P.chorusSecs&&P.chorusSecs.length)clEnv=tgtCl=inSecs(curSample/sr,P.chorusSecs)?1:0}
  /* 1.5ms 룩어헤드 리미터: O(1) 단조 덱 + 로그(dB) 자동 릴리즈 + 박스카 어택 스무더(하드클립 0) */
- const limLa=Math.max(8,Math.round(sr*0.0015)),limCap=limLa+2;
+ const limLa=Math.max(13,Math.round(sr*0.0015)),limCap=limLa+2;
+ /* 24탭 보간에 필요한 뒤쪽 12샘플을 기존 룩어헤드 안에 포함한다.
+  * 두 번 기록한 원형 버퍼에서 매번 연속 24샘플을 읽는다. */
+ const attackN=limLa-12,tpL=new Float32Array(48),tpR=new Float32Array(48);
+ let tpW=0;
  const limDL=new Float32Array(limLa),limDR=new Float32Array(limLa);let limW=0;
  const mkLimTr=()=>{
-  const dI=new Int32Array(limCap),dV=new Float32Array(limCap),bx=new Float64Array(limLa).fill(1);
-  let h=0,t=0,envDb=0,act=0,bxS=limLa,bxI=0;
+  const dI=new Int32Array(limCap),dV=new Float32Array(limCap),bx=new Float64Array(attackN).fill(1);
+  let h=0,t=0,envDb=0,act=0,bxS=attackN,bxI=0;
   return (pk,ceSafe,rf,rs,idx)=>{
    while(t!==h){const p=(t-1+limCap)%limCap;if(dV[p]<=pk)t=p;else break}
    dI[t]=idx;dV[t]=pk;t=(t+1)%limCap;
@@ -34371,16 +35236,16 @@ function tone360Sample(x0,x1,sp,orb,st){
    act+=limActC*(grAmt-act);
    if(mDb<envDb)envDb=mDb;else envDb=mDb+(envDb-mDb)*Math.exp(-1/(sr*(rf+(rs-rf)*act)));
    const env=envDb<0?Math.exp(envDb*0.11512925464970229):1;
-   bxS+=env-bx[bxI];bx[bxI]=env;if(++bxI>=limLa){bxI=0;let s=0;for(let j=0;j<limLa;j++)s+=bx[j];bxS=s}
-   return bxS/limLa;
+   bxS+=env-bx[bxI];bx[bxI]=env;if(++bxI>=attackN){bxI=0;let s=0;for(let j=0;j<attackN;j++)s+=bx[j];bxS=s}
+   return bxS/attackN;
   };
  };
  const limTrM=mkLimTr(),limTrL=mkLimTr(),limTrR=mkLimTr();
  const mPk={dyn:[0,0,0],mb:[0,0,0],glue:0,cmp:0,lim:0,clip:0};
 
  let P={eq:[0,0,0,0],clean:0,dynMax:[2,3],resAmt:0,resBands:null,shimmer:false,mb:[1,1,1],glue:1,width:1,mono:false,space:0,amb:0,ambD:16,ambT:'room',chorusLift:false,limMode:'trans',limLink:1,st1:3,clip:0,sat:0,air:0,hpf:0,lpf:0,ds:0,dsf:6500,ig:0,trim:0,target:-14,tp:-1,norm:true,origI:-14,tr:null,cmp:null,peq:null,geq:null,tone:null,match:null,lrG:[1,1]};
- const sm={pre:1,out:1,wid:1,sat:0,even:0,air:0,amb:0,cmMx:1,sp360:0,orb360:0};
- let tPre=1,tOut=1,tWid=1,tSat=0,tEven=0,tAir=0,tAmb=0,tCmMx=1,tSp360=0,tOrb360=0,scOn=false,swOn=false,spOn=false,airOn=false,trOn=false,cmOn=false,resOn=false,shOn=false,clOn=false,thfOn=false;
+ const sm={pre:1,out:1,trim:1,wid:1,sat:0,even:0,air:0,amb:0,cmMx:1,sp360:0,orb360:0};
+ let level=1,tLevel=1,tPre=1,tOut=1,tTrim=1,tWid=1,tSat=0,tEven=0,tAir=0,tAmb=0,tCmMx=1,tSp360=0,tOrb360=0,scOn=false,swOn=false,spOn=false,airOn=false,trOn=false,mbOn=false,cmOn=false,resOn=false,shOn=false,clOn=false,thfOn=false;
  const active={hpf:false,lpf:false,eq:[false,false,false,false,false,false],peq:[false,false,false,false],peqMode:['st','st','st','st'],geq:Array(10).fill(false),gEq:Array(10).fill(false),club:false,teq:Array(10).fill(false),mat:Array(10).fill(false)};
  function rstBQ(b){b.x1=0;b.x2=0;b.y1=0;b.y2=0}
 
@@ -34390,14 +35255,25 @@ function tone360Sample(x0,x1,sp,orb,st){
   tPre=db2l(Math.max(-20,Math.min(30,-18-origI))+ig);
   const tgt=o.norm===false?Math.max(-30,Math.min(-6,origI)):(o.target??-14);
   const tComp=o.tone&&isFinite(o.tone.compDb)?db2l(o.tone.compDb):1;
-  tOut=o.fixedOutGain!=null?o.fixedOutGain:(db2l(Math.max(-24,Math.min(24,tgt+18-ig)))*(o.trim<0?db2l(o.trim):1)*tComp);
+  tOut=o.fixedOutGain!=null?o.fixedOutGain:(db2l(Math.max(-24,Math.min(24,tgt+18-ig)))*tComp);
+  tLevel=db2l(o.levelDb||0);if(cnt===0||o.snapLevel)level=tLevel;
+  tTrim=o.trim<0?db2l(o.trim):1;
   tWid=o.width??1;tSat=o.sat>0?1.05*o.sat:0;tEven=o.tone?(o.tone.even||0):0;tAir=o.air>0.01?0.18*o.air:0;tAmb=Math.min(0.25,Math.max(0,o.amb||0))*0.65;
   tSp360=o.tone?(o.tone.sp360||0):0;tOrb360=o.tone?(o.tone.orb360||0):0;
-  if(cnt===0){sm.pre=tPre;sm.out=tOut;sm.wid=tWid;sm.sat=tSat;sm.even=tEven;sm.air=tAir;sm.amb=tAmb;sm.sp360=tSp360;sm.orb360=tOrb360}
+  if(cnt===0){sm.pre=tPre;sm.out=tOut;sm.trim=tTrim;sm.wid=tWid;sm.sat=tSat;sm.even=tEven;sm.air=tAir;sm.amb=tAmb;sm.sp360=tSp360;sm.orb360=tOrb360}
   for(let k=0;k<10;k++){const g=o.tone&&o.tone.eq10?(o.tone.eq10[k]||0):0,was=active.teq[k],on=Math.abs(g)>0.05&&GQ[k]<sr*0.45;active.teq[k]=on;const cf=on?rbj(k===0?'ls':k===9?'hs':'pk',k===0?45:k===9?12000:GQ[k],k===0||k===9?S2:1.4,g):BYP;F.teq[0][k].set(cf);F.teq[1][k].set(cf);if(on&&!was){rstBQ(F.teq[0][k]);rstBQ(F.teq[1][k])}}
   {const d=o.tone?(o.tone.hfRoll||0):0,was=thfOn;thfOn=d>0.05;const cf=thfOn?toneHfCoef(d,sr):BYP;F.thf[0].set(cf);F.thf[1].set(cf);if(thfOn&&!was){rstBQ(F.thf[0]);rstBQ(F.thf[1])}}
-  if(tAmb>1e-4)ambCfg(o.ambT||'room',o.ambD??16);
-  airOn=tAir>1e-4;trOn=!!(o.tr&&(o.tr.a||o.tr.s));cmOn=!!o.cmp;shOn=!!o.shimmer;clOn=!!o.chorusLift;
+  const ambNow=tAmb>1e-4;
+  if(ambNow&&!wasAmb){for(let k=0;k<4;k++){ambB[k].fill(0);ambI[k]=0;ambLp[k]=0}ambPL.fill(0);ambPR.fill(0);ambPi=0}
+  wasAmb=ambNow;
+  if(ambNow)ambCfg(o.ambT||'room',o.ambD??16);
+  secs360=o.tone&&Array.isArray(o.tone.secs360)&&o.tone.secs360.length?o.tone.secs360.filter(q=>q&&q[1]>q[0]):null;
+  d360=o.tone&&o.tone.depth360!=null?Math.max(0,Math.min(1.3,o.tone.depth360)):1;
+  if(cnt===0){upd360(curSample/sr);envSp360=tgtSp360;envOrb360=tgtOrb360}
+  const wasTr=trOn,wasMb=mbOn;
+  airOn=tAir>1e-4;trOn=!!(o.tr&&(o.tr.a||o.tr.s));mbOn=!!(o.mb&&(o.mb[0]>1.0001||o.mb[1]>1.0001||o.mb[2]>1.0001));cmOn=!!o.cmp;shOn=!!o.shimmer;clOn=!!o.chorusLift;
+  if(trOn&&!wasTr){trS.e1=trS.e2=trS.e3=trS.e4=trS.eRef=trS.dc0=trS.dc1=0;trS.g=trS.tg=1;for(let c=0;c<2;c++){rstBQ(F.trHp[c][0]);rstBQ(F.trHp[c][1])}}
+  if(mbOn&&!wasMb){for(let c=0;c<2;c++){const X=F.xo[c];rstBQ(X.ap);for(let j=0;j<2;j++){rstBQ(X.l1[j]);rstBQ(X.h1[j]);rstBQ(X.l2[j]);rstBQ(X.h2[j])}}for(let k=0;k<3;k++){mb[k].e=1e-12;mb[k].s=0;if(k===0)mb[k].s2=0;mb[k].g=1;mb[k].step=0}}
   swOn=!!(o.mono||Math.abs(tWid-1)>1e-3||(o.space||0)>0.05);
   spOn=(o.space||0)>0.05;
   const hpOn=o.hpf>20&&o.hpf<sr*0.45,lpOn=o.lpf>0&&o.lpf<sr*0.45;
@@ -34408,8 +35284,8 @@ function tone360Sample(x0,x1,sp,orb,st){
   for(let k=0;k<4;k++){const on=Math.abs(eq[k])>0.05;active.eq[k]=on;const cf=on?rbj(eqCfg[k][0],eqCfg[k][1],eqCfg[k][2],eq[k]):BYP;F.eq[0][k].set(cf);F.eq[1][k].set(cf)}
   /* 부스트 짝 컷(엔진 tonePair와 동일): 저음 부스트 → 240Hz, 공기감 부스트 → 6.5kHz를 30%만큼 덜기 */
   {const pr=[eq[0]>0.05?[240,1.0,-0.3*eq[0]]:null,eq[3]>0.05?[6500,1.2,-0.3*eq[3]]:null];for(let j=0;j<2;j++){const q=pr[j],on=!!q;active.eq[4+j]=on;const cf=on?rbj('pk',q[0],q[1],q[2]):BYP;F.eq[0][4+j].set(cf);F.eq[1][4+j].set(cf)}}
-  /* 글루 검출부 저음 무시 + 자동 릴리즈 */
-  gscOn=o.gsc>20&&o.gsc<sr*0.45;{const cf=gscOn?rbj('hp',o.gsc,S2,0):BYP;F.gsc[0].set(cf);F.gsc[1].set(cf)}
+  /* 글루 검출부 저음 무시(24dB/oct 4차 버터워스) + 자동 릴리즈 */
+  {const wasGsc=gscOn;gscOn=o.gsc>20&&o.gsc<sr*0.45;const c1=gscOn?rbj('hp',o.gsc,0.5412,0):BYP,c2=gscOn?rbj('hp',o.gsc,1.3066,0):BYP;for(let c=0;c<2;c++){F.gsc[c][0].set(c1);F.gsc[c][1].set(c2);if(gscOn&&!wasGsc){rstBQ(F.gsc[c][0]);rstBQ(F.gsc[c][1])}}}
   glAuto=o.grl==='auto';gl.aR=glAuto?glRA:glRF;
   for(let k=0;k<4;k++){const b=o.peq&&o.peq[k],on=!!(b&&Math.abs(b.g)>0.05&&b.f>15&&b.f<sr*0.45);active.peq[k]=on;active.peqMode[k]=(b&&b.m)||'st';const cf=on?rbj(b.t||'pk',b.f,b.q||1,b.g):BYP;F.peq[0][k].set(cf);F.peq[1][k].set(cf)}
   for(let k=0;k<10;k++){const g=o.geq?o.geq[k]||0:0,on=Math.abs(g)>0.05&&GQ[k]<sr*0.45;active.geq[k]=on;const cf=on?rbj(k===0?'ls':k===9?'hs':'pk',k===0?45:k===9?12000:GQ[k],k===0||k===9?S2:1.4,g):BYP;F.geq[0][k].set(cf);F.geq[1][k].set(cf)}
@@ -34422,27 +35298,32 @@ function tone360Sample(x0,x1,sp,orb,st){
   for(let k=0;k<3;k++){const b=rb[k],on=!!(b&&b.f>120&&b.f<sr*0.44);resSt[k].on=on;const mx=on?Math.min(7.0,(b.maxCut||3.5)*resAmtC):0;const pr=on?Math.max(0,b.prom||0):0;resSt[k].max=mx;resSt[k].baseCut=pr>3.5?Math.min(mx*0.55,(pr-3.5)*0.35*resAmtC):0;
    if(on){const cf=rbj('bp',b.f,b.q||7.5,0);F.res[k][0].set(cf);F.res[k][1].set(cf);resOn=true}}
   F.swSp.set(spOn?rbj('hs',2800,S2,o.space):BYP);
-  if(cmOn){cm.aA=tcK(Math.max(0.0005,(o.cmp.a||10)/1000));cm.aR=tcK(Math.max(0.01,(o.cmp.rl||150)/1000));tCmMx=Math.max(0,Math.min(1,o.cmp.mx??1));
+  if(cmOn){const cmAtk=Math.max(0.0005,(o.cmp.a||10)/1000);cm.a=tc(Math.min(0.005,Math.max(0.0005,cmAtk*0.5)));cm.aA=tcK(cmAtk);cm.aR=tcK(Math.max(0.01,(o.cmp.rl||150)/1000));tCmMx=Math.max(0,Math.min(1,o.cmp.mx??1));
+   if(cnt===0)sm.cmMx=tCmMx;
    scOn=(o.cmp.sc||0)>20;const c1=scOn?rbj('hp',o.cmp.sc,0.5412,0):BYP,c2=scOn?rbj('hp',o.cmp.sc,1.3066,0):BYP;
    for(let c=0;c<2;c++){F.cmSc[c][0].set(c1);F.cmSc[c][1].set(c2)}}
  }
 
+ function clAd(v,clThr,clKn){const a=v<0?-v:v;if(a<=clThr)return 0;const d=a-clThr,u=d/clKn;return -0.5*d*d+clKn*clKn*(u+Math.log(0.5*(1+Math.exp(-2*u))))}
+ function clFn(v,clThr,clKn){const a=v<0?-v:v;if(a<=clThr)return v;const y=clThr+clKn*Math.tanh((a-clThr)/clKn);return v<0?-y:y}
  function process(inL,inR,outL,outR){
   const n=inL.length,o=P,ig=o.ig||0,lrL=o.lrG?o.lrG[0]:1,lrR=o.lrG?o.lrG[1]:1;
   const mbR0=o.mb?o.mb[0]:1,mbR1=o.mb?o.mb[1]:1,mbR2=o.mb?o.mb[2]:1,glR=o.glue||1;
-  const mbThr=[-23-ig,-21-ig,-27-ig],mbMkp=[mbR0>1?(1-1/mbR0)*1.2:0,mbR1>1?(1-1/mbR1)*1.1:0,mbR2>1?(1-1/mbR2)*1.0:0];
-  const glThr=-16-ig-(gscOn?3:0),glMkp=glR>1?(1-1/glR)*1.0:0;
+  const dy=o.dyn;
+  if(dy&&dy.mbT&&dy.mbM){for(let k=0;k<3;k++){mbThr[k]=dy.mbT[k];mbMkp[k]=dy.mbM[k]}}
+  else{mbThr[0]=-23-ig;mbThr[1]=-21-ig;mbThr[2]=-27-ig;mbMkp[0]=mbR0>1?(1-1/mbR0)*1.2:0;mbMkp[1]=mbR1>1?(1-1/mbR1)*1.1:0;mbMkp[2]=mbR2>1?1-1/mbR2:0}
+  const glThr=dy&&Number.isFinite(dy.gT)?dy.gT:(-16-ig-(gscOn?3:0)),glMkp=dy&&Number.isFinite(dy.gM)?dy.gM:(glR>1?(1-1/glR)*1.0:0);
   const dsWide=o.dsw===true;
-  const den0=o.clean>0,den2=o.ds>0,dmx0=(o.dynMax||[2,3])[0],dmx1=(o.dynMax||[2,3])[1],dmx2=o.ds||0;
-  const lmP={trans:[0.04,0.28,0],punch:[0.022,0.16,0.05],crisp:[0.03,0.21,0.12]}[o.limMode||'trans']||[0.04,0.28,0];
+  const den0=o.clean>0,den2=o.ds>0,dmx0=o.dynMax?o.dynMax[0]:2,dmx1=o.dynMax?o.dynMax[1]:3,dmx2=o.ds||0;
+  const lmP=modeCfg[o.limMode]||modeCfg.trans;
   const limRf=lmP[0],limRs=lmP[1],lLink=o.limLink==null?1:Math.max(0,Math.min(1,o.limLink));
-  const ce=db2l((o.tp??-1)-0.15),ceSafe=ce*0.9999,cl=Math.max(0,Math.min(1,(o.clip||0)+lmP[2])),clThr=cl>0?db2l((o.tp??-1)-0.15-3.2*cl):10,clKn=clThr*0.18;
+  const ce=db2l((o.tp??-1)-0.15),ceSafe=ce*0.9999,cl=Math.max(0,Math.min(1,(o.clip||0)+lmP[2])),clTop=ce*db2l(Math.max(o.st1||0,2.8*cl+0.5)-2.8*cl),clThr=clTop*db2l(-1.5),clKn=clTop-clThr;
   const trA=o.tr?o.tr.a||0:0,trSv=o.tr?o.tr.s||0:0;
   const cmTh=cmOn?o.cmp.th:-20,cmRa=cmOn?o.cmp.r:1,cmKn=cmOn?(o.cmp.kn??6):6,cmMk=cmOn?(o.cmp.mk||0):0;
-  const kl=o.mono?0:1,clLiftK=(o.target??-14)>-11.5?0.041:0.0777;
+  const clLiftK=(o.target??-14)>-11.5?0.041:0.0777;
 
   for(let i=0;i<n;i++){
-   sm.pre+=smP*(tPre-sm.pre);sm.out+=smP*(tOut-sm.out);sm.wid+=smP*(tWid-sm.wid);
+   sm.pre+=smP*(tPre-sm.pre);sm.out+=smP*(tOut-sm.out);sm.trim+=smP*(tTrim-sm.trim);sm.wid+=smP*(tWid-sm.wid);
    sm.sat+=smP*(tSat-sm.sat);sm.even+=smP*(tEven-sm.even);sm.air+=smP*(tAir-sm.air);sm.amb+=smP*(tAmb-sm.amb);sm.cmMx+=smP*(tCmMx-sm.cmMx);
    sm.sp360+=smP*(tSp360-sm.sp360);sm.orb360+=smP*(tOrb360-sm.orb360);
    let x0=inL[i]*lrL*sm.pre,x1=inR[i]*lrR*sm.pre;
@@ -34458,13 +35339,15 @@ function tone360Sample(x0,x1,sp,orb,st){
     x0-=sb0*shDk;x1-=sb1*shDk;
    }
 
-   /* 트랜지언트 셰이퍼 */
+   /* 트랜지언트 셰이퍼 (150Hz 4차 사이드체인 + 20ms 어택 릴리즈 + 서브 보호 바닥) */
    if(trOn){
     trS.dc0+=trC.dc*(x0-trS.dc0);trS.dc1+=trC.dc*(x1-trS.dc1);
     const v=Math.max(Math.abs(x0-trS.dc0),Math.abs(x1-trS.dc1));
-    trS.e1+=(v>trS.e1?trC.fa:trC.rl)*(v-trS.e1);trS.e2+=(v>trS.e2?trC.sa:trC.rl)*(v-trS.e2);
+    const va=Math.max(Math.abs(F.trHp[0][1].step(F.trHp[0][0].step(x0))),Math.abs(F.trHp[1][1].step(F.trHp[1][0].step(x1))));
+    trS.e1+=(va>trS.e1?trC.fa:trC.fr1)*(va-trS.e1);trS.e2+=(va>trS.e2?trC.sa:trC.rl)*(va-trS.e2);
+    trS.eRef+=(v>trS.eRef?trC.fa:trC.rl)*(v-trS.eRef);
     trS.e3+=(v>trS.e3?trC.fa:trC.srl)*(v-trS.e3);trS.e4+=(v>trS.e4?trC.fa:trC.fr)*(v-trS.e4);
-    if((cnt&3)===0){let d=0;if(trS.e2>1e-4){const at=Math.min(12,8.686*Math.log((trS.e1+1e-9)/(trS.e2+1e-9))),su=Math.min(12,8.686*Math.log((trS.e3+1e-9)/(trS.e4+1e-9)));
+    if((cnt&3)===0){let d=0;const fl=0.15*trS.eRef;if(trS.e2+fl>1e-4||trS.e4>1e-4){const at=trS.e2+fl>1e-4?Math.min(12,8.686*Math.log((trS.e1+fl+1e-9)/(trS.e2+fl+1e-9))):0,su=trS.e4>1e-4?Math.min(12,8.686*Math.log((trS.e3+1e-9)/(trS.e4+1e-9))):0;
      d=trA*Math.max(0,at)*0.75+trSv*Math.max(0,su)*0.6;d=d>9?9:d<-9?-9:d}trS.tg=Math.pow(10,d/20)}
     trS.g+=(Math.abs(trS.tg-1)>Math.abs(trS.g-1)?trC.smA:trC.smR)*(trS.tg-trS.g);
     x0*=trS.g;x1*=trS.g;
@@ -34493,18 +35376,24 @@ function tone360Sample(x0,x1,sp,orb,st){
    /* 리미터 전 M/S 정리: 사이드 100Hz 아래 컷(저음 모노가 꺼져 있을 때) + 가운데 200Hz -1.5dB */
    if(o.msc){let M0=(x0+x1)*0.5,S0=(x0-x1)*0.5;if(!o.mono){M0=F.mscAp.step(M0);S0=F.mscHp[1].step(F.mscHp[0].step(S0))}M0=F.mscPk.step(M0);x0=M0+S0;x1=M0-S0}
 
-   /* 다이내믹 EQ + 디에서 */
+   /* 다이내믹 EQ + 디에서 (200Hz HPF 참조 + 오프라인 캘리브레이션 임계값 동기화) */
    if(den0||den2){
-    const pF=(x0*x0+x1*x1)*0.5;fe+=dE*(pF-fe);feS+=dEs*(pF-feS);
+    const r0=F.dynRef[0].step(x0),r1=F.dynRef[1].step(x1),pF=(r0*r0+r1*r1)*0.5;
+    fe+=dE*(pF-fe);feS+=dEs*(pF-feS);
+    const dThr=dy&&dy.dthr?dy.dthr:null,dAct=dy&&Number.isFinite(dy.act)?dy.act:-55;
     for(let k=0;k<3;k++){
      if((k<2&&!den0)||(k===2&&!den2))continue;
      const q0=F.bpf[k][0].step(x0),q1=F.bpf[k][1].step(x1),d=dyn[k];
      d.e+=(k===2?dEs:dE)*((q0*q0+q1*q1)*0.5-d.e);
      if((cnt&31)===0){
       const fDb=pw2db(k===2?feS:fe),rel=pw2db(d.e)-fDb;
-      if(fDb>-55){d.base+=dSlow*(rel-d.base);const marg=k<2?3.5:Math.max(1,4.5-0.45*dmx2);
-       let cut=-gc(rel,d.base+marg,3,k<2?3:2);const mx=k===0?dmx0:k===1?dmx1:dmx2;if(cut>mx)cut=mx;if(dsWide&&k===2){cut*=0.5;if(cut>3)cut=3}
-       d.s+=(-cut<d.s?d.aA:d.aR)*(-cut-d.s)}else d.s+=d.aR*(0-d.s);
+      if(fDb>dAct){
+       let thr;
+       if(dThr&&Number.isFinite(dThr[k]))thr=dThr[k];
+       else{d.base+=dSlow*(rel-d.base);thr=d.base+(k<2?(o.clean>=2?2.5:4.5):Math.max(1,5-0.5*dmx2))}
+       let cut=-gc(rel,thr,3,k<2?3:2);const mx=k===0?dmx0:k===1?dmx1:dmx2;if(cut>mx)cut=mx;if(dsWide&&k===2){cut*=0.5;if(cut>3)cut=3}
+       d.s+=(-cut<d.s?d.aA:d.aR)*(-cut-d.s);
+      }else d.s+=d.aR*(0-d.s);
       d.step=(db2l(d.s)-d.g)/K;if(-d.s>mPk.dyn[k])mPk.dyn[k]=-d.s;
      }
      d.g+=d.step;if(dsWide&&k===2){x0*=d.g;x1*=d.g}else{const gm=d.g-1;x0+=gm*q0;x1+=gm*q1}
@@ -34512,12 +35401,12 @@ function tone360Sample(x0,x1,sp,orb,st){
    }
    /* 자동 협대역 공명 동적 노치 (Q=6~10) */
    if(resOn){
-    if(!den0&&!den2)fe+=dE*((x0*x0+x1*x1)*0.5-fe);
+    feRes+=dE*((x0*x0+x1*x1)*0.5-feRes);
     for(let k=0;k<3;k++){const d=resSt[k];if(!d.on)continue;
      const q0=F.res[k][0].step(x0),q1=F.res[k][1].step(x1);
      d.e+=dE*((q0*q0+q1*q1)*0.5-d.e);
      if((cnt&31)===0){
-      const fDb=pw2db(fe),rel=pw2db(d.e)-fDb;
+      const fDb=pw2db(feRes),rel=pw2db(d.e)-fDb;
       if(fDb>-55){d.base+=dSlow*(rel-d.base);let cut=d.baseCut+(-gc(rel,d.base+1.0,4.5,2.5));if(cut>d.max)cut=d.max;d.s+=(-cut<d.s?d.aA:d.aR)*(-cut-d.s)}else d.s+=d.aR*(0-d.s);
       d.step=(db2l(d.s)-d.g)/K;
      }
@@ -34539,21 +35428,23 @@ function tone360Sample(x0,x1,sp,orb,st){
    {const y0=x0-dcX0+dcR*dcY0;dcX0=x0;dcY0=Math.abs(y0)<1e-25?0:y0;x0=y0;const y1=x1-dcX1+dcR*dcY1;dcX1=x1;dcY1=Math.abs(y1)<1e-25?0:y1;x1=y1}
 
    /* 버스(글루) 압축 */
-   {const g0=gscOn?F.gsc[0].step(x0):x0,g1=gscOn?F.gsc[1].step(x1):x1;gl.e+=gl.a*((g0*g0+g1*g1)*0.5-gl.e)}
+   {const g0=gscOn?F.gsc[0][1].step(F.gsc[0][0].step(x0)):x0,g1=gscOn?F.gsc[1][1].step(F.gsc[1][0].step(x1)):x1;gl.e+=gl.a*((g0*g0+g1*g1)*0.5-gl.e)}
    if((cnt&31)===0){const gr=gc(pw2db(gl.e),glThr,glR,6);gl.s+=(gr<gl.s?gl.aA:gl.aR)*(gr-gl.s);let se=gl.s;if(glAuto){gl.s2+=(gr<gl.s2?gl.aA2:gl.aR2)*(gr-gl.s2);if(gl.s2<se)se=gl.s2}else gl.s2=gl.s;gl.step=(db2l(se+glMkp)-gl.g)/K;if(-se>mPk.glue)mPk.glue=-se}
    gl.g+=gl.step;x0*=gl.g;x1*=gl.g;
 
-   /* 3밴드 LR4 분할 및 압축 */
-   const X0=F.xo[0],X1=F.xo[1];
-   let lo0=X0.ap.step(X0.l1[1].step(X0.l1[0].step(x0))),t0=X0.h1[1].step(X0.h1[0].step(x0)),mi0=X0.l2[1].step(X0.l2[0].step(t0)),hi0=X0.h2[1].step(X0.h2[0].step(t0));
-   let lo1=X1.ap.step(X1.l1[1].step(X1.l1[0].step(x1))),t1=X1.h1[1].step(X1.h1[0].step(x1)),mi1=X1.l2[1].step(X1.l2[0].step(t1)),hi1=X1.h2[1].step(X1.h2[0].step(t1));
-   const bP=[(lo0*lo0+lo1*lo1)*0.5,(mi0*mi0+mi1*mi1)*0.5,(hi0*hi0+hi1*hi1)*0.5],bR=[mbR0,mbR1,mbR2];
-   for(let k=0;k<3;k++){
-    const m=mb[k];m.e+=m.a*(bP[k]-m.e);
-    if((cnt&31)===0){const gr=gc(pw2db(m.e),mbThr[k],bR[k],6);m.s+=(gr<m.s?m.aA:m.aR)*(gr-m.s);let se=m.s;if(k===0){m.s2+=(gr<m.s2?m.aA2:m.aR2)*(gr-m.s2);if(m.s2<se)se=m.s2}m.step=(db2l(se+mbMkp[k])-m.g)/K;if(-se>mPk.mb[k])mPk.mb[k]=-se}
-    m.g+=m.step;
+   /* 3밴드 LR4 분할 및 압축 (전 밴드 1:1이면 크로스오버 완전 바이패스) */
+   if(mbOn){
+    const X0=F.xo[0],X1=F.xo[1];
+    let lo0=X0.ap.step(X0.l1[1].step(X0.l1[0].step(x0))),t0=X0.h1[1].step(X0.h1[0].step(x0)),mi0=X0.l2[1].step(X0.l2[0].step(t0)),hi0=X0.h2[1].step(X0.h2[0].step(t0));
+    let lo1=X1.ap.step(X1.l1[1].step(X1.l1[0].step(x1))),t1=X1.h1[1].step(X1.h1[0].step(x1)),mi1=X1.l2[1].step(X1.l2[0].step(t1)),hi1=X1.h2[1].step(X1.h2[0].step(t1));
+    for(let k=0;k<3;k++){
+     const m=mb[k],left=k===0?lo0:k===1?mi0:hi0,right=k===0?lo1:k===1?mi1:hi1;
+     m.e+=m.a*((left*left+right*right)*0.5-m.e);
+     if((cnt&31)===0){const gr=gc(pw2db(m.e),mbThr[k],k===0?mbR0:k===1?mbR1:mbR2,6);m.s+=(gr<m.s?m.aA:m.aR)*(gr-m.s);let se=m.s;if(k===0){m.s2+=(gr<m.s2?m.aA2:m.aR2)*(gr-m.s2);if(m.s2<se)se=m.s2}m.step=(db2l(se+mbMkp[k])-m.g)/K;if(-se>mPk.mb[k])mPk.mb[k]=-se}
+     m.g+=m.step;
+    }
+    x0=lo0*mb[0].g+mi0*mb[1].g+hi0*mb[2].g;x1=lo1*mb[0].g+mi1*mb[1].g+hi1*mb[2].g;
    }
-   x0=lo0*mb[0].g+mi0*mb[1].g+hi0*mb[2].g;x1=lo1*mb[0].g+mi1*mb[1].g+hi1*mb[2].g;
 
    /* 마스터 컴프레서 (m8 + 메이크업 게인) */
    if(cmOn){
@@ -34564,17 +35455,29 @@ function tone360Sample(x0,x1,sp,orb,st){
    }
 
    /* 스테레오 폭 + 120Hz 모노 + 공간감 (Mid 올패스 위상 정합) */
-   if(swOn){
+   if(o.mono){
+    /* 110 Hz 입력단에서 이미 분리했으므로 120 Hz 분할을 반복하지 않는다. */
+    const mid=(x0+x1)*0.5,side=(x0-x1)*0.5;
+    const wide=sm.wid*(spOn?F.swSp.step(side):side);
+    x0=mid+wide;x1=mid-wide;
+   }else if(swOn){
     const M=F.swAp.step((x0+x1)*0.5),sd=(x0-x1)*0.5;
     const sL=F.swLp[1].step(F.swLp[0].step(sd));
     let sH=F.swHp[1].step(F.swHp[0].step(sd));
     if(spOn)sH=F.swSp.step(sH);
-    const S=sm.wid*sH+kl*sL;x0=M+S;x1=M-S;
+    const S=sm.wid*sH+sL;x0=M+S;x1=M-S;
    }
 
-   /* 360° 바이노럴 공간음향 (고정 서라운드 + 8D 오토 회전) */
-   if(sm.sp360>1e-4||sm.orb360>1e-4||tSp360>1e-4||tOrb360>1e-4){
-    const s360=tone360Sample(x0,x1,sm.sp360,sm.orb360,t360);x0=s360[0];x1=s360[1];
+   /* 360° 바이노럴 공간음향 (고정 서라운드 + 8D 오토 회전; secs360 지정 시 구간별 개별 모드 + 0.35s 크로스페이드) */
+   if((cnt&31)===0){
+    const sec=curSample/sr;
+    upd360(sec);
+    tgtCl=clOn?(o.chorusSecs&&o.chorusSecs.length?(inSecs(sec,o.chorusSecs)?1:0):(pw2db(gl.e)>glThr-1.5?1:0)):0;
+   }
+   if(secs360){envSp360+=a360*(tgtSp360-envSp360);envOrb360+=a360*(tgtOrb360-envOrb360)}
+   else{envSp360+=a360*(sm.sp360-envSp360);envOrb360+=a360*(sm.orb360-envOrb360)}
+   if(secs360||envSp360>1e-4||envOrb360>1e-4||sm.sp360>1e-4||sm.orb360>1e-4||tSp360>1e-4||tOrb360>1e-4){
+    const s360=tone360Sample(x0,x1,envSp360,envOrb360,t360);x0=s360[0];x1=s360[1];
    }
 
    /* 마스터링 전용 공간감 (실시간 Hadamard FDN) */
@@ -34594,9 +35497,8 @@ function tone360Sample(x0,x1,sp,orb,st){
     x0+=sm.amb*(d0+d2-d1-d3)*0.35;x1+=sm.amb*(d0-d2+d1-d3)*0.35;
    }
 
-   /* 후렴 다이내믹 리프트 실시간 프리뷰 (고에너지 구간 자동 감지 또는 후렴 활성) */
+   /* 후렴 다이내믹 리프트 실시간 프리뷰 (분석된 후렴 구간 chorusSecs 우선, 미분석 시 곡 적응 임계값 glThr+0.5dB) */
    if(clOn||clEnv>1e-4){
-    const tgtCl=clOn&&(pw2db(gl.e)>-16.5)?1:0;
     clEnv+=clEnvC*(tgtCl-clEnv);
     if(clEnv>1e-4){
      const h0=F.clHi[0].step(x0),h1=F.clHi[1].step(x1),sd=F.clSHp.step((x0-x1)*0.5)*0.12*clEnv,gC=1+clLiftK*clEnv;
@@ -34605,20 +35507,25 @@ function tone360Sample(x0,x1,sp,orb,st){
    }
 
    /* 출력 게인 + 소프트 클리퍼 + 캐릭터/언링크 리미터 */
-   x0*=sm.out;x1*=sm.out;
+   level+=levelStep*(tLevel-level);
+   x0*=sm.out*level;x1*=sm.out*level;
    if(cl>0){
-    const clAd=v=>{const a=v<0?-v:v;if(a<=clThr)return 0.5*v*v;const d=a-clThr,u=d/clKn;return 0.5*clThr*clThr+clThr*d+clKn*clKn*(u+Math.log(0.5*(1+Math.exp(-2*u))))};
-    const clFn=v=>{const a=v<0?-v:v;if(a<=clThr)return v;const y=clThr+clKn*Math.tanh((a-clThr)/clKn);return v<0?-y:y};
-    const f0=clAd(x0),f1=clAd(x1);
+    const f0=clAd(x0,clThr,clKn),f1=clAd(x1,clThr,clKn);
     if(!clWas||Math.abs(clThr-clPrevThr)>1e-6){clX0=x0;clF0=f0;clX1=x1;clF1=f1;clWas=1;clPrevThr=clThr}
-    const dx0=x0-clX0,m0=0.5*(x0+clX0),y0=(dx0>1e-5||dx0<-1e-5)?(f0-clF0)/dx0:clFn(m0);
-    const am0=m0<0?-m0:m0;if(am0>clThr){const ay0=y0<0?-y0:y0;if(ay0>0&&ay0<am0){const cgr=-l2db(ay0/am0);if(cgr>mPk.clip)mPk.clip=cgr}}
-    clX0=x0;clF0=f0;x0=y0;
-    const dx1=x1-clX1,m1=0.5*(x1+clX1),y1=(dx1>1e-5||dx1<-1e-5)?(f1-clF1)/dx1:clFn(m1);
-    const am1=m1<0?-m1:m1;if(am1>clThr){const ay1=y1<0?-y1:y1;if(ay1>0&&ay1<am1){const cgr=-l2db(ay1/am1);if(cgr>mPk.clip)mPk.clip=cgr}}
-    clX1=x1;clF1=f1;x1=y1;
+    if(f0!==0||clF0!==0){
+     const dx0=x0-clX0,m0=0.5*(x0+clX0),r0=(dx0>1e-5||dx0<-1e-5)?(f0-clF0)/dx0:(clFn(m0,clThr,clKn)-m0);
+     const am0=m0<0?-m0:m0;if(am0>clThr){const ym0=m0+r0,ay0=ym0<0?-ym0:ym0;if(ay0>0&&ay0<am0){const cgr=-l2db(ay0/am0);if(cgr>mPk.clip)mPk.clip=cgr}}
+     clX0=x0;clF0=f0;x0+=r0;
+    }else{clX0=x0;clF0=0}
+    if(f1!==0||clF1!==0){
+     const dx1=x1-clX1,m1=0.5*(x1+clX1),r1=(dx1>1e-5||dx1<-1e-5)?(f1-clF1)/dx1:(clFn(m1,clThr,clKn)-m1);
+     const am1=m1<0?-m1:m1;if(am1>clThr){const ym1=m1+r1,ay1=ym1<0?-ym1:ym1;if(ay1>0&&ay1<am1){const cgr=-l2db(ay1/am1);if(cgr>mPk.clip)mPk.clip=cgr}}
+     clX1=x1;clF1=f1;x1+=r1;
+    }else{clX1=x1;clF1=0}
    }else clWas=0;
-   const aL=x0<0?-x0:x0,aR=x1<0?-x1:x1,pk=aL>aR?aL:aR;
+   tpL[tpW]=tpL[tpW+24]=x0;tpR[tpW]=tpR[tpW+24]=x1;
+   if(++tpW===24)tpW=0;
+   const aL=Math.max(Math.abs(x0),isp(tpL,tpW+11)),aR=Math.max(Math.abs(x1),isp(tpR,tpW+11)),pk=Math.max(aL,aR);
    limDL[limW]=x0;limDR[limW]=x1;if(++limW>=limLa)limW=0;
    let d0=limDL[limW],d1=limDR[limW];
    const gM=limTrM(pk,ceSafe,limRf,limRs,cnt);
@@ -34631,8 +35538,10 @@ function tone360Sample(x0,x1,sp,orb,st){
     const lgr=-l2db(gL<gR?gL:gR);if(lgr>mPk.lim)mPk.lim=lgr;
     d0*=gL;d1*=gR;
    }
-   outL[i]=d0>ce?ce:d0<-ce?-ce:d0;outR[i]=d1>ce?ce:d1<-ce?-ce:d1;
-   cnt++;
+   /* 출력 트림은 렌더와 동일하게 리미터 이후에만 적용한다. */
+   outL[i]=sm.trim*Math.max(-ce,Math.min(ce,d0));
+   outR[i]=sm.trim*Math.max(-ce,Math.min(ce,d1));
+   cnt++;curSample++;if(loopB>loopA&&curSample>=loopB)curSample=loopA;
   }
   return mPk;
  }
@@ -34641,13 +35550,13 @@ function tone360Sample(x0,x1,sp,orb,st){
   mPk.dyn[0]=mPk.dyn[1]=mPk.dyn[2]=mPk.mb[0]=mPk.mb[1]=mPk.mb[2]=mPk.glue=mPk.cmp=mPk.lim=mPk.clip=0;
   return r;
  }
- return {update,process,drain};
+ return {update,process,drain,seek};
 }
 
 var LIVE={node:null,inG:null,outG:null,dsp:null,mode:'',ready:false,initP:null,m:{dyn:[0,0,0],mb:[0,0,0],glue:0,cmp:0,lim:0,clip:0},sm:{dyn:[0,0,0],mb:[0,0,0],glue:0,cmp:0,lim:0,clip:0},raf:0};
 
 function liveActive(){return !!(LIVE&&($('#pvOn').checked||S.libPreview)&&!album()&&S.orig&&!S.blocked&&(S.dirty||!S.mbuf||S.libPreview)&&!S.pv)}
-function liveGain(){const o=opts();if(!$('#match').checked||!S.oA)return 1;const tgt=o.norm===false?S.oA.lufs:o.target;return db2l(S.oA.lufs-tgt)}
+function liveGain(){const o=opts();if(!$('#match').checked||!S.oA)return 1;const tgt=o.norm===false?S.oA.lufs:o.target;return db2l(S.oA.lufs-tgt-(o.trim<0?o.trim:0))}
 
 /* 현재 설정 + 자동 톤/레퍼런스 매칭 EQ + 좌우 쏠림 보정값을 실시간 엔진용 패킷으로 계산 (< 0.2ms) */
 function liveParams(){
@@ -34679,8 +35588,8 @@ function liveParams(){
 /* 현재 설정에 따른 타임라인(파형·리미터 GR·단기 음량) 실시간 예상치 계산 (< 0.5ms) */
 function updateLiveTL(){
  if(!S.pk||!S.oA){S.liveTL=null;return}
- const o=opts(),dL=(o.norm===false?0:(o.target-S.oA.lufs))+(o.trim<0?o.trim:0),gL=db2l(dL);
- const ce=db2l((o.tp??-1)-0.15),cl=o.clip||0,clThr=cl>0?db2l((o.tp??-1)-0.15-3.2*cl):10,clKn=clThr*0.18;
+ const o=opts(),dL=(o.norm===false?0:(o.target-S.oA.lufs)),trimDb=o.trim<0?o.trim:0,gL=db2l(dL),trimGain=db2l(trimDb);
+ const ce=db2l((o.tp??-1)-0.15),cl=clamp((o.clip||0)+(o.limMode==='punch'?0.05:o.limMode==='crisp'?0.12:0),0,1),clTop=ce*db2l(Math.max(o.st1||0,2.8*cl+0.5)-2.8*cl),clThr=clTop*db2l(-1.5),clKn=clTop-clThr;
  const mbM=o.mb?((o.mb[0]+o.mb[1]+o.mb[2])/3-1):0,glM=(o.glue||1)-1,cmM=o.cmp?(o.cmp.r-1)*0.18*(o.cmp.mx??1):0;
  const cF=clamp(mbM*0.08+glM*0.10+cmM+Math.max(0,o.ig||0)*0.025,0,0.38);
  const pk=new Float32Array(S.pk.length),gr=new Float32Array(Math.min(600,S.pk.length));
@@ -34691,7 +35600,7 @@ function updateLiveTL(){
   const raw=v;
   if(cl>0&&v>clThr)v=clThr+clKn*Math.tanh((v-clThr)/clKn);
   if(v>ce)v=ce;
-  pk[i]=v;
+  pk[i]=v*trimGain;
   const gi=Math.min(gr.length-1,Math.floor(i/step));
   const d=raw>ce?l2db(raw/ce):0;
   if(d>gr[gi])gr[gi]=d;
@@ -34702,7 +35611,7 @@ function updateLiveTL(){
   for(let i=0;i<st.length;i++){
    let v=S.oA.st[i]+dL;
    if(cF>0&&isFinite(v)&&v>-60)v=tgtL+(v-tgtL)*(1-cF*0.45);
-   st[i]=v;
+   st[i]=v+trimDb;
   }
  }
  S.liveTL={pk,gr,st};
@@ -34710,16 +35619,167 @@ function updateLiveTL(){
 
 function liveSync(skipUI){
  if(!skipUI)updateLiveTL();
- if(!LIVE.ready||!S.orig)return;
- const p=liveParams();
- if(LIVE.mode==='aw'&&LIVE.node)LIVE.node.port.postMessage({t:'p',p});
- else if(LIVE.dsp)LIVE.dsp.update(p);
+ if(!S.orig)return;
+ if(!LIVE.ready){warmLiveLevel();return}
+ refreshLiveLevel(liveParams());
  if(!skipUI&&liveActive()){
   if(playing&&side==='A')side='B';
   abUI();
  }else if(skipUI&&playing&&liveActive()&&typeof gains==='function'){
   gains();
  }
+}
+
+/* 재생과 독립된 워커에서 동일한 DSP의 출력 음량을 예측한다.
+ * 측정한 한 가지 게인만 전달한다. 재생 중 구간별 자동 레벨링은 하지 않는다. */
+function solveLiveLevel(chs,sr,p){
+ const n=chs[0].length,orig=p.origI,target=p.norm===false?Math.max(-30,Math.min(-6,orig)):p.target;
+ if(n<sr*.4||!Number.isFinite(orig)||orig<=-60||!Number.isFinite(target)||p.fixedOutGain!=null)return 0;
+ const input=loud(chs,sr).I;
+ if(input<=-60)return 0;
+ const goal=target+input-orig;
+ const latency=Math.max(13,Math.round(sr*.0015))-1+(p.sat>0?19:0);
+ const pad=chs.map(x=>{const y=new Float32Array(n+latency);y.set(x);return y});
+ const left=new Float32Array(n+latency),right=new Float32Array(n+latency);
+ const out=chs.length===1?[left.subarray(latency)]:[left.subarray(latency),right.subarray(latency)];
+ let gain=0,best=0,error=Infinity,prevI=0,prevGain=0;
+ for(let i=0;i<3;i++){
+  const dsp=makeLiveDSP(sr);
+  dsp.update({...p,trim:0,levelDb:gain});
+  dsp.process(pad[0],pad[1]||pad[0],left,right);
+  const I=loud(out,sr).I;
+  if(!Number.isFinite(I)||I<=-60)break;
+  const delta=goal-I;
+  if(Math.abs(delta)<error){error=Math.abs(delta);best=gain}
+  if(error<.12)break;
+  const slope=i?(I-prevI)/(gain-prevGain):1;
+  if(!(slope>.2))break;
+  prevI=I;prevGain=gain;
+  gain=Math.max(-6,Math.min(4.5,gain+delta/Math.max(.55,Math.min(1.25,slope))));
+  if(Math.abs(gain-prevGain)<.04)break;
+ }
+ return best;
+}
+
+/* 대표 구간에서 글루·3밴드·다이내믹 EQ/디에서 임계값과 보충 게인을 오프라인 엔진과 동일 규칙으로 1회 산출한다 */
+function solveLiveDyn(chs,sr,p){
+ const glOn=(p.glue||1)>1.0001,mbOn=!!(p.mb&&(p.mb[0]>1.0001||p.mb[1]>1.0001||p.mb[2]>1.0001)),denOn=(p.clean||0)>0||(p.ds||0)>0;
+ if(!glOn&&!mbOn&&!denOn)return null;
+ const n=chs[0].length;if(n<sr*.4)return null;
+ const origI=Number.isFinite(p.origI)?p.origI:-14,ig=Math.max(-12,Math.min(12,p.ig||0));
+ const pre=Math.pow(10,(Math.max(-20,Math.min(30,-18-origI))+ig)/20);
+ const lrL=p.lrG?p.lrG[0]:1,lrR=p.lrG?p.lrG[1]:1;
+ const work=chs.map((x,c)=>{const k=pre*(c?lrR:lrL),y=new Float32Array(n);for(let i=0;i<n;i++)y[i]=x[i]*k;return y});
+ if(p.shimmer&&typeof preClean==='function')preClean(work,sr);
+ if(p.resAmt>0.01&&Array.isArray(p.resBands)&&p.resBands.length&&typeof applyResNotch==='function')applyResNotch(work,sr,p.resBands,p.resAmt);
+ if(p.tr&&(p.tr.a||p.tr.s)&&typeof trans==='function')trans(work,sr,p.tr.a||0,p.tr.s||0);
+ const det=thresholds(run(work,sr,{...p,linPhase:false},null),p);
+ if(!det||!Number.isFinite(det.gT))return null;
+ return {gT:det.gT,gM:det.gM,mbT:det.mbT,mbM:det.mbM,dthr:det.dthr,act:det.act};
+}
+function solveLiveCal(chs,sr,p){
+ const dyn=solveLiveDyn(chs,sr,p);
+ const db=solveLiveLevel(chs,sr,dyn?{...p,dyn}:p);
+ return {db,dyn};
+}
+
+/* 긴 곡은 활성 구간 초반·중간·후반의 연속 구간만 복사한다. */
+function liveProbe(buf,mom){
+ const sr=buf.sampleRate,n=buf.length,len=Math.round(2*sr);
+ const limit=Math.min(n,len*3),starts=[];
+ if(n<=limit)starts.push(0);
+ else{
+  const active=[];
+  if(mom)for(let i=3;i<mom.length;i++)if(mom[i]>-55)active.push(i);
+  for(const f of [1/6,.5,5/6]){
+   const center=active.length?active[Math.floor(active.length*f)]*.1*sr:n*f;
+   starts.push(Math.max(0,Math.min(n-len,Math.round(center-len/2))));
+  }
+ }
+ const chs=[];
+ for(let c=0;c<Math.min(2,buf.numberOfChannels);c++){
+  const x=buf.getChannelData(c),y=new Float32Array(limit);
+  if(starts.length===1)y.set(x);
+  else for(let k=0;k<3;k++){
+   y.set(x.subarray(starts[k],starts[k]+len),k*len);
+   const fade=Math.round(.005*sr);
+   for(let j=0;j<fade;j++){
+    y[k*len+j]*=j/fade;y[(k+1)*len-1-j]*=j/fade;
+   }
+  }
+  chs.push(y);
+ }
+ return chs;
+}
+let liveLevelJob=null;
+const liveLevels=new WeakMap();
+function warmLiveLevel(){
+ if(!S.orig||!S.oA||S.oA!==T[cur]?.oA||$('#pgMaster').hidden||!liveActive())return;
+ refreshLiveLevel(liveParams(),40);
+}
+function sendLiveParams(p){
+ if(!LIVE.ready)return;
+ const pkt=typeof playing!=='undefined'&&!playing?{...p,snapLevel:true}:p;
+ if(LIVE.mode==='aw'&&LIVE.node)LIVE.node.port.postMessage({t:'p',p:pkt});
+ else if(LIVE.dsp)LIVE.dsp.update(pkt);
+}
+function liveSeek(sec,lp){
+ if(!LIVE.ready)return;
+ const lA=lp&&Number.isFinite(lp.a)?lp.a:-1,lB=lp&&Number.isFinite(lp.b)?lp.b:-1;
+ if(LIVE.mode==='aw'&&LIVE.node)LIVE.node.port.postMessage({t:'seek',sec:sec||0,lA,lB});
+ else if(LIVE.dsp&&LIVE.dsp.seek)LIVE.dsp.seek(sec||0,lA,lB);
+}
+function refreshLiveLevel(p,delayMs){
+ const buf=S.orig,key=JSON.stringify({...p,trim:0}),cached=liveLevels.get(buf);
+ const old=liveLevelJob,enabled=liveActive()&&buf.length>=.4*buf.sampleRate&&p.origI>-60;
+ if(old&&(!enabled||old.buf!==buf||old.key!==key))old.cancel();
+ if(cached&&cached.key===key){sendLiveParams({...p,levelDb:cached.db,dyn:cached.dyn});return}
+ /* 같은 곡·목표의 노브 조작 중에는 직전 보정을 유지해 0 dB로 튀지 않게 한다. */
+ const hold=enabled&&cached&&cached.target===p.target&&cached.norm===p.norm;
+ sendLiveParams(hold?{...p,levelDb:cached.db,dyn:cached.dyn}:p);
+ if(!enabled||liveLevelJob)return;
+ const waitMs=typeof delayMs==='number'&&delayMs>=0?delayMs:280;
+ let timer,w,watch;
+ const job={buf,key,cancel(){
+  clearTimeout(timer);clearTimeout(watch);if(w)w.terminate();
+  if(liveLevelJob===job)liveLevelJob=null;
+ }};
+ liveLevelJob=job;
+ function fallback(){
+  if(liveLevelJob!==job)return;
+  job.cancel();
+  if(hold&&S.orig===buf&&liveActive()){
+   const now=liveParams();
+   if(JSON.stringify({...now,trim:0})===key)sendLiveParams(now);
+  }
+ }
+ timer=setTimeout(()=>{
+  if(buf!==S.orig||!liveActive()){job.cancel();return}
+  try{
+   const code=$('#wk').textContent+'\n'+makeLiveDSP.toString()+'\n'+solveLiveLevel.toString()+'\n'+solveLiveDyn.toString()+'\n'+solveLiveCal.toString()+
+    '\nself.onmessage=({data:d})=>self.postMessage(solveLiveCal(d.chs,d.sr,d.p));';
+   const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+   try{w=new Worker(url)}finally{URL.revokeObjectURL(url)}
+   w.onerror=fallback;
+   w.onmessage=({data:res})=>{
+    if(liveLevelJob!==job)return;
+    const db=res&&typeof res==='object'?res.db:res,dyn=res&&typeof res==='object'?res.dyn||null:null;
+    if(!Number.isFinite(db)||db< -6||db>4.5){fallback();return}
+    job.cancel();
+    if(buf!==S.orig||!liveActive())return;
+    const now=liveParams();
+    if(JSON.stringify({...now,trim:0})!==key)return;
+    liveLevels.set(buf,{key,db,dyn,target:p.target,norm:p.norm});
+    sendLiveParams({...now,levelDb:db,dyn});
+   };
+   const chs=liveProbe(buf,S.oA?.mom);
+   w.postMessage({chs,sr:buf.sampleRate,p},chs.map(x=>x.buffer));
+   watch=setTimeout(fallback,15000);
+  }catch(_){fallback()}
+ },waitMs);
+}
+if(typeof addEventListener==='function'){
+ addEventListener('route',()=>{if(typeof curH==='function'&&curH()!=='master'&&liveLevelJob)liveLevelJob.cancel()});
 }
 
 async function liveEnsure(){
@@ -34732,7 +35792,7 @@ async function liveEnsure(){
    try{
     const src=`const makeLiveDSP=${makeLiveDSP.toString()};
 class MasterLiveProc extends AudioWorkletProcessor{
- constructor(){super();this.dsp=makeLiveDSP(sampleRate);this.acc=0;this.port.onmessage=e=>{if(e.data&&e.data.t==='p')this.dsp.update(e.data.p)}}
+ constructor(){super();this.dsp=makeLiveDSP(sampleRate);this.acc=0;this.port.onmessage=e=>{const d=e.data;if(!d)return;if(d.t==='p')this.dsp.update(d.p);else if(d.t==='seek'&&this.dsp.seek)this.dsp.seek(d.sec,d.lA,d.lB)}}
  process(ins,outs){const i0=ins[0],o0=outs[0];if(!o0||!o0.length)return true;
   const oL=o0[0],oR=o0[1]||o0[0],n=oL.length;
   if(!i0||!i0.length){oL.fill(0);if(o0[1])oR.fill(0);return true}
@@ -38632,7 +39692,7 @@ footer a:hover{color:var(--bd-gold-hi)}
  }
  function draftReleaseNoteLocal(opts){
   const o=opts||{};
-  const ver=String(o.version||'v7.3').replace(/[\x00-\x1f\x7f]/g,'').trim().slice(0,24);
+  const ver=String(o.version||'v8.0').replace(/[\x00-\x1f\x7f]/g,'').trim().slice(0,24);
   const items=(Array.isArray(o.highlights)?o.highlights:String(o.highlights||'').split('\n'))
    .map(x=>String(x||'').replace(/[\x00-\x1f\x7f]/g,'').trim())
    .filter(Boolean).slice(0,12);
