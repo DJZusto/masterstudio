@@ -14149,13 +14149,99 @@ html body[data-theme=studio] #appView #pgMaster .shell #album :is(.tb,.x,.al-ain
   display: none!important;
 }
 </style>
+<style id="hardware-finish">/* Hardware 01 — surface study. All depths are optical. */
+html body[data-theme=studio] #appView {
+ --hw-rim:inset 0 1px #fff5,inset 1px 0 #fff1,inset -1px 0 #0006,inset 0 -3px 1px #0007,0 0 0 1px #080809,0 2px 0 #09090a,1px 4px 5px #0009,0 3px 1px #fff3;
+ --hw-seat:inset 0 2px 4px #000b,inset 0 -1px 1px #fff2,0 0 0 1px #060607,0 1px 1px #fff4;
+ --hw-lip:inset 0 3px 7px #000b,inset 1px 1px 1px #000,0 -1px 1px #000,0 1px 1px #ffffff57,0 0 0 2px #09090a;
+ --hw-grain:repeating-linear-gradient(0deg,#fff0 0 1px,#fff1 1px 1.5px,#00000008 2px 3px,transparent 3px 4px);
+ --hw-glass:linear-gradient(116deg,#fff2,#fff1 17%,transparent 17.25% 65%,#b6dbff0c 65.2%,transparent 81%),linear-gradient(#fff1,transparent 37%,#0001 92%,#fff1);
+ --hw-lit:#ffc572;
+ #pgDaw,#pgStems {--hw-lit:#86d9ff}
+ #pgLyric {--hw-lit:#ffae85}
+ #pgAnalyze {--hw-lit:#80f1bf}
+ :is(.qm-pills button,.qm-mode>span,.qm-btn,.qm-ab button,.qm-pro-mini,.daw-btn,.daw-tbtn,.daw-ezbtn,.kx-sw-btn,.lv-tabs button,.lv-flink,.ttabs a,.mxpod-row button,.mxptabs button,.mxb,.qbtn button,.gqauto button,.prkeys button,#album .tb,.rack .tb,.i8-hero .i8-cta a,.i8-hero a.i8-cta):not(.pgpw):not([disabled]) {
+  box-shadow:var(--hw-rim)!important;
+  transition:translate 75ms ease-out,box-shadow 75ms;
+  &:is([aria-pressed=true],[aria-selected=true],[aria-current=page],.sel,.on,:has(>input:checked)),&:active {box-shadow:var(--hw-seat)!important;translate:0 1px}
+  &:active{translate:0 2px;filter:brightness(.91)}
+  &:focus-visible {outline:2px solid var(--hw-lit)!important;outline-offset:3px}
+ }
+ :is(.qm-mode:has(input:checked)>span,.qm-pills button[aria-pressed=true],.lv-tabs [aria-selected=true],.ttabs [aria-selected=true],.gqauto button[aria-pressed=true]){
+  color:var(--hw-lit)!important;background:linear-gradient(#100f0f,#252526 80%,#131313)!important;
+  box-shadow:var(--hw-seat),inset 0 -2px var(--hw-lit)!important;text-shadow:0 0 7px color-mix(in srgb,var(--hw-lit) 34%,transparent)!important;
+ }
+ :is(.qm-ladders,.qm-wave,.qm-qci,.prlcd,.daw-lcd-pro,.kx-eq8-screen,.mxscreen,.crt,.nlcd,.qplate,.lv-preview,#album .al-aidir,.qm-dial-val) {box-shadow:var(--hw-lip)!important}
+ :is(.qm-wave,.mxscreen,.crt,.daw-lcd-pro,.nlcd,.prlcd) {
+  position:relative;
+  &::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--hw-glass),repeating-linear-gradient(#0000 0 2px,#0001 2px 3px);pointer-events:none;z-index:2;box-shadow:inset 0 5px 10px #0008}
+ }
+ :is(.qm-vu,.cmp-vu,.nvu) {
+  position:relative;
+  box-shadow:inset 1px 1px #ffffff80,inset -1px -2px #000,0 0 0 1px #0c0b0a,0 1px 0 1px #fff6,2px 5px 7px #100d09aa!important;
+  &::after{content:"";position:absolute;inset:5%;border-radius:3%;pointer-events:none;background:var(--hw-glass);box-shadow:inset 0 5px 8px #180e05aa,inset 0 -1px #fff5,inset 0 0 10px #38200855;z-index:2}
+ }
+ #pgQuick #qmChassis {
+  .qm-leveler {background:var(--hw-grain),linear-gradient(108deg,#ab9e88,#e5d9bd 15%,#faf1dd 31%,#d3c3a7 56%,#f0e2c7 86%,#afa18c)!important;box-shadow:inset 0 2px #fff9,inset 0 -2px #514434,inset 0 -6px 12px #584d3f47,0 2px 4px black!important}
+  .qm-dial::after {inset:27%;background:repeating-radial-gradient(circle,transparent 0 1px,#120e0922 1.2px 1.7px),conic-gradient(from 16deg,#726961,#e3dacc 10%,#fff9ef 13%,#b6aca0 20%,#5d5348 31%,#d8cdbc 40%,#968673 48%,#e9e0d1 58%,#fff9f1 63%,#9d968d 72%,#756c60 79%,#d0c9bd 91%,#726961)!important;box-shadow:inset 1px 1px 1px #fff9,inset -1px -2px 2px #0009,0 0 0 2px #110e0b,1px 3px 5px #000!important}
+  .qm-dial .qmkp rect {fill:#251a0c;stroke:#fff6df;stroke-width:.9}
+  .qm-lvl-plate {background:linear-gradient(107deg,#877963,#e7dcca 28%,#b5a589 78%,#e1d4bb);box-shadow:inset 0 1px #fff9,0 1px 1px #fff9,0 -1px 1px #392913;text-shadow:0 1px #fff7}
+  #qmCharSw i {background:radial-gradient(circle,#100e0b 32%,transparent 35% 50%,#312d29 51% 54%,transparent 56%),conic-gradient(#777,#fff,#57504a,#e5ddd3,#575452,#fff,#777);border-radius:50%;box-shadow:0 1px 1px #fff,1px 2px 3px #241a10}
+  #qmCharSw i::after {width:8px;height:18px;margin-left:0;left:calc(50% - 4px);top:calc(50% - 16px);transform-origin:50% 16px;transform:rotateX(0);border-radius:5px;background:radial-gradient(circle at 50% 4px,#fff 0 1px,#aeaaa2 2px,#514c45 3px,transparent 4px),linear-gradient(90deg,#312d29,#c6c2b9 17%,white 32%,#958d81 55%,#271f19 81%,#cac4bc);box-shadow:1px 1px 2px #000,3px 4px 4px #24180680;transition:transform .12s}
+  #qmCharSw[aria-pressed=false] i::after {transform:rotateX(180deg);box-shadow:1px -1px 2px #000,3px -4px 4px #24180680}
+  .qm-sw-stack:has([aria-pressed=true]) .qm-sw-top,.qm-sw-stack:has([aria-pressed=false]) .qm-sw-bot {color:#301602;text-shadow:0 1px #fff;text-decoration:underline;text-underline-offset:2px}
+  .qm-1u-bar,.qm-scope-sec {background:repeating-linear-gradient(0deg,#fff0 0 2px,#ffffff08 2px 3px),linear-gradient(100deg,#302c29,#181716 50%,#302e2b)!important}
+  .qm-mode>span {border-radius:4px!important}
+ }
+ #pgMaster .rack .mod {box-shadow:inset 0 2px #fff4,inset 1px 0 #fff2,inset 0 -3px #0006,inset 0 -7px 10px #0002,0 2px 4px #000a!important}
+ #pgMaster .rack .mod .mh {background-image:linear-gradient(110deg,#fff2,transparent 45%,#0001)!important;box-shadow:inset 0 -1px #0005,0 1px #fff2}
+ #pgMaster #album .al-aidir {background:linear-gradient(110deg,#283632,#101918 50%,#1c2526)!important}
+ #pgStems {
+  .mxdeck {background:radial-gradient(ellipse at 20% 0%,#2f3238,transparent 57%),linear-gradient(120deg,#1a1b20,#0f1012)!important;box-shadow:inset 0 1px #fff4,inset 1px 0 #fff1,0 2px 5px #000!important}
+  .mxjog {border-radius:50%;box-shadow:0 -1px 1px #fff9,0 0 0 2px #070707,0 4px 0 2px #0a0b0d,1px 9px 11px 2px #000c!important}
+  
+  .mxpad {border-radius:5px!important;box-shadow:inset 0 1px 2px #fff5,inset 0 -4px 3px #0006,inset 1px 0 2px #fff2,0 0 0 1px #08090b,0 2px 3px #000!important}
+  .mxpad:active {box-shadow:var(--hw-seat)!important;translate:0 2px}
+ }
+ :is(.daw-cbar,.daw-tbar,.lv-side,.npanel,.qcell) {box-shadow:inset 0 1px #ffffff40,inset 0 -2px #0008,0 1px 3px #000b!important}
+ #pgAnalyze .crt {background:radial-gradient(ellipse at center,#113429,#061610 75%,#040b09)!important}
+ #pgTools .nlcd {color:#ffcb78;text-shadow:0 0 6px #ff9f304d}
+ #pgLyric #lvCanvas {box-shadow:0 0 0 3px #060608,0 1px 1px 4px #ffffff26,0 -1px 3px 4px #0009}
+ #pgIntro .i8-panel {box-shadow:inset 0 1px #fff4,inset 0 -3px #0007,0 7px 16px #0008}
+}
+
+/* Preserve the original fasteners, rack ears, meter artwork and bypass state. */
+html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] {
+ & .kd svg {filter:drop-shadow(1px 2px 1px #08070770)}
+ & .kd:focus-within output {text-decoration:underline;text-underline-offset:2px}
+ & .kd:active svg {filter:drop-shadow(0 1px 1px #0008)}
+ &#m0 {--paint:linear-gradient(120deg,#365674,#6083a2 31%,#456885 62%,#304d68)}
+ &#m0 .atb input:active {translate:0 1px}
+ &#m1 {--paint:radial-gradient(ellipse at 51% 95%,#cd57272e,transparent 53%),linear-gradient(145deg,#962836,#701822 56%,#501419)}
+ &#m1 .m1-crest {background:repeating-linear-gradient(90deg,#0002 0 1px,transparent 1px 4px),radial-gradient(ellipse at 50% 90%,#ed783133,#13070438);box-shadow:inset 0 2px 4px #29060599,0 1px #ffd59c55}
+ &#m2 {--paint:linear-gradient(105deg,#0f5473,#217ea1 32%,#125c7d 66%,#063b55)}
+ &#m2 .grb {box-shadow:inset 0 2px 4px #0009,0 1px #b4f0ff50}
+ &#m3 {--paint:linear-gradient(126deg,#443b36,#302826 46%,#181717)}
+ &#m3 .hwm {box-shadow:0 0 0 1px #120b09,0 -1px 0 1px #ab9987,1px 4px 6px #000a!important}
+ &#m4 .hwm {box-shadow:0 0 0 1px #352d22,0 1px 1px 1px #fff9,inset 1px 3px 6px #080b0dba!important}
+ &#m4 .s360-trig:active {box-shadow:var(--hw-seat)!important}
+ &#m5 {--paint:linear-gradient(135deg,#293342,#161b23 64%,#0e1014)}
+ &#m5 .hwm {box-shadow:inset 0 2px 5px #000,0 0 0 1px #060709,0 1px 1px 1px #768595!important}
+ &#m6 .peq {box-shadow:var(--hw-lip)}
+ &#m6 .mside {box-shadow:inset 1px 1px 2px #0009,0 1px #fff2}
+ &#m7 .gfad input::-webkit-slider-thumb {box-shadow:inset 1px 1px 1px #fff9,inset -1px -2px 1px #15151888,0 1px 0 #111,1px 4px 4px #000b!important}
+ &#m7 .gfad input::-moz-range-thumb {box-shadow:inset 1px 1px 1px #fff9,inset -1px -2px 1px #15151888,0 1px 0 #111,1px 4px 4px #000b!important}
+ &#m8 .ms-ring {box-shadow:inset 1px 1px 2px #ffffff82,inset -1px -1px 2px #0008,1px 2px 3px #000a}
+ &#m8 .cmp-scope {box-shadow:var(--hw-lip)}
+}
+</style>
 </head>
 <body>
 <div id="studioBoard" translate="no" hidden></div>
 <div id="appView">
 <header class="top">
  <div class="pwr"><button type="button" class="rocker" id="pwr" aria-pressed="true" aria-label="메인 전원 끄기" title="메인 전원"><span>I</span><span>O</span></button><span class="pwtag" aria-hidden="true">POWER</span></div>
- <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.0</span>
+ <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.1</span>
  <nav class="vtabs" aria-label="작업 화면"><a href="#intro" data-v="intro">소개</a><a href="#quick" data-v="quick" aria-current="page">퀵 마스터</a><a href="#master" data-v="master">프로 마스터링</a><a href="#daw" data-v="daw">KRONIX DAW<span class="beta-tag">BETA</span></a><a href="#stems" data-v="stems">MIXBOX</a><a href="#analyze" data-v="analyze">곡 분석</a><a href="#tools" data-v="tools">오디오 도구</a><a href="#lyric" data-v="lyric">리릭비디오</a></nav>
  <div class="file" id="fileBox" hidden><b id="fname"></b><span id="finfo"></span><button type="button" class="fdel" id="fDel" aria-label="지금 곡 지우기" title="지금 곡 지우기">✕</button><span class="fdelq" id="fDelQ" hidden role="alertdialog" aria-label="곡 지우기 확인"><span>이 곡을 지울까요? 버전과 설정도 함께 사라져요.</span><button type="button" class="fdy" id="fDelY">지우기</button><button type="button" class="fdn" id="fDelN">취소</button></span></div>
  <div class="sp"></div>
@@ -14732,7 +14818,7 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
 <footer class="i8-foot"><div class="i8-wrap">
  <img data-ms-logo alt="" width="58" height="22">
  <span class="i8-fl"><a href="#board" class="board-link"><span class="i7k">소식·문의</span><span class="i7e" translate="no">Board</span></a><a href="#intro-devices"><span class="i7k">장비</span><span class="i7e" translate="no">Gear</span></a><a href="#help"><span class="i7k">도움말</span><span class="i7e" translate="no">Help</span></a><a href="#help-privacy"><span class="i7k">개인정보와 데이터</span><span class="i7e" translate="no">Privacy &amp; Data</span></a><a href="#help-licenses"><span class="i7k">라이선스</span><span class="i7e" translate="no">Licenses</span></a></span>
- <span class="i8-by">Master Studio · By Zusto</span><span class="i8-ver" translate="no">v8.0</span>
+ <span class="i8-by">Master Studio · By Zusto</span><span class="i8-ver" translate="no">v8.1</span>
 </div></footer>
 </section>
 <div class="ms-ph" data-for="pgQuick"><h1>퀵 마스터</h1><span class="ms-ph-m">MS-9000 MINI</span><p>곡을 넣고 목적을 고르면 마스터링까지 한 번에 끝납니다.</p></div>
@@ -15835,7 +15921,7 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
  <div class="devfoot"><span>MODEL MV-1 · SERIAL Nº 0401</span><span>CINEVA · VISUAL LYRIC ENGINE</span></div>
 </div>
 
-<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.0</span></footer>
+<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.1</span></footer>
 </div>
 <div id="helpView" hidden>
  <header class="top">
@@ -27170,7 +27256,7 @@ ST_PLUGINS.vtone={id:'vtone',short:'P&A',name:'KRONIX Presence & Air EQ',cat:'EQ
  build(ctx){const pr=ctx.createBiquadFilter(),dp=ctx.createBiquadFilter(),ai=ctx.createBiquadFilter();pr.type='peaking';pr.Q.value=0.8;dp.type='peaking';dp.Q.value=1.2;ai.type='highshelf';
   pr.connect(dp).connect(ai);return {in:pr,out:ai,pr,dp,ai}},
  apply(n,p,on,ctx,now){const s=stSm(ctx,now);s(n.pr.frequency,p.pf);s(n.pr.gain,on?p.pg:0);s(n.ai.frequency,p.af);s(n.ai.gain,on?p.ag:0);
-  /* 셸프 바로 아래를 살짝 덜어 에어가 쏘지 않고 열리게 (풀텍식 부스트+컷) */
+  /* 셸프 바로 아래를 살짝 덜어 에어가 쏘지 않고 열리게 (부스트와 컷 조합) */
   s(n.dp.frequency,p.af*0.62);s(n.dp.gain,on?-p.ag*(p.dip/100)*0.5:0)}};
 
 ST_PLUGINS.vwide={id:'vwide',short:'V-WIDE',name:'KRONIX Vocal Width (Doubler)',cat:'SPACE',
@@ -39556,6 +39642,11 @@ footer a:hover{color:var(--bd-gold-hi)}
   .form-row{grid-template-columns:1fr;gap:0}
   time{font-size:11.5px}
 }
+
+:host .hero-meta {box-shadow:inset 0 2px 4px #000b,0 1px #fff2;background:linear-gradient(112deg,#352d1d,#141414 55%);color:#f3cf8e}
+:host nav a {background:linear-gradient(#30343c,#1c2027);box-shadow:inset 0 1px #fff3,inset 0 -3px #08090d66,0 2px 3px #0009}
+:host nav a:is(.on,[aria-current=page]) {background:linear-gradient(#241e16,#362918);box-shadow:inset 0 3px 6px #0009,inset 0 -2px #f1b650;color:#ffda93}
+:host nav a:active {translate:0 1px}
 </style>
  <main>
  <header><a href="#intro" class="logo">MASTER STUDIO <i>/</i> <small>BOARD</small></a><a href="#master" class="open">${t('스튜디오로 돌아가기','Back to studio')} ↗</a></header>
