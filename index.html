@@ -14352,13 +14352,158 @@ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] 
  #helpView .ear-list input:before{display:none}
 }
 </style>
+<style id="master-guide">.mgRail,#mgTip{font-family:"SUIT Variable","Apple SD Gothic Neo",sans-serif;box-sizing:border-box;--gold:#f5c477;--light:#8adac7;line-height:1.45;color:#f3f0e9;letter-spacing:0}
+.mgRail{display:flex;align-items:center;gap:14px;max-width:100%;margin:0 auto 8px;padding:5px 16px 5px 7px;background:linear-gradient(#32363c,#22252a 47%,#1d2025);border:1px solid #08090b;box-shadow:inset 0 1px #ffffff38,0 2px 4px #0008;border-radius:5px}
+#pgQuick .mgRail{max-width:1050px}
+.mgRail button{display:flex;align-items:center;gap:9px;min-height:40px;background:linear-gradient(#18191b,#0e1013);color:inherit;box-shadow:0 1px #ffffff25,inset 0 2px 4px #000;border:1px solid #08090a;border-radius:5px;padding:0 12px;cursor:pointer;font:700 14px "SUIT Variable",sans-serif}
+.mgRail button:focus-visible{outline:2px solid var(--gold)}
+.mgRail em{width:37px;height:16px;position:relative;border-radius:3px;background:#030406;box-shadow:0 1px #ffffff38,inset 0 2px 4px black}
+.mgRail em:before{content:"";position:absolute;left:1px;top:-1px;height:18px;width:17px;border-radius:3px;background:repeating-linear-gradient(90deg,#0003 0 1px,transparent 1px 3px),linear-gradient(#faf4e6,#918876 55%,#c8bfad);box-shadow:0 2px 3px black}
+.mgRail [aria-pressed=true] em:before{left:19px}
+.mgRail i,#mgTip i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#494949;box-shadow:0 0 0 2px #08090a}
+.mgRail [aria-pressed=true] i,#mgTip i{background:#ffe4a7;box-shadow:0 0 3px #fea52a,0 0 10px #ffac36aa}
+.mgRail span,.mgRail>div,#mgTip .mgTop{font:700 11px monospace;letter-spacing:1.5px;color:#acb0b6}
+.mgRail span{width:25px}
+.mgRail [aria-pressed=true] span{color:var(--gold)}
+.mgRail small{font-size:13px;color:#dadbdf;word-break:keep-all}
+.mgRail>div{margin-left:auto}
+#mgTip[hidden],#mgTip [hidden]{display:none}
+#mgTip{position:fixed;z-index:99999;pointer-events:none;width:min(310px,calc(100vw - 20px));background:linear-gradient(120deg,#292d32,#171a1e 65%);border-radius:9px;border:1px solid #595a5b;box-shadow:0 0 0 2px #090a0b,0 12px 32px #000b,inset 0 1px #fff2;padding:16px 18px;font-size:14px;word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+#mgTip .mgTop,#mgTip .mgName{display:flex;align-items:center;gap:9px;color:var(--gold)}
+#mgTip .mgTop span{margin-left:auto;color:#bcc0c5;font-size:10px}
+#mgTip .mgName{justify-content:space-between;font-size:18px;color:#fff;margin-top:12px}
+#mgTip strong{font:600 15px monospace;color:var(--gold);white-space:nowrap}
+#mgTip .mgTrack{height:7px;background:repeating-linear-gradient(90deg,#888c91 0 1px,transparent 1px 5%);position:relative;margin:11px 3px 0;border-right:1px solid #888c91}
+#mgTip u{position:absolute;top:-2px;height:11px;width:3px;background:var(--gold);box-shadow:0 0 6px #ffae47;transform:translateX(-50%)}
+#mgTip p{font-size:14px;line-height:1.55;margin:10px 0 13px;color:#e2e2e0}
+#mgTip .mgListen{padding:10px 12px;background:#0c1215;box-shadow:inset 0 1px 4px #000,0 1px #ffffff26;border-radius:4px;color:#e1eee8}
+#mgTip .mgListen b{display:block;font-size:12px;color:var(--light);margin-bottom:4px}
+.mgLit{outline:1px solid #f8c068;outline-offset:3px}
+@media(max-width:760px){.mgRail>div{display:none}.mgRail{gap:9px;padding-right:7px}.mgRail small{font-size:12px}.mgRail button{flex:none;min-height:44px;gap:6px;padding:0 8px}#mgTip{padding:12px 14px}#mgTip .mgName{margin-top:6px;font-size:16px}#mgTip p{margin:7px 0}#mgTip .mgListen{padding:7px 9px}}
+#pgQuick .mgRail{width:100%}
+</style>
+<style id="studio-news">#msNews{color:#faf5eb;background:linear-gradient(150deg,#292c32,#16191d 60%);border:1px solid #666259;border-radius:12px;box-shadow:inset 0 1px #ffffff26,0 0 0 4px #0a0b0e,0 22px 90px #000b;width:min(520px,92vw);max-height:88dvh;box-sizing:border-box;margin:auto;padding:clamp(16px,4vw,26px);font:15px/1.55 "SUIT Variable",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+#msNews::backdrop{background:#030507bb;backdrop-filter:blur(5px)}
+#msNews :is(header,footer){display:flex;justify-content:space-between;align-items:center}
+#msNews button{background:none;color:#f2cb88;border:0;cursor:pointer;font-size:13px;padding:0 4px;min-height:40px}
+#msNews header button{width:38px;color:#dedcd5;font:24px system-ui}
+#msNews small{color:#eec482;font-weight:700;font-size:12px}
+#msNews header small{font:700 11px monospace;letter-spacing:1px}
+#msNews h2{margin:0 0 16px;font-size:25px;line-height:1.3;color:inherit}
+#msNews section{background:#101318;border:1px solid #373b40;border-radius:7px;box-shadow:inset 0 2px 5px #0009;padding:16px}
+#msNews h3{font:750 18px/1.35 "SUIT Variable",system-ui,sans-serif;margin:6px 0 12px;color:#fff4dd}
+#msNews ul{padding-left:18px;margin:0;color:#e0e3e6;font-size:14px}
+#msNews li+li{margin-top:6px}
+#msNews li::marker{color:#7bc6b5}
+#msNews nav{display:grid;margin:8px 0 0}
+#msNews nav a{display:grid;grid-template-columns:58px 1fr 10px;align-items:center;gap:7px;border-bottom:1px solid #ffffff21;min-height:42px;text-decoration:none;padding:8px 2px;color:#eac480;font-size:12px}
+#msNews nav b{font-size:14px;font-weight:550;color:#eee;line-height:1.45}
+#msNews nav a:hover b{text-decoration:underline}
+@media(max-height:700px){#msNews{padding:12px 16px;max-height:96dvh}#msNews section{padding:10px}#msNews h2{font-size:20px;margin-bottom:8px}#msNews nav a{padding:4px 2px}}
+#msNews>a{display:block;text-align:center;text-decoration:none;padding:11px;margin:16px 0 8px;background:linear-gradient(#ffdf9e,#d9a85c);border-radius:5px;box-shadow:0 2px 3px #0008;color:#241909;font-weight:800}
+#msNews label{display:flex;align-items:center;gap:7px;color:#c4c5c7;cursor:pointer;font-size:13px}
+#msNews input{accent-color:#efbf78;width:16px;height:16px}
+#msNews footer button{font-size:15px;font-weight:650;min-height:44px}
+</style>
+<style id="guide-metal">/* Machined faces, top-left key light */
+#msNews,.mgRail,#mgTip{
+ --face:linear-gradient(105deg,#ffffff10,transparent 34%,#0002 78%,#ffffff06),var(--v5-chassis) center/480px 330px;
+ --glass:linear-gradient(119deg,#aec9e309 6%,transparent 16% 36%,#c3dcff07 36% 50%,transparent 50%),linear-gradient(#12181c,#0a1013 74%,#141a1b);
+ --well:inset 0 3px 7px #000e,inset 0 0 1px 1px #000,0 1px #fff4,0 -1px #08090a;
+ --edge:inset 0 1px #fff4,inset 1px 0 #fff2,inset -1px -1px #0006,0 2px #0c0d10,0 4px 6px #0008;
+ --bolt:linear-gradient(135deg,transparent 41%,#080809 43% 53%,#aaa9a7 57%,transparent 60%),radial-gradient(circle,#686866 14%,#474848 39%,#272729 49%,#111 54%,transparent 57%),linear-gradient(145deg,#050507 33%,#686868 77%);
+ --vent:repeating-linear-gradient(90deg,transparent 0 3px,#0009 3px 4px,#0a0b0c 4px 7px,#ffffff21 7px 8px);
+ --lamp:radial-gradient(ellipse at 32% 25%,#fff 4%,#fff8 12%,transparent 25%),radial-gradient(circle at 55% 57%,#fff9cd 10%,#ffbc37 43%,#c66509 65%,#652200 76%);
+ --ring:0 0 0 1px #563208,0 0 0 2px #15100d,0 1px 1px 3px #fff2,0 0 8px #ff961572;
+}
+.mgRail{margin:0 auto 9px;position:relative;background:var(--face);border-radius:4px;padding:6px 26px;box-shadow:var(--edge);border:1px solid #08090a}
+.mgRail:before,.mgRail:after,#msNews:before,#msNews:after,#mgTip:before,#mgTip:after{
+ content:"";position:absolute;width:12px;height:12px;left:7px;top:calc(50% - 6px);border-radius:50%;background:var(--bolt);box-shadow:inset 0 1px 1px #0008,0 1px 1px #fff3;pointer-events:none
+}
+.mgRail:after,#msNews:after,#mgTip:after{left:auto;right:7px;transform:rotate(76deg)}
+.mgRail>div{display:flex;align-items:center;gap:18px;color:#c9c6bb;letter-spacing:2px;text-shadow:0 1px #000}
+.mgRail>div:before{content:"";width:77px;height:18px;background:var(--vent);border-radius:4px}
+.mgRail small{text-shadow:0 1px 1px black}
+#pgQuick .mgRail{background:linear-gradient(#fff4,#ffe9c211 55%,#59411c24),var(--v5-champagne) center/420px 260px;box-shadow:inset 0 1px #fff9,inset 0 -2px #35291b55,0 3px 5px #000}
+#pgQuick .mgRail :is(small,div){color:#342d22;font-weight:750;text-shadow:0 1px #fff5}
+.mgRail button{background:linear-gradient(#18191b,#262729);box-shadow:var(--well);gap:11px;border-radius:4px;padding:0 13px;color:#f6efd9;text-shadow:0 1px 1px #000}
+.mgRail em{width:48px;height:15px;border-radius:2px;background:linear-gradient(#020204 16%,#131416 88%,#000);box-shadow:0 -1px #000,0 1px #979489,inset 0 1px 4px #000,0 0 0 3px #111216}
+.mgRail em:before{width:23px;height:23px;top:-4px;left:0;border-radius:3px;background:linear-gradient(#fff8,#fff0 20%,#1112 72%,#0005 86%,#fff3 92%,#0005),repeating-linear-gradient(90deg,#877968 0 1px,#faf4df 1px 2px,#d5ccbb 2px 4px);box-shadow:inset 0 1px #fff,inset 1px 0 #fff6,inset -1px 0 #0006,0 2px #6b6154,0 3px #181612,2px 5px 6px #000e,0 0 0 1px black}
+.mgRail [aria-pressed=true] em:before{left:25px}
+.mgRail button:active em:before{transform:translateY(1px);filter:brightness(.92)}
+.mgRail i,#mgTip i{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 33% 25%,#fff6 0 4%,transparent 22%),radial-gradient(#5c3717,#291a10);box-shadow:0 0 0 2px #0c0b0a,0 1px 1px 3px #fff2}
+.mgRail [aria-pressed=true] i,#mgTip i{background:var(--lamp);box-shadow:var(--ring)}
+#mgTip,#msNews{background:var(--face);border-radius:7px;border:1px solid #101112;box-shadow:var(--edge),0 0 0 3px #090a0b,0 3px 0 3px #050505,0 16px 33px #000a}
+#mgTip:before,#mgTip:after{width:9px;height:9px;top:12px}
+#mgTip .mgTop{padding:0 9px 10px;box-shadow:0 1px #000b,0 2px #ffffff1c}
+#mgTip .mgName{margin-top:14px;text-shadow:0 1px 2px #000}
+#mgTip strong:not(:empty){display:block;background:var(--glass);box-shadow:var(--well);padding:4px 8px;border-radius:3px;color:#ffd385;text-shadow:0 0 5px #fe9d3544;font:700 14px monospace}
+#mgTip .mgTrack{height:10px;background:repeating-linear-gradient(90deg,#e4dcca 0 1px,transparent 1px 25%) bottom/100% 100% no-repeat,repeating-linear-gradient(90deg,#bab4a8 0 1px,transparent 1px 5%) bottom/100% 55% no-repeat;border-bottom:1px solid #d3caba;box-shadow:0 1px #0009}
+#mgTip u{width:5px;top:-1px;height:13px;clip-path:polygon(0 0,100% 0,100% 67%,50% 100%,0 67%);background:linear-gradient(90deg,#c25b18,#ffdd96 50%,#f18a28)}
+#mgTip .mgListen,#msNews section{background:var(--glass);box-shadow:var(--well);border:1px solid #070809;border-radius:4px}
+#mgTip .mgListen b{letter-spacing:.3px;color:#9bdecb;font-variant-numeric:tabular-nums}
+#msNews{padding:20px 30px 17px}
+#msNews:before,#msNews:after{top:8px}
+#msNews:before{left:7px}
+#msNews header small{color:#e8dfc8;font-weight:700;letter-spacing:1.4px;font-size:11px;display:flex;align-items:center;gap:10px;text-shadow:0 1px 1px #000}
+#msNews header small:before{content:"";background:var(--lamp);box-shadow:var(--ring);width:10px;height:10px;border-radius:50%}
+#msNews header button{background:linear-gradient(#545659,#343538 64%,#2b2c30);min-height:34px;width:35px;border:1px solid #101115;border-radius:4px;box-shadow:inset 0 1px #fff4,0 2px #131416,0 0 0 2px #0b0b0d,0 3px 1px 2px #ffffff20,1px 4px 5px #0009;color:#eee9de;text-shadow:0 -1px 1px #090a0b}
+#msNews header button:focus-visible{outline:1px solid #e3bd79;outline-offset:3px}
+#msNews h2{display:flex;align-items:center;gap:16px;text-shadow:0 2px 1px #0008}
+#msNews h2:after{content:"";height:14px;flex:1;background:var(--vent);border-radius:3px}
+#msNews section small{font:700 12px monospace;letter-spacing:.7px;color:#ffcd78}
+#msNews nav a{border-bottom:1px solid #0b0b0e;box-shadow:0 1px #ffffff1e;text-shadow:0 1px 1px #000}
+#msNews nav a span:first-child{text-align:center;color:#eed9ac;border:1px solid #aaa08580;padding:2px;border-radius:2px;font-weight:750}
+#msNews>a{background:linear-gradient(#fff8 0,#fff1 10%,transparent 61%,#60300726 92%,#ffe8b855 94%,#46250d55),linear-gradient(95deg,#dcac62,#fce0a6 46%,#e8bd78);border-radius:4px;border:1px solid #422e1e;box-shadow:inset 0 1px #fffb,0 3px #8a6534,0 4px #312418,0 1px 0 4px #090807,0 6px 5px #000a;text-shadow:0 1px #fff6;margin:18px 3px 12px}
+#msNews>a:active,#msNews header button:active{transform:translateY(2px);box-shadow:inset 0 1px 3px #0008,0 0 0 2px #070707}
+#msNews footer button{font-size:15px;text-shadow:0 1px #000}
+#msNews label{color:#ddd8ce}
+@media(max-width:760px){
+ .mgRail{padding:5px 7px;gap:9px}
+ .mgRail>div,.mgRail:before,.mgRail:after{display:none}
+ .mgRail button{padding:0 8px;gap:7px}
+ #msNews{padding:20px 18px 10px}
+ #msNews header small{font-size:10px;letter-spacing:.7px;gap:6px}
+ #msNews h2:after{max-width:90px}
+ #msNews h2{font-size:22px;margin:8px 0 12px}
+ #msNews section{padding:13px}
+}
+@media(max-height:700px){#msNews{padding-block:16px 7px}#msNews h2{margin:4px 0 9px}#msNews section{padding:10px}}
+/* Isolated mechanical dismiss switch; never bound to the console power circuit. */
+#msNews header button{
+ position:relative;display:flex;align-items:center;justify-content:flex-end;
+ width:46px;min-height:48px;padding:0;border:none;border-radius:5px;
+ background:none;box-shadow:none;color:#e6dfce;
+ text-shadow:0 1px #070708;font:700 12px "SUIT Variable",system-ui,sans-serif;letter-spacing:.05em
+}
+#msNews header button:before{
+ content:"";position:absolute;right:6px;top:1px;width:34px;height:46px;
+ box-sizing:border-box;border-radius:5px;border:1px solid #080706;
+ background:linear-gradient(140deg,#515252,#1c1c1e 35%,#0c0c0d 57%,#2f3031);
+ box-shadow:0 1px 1px #ffffff54,0 -1px 2px #000, inset 1px 1px 1px #ffffff44,inset -1px -1px 1px black,1px 2px 3px #0008
+}
+#msNews header button:after{
+ content:"";position:absolute;right:11px;top:6px;width:24px;height:34px;border-radius:3px;
+ background:linear-gradient(#fff7e5,#fff7e5) center 5px/2px 8px no-repeat,
+ radial-gradient(circle at 50% 72%,transparent 2.75px,#ffecdc 3px 4px,transparent 4.3px),
+ linear-gradient(90deg,#44000055,transparent 10%,#fff1 45%,transparent 83%,#4600005e),
+ linear-gradient(#72170f 0%,#b72719 12%,#d63720 40%,#fd5834 68%,#fd7450 91%,#ffa680);
+ box-shadow:inset 1px 0 1px #ffb6a173,inset 0 2px 2px #4e080879,0 1px #8f1609,0 3px #5e130d,0 4px 2px 1px #000,0 1px 0 2px #070404,0 0 9px #fc493640
+}
+#msNews header button:hover:after{filter:brightness(1.13)}
+#msNews header button:active{box-shadow:none;transform:none}
+#msNews header button:active:after{transform:translateY(2px);box-shadow:inset 0 -4px 5px #41000091,0 -2px #822111,0 -3px #2e0d08,0 0 0 2px #080504;filter:brightness(.7)}
+#msNews header button:focus-visible{outline:0}#msNews header button:focus-visible:before{outline:1px solid #efc075;outline-offset:2px}
+#msNews header{padding-right:5px}
+@media(max-width:760px){#msNews header{padding-right:8px}#msNews header small{letter-spacing:.4px}}
+</style>
 </head>
 <body>
 <div id="studioBoard" translate="no" hidden></div>
 <div id="appView">
 <header class="top">
  <div class="pwr"><button type="button" class="rocker" id="pwr" aria-pressed="true" aria-label="메인 전원 끄기" title="메인 전원"><span>I</span><span>O</span></button><span class="pwtag" aria-hidden="true">POWER</span></div>
- <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.1</span>
+ <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.2</span>
  <nav class="vtabs" aria-label="작업 화면"><a href="#intro" data-v="intro">소개</a><a href="#quick" data-v="quick" aria-current="page">퀵 마스터</a><a href="#master" data-v="master">프로 마스터링</a><a href="#daw" data-v="daw">KRONIX DAW<span class="beta-tag">BETA</span></a><a href="#stems" data-v="stems">MIXBOX</a><a href="#analyze" data-v="analyze">곡 분석</a><a href="#tools" data-v="tools">오디오 도구</a><a href="#lyric" data-v="lyric">리릭비디오</a></nav>
  <div class="file" id="fileBox" hidden><b id="fname"></b><span id="finfo"></span><button type="button" class="fdel" id="fDel" aria-label="지금 곡 지우기" title="지금 곡 지우기">✕</button><span class="fdelq" id="fDelQ" hidden role="alertdialog" aria-label="곡 지우기 확인"><span>이 곡을 지울까요? 버전과 설정도 함께 사라져요.</span><button type="button" class="fdy" id="fDelY">지우기</button><button type="button" class="fdn" id="fDelN">취소</button></span></div>
  <div class="sp"></div>
@@ -14935,7 +15080,7 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
 <footer class="i8-foot"><div class="i8-wrap">
  <img data-ms-logo alt="" width="58" height="22">
  <span class="i8-fl"><a href="#board" class="board-link"><span class="i7k">소식·문의</span><span class="i7e" translate="no">Board</span></a><a href="#intro-devices"><span class="i7k">장비</span><span class="i7e" translate="no">Gear</span></a><a href="#help"><span class="i7k">도움말</span><span class="i7e" translate="no">Help</span></a><a href="#help-privacy"><span class="i7k">개인정보와 데이터</span><span class="i7e" translate="no">Privacy &amp; Data</span></a><a href="#help-licenses"><span class="i7k">라이선스</span><span class="i7e" translate="no">Licenses</span></a></span>
- <span class="i8-by">Master Studio · By Zusto</span><span class="i8-ver" translate="no">v8.1</span>
+ <span class="i8-by">Master Studio · By Zusto</span><span class="i8-ver" translate="no">v8.2</span>
 </div></footer>
 </section>
 <div class="ms-ph" data-for="pgQuick"><h1>퀵 마스터</h1><span class="ms-ph-m">MS-9000 MINI</span><p>곡을 넣고 목적을 고르면 마스터링까지 한 번에 끝납니다.</p></div>
@@ -16038,7 +16183,7 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
  <div class="devfoot"><span>MODEL MV-1 · SERIAL Nº 0401</span><span>CINEVA · VISUAL LYRIC ENGINE</span></div>
 </div>
 
-<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.1</span></footer>
+<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.2</span></footer>
 </div>
 <div id="helpView" hidden>
  <header class="top">
@@ -39644,6 +39789,8 @@ albumTone:'Aligns each track’s tonal balance toward the album average so the r
 // The support form has no local persistence. Only the author holds the receipt.
 function showStudioBoard(hash){
  const root=document.getElementById('studioBoard');
+ const newsTarget=root.dataset.newsTarget
+ delete root.dataset.newsTarget
  const dom=root.shadowRoot||root.attachShadow({mode:'open'});
  dom.onkeydown=e=>{if(e.target.matches('input,textarea,select'))e.stopPropagation()};
  const en=document.documentElement.lang==='en',t=(ko,english)=>en?english:ko;
@@ -39659,6 +39806,12 @@ function showStudioBoard(hash){
   <h2>${t('처음 오셨나요? 곡을 공개하기 전에 확인해요.','New here? Check your track before release.')}</h2>
   <div class="pin-links"><a href="#help">${t('3분 시작 가이드','3-minute guide')}</a><a href="#help-check">${t('등록 전 1분 체크','1-minute checklist')}</a><a href="#help-sound">${t('AI 음원 증상표','AI audio fixes')}</a><a href="#help-faq">${t('자주 묻는 질문','FAQ')}</a></div>
   <p>${t('최종 파일, 첫 음과 끝음, 가사, 후렴의 깨짐, 다른 곡과의 음량 차이를 확인해요. 시간이 없다면 클리핑 구간이 0곳인지 먼저 확인하세요.','Check the file, start and end, vocals, loud sections and volume against other tracks. Short on time? Check for zero clipped sections first.')}</p>
+  <details id="localGuide" ${newsTarget==='guide-local'?'open':''}><summary>${t('스마트 가이드 · 퀵과 프로에서 사용하기','Smart Guide · Quick and Pro')}</summary>
+   <p>${t('장비 전원을 켜고 상단 가이드를 ON으로 바꾸세요. 노브에 마우스를 올리거나 터치하면 조절 방향과 들어볼 포인트가 보여요. 빈 곳을 누르거나 Esc로 닫을 수 있어요.','Turn on the console and enable Guide at the top. Hover or touch a dial to see what to listen for. Tap elsewhere or press Esc to dismiss.')}</p>
+   <p>${t('퀵 마스터에서 곡을 연 뒤 목표 음량을 바꿔 보세요. 원곡의 평균 음량과 목표까지의 차이를 확인할 수 있어요. 드라이브를 올릴 때는 드럼 첫 타가 무뎌지는지 들어보세요.','Open a track in Quick and adjust the loudness target to see the gap from the original. Listen for softer drum attacks as you raise drive.')}</p>
+   <p>${t('프로에서 톤 EQ는 원곡과 선택한 장르 기준의 차이를, 스테레오 폭은 원곡의 좌우 상관도를 보여줘요. 수치는 원곡 분석값이에요. 설정을 바꾼 결과는 음량을 맞춰 비교하세요.','In Pro, Tone EQ compares the original with a genre reference. Width shows source correlation. These are source readings. Compare the result at matched loudness.')}</p>
+   <p>${t('가이드는 기기 안에서 작동해요. 곡을 전송하거나 설정을 자동으로 바꾸지 않아요.','The guide runs locally. It never uploads the track or changes your settings.')}</p>
+  </details>
   <details><summary>${t('기능별 개발 상태와 운영 원칙','Feature status and operating principles')}</summary>
    <dl>
     <dt>LIVE</dt><dd>MS-9000 · MS-9000 MINI (${t('퀵 마스터','Quick Master')}) · AVANTEK XDJ-MX4 · NOVIAN TE-4 · CINEVA MV-1</dd>
@@ -40058,16 +40211,21 @@ footer a:hover{color:var(--bd-gold-hi)}
    const value=await r.json();msg.textContent='';return value;
   }catch{msg.textContent=t('게시판에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.','Unable to reach the board. Check your connection and try again.');return null}
  }
+ if(newsTarget==='guide-local')requestAnimationFrame(()=>q('#localGuide')?.scrollIntoView({block:'center'}))
  if(!/^https?:$/.test(location.protocol)){
   box.innerHTML=`<a class="primary" href="https://masterstudio.work/#${view==='community'?'board-community':view==='write'?'board-write':view==='check'?'board-check':'board'}">${t('온라인 게시판 열기','Open online board')} ↗</a>`;return;
  }
  if(view==='news'){
   let offset=0,allRows=[],query='';
+  let pending=newsTarget&&newsTarget!=='guide-local'?newsTarget:null
   const renderRows=()=>{
    const filtered=window.BOARD_AI11.searchPublicPosts(allRows,query);
+   const targetIndex=pending?filtered.findIndex(row=>String(row.id)===pending):-1
    const head=`<div class="list-head"><span>${t('분류','Type')}</span><span>${t('제목','Title')}</span><span>${t('날짜','Date')}</span><span></span></div>`;
-   const listHtml=(filtered.length?head:'')+(filtered.map((r,i)=>`<details ${i?'':'open'}><summary><span class="kind ${esc(r.kind)}">${kinds[r.kind]||esc(r.kind)}</span><strong>${esc(en&&r.id==='v67'&&r.title==='v6.7 · 스튜디오 소식과 문의'?'v6.7 · Studio news and support':r.title)}</strong><time>${date(r)}</time></summary><div class="copy">${esc(en&&r.id==='v67'&&r.title==='v6.7 · 스튜디오 소식과 문의'?'Follow announcements and updates here. Send a private message and check the reply with your receipt code. Online AI limits reset at midnight KST.':r.body)}</div></details>`).join('')||`<p class="empty-comm">${query?t('검색어와 일치하는 공개 공지가 없습니다.','No matching public announcements.'):t('아직 게시된 소식이 없습니다.','No announcements yet.')}</p>`);
+   const listHtml=(filtered.length?head:'')+(filtered.map((r,i)=>`<details ${i===Math.max(0,targetIndex)?'open':''}><summary><span class="kind ${esc(r.kind)}">${kinds[r.kind]||esc(r.kind)}</span><strong>${esc(en&&r.id==='v67'&&r.title==='v6.7 · 스튜디오 소식과 문의'?'v6.7 · Studio news and support':r.title)}</strong><time>${date(r)}</time></summary><div class="copy">${esc(en&&r.id==='v67'&&r.title==='v6.7 · 스튜디오 소식과 문의'?'Follow announcements and updates here. Send a private message and check the reply with your receipt code. Online AI limits reset at midnight KST.':r.body)}</div></details>`).join('')||`<p class="empty-comm">${query?t('검색어와 일치하는 공개 공지가 없습니다.','No matching public announcements.'):t('아직 게시된 소식이 없습니다.','No announcements yet.')}</p>`);
    const listBox=q('#newsList');if(listBox)listBox.innerHTML=listHtml;
+   if(targetIndex>=0)listBox?.querySelector('details[open]')?.scrollIntoView({block:'start'})
+   pending=null
   };
   const load=async()=>{
    const result=await api('list',{offset});
@@ -40194,6 +40352,383 @@ footer a:hover{color:var(--bd-gold-hi)}
   draftReleaseNoteLocal
  };
 })();
+
+
+;(()=>{
+'use strict';
+// Each row pairs a control with listening guidance. No audio measurements are inferred.
+const tips=new Map()
+function add(ids,name,en,koBody,enBody,koEar,enEar){
+ for(const id of ids.split(' ')) tips.set(id,[[name,koBody,koEar],[en,enBody,enEar]])
+}
+add('qmKOut ezLoud loud tgtOut','목표 음량','Target loudness','−14에서 −11로 옮기면 더 큰 음량을 목표로 해요.','Moving from −14 to −11 targets a louder master.','후렴의 킥이 납작해지면 목표를 낮춰 비교해요.','If the chorus kick loses its punch, try a lower target.')
+add('qmKDrv','압축과 드라이브','Peak reduction','올리면 큰 소리가 더 눌리고 배음도 늘어요.','Turning up adds compression and harmonics.','스네어 첫 타가 무뎌지면 조금 낮춰 봐요.','Back off if the snare loses its initial crack.')
+add('qmCharSw qmFlavor','톤의 질감','Tone colour','같은 구절에서 투명한 톤과 따뜻한 톤을 비교해요.','Compare clean and warm tones over the same phrase.','목소리 끝의 숨소리가 자연스러운 쪽을 골라요.','Listen to the breath at the end of a vocal line.')
+add('qmModes','어디서 듣나요?','Playback destination','용도에 맞는 출발점을 골라요. 비교할 곡이 있으면 레퍼런스를 선택해요.','Pick a starting point for the release, or match a reference track.','목표 음량이 곡의 분위기와 맞는지 확인해요.','Check whether the loudness suits the mood.')
+add('qmGenre genres libOpenBtn','장르 선택','Genre','편곡과 리듬이 가장 가까운 장르부터 시작해요.','Start with the closest groove and arrangement.','저음과 목소리의 균형을 들어 보세요.','Compare the balance of bass and vocals.')
+add('qmDemo qmDrop openBtn2 emp','첫 곡 열기','Open a track','데모로 시작하거나 작업할 파일을 열어요.','Start with a demo or open your track.','조정 전 가장 큰 후렴을 한 번 기억해 두세요.','Listen to the loudest chorus before adjusting.')
+add('qmA qmB qmMatch match aab','음량 맞춰 비교','Level-matched A/B','음량 맞춤을 켜고 A 원본과 B 마스터를 오가세요.','Enable loudness matching and switch between A and B.','더 큰 쪽보다 가사와 드럼이 잘 들리는 쪽을 골라요.','Listen for vocal clarity and drum impact at equal levels.')
+add('qmD','차이 신호','Difference signal','처리 전후에 달라진 성분만 들어요.','Hear what changed between versions.','다시 A와 B로 돌아가 전체 곡에서 판단해요.','Return to A and B to judge the full mix.')
+add('qmSave save','파일 저장','Save a copy','처리 결과를 원본과 다른 이름으로 저장해요.','Save the result under a separate name.','첫 음과 마지막 잔향까지 다시 들어 보세요.','Check the first note and the final decay.')
+add('go qmReRun','마스터링 실행','Render master','설정을 바꿨다면 다시 처리해 결과를 확인해요.','Render again after changing settings.','같은 후렴을 원본과 번갈아 들어요.','Compare the same chorus with the original.')
+add('fixes','고칠 점','Corrections','가장 신경 쓰이는 증상 한 가지만 먼저 골라요.','Start with just the most distracting issue.','처리 전후에 다른 악기까지 약해지지 않았는지 들어요.','Check whether other instruments lost energy too.')
+add('s360Open s360Fold s360Depth s360DefMode','공간 효과의 깊이','Spatial depth','깊이를 올리면 좌우 움직임이 더 두드러져요.','Increase depth for more pronounced movement.','짧은 간주부터 들어 보고 중심 보컬의 위치를 확인해요.','Try an instrumental break and check the lead vocal position.')
+add('tcJumpBtn tcConsole','톤 캐릭터','Tone character','하나씩 켜고 강도를 올리며 음색을 비교해요.','Enable one character at a time and raise its blend.','같은 구절에서 목소리의 결을 비교해요.','Compare the texture of a single vocal phrase.')
+add('eq0 qmLo','저음의 무게','Bass weight','올리면 킥과 베이스가 묵직해지고 낮추면 가벼워져요.','Boost for weight or cut for a lighter low end.','킥이 칠 때 베이스 음정도 들리나요?','Can you follow the bass notes under the kick?')
+add('eq1','따뜻함 · 250 Hz','Warmth · 250 Hz','올리면 몸통이 두꺼워지고 낮추면 먹먹함이 줄 수 있어요.','Boost for body, cut to clear low-mid congestion.','목소리가 얇아지는 지점에서 조금 되돌려요.','Back off the cut if vocals start to sound thin.')
+add('eq2 qmMid','보컬 선명도','Presence','올리면 가사와 기타의 윤곽이 앞으로 나와요.','Boost to bring lyrics and guitars forward.','보컬만 바뀌지 않아요. 기타가 날카로워지는지도 들어요.','This affects the whole mix. Check the guitar edge too.')
+add('eq3 qmHi','공기감','Air','올리면 숨소리와 심벌의 잔향이 밝아져요.','Boost to brighten breath and cymbal tails.','하이햇이 모래처럼 거칠어지면 조금 낮춰요.','Back off if the hi-hat turns grainy.')
+add('resAmt resScan dynOut dyn','고음 거침 정리','Tame harshness','거슬리는 고음을 줄여요. 너무 강하면 생기가 줄 수 있어요.','Tame sharp peaks. Heavy reduction can dull the mix.','치찰음과 심벌의 끝을 함께 들어요.','Check both vocal consonants and cymbal tails.')
+add('cth','압축 시작점','Threshold','낮추면 더 작은 소리부터 압축돼요.','Lower to compress more of the signal.','후렴에서만 눌리는지 조용한 벌스도 눌리는지 비교해요.','Check if compression reaches the quiet verse too.')
+add('crt glue mb0 mb1 mb2','압축 비율','Compression ratio','비율을 높이면 기준을 넘는 큰 소리가 더 눌려요.','Higher ratios restrain peaks above the threshold.','후렴의 첫 박이 힘을 잃으면 비율을 낮춰 봐요.','Reduce the ratio if the downbeat loses impact.')
+add('cat','어택','Attack','시간이 짧을수록 압축이 빨리 걸려요.','Shorter times catch the start of a hit sooner.','킥의 첫 타를 살리려면 시간을 조금 늘려요.','Try a longer attack to preserve the kick onset.')
+add('crl','릴리스','Release','시간을 늘리면 압축이 천천히 풀려요.','Longer times let compression recover more slowly.','다음 박까지 소리가 눌린다면 시간을 줄여요.','Shorten if the next beat still sounds ducked.')
+add('cmx','압축 혼합','Compressor mix','올리면 압축된 쪽의 비중이 커져요.','Raise to blend in more compressed sound.','드럼과 보컬의 거리감을 비교해요.','Compare the distance between drums and vocals.')
+add('ckn','압축 경계','Knee','올리면 압축이 더 부드럽게 시작돼요.','Increase for a gentler transition into compression.','작은 발음에서 큰 발음으로 넘어가는 순간을 들어요.','Listen as a soft syllable becomes loud.')
+add('csc','저음 감지','Sidechain filter','올리면 컴프레서가 저음에 덜 반응해요.','Raise to make the compressor less sensitive to bass.','킥마다 목소리가 작아지는지 확인해요.','Does the voice dip on every kick?')
+add('cmk','보상 게인','Makeup gain','압축 뒤 줄어든 음량을 보충해요.','Restore level after compression.','음량을 맞춰 압축 전후를 비교해요.','Match levels before judging compression.')
+add('sat','배음','Saturation','올리면 질감이 진해지고 소리가 거칠어질 수 있어요.','Raise for more colour and potentially more grit.','긴 모음 끝이 갈라지면 줄여요.','Ease off if sustained vowels break up.')
+add('air','공기감 복원','Restore air','높이면 고역의 윤곽이 살아나요.','Raise to recover top-end detail.','치찰음이 튀면 고음 EQ와 함께 확인해요.','Check the high EQ too if consonants jump out.')
+add('tra','타격감','Attack shape','올리면 드럼 첫 타가 또렷해지고 낮추면 부드러워져요.','Raise for sharper hits or lower for softer attacks.','스네어와 함께 순간 피크도 확인해요.','Check peak levels as well as the snare.')
+add('trs','여운','Sustain','올리면 첫 타 뒤에 남는 소리가 강조돼요.','Raise to emphasise the tail of a hit.','다음 박을 덮는다면 줄여요.','Reduce if the tail masks the next beat.')
+add('wid qmWid','스테레오 폭','Stereo width','100%를 기준으로 올리면 넓어지고 내리면 중앙에 모여요.','Above 100% spreads the sides. Below it narrows the field.','모노로 들어도 기타와 코러스가 남는지 확인해요.','Check if guitars and backing vocals survive in mono.')
+add('spc amb ambT','공간의 크기','Ambience','공간을 더하면 악기가 멀리 느껴질 수 있어요.','More space can push instruments further back.','가사가 잔향에 묻히지 않는지 들어요.','Check whether the words get lost in the tail.')
+add('ambD','잔향 시작','Pre-delay','늘리면 첫 소리와 잔향 사이가 벌어져요.','Increase the gap between the direct sound and its reflections.','발음과 잔향이 따로 튀지 않는지 확인해요.','Check for a distracting echo after consonants.')
+add('mono monoOut','저음 모노','Mono bass','낮은 대역을 중앙에 모아요.','Centre the low end.','베이스의 크기와 중심을 비교해요.','Compare bass weight and focus.')
+add('tp tpOut','트루 피크 상한','True peak ceiling','더 낮게 잡으면 출력 최고점에 여유가 생겨요.','Lower the ceiling to leave more headroom.','저장 후 가장 큰 구간에서 깨짐을 확인해요.','Check the loudest section after export.')
+add('ig','입력 게인','Input gain','올리면 리미터에 더 큰 신호가 들어가요.','Raise to drive the limiter harder.','드럼이 눌리면 감쇄 미터를 보며 줄여요.','If drums flatten, ease off and watch gain reduction.')
+add('otr','출력 트림','Output trim','처리 뒤 최종 음량을 낮춰요.','Reduce the final level after processing.','이미 눌린 타격감은 입력 쪽에서 조정해요.','To recover lost punch, revisit the input instead.')
+add('clip','소프트 클립','Soft clipping','높이면 순간 피크를 더 둥글게 깎아요.','Round off more of each transient peak.','킥이 지직거리면 줄여요.','Back off if kicks start to crackle.')
+add('st1','타격음 여유','Transient headroom','타격음을 얼마나 남길지 정해요.','Adjust how much of each transient is retained.','스네어 첫 타와 피크를 같이 확인해요.','Compare snare attack and peak readings.')
+add('limLink','좌우 연동','Stereo link','높이면 좌우가 더 함께 눌려요.','Raise to limit both channels more closely together.','큰 소리에서 보컬 중심이 흔들리는지 들어요.','Check whether loud hits shift the centre.')
+add('hpf','저역 차단','High-pass','올릴수록 더 많은 저음이 줄어요.','Raise the cutoff to remove more bass.','베이스의 무게가 사라지면 낮춰요.','Lower if the bass loses weight.')
+add('lpf','고역 차단','Low-pass','낮출수록 더 많은 고음이 줄어요.','Lower the cutoff to remove more treble.','심벌 여운이 사라지면 높여요.','Raise if cymbal tails disappear.')
+add('ds dsf','치찰음 제어','De-essing','주파수로 위치를 찾고 감쇄량으로 세기를 조절해요.','Choose the frequency, then adjust reduction.','발음이 새거나 흐려지면 감쇄를 줄여요.','Reduce processing if speech starts to lisp.')
+add('vI qmI','평균 체감 음량','Integrated LUFS','곡 전체에서 느껴지는 음량이에요. −11은 −14보다 커요.','Overall perceived loudness. −11 is louder than −14.','비교할 때는 두 곡의 음량을 맞춰요.','Compare tracks at matched loudness.')
+add('vTP qmTP','순간 최고점','True peak','0 dBTP에 가까울수록 여유가 적어요.','Closer to 0 dBTP means less headroom.','파일 변환 전에 피크 여유를 확인해요.','Leave headroom before encoding.')
+add('vLRA qmLRA','구간별 음량 차이','Loudness range','값이 크면 조용한 곳과 큰 곳의 차이가 커요.','Higher values suggest greater loudness contrast.','벌스에서 후렴으로 넘어갈 때의 대비를 들어요.','Listen to the transition into the chorus.')
+add('qmPLR','피크와 평균의 차이','Peak to loudness','평균 음량 위에 순간 피크가 얼마나 남는지 보여줘요.','Shows peak level relative to average loudness.','숫자와 함께 실제 드럼의 타격감을 확인해요.','Check the attack of the drums too.')
+const bands=['31','63','125','250','500','1k','2k','4k','8k','16k']
+bands.forEach((f,i)=>add('gq'+i,f+' Hz',f+' Hz','올리면 이 대역이 강조되고 내리면 뒤로 물러나요.','Lift to emphasise this band or lower to soften it.', ['깊은 진동','킥의 무게','베이스의 몸통','중저음의 울림','상자 같은 울림','보컬의 중심','가사의 윤곽','스네어의 날','치찰음','심벌의 여운'][i]+'에 집중해요.', 'Listen for '+['sub rumble','kick weight','bass body','low-mid buildup','boxiness','vocal body','word definition','snare attack','sibilance','cymbal tails'][i]+'.'))
+add('proAiDirForm qmAiDirForm','AI 디렉터','AI Director','원하는 소리를 한 문장으로 적고 미리 보기를 확인해요.','Describe your sound in one sentence and check the preview.','예를 들어 “목소리는 또렷하게, 저음은 그대로”처럼 적어 보세요.','Try “Clearer vocals, keep the bass as it is”.')
+add('refBtn refLm','레퍼런스 비교','Reference','비슷한 편곡의 곡을 골라 기준으로 삼아요.','Pick a track with a similar arrangement.','목소리와 킥의 상대적인 크기를 들어요.','Compare the voice against the kick.')
+add('norm','음량 정규화','Normalisation','켜면 목표 음량에 맞추고 끄면 원래 크기를 기준으로 해요.','Enable for target loudness or disable to retain the original level.','원본이 이미 크면 무리해서 더 키우지 않아도 돼요.','A loud source may not need extra gain.')
+
+const $=s=>document.querySelector(s), en=()=>document.documentElement.lang==='en', t=(a,b)=>en()?b:a
+const key='masterstudio.listeningGuide'
+let hoverPending,trackTimer,on=false,active,timer,frame,drag=false,previous
+function update(){
+ cancelAnimationFrame(frame)
+ frame=requestAnimationFrame(()=>{
+  if(!active)return
+  if($(active.quick?'#qmPwr':'#pwr').getAttribute('aria-pressed')!=='true'||!active.box.isConnected||!active.box.getClientRects().length)return closeTip()
+  content()
+ })
+}
+const change=new MutationObserver(update)
+try{on=localStorage.getItem(key)==='1'}catch{}
+const tip=document.createElement('aside')
+tip.setAttribute('translate','no');tip.id='mgTip';tip.hidden=true;tip.setAttribute('role','tooltip')
+tip.innerHTML='<div class="mgTop"><i></i> GUIDE <span></span></div><div class="mgName"><b></b><strong></strong></div><div class="mgTrack"><u></u></div><p></p><div class="mgListen"><b></b><div></div></div>'
+document.body.append(tip)
+const bars=[]
+function refresh(){
+ closeTip()
+ for(const bar of bars){
+  const sw=bar.querySelector('button')
+  sw.setAttribute('aria-pressed',on)
+  sw.setAttribute('aria-label',t('가이드 모드','Guide mode'))
+  sw.querySelector('b').textContent=t('가이드','GUIDE')
+  sw.querySelector('span').textContent=on?'ON':'OFF'
+  bar.querySelector('small').textContent=on?t('노브에 마우스를 올리거나 터치해 보세요','Hover or touch a control'):t('소리가 어떻게 바뀔까요?','What changes in the sound?')
+ }
+}
+for(const sel of ['#qmChassis','#pgMaster .shell']){
+ const bar=document.createElement('div')
+ bar.setAttribute('translate','no');bar.className='mgRail'
+ bar.innerHTML='<button type="button"><i></i><b></b><em></em><span></span></button><small></small><div>LISTENING GUIDE</div>'
+ $(sel).before(bar);bars.push(bar)
+ bar.querySelector('button').onclick=()=>{on=!on;try{localStorage.setItem(key,on?'1':'0')}catch{}refresh()}
+}
+refresh()
+new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+function find(el){
+ if(!on||!(el instanceof Element)||el.closest('.mgRail'))return
+ const root=el.closest('#pgMaster,#pgQuick')
+ if(!root)return
+ const quick=root.id==='pgQuick'
+ if($(quick?'#qmPwr':'#pwr').getAttribute('aria-pressed')!=='true')return
+ const box=el.closest('.kk,.gb,.qm-sl,.tc-card,.qvm,.rd>div,.sw,.qm-mode,.qm-pills,.seg,.kn')
+ const input=box?.querySelector('input,select,output,svg[id],b[id]')
+ const id=input?.id||input?.name
+ const card=el.closest('.tc-card')
+ if(card)return {box:card,id:'tcConsole',input:card.querySelector('.tc-rng'),quick,card}
+ if(tips.has(id))return {box,id,input,quick}
+ for(let node=el;node&&node!==root;node=node.parentElement){
+  if(tips.has(node.id)&&node.id!=='tcConsole')return {box:node,id:node.id,input:node,quick}
+ }
+}
+// Read only the active track's completed analysis. Never process PCM inside a UI event.
+function sourceAdvice(id,r){
+ const track=T[cur],a=S.oA
+ if(!track||!S.orig||track.buf!==S.orig||!a||track.oA!==a||S.blocked||
+    !Number.isFinite(a.lufs)||a.lufs<=-69)return
+ const num=Number(r.getAttribute('aria-valuenow')??r.value)
+ const signed=v=>(v>=0?'+':'')+v.toFixed(1)
+ const pair=(metric,msg)=>[t('원곡','Source')+'  ·  '+metric,msg]
+ const plr=a.tp-a.lufs
+ const dense=plr<8||(Number.isFinite(a.lra)&&a.lra<4.5)
+ if(['qmKOut','tgtOut','loud','ezLoud','norm','go','qmReRun'].includes(id)){
+  const delta=tgt()-a.lufs
+  if(!Number.isFinite(delta))return
+  const metric=a.lufs.toFixed(1)+' LUFS'
+  if(!$('#norm').checked)return pair(metric,t('정규화가 꺼져 있어요. 목표 음량보다 피크 여유를 먼저 확인해요.','Normalisation is off. Check peak headroom first.'))
+  const gap=t('목표까지 ','Target gap ')+signed(delta)+' LU. '
+  return pair(metric,gap+(delta>0&&dense?t('강약이 작은 편이라 드럼이 눌리면 목표를 낮춰요.','Limited dynamics. Lower the target if drums flatten.'):delta>3?t('후렴의 첫 박이 약해지면 목표를 낮춰요.','Lower the target if the chorus loses impact.'):t('같은 음량으로 맞춰 보컬과 킥을 비교해요.','Compare voice and kick at matched loudness.')))
+ }
+ if(['wid','qmWid','spc','s360Depth','s360Open','s360Fold','mono','monoOut','amb','ambD','s360DefMode'].includes(id)){
+  if(S.orig.numberOfChannels===1)return pair(t('모노','Mono'),t('원곡에 좌우 차이가 없어요. 폭만 넓혀서는 변화가 작을 수 있어요.','No side signal in the source. Width alone may have little effect.'))
+  if(!Number.isFinite(a.corr))return
+  const wider=(id==='wid'||id==='qmWid')&&num>100
+  return pair(t('좌우 상관도 ','Correlation ')+a.corr.toFixed(2),a.corr<0.35?
+   (wider?t('좌우 차이가 이미 커요. 폭을 100%로 되돌려 모노에서도 비교해요.','Low correlation. Compare at 100% width in mono.'):t('모노에서 악기가 약해지는지 먼저 들어요.','Check for instruments disappearing in mono.')):
+   a.corr>0.9?t('중앙에 모인 편이에요. 폭을 바꿔도 보컬이 중앙에 있는지 들어요.','Centred source. Check the lead stays centred.'):t('공간감을 바꾼 뒤 모노에서도 코러스가 남는지 들어요.','Check backing vocals in mono after adjusting space.'))
+ }
+ if(['ig','otr','tp','tpOut','clip','limLink','st1','qmSave','save','vTP'].includes(id)&&Number.isFinite(a.tp)){
+  return pair(a.tp.toFixed(1)+' dBTP',a.tp>=0?t('원곡 피크가 0 이상이에요. 입력을 더 올리기 전에 왜곡을 확인해요.','Peaks reach 0 or higher. Check for distortion before boosting.'):
+   id==='ig'&&num>0&&a.tp+num>Number($('#tp').value)?t('입력을 올리면 리미터가 더 작동할 수 있어요. 킥을 원본과 비교해요.','Added gain may drive limiting. Compare kick attack.'):t('처리한 파일의 최고점도 따로 확인해요.','Check the rendered peak separately.'))
+ }
+ if(['qmKDrv','crt','cth','ckn','cmx','cat','crl','csc','cmk','glue','sat','tra','trs','mb0','mb1','mb2','tcConsole','qmFlavor','qmCharSw','qmMatch','match','aab','qmA','qmB'].includes(id)&&Number.isFinite(plr)){
+  const strong=id==='qmKDrv'&&num>70||['glue','crt','mb0','mb1','mb2'].includes(id)&&num>=2
+  const metric=plr>=8&&dense?'LRA '+a.lra.toFixed(1)+' LU':'PLR '+plr.toFixed(1)+' dB'
+  return pair(metric,dense?(strong?t('강약이 작고 압축 설정도 강해요. 강도를 낮춰 첫 박을 비교해요.','Limited dynamics and strong compression. Back off and compare the downbeat.'):t('강약이 작은 편이에요. 드럼 첫 타가 더 약해지지 않는지 들어요.','Limited dynamics. Listen for softened drum attacks.')):t('후렴의 첫 박과 잔향이 원본처럼 구분되는지 들어요.','Check the downbeat still stands out from the tail.'))
+ }
+ const groups={eq0:[1,2],qmLo:[1,2],eq1:[3,4],eq2:[6,7],qmMid:[6,7],eq3:[8,9],qmHi:[8,9],air:[8,9],ds:[7,8],resAmt:[7,8],dyn:[7,8],dynOut:[7,8]}
+ const indices=/^gq\d$/.test(id)?[+id[2]]:groups[id]
+ if(!indices||!a.bands||!indices.every(k=>Number.isFinite(a.bands[k])))return
+ const shape=autoShape()
+ const diff=indices.reduce((sum,k)=>sum+a.bands[k]-shape.b[k],0)/indices.length
+ if(!Number.isFinite(diff))return
+ const metric=indices.map(k=>bands[k]).join('–')+' Hz  ·  '+signed(diff)+' dB'
+ const cut=['ds','resAmt','dyn','dynOut'].includes(id)
+ const high=diff>shape.tol,low=diff< -shape.tol
+ const advice=high&&!cut&&num>0?t('장르 기준보다 이미 많아요. 더 올리기 전 낮춘 소리도 비교해요.','Above genre reference. Compare a lower setting before boosting.'):
+ low&&(cut||num<0)?t('장르 기준보다 적어요. 더 줄이면 소리가 얇아질 수 있어요.','Below genre reference. Further cuts may thin the mix.'):
+ high?t('장르 기준보다 많아요. 조금 줄여 다른 악기가 잘 들리는지 확인해요.','Above genre reference. Try a small cut and check clarity.'):
+ low?t('장르 기준보다 적어요. 원래 음색이 자연스러우면 그대로 두세요.','Below genre reference. Keep it if the tone feels natural.'):
+ t('장르 기준에 가까워요. 작은 폭으로 바꿔 같은 구절을 비교해요.','Near genre reference. Compare small changes on one phrase.')
+ return pair(metric,advice)
+}
+
+function content(){
+ const {id,input:r,box,quick,card}=active
+ const [name,body,ear]=tips.get(id)[+en()]
+ let label=card?.querySelector('.tc-card-name b')?.textContent||name
+ let desc=card?.querySelector('p')?.textContent||body, listen=ear, value='',part=null
+ if(r?.type==='range'||/^qmK/.test(id)){
+  const mini=id.startsWith('qmK')
+  const num=Number(mini?r.getAttribute('aria-valuenow'):r.value)
+  const low=Number(mini?r.getAttribute('aria-valuemin'):r.min),high=Number(mini?r.getAttribute('aria-valuemax'):r.max)
+  part=(num-low)/(high-low)
+  value=mini?$('#'+id+'V').textContent:card?num+'%':/^gq\d$/.test(id)?num+' dB':box.querySelector('output')?.textContent||String(num)
+  if(/^mb\d/.test(id))label=[t('저역','Low'),t('중역','Mid'),t('고역','High')][+id[2]]+' · '+name
+  const tone=['eq0','eq1','eq2','eq3'].indexOf(({qmLo:'eq0',qmMid:'eq2',qmHi:'eq3'})[id]||id)
+  if(tone>=0&&num!==0){
+   const changes=[
+    [t('킥과 베이스가 가벼워질 수 있어요.','The kick and bass may sound leaner.'),t('킥과 베이스에 무게가 더해져요.','The kick and bass gain weight.')],
+    [t('먹먹함이 줄지만 목소리도 얇아질 수 있어요.','Less mud, but vocals may thin out.'),t('목소리와 악기의 몸통이 두터워져요.','Vocals and instruments gain body.')],
+    [t('목소리와 기타가 뒤로 물러날 수 있어요.','Vocals and guitars may recede.'),t('가사와 기타의 윤곽이 앞으로 나와요.','Lyrics and guitars come forward.')],
+    [t('심벌과 숨소리가 한결 부드러워져요.','Cymbals and breath sound softer.'),t('숨소리와 심벌의 잔향이 밝아져요.','Breath and cymbal tails sound brighter.')]
+   ]
+   desc=changes[tone][+(num>0)]
+   if(num<0)listen=[t('킥의 중심이 약해지면 조금 올려요.','Raise a little if the kick sounds hollow.'),ear,t('가사가 반주에 묻히면 조금 되돌려요.','Ease the cut if words get buried.'),t('잔향이 너무 빨리 사라지는 느낌이면 조금 올려요.','Raise a little if tails seem to disappear.')][tone]
+   if(num>=3&&tone===3)listen=t('강한 고역 강조예요. ㅅ 발음과 하이햇이 찌르면 조금 낮춰요.','Strong boost. Ease off if consonants or hats sting.')
+  }
+  if(id==='wid'||id==='qmWid')desc=num===100?body:num>100?t('기준보다 좌우가 넓어요. 올릴수록 양옆의 악기가 강조돼요.','Wider than neutral. Raising emphasises the sides.'):t('기준보다 중앙에 모여요. 올리면 다시 넓어져요.','Narrower than neutral. Raise to spread the mix.')
+  if(id==='qmKDrv')desc=num<35?t('가벼운 압축 구간이에요. 올리면 소리가 더 단단해져요.','Light compression. Raise for a denser sound.'):num>70?t('강한 압축 구간이에요. 배음도 함께 늘어요.','Strong compression with extra harmonics.'):body
+  if(id==='qmKOut'&&num>=-10)listen=t('큰 음량이 목표예요. 드럼이 눌리면 한 단계 낮춰요.','A loud target. Step down if drums flatten.')
+  if(id==='crt'&&num===1)desc=t('1 대 1에서는 비율에 의한 압축이 없어요.','At unity ratio there is no ratio compression.')
+  if(id==='cat'&&num<10)listen=t('빠른 어택이에요. 드럼 첫 타가 남는지 들어요.','Fast attack. Check the leading edge.')
+  if(id==='ig'&&num>0)listen=t('감쇄량이 늘면 킥의 첫 타를 원본과 비교해요.','If reduction increases, compare the first kick with the original.')
+  if(card&&!card.querySelector('.tc-chk')?.checked)value='OFF'
+ }
+ if(['vI','vTP','vLRA'].includes(id)){
+  const readout=parseFloat(r.textContent)
+  if(Number.isFinite(readout)){
+   value=readout+({vI:' LUFS',vTP:' dBTP',vLRA:' LU'})[id]
+   if(id==='vTP'&&readout>=0)listen=t('미터가 0 dBTP 이상이에요. 출력과 피크 상한을 확인해요.','Meter reads 0 dBTP or higher. Check output and ceiling.')
+  }
+ }
+ let heading=t('들어볼 포인트','LISTEN FOR')
+ if(box.closest('.mod.off'))listen=t('현재 이 모듈은 꺼져 있어요.','This module is bypassed.')
+ else if(box.matches('.kk')&&document.body.classList.contains('simple')&&!box.closest('.free'))listen=t('직접 조절하려면 세부 조절을 켜세요.','Switch to advanced mode to adjust this dial.')
+ else {
+  const advice=sourceAdvice(id,r)
+  if(advice){heading=advice[0];listen=advice[1]}
+ }
+ const sig=[id,label,desc,listen,value,part,heading].join('|')
+ if(sig===previous)return
+ previous=sig
+ tip.querySelector('.mgTop span').textContent=quick?'MS-9000 MINI':card?'TC-64':'MS-9000'
+ tip.querySelector('.mgName b').textContent=label
+ tip.querySelector('strong').textContent=value
+ tip.querySelector('.mgTrack').hidden=!Number.isFinite(part)||value==='OFF'
+ tip.querySelector('u').style.left=(part*100)+'%'
+ tip.querySelector('p').textContent=desc
+ tip.querySelector('.mgListen b').textContent=heading
+ tip.querySelector('.mgListen div').textContent=listen
+ place()
+}
+function place(){
+ const a=active.box.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight
+ let x=a.right+15,y=a.top+(a.height-h)/2
+ if(x+w>innerWidth-10)x=a.left-w-15
+ if(x<10||innerWidth<650){
+  x=(a.left+a.right-w)/2
+  y=a.top>h+72?a.top-h-12:a.bottom+12
+  if(y+h>innerHeight-8)y=a.top-h-12
+ }
+ tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x))+'px'
+ tip.style.top=Math.max(8,Math.min(innerHeight-h-8,y))+'px'
+}
+function closeTip(){
+ hoverPending=null;clearInterval(trackTimer);change.disconnect();clearTimeout(timer);cancelAnimationFrame(frame)
+ if(!active)return
+ active.box.classList.remove('mgLit')
+ if(active.title!=null)active.owner.title=active.title
+ if(active.input?.getAttribute('aria-describedby')==='mgTip')active.input.removeAttribute('aria-describedby')
+ active=null;previous=null;tip.hidden=true
+}
+function show(item){
+ if(!item||!item.box.isConnected||!on||!item.box.getClientRects().length)return closeTip()
+ hoverPending=null;clearTimeout(timer)
+ if(active?.box===item.box)return content()
+ closeTip();active=item
+ const owner=item.box.querySelector('.kd[title]')||item.box.closest('[title]')
+ if(owner){item.owner=owner;item.title=owner.title;owner.removeAttribute('title')}
+ if(!item.input?.hasAttribute('aria-describedby'))item.input?.setAttribute('aria-describedby','mgTip')
+ item.box.classList.add('mgLit');tip.hidden=false
+ content()
+ // Refresh only while visible, including analysis completion without a control event.
+ trackTimer=setInterval(update,350)
+ change.observe(item.box,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-valuenow','aria-pressed']})
+
+}
+// Reopen after scrolling when the pointer stays over the same element.
+document.addEventListener('pointermove',e=>{
+ if(!on||active||hoverPending||drag||e.pointerType==='touch')return
+ const item=find(e.target)
+ if(item){
+  hoverPending=item.box
+  timer=setTimeout(()=>{hoverPending=null;if(item.box.matches(':hover'))show(item)},230)
+ }
+},true)
+document.addEventListener('pointerover',e=>{
+ if(!on||drag||e.pointerType==='touch')return
+ const item=find(e.target)
+ clearTimeout(timer)
+ if(item&&active?.box===item.box)return
+ closeTip()
+ if(item){
+  hoverPending=item.box
+  timer=setTimeout(()=>{hoverPending=null;if(item.box.matches(':hover'))show(item)},230)
+ }
+},true)
+document.addEventListener('pointerdown',e=>{
+ if(!on)return
+ const item=find(e.target)
+ drag=!!item;show(item)
+},true)
+for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,e=>{
+ drag=false
+ if(active&&e.pointerType==='touch')timer=setTimeout(closeTip,4800)
+},true)
+for(const event of ['input','change','pointerup'])document.addEventListener(event,()=>{if(active)update()},true)
+document.addEventListener('focusin',e=>{if(on&&!drag)show(find(e.target))})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTip()},true)
+document.addEventListener('scroll',()=>{if(!drag)closeTip()},true)
+for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{drag=false;closeTip()})
+})();
+
+
+;(()=>{
+ const key='ms.news.opened',quiet='ms.news.until'
+ const intro=()=>['','#intro'].includes(location.hash)&&!document.querySelector('#pgIntro').hidden
+ async function start(){
+  if(!intro()||!window.HTMLDialogElement?.prototype.showModal)return
+  try{if(sessionStorage.getItem(key)||Number(localStorage.getItem(quiet))>Date.now())return}catch{}
+  const ac=new AbortController()
+  const cancel=()=>ac.abort()
+  const events=['keydown','pointerdown','wheel','touchstart','hashchange']
+  for(const ev of events)window.addEventListener(ev,cancel,{capture:true,signal:ac.signal})
+  const timeout=setTimeout(cancel,4000)
+  let items=[]
+  try{
+   const response=await fetch('https://masterstudio-ai.shinil5858.workers.dev/hub/list',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"offset":0}',signal:ac.signal,credentials:'omit'})
+   if(!response.ok)throw Error()
+   const rows=(await response.json()).rows
+   if(!Array.isArray(rows)||ac.signal.aborted||!intro())return
+   items=rows.filter(r=>r&&['notice','update'].includes(r.kind)&&!r.private&&!r.receipt&&typeof r.title==='string'&&typeof r.body==='string').sort((a,b)=>new Date(b.created)-new Date(a.created))
+  }catch{if(ac.signal.aborted||!intro())return}finally{clearTimeout(timeout);cancel()}
+  if(document.querySelector('dialog[open]'))return
+  const t=(a,b)=>document.documentElement.lang==='en'?b:a
+  const dlg=document.createElement('dialog')
+  dlg.id='msNews';dlg.setAttribute('aria-labelledby','msNewsTitle');dlg.setAttribute('translate','no')
+  dlg.innerHTML=`<header><small>MASTER STUDIO　 /　 NEWS</small><button type="button" aria-label="${t('닫기','Close')}" autofocus></button></header>
+  <h2 id="msNewsTitle">${t('공지와 업데이트','News & updates')}</h2>
+  <section><small>SMART GUIDE　 /　 MS-9000 + MINI</small>
+   <h3>${t('노브를 돌리며 소리의 변화를 배워요','Learn as you turn the dials')}</h3>
+   <ul>
+    <li>${t('퀵·프로 상단에서 가이드를 켜세요.','Enable Guide in Quick or Pro.')}</li>
+    <li>${t('노브를 가리키거나 터치해 역할을 확인해요.','Hover or touch a dial to see what it does.')}</li>
+    <li>${t('곡을 열면 원곡 분석과 설정에 맞춰 조언이 바뀌어요.','Load a track for advice based on its analysis and your settings.')}</li>
+   </ul>
+  </section><nav></nav>
+  <a href="#board">${t('게시판에서 자세히 보기','Read the full guide on the board')}　→</a>
+  <footer><label><input type="checkbox">${t('오늘은 그만 보기','Hide for today')}</label><button type="button">♡　${t('후원하기','Support')}</button></footer>`
+  function openPost(id){
+   const board=document.getElementById('studioBoard')
+   if(board)board.dataset.newsTarget=String(id)
+   dlg.close()
+  }
+  for(const kind of ['update','notice']){
+   const item=items.find(row=>row.kind===kind)
+   if(!item)continue
+   const link=document.createElement('a')
+   link.href='#board'
+   link.innerHTML='<span></span><b></b><span>›</span>'
+   link.querySelector('span').textContent=kind==='notice'?t('공지','Notice'):t('업데이트','Update')
+   link.querySelector('b').textContent=item.title.replace(/^MASTER STUDIO\s+/i,'')
+   link.onclick=()=>openPost(item.id??'')
+   dlg.querySelector('nav').append(link)
+  }
+  const support=document.getElementById('introSupBtn')
+  const btn=dlg.querySelector('footer button')
+  btn.hidden=!support||support.hidden
+  btn.onclick=()=>{dlg.close();support.click()}
+  dlg.querySelector('header button').onclick=()=>dlg.close()
+  dlg.querySelector(':scope > a').onclick=()=>openPost('guide-local')
+  dlg.onclick=e=>{
+   if(e.target!==dlg)return
+   const rect=dlg.getBoundingClientRect()
+   if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dlg.close()
+  }
+  const leave=()=>dlg.close()
+  dlg.onclose=()=>{
+   if(dlg.querySelector('input').checked){
+    const day=new Date();day.setHours(24,0,0,0)
+    try{localStorage.setItem(quiet,String(+day))}catch{}
+   }
+   window.removeEventListener('hashchange',leave)
+   dlg.remove()
+  }
+  document.body.append(dlg);dlg.showModal()
+  window.addEventListener('hashchange',leave)
+  try{sessionStorage.setItem(key,'1')}catch{}
+ }
+ if(document.readyState==='complete')start()
+ else window.addEventListener('load',start,{once:true})
+})()
 
 }</script>
 <dialog id="aiConsent" class="aicon" aria-labelledby="aiConT">
