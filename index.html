@@ -14235,6 +14235,123 @@ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] 
  &#m8 .cmp-scope {box-shadow:var(--hw-lip)}
 }
 </style>
+<style id="creator-guide">/* Creator guide */
+#pgIntro.i8 .guide-entry,#helpView .guide-links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#pgIntro.i8 .guide-entry a,#helpView .guide-links a{display:inline-flex;align-items:center;padding:8px 12px;border:1px solid var(--ms-line,#353a44);border-radius:5px;background:var(--ms-s1);color:var(--ms-acc);text-decoration:none;font:600 14px/1.4 var(--ms-font)}
+#pgIntro.i8 .guide-entry a:hover,#helpView .guide-links a:hover{border-color:var(--ms-acc)}
+#helpView .creator{margin:0 0 32px;scroll-margin-top:72px;word-break:keep-all;overflow-wrap:anywhere}
+#helpView .creator :is(h1,h3,p,li,td,th,summary,dd){word-break:keep-all;overflow-wrap:anywhere}
+#helpView .creator .card h3{margin:6px 0}
+#helpView .creator .card p{margin:0}
+#helpView .creator .card small,#helpView .creator dt{color:var(--ms-acc);letter-spacing:.04em}
+#helpView .creator dd{margin:4px 0 14px;line-height:1.65}
+#helpView .creator details,#helpView .ear-list{background:var(--ms-s1);border:1px solid var(--ms-line,#343944);border-radius:6px;padding:0 16px;margin:8px 0}
+#helpView .creator summary,#helpView .ear-list label{padding:13px 0;cursor:pointer;line-height:1.6;color:var(--ms-t1)}
+#helpView .ear-list label{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--ms-line,#343944)}
+#helpView .ear-list input{margin:0;flex:none;width:17px;height:17px;accent-color:var(--ms-acc);align-self:flex-start;margin-top:4px}
+#helpView .ear-list .tb{margin:10px 0}
+#helpView .sound-map{table-layout:fixed;width:100%;min-width:0;border-collapse:collapse;background:var(--ms-s1)}
+#helpView .sound-map :is(th,td){padding:12px;text-align:left;vertical-align:top;border:1px solid var(--ms-line,#343944);white-space:normal;line-height:1.65;font-size:15px}
+#helpView .sound-map th{color:var(--ms-t1)}
+#helpView .sound-map thead{background:var(--ms-s2)}
+#helpView .sound-map th:first-child{width:23%}
+#helpView .sound-map a{display:inline-block;margin-bottom:4px}
+@media(max-width:760px){
+ #pgIntro.i8 .guide-entry{justify-content:center}
+ #helpView .doc .creator h1{font-size:26px!important}
+ #helpView .sound-map :is(th,td){padding:8px 6px;font-size:14px;line-height:1.55}
+ #helpView .sound-map th:first-child{width:25%}
+}
+/* Printed legends and cast keycaps */
+#helpView,#pgIntro.i8 .guide-entry{
+ --guide-cap:linear-gradient(178deg,#3c3b39,#2b2b2b 42%,#222224 98%);
+ --guide-raised:inset 0 1px #ffffff42,inset 0 -2px #07070680,0 0 0 1px #080808,0 2px 0 #050505,0 4px 4px #0009;
+ --guide-well:inset 0 2px 6px #000c,0 1px #ffffff30,0 0 0 1px #050505;
+ --guide-alloy:repeating-linear-gradient(0deg,#ffffff04 0 1px,transparent 1px 3px),linear-gradient(115deg,#302f2d,#1a1a1b 65%,#242425);
+ --guide-serial:600 11px/1.35 ui-monospace,monospace;
+}
+#pgIntro.i8 .guide-entry,#helpView .creator .guide-links{gap:7px}
+#pgIntro.i8 .guide-entry a,#helpView .creator .guide-links a{
+ color:#f4eee4!important;background:var(--guide-cap);box-shadow:var(--guide-raised);border:0;border-radius:4px;
+ min-height:42px;line-height:1.35;font-size:13px;padding:8px 12px;justify-content:center;text-shadow:0 1px 2px #000;transition:translate 80ms,filter 80ms}
+#pgIntro.i8 .guide-entry a:hover,#helpView .creator .guide-links a:hover{filter:brightness(1.22)}
+#pgIntro.i8 .guide-entry a:active,#helpView .creator .guide-links a:active{translate:0 2px;box-shadow:var(--guide-well)}
+#pgIntro.i8 .guide-entry a:before{content:"";height:10px;width:3px;border-radius:1px;margin-right:8px;background:var(--ms-acc);box-shadow:0 0 0 1px #15110c}
+#pgIntro.i8 .guide-entry a+a:before{background:#89c5d8}
+#helpView .guide-strip{display:flex;align-items:center;gap:12px;font:var(--guide-serial);letter-spacing:.14em;color:var(--ms-acc)}
+#helpView .guide-strip i{height:1px;flex:1;background:linear-gradient(90deg,#907446,#554732)}
+#helpView .guide-strip span{color:#beb6a8}
+#helpView .doc #help-guide h1{letter-spacing:-.045em!important;margin:15px 0 18px!important}
+#helpView #help-guide h1+.guide-links{padding:9px;background:var(--guide-alloy);box-shadow:inset 0 1px #ffffff38,0 0 0 1px #050505,0 4px 7px #0009;border-radius:7px;margin:0 0 22px}
+#helpView #help-guide h1+.guide-links a{flex:1 1 auto}
+#helpView #help-guide h1+.guide-links a:first-child{background:linear-gradient(#ffde9e,#e4af54);color:#281b0d!important;text-shadow:0 1px #fff5}
+#helpView #help-guide .cards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important;padding:0;margin:0}
+#helpView #help-guide .cards .card{position:relative;isolation:isolate;overflow:hidden;padding:0 18px 16px!important;border:1px solid #393734!important;background:var(--guide-alloy)!important;border-radius:8px!important;box-shadow:inset 0 1px #ffffff20,0 6px 12px #0008!important;min-width:0}
+#helpView #help-guide .card:before{content:"";display:block;margin:0 -18px 16px;background:#050505 url("intro/v8/ko/d_mini.jpg") center/contain no-repeat;aspect-ratio:2;box-shadow:inset 0 -1px #000,0 1px #ffffff2e}
+#helpView #help-guide .card+.card:before{background-image:url("intro/v8/ko/d_pro.jpg")}
+#helpView #help-guide .card small{display:inline-flex;gap:7px;align-items:center;font:var(--guide-serial);letter-spacing:.12em;color:#eec98a}
+#helpView #help-guide .card small:before{content:"";width:13px;height:3px;background:currentColor}
+#helpView #help-guide .card+.card small{color:#9ad5e8}
+#helpView #help-guide .card h3{margin:3px 0 6px}
+#helpView #help-guide .card h3 a{color:var(--ms-t1)!important;font:700 21px/1.35 var(--ms-font);text-decoration:none;letter-spacing:-.02em}
+#helpView #help-guide .card a:after{content:"";position:absolute;inset:0;z-index:2}
+#helpView #help-guide .card:has(a:focus-visible),#helpView #help-guide .card:hover{outline:1px solid var(--ms-acc);outline-offset:2px}
+#helpView #help-guide .card p{color:#d1cec9!important;font-size:14px!important;line-height:1.6!important}
+#helpView #help-guide .tip{position:relative;background:linear-gradient(110deg,#211d17,#141414)!important;border:1px solid #4a3d27!important;border-left:3px solid #e9b456!important;border-radius:4px!important;margin-top:19px;padding:14px 16px!important;color:#f4e2be!important}
+#helpView #help-guide #help-start h2,#helpView #help-guide>h2{margin-top:26px!important}
+#helpView .creator>h3{display:flex;gap:10px;align-items:center;font-size:21px!important;line-height:1.45!important;margin:0 0 12px}
+#helpView .creator>h3:before{content:"";background:#eab763;width:4px;height:18px;flex:none;box-shadow:0 0 7px #e8ad4533}
+#helpView .creator:not(#help-guide){padding-top:26px;border-top:1px solid #363638;scroll-margin-top:24px}
+#helpView #help-check .ear-list{border:1px solid #3d3b38;background:var(--guide-alloy);box-shadow:inset 0 1px #ffffff40,0 5px 12px #0008;border-radius:7px;padding:14px 18px 5px;margin:18px 0}
+#helpView .qc-line{display:flex;align-items:center;gap:14px;font:var(--guide-serial);letter-spacing:.15em;color:#ffd493;background:linear-gradient(110deg,#14120f,#080807);box-shadow:var(--guide-well);padding:10px 14px;border-radius:3px}
+#helpView .qc-line b{color:#cfc3b2!important}
+#helpView .qc-count{color:#ffc45f;font:600 16px/1.2 ui-monospace,monospace;letter-spacing:.02em;text-shadow:0 0 7px #ffad3466;white-space:nowrap}
+#helpView .qc-bulbs{display:flex;gap:5px;margin-left:auto}
+#helpView .qc-bulbs i{width:17px;height:8px;border-radius:2px;background:linear-gradient(#403b30,#29251e);box-shadow:inset 0 1px #fff2,0 0 0 1px #000}
+#helpView .qc-bulbs i.lit{background:linear-gradient(#ffe8a6,#ffad34);box-shadow:0 0 8px #ffb54788}
+#helpView .ear-list label{padding:15px 0;gap:16px;border-color:#ffffff1a;align-items:center}
+#helpView .ear-list input{appearance:none;align-self:center;margin:0;display:grid;place-items:center;width:34px;height:30px;background:var(--guide-cap);box-shadow:var(--guide-raised);border:1px solid #0b0b0b;border-radius:4px;cursor:pointer}
+#helpView .ear-list input:before{content:"";width:13px;height:4px;border-radius:1px;background:#151310;box-shadow:0 1px #fff2}
+#helpView .ear-list input:checked{background:linear-gradient(#efaa41,#ffdc88);box-shadow:var(--guide-well)}
+#helpView .ear-list input:checked:before{width:12px;height:6px;background:none;border-left:2px solid #251a0b;border-bottom:2px solid #251a0b;transform:translateY(-2px) rotate(-45deg)}
+#helpView .ear-list input:focus-visible{outline:2px solid #fff;outline-offset:4px}
+#helpView .ear-list input:checked+span{color:#ffdd9e}
+#helpView .creator .sound-map{background:#101215}
+#helpView .creator .sound-map thead{background:var(--guide-alloy)}
+#helpView .creator .sound-map :is(td,th){border-color:#36383b}
+#helpView .creator .sound-map tr:nth-child(even){background:#191b1e}
+#helpView .creator .sound-map td a{color:#f2c678!important;text-underline-offset:3px}
+#helpView .creator dt{display:inline-block;padding:4px 10px;background:#0a0908;box-shadow:var(--guide-well);border-radius:3px;color:#ffcd79;font:600 14px/1.45 ui-monospace,monospace}
+#helpView .creator details{background:var(--guide-alloy);border-color:#373739;box-shadow:inset 0 1px #fff2,0 2px 4px #0007}
+#helpView .creator details[open] summary{color:#ffcf81}
+@media(max-width:960px){
+ #helpView #help-guide .cards{grid-template-columns:minmax(0,1fr)!important}
+ #helpView #help-guide .cards .card{padding:12px 10px 12px 42%!important;min-height:124px}
+ #helpView #help-guide .card:before{position:absolute;margin:0;left:0;top:0;bottom:0;width:39%;aspect-ratio:auto;background-size:120% auto;box-shadow:1px 0 #fff1}
+ #helpView #help-guide .card h3 a{font-size:17px}
+ #helpView #help-guide .card p{font-size:13px!important}
+ #helpView .qc-line{gap:8px;padding:10px}
+ #helpView .qc-bulbs i{width:10px}
+ #helpView .ear-list label{font-size:15px;gap:12px}
+}
+
+#helpView .ear-list .tb{min-height:36px;padding-inline:15px}
+#helpView .ear-list label:has(input:checked){background:linear-gradient(90deg,#ecaa4210,transparent)}
+#helpView .ear-list input:active{transform:translateY(1px)}
+#helpView .creator :is(summary,a,button):focus-visible,#pgIntro.i8 .guide-entry a:focus-visible{outline:2px solid var(--ms-acc);outline-offset:3px}
+#helpView .creator .sound-map a{padding-block:3px}
+@media(max-width:480px){
+ #helpView .creator .sound-map th[scope=row]{hyphens:auto}
+ #helpView .qc-bulbs{gap:4px}
+ #helpView .qc-bulbs i{width:clamp(6px,2.6vw,10px)}
+ #helpView .qc-line{letter-spacing:.06em}
+ #helpView .creator .guide-links a{min-height:44px}
+}
+@media(forced-colors:active){
+ #helpView .ear-list input{appearance:auto}
+ #helpView .ear-list input:before{display:none}
+}
+</style>
 </head>
 <body>
 <div id="studioBoard" translate="no" hidden></div>
@@ -14764,6 +14881,7 @@ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] 
    <div class="serial"><i></i> MASTERING SYSTEM &nbsp; / &nbsp; BY ZUSTO</div><h1 class="i8-h1"><img src="./intro/v8/logo.svg" alt="Master Studio" width="740" height="278" decoding="async"></h1>
 <a class="motto" href="#intro-ai"><span class="i7k">아날로그의 깊이.<br>AI의 정교함.<br><strong>당신만의 사운드.</strong></span><span class="i7e" translate="no">Analog depth.<br>AI precision.<br><strong>Your sound.</strong></span></a><p class="touch"><span class="i7k">실제 장비를 만지듯 노브를 돌려보세요.<br>원하는 소리를 적으면 AI 디렉터가 함께 다듬습니다.</span><span class="i7e" translate="no">Turn the knobs like you would on a real console.<br>Describe your sound and let AI Director help fine-tune it.</span></p>
 <a class="ai-link" href="#intro-ai"><svg width="28" height="26" viewBox="0 0 28 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 11v4m5-8v12M12 2v22m5-17v12m5-10v8m5-6v4"/></svg><span class="i7k">AI 디렉팅 예시 보기 ↓</span><span class="i7e" translate="no">See AI Director examples ↓</span></a><div class="i8-cta"><a href="#quick" class="i8-ob" id="introOpenCta">스튜디오 열기</a><a href="#quick" data-demo="1" class="i8-tl"><span class="i7k">데모 듣기</span><span class="i7e" translate="no">Listen to Demo</span></a></div>
+   <div class="guide-entry"><a data-i18n="guide_help" href="#help">3분 시작 가이드</a><a data-i18n="guide_board" href="#board">공지 · 업데이트</a></div>
   </div>
  </div>
  <section id="intro-ai">
@@ -15932,6 +16050,7 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
  <div class="hwrap">
   <nav class="toc" aria-label="도움말 목차">
    <p class="toc-h">처음이라면</p>
+   <button data-i18n="guide_toc" data-go="help-guide">3분 시작 가이드</button>
    <button data-go="help-start">마스터링이 뭔가요</button>
    <button data-go="help-screen">화면 읽는 법</button>
    <button data-go="help-listen">듣고 비교하는 법</button>
@@ -15964,32 +16083,67 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
   </nav>
 
   <article class="doc">
-   <section id="help-start">
-    <h1>처음 쓰는 분을 위한 안내</h1>
-    <p class="lead2">설정을 하나도 몰라도 됩니다. 곡을 넣고, 장르와 음량을 고르고, 실행 버튼만 누르면 끝이에요. 이 페이지는 "이 버튼을 누르면 소리가 어떻게 바뀌지?"가 궁금할 때 찾아보는 설명서입니다.</p>
+   <section class="creator" id="help-guide">
+    <div class="guide-strip" aria-hidden="true"><span>MASTER STUDIO</span><i></i> FIELD GUIDE</div>
+<h1 data-i18n="guide_title">처음 오신 분을 위한 3분 가이드</h1>
+    <div class="guide-links"><a data-i18n="guide_help_check" href="#help-check">등록 전 1분 체크</a><a data-i18n="guide_help_sound" href="#help-sound">AI 음원 증상표</a><a data-i18n="guide_help_meters" href="#help-meters">숫자 읽는 법</a><a data-i18n="guide_help_faq" href="#help-faq">자주 묻는 질문</a><a data-i18n="guide_board" href="#board">공지 · 업데이트</a></div>
+<div class="cards"><div class="card"><small>MS-9000 MINI</small><h3><a data-i18n="guide_quick" href="#quick">퀵 마스터 ↗</a></h3>
+    <p data-i18n="guide_quickdesc">음량과 밸런스를 빠르게 정리해요.</p></div>
+<div class="card"><small>MS-9000</small><h3><a data-i18n="guide_master" href="#master">프로 마스터링 ↗</a></h3>
+    <p data-i18n="guide_masterdesc">톤, 압축, 스테레오 폭과 리미터를 직접 조절해요.</p></div>
+</div><p data-i18n="guide_listen" class="tip">원본과 처리본은 같은 체감 음량으로 비교해요. 원본이 더 자연스러우면 그대로 공개해도 좋아요.</p>
+   <div id="help-start">
     <h2>마스터링이 뭔가요</h2>
-    <p>마스터링은 곡을 세상에 내보내기 직전에 하는 <b>마지막 손질</b>이에요. 사진으로 치면 찍고 나서 밝기와 색감을 다듬고, 어느 화면에서 봐도 괜찮도록 맞추는 단계와 같습니다.</p>
-    <ul class="pts">
-     <li><b>크기 맞추기</b> 너무 작거나 너무 큰 곡을 스트리밍 서비스가 원하는 크기로 맞춥니다.</li>
-     <li><b>톤 다듬기</b> 저음이 너무 많거나 고음이 거슬리는 부분을 고르게 만듭니다.</li>
-     <li><b>안전하게 만들기</b> 어떤 스피커와 이어폰에서도 찌그러지지 않게 최고점을 정리합니다.</li>
-    </ul>
-    <h2>4단계로 끝내기</h2>
-    <ol class="steps4">
-     <li><b>곡 열기</b><span>WAV 파일이 가장 좋고, MP3도 됩니다. 여러 곡을 한 번에 고르면 앨범 모드가 됩니다.</span></li>
-     <li><b>장르 고르기</b><span>곡과 가장 비슷한 장르를 누르세요. 아래 처리 모듈이 자동으로 맞춰집니다.</span></li>
-     <li><b>음량 고르기</b><span>잘 모르겠으면 기본값 '상업 음원 -11'을 그대로 두세요. 강약을 더 살리고 싶으면 '스트리밍 -14'.</span></li>
-     <li><b>마스터링 실행</b><span>끝나면 A(원본)와 B(마스터)를 번갈아 들어 보고 마음에 들면 저장합니다.</span></li>
-    </ol>
-   </section>
-
+    <p data-i18n="guide_about">공개 전에 곡의 음량과 톤을 다듬고 큰 소리가 깨지지 않는지 확인하는 마지막 손질이에요.</p>
+   </div>
+   <h2>4단계로 끝내기</h2><ol class="steps4"><li><b data-i18n="guide_step0">곡 열기</b><span data-i18n="guide_line0">전원을 켜고 파일을 선택해요. 미공개 곡은 원본부터 백업해 두세요.</span></li>
+<li><b data-i18n="guide_step1">장르와 목표 음량 고르기</b><span data-i18n="guide_line1">곡과 가까운 장르를 골라요. 퀵에서는 용도를, 프로에서는 목표 음량을 선택해요.</span></li>
+<li><b data-i18n="guide_step2">고칠 점 확인 · 실행 · A/B 비교</b><span data-i18n="guide_line2">거슬리는 부분을 먼저 듣고 마스터링해요. 음량 맞춤을 켜고 같은 후렴에서 A(원본)와 B(마스터)를 번갈아 들어요.</span></li>
+<li><b data-i18n="guide_step3">최종 확인 후 저장</b><span data-i18n="guide_line3">첫 음과 마지막 잔향을 듣고 저장해요. 저장한 파일을 다시 열어 확인해요.</span></li>
+</ol><div class="guide-links"><a data-i18n="guide_help_genre" href="#help-genre">장르</a><a data-i18n="guide_help_loud" href="#help-loud">목표 음량</a><a data-i18n="guide_help_fixes" href="#help-fixes">고칠 점</a><a data-i18n="guide_help_listen" href="#help-listen">A/B 비교</a><a data-i18n="guide_help_export" href="#help-export">내보내기</a></div>
+</section>
+   <section class="creator" id="help-check"><h3 id="guide-check-title" data-i18n="guide_checktitle">음원 등록 전 1분 체크리스트</h3>
+<p data-i18n="guide_local">직접 확인한 항목에 체크해요. 표시등은 체크한 개수를 보여 줘요. 기록은 서버로 보내지 않아요. 곡을 바꾸면 초기화하세요.</p><form class="ear-list" autocomplete="off" aria-labelledby="guide-check-title">
+ <div class="qc-line">
+  <b>PRE-RELEASE</b>
+  <div class="qc-bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <output class="qc-count" aria-labelledby="guide-check-title" aria-live="polite" aria-atomic="true">0 / 5</output>
+ </div>
+ <label><input type="checkbox" autocomplete="off"><span data-i18n="guide_ear0">최종 파일명과 버전, 재생 길이, 앞뒤 무음이 맞아요.</span></label>
+<label><input type="checkbox" autocomplete="off"><span data-i18n="guide_ear1">첫 음이 잘리지 않고 끝에 잡음이나 갑작스러운 끊김이 없어요.</span></label>
+<label><input type="checkbox" autocomplete="off"><span data-i18n="guide_ear2">가사가 반주에 묻히지 않고 높은 음에서도 목소리가 찢어지지 않아요.</span></label>
+<label><input type="checkbox" autocomplete="off"><span data-i18n="guide_ear3">후렴이나 드럼이 크게 터져도 소리가 찌그러지지 않아요.</span></label>
+<label><input type="checkbox" autocomplete="off"><span data-i18n="guide_ear4">평소 듣는 곡과 번갈아 들어도 유독 작거나 크지 않아요.</span></label>
+<button data-i18n="guide_reset" type="reset" class="tb">체크 초기화</button></form><p data-i18n="guide_clip">시간이 없다면 클리핑 구간이 0곳인지 먼저 확인해요. 최종 업로드 형식과 규격은 각 플랫폼의 최신 안내를 따라 주세요.</p><div class="guide-links"><a data-i18n="guide_board" href="#board">공지 · 업데이트</a><a data-i18n="guide_help_screen" href="#help-screen">화면 읽는 법</a></div>
+</section>
+   <section class="creator" id="help-sound"><h3 data-i18n="guide_soundtitle">AI 음원에서 자주 들리는 증상 5가지</h3>
+<p data-i18n="guide_hint">한 번에 하나씩 조금만 바꿔 보세요. 이미 원본에 생긴 왜곡은 마스터링만으로 사라지지 않을 수 있어요.</p><table class="sound-map"><thead><tr><th data-i18n="guide_col0" scope="col">증상</th><th data-i18n="guide_col1" scope="col">귀로 확인하는 법</th><th data-i18n="guide_col2" scope="col">먼저 만져볼 항목</th></tr></thead><tbody><tr><th data-i18n="guide_sym0" scope="row">디지털 쉬머</th><td data-i18n="guide_hear0">치찰음과 하이햇이 쇳소리처럼 귀를 찔러요.</td><td><a data-i18n="guide_help_dyn" href="#help-dyn">고음 거침 정리</a><br><a data-i18n="guide_soften_highs" href="#help-eq">톤 EQ 고역 완화</a></td></tr>
+<tr><th data-i18n="guide_sym1" scope="row">중저역 뭉침</th><td data-i18n="guide_hear1">200~500 Hz 부근이 웅웅거리고 보컬이 흐려져요.</td><td><a data-i18n="guide_help_eq" href="#help-eq">톤 EQ</a><br><a data-i18n="guide_help_geq" href="#help-geq">10밴드 EQ로 중저역 조금 줄이기</a></td></tr>
+<tr><th data-i18n="guide_sym2" scope="row">과압축</th><td data-i18n="guide_hear2">후렴의 크기 변화가 작고 드럼 타격감이 약해요.</td><td><a data-i18n="guide_help_mb" href="#help-mb">압축량 줄이기</a><br><a data-i18n="guide_help_glue" href="#help-glue">글루·트랜지언트 재조정</a></td></tr>
+<tr><th data-i18n="guide_sym3" scope="row">위상 불안정</th><td data-i18n="guide_hear3">모노로 바꾸면 보컬이나 악기 소리가 갑자기 작아져요.</td><td><a data-i18n="guide_help_st" href="#help-st">모노 확인 후 스테레오 폭 줄이기</a></td></tr>
+<tr><th data-i18n="guide_sym4" scope="row">트루 피크 클리핑 의심</th><td data-i18n="guide_hear4">큰 소리에서 틱 소리나 지지직거림이 들려요.</td><td><a data-i18n="guide_help_lim" href="#help-lim">리미터 천장 낮추기</a><br><a data-i18n="guide_output" href="#help-screen">출력 레벨 확인</a></td></tr>
+</tbody></table></section>
+   <section class="creator" id="help-meters"><h3 data-i18n="guide_meterstitle">숫자 읽는 법</h3>
+<dl><dt>LUFS</dt><dd data-i18n="guide_num0">곡 전체의 평균 체감 음량이에요. −14 LUFS를 출발점으로 삼고 곡과 장르에 맞춰 조절해요.</dd><dt>True Peak · dBTP</dt><dd data-i18n="guide_num1">재생할 때의 순간 최고점이에요. 예를 들어 −1.0 dBTP 이하로 여유를 둘 수 있어요.</dd><dt>PLR / LRA</dt><dd data-i18n="guide_num2">PLR은 최고점과 평균 음량의 차이로 타격감을, LRA는 구간별 음량 대비를 가늠해요. 높거나 낮을수록 좋은 값은 아니에요.</dd><dt data-i18n="guide_phase">위상 상관도</dt><dd data-i18n="guide_num3">좌우 신호의 관계를 보여 줘요. 음수 구간에서는 모노로 바꿔 소리가 비는지 들어 보세요.</dd></dl><div class="guide-links"><a data-i18n="guide_help_screen" href="#help-screen">화면 읽는 법</a><a data-i18n="guide_help_analyze" href="#help-analyze">곡 분석</a></div>
+</section>
+   <section class="creator" id="help-faq"><h3 data-i18n="guide_faqtitle">자주 묻는 질문</h3>
+<details><summary data-i18n="guide_q0">설치나 회원가입이 필요한가요?</summary><p data-i18n="guide_answer0">기본 마스터링은 설치나 가입 없이 이 기기의 브라우저에서 할 수 있어요.</p></details>
+<details><summary data-i18n="guide_q1">무료 이용과 후원 정책은 어떻게 되나요?</summary><p data-i18n="guide_answer1">현재 비수익 연구·개발과 창작자 지원을 위해 무료로 운영해요. 앞으로도 자발적 후원을 기본으로 하고, 정책이 바뀌면 미리 알려요.</p></details>
+<details><summary data-i18n="guide_q2">음원이 서버에 저장되나요?</summary><p data-i18n="guide_answer2">기본 마스터링은 기기 안에서 처리해요. 외부 전송은 선택한 AI 기능에 동의했을 때만 이뤄져요. MASTER STUDIO는 분석용 음원을 서버에 저장하지 않아요.</p></details>
+<details><summary data-i18n="guide_q3">원본 파일이 바뀌나요?</summary><p data-i18n="guide_answer3">마스터링 결과는 별도 파일로 저장해요. 다른 이름으로 저장하고 미공개 곡의 원본은 따로 백업하세요.</p></details>
+<p data-i18n="guide_ticket">사용 팁과 작업물, 의견은 공개 게시판에 남겨 주세요. 비공개 1:1 문의는 답변 확인에 필요한 32자 접수 코드를 꼭 보관하세요. 접수 90일 후 조회가 끝나고 다음 정리 작업에서 문의와 답변이 자동 삭제돼요.</p><div class="guide-links"><a data-i18n="guide_board" href="#board">공지 · 업데이트</a><a data-i18n="guide_board_community" href="#board-community">공개 게시판</a><a data-i18n="guide_board_write" href="#board-write">비공개 1:1 문의</a><a data-i18n="guide_board_check" href="#board-check">답변 확인</a><a data-i18n="guide_help_privacy" href="#help-privacy">개인정보와 데이터</a></div>
+</section>
    <section id="help-screen">
     <h2>화면 읽는 법</h2>
     <div class="cards">
-     <div class="card"><h3>타임라인</h3><p>곡 전체를 시간 순서로 보여 줍니다. 맨 위 <b>파형</b>은 소리의 크기, 연보라는 원본이고 핑크는 마스터입니다. 가운데 <b>리미터 감쇄</b>는 마지막 단계에서 소리를 얼마나 눌렀는지, 아래 <b>단기 음량</b>은 3초 단위로 잰 크기와 목표선(점선)입니다.</p></div>
-     <div class="card"><h3>스펙트럼</h3><p>재생하는 동안 지금 소리에 저음(왼쪽)부터 고음(오른쪽)까지 무엇이 얼마나 들어 있는지 보여 줍니다. 산이 높은 곳이 그 소리가 많은 곳이에요. 제목 옆에서 모양을 10가지(곡선, LED 막대, 막대+피크, 네온 곡선, 대칭 파형, 원형, 점 매트릭스, 겹친 산, 반사 막대, 스펙트로그램) 중에 고를 수 있고, 그림을 누를 때마다 다음 모양으로 바뀌어요. 원본은 차가운 색, 마스터는 따뜻한 색이에요.</p></div>
-     <div class="card"><h3>톤 밸런스</h3><p>곡 전체의 저음~고음 비율을 선 하나로 요약한 그래프입니다. 원본과 마스터, 레퍼런스가 있으면 점선까지 겹쳐 보여서 톤이 어느 쪽으로 바뀌었는지 한눈에 볼 수 있어요.</p></div>
-     <div class="card"><h3>라우드니스 미터</h3><p>지금 듣는 소리의 크기입니다. <b>순간</b>과 <b>단기</b> 막대의 흰 선이 목표 음량이에요. 막대가 대체로 흰 선 근처에 있으면 잘 맞은 겁니다. 아래 표는 원본(A)과 마스터(B)의 최종 수치입니다.</p></div>
+     <div class="card"><h3>타임라인</h3>
+    <p>곡 전체를 시간 순서로 보여 줍니다. 맨 위 <b>파형</b>은 소리의 크기, 연보라는 원본이고 핑크는 마스터입니다. 가운데 <b>리미터 감쇄</b>는 마지막 단계에서 소리를 얼마나 눌렀는지, 아래 <b>단기 음량</b>은 3초 단위로 잰 크기와 목표선(점선)입니다.</p></div>
+     <div class="card"><h3>스펙트럼</h3>
+    <p>재생하는 동안 지금 소리에 저음(왼쪽)부터 고음(오른쪽)까지 무엇이 얼마나 들어 있는지 보여 줍니다. 산이 높은 곳이 그 소리가 많은 곳이에요. 제목 옆에서 모양을 10가지(곡선, LED 막대, 막대+피크, 네온 곡선, 대칭 파형, 원형, 점 매트릭스, 겹친 산, 반사 막대, 스펙트로그램) 중에 고를 수 있고, 그림을 누를 때마다 다음 모양으로 바뀌어요. 원본은 차가운 색, 마스터는 따뜻한 색이에요.</p></div>
+     <div class="card"><h3>톤 밸런스</h3>
+    <p>곡 전체의 저음~고음 비율을 선 하나로 요약한 그래프입니다. 원본과 마스터, 레퍼런스가 있으면 점선까지 겹쳐 보여서 톤이 어느 쪽으로 바뀌었는지 한눈에 볼 수 있어요.</p></div>
+     <div class="card"><h3>라우드니스 미터</h3>
+    <p>지금 듣는 소리의 크기입니다. <b>순간</b>과 <b>단기</b> 막대의 흰 선이 목표 음량이에요. 막대가 대체로 흰 선 근처에 있으면 잘 맞은 겁니다. 아래 표는 원본(A)과 마스터(B)의 최종 수치입니다.</p></div>
     </div>
    </section>
 
@@ -16026,9 +16180,12 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
     <h2>장르</h2>
     <p>장르를 고르면 아래 처리 모듈 6개가 그 장르에 어울리는 값으로 한꺼번에 바뀝니다. 곡과 딱 맞는 장르가 없으면 <b>균형</b>을 고르세요. 결과가 마음에 안 들면 다른 장르로 바꿔 다시 실행해 보는 것이 가장 쉬운 방법입니다.</p>
     <div class="ctls">
-     <div class="ctl"><h3>처리 강도: 자연스럽게</h3><p>원곡을 거의 그대로 두고 크기와 안전만 챙겨요. 이미 믹스가 좋은 곡에 어울립니다.</p></div>
-     <div class="ctl"><h3>처리 강도: 보통 <small>기본</small></h3><p>장르의 톤과 단단함이 확실히 들리게 다듬어요. 대부분의 곡에 추천합니다.</p></div>
-     <div class="ctl"><h3>처리 강도: 진하게</h3><p>EQ와 압축을 크게 걸고 고음 거침 정리도 '강하게'로 바꿔요. 밋밋한 곡에 색을 입히고 싶을 때 쓰세요.</p></div>
+     <div class="ctl"><h3>처리 강도: 자연스럽게</h3>
+    <p>원곡을 거의 그대로 두고 크기와 안전만 챙겨요. 이미 믹스가 좋은 곡에 어울립니다.</p></div>
+     <div class="ctl"><h3>처리 강도: 보통 <small>기본</small></h3>
+    <p>장르의 톤과 단단함이 확실히 들리게 다듬어요. 대부분의 곡에 추천합니다.</p></div>
+     <div class="ctl"><h3>처리 강도: 진하게</h3>
+    <p>EQ와 압축을 크게 걸고 고음 거침 정리도 '강하게'로 바꿔요. 밋밋한 곡에 색을 입히고 싶을 때 쓰세요.</p></div>
     </div>
     <table class="gt"><thead><tr><th>장르</th><th>소리 방향</th><th>어울리는 곡</th></tr></thead><tbody>
      <tr><td>균형</td><td>원곡을 거의 그대로 두고 크기와 안전만 챙김</td><td>뭘 고를지 모를 때, 이미 믹스가 좋은 곡</td></tr>
@@ -16046,14 +16203,22 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
     <p>장르로 큰 방향을 잡은 다음, <b>내 곡에서 거슬리는 점</b>만 골라 켜세요. 여러 개를 함께 켜도 돼요. 켜는 순간 바로 미리 듣기로 들려줘요.</p>
     <p><b>자동 진단</b>이 켜져 있으면 곡을 여는 순간 톤(장르 평균과의 차이), 강약, 좌우 크기, 폭을 재서 필요한 항목을 미리 체크해 두고, 왜 골랐는지 숫자와 함께 보여 줘요. 마음에 안 들면 체크를 풀면 돼요.</p>
     <div class="ctls">
-     <div class="ctl"><h3>고음 부드럽게</h3><p>쨍하고 귀가 아픈 곡에. 3kHz를 3 dB, 11kHz를 4.5 dB 낮추고 튀는 고음 잡음을 강하게 눌러요.</p></div>
-     <div class="ctl"><h3>보컬 앞으로</h3><p>가사가 반주에 묻힐 때. 보컬이 사는 3kHz를 4.5 dB 올리고 웅웅거리는 250Hz를 1.5 dB 덜어 내요.</p></div>
-     <div class="ctl"><h3>답답함 걷기</h3><p>먹먹하고 이불 덮은 것 같은 곡에. 250Hz를 4.5 dB 덜고 공기감을 1.5 dB 더해요.</p></div>
-     <div class="ctl"><h3>킥 · 베이스 살리기</h3><p>저음이 힘없을 때. 90Hz 아래를 4.5 dB 키우고 저음 압축을 덜 걸어 킥의 때리는 맛을 살려요. 배음도 조금 더해요.</p></div>
-     <div class="ctl"><h3>강약 살리기</h3><p>너무 납작하고 숨이 막힐 때. 모든 압축을 거의 풀어 후렴과 벌스의 차이를 남겨요.</p></div>
-     <div class="ctl"><h3>치지직 잡음 줄이기</h3><p>생성 음원 특유의 금속성 쉬익·지글거림에. 지글거림이 사는 맨 위 고음(14kHz 위)을 잘라 내고 11kHz 근처를 4.5 dB 낮춘 뒤, ㅅ·ㅊ 소리가 튀는 순간에만 디에서로 눌러요. 계속 소리를 오르내리게 하지 않아서 하이햇이 떨리지 않아요.</p></div>
-     <div class="ctl"><h3>좌우 쏠림 맞추기</h3><p>한쪽 이어폰이 더 크게 들릴 때. 왼쪽과 오른쪽 크기를 재서 가운데로 맞춰요. 6dB 넘게 차이 나면 일부러 그런 것으로 보고 두어요.</p></div>
-     <div class="ctl"><h3>더 넓게</h3><p>소리가 가운데에 몰려 답답할 때. 스테레오 폭을 40% 넓히고 공간감을 2 dB 더해요. 모노로 듣기로 꼭 확인하세요.</p></div>
+     <div class="ctl"><h3>고음 부드럽게</h3>
+    <p>쨍하고 귀가 아픈 곡에. 3kHz를 3 dB, 11kHz를 4.5 dB 낮추고 튀는 고음 잡음을 강하게 눌러요.</p></div>
+     <div class="ctl"><h3>보컬 앞으로</h3>
+    <p>가사가 반주에 묻힐 때. 보컬이 사는 3kHz를 4.5 dB 올리고 웅웅거리는 250Hz를 1.5 dB 덜어 내요.</p></div>
+     <div class="ctl"><h3>답답함 걷기</h3>
+    <p>먹먹하고 이불 덮은 것 같은 곡에. 250Hz를 4.5 dB 덜고 공기감을 1.5 dB 더해요.</p></div>
+     <div class="ctl"><h3>킥 · 베이스 살리기</h3>
+    <p>저음이 힘없을 때. 90Hz 아래를 4.5 dB 키우고 저음 압축을 덜 걸어 킥의 때리는 맛을 살려요. 배음도 조금 더해요.</p></div>
+     <div class="ctl"><h3>강약 살리기</h3>
+    <p>너무 납작하고 숨이 막힐 때. 모든 압축을 거의 풀어 후렴과 벌스의 차이를 남겨요.</p></div>
+     <div class="ctl"><h3>치지직 잡음 줄이기</h3>
+    <p>생성 음원 특유의 금속성 쉬익·지글거림에. 지글거림이 사는 맨 위 고음(14kHz 위)을 잘라 내고 11kHz 근처를 4.5 dB 낮춘 뒤, ㅅ·ㅊ 소리가 튀는 순간에만 디에서로 눌러요. 계속 소리를 오르내리게 하지 않아서 하이햇이 떨리지 않아요.</p></div>
+     <div class="ctl"><h3>좌우 쏠림 맞추기</h3>
+    <p>한쪽 이어폰이 더 크게 들릴 때. 왼쪽과 오른쪽 크기를 재서 가운데로 맞춰요. 6dB 넘게 차이 나면 일부러 그런 것으로 보고 두어요.</p></div>
+     <div class="ctl"><h3>더 넓게</h3>
+    <p>소리가 가운데에 몰려 답답할 때. 스테레오 폭을 40% 넓히고 공간감을 2 dB 더해요. 모노로 듣기로 꼭 확인하세요.</p></div>
     </div>
    </section>
 
@@ -16071,15 +16236,24 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
      <text x="20" y="160" font-size="13" fill="#5c6375">* 서비스마다 다르며, 작은 곡은 키워 주지 않는 곳도 있습니다</text>
     </svg></figure>
     <div class="ctls">
-     <div class="ctl"><h3>상업 음원 -11 <small>기본</small></h3><p>시중에 나온 곡들이 대부분 이 근처예요. 스트리밍이 -14로 줄여 재생해도, 압축과 소프트 클립으로 만든 꽉 찬 밀도와 공간감은 그대로 남아 다른 곡 옆에서 작고 비어 보이지 않아요. 다른 마스터링 서비스와 나란히 비교할 때도 이걸 고르세요.</p></div>
-     <div class="ctl"><h3>스트리밍 -14</h3><p>서비스 기준과 똑같은 크기라 줄어드는 일 없이 강약이 가장 잘 살아요. 대신 시중 음원 옆에서는 조금 작고 여유 있게 들립니다.</p></div>
-     <div class="ctl"><h3>꽉 차게 -10</h3><p>-11보다 한 걸음 더 빽빽하게. 힙합, EDM, 록처럼 밀도가 중요한 곡에.</p></div>
-     <div class="ctl"><h3>애플 뮤직 -16</h3><p>조금 작지만 강약이 더 살아 있어요. 발라드, 어쿠스틱, 재즈에 잘 어울립니다.</p></div>
-     <div class="ctl"><h3>클럽 -9</h3><p>DJ 플레이용처럼 아주 크게. 원곡의 타격음이 크면 소리를 지키기 위해 그 전에 멈춥니다.</p></div>
-     <div class="ctl"><h3>강약 살림 -18</h3><p>압축을 덜 하고 큰 소리와 작은 소리의 차이를 넉넉히 남겨요. 클래식, 재즈, 영화 음악처럼 강약이 중요한 곡에.</p></div>
-     <div class="ctl"><h3>방송 -23</h3><p>TV·라디오 방송 기준(EBU R128)에 맞춘 크기예요. 방송국이나 영상 제작사에 납품할 때 고르세요. 애플 뮤직 -16은 팟캐스트 기준으로도 쓸 수 있어요.</p></div>
-     <div class="ctl"><h3>트루 피크도 함께 맞춰요</h3><p>음량 단추를 고르면 그 플랫폼에 맞는 트루 피크 상한도 같이 바뀌어요. 대부분 -1 dBTP, 클럽·라우드는 -0.5 dBTP예요. 세부 조절의 리미터에서 따로 바꿀 수도 있어요.</p></div>
-     <div class="ctl"><h3>플랫폼 기준 점검</h3><p>마스터링이 끝나면 오른쪽 결과 아래에 유튜브·스포티파이·애플 뮤직이 이 곡을 몇 dB 줄이거나 키워 재생하는지, 트루 피크가 변환에 안전한지 알려 줘요. 트루 피크가 -1을 넘으면 <b>-1 dBTP로 고치기</b> 단추로 바로 다시 만들 수 있어요.</p></div>
+     <div class="ctl"><h3>상업 음원 -11 <small>기본</small></h3>
+    <p>시중에 나온 곡들이 대부분 이 근처예요. 스트리밍이 -14로 줄여 재생해도, 압축과 소프트 클립으로 만든 꽉 찬 밀도와 공간감은 그대로 남아 다른 곡 옆에서 작고 비어 보이지 않아요. 다른 마스터링 서비스와 나란히 비교할 때도 이걸 고르세요.</p></div>
+     <div class="ctl"><h3>스트리밍 -14</h3>
+    <p>서비스 기준과 똑같은 크기라 줄어드는 일 없이 강약이 가장 잘 살아요. 대신 시중 음원 옆에서는 조금 작고 여유 있게 들립니다.</p></div>
+     <div class="ctl"><h3>꽉 차게 -10</h3>
+    <p>-11보다 한 걸음 더 빽빽하게. 힙합, EDM, 록처럼 밀도가 중요한 곡에.</p></div>
+     <div class="ctl"><h3>애플 뮤직 -16</h3>
+    <p>조금 작지만 강약이 더 살아 있어요. 발라드, 어쿠스틱, 재즈에 잘 어울립니다.</p></div>
+     <div class="ctl"><h3>클럽 -9</h3>
+    <p>DJ 플레이용처럼 아주 크게. 원곡의 타격음이 크면 소리를 지키기 위해 그 전에 멈춥니다.</p></div>
+     <div class="ctl"><h3>강약 살림 -18</h3>
+    <p>압축을 덜 하고 큰 소리와 작은 소리의 차이를 넉넉히 남겨요. 클래식, 재즈, 영화 음악처럼 강약이 중요한 곡에.</p></div>
+     <div class="ctl"><h3>방송 -23</h3>
+    <p>TV·라디오 방송 기준(EBU R128)에 맞춘 크기예요. 방송국이나 영상 제작사에 납품할 때 고르세요. 애플 뮤직 -16은 팟캐스트 기준으로도 쓸 수 있어요.</p></div>
+     <div class="ctl"><h3>트루 피크도 함께 맞춰요</h3>
+    <p>음량 단추를 고르면 그 플랫폼에 맞는 트루 피크 상한도 같이 바뀌어요. 대부분 -1 dBTP, 클럽·라우드는 -0.5 dBTP예요. 세부 조절의 리미터에서 따로 바꿀 수도 있어요.</p></div>
+     <div class="ctl"><h3>플랫폼 기준 점검</h3>
+    <p>마스터링이 끝나면 오른쪽 결과 아래에 유튜브·스포티파이·애플 뮤직이 이 곡을 몇 dB 줄이거나 키워 재생하는지, 트루 피크가 변환에 안전한지 알려 줘요. 트루 피크가 -1을 넘으면 <b>-1 dBTP로 고치기</b> 단추로 바로 다시 만들 수 있어요.</p></div>
     </div>
    </section>
 
@@ -16093,7 +16267,8 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
      <div class="ctl"><h3>저음 90Hz</h3><dl><dt>올리면</dt><dd>킥과 베이스가 두툼하고 묵직해집니다.</dd><dt>내리면</dt><dd>가볍고 깔끔해지며 웅웅거림이 줄어요.</dd><dt>이럴 때</dt><dd>이어폰에서 저음이 약할 때 올리고, 차나 스피커에서 저음이 넘칠 때 내리세요.</dd><dt>주의</dt><dd>많이 올리면 전체 음량을 저음이 다 차지해서 곡이 작게 느껴집니다.</dd></dl></div>
      <div class="ctl"><h3>따뜻함 250Hz</h3><dl><dt>올리면</dt><dd>소리가 포근하고 꽉 찬 느낌이 됩니다.</dd><dt>내리면</dt><dd>답답함과 먹먹함이 사라지고 맑아져요.</dd><dt>이럴 때</dt><dd>소리가 비어 있고 차갑다면 올리고, 보컬이 코맹맹이처럼 막혀 들리면 내리세요.</dd><dt>주의</dt><dd>생성 음원은 이 대역이 이미 많은 경우가 많아 조금 내리는 쪽이 대체로 낫습니다.</dd></dl></div>
      <div class="ctl"><h3>선명함 3.2kHz</h3><dl><dt>올리면</dt><dd>보컬 가사와 기타가 앞으로 나와 또렷해집니다.</dd><dt>내리면</dt><dd>부드럽고 편안해지며 귀가 덜 피곤해요.</dd><dt>이럴 때</dt><dd>보컬이 묻히면 올리고, 오래 들으면 귀가 아프면 내리세요.</dd><dt>주의</dt><dd>사람 귀가 가장 예민한 대역이라 2 dB 이상 올리면 쉽게 쨍해집니다.</dd></dl></div>
-     <div class="ctl"><h3>장르 톤 밸런스 자동 보정 <small>기본 켜짐</small></h3><p>상업 음원들을 대량으로 분석한 연구를 보면, 히트곡의 옥타브별 에너지는 장르마다 비슷한 모양으로 모입니다. 이 기능은 곡의 모양이 고른 장르의 평균 범위(톤 밸런스 그래프의 흐린 띠)에서 <b>벗어난 대역만</b> 되돌려요. 이미 범위 안이면 아무것도 하지 않습니다. 처리 강도에 따라 세기가 달라져요. 자연스럽게는 3 dB 넘게 벗어난 대역을 최대 3 dB, 보통은 2 dB 넘게 벗어난 대역을 최대 4.5 dB, 진하게는 1.5 dB 넘게 벗어난 대역을 최대 6 dB까지 움직입니다. 실제 현장에서도 스템 없이 완성된 파일 하나만 있을 때는 마스터링에서 문제 대역을 크게 만지곤 해요.</p></div>
+     <div class="ctl"><h3>장르 톤 밸런스 자동 보정 <small>기본 켜짐</small></h3>
+    <p>상업 음원들을 대량으로 분석한 연구를 보면, 히트곡의 옥타브별 에너지는 장르마다 비슷한 모양으로 모입니다. 이 기능은 곡의 모양이 고른 장르의 평균 범위(톤 밸런스 그래프의 흐린 띠)에서 <b>벗어난 대역만</b> 되돌려요. 이미 범위 안이면 아무것도 하지 않습니다. 처리 강도에 따라 세기가 달라져요. 자연스럽게는 3 dB 넘게 벗어난 대역을 최대 3 dB, 보통은 2 dB 넘게 벗어난 대역을 최대 4.5 dB, 진하게는 1.5 dB 넘게 벗어난 대역을 최대 6 dB까지 움직입니다. 실제 현장에서도 스템 없이 완성된 파일 하나만 있을 때는 마스터링에서 문제 대역을 크게 만지곤 해요.</p></div>
      <div class="ctl"><h3>공기감 11kHz</h3><dl><dt>올리면</dt><dd>반짝이고 고급스럽게, 공간이 열리는 느낌이 납니다.</dd><dt>내리면</dt><dd>빈티지하고 따뜻한 느낌, 쉭쉭 소리가 줄어요.</dd><dt>이럴 때</dt><dd>소리가 탁하면 올리고, 치찰음(ㅅ, ㅊ 소리)이 거슬리면 내리세요.</dd><dt>주의</dt><dd>MP3로 받은 곡은 이 대역이 잘려 있어 올려도 잡음만 커질 수 있어요.</dd></dl></div>
     </div>
    </section>
@@ -16102,9 +16277,12 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
     <h2>고음 거침 정리</h2>
     <p>생성 음원에는 고음에서 쉭쉭거리거나 금속처럼 반짝이는 잡음이 순간적으로 튀어나오는 경우가 많아요. 이 모듈은 곡을 먼저 끝까지 듣고 "이 곡은 평소에 고음이 이 정도구나"를 잰 다음, <b>평소보다 튀어나오는 순간에만</b> 3.5kHz와 8.5kHz 대역을 눌러 줍니다. 평소의 밝기는 건드리지 않아요.</p>
     <div class="ctls">
-     <div class="ctl"><h3>약하게 <small>기본</small></h3><p>최대 2~3 dB만 누릅니다. 대부분의 곡에 무난해요.</p></div>
-     <div class="ctl"><h3>강하게</h3><p>최대 3~4.5 dB까지 누릅니다. 고음 잡음이 확실히 거슬릴 때 쓰세요. 심벌이나 하이햇이 조금 얌전해질 수 있습니다.</p></div>
-     <div class="ctl"><h3>끄기 <small>세부 조절</small></h3><p>원곡이 이미 깨끗하거나, 일부러 거친 질감을 살리고 싶을 때.</p></div>
+     <div class="ctl"><h3>약하게 <small>기본</small></h3>
+    <p>최대 2~3 dB만 누릅니다. 대부분의 곡에 무난해요.</p></div>
+     <div class="ctl"><h3>강하게</h3>
+    <p>최대 3~4.5 dB까지 누릅니다. 고음 잡음이 확실히 거슬릴 때 쓰세요. 심벌이나 하이햇이 조금 얌전해질 수 있습니다.</p></div>
+     <div class="ctl"><h3>끄기 <small>세부 조절</small></h3>
+    <p>원곡이 이미 깨끗하거나, 일부러 거친 질감을 살리고 싶을 때.</p></div>
     </div>
    </section>
 
@@ -16115,7 +16293,8 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
      <div class="demo-k"><div class="kn"><label for="hCpR">비율 움직여 보기</label><input type="range" id="hCpR" min="1" max="4" step="0.1" value="2"><output class="num">2.0:1</output></div><p class="demo-t" id="hCpT"></p></div></div>
     <div class="ctls">
      <div class="ctl"><h3>비율 (1.0:1 ~ 4.0:1)</h3><dl><dt>올리면</dt><dd>더 고르고 단단해지며 작은 소리가 잘 들립니다.</dd><dt>내리면</dt><dd>강약이 살아 있고 자연스럽습니다. 1.0:1은 압축을 하지 않는다는 뜻이에요.</dd><dt>이럴 때</dt><dd>저음이 들쭉날쭉하면 저음 비율을, 보컬 크기가 들쭉날쭉하면 중음 비율을 올리세요.</dd><dt>주의</dt><dd>3:1을 넘기면 소리가 납작하고 숨 막히게 들릴 수 있어요.</dd></dl></div>
-     <div class="ctl"><h3>압축이 시작되는 지점은 자동</h3><p>다른 프로그램에서는 '스레시홀드'를 직접 정해야 하지만, 여기서는 곡을 먼저 분석해서 곡마다 알맞은 지점을 정합니다. 그래서 조용한 곡도 시끄러운 곡도 비슷한 정도로만 눌러요. 줄어든 만큼은 곡 전체에서 실제로 눌린 양을 미리 계산해 정확히 다시 채우기 때문에, 압축을 세게 걸어도 고음이나 저음이 빠지지 않아요.</p></div>
+     <div class="ctl"><h3>압축이 시작되는 지점은 자동</h3>
+    <p>다른 프로그램에서는 '스레시홀드'를 직접 정해야 하지만, 여기서는 곡을 먼저 분석해서 곡마다 알맞은 지점을 정합니다. 그래서 조용한 곡도 시끄러운 곡도 비슷한 정도로만 눌러요. 줄어든 만큼은 곡 전체에서 실제로 눌린 양을 미리 계산해 정확히 다시 채우기 때문에, 압축을 세게 걸어도 고음이나 저음이 빠지지 않아요.</p></div>
     </div>
    </section>
 
@@ -16134,7 +16313,8 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
     <div class="ctls">
      <div class="ctl"><h3>폭 (50% ~ 150%)</h3><dl><dt>올리면</dt><dd>소리가 양옆으로 넓게 퍼지고 공간감이 커집니다.</dd><dt>내리면</dt><dd>가운데로 모이고 집중감이 생겨요.</dd><dt>주의</dt><dd>120%를 넘기면 휴대폰 스피커처럼 한쪽 소리로 들을 때 악기가 사라질 수 있어요. '모노로 듣기'로 꼭 확인하세요.</dd></dl></div>
      <div class="ctl"><h3>공간감 (0 ~ 6 dB)</h3><dl><dt>하는 일</dt><dd>좌우 가장자리에 있는 소리(사이드)의 2.5kHz 위만 올려요. 리버브, 기타, 코러스가 스피커 밖으로 퍼지고, 가운데 보컬과 킥은 그대로라 넓어도 중심이 흔들리지 않아요.</dd><dt>기본값</dt><dd>장르마다 2~3.5 dB. 처리 강도를 진하게 하면 더 커져요.</dd><dt>주의</dt><dd>원곡이 이미 넓으면(위상 미터가 0.5 아래) 낮추세요.</dd></dl></div>
-     <div class="ctl"><h3>120Hz 아래 저음 모노 <small>추천</small></h3><p>아주 낮은 저음은 방향을 거의 느낄 수 없어서 가운데로 모아 두는 것이 정석이에요. 클럽 스피커나 블루투스 스피커에서 저음이 빠지거나 흔들리지 않습니다. 특별한 이유가 없으면 켜 두세요.</p></div>
+     <div class="ctl"><h3>120Hz 아래 저음 모노 <small>추천</small></h3>
+    <p>아주 낮은 저음은 방향을 거의 느낄 수 없어서 가운데로 모아 두는 것이 정석이에요. 클럽 스피커나 블루투스 스피커에서 저음이 빠지거나 흔들리지 않습니다. 특별한 이유가 없으면 켜 두세요.</p></div>
     </div>
    </section>
 
@@ -16146,9 +16326,12 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
      <div class="ctl"><h3>소프트 클립 (0 ~ 100%)</h3><dl><dt>하는 일</dt><dd>드럼의 날카로운 봉우리만 둥글게 깎아요. 리미터가 덜 눌러도 되니 펌핑 없이 소리가 꽉 차고 앞으로 나옵니다. 2배 오버샘플로 처리해 거친 잡음이 생기지 않아요.</dd><dt>자동</dt><dd>목표 음량을 고르면 맞춰 바뀌어요: -14는 끔, -11은 45%, -10은 60%, -9는 70%.</dd><dt>내리면</dt><dd>타격음의 날이 더 살아요. 대신 같은 음량에서 리미터가 더 일합니다.</dd></dl></div>
      <div class="ctl"><h3>타격음 여유 (0 ~ 5 dB) <small>세부 조절</small></h3><dl><dt>올리면</dt><dd>드럼의 순간적인 타격이 더 살아 있습니다.</dd><dt>내리면</dt><dd>타격음을 더 일찍 다듬어서 전체가 단단하고 크게 들려요.</dd><dt>0</dt><dd>1단(타격음 전용)을 끄고 2단만 씁니다.</dd></dl></div>
      <div class="ctl"><h3>입력 게인 (-6 ~ +6 dB)</h3><dl><dt>하는 일</dt><dd>압축기들에 들어가는 크기를 바꿔요. 최종 음량은 목표 음량으로 맞춰지니 크기는 그대로예요.</dd><dt>올리면</dt><dd>압축이 더 걸려 단단하고 빽빽해져요.</dd><dt>내리면</dt><dd>압축이 덜 걸려 강약이 살아요.</dd></dl></div>
-     <div class="ctl"><h3>출력 트림 (-6 ~ 0 dB)</h3><p>리미터를 지난 뒤 마지막에 크기만 낮춰요. 소리의 밀도는 그대로 두고, 납품처가 요구하는 크기에 맞추거나 여유를 둘 때 써요.</p></div>
-     <div class="ctl"><h3>음량 정규화</h3><p>켜져 있으면 목표 음량까지 키워요. 끄면 원본 크기를 그대로 두고 톤·압축·공간 처리와 최고점 보호만 해요. 이미 크기가 맞는 곡을 손볼 때 쓰세요.</p></div>
-     <div class="ctl"><h3>찌그러짐 방지 안전장치</h3><p>목표까지 올리려면 리미터가 너무 많이 눌러야 하는 곡은, 소리를 지키기 위해 그 전에 멈추고 이유를 알려 드려요. 이럴 땐 목표 음량을 한 단계 낮추는 것이 좋습니다.</p></div>
+     <div class="ctl"><h3>출력 트림 (-6 ~ 0 dB)</h3>
+    <p>리미터를 지난 뒤 마지막에 크기만 낮춰요. 소리의 밀도는 그대로 두고, 납품처가 요구하는 크기에 맞추거나 여유를 둘 때 써요.</p></div>
+     <div class="ctl"><h3>음량 정규화</h3>
+    <p>켜져 있으면 목표 음량까지 키워요. 끄면 원본 크기를 그대로 두고 톤·압축·공간 처리와 최고점 보호만 해요. 이미 크기가 맞는 곡을 손볼 때 쓰세요.</p></div>
+     <div class="ctl"><h3>찌그러짐 방지 안전장치</h3>
+    <p>목표까지 올리려면 리미터가 너무 많이 눌러야 하는 곡은, 소리를 지키기 위해 그 전에 멈추고 이유를 알려 드려요. 이럴 땐 목표 음량을 한 단계 낮추는 것이 좋습니다.</p></div>
     </div>
    </section>
 
@@ -16213,10 +16396,14 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
 
     <h3 class="h3s">잘 쓰는 요령</h3>
     <div class="ctls">
-     <div class="ctl"><h3>올리기보다 깎기</h3><p>한 대역을 올리면 그만큼 음량 여유를 써서 리미터가 더 눌러요. '고음이 부족하다' 싶으면 고음을 올리기 전에 250Hz를 먼저 깎아 보세요. 결과가 더 깨끗해요.</p></div>
-     <div class="ctl"><h3>작게, 이웃과 함께</h3><p>마스터링에서는 ±1~3 dB가 보통이에요. 4 dB를 넘게 만져야 한다면 장르나 고칠 점을 바꾸는 편이 나아요. 한 칸만 크게 올리기보다 이웃 칸을 조금씩 같이 움직여 페이더가 부드러운 곡선이 되게 하세요.</p></div>
-     <div class="ctl"><h3>찾는 요령: 올려서 찾고 깎기</h3><p>거슬리는 소리가 어디인지 모르겠으면, 의심 가는 칸을 +6까지 올려 들어 보세요. 거슬림이 가장 심해지는 칸이 범인이에요. 그 칸을 0으로 돌린 뒤 -2 ~ -3으로 내리면 돼요.</p></div>
-     <div class="ctl"><h3>여러 스피커로 확인</h3><p>이어폰에서 좋은 저음이 휴대폰 스피커에선 사라지고, 스피커에서 좋은 고음이 이어폰에선 아플 수 있어요. 최소 두 가지로 들어 보고 정하세요.</p></div>
+     <div class="ctl"><h3>올리기보다 깎기</h3>
+    <p>한 대역을 올리면 그만큼 음량 여유를 써서 리미터가 더 눌러요. '고음이 부족하다' 싶으면 고음을 올리기 전에 250Hz를 먼저 깎아 보세요. 결과가 더 깨끗해요.</p></div>
+     <div class="ctl"><h3>작게, 이웃과 함께</h3>
+    <p>마스터링에서는 ±1~3 dB가 보통이에요. 4 dB를 넘게 만져야 한다면 장르나 고칠 점을 바꾸는 편이 나아요. 한 칸만 크게 올리기보다 이웃 칸을 조금씩 같이 움직여 페이더가 부드러운 곡선이 되게 하세요.</p></div>
+     <div class="ctl"><h3>찾는 요령: 올려서 찾고 깎기</h3>
+    <p>거슬리는 소리가 어디인지 모르겠으면, 의심 가는 칸을 +6까지 올려 들어 보세요. 거슬림이 가장 심해지는 칸이 범인이에요. 그 칸을 0으로 돌린 뒤 -2 ~ -3으로 내리면 돼요.</p></div>
+     <div class="ctl"><h3>여러 스피커로 확인</h3>
+    <p>이어폰에서 좋은 저음이 휴대폰 스피커에선 사라지고, 스피커에서 좋은 고음이 이어폰에선 아플 수 있어요. 최소 두 가지로 들어 보고 정하세요.</p></div>
     </div>
    </section>
 
@@ -16224,12 +16411,16 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
     <h2>마스터 컴프레서 <small>세부 조절</small></h2>
     <p>글루 압축이 곡에 맞춰 자동으로 기준을 잡는 것과 달리, 이 모듈은 정한 값 그대로 눌러요. 기본은 꺼져 있습니다.</p>
     <div class="ctls">
-     <div class="ctl"><h3>임계값 (-40 ~ 0 dB)</h3><p>이보다 큰 소리부터 눌러요. 곡은 미리 -18 LUFS 근처로 맞춘 뒤 들어오므로, -16이면 후렴처럼 큰 부분에서 가볍게, -24면 곡 전체를 꾸준히 눌러요.</p></div>
-     <div class="ctl"><h3>비율 (1 ~ 10)</h3><p>넘친 만큼을 얼마나 줄일지. 2:1은 자연스럽게, 4:1부터는 눈에 띄게 납작해져요.</p></div>
-     <div class="ctl"><h3>소프트 니 (0 ~ 12 dB)</h3><p>니(Knee, 무릎)는 임계값 근처에서 압축이 얼마나 부드럽게 시작되는지예요. 0(하드 니)은 임계값을 넘는 순간 정해진 비율로 꺾여 또렷하지만 티가 나고, 6이면 임계값 앞뒤 3 dB에 걸쳐 서서히 눌리기 시작해 자연스러워요. 그래프의 노란 띠가 그 구간이에요. 마스터링에서는 4~10이 흔해요.</p></div>
+     <div class="ctl"><h3>임계값 (-40 ~ 0 dB)</h3>
+    <p>이보다 큰 소리부터 눌러요. 곡은 미리 -18 LUFS 근처로 맞춘 뒤 들어오므로, -16이면 후렴처럼 큰 부분에서 가볍게, -24면 곡 전체를 꾸준히 눌러요.</p></div>
+     <div class="ctl"><h3>비율 (1 ~ 10)</h3>
+    <p>넘친 만큼을 얼마나 줄일지. 2:1은 자연스럽게, 4:1부터는 눈에 띄게 납작해져요.</p></div>
+     <div class="ctl"><h3>소프트 니 (0 ~ 12 dB)</h3>
+    <p>니(Knee, 무릎)는 임계값 근처에서 압축이 얼마나 부드럽게 시작되는지예요. 0(하드 니)은 임계값을 넘는 순간 정해진 비율로 꺾여 또렷하지만 티가 나고, 6이면 임계값 앞뒤 3 dB에 걸쳐 서서히 눌리기 시작해 자연스러워요. 그래프의 노란 띠가 그 구간이에요. 마스터링에서는 4~10이 흔해요.</p></div>
      <div class="ctl"><h3>믹스 · 저음 무시</h3><dl><dt>믹스</dt><dd>누른 소리를 원음과 섞는 비율이에요. 100%는 보통 압축, 30~50%는 병렬 압축이라 타격감은 그대로 두고 작은 소리만 두툼해져요.</dd><dt>저음 무시</dt><dd>이 주파수 아래 저음은 컴프레서가 '듣지' 않아요. 킥·베이스가 칠 때마다 전체가 눌렸다 풀리는 펌핑을 막아요. 60~120Hz가 보통이에요.</dd></dl></div>
      <div class="ctl"><h3>어택 · 릴리즈</h3><dl><dt>어택</dt><dd>짧으면(1~5ms) 타격음까지 눌러 부드럽게, 길면(20~30ms) 타격음은 살리고 뒤만 눌러 펀치가 생겨요.</dd><dt>릴리즈</dt><dd>짧으면 빠르게 풀려 활기차고, 길면(300ms 넘게) 숨 쉬듯 매끄러워요.</dd></dl></div>
-     <div class="ctl"><h3>메이크업 · 감쇄 미터</h3><p>줄어든 음량은 리미터 단계가 목표까지 다시 올려 주므로 따로 맞출 필요가 없어요. 미터에 평균 감쇄를 보여 주며, 평균 1~3 dB가 마스터링에서 흔한 범위예요.</p></div>
+     <div class="ctl"><h3>메이크업 · 감쇄 미터</h3>
+    <p>줄어든 음량은 리미터 단계가 목표까지 다시 올려 주므로 따로 맞출 필요가 없어요. 미터에 평균 감쇄를 보여 주며, 평균 1~3 dB가 마스터링에서 흔한 범위예요.</p></div>
     </div>
    </section>
 
@@ -16238,9 +16429,12 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
     <p>"이 노래 같은 느낌으로 해 주세요"를 그대로 해 주는 기능이에요. 좋아하는 곡을 <b>레퍼런스 곡 넣기</b>로 넣으면, 저음부터 고음까지 10개 구간의 비율을 재서 내 곡을 그쪽으로 맞춥니다. 처리한 뒤에 한 번 더 재서 남은 차이를 보정해요.</p>
     <div class="ctls">
      <div class="ctl"><h3>매칭 강도 (0 ~ 100%)</h3><dl><dt>올리면</dt><dd>레퍼런스와 더 비슷한 톤이 됩니다.</dd><dt>내리면</dt><dd>원곡의 개성이 더 남아요. 기본은 70%입니다.</dd><dt>주의</dt><dd>장르나 악기 구성이 완전히 다른 곡을 레퍼런스로 쓰면 어색해질 수 있어요.</dd></dl></div>
-     <div class="ctl"><h3>레퍼런스와 같게</h3><p>목표 음량을 레퍼런스 곡의 크기에 맞춥니다. 소리를 지키기 위해 -20에서 -7 LUFS 사이로만 맞춰요.</p></div>
-     <div class="ctl"><h3>R 레퍼런스 듣기</h3><p>같은 위치에서 레퍼런스를 바로 들어 볼 수 있어요. '음량 맞춰 비교'가 켜져 있으면 같은 크기로 맞춰 들려줍니다.</p></div>
-     <div class="ctl"><h3>음량도 맞춤 · 스테레오 폭도 맞춤</h3><p>레퍼런스를 넣으면 나타나요. 음량도 맞춤은 목표 음량을 레퍼런스 크기로, 스테레오 폭도 맞춤은 좌우 폭을 레퍼런스 넓이에 가깝게 바꿔요(50~150% 안에서). 한쪽이 모노면 폭은 맞추지 않아요.</p></div>
+     <div class="ctl"><h3>레퍼런스와 같게</h3>
+    <p>목표 음량을 레퍼런스 곡의 크기에 맞춥니다. 소리를 지키기 위해 -20에서 -7 LUFS 사이로만 맞춰요.</p></div>
+     <div class="ctl"><h3>R 레퍼런스 듣기</h3>
+    <p>같은 위치에서 레퍼런스를 바로 들어 볼 수 있어요. '음량 맞춰 비교'가 켜져 있으면 같은 크기로 맞춰 들려줍니다.</p></div>
+     <div class="ctl"><h3>음량도 맞춤 · 스테레오 폭도 맞춤</h3>
+    <p>레퍼런스를 넣으면 나타나요. 음량도 맞춤은 목표 음량을 레퍼런스 크기로, 스테레오 폭도 맞춤은 좌우 폭을 레퍼런스 넓이에 가깝게 바꿔요(50~150% 안에서). 한쪽이 모노면 폭은 맞추지 않아요.</p></div>
     </div>
     <p class="tip">좋은 레퍼런스 고르는 법: 내 곡과 장르, 빠르기, 악기 구성이 비슷하고, 음질 좋은 WAV나 고음질 파일을 고르세요.</p>
    </section>
@@ -16249,9 +16443,12 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
     <h2>앨범 모드</h2>
     <p>여러 곡을 한 번에 고르거나 <b>앨범 만들기</b>를 누르면 시작돼요. 각 곡마다 독립된 장르·톤·음량·EQ 설정이 자동 저장되며, 곡을 전환하면 그 곡의 설정이 그대로 복원됩니다.</p>
     <div class="ctls">
-     <div class="ctl"><h3>단독 vs 일괄 마스터링 · 버전 비교</h3><p><b>이 곡만 마스터링</b>은 현재 선택한 곡만 처리하며 최대 5개 버전(V1~V5, 1~5 키)을 비교할 수 있어요. <b>변경곡 일괄 마스터링</b>은 아직 처리하지 않았거나 설정이 바뀐 곡만 골라 한 번에 처리합니다. 헤더의 <b>현재 설정 전체 적용</b>·<b>이전 곡 설정 복사</b>로 트랙 간 설정을 빠르게 맞출 수 있어요.</p></div>
-     <div class="ctl"><h3>곡끼리 톤 맞추기 <small>기본 켜짐</small></h3><p data-i18n="albumTone">각 곡의 톤을 앨범 전체 평균 쪽으로 맞춰 한 앨범처럼 들리게 합니다. 레퍼런스를 넣었다면 모든 곡을 레퍼런스에 맞춰요. 이 옵션이 켜져 있으면 스펙트럼 매칭 보정이 함께 동작해 단독 마스터링 대비 LRA(강약 폭)가 약 0.5~1 LU 달라질 수 있으며, 끄면 단독 마스터링과 완전히 동일한 LRA로 처리됩니다.</p></div>
-     <div class="ctl"><h3>순서 변경 · 연속 재생 · 개별/전체 저장</h3><p>트랙 행의 ▲/▼로 순서를 바꾸고, <b>연속 재생</b>(0초·1.5초·2초·3초 간격)으로 앨범 전체 흐름을 끊김 없이 점검할 수 있어요. 트랙별 <b>저장</b>이나 <b>앨범 전체 저장</b>("01 곡명_master.wav" + QC 리포트 zip) 모두 지원합니다.</p></div>
+     <div class="ctl"><h3>단독 vs 일괄 마스터링 · 버전 비교</h3>
+    <p><b>이 곡만 마스터링</b>은 현재 선택한 곡만 처리하며 최대 5개 버전(V1~V5, 1~5 키)을 비교할 수 있어요. <b>변경곡 일괄 마스터링</b>은 아직 처리하지 않았거나 설정이 바뀐 곡만 골라 한 번에 처리합니다. 헤더의 <b>현재 설정 전체 적용</b>·<b>이전 곡 설정 복사</b>로 트랙 간 설정을 빠르게 맞출 수 있어요.</p></div>
+     <div class="ctl"><h3>곡끼리 톤 맞추기 <small>기본 켜짐</small></h3>
+    <p data-i18n="albumTone">각 곡의 톤을 앨범 전체 평균 쪽으로 맞춰 한 앨범처럼 들리게 합니다. 레퍼런스를 넣었다면 모든 곡을 레퍼런스에 맞춰요. 이 옵션이 켜져 있으면 스펙트럼 매칭 보정이 함께 동작해 단독 마스터링 대비 LRA(강약 폭)가 약 0.5~1 LU 달라질 수 있으며, 끄면 단독 마스터링과 완전히 동일한 LRA로 처리됩니다.</p></div>
+     <div class="ctl"><h3>순서 변경 · 연속 재생 · 개별/전체 저장</h3>
+    <p>트랙 행의 ▲/▼로 순서를 바꾸고, <b>연속 재생</b>(0초·1.5초·2초·3초 간격)으로 앨범 전체 흐름을 끊김 없이 점검할 수 있어요. 트랙별 <b>저장</b>이나 <b>앨범 전체 저장</b>("01 곡명_master.wav" + QC 리포트 zip) 모두 지원합니다.</p></div>
     </div>
    </section>
 
@@ -16259,15 +16456,24 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
     <h2>MIXBOX (DJ 믹스) · KRONIX DAW (KX-16)</h2>
     <p>위쪽 <b>MIXBOX</b> 탭의 <b>AVANTEK XDJ-MX4</b>는 2/4덱 DJ 믹스 콘솔이에요. 왼쪽 위 빨간 전원 버튼을 눌러 켜면 <b>PERFORMANCE</b>(덱 중심)와 <b>LIBRARY</b>(선곡 중심) 화면을 오가며 믹싱할 수 있어요. 멀티트랙 스템·MIDI 제작은 <b>KRONIX DAW (KX-16)</b> 탭에서 최대 16트랙까지 작업할 수 있어요.</p>
     <div class="ctls">
-     <div class="ctl"><h3>곡 목록</h3><p>'곡 추가'나 끌어다 놓기로 곡을 넣으면 BPM, 키(캠롯), 곡 구성을 재요. '마스터링 곡 가져오기'는 MASTER STUDIO에 연 곡을 분석 결과(직접 고친 곡 구성 포함)와 함께 가져와요. 초록 점은 지금 마스터 덱과 키·BPM이 잘 어울리는 곡이에요. 줄의 1~4를 누르거나 곡을 덱으로 끌어 올리고, 두 번 누르면 비어 있는 덱에 올라가요.</p></div>
-     <div class="ctl"><h3>덱</h3><p>재생(▶‖)과 CUE(멈춘 상태에서 누르면 큐 저장, 재생 중 누르면 큐로 돌아가 멈춤), 템포 페이더(±8/16/50%, 두 번 누르면 0), KEY LOCK(템포를 바꿔도 음높이 유지: 잠깐 뒤 '준비 중'이 사라지면 적용), SYNC(마스터 덱 템포와 박 위치에 맞춤, 두 배·절반 템포도 맞춰요), MASTER가 있어요. 조그는 멈춘 상태에서 돌리면 위치를 옮기고, 재생 중에는 잠깐 빠르게·느리게 밀어 박을 맞춰요.</p></div>
-     <div class="ctl"><h3>핫 큐 · 루프</h3><p>핫 큐 8개는 곡 구성이 바뀌는 지점에 자동으로 채워지고, 구성 이름 대신 A~H 글자와 시간만 보여요. 빈 칸을 누르면 지금 위치를 저장하고, Shift+클릭이나 오른쪽 클릭으로 지워요. QUANTIZE가 켜져 있으면 박자에 맞춰 이동해요. 4 BEAT는 지금 박부터 4박 루프, IN/OUT은 직접 루프, RELOOP은 루프 다시 켜기, ½·×2는 길이 바꾸기예요.</p></div>
-     <div class="ctl"><h3>파형</h3><p>위쪽 겹친 파형은 저음(파랑)·중음(주황)·고음(흰색)으로 나눠 보여 주고, 흰 세로선은 마디, 위 색 띠는 곡 구성이에요. 아래 작은 칸이 각 덱의 마디 안 박 위치(위상 미터)예요. '파형 S/M/L/XL'로 높이를, −·+로 보이는 박 수(4~64박)를 바꿔요. 멈춘 덱의 파형을 좌우로 끌면 위치를 옮기고, 재생 중인 덱의 파형을 끌면 바이닐을 손으로 밀듯 잠깐 느리게·빠르게 돌아 박을 맞춰요.</p></div>
-     <div class="ctl"><h3>비트그리드 (GRID)</h3><p>박자선이 실제 박과 어긋나면 덱의 <b>GRID</b>를 켜요. 위쪽 파형을 끌면 박자선이 따라 움직이고, ◀ 당기기·밀기 ▶는 10 ms씩(Shift는 1 ms), <b>여기가 1박</b>은 지금 재생 위치를 마디 첫 박으로, BPM −·+는 0.01씩(Shift는 0.1) 바꿔요. <b>자동값</b>은 분석한 값으로 되돌려요. 고친 그리드는 SYNC, 퀀타이즈, 루프에 바로 쓰이고 곡과 함께 저장돼요.</p></div>
-     <div class="ctl"><h3>저장 · MIDI LEARN</h3><p>라이브러리의 곡과 분석 결과, 핫 큐, 그리드, 덱에 올린 곡과 위치, 믹서 설정은 이 브라우저에 자동으로 저장돼요. Chrome/Edge에서 USB MIDI 컨트롤러를 연결해 <b>MIDI LEARN</b>으로 페이더·노브·버튼을 직접 매핑할 수도 있어요.</p></div>
-     <div class="ctl"><h3>믹서</h3><p>채널마다 TRIM, HI·MID·LOW(가운데 딸깍, EQ는 -26~+6 dB, ISO로 바꾸면 끝까지 돌릴 때 그 대역이 완전히 사라져요), COLOR(가운데는 꺼짐, 위 COLOR FX 종류와 PARAM으로 성격이 바뀌어요), CUE(헤드폰으로 미리 듣기), 채널 페이더, 크로스페이더 할당 A·T·B가 있어요. CH CRV는 채널 페이더 커브, SMOOTH·MID·CUT은 크로스페이더 커브예요. 헤드폰으로 들을 때 CUE/MST 노브로 큐와 전체 소리를 섞고, MONO SPLIT을 켜면 왼쪽 귀에 큐, 오른쪽 귀에 전체 소리가 나와요.</p></div>
-     <div class="ctl"><h3>BEAT FX</h3><p>종류(ECHO·DELAY·PING PONG·REVERB·FILTER·FLANGER·PHASER·TRANS·ROLL·VINYL BRAKE)와 걸 곳(MASTER나 채널), 박자 단위(◀▶ 1/16~16박), LOW·MID·HI 대역, LEVEL을 고르고 ON을 눌러요. X-PAD를 누른 채 좌우로 문지르면 그동안만 박자를 바꿔 걸어요. 템포는 마스터 덱을 따르고, TAP을 네 번 이상 누르면 직접 잴 수 있어요(두 번 누르면 자동).</p></div>
-     <div class="ctl"><h3>녹음 · 내보내기</h3><p>REC를 누르면 지금 나가는 전체 소리를 그대로 녹음해요. 다시 누르면 멈추고, '내보내기'로 저장하거나 'MASTER STUDIO로 보내기'로 바로 마스터링해요.</p></div>
+     <div class="ctl"><h3>곡 목록</h3>
+    <p>'곡 추가'나 끌어다 놓기로 곡을 넣으면 BPM, 키(캠롯), 곡 구성을 재요. '마스터링 곡 가져오기'는 MASTER STUDIO에 연 곡을 분석 결과(직접 고친 곡 구성 포함)와 함께 가져와요. 초록 점은 지금 마스터 덱과 키·BPM이 잘 어울리는 곡이에요. 줄의 1~4를 누르거나 곡을 덱으로 끌어 올리고, 두 번 누르면 비어 있는 덱에 올라가요.</p></div>
+     <div class="ctl"><h3>덱</h3>
+    <p>재생(▶‖)과 CUE(멈춘 상태에서 누르면 큐 저장, 재생 중 누르면 큐로 돌아가 멈춤), 템포 페이더(±8/16/50%, 두 번 누르면 0), KEY LOCK(템포를 바꿔도 음높이 유지: 잠깐 뒤 '준비 중'이 사라지면 적용), SYNC(마스터 덱 템포와 박 위치에 맞춤, 두 배·절반 템포도 맞춰요), MASTER가 있어요. 조그는 멈춘 상태에서 돌리면 위치를 옮기고, 재생 중에는 잠깐 빠르게·느리게 밀어 박을 맞춰요.</p></div>
+     <div class="ctl"><h3>핫 큐 · 루프</h3>
+    <p>핫 큐 8개는 곡 구성이 바뀌는 지점에 자동으로 채워지고, 구성 이름 대신 A~H 글자와 시간만 보여요. 빈 칸을 누르면 지금 위치를 저장하고, Shift+클릭이나 오른쪽 클릭으로 지워요. QUANTIZE가 켜져 있으면 박자에 맞춰 이동해요. 4 BEAT는 지금 박부터 4박 루프, IN/OUT은 직접 루프, RELOOP은 루프 다시 켜기, ½·×2는 길이 바꾸기예요.</p></div>
+     <div class="ctl"><h3>파형</h3>
+    <p>위쪽 겹친 파형은 저음(파랑)·중음(주황)·고음(흰색)으로 나눠 보여 주고, 흰 세로선은 마디, 위 색 띠는 곡 구성이에요. 아래 작은 칸이 각 덱의 마디 안 박 위치(위상 미터)예요. '파형 S/M/L/XL'로 높이를, −·+로 보이는 박 수(4~64박)를 바꿔요. 멈춘 덱의 파형을 좌우로 끌면 위치를 옮기고, 재생 중인 덱의 파형을 끌면 바이닐을 손으로 밀듯 잠깐 느리게·빠르게 돌아 박을 맞춰요.</p></div>
+     <div class="ctl"><h3>비트그리드 (GRID)</h3>
+    <p>박자선이 실제 박과 어긋나면 덱의 <b>GRID</b>를 켜요. 위쪽 파형을 끌면 박자선이 따라 움직이고, ◀ 당기기·밀기 ▶는 10 ms씩(Shift는 1 ms), <b>여기가 1박</b>은 지금 재생 위치를 마디 첫 박으로, BPM −·+는 0.01씩(Shift는 0.1) 바꿔요. <b>자동값</b>은 분석한 값으로 되돌려요. 고친 그리드는 SYNC, 퀀타이즈, 루프에 바로 쓰이고 곡과 함께 저장돼요.</p></div>
+     <div class="ctl"><h3>저장 · MIDI LEARN</h3>
+    <p>라이브러리의 곡과 분석 결과, 핫 큐, 그리드, 덱에 올린 곡과 위치, 믹서 설정은 이 브라우저에 자동으로 저장돼요. Chrome/Edge에서 USB MIDI 컨트롤러를 연결해 <b>MIDI LEARN</b>으로 페이더·노브·버튼을 직접 매핑할 수도 있어요.</p></div>
+     <div class="ctl"><h3>믹서</h3>
+    <p>채널마다 TRIM, HI·MID·LOW(가운데 딸깍, EQ는 -26~+6 dB, ISO로 바꾸면 끝까지 돌릴 때 그 대역이 완전히 사라져요), COLOR(가운데는 꺼짐, 위 COLOR FX 종류와 PARAM으로 성격이 바뀌어요), CUE(헤드폰으로 미리 듣기), 채널 페이더, 크로스페이더 할당 A·T·B가 있어요. CH CRV는 채널 페이더 커브, SMOOTH·MID·CUT은 크로스페이더 커브예요. 헤드폰으로 들을 때 CUE/MST 노브로 큐와 전체 소리를 섞고, MONO SPLIT을 켜면 왼쪽 귀에 큐, 오른쪽 귀에 전체 소리가 나와요.</p></div>
+     <div class="ctl"><h3>BEAT FX</h3>
+    <p>종류(ECHO·DELAY·PING PONG·REVERB·FILTER·FLANGER·PHASER·TRANS·ROLL·VINYL BRAKE)와 걸 곳(MASTER나 채널), 박자 단위(◀▶ 1/16~16박), LOW·MID·HI 대역, LEVEL을 고르고 ON을 눌러요. X-PAD를 누른 채 좌우로 문지르면 그동안만 박자를 바꿔 걸어요. 템포는 마스터 덱을 따르고, TAP을 네 번 이상 누르면 직접 잴 수 있어요(두 번 누르면 자동).</p></div>
+     <div class="ctl"><h3>녹음 · 내보내기</h3>
+    <p>REC를 누르면 지금 나가는 전체 소리를 그대로 녹음해요. 다시 누르면 멈추고, '내보내기'로 저장하거나 'MASTER STUDIO로 보내기'로 바로 마스터링해요.</p></div>
     </div>
     <h3 class="h3s">KRONIX DAW (KX-16 · 멀티트랙 오디오 &amp; MIDI)</h3>
     <ol class="pts num">
@@ -16281,9 +16487,12 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
    <section id="help-presets">
     <h2>프리셋 · 실행 취소</h2>
     <div class="ctls">
-     <div class="ctl"><h3>내 프리셋</h3><p>마음에 든 설정을 이름 붙여 저장해 두고 다음 곡에서 그대로 불러와요. 마스터링 체인 위의 <b>저장</b>을 누르고 이름을 적으면 돼요. 같은 이름으로 저장하면 덮어씁니다. 시리즈나 앨범을 같은 색깔로 맞출 때 편해요.</p></div>
-     <div class="ctl"><h3>내보내기 · 가져오기</h3><p>프리셋은 이 브라우저에만 저장돼요. '더보기'에서 파일로 내보내 두면 다른 컴퓨터나 브라우저에서 '프리셋 가져오기'로 그대로 옮길 수 있어요.</p></div>
-     <div class="ctl"><h3>실행 취소 · 다시 실행</h3><p>설정을 바꾸다 이전이 나았다 싶으면 ↶ 버튼이나 Ctrl+Z(맥은 ⌘+Z)로 한 단계씩 되돌려요. 장르, 강도, 고칠 점, 노브 하나하나까지 기억해요.</p></div>
+     <div class="ctl"><h3>내 프리셋</h3>
+    <p>마음에 든 설정을 이름 붙여 저장해 두고 다음 곡에서 그대로 불러와요. 마스터링 체인 위의 <b>저장</b>을 누르고 이름을 적으면 돼요. 같은 이름으로 저장하면 덮어씁니다. 시리즈나 앨범을 같은 색깔로 맞출 때 편해요.</p></div>
+     <div class="ctl"><h3>내보내기 · 가져오기</h3>
+    <p>프리셋은 이 브라우저에만 저장돼요. '더보기'에서 파일로 내보내 두면 다른 컴퓨터나 브라우저에서 '프리셋 가져오기'로 그대로 옮길 수 있어요.</p></div>
+     <div class="ctl"><h3>실행 취소 · 다시 실행</h3>
+    <p>설정을 바꾸다 이전이 나았다 싶으면 ↶ 버튼이나 Ctrl+Z(맥은 ⌘+Z)로 한 단계씩 되돌려요. 장르, 강도, 고칠 점, 노브 하나하나까지 기억해요.</p></div>
     </div>
    </section>
 
@@ -16291,10 +16500,14 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
     <h2>곡 분석</h2>
     <p>위쪽의 <b>곡 분석</b> 탭에 있는 QUESTRA SA-7 계측기예요. 왼쪽 위 열쇠 스위치를 돌려 켜면 열어 둔 곡을 바로 분석하고, '다른 파일 분석'으로 다른 곡도 잴 수 있어요. 분석은 모두 이 컴퓨터 안에서 이뤄져요. 분석 엔진 2.0은 아직 BETA예요.</p>
     <div class="ctls">
-     <div class="ctl"><h3>템포 (BPM)</h3><p>1분에 박자가 몇 번 오는지예요. 오른쪽 위 확신도가 낮으면 참고용으로 보세요. 컴퓨터가 두 배나 절반으로 잘못 잡을 때가 있어서 ÷2, ×2 버튼으로 고칠 수 있고, '탭으로 재기'를 박자에 맞춰 네 번 이상 누르면 직접 잴 수도 있어요.</p></div>
-     <div class="ctl"><h3>조성 (키)</h3><p>곡이 어떤 음을 중심으로 만들어졌는지예요. 관계조는 같은 음들을 쓰는 짝 조성으로, 리믹스나 이어 붙일 곡을 고를 때 참고해요. 캠롯 번호(예: 8A)가 같거나 하나 차이면 잘 어울려요. 틀렸으면 '조성 직접 고르기'로 바꿀 수 있어요.</p></div>
-     <div class="ctl"><h3>곡 구성</h3><p>첫 박(다운비트)을 찾아 마디로 나눈 뒤, 화성·음색·음량이 바뀌는 자리(4마디 단위를 우선)와 반복되는 구간을 찾아 인트로, 벌스, 프리코러스, 후렴, 브리지, 간주, 아웃트로를 추정하고 구간마다 확신도를 보여 줘요. 노란 점선은 확신도가 낮은 구간이에요. 직접 만든 곡이라면 고쳐 주세요: 경계선을 끌어 옮기면(박자에 맞춰 붙어요) 되고, 구간을 누르면 이름 바꾸기, 둘로 나누기, 다음 구간과 합치기를 할 수 있어요. 고친 구성은 마스터링 미리 듣기(후렴), 구간 반복 듣기, 속도·나누기의 '곡 구성대로'에 바로 쓰여요. '추정값으로 되돌리기'로 원래대로 돌아가요.</p></div>
-     <div class="ctl"><h3>소리 성격</h3><p>밝기는 소리의 무게 중심이 얼마나 높은지, 상관도는 좌우가 얼마나 비슷한지(1은 모노, 0 근처면 아주 넓음), 좌우 크기 차이는 한쪽으로 쏠렸는지를 보여 줘요.</p></div>
+     <div class="ctl"><h3>템포 (BPM)</h3>
+    <p>1분에 박자가 몇 번 오는지예요. 오른쪽 위 확신도가 낮으면 참고용으로 보세요. 컴퓨터가 두 배나 절반으로 잘못 잡을 때가 있어서 ÷2, ×2 버튼으로 고칠 수 있고, '탭으로 재기'를 박자에 맞춰 네 번 이상 누르면 직접 잴 수도 있어요.</p></div>
+     <div class="ctl"><h3>조성 (키)</h3>
+    <p>곡이 어떤 음을 중심으로 만들어졌는지예요. 관계조는 같은 음들을 쓰는 짝 조성으로, 리믹스나 이어 붙일 곡을 고를 때 참고해요. 캠롯 번호(예: 8A)가 같거나 하나 차이면 잘 어울려요. 틀렸으면 '조성 직접 고르기'로 바꿀 수 있어요.</p></div>
+     <div class="ctl"><h3>곡 구성</h3>
+    <p>첫 박(다운비트)을 찾아 마디로 나눈 뒤, 화성·음색·음량이 바뀌는 자리(4마디 단위를 우선)와 반복되는 구간을 찾아 인트로, 벌스, 프리코러스, 후렴, 브리지, 간주, 아웃트로를 추정하고 구간마다 확신도를 보여 줘요. 노란 점선은 확신도가 낮은 구간이에요. 직접 만든 곡이라면 고쳐 주세요: 경계선을 끌어 옮기면(박자에 맞춰 붙어요) 되고, 구간을 누르면 이름 바꾸기, 둘로 나누기, 다음 구간과 합치기를 할 수 있어요. 고친 구성은 마스터링 미리 듣기(후렴), 구간 반복 듣기, 속도·나누기의 '곡 구성대로'에 바로 쓰여요. '추정값으로 되돌리기'로 원래대로 돌아가요.</p></div>
+     <div class="ctl"><h3>소리 성격</h3>
+    <p>밝기는 소리의 무게 중심이 얼마나 높은지, 상관도는 좌우가 얼마나 비슷한지(1은 모노, 0 근처면 아주 넓음), 좌우 크기 차이는 한쪽으로 쏠렸는지를 보여 줘요.</p></div>
     </div>
    </section>
 
@@ -16302,9 +16515,12 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
     <h2>오디오 도구</h2>
     <p>위쪽의 <b>오디오 도구</b> 탭에 있는 NOVIAN TE-4 장비예요. 왼쪽 위 초록 <b>POWER</b>를 눌러 켜야 파일을 넣을 수 있어요. 가운데 로터리로 세 가지 모드를 바꾸고, 재생하면 오른쪽 VU 미터가 움직여요. 결과는 바로 저장하거나 <b>MASTER STUDIO로 보내기</b>로 마스터링 화면에 새 곡으로 넣을 수 있어요.</p>
     <div class="ctls">
-     <div class="ctl"><h3>자르기 · 루프</h3><p>파형을 드래그해 구간을 고르고, 양쪽 끝의 노란 선을 끌어 다듬어요. 페이드 인·아웃을 넣어 저장하거나, 그 구간을 여러 번 이어 붙인 루프로 저장할 수 있어요. '이음매 겹침'은 반복되는 자리를 살짝 겹쳐 툭 끊기는 소리를 없애요. 숏폼용 하이라이트나 인트로 루프 만들 때 좋아요.</p></div>
-     <div class="ctl"><h3>이어 붙이기</h3><p>여러 파일을 넣고 ▲▼로 순서를 정하면 한 파일로 합쳐요. 곡마다 다른 색 블록이 두 줄에 번갈아 놓이고, 넣은 곡은 BPM과 키를 자동으로 재요. <b>기본</b> 전환은 곡 사이에 빈 시간을 두거나 크로스페이드로 이어요. 곡이 겹치는 칸을 눌러 <b>DJ 믹스</b>로 바꾸면 앞 곡의 마디 경계에 뒤 곡의 첫 박을 맞추고, 뒤 곡 템포를 앞 곡에 맞춰요(키 유지 또는 키도 같이 변함). 길이(2~32마디, 컷), 나가는 곡과 들어오는 곡의 HI·MID·LOW 노브, 전환 방식(베이스 교체 · 필터 페이드 · 에코 아웃 · 그냥 겹치기)을 고를 수 있고, '모든 전환에 적용'으로 한 번에 바꿔요. '곡끼리 음량 맞추기'를 켜면 첫 곡 음량에 맞춰요.</p></div>
-     <div class="ctl"><h3>속도 · 변환 · 나누기</h3><p>빠르기를 50~150%로 바꿔요. '빠르기만 바꾸기'를 켜면 음높이는 그대로, 끄면 테이프처럼 음높이도 같이 변해요. 모노·스테레오, 샘플레이트를 바꾸거나, 긴 파일을 일정 길이, 무음 구간, 곡 구성(인트로·벌스·후렴 경계)대로 여러 파일로 나눌 수 있어요. 파형 위 점선이 자동으로 찾은 나눌 위치예요. 끌어서 옮기고, 두 번 누르면 지우고, 빈 곳을 두 번 누르면 새로 넣어요(직접 고친 위치는 실선). '고른 지점 앞뒤 3초'로 자르는 자리를 미리 들어 볼 수 있어요. 여러 파일을 한 번에 같은 설정으로 바꿉니다.</p></div>
+     <div class="ctl"><h3>자르기 · 루프</h3>
+    <p>파형을 드래그해 구간을 고르고, 양쪽 끝의 노란 선을 끌어 다듬어요. 페이드 인·아웃을 넣어 저장하거나, 그 구간을 여러 번 이어 붙인 루프로 저장할 수 있어요. '이음매 겹침'은 반복되는 자리를 살짝 겹쳐 툭 끊기는 소리를 없애요. 숏폼용 하이라이트나 인트로 루프 만들 때 좋아요.</p></div>
+     <div class="ctl"><h3>이어 붙이기</h3>
+    <p>여러 파일을 넣고 ▲▼로 순서를 정하면 한 파일로 합쳐요. 곡마다 다른 색 블록이 두 줄에 번갈아 놓이고, 넣은 곡은 BPM과 키를 자동으로 재요. <b>기본</b> 전환은 곡 사이에 빈 시간을 두거나 크로스페이드로 이어요. 곡이 겹치는 칸을 눌러 <b>DJ 믹스</b>로 바꾸면 앞 곡의 마디 경계에 뒤 곡의 첫 박을 맞추고, 뒤 곡 템포를 앞 곡에 맞춰요(키 유지 또는 키도 같이 변함). 길이(2~32마디, 컷), 나가는 곡과 들어오는 곡의 HI·MID·LOW 노브, 전환 방식(베이스 교체 · 필터 페이드 · 에코 아웃 · 그냥 겹치기)을 고를 수 있고, '모든 전환에 적용'으로 한 번에 바꿔요. '곡끼리 음량 맞추기'를 켜면 첫 곡 음량에 맞춰요.</p></div>
+     <div class="ctl"><h3>속도 · 변환 · 나누기</h3>
+    <p>빠르기를 50~150%로 바꿔요. '빠르기만 바꾸기'를 켜면 음높이는 그대로, 끄면 테이프처럼 음높이도 같이 변해요. 모노·스테레오, 샘플레이트를 바꾸거나, 긴 파일을 일정 길이, 무음 구간, 곡 구성(인트로·벌스·후렴 경계)대로 여러 파일로 나눌 수 있어요. 파형 위 점선이 자동으로 찾은 나눌 위치예요. 끌어서 옮기고, 두 번 누르면 지우고, 빈 곳을 두 번 누르면 새로 넣어요(직접 고친 위치는 실선). '고른 지점 앞뒤 3초'로 자르는 자리를 미리 들어 볼 수 있어요. 여러 파일을 한 번에 같은 설정으로 바꿉니다.</p></div>
     </div>
    </section>
 
@@ -16316,18 +16532,28 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
    <section id="help-export">
     <h2>내보내기</h2>
     <div class="ctls">
-     <div class="ctl"><h3>WAV 24 <small>유통용 추천</small></h3><p>음원 유통사에 올릴 때 쓰는 가장 좋은 품질입니다.</p></div>
-     <div class="ctl"><h3>WAV 16</h3><p>CD 규격이에요. 줄어든 정밀도 때문에 생기는 미세한 잡음을 '디더'라는 처리로 듣기 좋게 바꿔 둡니다.</p></div>
-     <div class="ctl"><h3>MP3 320</h3><p>용량이 작아 공유나 미리듣기용으로 좋아요. 유통용으로는 WAV를 쓰세요.</p></div>
+     <div class="ctl"><h3>WAV 24 <small>유통용 추천</small></h3>
+    <p>음원 유통사에 올릴 때 쓰는 가장 좋은 품질입니다.</p></div>
+     <div class="ctl"><h3>WAV 16</h3>
+    <p>CD 규격이에요. 줄어든 정밀도 때문에 생기는 미세한 잡음을 '디더'라는 처리로 듣기 좋게 바꿔 둡니다.</p></div>
+     <div class="ctl"><h3>MP3 320</h3>
+    <p>용량이 작아 공유나 미리듣기용으로 좋아요. 유통용으로는 WAV를 쓰세요.</p></div>
     </div>
     <div class="ctls">
-     <div class="ctl"><h3>앞뒤 무음 자르기 <small>기본 켜짐</small></h3><p>생성 음원은 앞에 빈 시간이 있거나 끝에 긴 무음이 붙는 경우가 많아요. 소리가 거의 없는 앞뒤 구간을 잘라 냅니다. 끝의 잔향은 끊기지 않게 0.5초 여유를 둬요.</p></div>
-     <div class="ctl"><h3>WAV 32 플로트 · AIFF 24</h3><p>32비트 플로트는 다른 프로그램에서 더 손볼 때 쓰는 작업용 형식이에요. AIFF는 맥과 로직에서 많이 쓰는 무손실 형식이에요. 유통사에는 보통 WAV 24를 올려요.</p></div>
-     <div class="ctl"><h3>페이드인 · MP3 비트레이트 · 디더</h3><p>페이드인은 시작을 0.5~2초에 걸쳐 부드럽게 열어요. MP3는 320·256·192·128 kbps 중 고를 수 있어요. 디더는 16비트로 저장할 때만 쓰여요. 노이즈 셰이핑은 잡음을 귀가 둔한 고음으로 밀어 조용한 끝부분이 깨끗하고, TPDF는 표준 방식, 없음은 다른 곳에서 다시 디더할 때 고르세요.</p></div>
-     <div class="ctl"><h3>음량별 3종 묶음 저장</h3><p>지금 설정 그대로 -14(스트리밍), -11(크게), -9(클럽) 세 가지 크기를 만들어 zip 하나로 받아요. 원곡의 타격음이 커서 -9까지 못 올리는 곡은 안전한 크기에서 멈춰요.</p></div>
-     <div class="ctl"><h3>샘플레이트</h3><p>보통은 '원본 샘플레이트'로 두세요. 유통사가 44.1kHz나 48kHz를 요구하면 그걸 고르세요. 바꾼 뒤 최고점을 다시 재서 기준을 넘으면 그만큼 낮춥니다.</p></div>
-     <div class="ctl"><h3>끝 페이드아웃</h3><p>곡이 뚝 끊기며 끝날 때, 마지막 몇 초를 서서히 작아지게 만듭니다. 곡 끝이 자연스러우면 '없음'으로 두세요.</p></div>
-     <div class="ctl"><h3>MP3 트루 피크 재확인</h3><p>MP3로 바꾸면 최고점이 살짝 올라갈 수 있어서, 변환한 뒤 다시 재고 기준을 넘으면 그만큼 낮춰 다시 만듭니다. 96kHz 같은 높은 샘플레이트 곡은 MP3용으로 48kHz로 바꿔 저장해요.</p></div>
+     <div class="ctl"><h3>앞뒤 무음 자르기 <small>기본 켜짐</small></h3>
+    <p>생성 음원은 앞에 빈 시간이 있거나 끝에 긴 무음이 붙는 경우가 많아요. 소리가 거의 없는 앞뒤 구간을 잘라 냅니다. 끝의 잔향은 끊기지 않게 0.5초 여유를 둬요.</p></div>
+     <div class="ctl"><h3>WAV 32 플로트 · AIFF 24</h3>
+    <p>32비트 플로트는 다른 프로그램에서 더 손볼 때 쓰는 작업용 형식이에요. AIFF는 맥과 로직에서 많이 쓰는 무손실 형식이에요. 유통사에는 보통 WAV 24를 올려요.</p></div>
+     <div class="ctl"><h3>페이드인 · MP3 비트레이트 · 디더</h3>
+    <p>페이드인은 시작을 0.5~2초에 걸쳐 부드럽게 열어요. MP3는 320·256·192·128 kbps 중 고를 수 있어요. 디더는 16비트로 저장할 때만 쓰여요. 노이즈 셰이핑은 잡음을 귀가 둔한 고음으로 밀어 조용한 끝부분이 깨끗하고, TPDF는 표준 방식, 없음은 다른 곳에서 다시 디더할 때 고르세요.</p></div>
+     <div class="ctl"><h3>음량별 3종 묶음 저장</h3>
+    <p>지금 설정 그대로 -14(스트리밍), -11(크게), -9(클럽) 세 가지 크기를 만들어 zip 하나로 받아요. 원곡의 타격음이 커서 -9까지 못 올리는 곡은 안전한 크기에서 멈춰요.</p></div>
+     <div class="ctl"><h3>샘플레이트</h3>
+    <p>보통은 '원본 샘플레이트'로 두세요. 유통사가 44.1kHz나 48kHz를 요구하면 그걸 고르세요. 바꾼 뒤 최고점을 다시 재서 기준을 넘으면 그만큼 낮춥니다.</p></div>
+     <div class="ctl"><h3>끝 페이드아웃</h3>
+    <p>곡이 뚝 끊기며 끝날 때, 마지막 몇 초를 서서히 작아지게 만듭니다. 곡 끝이 자연스러우면 '없음'으로 두세요.</p></div>
+     <div class="ctl"><h3>MP3 트루 피크 재확인</h3>
+    <p>MP3로 바꾸면 최고점이 살짝 올라갈 수 있어서, 변환한 뒤 다시 재고 기준을 넘으면 그만큼 낮춰 다시 만듭니다. 96kHz 같은 높은 샘플레이트 곡은 MP3용으로 48kHz로 바꿔 저장해요.</p></div>
     </div>
     <p class="tip">이 페이지에서는 브라우저 보안 때문에 파일을 zip에 담아 저장합니다. 압축을 풀면 바로 쓸 수 있어요.</p>
    </section>
@@ -16382,7 +16608,7 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
     <p>분석 서버는 받은 내용을 Google Gemini에 보내 결과만 돌려받고, MASTER STUDIO는 음원을 저장하지 않아요. 끄면 음원은 전송되지 않아요.</p>
     <p><b>AI 디렉터·AI AUTO TUNE</b>은 음원을 보내지 않고, 입력한 문장과 측정값(음량·주파수 균형 같은 숫자)만 보내요.</p>
     <h3>문의와 온라인 AI 사용량</h3>
-    <p>문의·의견의 제목, 내용, 접수 시각과 답변은 Cloudflare에 비공개로 저장돼요. 운영자와 접수 코드를 가진 사람이 조회할 수 있어요. 90일 후 조회가 종료되고 다음 정리 작업에서 삭제돼요. 접수 코드는 공유하지 마세요.</p>
+    <p data-i18n="guide_privacy">공개 게시판의 글은 누구나 볼 수 있어요. 비공개 1:1 문의의 제목, 내용, 접수 시각과 답변은 Cloudflare에 비공개로 저장돼요. 운영자와 접수 코드를 가진 사람이 조회할 수 있으니 32자 코드를 따로 보관하고 공유하지 마세요. 접수 90일 후 조회가 끝나고 다음 정리 작업에서 자동 삭제돼요.</p>
     <p>과도한 사용을 막기 위해 매일 달라지는 IP 기반 해시로 요청 수를 집계해요. 문의는 IP당 하루 5건까지 받으며, 일일 한도는 한국 시간 자정에 갱신돼요.</p>
     <h3>방문 통계</h3>
     <p>어떤 기능이 많이 쓰이는지 알기 위해 구글 애널리틱스로 익명 방문·기능 사용 통계를 모아요. 이 과정에서 쿠키가 쓰이고, IP 주소는 익명 처리돼요. 음원과 파일 이름은 통계에 들어가지 않아요.</p>
@@ -16407,6 +16633,23 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
  </div>
 </div>
 
+<script>// Manual listening checklist. Keep state in the form only.
+(() => {
+ const form = document.querySelector('#help-check .ear-list');
+ const checks = form.querySelectorAll('input[type=checkbox]');
+ const lamps = form.querySelectorAll('.qc-bulbs i');
+ const count = form.querySelector('.qc-count');
+ function update() {
+  const n = form.querySelectorAll('input:checked').length;
+  count.value = n + ' / ' + checks.length;
+  lamps.forEach((lamp, i) => lamp.classList.toggle('lit', i < n));
+ }
+ form.addEventListener('change', update);
+ form.addEventListener('reset', () => requestAnimationFrame(update));
+ window.addEventListener('pageshow', update);
+ update();
+})();
+</script>
 <aside id="hpop" class="hpop" hidden aria-labelledby="hpT">
  <div class="hph" id="hph"><b id="hpT">도움말</b><a id="hpFull" href="#help">전체 도움말</a><button type="button" id="hpX" aria-label="도움말 닫기">×</button></div>
  <div class="hpbody doc" id="hpB"></div>
@@ -39202,7 +39445,91 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
    window[fn]=function(msg,...a){if(curLang==='en'&&typeof msg==='string'&&HG.test(msg)){const r=trText(msg);if(r!=null)msg=r}return o.call(window,msg,...a)}}
  }catch(e){}
 
- const keyedEnglish={albumTone:'Aligns each track’s tonal balance toward the album average so the release sounds cohesive (or toward your reference track if loaded). When enabled, spectral matching may shift LRA by ~0.5–1 LU compared to single-track mastering; turning it off produces the exact same LRA as single-track mastering.',language:'Language',moment:'MOM',short:'SHORT',demo:'Try Demo'};
+ const keyedEnglish={
+  "guide_privacy":"Community posts are public. Private inquiry titles, messages, submission times and replies are stored privately on Cloudflare. The operator and anyone with the 32-character receipt can read them. Keep the code safe and private. Access ends 90 days after submission. The next cleanup automatically deletes the inquiry and reply.",
+  "guide_about":"Mastering is the final pass before release. Adjust loudness and tone, then check that the loudest moments sound clean.",
+  "guide_help":"3-minute guide",
+  "guide_board":"News & updates",
+  "guide_help_check":"1-minute checklist",
+  "guide_help_faq":"FAQ",
+  "guide_help_sound":"AI audio fixes",
+  "guide_help_meters":"Reading meters",
+  "guide_title":"Your first master in 3 minutes",
+  "guide_quick":"Quick Master ↗",
+  "guide_quickdesc":"Balance the track and set its loudness quickly.",
+  "guide_master":"Pro Mastering ↗",
+  "guide_masterdesc":"Fine-tune tone, compression, stereo width and limiting.",
+  "guide_listen":"Match the listening volume before comparing. If the original sounds more natural, it’s fine to release it as it is.",
+  "guide_step0":"Open your track",
+  "guide_line0":"Turn on the console and select a file. Back up unreleased tracks first.",
+  "guide_step1":"Choose a genre and loudness target",
+  "guide_line1":"Pick the closest genre. Choose a use case in Quick or a loudness target in Pro.",
+  "guide_step2":"Check, process and compare",
+  "guide_line2":"Listen for problem spots, then master the track. Enable loudness matching and switch between A (original) and B (master) on the same chorus.",
+  "guide_step3":"Check and save",
+  "guide_line3":"Check the first note and the final decay. Save, then reopen the exported file to check it.",
+  "guide_help_genre":"Genre",
+  "guide_help_loud":"Target loudness",
+  "guide_help_fixes":"Fixes",
+  "guide_help_listen":"A/B listening",
+  "guide_help_export":"Export",
+  "guide_checktitle":"One minute before you upload",
+  "guide_local":"Tick each item as you listen. The lights count your checks. Nothing on this list is sent to a server. Reset it when you switch tracks.",
+  "guide_ear0":"The file name, version, duration and silence at both ends are correct.",
+  "guide_ear1":"The first note is intact and the ending has no noise or abrupt cut.",
+  "guide_ear2":"I can hear the lyrics over the backing, and high notes sound clean.",
+  "guide_ear3":"The loudest chorus and drum hits sound clean.",
+  "guide_ear4":"The level sounds balanced next to tracks I usually play.",
+  "guide_reset":"Reset checks",
+  "guide_clip":"Short on time? Check for zero clipped sections first. Follow the latest file format and upload requirements of your platform.",
+  "guide_help_screen":"Read the display",
+  "guide_soundtitle":"Five common issues in AI tracks",
+  "guide_hint":"Change one setting at a time. Distortion already in the source may remain after mastering.",
+  "guide_col0":"Symptom",
+  "guide_col1":"Listen for",
+  "guide_col2":"Try first",
+  "guide_help_eq":"Tone EQ",
+  "guide_help_dyn":"Tame harsh highs",
+  "guide_soften_highs":"Soften highs with EQ",
+  "guide_help_geq":"Trim low mids with 10-band EQ",
+  "guide_help_mb":"Ease compression",
+  "guide_help_glue":"Adjust glue and transients",
+  "guide_help_st":"Check mono, then narrow the stereo width",
+  "guide_help_lim":"Lower the limiter ceiling",
+  "guide_output":"Check output level",
+  "guide_sym0":"Metallic shimmer",
+  "guide_hear0":"Piercing S sounds or metallic hi-hats.",
+  "guide_sym1":"Muddy lows",
+  "guide_hear1":"A low-mid rumble around 200–500 Hz masks the voice.",
+  "guide_sym2":"Too much compression",
+  "guide_hear2":"The chorus stays flat and drums lose punch.",
+  "guide_sym3":"Phase issues",
+  "guide_hear3":"Vocals or instruments fade in mono.",
+  "guide_sym4":"Possible true peak clipping",
+  "guide_hear4":"Clicks or crackles on loud hits.",
+  "guide_meterstitle":"Reading the meters",
+  "guide_num0":"Average perceived loudness. Try −14 LUFS as a starting point and adjust to the song and genre.",
+  "guide_num1":"The estimated highest playback peak. For example, leave headroom by keeping it at or below −1.0 dBTP.",
+  "guide_num2":"PLR compares peak and loudness to suggest punch. LRA describes contrast between sections. Neither has a universal ideal.",
+  "guide_phase":"Phase correlation",
+  "guide_num3":"Shows how the left and right channels relate. For negative readings, listen in mono for sounds dropping out.",
+  "guide_help_analyze":"Song analysis",
+  "guide_faqtitle":"Frequently asked questions",
+  "guide_q0":"Do I need an account or installation?",
+  "guide_answer0":"Basic mastering runs in your browser without installation or registration.",
+  "guide_q1":"Is it free?",
+  "guide_answer1":"The service is free for noncommercial research, development and creator support. We plan to keep contributions voluntary and announce any policy changes in advance.",
+  "guide_q2":"Is my track stored on a server?",
+  "guide_answer2":"Basic mastering stays on your device. Optional AI features send data only with your consent. MASTER STUDIO does not store analysis audio on its server.",
+  "guide_q3":"Is the original overwritten?",
+  "guide_answer3":"Save the master as a separate file. Use a different name and keep a backup of unreleased originals.",
+  "guide_ticket":"Share tips, tracks and feedback publicly. For private inquiries, keep the 32-character receipt to check your reply. Access ends 90 days after submission. The next cleanup automatically deletes the inquiry and reply.",
+  "guide_board_community":"Community",
+  "guide_board_write":"Private inquiry",
+  "guide_board_check":"Check reply",
+  "guide_help_privacy":"Privacy and data",
+  "guide_toc":"3-minute guide",
+albumTone:'Aligns each track’s tonal balance toward the album average so the release sounds cohesive (or toward your reference track if loaded). When enabled, spectral matching may shift LRA by ~0.5–1 LU compared to single-track mastering; turning it off produces the exact same LRA as single-track mastering.',language:'Language',moment:'MOM',short:'SHORT',demo:'Try Demo'};
  const compactNav=matchMedia('(min-width:1240px) and (max-width:1420px)');
  const compactNames={intro:'Home',quick:'Quick',master:'Pro',tools:'Tools',lyric:'Lyrics'};
  function syncNav(){
@@ -39326,6 +39653,29 @@ function showStudioBoard(hash){
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const q=s=>dom.querySelector(s);
  const ticketNote=t('접수 코드는 다시 발급되지 않습니다. 다른 사람에게 공유하지 마세요.','Keep your receipt private. It cannot be recovered.');
+ const siteVersion=esc(document.getElementById('appVer').textContent.trim());
+ const guidance=view==='news'?`
+ <section class="creator-pin">
+  <div class="pin-meta">MASTER STUDIO ${siteVersion} · ${t('고정 안내','PINNED GUIDE')}</div>
+  <h2>${t('처음 오셨나요? 곡을 공개하기 전에 확인해요.','New here? Check your track before release.')}</h2>
+  <div class="pin-links"><a href="#help">${t('3분 시작 가이드','3-minute guide')}</a><a href="#help-check">${t('등록 전 1분 체크','1-minute checklist')}</a><a href="#help-sound">${t('AI 음원 증상표','AI audio fixes')}</a><a href="#help-faq">${t('자주 묻는 질문','FAQ')}</a></div>
+  <p>${t('최종 파일, 첫 음과 끝음, 가사, 후렴의 깨짐, 다른 곡과의 음량 차이를 확인해요. 시간이 없다면 클리핑 구간이 0곳인지 먼저 확인하세요.','Check the file, start and end, vocals, loud sections and volume against other tracks. Short on time? Check for zero clipped sections first.')}</p>
+  <details><summary>${t('기능별 개발 상태와 운영 원칙','Feature status and operating principles')}</summary>
+   <dl>
+    <dt>LIVE</dt><dd>MS-9000 · MS-9000 MINI (${t('퀵 마스터','Quick Master')}) · AVANTEK XDJ-MX4 · NOVIAN TE-4 · CINEVA MV-1</dd>
+    <dt>BETA</dt><dd>QUESTRA SA-7 · KRONIX KX-16 · AI DIRECTOR · AI AUTO TUNE (${t('2단계 검증 루프','two-step verification loop')})</dd>
+    <dt>PLANNED</dt><dd>${t('MIXBOX 타임라인 믹스 편집','MIXBOX timeline mix editing')}</dd>
+   </dl>
+   <p>${t('MIDI LEARN은 브라우저와 연결한 장비에 따라 지원 여부가 달라요.','MIDI LEARN support depends on your browser and hardware.')}</p>
+   <p>${t('기본 마스터링은 설치나 가입 없이 이 기기에서 처리해요. 외부 전송이 필요한 AI 기능은 선택하고 동의할 때만 작동해요. 미공개 곡은 먼저 백업하세요.','Basic mastering runs locally without installation or signup. AI features that send data off-device require your choice and consent. Back up unreleased work first.')} <a href="#help-privacy">${t('데이터 안내','Data use')}</a></p>
+   <p>${t('비수익 연구·개발과 창작자 지원을 위해 무료로 운영해요. 앞으로도 자발적 후원을 기본으로 하고 정책 변경은 미리 안내해요.','The service is free for noncommercial research, development and creator support. We plan to keep contributions voluntary and announce any policy changes in advance.')}</p>
+   <p>${t('공식 주소','Official site')} · <a href="https://masterstudio.work/">https://masterstudio.work/</a></p>
+  </details>
+ </section>`:`<p class="route-note">${{
+  community:t('사용 팁과 공개할 작업물, 개선 의견을 나눠요. 개인정보와 미공개 음원은 올리지 마세요.','Share tips, public tracks and feedback. Keep personal details and unreleased tracks private.'),
+  write:t('비공개 1:1 문의 후에는 32자 접수 코드를 꼭 보관하세요. 답변 확인에 필요해요.','Save your 32-character receipt after submitting a private inquiry. You need it to read the reply.'),
+  check:t('접수한 날부터 90일 동안 32자 접수 코드로 확인해요. 이후 다음 정리 작업에서 문의와 답변이 자동 삭제돼요.','Use your 32-character receipt within 90 days of submission. The next cleanup then deletes the inquiry and reply automatically.')
+ }[view]} <a href="#help-faq">${t('자주 묻는 질문','FAQ')}</a></p>`;
  dom.innerHTML=`<style>/* ============================================================================
  * MASTER STUDIO — NEWS, COMMUNITY & PRIVATE SUPPORT DESK (Design 01)
  * Shadow DOM stylesheet for #studioBoard (replaces master-room/src/board.css)
@@ -39629,7 +39979,7 @@ footer a:hover{color:var(--bd-gold-hi)}
   header{height:58px}
   .logo small,.logo i{display:none}
   .hero{padding:26px 0 18px}
-  nav{gap:4px;padding:5px}
+  nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:5px}
   nav a{height:34px;padding:0 12px;font-size:12.5px}
   .list-head{display:none}
   details:first-of-type{border-radius:7px 7px 0 0}
@@ -39647,11 +39997,52 @@ footer a:hover{color:var(--bd-gold-hi)}
 :host nav a {background:linear-gradient(#30343c,#1c2027);box-shadow:inset 0 1px #fff3,inset 0 -3px #08090d66,0 2px 3px #0009}
 :host nav a:is(.on,[aria-current=page]) {background:linear-gradient(#241e16,#362918);box-shadow:inset 0 3px 6px #0009,inset 0 -2px #f1b650;color:#ffda93}
 :host nav a:active {translate:0 1px}
+
+/* Local guide remains visible while the public list loads. */
+.creator-pin,.route-note{margin:18px 0;padding:clamp(14px,3vw,24px);border:1px solid var(--bd-line-hi);background:var(--bd-panel);border-radius:7px;color:var(--bd-sub);word-break:keep-all;overflow-wrap:anywhere;line-height:1.65}
+.creator-pin .pin-meta,.creator-pin dt{font-size:12px;letter-spacing:.08em;color:var(--bd-gold)}
+.creator-pin h2{margin:6px 0 14px;color:var(--bd-ink);font-size:clamp(18px,3vw,23px);line-height:1.35}
+.creator-pin a,.route-note a{color:var(--bd-gold-hi);text-decoration:underline;text-underline-offset:3px}
+.pin-links{display:flex;flex-wrap:wrap;gap:8px}
+.pin-links a{padding:7px 12px;background:var(--bd-well);border:1px solid var(--bd-line-hi);border-radius:5px;text-decoration:none;font-size:14px}
+.pin-links a:hover{border-color:var(--bd-gold)}
+.creator-pin p{margin:12px 0;font-size:14px}
+.creator-pin details{padding:0 12px}
+.creator-pin summary{grid-template-columns:minmax(0,1fr) 18px;padding:12px 0;color:var(--bd-ink);font-size:14px}
+.creator-pin dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;margin:6px 0}
+.creator-pin dd{margin:0;font-size:14px}
+@media(max-width:480px){.creator-pin dl{grid-template-columns:1fr;gap:4px}.creator-pin dt{margin-top:6px}}
+
+.creator-pin{
+ --machined:repeating-linear-gradient(0deg,#fff0 0 1px,#ffffff08 1px 2px,transparent 2px 4px);
+ background:var(--machined),linear-gradient(120deg,#302e2b,#1b1b1c 60%,#212225);
+ border:1px solid #45423f;box-shadow:inset 0 1px #fff4,inset 0 -2px #0009,0 5px 12px #0008;
+ position:relative;padding:clamp(17px,3vw,28px);
+}
+.creator-pin .pin-meta{display:flex;align-items:center;gap:10px;font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.11em;color:#ffcb78}
+.creator-pin .pin-meta:before{content:"";height:8px;width:8px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8ce,#ffb642 45%,#864112 90%);box-shadow:0 0 0 2px #161413,0 0 10px #f9b54377}
+.creator-pin .pin-meta:after{content:"";flex:1;max-width:65px;margin-left:auto;height:14px;background:repeating-linear-gradient(90deg,#0a0a0b 0 3px,#ffffff21 3px 4px,transparent 4px 7px)}
+.creator-pin h2{font-size:clamp(20px,3vw,25px);margin:13px 0 18px;letter-spacing:-.035em;color:#fff6e7}
+.pin-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:9px;background:#0d0d0e;box-shadow:inset 0 2px 5px #000,0 1px #fff3;border-radius:6px}
+.pin-links a{display:flex;align-items:center;justify-content:center;color:#eee9e1;background:linear-gradient(#434242,#252526);border:1px solid #090909;border-radius:4px;box-shadow:inset 0 1px #ffffff40,inset 0 -2px #0005,0 3px 2px #000b;text-align:center;min-height:44px;font-weight:650}
+.pin-links a:first-child{background:linear-gradient(#ffe0a3,#de9d40);color:#251604}
+.pin-links a:hover{filter:brightness(1.15)}
+.pin-links a:active{translate:0 2px;box-shadow:inset 0 2px 5px #0008}
+.creator-pin p{color:#d9d5cd;line-height:1.75;margin:16px 0}
+.creator-pin details{background:linear-gradient(112deg,#181818,#101011);border:1px solid #0b0b0b;box-shadow:inset 0 2px 5px #0009,0 1px #fff3;border-radius:5px;padding:0 16px}
+.creator-pin details summary{color:#eed4a4}
+.creator-pin dl{border-block:1px solid #ffffff1f;padding:16px 0;row-gap:14px}
+.creator-pin dt{font:600 12px/1.9 ui-monospace,monospace;color:#8fddbf}
+.creator-pin dt:nth-of-type(2){color:#ffd289}
+.creator-pin dt:nth-of-type(3){color:#b1c9e5}
+.route-note{border-left:3px solid var(--bd-gold);background:linear-gradient(105deg,#24211d,#141516)}
+@media(max-width:680px){.pin-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:7px}.pin-links a{padding:7px 4px;font-size:13px}.creator-pin .pin-meta:after{max-width:26px}.creator-pin .pin-meta{font-size:11px}.creator-pin dl{row-gap:5px}}
 </style>
  <main>
  <header><a href="#intro" class="logo">MASTER STUDIO <i>/</i> <small>BOARD</small></a><a href="#master" class="open">${t('스튜디오로 돌아가기','Back to studio')} ↗</a></header>
  <section class="hero"><div class="hero-meta">MASTER STUDIO · RELEASE &amp; COMMUNITY</div><h1>${t('소식 · 게시판','News & Board')}</h1><p>${t('업데이트 기록, 자유로운 공개 게시판, 비공개 1:1 문의를 한곳에서 관리합니다.','Release notes, public community posts, and private inquiries in one place.')}</p></section>
  <nav>${[['news','board',t('공지 · 업데이트','News')],['community','board-community',t('공개 게시판','Community')],['write','board-write',t('비공개 문의','Private inquiry')],['check','board-check',t('답변 확인','My reply')]].map(([k,h,label])=>`<a href="#${h}" ${view===k?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
+ ${guidance}
  <div role="status" id="msg"></div><section id="body"></section>
  <footer><a href="#intro">← ${t('소개 페이지','Intro')}</a><a href="#help-privacy">${t('개인정보와 데이터','Privacy')}</a></footer>
  </main>`;
