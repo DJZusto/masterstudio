@@ -14540,6 +14540,112 @@ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] 
   </div>
 
   <div class="rackzone">
+   <div class="mod wide s360-bay ms-folded" id="m4x">
+    <div class="mh s360-mh">
+     <span class="idx num">5B</span>
+     <span class="led" id="s360Led" aria-hidden="true"></span>
+     <h3 id="s360Title">360° / 8D 구간 라우터</h3>
+     <span class="s360-silk">S-4 STEREO FIELD</span>
+     <div class="s360-hctrl">
+      <div class="s360-seg" id="s360Scope" role="radiogroup" aria-label="360°/8D 적용 범위">
+       <button type="button" data-s360-scope="off" class="on">끔</button>
+       <button type="button" data-s360-scope="full">전곡 적용</button>
+       <button type="button" data-s360-scope="secs">특정 구간만 적용</button>
+      </div>
+      <span class="s360-stat num" id="s360Stat">비활성 (원음)</span>
+      <button type="button" class="tb ms-fold-btn" id="s360Fold" aria-expanded="false">▸ 펼치기</button>
+     </div>
+    </div>
+    <div class="s360-body" id="s360Body">
+     <div class="s360-gbar" id="s360Gbar">
+      <div class="s360-gctrl">
+       <label for="s360DefMode" id="s360DefLbl">전곡 기본 모드</label>
+       <select id="s360DefMode">
+        <option value="sp">360° 바이노럴 서라운드</option>
+        <option value="orb">8D 오토 회전</option>
+        <option value="both" selected>360° 서라운드 + 8D 회전</option>
+       </select>
+       <label for="s360Depth" id="s360DepthLbl">공간 강도</label>
+       <input type="range" id="s360Depth" min="10" max="100" step="5" value="75">
+       <output id="s360DepthOut" class="num">75%</output>
+      </div>
+      <div class="s360-note"><b class="num">0.35s</b> <span id="s360NoteTxt">구간 경계 무클릭 크로스페이드 · 저역(&lt;115Hz) 센터 고정 · 헤드폰 권장</span></div>
+     </div>
+     <div class="s360-wfcard" id="s360WfCard">
+      <div class="s360-wftop">
+       <div class="s360-wftitle"><span class="s360-step">2</span><span id="s360WfTitle">파형 타임라인 · 드래그 구간 선택 &amp; 적용 구간 미리보기</span></div>
+       <div class="s360-leg">
+        <span><i class="s360-dot sp"></i><span id="s360LegSp">360° 서라운드</span></span>
+        <span><i class="s360-dot orb"></i><span id="s360LegOrb">8D 회전</span></span>
+        <span><i class="s360-dot both"></i><span id="s360LegBoth">360° + 8D</span></span>
+        <span><i class="s360-dot drag"></i><span id="s360LegDrag">드래그 선택</span></span>
+       </div>
+      </div>
+      <div class="s360-wfwrap" id="s360WfWrap">
+       <canvas id="s360Wf" width="1000" height="96" role="img" aria-label="360°/8D 구간 선택 파형 타임라인"></canvas>
+      </div>
+      <div class="s360-wffoot">
+       <div class="s360-dragro"><span id="s360DragLbl">현재 드래그 범위:</span> <b id="s360DragRange" class="num">–</b></div>
+       <div class="s360-crow">
+        <button type="button" class="s360-btn ghost sm" id="s360FromLoop" hidden>상단 루프 가져오기</button>
+        <select id="s360DragMode" aria-label="드래그 구간 모드">
+         <option value="sp">360° 서라운드</option>
+         <option value="orb">8D 회전</option>
+         <option value="both">360° + 8D</option>
+        </select>
+        <button type="button" class="s360-btn teal" id="s360AddDrag">+ 드래그 구간 추가</button>
+       </div>
+      </div>
+     </div>
+     <div class="s360-methods" id="s360Methods">
+      <div class="s360-box">
+       <div class="s360-boxh">
+        <h4><span class="s360-step">1</span><span id="s360M1Title">자동 분석 구간 칩 클릭</span></h4>
+        <button type="button" class="s360-btn ghost sm" id="s360AutoScan">구간 자동 분석</button>
+       </div>
+       <div class="s360-chips" id="s360Chips"></div>
+       <div class="s360-crow s360-mt">
+        <label for="s360ChipMode" class="s360-sub" id="s360ChipLbl">칩 클릭 시 적용 모드:</label>
+        <select id="s360ChipMode">
+         <option value="sp">360° 서라운드</option>
+         <option value="orb">8D 회전</option>
+         <option value="both">360° + 8D</option>
+        </select>
+       </div>
+      </div>
+      <div class="s360-box">
+       <div class="s360-boxh">
+        <h4><span class="s360-step">3</span><span id="s360M3Title">시작 · 끝 시간 직접 입력</span></h4>
+        <span class="s360-sub num" id="s360DurHint">mm:ss 또는 초</span>
+       </div>
+       <div class="s360-crow">
+        <div class="s360-fld"><label for="s360Start" id="s360StartLbl">시작</label><input type="text" id="s360Start" class="s360-tin num" placeholder="00:00"></div>
+        <div class="s360-fld"><label for="s360End" id="s360EndLbl">끝</label><input type="text" id="s360End" class="s360-tin num" placeholder="00:15"></div>
+        <div class="s360-fld s360-grow"><label for="s360InMode" id="s360InModeLbl">적용 모드</label>
+         <select id="s360InMode">
+          <option value="sp">360° 서라운드</option>
+          <option value="orb" selected>8D 회전</option>
+          <option value="both">360° + 8D</option>
+         </select>
+        </div>
+        <div class="s360-fld s360-end"><button type="button" class="s360-btn pri" id="s360AddManual">+ 구간 추가</button></div>
+       </div>
+       <div class="s360-err" id="s360Err" role="alert"></div>
+      </div>
+     </div>
+     <div class="s360-listcard" id="s360ListCard">
+      <div class="s360-listh">
+       <h4><span id="s360ListTitle">적용 구간 목록</span> <span class="s360-silk num" id="s360ListCount">0</span></h4>
+       <div class="s360-crow">
+        <button type="button" class="s360-btn ghost sm" id="s360AllOn">전체 켜기</button>
+        <button type="button" class="s360-btn ghost sm" id="s360AllOff">전체 끄기</button>
+        <button type="button" class="s360-btn ghost sm" id="s360Clear">목록 비우기</button>
+       </div>
+      </div>
+      <div class="s360-items" id="s360List"></div>
+     </div>
+    </div>
+   </div>
    <section class="pn tcpn" id="tcConsole" aria-label="톤 캐릭터 콘솔"></section>
    <section class="pn geqpn" id="geqSec" aria-label="10밴드 EQ와 마스터 컴프레서">
     <div class="geq-hd"><h2>10밴드 EQ · 마스터 컴프레서</h2><span class="hint">10밴드 그래픽 EQ와 마스터 컴프레서</span><button type="button" class="tb ms-fold-btn" data-fold="geq" aria-expanded="true">▾ 접기</button></div>
@@ -14673,113 +14779,6 @@ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] 
       <div class="hwm tall" aria-label="리미터 감쇄 미터"><canvas id="hw5"></canvas></div>
       <div class="ro"><span>최대 감쇄 1단과 2단</span><b class="num" id="r5">–</b></div><div class="ro"><span>클리퍼가 깎은 봉우리</span><b class="num" id="r7">–</b></div></div>
 
-     <div class="mod wide s360-bay ms-folded" id="m4x">
-      <div class="mh s360-mh">
-       <span class="idx num">5B</span>
-       <span class="led" id="s360Led" aria-hidden="true"></span>
-       <h3 id="s360Title">360° / 8D 구간 라우터</h3>
-       <span class="s360-silk">S-4 STEREO FIELD</span>
-       <div class="s360-hctrl">
-        <div class="s360-seg" id="s360Scope" role="radiogroup" aria-label="360°/8D 적용 범위">
-         <button type="button" data-s360-scope="off" class="on">끔</button>
-         <button type="button" data-s360-scope="full">전곡 적용</button>
-         <button type="button" data-s360-scope="secs">특정 구간만 적용</button>
-        </div>
-        <span class="s360-stat num" id="s360Stat">비활성 (원음)</span>
-        <button type="button" class="tb ms-fold-btn" id="s360Fold" aria-expanded="false">▸ 펼치기</button>
-       </div>
-      </div>
-      <div class="s360-body" id="s360Body">
-       <div class="s360-gbar" id="s360Gbar">
-        <div class="s360-gctrl">
-         <label for="s360DefMode" id="s360DefLbl">전곡 기본 모드</label>
-         <select id="s360DefMode">
-          <option value="sp">360° 바이노럴 서라운드</option>
-          <option value="orb">8D 오토 회전</option>
-          <option value="both" selected>360° 서라운드 + 8D 회전</option>
-         </select>
-         <label for="s360Depth" id="s360DepthLbl">공간 강도</label>
-         <input type="range" id="s360Depth" min="10" max="100" step="5" value="75">
-         <output id="s360DepthOut" class="num">75%</output>
-        </div>
-        <div class="s360-note"><b class="num">0.35s</b> <span id="s360NoteTxt">구간 경계 무클릭 크로스페이드 · 저역(&lt;115Hz) 센터 고정 · 헤드폰 권장</span></div>
-       </div>
-       <div class="s360-wfcard" id="s360WfCard">
-        <div class="s360-wftop">
-         <div class="s360-wftitle"><span class="s360-step">2</span><span id="s360WfTitle">파형 타임라인 · 드래그 구간 선택 &amp; 적용 구간 미리보기</span></div>
-         <div class="s360-leg">
-          <span><i class="s360-dot sp"></i><span id="s360LegSp">360° 서라운드</span></span>
-          <span><i class="s360-dot orb"></i><span id="s360LegOrb">8D 회전</span></span>
-          <span><i class="s360-dot both"></i><span id="s360LegBoth">360° + 8D</span></span>
-          <span><i class="s360-dot drag"></i><span id="s360LegDrag">드래그 선택</span></span>
-         </div>
-        </div>
-        <div class="s360-wfwrap" id="s360WfWrap">
-         <canvas id="s360Wf" width="1000" height="96" role="img" aria-label="360°/8D 구간 선택 파형 타임라인"></canvas>
-        </div>
-        <div class="s360-wffoot">
-         <div class="s360-dragro"><span id="s360DragLbl">현재 드래그 범위:</span> <b id="s360DragRange" class="num">–</b></div>
-         <div class="s360-crow">
-          <button type="button" class="s360-btn ghost sm" id="s360FromLoop" hidden>상단 루프 가져오기</button>
-          <select id="s360DragMode" aria-label="드래그 구간 모드">
-           <option value="sp">360° 서라운드</option>
-           <option value="orb">8D 회전</option>
-           <option value="both">360° + 8D</option>
-          </select>
-          <button type="button" class="s360-btn teal" id="s360AddDrag">+ 드래그 구간 추가</button>
-         </div>
-        </div>
-       </div>
-       <div class="s360-methods" id="s360Methods">
-        <div class="s360-box">
-         <div class="s360-boxh">
-          <h4><span class="s360-step">1</span><span id="s360M1Title">자동 분석 구간 칩 클릭</span></h4>
-          <button type="button" class="s360-btn ghost sm" id="s360AutoScan">구간 자동 분석</button>
-         </div>
-         <div class="s360-chips" id="s360Chips"></div>
-         <div class="s360-crow s360-mt">
-          <label for="s360ChipMode" class="s360-sub" id="s360ChipLbl">칩 클릭 시 적용 모드:</label>
-          <select id="s360ChipMode">
-           <option value="sp">360° 서라운드</option>
-           <option value="orb">8D 회전</option>
-           <option value="both">360° + 8D</option>
-          </select>
-         </div>
-        </div>
-        <div class="s360-box">
-         <div class="s360-boxh">
-          <h4><span class="s360-step">3</span><span id="s360M3Title">시작 · 끝 시간 직접 입력</span></h4>
-          <span class="s360-sub num" id="s360DurHint">mm:ss 또는 초</span>
-         </div>
-         <div class="s360-crow">
-          <div class="s360-fld"><label for="s360Start" id="s360StartLbl">시작</label><input type="text" id="s360Start" class="s360-tin num" placeholder="00:00"></div>
-          <div class="s360-fld"><label for="s360End" id="s360EndLbl">끝</label><input type="text" id="s360End" class="s360-tin num" placeholder="00:15"></div>
-          <div class="s360-fld s360-grow"><label for="s360InMode" id="s360InModeLbl">적용 모드</label>
-           <select id="s360InMode">
-            <option value="sp">360° 서라운드</option>
-            <option value="orb" selected>8D 회전</option>
-            <option value="both">360° + 8D</option>
-           </select>
-          </div>
-          <div class="s360-fld s360-end"><button type="button" class="s360-btn pri" id="s360AddManual">+ 구간 추가</button></div>
-         </div>
-         <div class="s360-err" id="s360Err" role="alert"></div>
-        </div>
-       </div>
-       <div class="s360-listcard" id="s360ListCard">
-        <div class="s360-listh">
-         <h4><span id="s360ListTitle">적용 구간 목록</span> <span class="s360-silk num" id="s360ListCount">0</span></h4>
-         <div class="s360-crow">
-          <button type="button" class="s360-btn ghost sm" id="s360AllOn">전체 켜기</button>
-          <button type="button" class="s360-btn ghost sm" id="s360AllOff">전체 끄기</button>
-          <button type="button" class="s360-btn ghost sm" id="s360Clear">목록 비우기</button>
-         </div>
-        </div>
-        <div class="s360-items" id="s360List"></div>
-       </div>
-      </div>
-     </div>
- 
      <div class="mod wide" id="m6"><div class="mh"><span class="idx num">7</span><h3>정밀 처리</h3><span class="led" aria-hidden="true"></span><a class="q" href="#help-pro" aria-label="정밀 처리 도움말" title="정밀 처리 도움말">?</a><label class="sw"><input type="checkbox" id="by5" checked>켜짐</label><button type="button" class="tb ms-fold-btn" data-fold="m6" aria-expanded="true">▾ 접기</button></div>
       <div class="body pbody">
        <div class="peq" id="peq" role="group" aria-label="정밀 EQ"></div></div>
@@ -17345,7 +17344,7 @@ html body[data-theme=studio] #m7 .grs{left:5px;right:5px;width:auto;font-size:7.
 .s360-tlbl{color:#dbe4f2;letter-spacing:.05em;white-space:nowrap}
 .s360-tval{font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;background:rgba(63,183,166,.14);border:1px solid rgba(63,183,166,.35);color:#a9f0e4;white-space:nowrap}
 .s360-trig.active .s360-tval{background:rgba(63,183,166,.26);border-color:#3fb7a6;color:#d6fff8}
-#m4x.s360-bay{--cap:#3fb7a6;background:linear-gradient(180deg,#25272d 0%,#15171c 100%);border:1px solid #090a0d;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 8px rgba(0,0,0,.45);border-radius:5px;margin-top:10px;padding:10px 14px;display:flex;flex-direction:column;gap:12px}
+#m4x.s360-bay{--cap:#3fb7a6;background:linear-gradient(180deg,#25272d 0%,#15171c 100%);border:1px solid #090a0d;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 8px rgba(0,0,0,.45);border-radius:5px;min-width:0;padding:10px 14px;display:flex;flex-direction:column;gap:12px}
 #m4x.s360-bay.ms-folded .s360-body{display:none}
 #m4x.s360-bay.off{opacity:.58}
 #m4x .s360-mh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0;padding:0;border:0}
