@@ -40330,6 +40330,52 @@ albumTone:'Aligns each track’s tonal balance toward the album average so the r
 })();
 
 
+function studioRelease83(en){
+ return {id:'release-83',kind:'update',created:'2026-12-18T12:00:00Z',
+ title:en?'v8.3 · AI mastering that respects your mix':'v8.3 · 원곡의 타격감과 음색을 지키는 AI 마스터링',
+ body:en?`Quick Master and Pro Mastering now check how processing changes your track.
+
+01 · Where to listen
+Look for the times and frequencies of persistent peaks. Compare those moments by ear. A sustained note or a natural harmonic can also stand out.
+
+02 · Already mastered?
+If the track is loud enough and has room below the peak ceiling, AUTO TUNE can lower the level with minimal extra filtering or compression. The peak limit stays in place.
+
+03 · Comparing settings
+On eligible single tracks in Balanced mode, AUTO TUNE compares three two-second excerpts using up to seven combinations. It checks tone, attack, stereo correlation and contrast. A small improvement keeps the default settings.
+
+04 · Kick, bass and vocal range
+The engine checks short low-end hits, sustained bass, centered midrange and high-frequency changes. These are estimates from the mix. No stems are extracted.
+
+05 · Final checks
+If the selected settings fail the final checks for loudness, peaks, clipping or sound changes, the engine renders again with the original recommendation.
+
+Try it
+Open a track in Quick Master or run AUTO TUNE in Pro. Match playback levels and switch between A and B at a drum hit or chorus. Keep the original if it sounds more natural.
+
+Candidate comparison runs on this device. Time varies by track and device. It skips album and reference matching. Optional online AI features have separate consent settings.`:
+ `퀵 마스터와 프로 마스터링에서 자동으로 설정을 고르는 방식이 달라졌어요. 드럼 첫 타가 무뎌지거나 보컬의 질감이 바뀌는지 원곡과 비교해 보세요.
+
+01 · 어디를 들어보면 좋을까요?
+오래 두드러지는 소리가 있으면 해당 시간과 주파수를 확인할 수 있어요. 악기가 길게 낸 음이나 자연스러운 배음일 수도 있으니, 먼저 그 구간을 들어보세요.
+
+02 · 이미 마스터링한 곡이라면
+목표 음량보다 충분히 크고 피크에 여유가 있는 곡은 추가 필터와 압축을 줄이고 음량 위주로 조정해요. 최종 피크 상한은 그대로 지켜요.
+
+03 · 여러 설정을 직접 비교해요
+균형 모드에서 조건이 맞는 한 곡을 작업할 때, 앞·중간·뒤에서 2초씩 골라 최대 7가지 설정을 비교해요. 타격감, 음색, 좌우 균형과 구간별 강약을 확인하고, 개선 폭이 작으면 기본 제안을 유지해요.
+
+04 · 킥과 베이스, 보컬 대역을 살펴요
+짧게 터지는 저음과 길게 이어지는 저음을 구분하고, 중앙 중역과 고역의 변화를 함께 확인해요. 완성된 믹스에서 소리의 특징을 추정하며, 악기나 보컬을 분리하지 않아요.
+
+05 · 마지막에 한 번 더 확인해요
+선택한 설정으로 전체 곡을 처리한 뒤 음량, 피크, 소리 깨짐과 주요 구간의 변화를 확인해요. 기준을 벗어나면 처음 제안한 설정으로 다시 처리해요.
+
+이렇게 들어보세요
+퀵 마스터에서 곡을 열거나 프로에서 AI AUTO TUNE을 실행해요. ‘음량 맞춰 비교’를 켜고 첫 킥, 후렴, 보컬의 숨소리를 A/B로 비교해 보세요. 원곡이 더 자연스러우면 그대로 사용해도 좋아요.
+
+후보 비교는 이 기기에서 실행해요. 곡과 기기 성능에 따라 시간이 달라지며 앨범·레퍼런스 매칭에는 적용되지 않아요. 선택형 온라인 AI는 별도 동의 설정을 따라요.`};
+}
 // The support form has no local persistence. Only the author holds the receipt.
 function showStudioBoard(hash){
  const root=document.getElementById('studioBoard');
@@ -40771,13 +40817,23 @@ footer a:hover{color:var(--bd-gold-hi)}
    if(targetIndex>=0)listBox?.querySelector('details[open]')?.scrollIntoView({block:'start'})
    pending=null
   };
+  const release=studioRelease83(en)
   const load=async()=>{
+   if(!offset&&pending===release.id){
+    allRows=[release];box.innerHTML='<div id="newsList"></div>';renderRows()
+   }
    const result=await api('list',{offset});
-   if(!result){box.innerHTML=`<button>${t('다시 시도','Retry')}</button>`;q('button').onclick=load;return}
-   allRows=result.rows||[];
+   if(!box.isConnected)return
+   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v8\.3(?:\s|$)/i.test(row.title)))
+   if(!offset)allRows.unshift(release)
    box.innerHTML=`<div class="comm-head" style="margin-bottom:10px"><input type="search" id="boardSearch" aria-label="${t('공개 공지 검색','Search public announcements')}" placeholder="${t('공개 공지·업데이트 검색 (로컬 필터)','Search public news (local filter)')}" value="${esc(query)}" style="flex:1;max-width:340px"></div><div id="newsList"></div>`;
    const sEl=q('#boardSearch');if(sEl)sEl.oninput=()=>{query=sEl.value;renderRows()};
    renderRows();
+   if(!result){
+    const retry=document.createElement('button')
+    retry.textContent=t('다른 글 다시 불러오기','Retry loading other posts')
+    retry.onclick=load;box.append(retry);return
+   }
    if(offset||result.more){
     box.insertAdjacentHTML('beforeend',`<div class="actions"><button id="prev" ${offset?'':'disabled'}>← ${t('이전','Previous')}</button><button id="next" ${result.more?'':'disabled'}>${t('다음','Next')} →</button></div>`);
     q('#prev').onclick=()=>{offset-=20;load()};q('#next').onclick=()=>{offset+=20;load()};
@@ -41196,62 +41252,52 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
 
 
 ;(()=>{
- const key='ms.news.opened',quiet='ms.news.until'
+ const key='ms.news.opened.v83',quiet='ms.news.until'
  const intro=()=>['','#intro'].includes(location.hash)&&!document.querySelector('#pgIntro').hidden
  async function start(){
   if(!intro()||!window.HTMLDialogElement?.prototype.showModal)return
   try{if(sessionStorage.getItem(key)||Number(localStorage.getItem(quiet))>Date.now())return}catch{}
-  const ac=new AbortController()
-  const cancel=()=>ac.abort()
-  const events=['keydown','pointerdown','wheel','touchstart','hashchange']
-  for(const ev of events)window.addEventListener(ev,cancel,{capture:true,signal:ac.signal})
-  const timeout=setTimeout(cancel,4000)
-  let items=[]
-  try{
-   const response=await fetch('https://masterstudio-ai.shinil5858.workers.dev/hub/list',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"offset":0}',signal:ac.signal,credentials:'omit'})
-   if(!response.ok)throw Error()
-   const rows=(await response.json()).rows
-   if(!Array.isArray(rows)||ac.signal.aborted||!intro())return
-   items=rows.filter(r=>r&&['notice','update'].includes(r.kind)&&!r.private&&!r.receipt&&typeof r.title==='string'&&typeof r.body==='string').sort((a,b)=>new Date(b.created)-new Date(a.created))
-  }catch{if(ac.signal.aborted||!intro())return}finally{clearTimeout(timeout);cancel()}
   if(document.querySelector('dialog[open]'))return
   const t=(a,b)=>document.documentElement.lang==='en'?b:a
   const dlg=document.createElement('dialog')
   dlg.id='msNews';dlg.setAttribute('aria-labelledby','msNewsTitle');dlg.setAttribute('translate','no')
   dlg.innerHTML=`<header><small>MASTER STUDIO　 /　 NEWS</small><button type="button" aria-label="${t('닫기','Close')}" autofocus></button></header>
   <h2 id="msNewsTitle">${t('공지와 업데이트','News & updates')}</h2>
-  <section><small>SMART GUIDE　 /　 MS-9000 + MINI</small>
-   <h3>${t('노브를 돌리며 소리의 변화를 배워요','Learn as you turn the dials')}</h3>
+  <section><small>v8.3　 /　 AI MASTERING</small>
+   <h3>${t('원곡의 타격감과 음색을 지켜요','Keep the punch and tone of your mix')}</h3>
    <ul>
-    <li>${t('퀵·프로 상단에서 가이드를 켜세요.','Enable Guide in Quick or Pro.')}</li>
-    <li>${t('노브를 가리키거나 터치해 역할을 확인해요.','Hover or touch a dial to see what it does.')}</li>
-    <li>${t('곡을 열면 원곡 분석과 설정에 맞춰 조언이 바뀌어요.','Load a track for advice based on its analysis and your settings.')}</li>
+    <li>${t('두드러진 소리의 시간과 주파수를 짚어줘요.','Find persistent peaks by time and frequency.')}</li>
+    <li>${t('이미 충분히 큰 곡은 추가 압축을 줄여요.','Limit extra compression on loud tracks.')}</li>
+    <li>${t('킥·베이스·보컬 대역을 살피며 최대 7가지 설정을 비교해요.','Compare up to seven settings for kick, bass and vocal range.')}</li>
+    <li>${t('처리 후 기준을 벗어나면 기본 설정으로 다시 작업해요.','Render again with the default settings if final checks fail.')}</li>
    </ul>
   </section><nav></nav>
-  <a href="#board">${t('게시판에서 자세히 보기','Read the full guide on the board')}　→</a>
+  <a href="#board">${t('게시판에서 자세히 보기','Read the full update')}　→</a>
   <footer><label><input type="checkbox">${t('오늘은 그만 보기','Hide for today')}</label><button type="button">♡　${t('후원하기','Support')}</button></footer>`
   function openPost(id){
    const board=document.getElementById('studioBoard')
    if(board)board.dataset.newsTarget=String(id)
    dlg.close()
   }
-  for(const kind of ['update','notice']){
+  function addLinks(items){
+  for(const kind of ['guide','notice']){
    const item=items.find(row=>row.kind===kind)
    if(!item)continue
    const link=document.createElement('a')
    link.href='#board'
    link.innerHTML='<span></span><b></b><span>›</span>'
-   link.querySelector('span').textContent=kind==='notice'?t('공지','Notice'):t('업데이트','Update')
+   link.querySelector('span').textContent=kind==='notice'?t('공지','Notice'):t('도움말','Guide')
    link.querySelector('b').textContent=item.title.replace(/^MASTER STUDIO\s+/i,'')
    link.onclick=()=>openPost(item.id??'')
    dlg.querySelector('nav').append(link)
+  }
   }
   const support=document.getElementById('introSupBtn')
   const btn=dlg.querySelector('footer button')
   btn.hidden=!support||support.hidden
   btn.onclick=()=>{dlg.close();support.click()}
   dlg.querySelector('header button').onclick=()=>dlg.close()
-  dlg.querySelector(':scope > a').onclick=()=>openPost('guide-local')
+  dlg.querySelector(':scope > a').onclick=()=>openPost('release-83')
   dlg.onclick=e=>{
    if(e.target!==dlg)return
    const rect=dlg.getBoundingClientRect()
@@ -41267,8 +41313,15 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
    dlg.remove()
   }
   document.body.append(dlg);dlg.showModal()
+  addLinks([{kind:'guide',id:'guide-local',title:t('스마트 가이드 사용법','Using Smart Guide')}])
   window.addEventListener('hashchange',leave)
   try{sessionStorage.setItem(key,'1')}catch{}
+  try{
+   const r=await fetch('https://masterstudio-ai.shinil5858.workers.dev/hub/list',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"offset":0}',signal:AbortSignal.timeout(4000),credentials:'omit'})
+   if(!r.ok||!dlg.open)return
+   const {rows}=await r.json()
+   if(Array.isArray(rows)&&dlg.open)addLinks(rows.filter(row=>row?.kind==='notice'&&!row.private&&!row.receipt&&typeof row.title==='string').sort((a,b)=>new Date(b.created)-new Date(a.created)))
+  }catch{}
  }
  if(document.readyState==='complete')start()
  else window.addEventListener('load',start,{once:true})
