@@ -14234,6 +14234,11 @@ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] 
  &#m8 .ms-ring {box-shadow:inset 1px 1px 2px #ffffff82,inset -1px -1px 2px #0008,1px 2px 3px #000a}
  &#m8 .cmp-scope {box-shadow:var(--hw-lip)}
 }
+
+
+#refStyle:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 14px;margin:8px 0;background:linear-gradient(#272b30,#16191c);border-block:1px solid #08090b;box-shadow:inset 0 1px #ffffff22;color:#d5cfc3;font:600 11px monospace;letter-spacing:.08em}
+#refMode31{background:#101318;color:#f5be67;font:600 13px monospace;letter-spacing:.05em;border:1px solid #525254;padding:7px 10px;border-radius:4px;box-shadow:inset 0 2px 5px #000;cursor:pointer}
+
 </style>
 <style id="creator-guide">/* Creator guide */
 #pgIntro.i8 .guide-entry,#helpView .guide-links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
@@ -14503,7 +14508,7 @@ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] 
 <div id="appView">
 <header class="top">
  <div class="pwr"><button type="button" class="rocker" id="pwr" aria-pressed="true" aria-label="메인 전원 끄기" title="메인 전원"><span>I</span><span>O</span></button><span class="pwtag" aria-hidden="true">POWER</span></div>
- <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.3</span>
+ <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.4</span>
  <nav class="vtabs" aria-label="작업 화면"><a href="#intro" data-v="intro">소개</a><a href="#quick" data-v="quick" aria-current="page">퀵 마스터</a><a href="#master" data-v="master">프로 마스터링</a><a href="#daw" data-v="daw">KRONIX DAW<span class="beta-tag">BETA</span></a><a href="#stems" data-v="stems">MIXBOX</a><a href="#analyze" data-v="analyze">곡 분석</a><a href="#tools" data-v="tools">오디오 도구</a><a href="#lyric" data-v="lyric">리릭비디오</a></nav>
  <div class="file" id="fileBox" hidden><b id="fname"></b><span id="finfo"></span><button type="button" class="fdel" id="fDel" aria-label="지금 곡 지우기" title="지금 곡 지우기">✕</button><span class="fdelq" id="fDelQ" hidden role="alertdialog" aria-label="곡 지우기 확인"><span>이 곡을 지울까요? 버전과 설정도 함께 사라져요.</span><button type="button" class="fdy" id="fDelY">지우기</button><button type="button" class="fdn" id="fDelN">취소</button></span></div>
  <div class="sp"></div>
@@ -14680,7 +14685,10 @@ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] 
    <section class="pn" aria-labelledby="h-bal">
     <div class="ph"><h2 id="h-bal" title="저음부터 고음까지 옥타브별 에너지. 125Hz~4kHz 평균을 0으로 둔 모양입니다">톤 밸런스</h2><a class="q" href="#help-ref" aria-label="톤 밸런스와 레퍼런스 도움말">?</a><div class="r"><span class="leg"><i style="background:#4fb4ff"></i>원본</span><span class="leg"><i style="background:var(--out)"></i>마스터</span><span class="leg" id="balT" hidden><i style="background:var(--ink)"></i><span id="balTn">레퍼런스</span></span><span class="leg" id="balPv" hidden><i style="background:#ff3d9a"></i>새 설정</span></div></div>
     <div class="spec" style="height:200px"><canvas id="cb"></canvas></div>
-    <div class="kn mstr" id="mstr" hidden><label for="mst">매칭 강도</label><input type="range" id="mst" min="0" max="100" step="5" value="70"><output class="num">70%</output></div>
+    <div id="refStyle" hidden><div>REFERENCE · 31 BAND</div>
+<select id="refMode31" aria-label="Reference mode">
+<option value="natural">NATURAL</option><option value="balanced">BALANCED</option><option value="precision">PRECISION</option>
+</select></div><div class="kn mstr" id="mstr" hidden><label for="mst">매칭 강도</label><input type="range" id="mst" min="0" max="100" step="5" value="70"><output class="num">70%</output></div>
    </section>
   </div>
 
@@ -15080,7 +15088,7 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
 <footer class="i8-foot"><div class="i8-wrap">
  <img data-ms-logo alt="" width="58" height="22">
  <span class="i8-fl"><a href="#board" class="board-link"><span class="i7k">소식·문의</span><span class="i7e" translate="no">Board</span></a><a href="#intro-devices"><span class="i7k">장비</span><span class="i7e" translate="no">Gear</span></a><a href="#help"><span class="i7k">도움말</span><span class="i7e" translate="no">Help</span></a><a href="#help-privacy"><span class="i7k">개인정보와 데이터</span><span class="i7e" translate="no">Privacy &amp; Data</span></a><a href="#help-licenses"><span class="i7k">라이선스</span><span class="i7e" translate="no">Licenses</span></a></span>
- <span class="i8-by">Master Studio · By Zusto</span><span class="i8-ver" translate="no">v8.3</span>
+ <span class="i8-by">Master Studio · By Zusto</span><span class="i8-ver" translate="no">v8.4</span>
 </div></footer>
 </section>
 <div class="ms-ph" data-for="pgQuick"><h1>퀵 마스터</h1><span class="ms-ph-m">MS-9000 MINI</span><p>곡을 넣고 목적을 고르면 마스터링까지 한 번에 끝납니다.</p></div>
@@ -16183,7 +16191,7 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
  <div class="devfoot"><span>MODEL MV-1 · SERIAL Nº 0401</span><span>CINEVA · VISUAL LYRIC ENGINE</span></div>
 </div>
 
-<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.3</span></footer>
+<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.4</span></footer>
 </div>
 <div id="helpView" hidden>
  <header class="top">
@@ -17810,6 +17818,105 @@ function tone360Sample(x0,x1,sp,orb,st){
 const TPC=(()=>{const o=new Float64Array(72);for(let p=1;p<=3;p++){const f=p/4,c=[];let sm=0;for(let k=-11;k<=12;k++){const t=k-f,v=Math.sin(Math.PI*t)/(Math.PI*t)*(0.5+0.5*Math.cos(Math.PI*t/12.5));c.push(v);sm+=v}for(let k=0;k<24;k++)o[(p-1)*24+k]=c[k]/sm}return o})();
 function isp(x,n){const C=TPC;let m=0;for(let p=0;p<72;p+=24){let v=0;for(let k=0;k<24;k++)v+=C[p+k]*x[n-11+k];if(v<0)v=-v;if(v>m)m=v}return m}
 
+// Build injects this planner into the render worker and the control thread.
+// No filter fitting in the live sample loop.
+function referencePlan31(src,o,sr){
+ const ref=o.mt?.ref31;
+ if(!ref||ref.length!==31)return null;
+ const mode=['balanced','precision'].includes(o.mt.mode)?o.mt.mode:'natural';
+ const advanced=mode!=='natural',fine=mode==='precision';
+ const empty={mode,filters:[],scale:0,valid:0,peak:0};
+ const strength=Math.max(0,Math.min(1,o.mt.s));
+ if(!src||src.length!==31||!strength)return empty;
+ const hz=Array.from({length:31},(_,i)=>1000*2**((i-17)/3));
+ const weights=hz.map((f,i)=>f>=30&&f<sr*.45&&Number.isFinite(src[i])&&Number.isFinite(ref[i])?
+  Math.max(0,Math.min(1,(Math.min(src[i],ref[i])+48)/20)):0);
+ const valid=weights.filter(w=>w>0).length;
+ if(valid<8)return {...empty,valid};
+ // Subtract genre defaults only. Leave intentional user EQ and dynamics intact.
+ const e=o.baseEq||o.eq||[0,0,0,0];
+ const base=[['ls',90,.7071,e[0]],['pk',250,.9,e[1]],['pk',3200,.9,e[2]],['hs',11000,.7071,e[3]],
+  ['pk',240,1,e[0]>.05?-.3*e[0]:0],['pk',6500,1.2,e[3]>.05?-.3*e[3]:0]]
+  .filter(v=>v[3]&&v[1]<sr*.45).map(v=>rbj(...v,sr));
+ const delta=hz.map((f,i)=>weights[i]?ref[i]-src[i]-base.reduce((a,c)=>a+magDb(c,f,sr),0):0);
+ const avg=v=>v.reduce((a,b,i)=>a+b*weights[i],0)/weights.reduce((a,b)=>a+b,0);
+ const bound=(x,m)=>Math.max(-m,Math.min(m,x));
+ const center=avg(delta.map(v=>bound(v,5)));
+ const gap=delta.map(v=>v-center);
+ // Keep 04-F as the exact default. Other modes move only supported slopes.
+ const cap=advanced?(fine?4.2:3.1):2.25;
+ const goal=hz.map((f,i)=>{
+  if(!weights[i]||f<(o.hpf||0)*1.2||(o.lpf>0&&f>o.lpf*.8))return 0;
+  // Neighbour agreement rejects isolated partials and gaps in the reference.
+  const l=weights[i-1]?gap[i-1]:0,r=weights[i+1]?gap[i+1]:0;
+  const median=[l,gap[i],r].sort((a,b)=>a-b)[1];
+  const smooth=.6*median+.2*(bound(l,3)+bound(r,3));
+  const limit=f<90?1.25:f>12000?1.1:f>4500?1.45:2.2;
+  if((o.air>0&&f>=8000&&smooth<0)||(o.ds>0&&f>5000&&f<9500&&smooth>0))return 0;
+  if(advanced){
+   // Unsupported narrow peaks are not targets. Avoid extrapolating into silence.
+   const sign=Math.sign(median),support=Math.max(0,sign*l,sign*r);
+   if(!sign||sign*gap[i]<=0||support<.12)return 0;
+   const coherent=sign*Math.min(sign*gap[i],support+.55);
+   const target=(fine?.60:.32)*coherent+(fine?.40:.68)*smooth;
+   const edge=f<45||f>13000,attack=f<110||f>4800;
+   // When the bottom octave carries the beat, protect its pitch contour
+   // and avoid alternating cuts/boosts across the fundamental and its tail.
+   const bass=f<120&&src.slice(2,9).some(v=>Number.isFinite(v)&&v>-13);
+   const max=f>=1250&&f<=5000?(fine?2.55:1.85):bass?(fine?1.35:1.05):edge?(fine?1.9:1.45):attack?(fine?3:2.1):(fine?3.95:2.9);
+   return sign*Math.min(max,Math.max(0,sign*target-.05))*strength*weights[i];
+  }
+  return Math.sign(smooth)*Math.min(limit,Math.max(0,Math.abs(smooth)-.06))*strength*weights[i];
+ });
+ const Q=advanced?(fine?2.65:2.15):2.4,idx=hz.map((_,i)=>i).filter(i=>Math.abs(goal[i])>.04);
+ if(!idx.length)return {...empty,valid};
+ // Fit overlapping bell responses with a regularised coordinate descent.
+ const residual=goal.slice(),g=idx.map(()=>0);
+ const columns=idx.map(i=>{const c=rbj('pk',hz[i],Q,1,sr);return hz.map((f,j)=>weights[j]?magDb(c,f,sr):0)});
+ for(let pass=0;pass<5;pass++)for(let a=0;a<idx.length;a++){
+  const k=pass%2?idx.length-1-a:a,c=columns[k];
+  let num=-.12*g[k],den=.12;
+  for(let j=0;j<31;j++){num+=weights[j]*c[j]*residual[j];den+=weights[j]*c[j]*c[j]}
+  const next=bound(g[k]+num/den,(advanced?(fine?2.65:1.9):1.5)*strength),step=next-g[k];g[k]=next;
+  for(let j=0;j<31;j++)residual[j]-=step*c[j];
+ }
+ const score=v=>avg(v.map(d=>Math.min(6,Math.abs(d))));
+ let best={...empty,valid},loss=score(gap);
+ // Relative band energies must be renormalised after EQ. Penalise rapid
+ // changes of response between adjacent bands and excessive colour.
+ const energy=weights.map((w,i)=>w?10**(src[i]/10):0);
+ const power=energy.reduce((a,b)=>a+b,0);
+ function predict(h){
+  const shift=10*Math.log10(energy.reduce((a,v,i)=>a+v*10**(h[i]/10),0)/power);
+  return avg(delta.map((v,i)=>Math.min(9,Math.abs(v-h[i]+shift))
+   +.045*Math.abs(h[i])+.06*Math.abs(h[i]-(h[i-1]??h[i]))));
+ }
+ if(advanced)loss=predict(hz.map(()=>0));
+ for(const scale of advanced?[.45,.65,.8,.9,.95,1]:[.5,.85,1]){
+  const filters=idx.map((i,k)=>[hz[i],g[k]*scale,Q]).filter(v=>Math.abs(v[1])>.05);
+  const coefs=filters.map(([f,v,q])=>rbj('pk',f,q,v,sr));
+  const response=f=>coefs.reduce((a,c)=>a+magDb(c,f,sr),0);
+  const h=hz.map((f,i)=>weights[i]?response(f):0),mean=avg(h);
+  let peak=0;
+  for(let i=0;i<=120;i++){const f=hz[0]*2**(i/12);if(f<sr*.49)peak=Math.max(peak,Math.abs(response(f)))}
+  const cost=advanced?predict(h)+.015*peak:score(gap.map((v,i)=>v-h[i]+mean))+.025*peak;
+  if(peak<=cap*strength&&cost<loss-.003){best={mode,filters,valid,peak,scale};loss=cost}
+ }
+ return best;
+}
+
+// Only use the existing phase-preserving path for clean, source-level transfers.
+// Do not change explicit filters, colour settings or dynamics.
+function referencePhaseSafe(o,a){
+ const q=a?.qc;
+ return !!(o.mt?.ref31&&o.mt.s>0&&o.norm===false&&q?.thirds&&q.rails===0&&q.dc<.0005&&
+  (q.thirds[0]??-70)<-25&&(q.thirds[1]??-70)<-23&&a.clip===0&&a.lufs>=-30&&a.lufs<=-6&&
+  !o.ig&&!o.trim&&!o.linPhase&&!o.gEq&&!o.geq&&!o.tone&&!o.clubSub&&!o.cmp&&!o.tr&&
+  o.eq.every(v=>v===0)&&!o.peq?.length&&o.hpf<=20&&!o.lpf&&!o.clean&&!o.ds&&!o.resAmt&&
+  o.mb.every(v=>v===1)&&o.glue===1&&!o.clip&&!o.sat&&!o.air&&!o.lr&&!o.shimmer&&!o.msc&&
+  o.width===1&&!o.mono&&!o.space&&!o.amb&&!o.chorusLift);
+}
+
 
 function rbj(t,f,Q,g,sr){
  if(t==='pk')return toneMatchedPk(f,Q,g,sr);
@@ -17859,7 +17966,7 @@ function tone(sr,o,half){
  for(const [f,q,g] of tonePair(e))L.push(rbj('pk',f,q,g*gk,sr));
  /* 정밀 EQ: 종류·주파수·게인·폭을 직접 */
  L.push(...userF(sr,o,half));
- if(o.match)for(const [f,g] of o.match)if(Math.abs(g)>0.05&&f<sr*0.45)L.push(rbj('pk',f,1.0,g*gk,sr));
+ if(o.match)for(const [f,g,q=1] of o.match)if(Math.abs(g)>0.05&&f<sr*0.45)L.push(rbj('pk',f,q,g*gk,sr));
  return L;
 }
 function tonePair(e){const r=[];if(e[0]>0.05)r.push([240,1.0,-0.3*e[0]]);if(e[3]>0.05)r.push([6500,1.2,-0.3*e[3]]);return r}
@@ -17973,8 +18080,8 @@ function run(chs,sr,o,det){
  const satDelay=ap&&SAT.k>0?TONE_SAT_DELAY:0,totN=N+satDelay;
  const nd=Math.ceil(N/D),nk=Math.ceil(N/K);
  const log=ap?null:{b:[new Float32Array(nd),new Float32Array(nd),new Float32Array(nd)],mb:[0,1,2].map(()=>new Float32Array(nk)),glue:new Float32Array(nk),gD:new Float32Array(nd),tc:{mb:mb.map(m=>m.aR2?[m.aA,m.aR,m.aA2,m.aR2]:[m.aA,m.aR]),gl:GAUTO?[gl.aA,gl.aR,gl.aA2,gl.aR2]:[gl.aA,gl.aR]}};
- const ctl=(m,gr,mkp)=>{m.s+=(gr<m.s?m.aA:m.aR)*(gr-m.s);m.step=(db2l(m.s+mkp)-m.g)/K;m.tot++;if(m.s<-0.1){m.on++;m.sum-=m.s}};
- const ctl2=(m,gr,mkp)=>{m.s+=(gr<m.s?m.aA:m.aR)*(gr-m.s);m.s2+=(gr<m.s2?m.aA2:m.aR2)*(gr-m.s2);const se=m.s<m.s2?m.s:m.s2;m.step=(db2l(se+mkp)-m.g)/K;m.tot++;if(se<-0.1){m.on++;m.sum-=se}};
+ const ctl=(m,gr,mkp)=>{m.s+=(gr<m.s?m.aA:m.aR)*(gr-m.s);m.maxGR=Math.max(m.maxGR||0,-m.s);m.step=(db2l(m.s+mkp)-m.g)/K;m.tot++;if(m.s<-0.1){m.on++;m.sum-=m.s}};
+ const ctl2=(m,gr,mkp)=>{m.s+=(gr<m.s?m.aA:m.aR)*(gr-m.s);m.s2+=(gr<m.s2?m.aA2:m.aR2)*(gr-m.s2);const se=m.s<m.s2?m.s:m.s2;m.maxGR=Math.max(m.maxGR||0,-se);m.step=(db2l(se+mkp)-m.g)/K;m.tot++;if(se<-0.1){m.on++;m.sum-=se}};
 
  for(let s=0;s<totN;s+=B){
   const n=Math.min(B,totN-s),X=[];
@@ -18027,7 +18134,7 @@ function run(chs,sr,o,det){
      const p=st?(q0[i]*q0[i]+q1[i]*q1[i])*0.5:q0[i]*q0[i];e+=eC*(p-e);
      if(ap){
       if(i%K===0){const f=pw2db(fA[i]);let cut=0;if(f>act){cut=-gc(pw2db(e)-f,th,3,k<2?3:2);cut=cut>mx?mx:cut;if(wideDs&&k===2){cut*=0.5;if(cut>3)cut=3}}
-       d.s+=(-cut<d.s?d.aA:d.aR)*(-cut-d.s);d.step=(db2l(d.s)-d.g)/K;d.tot++;if(d.s<-0.3)d.on++;if(-d.s>d.max)d.max=-d.s}
+       d.s+=(-cut<d.s?d.aA:d.aR)*(-cut-d.s);d.step=(db2l(d.s)-d.g)/K;d.tot++;if(d.s<-0.3)d.on++;if(-d.s>d.max){d.max=-d.s;d.at=(s+i)/sr}}
       d.g+=d.step;
       /* 와이드 디에서: 치찰음이 감지되면 그 순간 전체 대역을 살짝 낮춘다(스플릿은 치찰 대역만) */
       if(wideDs&&k===2){x0[i]*=d.g;if(st)x1[i]*=d.g}else{const gm=d.g-1;x0[i]+=gm*q0[i];if(st)x1[i]+=gm*q1[i]}
@@ -18175,7 +18282,7 @@ function run(chs,sr,o,det){
  }
  if(!ap)return log;
  const sm=m=>({avg:m.on?m.sum/m.on:0,pct:m.tot?m.on/m.tot:0});
- return {dyn:dyn.map(d=>({max:d.max,pct:d.tot?d.on/d.tot:0})),mb:mb.map(sm),glue:sm(gl),cmp:CM?{...sm(CM),max:CM.max}:null};
+ return {dyn:dyn.map(d=>({max:d.max,at:d.at,pct:d.tot?d.on/d.tot:0})),mb:mb.map(sm),glue:{...sm(gl),maxGR:gl.maxGR||0},cmp:CM?{...sm(CM),max:CM.max}:null};
 }
 
 /* 분석 결과로 곡마다 압축 기준점을 정한다 */
@@ -18664,7 +18771,9 @@ function master(chs,sr,o,origI,prog){
  const trR=o.tr?trans(chs,sr,o.tr.a||0,o.tr.s||0):null;
  prog(6,'곡의 음량 분포를 분석하는 중…');
  let ob=null,want=null,mf=null;
- if(o.mt){ob=bands(chs,sr);
+ const plan31=o.mt?.ref31?referencePlan31(o.mt.src31||qcThirds(chs,sr),o,sr):null;
+ if(plan31)o={...o,match:plan31.filters};
+ else if(o.mt){ob=bands(chs,sr);
   /* 장르 기본 EQ까지만 기준에 포함하고, 사용자가 직접 바꾼 톤 EQ·고칠 점·HPF/LPF·정밀 EQ·10밴드 EQ는 자동 보정이 되돌리지 않도록 보호한다 */
   const baseF=tone(sr,{...o,eq:o.baseEq||o.eq,hpf:0,lpf:0,match:null,peq:null,geq:null,gEq:null,clubSub:0,tone:null}).slice(2),fullF=tone(sr,{...o,match:null}).slice(2);
   const er=BC.map(f=>f<sr*0.45?baseF.reduce((s,c)=>s+magDb(c,f,sr),0):0);let em=0;for(let k=2;k<=7;k++)em+=er[k];em/=6;
@@ -18674,10 +18783,11 @@ function master(chs,sr,o,origI,prog){
  const det=thresholds(run(chs,sr,o,null),o);
  prog(22,'EQ·잡음 정리·3밴드 압축을 적용하는 중…');
  const rep=run(chs,sr,o,det);
- let mc=null;if(o.mt){mc=BC.map(()=>0);for(let it=0;it<2;it++){const post=bands(chs,sr);let g=fitG(shapeD(want,post,BLIM.map(()=>3),1,0,0.1),sr);
+ let mc=null;if(o.mt&&!plan31){mc=BC.map(()=>0);for(let it=0;it<2;it++){const post=bands(chs,sr);let g=fitG(shapeD(want,post,BLIM.map(()=>3),1,0,0.1),sr);
   g=g.map((v,k)=>{if(o.air>0.01&&k>=8&&v<0)return 0;if(o.lpf>0&&BC[k]>o.lpf*0.8)return 0;if(o.hpf>20&&BC[k]<o.hpf*1.2)return 0;return v});
   if(Math.max(...g.map(Math.abs))<0.15)break;applyEQ(chs,sr,g);mc=mc.map((v,k)=>v+g[k])}}
  const clR=o.chorusLift?applyChorusLift(chs,sr,o.chorusSecs,o.target>-11.5):null;
+ if(plan31)rep.plan31=plan31;
  rep.mf=mf;rep.mc=mc;rep.lr=lr;rep.tr=trR;rep.shimmer=shR;rep.res=resR;rep.ig=ig;rep.amb=o.amb>0.001?{amt:o.amb,type:o.ambT||'room',pre:o.ambD??16}:null;rep.chorusLift=clR;rep.linPhase=!!o.linPhase;
  prog(40,'목표 음량을 계산하는 중…');
  const out=chs.map(()=>new Float32Array(N)),sc={req:new Float32Array(N),mn:new Float32Array(N),dq:new Int32Array(N)};
@@ -18770,8 +18880,50 @@ function diagnoseLimiter(chs,sr,gr,s1,s2,capped){
 }
 
 /* ---------- 곡 분석: 템포·조성·구조 ---------- */
-// Original only. Listening markers never feed the EQ, notch or limiter.
-function scanListeningWindows(chs,sr){
+// Read-only mastering audit. Use the same packed stereo FFT as the listening markers.
+// Nominal third-octave centres. The reference planner consumes these relative levels.
+function qcThirds(chs,sr){
+ const L=chs[0],R=chs[1],N=2**Math.ceil(Math.log2(sr*.5));
+ if(L.length<N)return null;
+ const count=Math.min(24,Math.floor(L.length/N)),half=N/2;
+ const bins=new Float64Array(half),re=new Float64Array(N),im=new Float64Array(N),win=new Float64Array(N);
+ for(let i=0;i<N;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/(N-1));
+ for(let k=0;k<count;k++){
+  const start=Math.floor((k+.5)*L.length/count-N/2);
+  for(let i=0;i<N;i++){re[i]=L[start+i]*win[i];im[i]=R?R[start+i]*win[i]:0}
+  fftc(re,im);
+  for(let j=1;j<half;j++)bins[j]+=re[j]**2+im[j]**2+re[N-j]**2+im[N-j]**2;
+ }
+ let total=0;
+ for(let j=1;j<half;j++)total+=bins[j];
+ if(total<1e-10)return null;
+ return Array.from({length:31},(_,k)=>{
+  const lo=1000*2**((k-17.5)/3)*N/sr,hi=lo*2**(1/3);
+  if(hi>half)return null;
+  let sum=0;
+  for(let j=Math.ceil(lo);j<hi;j++)sum+=bins[j];
+  return sum>total*1e-7?10*Math.log10(sum/total):null;
+ });
+}
+function qcMeasure(chs,sr){
+ const n=chs[0].length,q={rails:0,crest:null,dc:0,share:[],lowCorr:null,hot:null};
+ let energy=0,peak=0;
+ for(const channel of chs){
+  let dc=0;
+  for(let i=0;i<n;i++){
+   const v=channel[i],mag=Math.abs(v);
+   if(mag>=1)q.rails++;
+   peak=Math.max(peak,mag);energy+=v*v;dc+=v;
+  }
+  if(n)q.dc=Math.max(q.dc,Math.abs(dc/n));
+ }
+ if(energy>0)q.crest=10*Math.log10(peak*peak*n*chs.length/energy);
+ const listen=scanListeningWindows(chs,sr,q);
+ q.thirds=qcThirds(chs,sr);
+ return {qc:q,listen};
+}
+
+function scanListeningWindows(chs,sr,q){
  const len=chs[0].length,hop=Math.round(sr/8),frames=Math.floor(len/hop);
  if(frames<24||sr<8000)return [];
  // ~90 ms windows. Pack L+iR; folding conjugate bins sums channel power
@@ -18790,6 +18942,9 @@ function scanListeningWindows(chs,sr){
  // A fixed histogram per band estimates its median share of total energy.
  const hist=new Uint32Array(B*81),levels=new Float32Array(frames);
  const shares=new Float32Array(frames*B),contrast=new Float32Array(frames*B),peaks=new Float32Array(frames*B);
+ const edges=[20,60,250,500,2000,5000,14000],bins=edges.map(f=>Math.min(half,Math.ceil(f/bin)));
+ const totals=new Float64Array(6),hf=new Float64Array(frames);
+ let all=0,ll=0,rr=0,lr=0;
  let loudest=0;
  for(let t=0;t<frames;t++){
   const off=Math.max(0,Math.min(len-N,Math.round((t+.5)*hop-N/2)));
@@ -18802,6 +18957,15 @@ function scanListeningWindows(chs,sr){
   const total=sum[half];
   levels[t]=total;loudest=Math.max(loudest,total);
   if(!(total>0))continue;
+  if(q){
+   all+=total;
+   for(let b=0;b<6;b++)totals[b]+=sum[bins[b+1]]-sum[bins[b]];
+   hf[t]=(sum[Math.min(half,Math.ceil(8500/bin))]-sum[Math.min(half,Math.ceil(5200/bin))])/total;
+   if(R)for(let k=bins[0];k<Math.ceil(120/bin);k++){
+    const a=re[k]+re[N-k],b=im[k]-im[N-k],c=im[k]+im[N-k],d=re[N-k]-re[k];
+    ll+=a*a+b*b;rr+=c*c+d*d;lr+=a*c+b*d;
+   }
+  }
   musicalMask(power,total,bin,mask,tones);
   for(let h=0;h<B;h++){
    const [k,w]=ranges[h],idx=t*B+h,a=k-w,b=k+w+1;
@@ -18822,6 +18986,19 @@ function scanListeningWindows(chs,sr){
  for(let t=0;t<frames;t++)if(levels[t]>=gate){
   active++;
   for(let h=0;h<B;h++)hist[h*81+Math.min(80,Math.max(0,Math.round(-shares[t*B+h])))]++;
+ }
+ if(q&&all>0&&active>=16){
+  q.share=Array.from(totals,(v,i)=>edges[i+1]<=sr/2&&v>0?10*Math.log10(v/all):null);
+  if(Math.min(ll,rr)>all*1e-7)q.lowCorr=Math.max(-1,Math.min(1,lr/Math.sqrt(ll*rr)));
+  if(sr>=17000){
+   let best=0,at=-1;
+   for(let t=1;t<frames-1;t++){
+    if(Math.min(levels[t-1],levels[t],levels[t+1])<loudest*.01)continue;
+    const v=(hf[t-1]+hf[t]+hf[t+1])/3;
+    if(v>best){best=v;at=t}
+   }
+   if(at>=0&&best>1e-7)q.hot={sec:(at+.5)*hop/sr,db:10*Math.log10(best)};
+  }
  }
  if(active<16)return [];
  const hits=[];
@@ -19271,19 +19448,66 @@ function trialRender(chs,sr,o,origI,prog){
  return r;
 }
 
+// Compare bounded AI Director suggestions against the current controls.
+function tasteProbe(chs,sr,variants,intent,origI,protect={}){
+ const w=[0,1,2].map(i=>({start:i*200*Math.round(sr*.01),hits:[]}));
+ const inputI=loud(chs,sr).I;
+ if(!Number.isFinite(inputI)||inputI< -55)return null;
+ const ref=roleProfile(chs,sr,w);
+ const target=variants[0].norm===false?inputI:variants[0].target+inputI-origI;
+ const rows=variants.map(o=>{
+  const r=master(chs.map(x=>x.slice()),sr,{...o,target,norm:true},origI,()=>{});
+  const a=r.a,b=a.bands;
+  const roles=roleProfile(r.out,sr,w,ref),errors=roleDelta(ref,roles);
+  const mean=v=>v.reduce((s,x)=>s+x,0)/Math.max(1,v.length);
+  return {bass:(b[1]+b[2])/2,voice:(b[6]+b[7])/2,high:(b[8]+b[9])/2,
+   warmth:(b[2]+b[3]-b[7]-b[8])/2,punch:mean(roles.kick),width:a.wid,
+   corr:a.corr,lim:r.rep.lim2.max,contrast:errors.rise,kickError:errors.kick,
+   safe:a.clip===0&&a.TP<=o.tp&&Math.abs(a.I-target)<.3};
+ });
+ return tasteRank(rows,intent,protect,ref.kick.length);
+}
+function tasteRank(rows,intent,protect,kicks){
+ const base=rows[0];
+ const axes=Object.keys(intent).filter(k=>Number.isFinite(base[k])&&(k!=='punch'||kicks>=2)&&(k!=='width'||base.width> -70));
+ if(!axes.length||!base.safe||axes.length!==Object.keys(intent).length)return {pick:0,axes,rows};
+ let pick=0,best=1;
+ for(let i=1;i<rows.length;i++){
+  const row=rows[i];
+  if(!row.safe||row.corr<Math.min(.1,base.corr)||row.corr<base.corr-.12||
+     row.lim>base.lim+.5||row.contrast>base.contrast+.35||
+     row.kickError>base.kickError+(protect.punch ? .10 : .25)||
+     (protect.bass&&Math.abs(row.bass-base.bass)>.18)||
+     (protect.punch&&row.punch<base.punch-.08))continue;
+  let loss=0;
+  for(const k of axes){
+   const delta=row[k]-base[k],goal=intent[k];
+   if(k==='punch'&&protect.punch){loss+=Math.max(0,-delta)*3;continue}
+   if(!Number.isFinite(delta)||delta*Math.sign(goal)<.015){loss=Infinity;break}
+   loss+=Math.abs(delta-goal)/Math.abs(goal);
+  }
+  loss=loss/axes.length+.12*Math.max(0,row.lim-base.lim)+.5*Math.max(0,row.kickError-base.kickError);
+  if(protect.bass)loss+=Math.abs(row.bass-base.bass);
+  if(loss<best-.025){pick=i;best=loss}
+ }
+ return {pick,axes,rows};
+}
+
 if(typeof self!=='undefined')self.onmessage=e=>{
  const m=e.data,id=m.id;
  try{
   if(m.cmd==='tp'){self.postMessage({type:'done',id,tp:truePeak(m.chs)})}
   else if(m.cmd==='lufsTp'){self.postMessage({type:'done',id,I:loud(m.chs,m.sr).I,tp:truePeak(m.chs)})}
-  else if(m.cmd==='analyze'){self.postMessage({type:'done',id,a:{...measure(m.chs,m.sr,true),listen:scanListeningWindows(m.chs,m.sr)}})}
+  else if(m.cmd==='analyze'){self.postMessage({type:'done',id,a:{...measure(m.chs,m.sr,true),...qcMeasure(m.chs,m.sr)}})}
   else if(m.cmd==='neutral'){const out=neutral(m.chs,m.sr,m.sw,m.mono,m.hpf,m.lpf,m.linPhase,m.mbOn!==false,!!m.preservePhase);self.postMessage({type:'done',id,out},out.map(x=>x.buffer))}
   else if(m.cmd==='preview'){const I0=loud(m.chs,m.sr).I,m0=measure(m.chs.map(x=>x.slice()),m.sr,false),b0=m0.bands,r=master(m.chs,m.sr,m.o,m.origI,()=>{});self.postMessage({type:'done',id,out:r.out,a:{I:r.a.I,TP:r.a.TP,bands:r.a.bands,wid:r.a.wid,LRA:r.a.LRA},segI:I0,segB:b0,segA:{TP:m0.TP,wid:m0.wid},rep:{lr:r.rep.lr,glue:r.rep.glue,lim2:r.rep.lim2}},r.out.map(x=>x.buffer))}
   else if(m.cmd==='song'){const r=analyzeSong(m.chs,m.sr,p=>self.postMessage({type:'p',id,p,t:'곡을 분석하는 중…'}));self.postMessage({type:'done',id,r})}
+  else if(m.cmd==='taste')self.postMessage({type:'done',id,result:tasteProbe(m.chs,m.sr,m.variants,m.intent,m.origI,m.protect)});
   else if(m.cmd==='scanRes'){const bands=scanResonances(m.chs,m.sr);self.postMessage({type:'done',id,bands})}
   else if(m.cmd==='stretch'){const out=wsola(m.chs,m.sr,m.rate);self.postMessage({type:'done',id,out},out.map(x=>x.buffer))}
   else if(m.cmd==='master'){
    const r=(m.compareAuto?trialRender:master)(m.chs,m.sr,m.o,m.origI,(p,t)=>self.postMessage({type:'p',id,p,t}));
+   Object.assign(r.a,qcMeasure(r.out,m.sr));
    self.postMessage({type:'done',id,out:r.out,a:r.a,rep:r.rep},r.out.map(x=>x.buffer));
   }
  }catch(err){self.postMessage({type:'err',id,msg:String(err&&err.message||err)})}
@@ -19359,6 +19583,105 @@ function targetShape(){
  if(REF)return {b:REF.bands,n:'레퍼런스'};
  if(album()&&$('#tmatch').checked){const avg=BC.map((_,k)=>{let s=0,c=0;for(const t of T)if(t.oA&&isFinite(t.oA.bands[k])){s+=t.oA.bands[k];c++}return c?s/c:NaN});return {b:avg,n:'앨범 평균'}}
  return null}
+// Build injects this planner into the render worker and the control thread.
+// No filter fitting in the live sample loop.
+function referencePlan31(src,o,sr){
+ const ref=o.mt?.ref31;
+ if(!ref||ref.length!==31)return null;
+ const mode=['balanced','precision'].includes(o.mt.mode)?o.mt.mode:'natural';
+ const advanced=mode!=='natural',fine=mode==='precision';
+ const empty={mode,filters:[],scale:0,valid:0,peak:0};
+ const strength=Math.max(0,Math.min(1,o.mt.s));
+ if(!src||src.length!==31||!strength)return empty;
+ const hz=Array.from({length:31},(_,i)=>1000*2**((i-17)/3));
+ const weights=hz.map((f,i)=>f>=30&&f<sr*.45&&Number.isFinite(src[i])&&Number.isFinite(ref[i])?
+  Math.max(0,Math.min(1,(Math.min(src[i],ref[i])+48)/20)):0);
+ const valid=weights.filter(w=>w>0).length;
+ if(valid<8)return {...empty,valid};
+ // Subtract genre defaults only. Leave intentional user EQ and dynamics intact.
+ const e=o.baseEq||o.eq||[0,0,0,0];
+ const base=[['ls',90,.7071,e[0]],['pk',250,.9,e[1]],['pk',3200,.9,e[2]],['hs',11000,.7071,e[3]],
+  ['pk',240,1,e[0]>.05?-.3*e[0]:0],['pk',6500,1.2,e[3]>.05?-.3*e[3]:0]]
+  .filter(v=>v[3]&&v[1]<sr*.45).map(v=>rbj(...v,sr));
+ const delta=hz.map((f,i)=>weights[i]?ref[i]-src[i]-base.reduce((a,c)=>a+magDb(c,f,sr),0):0);
+ const avg=v=>v.reduce((a,b,i)=>a+b*weights[i],0)/weights.reduce((a,b)=>a+b,0);
+ const bound=(x,m)=>Math.max(-m,Math.min(m,x));
+ const center=avg(delta.map(v=>bound(v,5)));
+ const gap=delta.map(v=>v-center);
+ // Keep 04-F as the exact default. Other modes move only supported slopes.
+ const cap=advanced?(fine?4.2:3.1):2.25;
+ const goal=hz.map((f,i)=>{
+  if(!weights[i]||f<(o.hpf||0)*1.2||(o.lpf>0&&f>o.lpf*.8))return 0;
+  // Neighbour agreement rejects isolated partials and gaps in the reference.
+  const l=weights[i-1]?gap[i-1]:0,r=weights[i+1]?gap[i+1]:0;
+  const median=[l,gap[i],r].sort((a,b)=>a-b)[1];
+  const smooth=.6*median+.2*(bound(l,3)+bound(r,3));
+  const limit=f<90?1.25:f>12000?1.1:f>4500?1.45:2.2;
+  if((o.air>0&&f>=8000&&smooth<0)||(o.ds>0&&f>5000&&f<9500&&smooth>0))return 0;
+  if(advanced){
+   // Unsupported narrow peaks are not targets. Avoid extrapolating into silence.
+   const sign=Math.sign(median),support=Math.max(0,sign*l,sign*r);
+   if(!sign||sign*gap[i]<=0||support<.12)return 0;
+   const coherent=sign*Math.min(sign*gap[i],support+.55);
+   const target=(fine?.60:.32)*coherent+(fine?.40:.68)*smooth;
+   const edge=f<45||f>13000,attack=f<110||f>4800;
+   // When the bottom octave carries the beat, protect its pitch contour
+   // and avoid alternating cuts/boosts across the fundamental and its tail.
+   const bass=f<120&&src.slice(2,9).some(v=>Number.isFinite(v)&&v>-13);
+   const max=f>=1250&&f<=5000?(fine?2.55:1.85):bass?(fine?1.35:1.05):edge?(fine?1.9:1.45):attack?(fine?3:2.1):(fine?3.95:2.9);
+   return sign*Math.min(max,Math.max(0,sign*target-.05))*strength*weights[i];
+  }
+  return Math.sign(smooth)*Math.min(limit,Math.max(0,Math.abs(smooth)-.06))*strength*weights[i];
+ });
+ const Q=advanced?(fine?2.65:2.15):2.4,idx=hz.map((_,i)=>i).filter(i=>Math.abs(goal[i])>.04);
+ if(!idx.length)return {...empty,valid};
+ // Fit overlapping bell responses with a regularised coordinate descent.
+ const residual=goal.slice(),g=idx.map(()=>0);
+ const columns=idx.map(i=>{const c=rbj('pk',hz[i],Q,1,sr);return hz.map((f,j)=>weights[j]?magDb(c,f,sr):0)});
+ for(let pass=0;pass<5;pass++)for(let a=0;a<idx.length;a++){
+  const k=pass%2?idx.length-1-a:a,c=columns[k];
+  let num=-.12*g[k],den=.12;
+  for(let j=0;j<31;j++){num+=weights[j]*c[j]*residual[j];den+=weights[j]*c[j]*c[j]}
+  const next=bound(g[k]+num/den,(advanced?(fine?2.65:1.9):1.5)*strength),step=next-g[k];g[k]=next;
+  for(let j=0;j<31;j++)residual[j]-=step*c[j];
+ }
+ const score=v=>avg(v.map(d=>Math.min(6,Math.abs(d))));
+ let best={...empty,valid},loss=score(gap);
+ // Relative band energies must be renormalised after EQ. Penalise rapid
+ // changes of response between adjacent bands and excessive colour.
+ const energy=weights.map((w,i)=>w?10**(src[i]/10):0);
+ const power=energy.reduce((a,b)=>a+b,0);
+ function predict(h){
+  const shift=10*Math.log10(energy.reduce((a,v,i)=>a+v*10**(h[i]/10),0)/power);
+  return avg(delta.map((v,i)=>Math.min(9,Math.abs(v-h[i]+shift))
+   +.045*Math.abs(h[i])+.06*Math.abs(h[i]-(h[i-1]??h[i]))));
+ }
+ if(advanced)loss=predict(hz.map(()=>0));
+ for(const scale of advanced?[.45,.65,.8,.9,.95,1]:[.5,.85,1]){
+  const filters=idx.map((i,k)=>[hz[i],g[k]*scale,Q]).filter(v=>Math.abs(v[1])>.05);
+  const coefs=filters.map(([f,v,q])=>rbj('pk',f,q,v,sr));
+  const response=f=>coefs.reduce((a,c)=>a+magDb(c,f,sr),0);
+  const h=hz.map((f,i)=>weights[i]?response(f):0),mean=avg(h);
+  let peak=0;
+  for(let i=0;i<=120;i++){const f=hz[0]*2**(i/12);if(f<sr*.49)peak=Math.max(peak,Math.abs(response(f)))}
+  const cost=advanced?predict(h)+.015*peak:score(gap.map((v,i)=>v-h[i]+mean))+.025*peak;
+  if(peak<=cap*strength&&cost<loss-.003){best={mode,filters,valid,peak,scale};loss=cost}
+ }
+ return best;
+}
+
+// Only use the existing phase-preserving path for clean, source-level transfers.
+// Do not change explicit filters, colour settings or dynamics.
+function referencePhaseSafe(o,a){
+ const q=a?.qc;
+ return !!(o.mt?.ref31&&o.mt.s>0&&o.norm===false&&q?.thirds&&q.rails===0&&q.dc<.0005&&
+  (q.thirds[0]??-70)<-25&&(q.thirds[1]??-70)<-23&&a.clip===0&&a.lufs>=-30&&a.lufs<=-6&&
+  !o.ig&&!o.trim&&!o.linPhase&&!o.gEq&&!o.geq&&!o.tone&&!o.clubSub&&!o.cmp&&!o.tr&&
+  o.eq.every(v=>v===0)&&!o.peq?.length&&o.hpf<=20&&!o.lpf&&!o.clean&&!o.ds&&!o.resAmt&&
+  o.mb.every(v=>v===1)&&o.glue===1&&!o.clip&&!o.sat&&!o.air&&!o.lr&&!o.shimmer&&!o.msc&&
+  o.width===1&&!o.mono&&!o.space&&!o.amb&&!o.chorusLift);
+}
+
 function matchFor(bands){
  const ts=targetShape();if(!ts||!bands)return null;const st=+$('#mst').value/100*(REF?1:0.7),sr=S.sr||48000;
  let d=BC.map((_,k)=>isFinite(ts.b[k])&&isFinite(bands[k])?ts.b[k]-bands[k]:0);
@@ -19623,10 +19946,18 @@ function opts(t){
   tr:on(3)&&(+$('#tra').value||+$('#trs').value)?{a:+$('#tra').value/100,s:+$('#trs').value/100}:null,ig:+$('#ig').value,trim:+$('#otr').value,norm:$('#norm').checked,
   target:clamp(+(tgt()+trkOff).toFixed(1),-24,-7),tp:+$('#tp').value,name:REF?'레퍼런스 매칭':g.n,sat:effSat,air:effAir,lr:hasFx('lr'),shimmer:hasFx('shimmer'),msc:hasFx('msclean'),gsc:on(3)&&$('#gsc')?+$('#gsc').value:0,grl:$('#grl')?$('#grl').value:'fast',
   hpf:on(5)?+$('#hpf').value:0,lpf:on(5)&&+$('#lpf').value<20000?+$('#lpf').value:0,ds:on(5)?+$('#ds').value:0,dsf:+$('#dsf').value,dsw:on(5)&&$('#dsMode')?$('#dsMode').value==='wide':false,peq:on(5)?peqVals():null,
-  mt:on(0)&&targetShape()?{b:Array.from(targetShape().b),s:+$('#mst').value/100*(REF?1:0.7)}:on(0)&&$('#atb').checked&&!on(6)?{b:autoShape().b,...abNow(),auto:1}:null};
+  mt:on(0)&&targetShape()?{mode:$('#refMode31')?.value||'natural',src31:REF?t?.oA?.qc?.thirds:null,ref31:REF?.rA?.qc?.thirds||null,b:Array.from(targetShape().b),s:+$('#mst').value/100*(REF?1:0.7)}:on(0)&&$('#atb').checked&&!on(6)?{b:autoShape().b,...abNow(),auto:1}:null};
+ if(referencePhaseSafe(o,t?.oA))o.preservePhase=true;
  // Revalidate the source and effective controls after recall, manual edits or target changes.
- if(S.aiPreserve&&t===T[cur]&&!album()&&!REF&&g.id==='bal'&&aiCanPreserve(o,S.oA,k0))o.preservePhase=true;
+ if(S.aiPreserve&&t===T[cur]&&!album()&&!REF&&((g.id==='bal'&&aiCanPreserve(o,S.oA,k0))||aiSourcePhaseSafe(o,S.oA)))o.preservePhase=true;
  return o;
+}
+function aiSourcePhaseSafe(o,a){
+ return !!a&&a.clip===0&&Number.isFinite(a.lufs)&&a.lufs>=-30&&a.lufs<=-6&&
+  !o.ig&&!o.trim&&!o.linPhase&&!o.mt&&!o.gEq&&!o.geq&&!o.tone&&!o.clubSub&&!o.cmp&&!o.tr&&
+  o.eq.every(v=>Math.abs(v)<=1.5)&&!o.peq?.length&&!o.hpf&&!o.lpf&&!o.clean&&!o.ds&&!o.resAmt&&
+  o.mb.every(v=>v===1)&&o.glue===1&&!o.clip&&!o.sat&&!o.air&&!o.lr&&!o.shimmer&&!o.msc&&
+  o.width===1&&!o.mono&&!o.space&&!o.amb&&!o.chorusLift;
 }
 function aiCanPreserve(o,a,amt){
  return o.norm&&aiLevelFirst(a,o.target,o.tp,amt)&&o.limMode==='trans'&&!o.ig&&!o.trim&&
@@ -19658,7 +19989,7 @@ function eqF(sr){const on=$('#by0').checked,e=[0,1,2,3].map(i=>on?+$('#eq'+i).va
  if($('#by5').checked){const hp=+$('#hpf').value,lp=+$('#lpf').value;if(hp>20)F.push(rbj('hp',hp,0.7071,0,sr),rbj('hp',hp,0.7071,0,sr));if(lp<20000)F.push(rbj('lp',lp,0.7071,0,sr),rbj('lp',lp,0.7071,0,sr));for(const b of peqVals())if(Math.abs(b.g)>0.05&&b.m!=='s')F.push(rbj(b.t,b.f,b.q,b.g,sr))}
  if($('#by6').checked)geqVals().forEach((g,k)=>{if(Math.abs(g)>0.05)F.push(rbj(k===0?'ls':k===9?'hs':'pk',k===0?45:k===9?12000:BC[k],k===0||k===9?0.7071:1.4,g,sr))});
  if(typeof compileTone==='function'&&S.toneOn!==false&&S.toneChars&&S.toneChars.length){const tc=compileTone(S.toneChars,+$('#sat').value/100,S.oA&&S.oA.bands);tc.eq10.forEach((g,k)=>{if(Math.abs(g)>0.05)F.push(rbj(k===0?'ls':k===9?'hs':'pk',k===0?45:k===9?12000:BC[k],k===0||k===9?0.7071:1.4,g,sr))});if(tc.hfRoll>0.05)F.push(rbj('hs',Math.min(6500,sr*0.45),0.7071,-tc.hfRoll,sr))}
- if(S.aiPreserve&&opts().preservePhase)F.splice(0,2);
+ if((S.aiPreserve||REF)&&opts().preservePhase)F.splice(0,2);
  return F}
 /* 새 설정을 누르는 즉시 그리는 '예상' 톤: 원본 + EQ 곡선 + 장르 자동 보정(사용자 EQ는 되돌리지 않는 규칙). 미리 듣기가 끝나면 실제 측정값으로 바뀐다 */
 function predictBands(){const o=S.oA&&S.oA.bands;if(!o)return null;const sr=S.sr||48000,F=eqF(sr),nm=b=>{let m=0,n=0;for(let k=2;k<=7;k++)if(isFinite(b[k])){m+=b[k];n++}m/=n||1;return b.map(v=>v-m)};
@@ -19666,6 +19997,11 @@ function predictBands(){const o=S.oA&&S.oA.bands;if(!o)return null;const sr=S.sr
  const BF=[rbj('hp',28,0.5412,0,sr),rbj('hp',28,1.3066,0,sr),rbj('ls',90,0.7071,be[0],sr),rbj('pk',250,0.9,be[1],sr),rbj('pk',3200,0.9,be[2],sr),rbj('hs',11000,0.7071,be[3],sr),...tonePairF(be,sr)];
  let pb=nm(BC.map((f,k)=>o[k]+BF.reduce((s,c)=>s+magDb(c,f,sr),0))),p=nm(BC.map((f,k)=>o[k]+F.reduce((s,c)=>s+magDb(c,f,sr),0)));
  const ts=targetShape(),au=!ts&&$('#by0').checked&&$('#atb').checked&&!$('#by6').checked?autoShape():null,t=ts?ts.b:au?au.b:null;
+ if(ts&&REF?.rA?.qc?.thirds&&$('#by0').checked){
+  const plan=referencePlan31(S.oA.qc?.thirds,opts(),sr);
+  const filters=(plan?.filters||[]).map(([f,v,q])=>rbj('pk',f,q,v,sr));
+  return nm(p.map((v,i)=>v+filters.reduce((sum,c)=>sum+magDb(c,BC[i],sr),0)));
+ }
  if(t){const a=abNow(),tol=ts?0:a.tol,d=pb.map((v,k)=>{if(!isFinite(v)||!isFinite(t[k]))return 0;const df=t[k]-v,x=Math.sign(df)*Math.max(0,Math.abs(df)-tol)*(ts?+$('#mst').value/100*(REF?1:0.7):a.s);return clamp(x,-(ts?BLIM[k]:a.lim),ts?BLIM[k]:a.lim)});p=nm(p.map((v,k)=>v+d[k]))}
  return p}
 function drawEQ(){
@@ -19674,8 +20010,11 @@ function drawEQ(){
  c.beginPath();c.moveTo(0,H/2);c.lineTo(W,H/2);c.stroke();
  c.fillStyle='#5c6375';c.font='10px "Barlow Semi Condensed","SUIT Variable",sans-serif';c.fillText('100',fx(100,W)+3,H-5);c.fillText('1k',fx(1000,W)+3,H-5);c.fillText('10k',fx(10000,W)+3,H-5);
  const F=eqF(sr);
- const R=S.rep&&!S.dirty?S.rep:null,mf=R&&R.mf?[R.mf,R.mc]:on&&T[cur]&&T[cur].oA&&targetShape()?[matchFor(T[cur].oA.bands).map(x=>x[1])]:null;
- if(mf)for(const gl of mf)if(gl)gl.forEach((g,k)=>F.push(rbj('pk',BC[k],1,g,sr)));$('#eqNote').hidden=!mf;
+ const R=S.rep&&!S.dirty?S.rep:null;
+ const plan=R?R.plan31:on&&REF?.rA?.qc?.thirds?referencePlan31(T[cur]?.oA?.qc?.thirds,opts(),sr):null;
+ if(plan)for(const [f,g,q] of plan.filters)F.push(rbj('pk',f,q,g,sr));
+ const mf=plan?null:R&&R.mf?[R.mf,R.mc]:on&&T[cur]&&T[cur].oA&&targetShape()?[matchFor(T[cur].oA.bands).map(x=>x[1])]:null;
+ if(mf)for(const gl of mf)if(gl)gl.forEach((g,k)=>F.push(rbj('pk',BC[k],1,g,sr)));$('#eqNote').hidden=!mf&&!plan?.filters.length;
  const y=v=>H/2-v/8*(H/2-6);c.beginPath();
  for(let x=0;x<=W;x+=2){const f=20*Math.pow(1000,x/W);let v=0;for(const k of F)v+=magDb(k,f,sr);x?c.lineTo(x,y(v)):c.moveTo(x,y(v))}
  c.strokeStyle=on?OUT:'#5c6375';c.lineWidth=2;c.stroke();c.lineTo(W,H/2);c.lineTo(0,H/2);c.closePath();c.fillStyle=on?'rgba(242,194,48,.14)':'transparent';c.fill();
@@ -19742,7 +20081,7 @@ function job(cmd,data){return new Promise((ok,no)=>{const id=++jobN;jobs[id]={ok
 function cancelJob(){if(WK){WK.terminate();WK=null}for(const k in jobs){jobs[k].no(new Error('cancel'));delete jobs[k]}}
 const copies=buf=>{const a=[];for(let c=0;c<Math.min(2,buf.numberOfChannels);c++)a.push(buf.getChannelData(c).slice());return a};
 const maxSTOf=st=>{let m=-70;if(st)for(let i=0;i<st.length;i++)if(isFinite(st[i])&&st[i]>m)m=st[i];return m};
-const meas=a=>({lufs:a.I,tp:a.TP,maxST:a.maxST!=null?a.maxST:maxSTOf(a.st),lra:a.LRA,corr:a.corr,wid:a.wid,mom:a.mom,st:a.st,clip:a.clip||0,bands:a.bands,listen:a.listen||[]});
+const meas=a=>({lufs:a.I,tp:a.TP,maxST:a.maxST!=null?a.maxST:maxSTOf(a.st),lra:a.LRA,corr:a.corr,wid:a.wid,mom:a.mom,st:a.st,clip:a.clip||0,bands:a.bands,listen:a.listen||[],qc:a.qc});
 
 async function master(){
  if(!S.orig||S.blocked)return;const o=opts(),was=playing,at=pos();stopPlay(false);S.op='master';busy(true);prog(3,'처리를 준비하는 중…');
@@ -19795,7 +20134,27 @@ function sniff(u){const s=String.fromCharCode(u[0],u[1],u[2],u[3]);let r=48000;
  return r>=8000&&r<=192000?r:48000}
 async function decodeFile(f){const ab=await f.arrayBuffer(),sr=sniff(new Uint8Array(ab,0,Math.min(ab.byteLength,70000)));for(const r of [...new Set([sr,Math.min(sr,96000),48000])]){try{return await new OfflineAudioContext(2,1,r).decodeAudioData(ab.slice(0))}catch(e){if(r===48000)throw e}}}
 async function decodeBlob(b,sr){const buf=await new OfflineAudioContext(2,1,sr).decodeAudioData(await b.arrayBuffer());const o=[];for(let c=0;c<buf.numberOfChannels;c++)o.push(buf.getChannelData(c));return o}
-const mkTrack=f=>({id:uid(),file:f,name:f.name.replace(/\.[^.]+$/,''),lossy:/\.(mp3|m4a|aac|ogg|opus|webm)$/i.test(f.name),st:'wait',aiHist:[]});
+function freshTrackUI(){return JSON.parse(JSON.stringify(initialMasterUI))}
+function resetMasterSession(){
+ dropPv(false);stopPlay(true);clearTimeout(HIS.t);
+ clearTimeout(pTimer);clearTimeout(_contTimer);
+ REF=null;side='A';S.aiInfo=null;S.libPreview=false;S.resBands=null;
+ $('#refOn').hidden=$('#refOpt').hidden=$('#refStyle').hidden=true;
+ $('#refLm').checked=$('#refWm').checked=false;
+ $('#refName').textContent='';$('#refName').title='';$('#refBtn').textContent='레퍼런스 곡 넣기';
+ $('#loud').querySelector('[value=ref]')?.closest('label')?.remove();
+ $('#alAiIn').value='';
+ for(const id of ['tmatch','trim','monoL','match'])$('#'+id).checked=$('#'+id).defaultChecked;
+ for(const id of ['fade','fin','monEnv','alCont'])$('#'+id).selectedIndex=0;
+ route();
+ codecClear(true);QM.mode='music';QM.dirty=false;QM.anchor=0;
+ $('input[name=qmMode][value=music]').checked=true;$('#qmRefBox').hidden=true;
+ $('#statBox').classList.remove('dirty');
+}
+function resetTrackHistory(){
+ clearTimeout(HIS.t);HIS.a=[];HIS.i=-1;histNow();
+}
+const mkTrack=f=>({ui:freshTrackUI(),id:uid(),file:f,name:f.name.replace(/\.[^.]+$/,''),lossy:/\.(mp3|m4a|aac|ogg|opus|webm)$/i.test(f.name),st:'wait',aiHist:[]});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function chansOf(b){const o=[];for(let c=0;c<b.numberOfChannels;c++)o.push(b.getChannelData(c));return o}
 function mkBuf(chs,sr){const b=new AudioBuffer({length:chs[0].length,numberOfChannels:chs.length,sampleRate:sr});chs.forEach((x,i)=>b.copyToChannel(x,i));return b}
@@ -19804,21 +20163,31 @@ function setMaster(v){S.mbuf=v.mbuf;S.mast=chansOf(v.mbuf);S.mA=v.mA;S.rep=v.rep
  if(!v.pk){v.pk=peaks(S.mast);v.opk=pkCh(S.mast)}S.mpk=v.pk;S.mopk=v.opk;$('#save').disabled=false}
 async function openFiles(files){
  files=[...files];if(!files.length)return;wakeForLoad();
- if(files.length>1){await addTracks(files,true);return}
+ if(files.length>1)return addTracks(files,true);
+ const first=!T.length&&!S.orig;
+ const t=mkTrack(files[0]);
+ // Verify a replacement before detaching the previous project.
+ if(!first){
+  busy(true);
+  try{t.buf=await decodeFile(t.file)}
+  catch(e){audioNotice('decode',e);prog(0,'이 파일은 브라우저에서 열 수 없습니다. WAV나 MP3로 다시 시도해 보세요.');return false}
+  finally{busy(false)}
+ }
  if(typeof aiOnTrackStateChange==='function')aiOnTrackStateChange('replace');
- T.length=0;T.push(mkTrack(files[0]));cur=-1;albumUI();await select(0)}
+ if(first)t.ui=snapUI();else resetMasterSession();
+ T.length=0;T.push(t);cur=-1;albumUI();await select(0);return T[cur]===t&&!!t.oA}
 async function addTracks(files,replace){
  files=[...files];if(!files.length)return;wakeForLoad();stopPlay(true);busy(true);
  if(typeof aiOnTrackStateChange==='function')aiOnTrackStateChange(replace?'replace':'album_mut');
- if(replace){T.length=0;cur=-1}
- if(T.length===1&&T[0].buf&&!T[0].file){/* 데모는 앨범에 섞지 않음 */T.length=0;cur=-1}
+ if(replace){if(T.length||S.orig)resetMasterSession();T.length=0;cur=-1}
+ if(T.length===1&&T[0].buf&&!T[0].file){/* 데모는 앨범에 섞지 않음 */resetMasterSession();T.length=0;cur=-1}
  const start=T.length;for(const f of files)T.push(mkTrack(f));albumUI();renderTrk();
  for(let i=start;i<T.length;i++){const t=T[i];t.st='ana';renderTrk();prog(10+80*(i-start)/(T.length-start),`곡을 분석하는 중 (${i-start+1}/${T.length-start}) ${t.name}`);
   try{const buf=await decodeFile(t.file);t.sr=buf.sampleRate;t.dur=buf.duration;const r=await job('analyze',{chs:copies(buf),sr:t.sr});t.oA=meas(r.a);t.st=t.oA.lufs<=-69?'err':'ready'}
   catch(e){audioNotice('decode',e);t.st='err'}
   renderTrk()}
  busy(false);
- if(cur<0){const okIdx=T.findIndex(t=>t.st!=='err');if(okIdx>=0)await select(okIdx);else{albumUI();steps();prog(0,'열 수 있는 오디오 파일이 없어요. 손상되지 않은 WAV·MP3·FLAC 파일로 다시 시도해 주세요.')}}else{albumUI();steps();prog(100,`${T.length-start}곡을 추가했어요. ‘앨범 전체 마스터링’을 누르면 새 곡까지 함께 처리합니다.`)}}
+ if(cur<0){const okIdx=T.findIndex(t=>t.st!=='err');if(okIdx>=0)await select(okIdx);else{albumUI();steps();prog(0,'열 수 있는 오디오 파일이 없어요. 손상되지 않은 WAV·MP3·FLAC 파일로 다시 시도해 주세요.');return false}}else{albumUI();steps();prog(100,`${T.length-start}곡을 추가했어요. ‘앨범 전체 마스터링’을 누르면 새 곡까지 함께 처리합니다.`)}}
 /* v6.3 A3: 기기별 적응형 LRU 버퍼 캐시 (데스크톱 5곡/250MB, 모바일 2~3곡/100MB) */
 let _lruTick=0,_contTimer=0;
 function lruLimits(){
@@ -19856,7 +20225,12 @@ async function select(i){dropPv(false);clearTimeout(_contTimer);_contTimer=0;
   const buf=t.buf||await decodeFile(t.file);t.buf=buf;t.sr=buf.sampleRate;t.dur=buf.duration;lruTouch(t);
   S.orig=buf;S.sr=buf.sampleRate;S.name=t.name;S.lossy=t.lossy;S.loop=null;S.geqMan=false;loopUI();off=0;wipe=1;
   S.mast=S.mbuf=S.mA=S.mpk=S.mopk=S.rep=S.mo=S.liveTL=null;S.resBands=t.resBands||null;resUI(S.resBands);S.dirty=!!t.dirty;$('#save').disabled=true;
-  if(t.ui)applyUI(t.ui);else t.ui=snapUI();
+  S.oA=t.oA||null;
+  for(const k in FXD)delete FXD[k];
+  $('#qmAiDirIn').value=$('#proAiDirIn').value='';
+  for(const b of $$('#qmFlavor button'))b.setAttribute('aria-pressed',b.dataset.fl==='warm');
+  if(!t.ui)t.ui=freshTrackUI();
+  applyUI(t.ui);resetTrackHistory();
   S.aiInfo=t.aiInfo||null;
   if($('#qmAiLog'))$('#qmAiLog').hidden=true;if($('#proAiLog'))$('#proAiLog').hidden=true;
   const chs=[];for(let c=0;c<Math.min(2,buf.numberOfChannels);c++)chs.push(buf.getChannelData(c));
@@ -19872,7 +20246,7 @@ async function select(i){dropPv(false);clearTimeout(_contTimer);_contTimer=0;
   $('#play').disabled=false;side=S.mbuf?'B':'A';abUI();showA();readouts();outs();drawAll();if(typeof s360OnTrack==='function')s360OnTrack();renderTrk();ui();
   if(buf.duration>720&&!S.blocked){prog(100,`${tf(buf.duration)} 길이의 긴 곡이에요. 처리와 저장에 시간이 걸리고, 휴대폰에서는 메모리가 부족할 수 있어요.`)}else
   prog(S.blocked?0:100,S.blocked?'소리가 거의 없거나 0.5초보다 짧아서 음량을 잴 수 없는 파일입니다.':S.mbuf?`${t.name}: 마스터링 결과를 불러왔어요. A/B로 비교해 보세요.`:album()?'곡 분석을 마쳤어요. ‘이 곡만 마스터링’이나 ‘변경곡 일괄 마스터링’을 눌러 처리하세요.':'분석을 마쳤어요. 장르와 음량을 확인하고 ‘마스터링 실행’을 누르세요.');
-  if(!S.blocked&&!album()&&!t.vers.length&&!t.dg){t.dg=1;diagRun(t,buf)}else dgShow(t)}
+  if(!S.blocked&&!album()&&!t.vers.length&&!t.dg){t.dg=1;diagRun(t,buf);t.ui=snapUI();resetTrackHistory()}else dgShow(t)}
  catch(e){audioNotice('decode',e);prog(0,'이 파일은 브라우저에서 열 수 없습니다. WAV나 MP3로 다시 시도해 보세요.')}
  if(typeof warmLiveLevel==='function')warmLiveLevel();
  $('#resume').hidden=true;busy(false);steps();if(typeof qmSync==='function')qmSync();persistSoon()}
@@ -19898,7 +20272,7 @@ async function demo(){
    else noise(tt,'bandpass',1900,0.5,0.18);
    noise(tt,'highpass',7500,0.08,0.04);noise(tt+b/2,'highpass',7500,0.12,0.045)}});
  stopPlay(true);busy(true);prog(15,'데모 비트를 만드는 중…');
- try{const buf=await ctx.startRendering();if(typeof aiOnTrackStateChange==='function')aiOnTrackStateChange('replace');T.length=0;T.push({id:uid(),name:'데모 비트',buf,lossy:false,st:'wait',aiHist:[]});cur=-1;albumUI();busy(false);await select(0);return !!S.orig}catch(e){audioNotice('engine',e);prog(0,'데모를 만들지 못했습니다.');return false}
+ try{const buf=await ctx.startRendering();if(typeof aiOnTrackStateChange==='function')aiOnTrackStateChange('replace');resetMasterSession();T.length=0;T.push({ui:freshTrackUI(),id:uid(),name:'데모 비트',buf,lossy:false,st:'wait',aiHist:[]});cur=-1;albumUI();busy(false);await select(0);return !!S.orig}catch(e){audioNotice('engine',e);prog(0,'데모를 만들지 못했습니다.');return false}
  finally{busy(false);steps()}}
 
 /* ---------- 상태 표시 ---------- */
@@ -19927,7 +20301,7 @@ function platCheck(m){const box=$('#plat'),ul=$('#platList');box.hidden=!m;$('#r
  dn('유튜브',-14);
  {const d=L+14;if(d>0.5)it('w','스포티파이',`약 ${d.toFixed(1)} dB 낮춰 재생해요.`,'-14 LUFS');else if(d<-0.5){const up=Math.min(-d,Math.max(0,-1-TP));it(up<-d-0.3?'w':'','스포티파이',up<-d-0.3?`${(-d).toFixed(1)} dB를 키워야 하지만 최고점 여유가 ${up.toFixed(1)} dB라 그만큼만 키워요.`:`약 ${(-d).toFixed(1)} dB 키워 재생해요.`,'-14 LUFS')}else it('','스포티파이','기준과 거의 같아 그대로 재생돼요.','-14 LUFS')}
  dn('애플 뮤직',-16);
- if(S.mo&&S.mo.target<=-20){const ok=Math.abs(L+23)<=1&&TP<=-1;it(ok?'':'e','방송 EBU R128',ok?'납품 기준(-23 ±1 LUFS, -1 dBTP) 안이에요.':'납품 기준(-23 ±1 LUFS, -1 dBTP)을 벗어났어요.','-23 LUFS')}
+ if(S.mo&&qcTarget(S.oA,S.mo)<=-20){const ok=Math.abs(L+23)<=1&&TP<=-1;it(ok?'':'e','방송 EBU R128',ok?'납품 기준(-23 ±1 LUFS, -1 dBTP) 안이에요.':'납품 기준(-23 ±1 LUFS, -1 dBTP)을 벗어났어요.','-23 LUFS')}
  if(TP>-1){it('e','트루 피크',`${TP.toFixed(1)} dBTP예요. 스트리밍용 AAC·OGG로 바뀔 때 찌그러질 수 있어요. -1 dBTP 이하를 권장해요.`,TP.toFixed(1)+' dBTP');$('#platFix').hidden=false}
  else it('','트루 피크',`${TP.toFixed(1)} dBTP라 MP3·AAC로 바뀌어도 안전해요.`,TP.toFixed(1)+' dBTP');
  if(m.clip>0)it('e','클리핑',`찌그러진 구간이 ${m.clip}곳 있어요.`,m.clip+'곳')}
@@ -20002,7 +20376,7 @@ function calcQualityScore(x,target,R){
  /* 3. 다이내믹 · 펀치 (20점) */
  const plr=x.tp-x.lufs;
  let sDyn=plr>=7.5&&plr<=14?20:plr>=6&&plr<7.5?17:plr>14&&plr<=17?18:plr<6?Math.max(6,Math.round(17-(6-plr)*3.5)):15;
- if(R){const limPeak=(R.lim1?R.lim1.max:0)+(R.lim2?R.lim2.max:0),limAvg=(R.lim1?R.lim1.avg:0)+(R.lim2?R.lim2.avg:0);if(limPeak>8||limAvg>3)sDyn=Math.max(8,sDyn-4);else if(limPeak>5||limAvg>2)sDyn=Math.max(10,sDyn-2)}
+ if(R){const limPeak=Math.max(R.lim1?R.lim1.max:0,R.lim2?R.lim2.max:0),limAvg=(R.lim1?R.lim1.avg:0)+(R.lim2?R.lim2.avg:0);if(limPeak>8||limAvg>3)sDyn=Math.max(8,sDyn-4);else if(limPeak>5||limAvg>2)sDyn=Math.max(10,sDyn-2)}
  /* 4. 톤 밸런스 (20점) */
  let sTone=17;
  const refB=(targetShape()||autoShape()).b;
@@ -20019,7 +20393,7 @@ function calcQualityScore(x,target,R){
 function renderQualityScore(a,m,R){
  const box=$('#qScore');if(!box)return;
  if(!m){box.hidden=true;return}
- const tgtL=S.mo?S.mo.target:tgt();
+ const tgtL=S.mo?qcTarget(S.oA,S.mo):tgt();
  const scM=calcQualityScore(m,tgtL,R),scO=calcQualityScore(a,tgtL,null);
  if(!scM){box.hidden=true;return}
  box.hidden=false;
@@ -20084,10 +20458,10 @@ function showA(){
  const vd=$('#vd');let v='',warn=false;const notes=[];
  if(a.clip>20)notes.push(`원본에 이미 찌그러진(클리핑) 구간이 ${a.clip.toLocaleString()}곳 있어요. 마스터링으로는 되살릴 수 없으니, 가능하면 찌그러지지 않은 원본 파일을 사용해 주세요.`);
  if(S.lossy)notes.push('MP3 같은 압축 파일이에요. WAV 파일을 사용하면 고음이 더 깨끗하게 마스터링됩니다.');
- if(a.lufs>-10)notes.push(`원본이 이미 크게 마스터링된 상태예요(${a.lufs.toFixed(1)} LUFS). 목표가 더 작으면 음량만 줄어듭니다.`);
- if(m){const mo=S.mo,R=S.rep,d=m.lufs-mo.target,lim=R.lim1.max+R.lim2.max,okTP=m.tp<=mo.tp+0.05;
+ if(a.lufs>-10)notes.push(`원본이 이미 크게 마스터링된 상태예요(${a.lufs.toFixed(1)} LUFS). 추가 압축 전후를 같은 음량으로 비교해 보세요.`);
+ if(m){const mo={...S.mo,target:+qcTarget(a,S.mo).toFixed(2)},R=S.rep,d=m.lufs-mo.target,lim=Math.max(R.lim1.max,R.lim2.max),okTP=m.tp<=mo.tp;
   if(R.capped){v=`목표 ${mo.target} LUFS는 상한 ${mo.tp.toFixed(1)} dBTP 안에서 ${m.lufs.toFixed(1)} LUFS까지만 가능해 여기서 멈췄어요 · 이 소스는 ${mo.target>-11?'-11 LUFS 이하를':'한 단계 낮은 음량을'} 권장해요.`;warn=true}
-  else{v=(Math.abs(d)<0.3?'목표 음량에 정확히 맞췄고':`목표와 ${d.toFixed(1)} dB 차이가 나며`)+(okTP?(m.tp<=-0.95?' 트루 피크도 기준 안쪽이라 유통 규격에 맞습니다.':` 트루 피크는 설정한 상한(${(+$('#tp').value).toFixed(1)} dBTP) 안쪽이에요. 스트리밍 업로드용이면 -1 dBTP를 권장해요.`):' 트루 피크가 기준을 조금 넘습니다.');
+  else{v=(Math.abs(d)<0.3?'목표 음량과의 차이가 0.3 LU 미만이고':`목표와 ${d.toFixed(1)} LU 차이가 나며`)+(okTP?(m.tp<=-0.95?' 트루 피크도 설정한 상한 안쪽이에요.':` 트루 피크는 설정한 상한(${(+$('#tp').value).toFixed(1)} dBTP) 안쪽이에요. 스트리밍 업로드용이면 -1 dBTP를 권장해요.`):' 트루 피크가 기준을 조금 넘습니다.');
    if(mo.target>=-9.5&&(R.lim1.avg+R.lim2.avg>2||lim>8)){v+=` ${mo.target} LUFS 고음량 구간이라 리미터 펌핑이 생길 수 있어요(최대 ${lim.toFixed(1)} dB) · 이 소스는 -11 LUFS 이하를 권장해요.`;warn=true}
    else if(R.lim1.avg+R.lim2.avg>3||lim>10){v+=` 리미터가 꽤 세게 일했어요(최대 ${lim.toFixed(1)} dB). 음량을 한 단계 낮추면 타격감이 더 살아납니다.`;warn=true}}
   if(m.corr<0.1){v+=' 좌우 상관도가 낮아 모노 재생 때 소리가 빠질 수 있어요.';warn=true}}
@@ -20096,7 +20470,132 @@ function showA(){
   if(a.corr<0){v=(v?v+' ':'')+'원본의 좌우 위상이 서로 반대인 부분이 많아 모노로 들으면 소리가 빠질 수 있어요.';warn=true}}
  vd.textContent=v;for(const n of notes){const e=document.createElement('span');e.className='src-note';e.textContent=n;vd.append(e)}
  vd.hidden=!v&&!notes.length;vd.classList.toggle('warn',warn);chg()}
-if($('#qcCopy'))$('#qcCopy').addEventListener('click',async()=>{const a=S.oA,m=S.mA;if(!a||!m)return;const mMS=m.maxST!=null?m.maxST:maxSTOf(m.st),tgtL=S.mo?S.mo.target:tgt(),sc=calcQualityScore(m,tgtL,S.rep);const lines=[`[MASTER STUDIO QC REPORT] ${S.name||'Track'}`,`Integrated: ${m.lufs.toFixed(1)} LUFS (원본 ${a.lufs.toFixed(1)} LUFS) | True Peak: ${m.tp.toFixed(1)} dBTP`,`Max Short-Term: ${mMS>-69?mMS.toFixed(1)+' LUFS':'–'} | LRA: ${m.lra.toFixed(1)} LU | PLR: ${(m.tp-m.lufs).toFixed(1)} dB`,`Phase Corr: ${m.corr!=null?m.corr.toFixed(2):'–'} | Width: ${m.wid!=null&&m.wid>-60?m.wid.toFixed(1)+' dB':'모노'} | Clipping: ${m.clip||0}곳`,`Quality Score: ${sc?`${sc.total}/100 (${sc.grade})`:'–'} | Target: ${tgtL} LUFS`];if(S.aiInfo)lines.push(`AI Directing: ${S.aiInfo.summary}${S.aiInfo.changes&&S.aiInfo.changes.length?' ('+S.aiInfo.changes.join(', ')+')':''}`);const txt=(window.msT?window.msT(lines.join('\n')):lines.join('\n'));let ok=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(txt);ok=true}}catch(e){}if(!ok){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0;left:-9999px';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e){}}const btn=$('#qcCopy');if(ok&&btn){const prev=btn.textContent;btn.textContent='복사됨 ✓';setTimeout(()=>{btn.textContent=prev},2000);prog(100,'클라이언트 납품용 QC 리포트를 클립보드에 복사했어요.')}});
+function qcTarget(a,o){
+ return o?.norm===false&&Number.isFinite(a?.lufs)?Math.max(-30,Math.min(-6,a.lufs)):o?.target;
+}
+function qcReference31(before,after,ref,en){
+ if(!before||!after||!ref)return [];
+ const hz=[20,25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000,6300,8000,10000,12500,16000,20000];
+ const rows=[];
+ for(let i=0;i<hz.length;i++)if([before[i],after[i],ref[i]].every(Number.isFinite))
+  rows.push({hz:hz[i],a:before[i]-ref[i],b:after[i]-ref[i]});
+ if(rows.length<6)return [en?'Insufficient reference coverage.':'대역 정보가 부족해 참조 비교를 생략했어요.'];
+ const mae=k=>rows.reduce((s,x)=>s+Math.abs(x[k]),0)/rows.length;
+ const start=mae('a'),end=mae('b');
+ const signed=v=>(v>=.005?'+':'')+(Math.abs(v)<.005?0:v).toFixed(2);
+ rows.sort((x,y)=>Math.abs(y.b)-Math.abs(x.b));
+ return ['',(en?'05  Reference · mean absolute spectral difference':'05  레퍼런스 · 대역 비중 평균 절대 차이')+' ('+rows.length+'/31)  '+start.toFixed(2)+' → '+end.toFixed(2)+' dB',
+  ...(end>start+.1?[en?'The difference increased. Compare at matched level with less matching and review filters.':'참조와의 차이가 커졌어요. 필터 설정을 확인하고 매칭 강도를 낮춰 같은 음량으로 비교해 보세요.']:[]),
+  en?'Largest remaining differences · original → master, relative to reference':'남은 차이가 큰 순서 · 레퍼런스 대비 원본 → 결과',
+  ...rows.slice(0,5).map(x=>x.hz+' Hz  '+signed(x.a)+' → '+signed(x.b)+' dB'),
+  en?'Up to 24 sampled windows. Differences are not EQ gains.':'최대 24개 표본 창을 비교해요. 차이만큼 EQ를 올리거나 내릴 필요는 없어요.'];
+}
+// 100 ms hops. Compare the same active frames after removing whole-track gain.
+function qcSections(a,m){
+ const x=a.mom,y=m.mom,n=x?.length;
+ if(!n||n<10||n!==y?.length||![a.lufs,m.lufs].every(v=>Number.isFinite(v)&&v>-70))return null;
+ const gain=m.lufs-a.lufs,gate=Math.max(-69,a.lufs-24),size=Math.min(n,300);
+ const count=Math.min(8,Math.floor(n/10)),rows=[];
+ let best=-1,start=0,sum=0,active=0;
+ const weight=i=>x[i]>gate?1+Math.min(2,10**((x[i]-a.lufs)/10)):0;
+ for(let k=0;k<count;k++){
+  const lo=Math.floor(n*k/count),hi=Math.floor(n*(k+1)/count);
+  let before=0,after=0,hits=0;
+  for(let i=lo;i<hi;i++){
+   if(!Number.isFinite(x[i])||!Number.isFinite(y[i]))return null;
+   const w=weight(i);
+   if(w){before+=10**(x[i]/10);after+=10**(y[i]/10);hits++;active++}
+   sum+=w;
+   if(i>=size)sum-=weight(i-size);
+   if(i>=size-1&&sum>best+1e-6){best=sum;start=i-size+1}
+  }
+  if(hits<Math.max(5,(hi-lo)*.2))continue;
+  rows.push({lo:lo/10,hi:hi/10,level:10*Math.log10(before/hits),delta:10*Math.log10(after/before)-gain});
+ }
+ if(!rows.length||active<10)return null;
+ return {start:start/10,end:(start+size)/10,rows,count};
+}
+function qcSectionText(a,m,t,stamp,fmt,signed){
+ const q=qcSections(a,m);
+ if(!q)return [];
+ const lines=['',t('같은 음량으로 비교할 추천 구간','Suggested level-matched comparison')+' · '+stamp(q.start)+' – '+stamp(q.end),
+  t('원본 활성 구간 평균과 전체 음량 차이를 뺀 변화량 · 소리가 적은 구간은 생략해요.','Active source energy and change after global gain compensation · sparse sections omitted.')];
+ for(const row of q.rows)lines.push(stamp(row.lo)+' – '+stamp(row.hi)+' | '+fmt(row.level,1)+' LUFS-M avg | Δ '+signed(row.delta,2)+' LU');
+ const worst=q.rows.reduce((u,v)=>Math.abs(u.delta)>=Math.abs(v.delta)?u:v);
+ if(Math.abs(worst.delta)>=1.2)lines.push(stamp(worst.lo)+' · '+(worst.delta<0?t('이 구간이 상대적으로 작아졌어요. 킥과 첫 음의 힘을 비교해 보세요.','Relatively quieter. Compare kick and attack.'):t('이 구간이 상대적으로 커졌어요. 다음 구간과의 대비를 들어 보세요.','Relatively louder. Check the contrast with surrounding sections.')));
+ return lines;
+}
+function qcReport(a,m,o,r,name,en=false,dirty=false,ai=null){
+ const t=(ko,eng)=>en?eng:ko,x=a.qc||{},y=m.qc||{},num=Number.isFinite;
+ const fmt=(v,n=2)=>num(v)?(Math.abs(v)<.5*10**-n?0:v).toFixed(n):'—',signed=(v,n=2)=>num(v)?(+fmt(v,n)>0?'+':'')+fmt(v,n):'—';
+ const stamp=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0')+'.'+String(Math.floor(v*10+1e-6)%10);
+ const target=qcTarget(a,o),err=m.lufs-target,sc=calcQualityScore(m,target,r);
+ const clean=s=>String(s||'').replace(/[\r\n\t|]/g,' ').slice(0,240);
+ const head=t('원본 | 결과 | 변화','Original | Master | Change');
+ const lines=['[MASTER STUDIO QC REPORT] '+clean(name),t('마지막 렌더 기준 · 내보내기 전','Last render · before export')+' / '+clean(o.name)];
+ if(dirty)lines.push(t('이후 변경한 설정은 반영되지 않았어요.','Edits since the render are excluded.'));
+ lines.push((o.norm===false?t('원곡 음량 기준','Source level'):t('목표','Target'))+' '+fmt(target)+' LUFS  ·  Δ '+signed(err)+' LU  ·  '+t('피크 상한','Ceiling')+' '+fmt(o.tp)+' dBTP',
+  t('내부 품질 점수','Internal QC score')+' '+(sc?sc.total+'/100 ('+sc.grade[0]+')':'—'));
+ if(ai?.summary)lines.push('AI DIRECTOR · '+clean(ai.summary));
+ const notes=[];
+ if(m.tp>o.tp||m.clip>0||y.rails>0)notes.push(t('피크 또는 클리핑을 확인하고 출력 레벨을 낮춰 보세요.','Check peaks and clipping. Try reducing output.'));
+ if(a.clip>0||x.rails>0)notes.push(t('원본의 잘린 파형은 출력 레벨을 내려도 복원되지 않아요.','Lowering the output cannot restore clipped source samples.'));
+ if(Math.abs(err)>.3)notes.push(t('목표 오차가 0.30 LU를 넘어요. 피크 여유를 확인하세요.','Target error exceeds 0.30 LU. Check peak headroom.'));
+ if(m.lra<a.lra-1||y.crest<x.crest-1)notes.push(t('강약 차이가 줄었어요. 같은 음량으로 후렴의 첫 박을 비교하세요.','Contrast decreased. Level-match and compare the first beat of the chorus.'));
+ if((num(y.lowCorr)&&y.lowCorr<.3)||m.corr<.1)notes.push(t('모노에서 베이스나 중앙 소리가 사라지는지 확인하세요.','Check bass and centre balance in mono.'));
+ if(num(y.share?.[5])&&num(x.share?.[5])&&y.share[5]-x.share[5]>1.5)notes.push(t('고역 비중이 늘었어요. 치찰음과 심벌을 번갈아 들어보세요.','High-band share rose. Compare sibilants and cymbals.'));
+ lines.push('',t('01  먼저 들어볼 부분','01  Listening priorities'),...notes.map(s=>'• '+s));
+ if(!notes.length)lines.push(t('위 경고 조건에 해당하지 않아요. 아래 구간을 원곡과 같은 음량으로 비교하세요.','No listed warning triggered. Compare the following sections at matched level.'));
+ // Compare time-aligned 400 ms envelopes after cancelling the integrated gain change.
+ if(a.mom?.length&&a.mom.length===m.mom?.length){
+  let sum=0,count=0,extreme=0,at=0;
+  for(let i=3;i<a.mom.length;i++){
+   if(a.mom[i]<Math.max(-55,a.lufs-18))continue;
+   const delta=(m.mom[i]-m.lufs)-(a.mom[i]-a.lufs);
+   if(!num(delta))continue;
+   sum+=Math.abs(delta);count++;
+   if(Math.abs(delta)>Math.abs(extreme)){extreme=delta;at=i}
+  }
+  if(count){
+   lines.push(t('음량 차이를 뺀 400 ms 구간 평균 절대 변화','Mean absolute level-matched 400 ms change')+' '+fmt(sum/count)+' LU');
+   if(Math.abs(extreme)>=.05)lines.push(t('변화가 가장 큰 구간','Largest local change')+' '+stamp((at-3)/10)+'–'+stamp((at+1)/10)+' · '+signed(extreme)+' LU');
+  }
+ }
+ for(const [v,q,label] of [[a,x,t('원본','Original')],[m,y,t('결과','Master')]]){
+  const spans=(v.listen||[]).map(h=>stamp(h.startSec)+'–'+stamp(h.endSec)+' '+h.hz+' Hz');
+  lines.push(label+' · '+t('지속 돌출 후보(최대 3)','Persistent peaks (up to 3)')+'  '+(spans.join(' / ')||(q.share?.length?t('검출 없음','None detected'):'—')));
+  if(q.hot)lines.push('  5.2–8.5 kHz · '+t('비중 최대 구간 중심','Highest share near')+' '+stamp(q.hot.sec)+'  '+fmt(q.hot.db)+' dB');
+ }
+ lines.push(t('구간은 청취 단서예요. 배음이나 악기 소리도 포함될 수 있어요.','Markers may include musical harmonics or instruments.'),'','02  '+head);
+ const row=(label,b,c,n=2)=>lines.push([label,fmt(b,n),fmt(c,n),num(b)&&num(c)?signed(c-b,n):'—'].join(' | '));
+ row('LUFS-I',a.lufs,m.lufs);row('True Peak (dBTP)',a.tp,m.tp);row('Max ST (LUFS)',a.maxST,m.maxST);
+ row('LRA (LU)',a.lra,m.lra);row('PLR (dB)',a.tp-a.lufs,m.tp-m.lufs);row('Crest (sample peak / RMS, dB)',x.crest,y.crest);
+ row('Rails (|x| ≥ 1)',x.rails,y.rails,0);row(t('연속 클립 (채널별 3샘플 이상 ≥ 0.999)','Clip runs (≥3 samples ≥0.999 per channel)'),a.clip,m.clip,0);
+ row('DC (max |mean|)',x.dc,y.dc,6);row('L/R',a.corr,m.corr,3);row('20–120 Hz L/R',x.lowCorr,y.lowCorr,3);row('Side / Mid (dB)',a.wid===-99?null:a.wid,m.wid===-99?null:m.wid);
+ lines.push('',t('03  전체 스펙트럼 대비 에너지 비중 (dB)','03  Energy share of total spectrum (dB)')+' · '+head);
+ for(const [i,label] of ['20–60 Hz','60–250 Hz','250–500 Hz','500 Hz–2 kHz','2–5 kHz','5–14 kHz'].entries())row(label,x.share?.[i],y.share?.[i]);
+ lines.push(t('초당 8개 FFT 창의 합산 비율이에요. 보컬 단독 음량이 아니에요. — 는 측정값 없음.','Eight FFT windows per second. Mixed audio, not isolated vocals. — unavailable.'));
+ const ds=r.dyn?.[2],on=v=>v?'ON':'OFF';
+ lines.push('',t('04  렌더 설정과 실제 감쇄량','04  Render settings and measured reduction'),
+  'EQ (dB) · '+(o.eq||[]).map((v,i)=>[90,250,3200,11000][i]+' Hz '+signed(v)).join(' / '),
+  'Sub HP 28 Hz '+on(!o.preservePhase)+' · Low mono 110 Hz '+on(o.mono)+' · Width '+fmt(o.width*100,0)+'%',
+  'GE-10 '+on(o.geq)+' · Saturation '+fmt(o.sat*100,0)+'% · Soft clip '+fmt(o.clip*100,0)+'%',
+  'De-esser '+on(o.ds)+' · '+fmt(o.dsf,0)+' Hz · '+t('설정','Set')+' '+fmt(o.ds)+' dB · GR max '+fmt(ds?.max)+' dB'+(num(ds?.at)?' @ '+stamp(ds.at):''),
+  'Notch '+on(o.resAmt)+' · GR max '+fmt(r.res?.max)+' dB '+(r.res?.bands||[]).map(b=>fmt(b.f,0)+' Hz / '+fmt(b.max)+' dB').join(' · '),
+  '3-band GR '+t('동작 중 평균','active mean')+' (dB) · '+(r.mb||[]).map(b=>fmt(b.avg)).join(' / '),
+  'Glue '+fmt(o.glue)+':1 · GR max '+fmt(r.glue?.maxGR)+' dB · '+t('동작률','Active')+' '+fmt(r.glue?.pct*100,1)+'%',
+  'Limiter GR max · I '+fmt(r.lim1?.max)+' dB / II '+fmt(r.lim2?.max)+' dB',
+  t('감쇄량은 단계별 최댓값이에요. 파일 형식·디더는 최종 저장 설정을 확인하세요.','Reductions are separate stage maxima. Check format and dither at export.'));
+ lines.push(...qcSectionText(a,m,t,stamp,fmt,signed));
+ if(r.plan31)lines.push((r.plan31.mode||'natural').toUpperCase()+' · '+t('참조 유효 대역','Usable reference bands')+' '+r.plan31.valid+'/31 · '+t('적용 필터','Active filters')+' '+r.plan31.filters.length+' · '+t('예상 최대 보정','Estimated peak correction')+' '+fmt(r.plan31.peak)+' dB');
+ lines.push(...qcReference31(x.thirds,y.thirds,o.mt?.ref31,en));
+ return lines.join('\n');
+}
+if($('#qcCopy'))$('#qcCopy').addEventListener('click',async()=>{
+ const {oA:a,mA:m,mo,rep}=S;if(!a||!m||!mo||!rep)return;
+ const txt=qcReport(a,m,mo,rep,S.name,document.documentElement.lang==='en',S.dirty,S.aiInfo);
+ let ok=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(txt);ok=true}}catch(e){}if(!ok){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0;left:-9999px';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e){}}const btn=$('#qcCopy');if(!ok){const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));link.download='MasterStudio-QC.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);return}
+ if(ok&&btn){const prev=btn.textContent;btn.textContent='복사됨 ✓';setTimeout(()=>{btn.textContent=prev},2000);prog(100,'클라이언트 납품용 QC 리포트를 클립보드에 복사했어요.')}});
 function chg(){
  const a=S.oA,m=S.mA,R=S.rep,box=$('#chg'),ul=$('#chgList');box.hidden=!(a&&m&&R);if(box.hidden)return;ul.innerHTML='';
  const add=(k,html)=>{const li=document.createElement('li'),sp=document.createElement('span');sp.textContent=k;const d=document.createElement('div');d.innerHTML=html;li.append(sp,d);ul.append(li)};
@@ -20180,7 +20679,7 @@ function drawLH(){
  const line=(arr,col,lim)=>{if(!arr)return;c.beginPath();for(let x=0;x<lim;x+=2){const v=arr[Math.floor(x/W*arr.length)];x?c.lineTo(x,y(v)):c.moveTo(x,y(v))}c.strokeStyle=col;c.lineWidth=1.6;c.stroke()};
  const la=typeof liveActive==='function'&&liveActive()&&!!S.liveTL,mst=la?S.liveTL.st:(S.mA&&S.mA.st);
  if(S.oA)line(S.oA.st,IN,W);if(mst)line(mst,OUT,W*(la?1:wipe));
- const t=la?(opts().norm===false&&S.oA?S.oA.lufs:tgt()):(S.mo?S.mo.target:+rv('loud'));c.setLineDash([4,4]);c.strokeStyle='#eceef4';c.lineWidth=1;c.beginPath();c.moveTo(0,y(t));c.lineTo(W,y(t));c.stroke();c.setLineDash([]);
+ const t=la?(opts().norm===false&&S.oA?S.oA.lufs:tgt()):(S.mo?qcTarget(S.oA,S.mo):+rv('loud'));c.setLineDash([4,4]);c.strokeStyle='#eceef4';c.lineWidth=1;c.beginPath();c.moveTo(0,y(t));c.lineTo(W,y(t));c.stroke();c.setLineDash([]);
  loopOv(c,W,H);if(S.orig){c.fillStyle='#eceef4';c.fillRect(playX(W)-1,0,2,H)}}
 function loopOv(c,W,H){if(!S.loop||!S.orig)return;const d=dur(),a=S.loop.a/d*W,b=S.loop.b/d*W;c.fillStyle='rgba(236,238,244,.08)';c.fillRect(a,0,b-a,H);c.fillStyle='rgba(236,238,244,.55)';c.fillRect(a,0,1,H);c.fillRect(b-1,0,1,H)}
 /* 톤 밸런스: 위는 모양(원본은 은색 속 빈 점, 마스터는 황동, 새 설정은 분홍), 아래 띠는 원본과의 차이를 대역마다 막대로 */
@@ -20190,7 +20689,7 @@ function drawBal(){
  const cv=$('#cb');if(!cv.clientWidth)return;const [c,W,H]=fit(cv),pad=26,rp=46,top=H*0.7,y=v=>top/2-clamp(v,-12,12)/12*(top/2-10),xs=k=>pad+(W-pad-rp)*k/(BC.length-1);
  c.font='10px "Barlow Semi Condensed","SUIT Variable",sans-serif';
  for(const v of [-6,0,6]){c.fillStyle=v?'rgba(255,255,255,.05)':'rgba(255,255,255,.12)';c.fillRect(pad,y(v),W-pad-rp,1);c.fillStyle='#5c6375';c.fillText((v>0?'+':'')+v,2,y(v)+3)}
- const ts=targetShape();$('#balT').hidden=!ts;if(ts)$('#balTn').textContent=ts.n;$('#mstr').hidden=!ts;
+ const ts=targetShape();$('#balT').hidden=!ts;if(ts)$('#balTn').textContent=ts.n;$('#mstr').hidden=!ts;$('#refStyle').hidden=!REF;
  const tags=[];
  const line=(b,col,w,dash,mk,name)=>{if(!b)return;c.beginPath();let m=false;b.forEach((v,k)=>{if(!isFinite(v)){m=false;return}m?c.lineTo(xs(k),y(v)):c.moveTo(xs(k),y(v));m=true});c.setLineDash(dash||[]);c.strokeStyle=col;c.lineWidth=w;c.stroke();c.setLineDash([]);
   b.forEach((v,k)=>{if(!isFinite(v))return;const x=xs(k),yy=y(v);c.beginPath();
@@ -20240,7 +20739,7 @@ const lvl=(v,lo)=>Math.max(0,Math.min(100,(v-lo)/-lo*100));
 function meters(){
  const useR=side==='R'&&REF,useB=(side==='B'||side==='D')&&S.mA,src=useR?REF.rA:useB?S.mA:S.oA,pk=useR?REF.rpk:useB?S.mopk:S.opk,col=useR?REFC:useB?OUT:IN;
  $('#mSrc').innerHTML=`<i style="background:${col}"></i>${useR?'R 레퍼런스':useB?'B 마스터':'A 원본'}`;
- const t=S.mo&&useB?S.mo.target:+rv('loud');for(const id of ['#g1','#g2'])$(id).style.bottom=lvl(t,-36)+'%';
+ const t=S.mo&&useB?qcTarget(S.oA,S.mo):+rv('loud');for(const id of ['#g1','#g2'])$(id).style.bottom=lvl(t,-36)+'%';
  if(!src){for(const id of ['#tM','#tS','#tL','#tR'])$(id).style.height='0';return}
  const p=useR?pos()%REF.dur:pos(),i=Math.min(src.mom.length-1,Math.floor(p*10)),M=src.mom[Math.max(0,i)],St=src.st[Math.max(0,i)];
  const j=Math.max(0,Math.min(pk.l.length-1,Math.floor(p*20))),hold=a=>Math.max(a[j],a[Math.max(0,j-1)],a[Math.max(0,j-2)]),L=l2db(hold(pk.l)),R=l2db(hold(pk.r));
@@ -20687,10 +21186,25 @@ async function aacMp4(chs,sr,kind='m4a',brOv){
  return mp4Mux(frames,r,c,cfg.bitrate,asc,kind)}
 async function aacSafe(out,sr,lim,kind){
  let o=out,r=sr;if(![44100,48000].includes(sr)){o=await toSR(out,sr,48000);r=48000}
- let u=await aacMp4(o,r,kind);
- try{const dec=await new OfflineAudioContext(o.length,1,r).decodeAudioData(u.slice().buffer),chs=[];for(let c=0;c<dec.numberOfChannels;c++)chs.push(dec.getChannelData(c).slice());
-  const t=(await job('tp',{chs})).tp;if(t>lim){const k=db2l(lim-t-0.15);prog(65,`${kind.toUpperCase()} 변환 후 최고점이 ${t.toFixed(2)} dBTP라 ${(t-lim+0.15).toFixed(2)} dB 낮춰 다시 만드는 중…`);o=o.map(x=>x.map(v=>v*k));u=await aacMp4(o,r,kind)}}catch(e){audioNotice('peak',e)}
- return u}
+ for(let pass=0;pass<3;pass++){
+  const u=await aacMp4(o,r,kind);
+  let t;
+  try{
+   const dec=await new OfflineAudioContext(o.length,1,r).decodeAudioData(u.slice().buffer),chs=[];
+   for(let c=0;c<dec.numberOfChannels;c++)chs.push(dec.getChannelData(c).slice());
+   t=(await job('tp',{chs})).tp;
+  }catch(e){
+   if(e?.message==='cancel'||e?.code==='declined')throw e;
+   audioNotice('peak',e);return u;
+  }
+  if(Number.isFinite(t)&&t<=lim)return u;
+  if(!Number.isFinite(t)||pass===2)break;
+  const drop=t-lim+.15,k=db2l(-drop);
+  prog(65,document.documentElement.lang==='en'?('AAC · '+t.toFixed(2)+' dBTP · retry at −'+drop.toFixed(2)+' dB'):(kind.toUpperCase()+' 변환 후 최고점이 '+t.toFixed(2)+' dBTP라 '+drop.toFixed(2)+' dB 낮춰 다시 만드는 중…'));
+  o=o.map(x=>x.map(v=>v*k));
+ }
+ throw new Error(document.documentElement.lang==='en'?'AAC peak verification failed. Try a lower ceiling.':'AAC 피크를 확인하지 못했어요. 상한을 낮춰 다시 시도해 주세요.');
+}
 const CRC=new Uint32Array(256).map((_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0});
 function crc(u){let c=-1;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^-1)>>>0}
 function zip(name,u){
@@ -20725,11 +21239,19 @@ async function reSR(out,sr,f,lim,targetI){let to=+$('#osr').value||sr;if((f==='m
 /* MP3: 변환 뒤 트루 피크를 다시 재고 넘으면 낮춰서 한 번 더 */
 async function mp3Safe(out,sr,lim,meta){
  let o=out,r=sr;if(![32000,44100,48000].includes(sr)){o=await toSR(out,sr,48000);r=48000}
- let blob=await mp3(o,r,null,meta),u=new Uint8Array(await blob.arrayBuffer());
- const dec=await new OfflineAudioContext(o.length,1,r).decodeAudioData(u.slice().buffer),chs=[];for(let c=0;c<dec.numberOfChannels;c++)chs.push(dec.getChannelData(c).slice());
- const t=(await job('tp',{chs})).tp;
- if(t>lim){const k=db2l(lim-t-0.15);prog(60,`MP3 변환 후 최고점이 ${t.toFixed(2)} dBTP라 ${(t-lim+0.15).toFixed(2)} dB 낮춰 다시 만드는 중…`);o=o.map(x=>x.map(v=>v*k));u=new Uint8Array(await (await mp3(o,r,null,meta)).arrayBuffer())}
- return u}
+ for(let pass=0;pass<3;pass++){
+  const u=new Uint8Array(await (await mp3(o,r,null,meta)).arrayBuffer());
+  const dec=await new OfflineAudioContext(o.length,1,r).decodeAudioData(u.slice().buffer),chs=[];
+  for(let c=0;c<dec.numberOfChannels;c++)chs.push(dec.getChannelData(c).slice());
+  const t=(await job('tp',{chs})).tp;
+  if(Number.isFinite(t)&&t<=lim)return u;
+  if(!Number.isFinite(t)||pass===2)break;
+  const drop=t-lim+.15,k=db2l(-drop);
+  prog(60,`MP3 변환 후 최고점이 ${t.toFixed(2)} dBTP라 ${drop.toFixed(2)} dB 낮춰 다시 만드는 중…`);
+  o=o.map(x=>x.map(v=>v*k));
+ }
+ throw new Error(document.documentElement.lang==='en'?'MP3 peak verification failed. Try a lower ceiling.':'MP3 피크를 확인하지 못했어요. 상한을 낮춰 다시 시도해 주세요.');
+}
 let DL=null;
 async function getDL(){if(DL)return DL;try{if(window.claude&&claude.use)DL=await claude.use('downloads')}catch(e){}return DL}
 setTimeout(getDL,50);
@@ -20793,7 +21315,7 @@ $('#adv').addEventListener('change',e=>{document.body.classList.toggle('simple',
 for(const el of $$('.rack input, .rack select'))el.addEventListener(el.type==='range'?'input':'change',()=>{S.custom=true;markDirty();$('#pname').textContent='직접 조절한 설정'});
 /* ---------- 버전 ---------- */
 function snapUI(){return {aiPreserve:!!S.aiPreserve,amt:rv('amt'),genre:rv('genre'),spaceMode:S.spaceMode||'base',toneChars:(S.toneChars||[]).map(t=>({id:t.id,amt:t.amt})),toneOn:S.toneOn!==false,s360:typeof s360Snap==='function'?s360Snap():null,loud:rv('loud'),dyn:rv('dyn'),resAmt:$('#resAmt')?+$('#resAmt').value:0,eq:[0,1,2,3].map(i=>+$('#eq'+i).value),mb:[0,1,2].map(i=>+$('#mb'+i).value),glue:+$('#glue').value,sat:+$('#sat').value,air:+$('#air').value,atb:$('#atb').checked,linPh:$('#linPh')?$('#linPh').checked:false,wid:+$('#wid').value,
- mono:$('#mono').checked,st1:+$('#st1').value,tp:$('#tp').value,limMode:$('#limMode')?$('#limMode').value:'trans',limLink:$('#limLink')?+$('#limLink').value:100,by:[0,1,2,3,4,5,6,7].map(i=>$('#by'+i).checked),clip:+$('#clip').value,spc:+$('#spc').value,amb:$('#amb')?+$('#amb').value:0,ambD:$('#ambD')?+$('#ambD').value:16,ambT:$('#ambT')?$('#ambT').value:'room',chLift:$('#chLift')?$('#chLift').checked:false,geq:geqVals(),cmp:['cth','crt','cat','crl','ckn','cmx','csc','cmk'].map(i=>$('#'+i)?+$('#'+i).value:0),fx:fxOn(),hpf:+$('#hpf').value,lpf:+$('#lpf').value,ds:+$('#ds').value,dsf:+$('#dsf').value,dsMode:$('#dsMode')?$('#dsMode').value:'split',gsc:$('#gsc')?$('#gsc').value:'90',grl:$('#grl')?$('#grl').value:'auto',peq:peqVals(true),mst:+$('#mst').value,tra:+$('#tra').value,trs:+$('#trs').value,ig:+$('#ig').value,otr:+$('#otr').value,norm:$('#norm').checked,custom:!!S.custom,ref:!!REF}}
+ mono:$('#mono').checked,st1:+$('#st1').value,tp:$('#tp').value,limMode:$('#limMode')?$('#limMode').value:'trans',limLink:$('#limLink')?+$('#limLink').value:100,by:[0,1,2,3,4,5,6,7].map(i=>$('#by'+i).checked),clip:+$('#clip').value,spc:+$('#spc').value,amb:$('#amb')?+$('#amb').value:0,ambD:$('#ambD')?+$('#ambD').value:16,ambT:$('#ambT')?$('#ambT').value:'room',chLift:$('#chLift')?$('#chLift').checked:false,geq:geqVals(),cmp:['cth','crt','cat','crl','ckn','cmx','csc','cmk'].map(i=>$('#'+i)?+$('#'+i).value:0),fx:fxOn(),hpf:+$('#hpf').value,lpf:+$('#lpf').value,ds:+$('#ds').value,dsf:+$('#dsf').value,dsMode:$('#dsMode')?$('#dsMode').value:'split',gsc:$('#gsc')?$('#gsc').value:'90',grl:$('#grl')?$('#grl').value:'auto',peq:peqVals(true),refMode31:$('#refMode31')?.value||'natural',mst:+$('#mst').value,tra:+$('#tra').value,trs:+$('#trs').value,ig:+$('#ig').value,otr:+$('#otr').value,norm:$('#norm').checked,custom:!!S.custom,ref:!!REF}}
 function applyUI(u){S.aiPreserve=!!u.aiPreserve;const ck=(n,v)=>{const e=document.querySelector(`input[name=${n}][value="${v}"]`);if(e)e.checked=true;else if(n==='loud'&&$('#loudCust')){$('#loudCust').value=v;$('#loudCust').checked=true}};
  let gid=u.genre;if(!GENRES.find(x=>x.id===gid)){gid='bal';if(u.genre&&typeof prog==='function')prog(0,'알 수 없는 장르가 있어 ‘균형’으로 변경했어요.')}ck('genre',gid);if(u.amt)ck('amt',u.amt);ck('loud',u.loud==='ref'&&!REF?'-14':u.loud);ck('dyn',u.dyn);syncEzLoud();if($('#resAmt'))$('#resAmt').value=u.resAmt??0;
  S.spaceMode=(typeof SPACE_MODES!=='undefined'&&SPACE_MODES[u.spaceMode])?u.spaceMode:'base';
@@ -20801,7 +21323,7 @@ function applyUI(u){S.aiPreserve=!!u.aiPreserve;const ck=(n,v)=>{const e=documen
  S.toneOn=u.toneOn!==false;
  u.eq.forEach((v,i)=>$('#eq'+i).value=v);u.mb.forEach((v,i)=>$('#mb'+i).value=v);$('#glue').value=u.glue;$('#sat').value=u.sat??0;$('#air').value=u.air??50;$('#atb').checked=u.atb??true;if($('#linPh'))$('#linPh').checked=!!u.linPh;$('#wid').value=u.wid;$('#mono').checked=u.mono;$('#st1').value=u.st1;$('#tp').value=u.tp;if($('#limMode'))$('#limMode').value=u.limMode||'trans';if($('#limLink'))$('#limLink').value=u.limLink??100;
  u.by.forEach((v,i)=>$('#by'+i).checked=v);if(u.by.length<8){$('#by6').checked=true;$('#by7').checked=false}$('#clip').value=u.clip??clipFor(+u.loud||-14);$('#spc').value=u.spc??0;if($('#amb'))$('#amb').value=u.amb??0;if($('#ambD'))$('#ambD').value=u.ambD??16;if($('#ambT'))$('#ambT').value=u.ambT||'room';if($('#chLift'))$('#chLift').checked=!!u.chLift;geqSet(u.geq||[]);if(u.cmp)['cth','crt','cat','crl','ckn','cmx','csc','cmk'].forEach((id,i)=>{if(u.cmp[i]!=null&&$('#'+id))$('#'+id).value=u.cmp[i]});for(const i of $$('input[name=fx]'))i.checked=(u.fx||[]).includes(i.value);
- if(u.hpf!=null){$('#hpf').value=u.hpf;$('#lpf').value=u.lpf;$('#ds').value=u.ds;$('#dsf').value=u.dsf}if($('#dsMode'))$('#dsMode').value=u.dsMode||'split';if($('#gsc'))$('#gsc').value=u.gsc??'90';if($('#grl'))$('#grl').value=u.grl||'auto';if(u.peq)peqSet(u.peq);$('#mst').value=u.mst;$('#mst').nextElementSibling.textContent=u.mst+'%';$('#tra').value=u.tra??0;$('#trs').value=u.trs??0;$('#ig').value=u.ig??0;$('#otr').value=u.otr??0;$('#norm').checked=u.norm??true;S.custom=u.custom;
+ if(u.hpf!=null){$('#hpf').value=u.hpf;$('#lpf').value=u.lpf;$('#ds').value=u.ds;$('#dsf').value=u.dsf}if($('#dsMode'))$('#dsMode').value=u.dsMode||'split';if($('#gsc'))$('#gsc').value=u.gsc??'90';if($('#grl'))$('#grl').value=u.grl||'auto';if(u.peq)peqSet(u.peq);if($('#refMode31'))$('#refMode31').value=['balanced','precision'].includes(u.refMode31)?u.refMode31:'natural';$('#mst').value=u.mst;$('#mst').nextElementSibling.textContent=u.mst+'%';$('#tra').value=u.tra??0;$('#trs').value=u.trs??0;$('#ig').value=u.ig??0;$('#otr').value=u.otr??0;$('#norm').checked=u.norm??true;S.custom=u.custom;
  const g=GENRES.find(x=>x.id===gid)||GENRES[0];$('#pname').textContent=u.custom?'직접 조절한 설정':REF?`톤은 레퍼런스, 다이내믹은 ${g.n} 장르 기준으로 자동 설정됨`:`${g.n} 장르에 맞춰 자동 설정됨`;if(typeof s360Load==='function')s360Load(u.s360);if(typeof syncLibUI==='function')syncLibUI();outs();drawBal()}
 function vlabel(o){const en=document.documentElement.lang==='en',nm=en&&window.msT?window.msT(o.name):o.name,an={1:'자연',1.7:'',2.5:'진하게'}[+rv('amt')]||'',tn=S.toneChars&&S.toneChars.length?` +${en?'Tone':'톤'} ${S.toneChars.length}`:'';return `${nm}${an?' '+an:''}${tn} ${o.target}${S.custom?' 수정':''}`}
 function versUI(){const t=T[cur],box=$('#vers'),vs=t&&t.vers||[];box.hidden=!vs.length;if(box.hidden)return;
@@ -20836,6 +21358,7 @@ function clearRef(){
  syncEzLoud();if(side==='R')side='A';applyGenre();markDirty();abUI();if(typeof syncLibUI==='function')syncLibUI();persistSoon();if(was)startAt(at)}
 $('#refX').addEventListener('click',clearRef);
 $('#atb').addEventListener('change',()=>{S.geqMan=false;applyGenre();markDirty()});$('#genres').addEventListener('change',drawBal);
+$('#refMode31')?.addEventListener('change',()=>{markDirty();drawEQ();persistSoon()});
 $('#mst').addEventListener('input',e=>{e.target.nextElementSibling.textContent=e.target.value+'%';markDirty()});
 $('#tmatch').addEventListener('change',markDirty);
 
@@ -20937,7 +21460,7 @@ async function removeTrack(i){
  if($('#file').disabled)return;
  if(typeof aiOnTrackStateChange==='function')aiOnTrackStateChange(i===cur?'replace':'album_mut');
  T.splice(i,1);
- if(!T.length){cur=-1;stopPlay(true);Object.assign(S,{orig:null,mast:null,mbuf:null,oA:null,mA:null,rep:null,mo:null,pk:null,mpk:null,opk:null,mopk:null,liveTL:null,loop:null});
+ if(!T.length){cur=-1;resetMasterSession();applyUI(freshTrackUI());resetTrackHistory();Object.assign(S,{orig:null,mast:null,mbuf:null,oA:null,mA:null,rep:null,mo:null,pk:null,mpk:null,opk:null,mopk:null,liveTL:null,loop:null});
   $('#emp').hidden=false;$('#fileBox').hidden=true;$('#play').disabled=true;$('#save').disabled=true;$('#openBtn2').textContent='곡 열기';$('#openBtn2').classList.add('pri');albumUI();abUI();showA();readouts();drawAll();$('#vd').hidden=true;versUI();persistSoon();prog(0,'곡을 모두 뺐어요. 새 곡을 열어 주세요.');return}
  if(i===cur){cur=-1;renderTrk();await select(Math.min(i,T.length-1))}else{if(i<cur)cur--;renderTrk()}persistSoon();
  drawBal()}
@@ -20951,7 +21474,7 @@ async function masterAll(){
   for(const i of todo){const t=T[i];t.st='run';renderTrk();n++;
    const pre=`${n}/${todo.length}곡 ${t.name}: `,pg=prog;prog=(p,m)=>pg(((n-1)+p/100)/todo.length*100,pre+m);
    try{
-    if(t.ui)applyUI(t.ui);
+    applyUI(t.ui||freshTrackUI());
     const buf=i===cur&&S.orig?S.orig:(t.buf||await decodeFile(t.file));
     if(!t.oA){const r=await job('analyze',{chs:copies(buf),sr:buf.sampleRate});t.oA=meas(r.a)}
     if($('#by1').checked&&$('#resAmt')&&+$('#resAmt').value>0&&!t.resBands){try{const rs=await job('scanRes',{chs:copies(buf),sr:buf.sampleRate});t.resBands=rs.bands||[]}catch(e){}}
@@ -21002,10 +21525,13 @@ function alBuildExportManifest(ext){
   const mA=t.res.mA,oA=t.oA;
   const plr=(isFinite(mA.tp)&&isFinite(mA.lufs))?(mA.tp-mA.lufs).toFixed(1):'–';
   const dStr=rm&&rm.deltaLufs!=null?(rm.deltaLufs>=0?'+':'')+rm.deltaLufs.toFixed(1)+' LU':'–';
-  const ok=mA.tp<=(t.res.mo.tp||-1)+0.1&&!(mA.clip>0)?'PASS':'CHECK';
+  const ok=mA.tp<=(t.res.mo.tp??-1)&&!(mA.clip>0)&&!(mA.qc?.rails>0)?'PASS':'CHECK';
   const lockStr=t.alLock?'LOCKED':'—';
   qc.push(`${num} | ${id} | ${fname} | ${t.name} | ${oA?oA.lufs.toFixed(1):'–'} | ${mA.lufs.toFixed(1)} | ${dStr} | ${mA.tp.toFixed(1)} dBTP | ${plr} dB | ${mA.lra.toFixed(1)} LU | ${(t.lufsOff||0)>=0?'+':''}${t.lufsOff||0} dB | ${lockStr} | ${ok}`);
   items.push({index:i,num,id,name:t.name,fileName:fname,lufs:+mA.lufs.toFixed(1),tp:+mA.tp.toFixed(1),lra:+mA.lra.toFixed(1),plr:plr==='–'?null:+plr,deltaLufs:rm?rm.deltaLufs:null,lufsOff:t.lufsOff||0,locked:!!t.alLock,status:ok,ref:t});
+ }
+ for(const [t] of list){
+  if(t.oA&&t.res.mo&&t.res.rep)qc.push('',qcReport(t.oA,t.res.mA,t.res.mo,t.res.rep,t.name,document.documentElement.lang==='en',t.dirty,t.res.aiInfo));
  }
  return {items,qcText:qc.join('\n')+'\n',summary};
 }
@@ -21134,8 +21660,12 @@ async function restore(m){
  catch(e){audioNotice('engine',e);prog(0,'지난 작업을 불러오지 못했어요. 새로 시작해 주세요.')}
  restoring=false;busy(false);steps()}
 
-const SK='masterroom.v1',saveP=()=>{try{localStorage.setItem(SK,JSON.stringify({genre:rv('genre'),spaceMode:S.spaceMode||'base',toneChars:(S.toneChars||[]).map(t=>({id:t.id,amt:t.amt})),toneOn:S.toneOn!==false,loud:rv('loud'),lv:2,fmt:rv('fmt'),amt:rv('amt'),adv:$('#adv').checked,osr:$('#osr').value,pv:$('#pvOn').checked}))}catch(e){}};
-try{const p=JSON.parse(localStorage.getItem(SK)||'null');if(p){for(const n of ['genre',p.lv===2?'loud':'_','fmt','amt']){const el=document.querySelector(`input[name=${n}][value="${p[n]}"]`);if(el)el.checked=true;else if(n==='loud'&&p.loud&&$('#loudCust')){$('#loudCust').value=p.loud;$('#loudCust').checked=true}}/* 세부 조절은 기억하지 않는다: 매번 꺼진 상태로 시작 */if(p.osr)$('#osr').value=p.osr;if(p.pv===false)$('#pvOn').checked=false}}catch(e){}
+// Device preferences are independent of the current song. Session restore owns track settings.
+const SK='masterroom.v1',saveP=()=>{try{localStorage.setItem(SK,JSON.stringify({fmt:rv('fmt'),osr:$('#osr').value,pv:$('#pvOn').checked}))}catch(e){}};
+try{const p=JSON.parse(localStorage.getItem(SK)||'null');if(p){
+ for(const el of $$('input[name=fmt]'))if(el.value===p.fmt)el.checked=true;
+ if(p.osr)$('#osr').value=p.osr;if(p.pv===false)$('#pvOn').checked=false
+}}catch(e){}
 syncEzLoud();
 for(const id of ['#genres','#loud','#adv','#osr','#pvOn'])$(id).addEventListener('change',saveP);for(const r of $$('input[name=fmt]'))r.addEventListener('change',saveP);
 {let t='';for(const v of [0,-6,-12,-18,-24,-30,-36])t+=`<span style="bottom:${(v+36)/36*100}%">${v}</span>`;$('#mscale').innerHTML=t}
@@ -21526,9 +22056,12 @@ const fmtD=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%
 const hid=el=>el.classList.contains('hid');
 
 /* ---------- 보조 엔진: 미리 듣기·분석·도구용 (마스터링 작업과 따로 돈다) ---------- */
-function auxJob(cmd,data,onP,slot){
+function auxJob(cmd,data,onP,slot,signal){
  return new Promise((ok,no)=>{
-  const w=createDspWorker();if(slot){if(AUX[slot])AUX[slot].terminate();AUX[slot]=w}
+  if(signal?.aborted)return ok({});
+  const w=createDspWorker();
+  if(signal)signal.addEventListener('abort',()=>{w.terminate();ok({})},{once:true});
+  if(slot){if(AUX[slot])AUX[slot].terminate();AUX[slot]=w}
   w.onmessage=e=>{const m=e.data;if(m.type==='p'){if(onP)onP(m.p,m.t);return}w.terminate();if(slot&&AUX[slot]===w)AUX[slot]=null;m.type==='err'?no(new Error(m.msg)):ok(m)};
   w.onerror=e=>{e.preventDefault();w.terminate();if(slot&&AUX[slot]===w)AUX[slot]=null;no(new Error('처리 엔진 오류 (메모리가 부족했을 수 있습니다)'))};
   w.postMessage({cmd,id:1,...data},(data.chs||[]).map(x=>x.buffer))})}
@@ -23733,7 +24266,9 @@ addEventListener('resize',()=>{if(!$('#pgDaw').hidden)stDraw()});
 
 /* ---------- 시작 ---------- */
 preUI();
-applyGenre();steps();drawAll();nav();checkResume();
+applyGenre();
+const initialMasterUI=snapUI();
+steps();drawAll();nav();checkResume();
 setTimeout(()=>{HIS.mute=false;histNow()},400);
 
 /* ---------- ? 도움말 상자: 페이지를 떠나지 않고 옆에 띄워 보면서 바로 조절 ---------- */
@@ -24172,7 +24707,7 @@ function qmSync(){
   if($('#qmTp'))$('#qmTp').textContent=`${mTP.toFixed(1)} dBTP`;
   const tpOk=mTP<=-0.8;
   if($('#qmTpSub')){$('#qmTpSub').textContent=tpOk?'SAFE':'PEAK HIGH';$('#qmTpSub').classList.toggle('warn',!tpOk)}
-  const qSc=hasM&&typeof calcQualityScore==='function'?calcQualityScore(S.mA,S.mo?S.mo.target:tgt(),S.rep):null;
+  const qSc=hasM&&typeof calcQualityScore==='function'?calcQualityScore(S.mA,S.mo?qcTarget(S.oA,S.mo):tgt(),S.rep):null;
   const grPk=S.rep?((S.rep.lim1?S.rep.lim1.max:0)+(S.rep.lim2?S.rep.lim2.max:0)):0;
   const needRef=hasM&&(!tpOk||grPk>5.5||(S.rep&&S.rep.capped));
   if($('#qmAiRefine'))$('#qmAiRefine').hidden=!needRef;
@@ -24223,7 +24758,7 @@ async function qmProcessFiles(files){
  qmSync();
  const autoRun=!$('#qmAutoRun')||$('#qmAutoRun').checked;
  try{
-  await openFiles(list);
+  if(await openFiles(list)===false)return;
   if(S.orig&&!S.blocked){
    qmApplyMode(QM.mode);
    if(autoRun){
@@ -24249,7 +24784,7 @@ async function qmProcessFile(f){
  qmSync();
  const autoRun=!$('#qmAutoRun')||$('#qmAutoRun').checked;
  try{
-  await openFiles([f]);
+  if(await openFiles([f])===false)return;
   if(S.orig&&!S.blocked){
    qmApplyMode(QM.mode);
    if(autoRun){
@@ -24592,7 +25127,7 @@ function aiDirect(raw,opt){
  const highShim=pre.shimmerDb!=null&&pre.shimmerDb>3.5;
  const explicitLoud=/(크게|빵빵|클럽|음압|-9|loud|club)/i.test(txt);
  const guardNotes=[];
- const clauses=txt.split(/[,·/]|그리고|하고|인데|면서|and|but/i).map(s=>s.trim()).filter(Boolean);
+ const clauses=txt.split(/[,·/]|그리고|하고|인데|면서|지만|고\s+(?=저음|저역|고음|고역|킥|보컬|음압|타격)|\band\b|\bbut\b/i).map(s=>s.trim()).filter(Boolean);
  const adj=(id,delta,step=0.5)=>{const el=$(id);if(!el)return;const nv=clamp(Math.round((+el.value+delta)/step)*step,+el.min,+el.max);el.value=nv};
  const tags=[];
  for(const cl of clauses){
@@ -25233,6 +25768,7 @@ function ai04ReadKey(k){
  const el=$('#'+k);return el?+el.value:0;
 }
 function ai04FmtVal(k,v){
+ if(k==='sourcePlan')return v?'ON':'OFF';
  const m=AI04_META[k]||{unit:''};
  if(m.unit==='bool')return v?'ON':'OFF';
  if(m.unit==='str')return String(v||'trans');
@@ -25247,15 +25783,17 @@ function ai04FmtVal(k,v){
 function ai04ParseLocks(rawTxt){
  const txt=String(rawTxt||'').trim();
  const locked=new Set();
- const clauses=txt.split(/[,·/]|그리고|하고|인데|면서|and|but/i).map(s=>s.trim()).filter(Boolean);
+ const clauses=txt.split(/[,·/]|그리고|하고|인데|면서|지만|고\s+(?=저음|저역|고음|고역|킥|보컬|음압|타격)|\band\b|\bbut\b/i).map(s=>s.trim()).filter(Boolean);
  const keepClauses=[],changeClauses=[];
  const keepRe=/(그대로|유지|건드리지|보존|놔둬|손대지|지켜|keep|preserve|leave|untouched|same\s+weight|don'?t\s+touch)/i;
  for(const cl of clauses){
   if(keepRe.test(cl)){
    keepClauses.push(cl);
-   if(/(저음|베이스|서브|로우|무게|bass|low|sub|weight)/i.test(cl)){locked.add('eq0');locked.add('mb0');locked.add('hpf');locked.add('gsc')}
+   if(/킥|타격|펀치|kick|attack|punch/i.test(cl)){locked.add('tra');locked.add('mb0');locked.add('mono')}
+   if(/음압|음량|볼륨|loudness|volume/i.test(cl)){locked.add('target');locked.add('clip');locked.add('limMode');locked.add('limLink')}
+   if(/(저음|저역|베이스|서브|로우|무게|bass|low|sub|weight)/i.test(cl)){locked.add('eq0');locked.add('mb0');locked.add('hpf');locked.add('gsc');locked.add('mono')}
    if(/(보컬|목소리|가사|중역|vocal|voice|mid)/i.test(cl)){locked.add('eq2');locked.add('mb1')}
-   if(/(고음|공기|에어|트레블|high|treble|air)/i.test(cl)){locked.add('eq3');locked.add('air');locked.add('ds');locked.add('dsMode');locked.add('dsf')}
+   if(/(고음|고역|공기|에어|트레블|high|treble|air)/i.test(cl)){locked.add('eq3');locked.add('air');locked.add('ds');locked.add('dsMode');locked.add('dsf');locked.add('resAmt')}
    if(/(다이내믹|강약|펀치|여유|dynamic|punch|open)/i.test(cl)){locked.add('glue');locked.add('clip');locked.add('mb0');locked.add('mb1');locked.add('mb2');locked.add('limMode');locked.add('limLink')}
    if(/(폭|스테레오|공간|width|stereo|space)/i.test(cl)){locked.add('wid');locked.add('spc');locked.add('amb');locked.add('ambT');locked.add('chLift')}
   }else changeClauses.push(cl);
@@ -25312,7 +25850,7 @@ function ai04BuildLocalTargets(changeText,lockedSet){
  const overComp=(pre.plr!=null&&pre.plr<8.0)||(pre.lra!=null&&pre.lra<4.5);
  const lowCorr=S.oA&&S.oA.corr!=null&&S.oA.corr<0.35;
  const highShim=pre.shimmerDb!=null&&pre.shimmerDb>3.5;
- const clauses=String(changeText||'').split(/[,·/]|그리고|하고|인데|면서|and|but/i).map(s=>s.trim()).filter(Boolean);
+ const clauses=String(changeText||'').split(/[,·/]|그리고|하고|인데|면서|지만|고\s+(?=저음|저역|고음|고역|킥|보컬|음압|타격)|\band\b|\bbut\b/i).map(s=>s.trim()).filter(Boolean);
  const tags=[];
  for(const cl of clauses){
   const neg=/(덜|줄여|빼|낮춰|적게|약하게|안\s|없애|하지\s?마|less|reduce|tame|no\s)/i.test(cl)?-1:1;
@@ -25324,7 +25862,9 @@ function ai04BuildLocalTargets(changeText,lockedSet){
   if(/(보컬|가사|목소리|선명|또렷|명료|vocal|voice|presence|clear|forward)/i.test(cl)){
    addDelta('eq2',1.5*k);if(!lockedSet.has('eq1'))addDelta('eq1',-0.5*k);tags.push(k>0?'보컬 존재감 +':'보컬 부드럽게');
   }
-  if(/(저음|베이스|킥|서브|808|묵직|단단|펀치|bass|kick|sub|punch|tight)/i.test(cl)){
+  if(/킥|타격|펀치|kick|attack|punch/i.test(cl)&&!/저음|저역|베이스|서브|bass|sub/i.test(cl)){
+   addDelta('tra',15*k);tags.push(k>0?'타격감 +':'타격감 완화');
+  }else if(/(저음|저역|베이스|서브|808|묵직|단단|bass|sub|tight)/i.test(cl)){
    addDelta('eq0',1.5*k);addDelta('tra',15*k);if(!overComp||k<0)addDelta('mb0',0.25*k);if(k>0){setAbs('mono',true);setAbs('gsc',mult>1.2?120:90)}tags.push(k>0?'저음·펀치 +':'저음 정리');
   }
   if(/(먹먹|답답|탁|웅웅|부밍|mud|boxy|boom)/i.test(cl)){
@@ -25333,9 +25873,9 @@ function ai04BuildLocalTargets(changeText,lockedSet){
   if(/(따뜻|아날로그|테이프|빈티지|포근|warm|analog|tape|vintage)/i.test(cl)){
    addDelta('sat',14*k);if(!overComp||k<0)addDelta('glue',0.25*k);tags.push(k>0?'웜 아날로그 +':'클린 톤');
   }
-  if(/(고음|귀|부드럽|쏘는|쨍|날카|치찰|harsh|sibil|tame|smooth|soft)/i.test(cl)){
+  if(!/(밝게|화사|bright)/i.test(cl)&&/(고음|고역|귀|부드럽|쏘는|쨍|날카|치찰|harsh|sibil|tame|smooth|soft)/i.test(cl)){
    const mk=Math.abs(mult);
-   addDelta('ds',2.0*mk);setAbs('dsMode',/(치찰|sibil)/i.test(cl)?'split':'wide');addDelta('resAmt',25*mk);if(/(덜|줄여|부드럽|날카|harsh|tame|smooth)/i.test(cl))addDelta('eq3',-1.0*mk);
+   addDelta('ds',2.0*mk);setAbs('dsMode',/(치찰|sibil)/i.test(cl)?'split':'wide');addDelta('resAmt',25*mk);if(/(덜|줄여|부드럽|날카|harsh|tame|smooth|soft)/i.test(cl))addDelta('eq3',-1.0*mk);
    tags.push('고역 날카로움 완화');
   }
   if(/(화사|공기|반짝|밝게|시원|에어|air|bright|sparkle|crisp)/i.test(cl)){
@@ -25366,7 +25906,7 @@ function ai04BuildItems(paramsObj,lockedSet,source){
  const added=new Set();
  const en=document.documentElement.lang==='en';
  // 1) Preserved / locked primary items first so user sees explicit protection
- for(const k of ['eq0','eq2','eq3','glue','wid']){
+ for(const k of ['eq0','eq2','eq3','glue','wid','tra','target']){
   if(!lockedSet.has(k))continue;
   const m=AI04_META[k];if(!m)continue;
   const curV=ai04ReadKey(k);
@@ -25378,6 +25918,7 @@ function ai04BuildItems(paramsObj,lockedSet,source){
   const m=AI04_META[k];if(!m||added.has(k))continue;
   const curV=ai04ReadKey(k);
   if(lockedSet.has(k))continue;
+  if(m.by&&!$(m.by)?.checked&&[...lockedSet].some(key=>AI04_META[key]?.by===m.by))continue;
   if(k==='tp'&&!Number.isFinite(val))continue;
   const nv=k==='tp'?aiPeakCeiling(val):m.unit==='bool'?!!val:m.unit==='str'?String(val):clamp(Math.round(Number(val)/m.step)*m.step,m.min,m.max);
   if(typeof nv==='number'&&(!isFinite(nv)||Math.abs(nv-curV)<1e-6))continue;
@@ -25410,6 +25951,7 @@ function ai04StopAudition(restoreUI=true){
 function ai04ApplyValuesMap(items,onlyApproved=true){
  for(const it of items){
   if(onlyApproved&&(it.locked||!it.checked))continue;
+  if(it.key==='sourcePlan'){aiSourceApply(it.eq,it.source);continue}
   const m=AI04_META[it.key];if(!m)continue;
   if(it.key==='target'){
    const vs=String(Math.round(it.proposed));
@@ -25546,6 +26088,162 @@ function ai04Render(){
   }
  }
 }
+// Interpret only clauses left after keep/lock handling. No preference storage.
+function aiTasteIntent(text,locked){
+ const goal={};
+ for(const cl of text.split(/[,·/。.!?]|그리고|하지만|지만|하고|면서|\band\b|\bbut\b/i)){
+  const strength=/(살짝|조금|약간|미세|slight|subtle|a bit)/i.test(cl)?.45:/(확실|강하게|많이|훨씬|very|much)/i.test(cl)?1.4:.85;
+  const sign=/(줄여|낮춰|뒤로|약하게|덜|less|reduce|back|softer)/i.test(cl)?-1:1;
+  if(!locked.has('eq2')&&/보컬|목소리|가사|vocal|voice|presence/i.test(cl))goal.voice=strength*sign;
+  if(!locked.has('eq0')&&/저음|저역|베이스|묵직|bass|low end/i.test(cl))goal.bass=strength*sign;
+  if(!locked.has('tra')&&/킥|펀치|타격|kick|punch|attack/i.test(cl))goal.punch=strength*sign;
+  if(!locked.has('eq3')&&/고음|고역|부드럽|치찰|화사|밝게|treble|highs|smooth|bright|harsh/i.test(cl))
+   goal.high=strength*(/부드럽|치찰|쏘|날카|smooth|tame|harsh|soft/i.test(cl)&&!/밝|bright/i.test(cl)?-1:sign);
+  if(!locked.has('sat')&&/따뜻|포근|온기|warm/i.test(cl))goal.warmth=strength*sign;
+  if(!locked.has('wid')&&/넓|좁|스테레오|wide|narrow/i.test(cl))goal.width=strength*(/좁|narrow/i.test(cl)?-1:sign);
+ }
+ return goal;
+}
+// Use the existing 100 ms loudness envelope. Prefer attacks around a sustained middle.
+function aiTasteStarts(buf,len,analysis){
+ const n=buf.length,m=analysis.mom,hop=Math.round(buf.sampleRate*.1);
+ return [0,1,2].map(j=>{
+  let start=Math.floor((j+.5)*n/3-len/2),best=-Infinity;
+  if(!m||m.length!==Math.floor(n/hop))return start;
+  for(let i=Math.ceil(n*j/(3*hop));i+20<=m.length&&i*hop+len<=n*(j+1)/3;i++){
+   let avg=0,attack=0;
+   for(let k=i+3;k<i+20;k++){
+    avg+=m[k]/17;
+    attack=Math.max(attack,Math.min(6,m[k]-m[k-2]));
+   }
+   const score=-Math.abs(avg-analysis.lufs-(j===1?1.5:0))+(j===1?-.15:.55)*attack;
+   if(avg>analysis.lufs-12&&score>best){best=score;start=i*hop}
+  }
+  return start;
+ });
+}
+async function aiTasteCompare(items,text,locked,signal){
+ const buf=S.orig,sr=buf.sampleRate,step=Math.round(sr*.01),len=step*200;
+ const intent=aiTasteIntent(text,locked);
+ if(!Object.keys(intent).length||buf.length<sr*7||!Number.isFinite(S.oA?.lufs)||REF||album()||!items.some(x=>x.checked&&!x.locked))return null;
+ const base=opts();
+ if(base.mt||base.chorusLift||!base.norm||base.trim||base.tone||base.linPhase||items.some(x=>x.checked&&['target','tp','limMode','limLink','chLift'].includes(x.key)))return null;
+ const candidates=[[]],variants=[base],seen=new Set([JSON.stringify(base)]);
+ const plans=[.5,.75,1].map(scale=>({scale}));
+ // Independently vary the requested EQ and transient axes without switching compressors.
+ if(Object.keys(intent).length>1&&(intent.voice||intent.bass)&&intent.high<0){
+  const tone={eq2:1,eq3:1,eq0:.5,tra:.35};
+  plans.push(tone,{...tone,eq2:.5,eq3:1.5,tra:0},{...tone,eq3:1.5,ds:.25,tra:.65},{...tone,eq0:1,eq3:2,tra:0});
+ }
+ for(const plan of plans){
+  const list=items.map(it=>{
+   if(it.locked||!it.checked)return it;
+   const amount=plan.scale??plan[it.key];
+   if(amount==null||amount===0)return null;
+   if(typeof it.before!=='number'||typeof it.proposed!=='number'||it.key==='gsc')return it;
+   const m=AI04_META[it.key],delta=it.proposed-it.before;
+   const v=it.before+Math.sign(delta)*Math.min(Math.abs(delta)*amount,Math.abs(delta)+(it.key==='eq3'?1:0));
+   return {...it,proposed:+clamp(Math.round(v/m.step)*m.step,m.min,m.max).toFixed(2)};
+  }).filter(x=>x&&(x.locked||x.proposed!==x.before));
+  // Resolve input step sizes and bypass state exactly like Apply, synchronously.
+  const saved=new Map();
+  for(const it of list){
+   if(it.locked||!it.checked)continue;
+   const m=AI04_META[it.key];
+   for(const el of [$('#'+it.key),m.by&&$(m.by)])if(el&&!saved.has(el))saved.set(el,[el.value,el.checked]);
+  }
+  try{
+   ai04ApplyValuesMap(list);
+   const opt=opts(),key=JSON.stringify(opt);
+   if(!seen.has(key)){
+    seen.add(key);variants.push(opt);
+    candidates.push(list.map(it=>it.locked?it:{...it,proposed:ai04ReadKey(it.key)}).filter(x=>x.locked||x.before!==x.proposed));
+   }
+  }finally{
+   for(const [el,[value,checked]] of saved){el.value=value;if(checked!=null)el.checked=checked}
+  }
+ }
+ if(variants.length<2)return null;
+ const starts=aiTasteStarts(buf,len,S.oA);
+ const protect={bass:locked.has('eq0'),punch:locked.has('tra')||/묻히지|안\s*묻|not.*buried|without.*losing/i.test(text)};
+ const chs=Array.from({length:Math.min(buf.numberOfChannels,2)},(_,c)=>{
+  const x=buf.getChannelData(c),y=new Float32Array(3*len);
+  for(let j=0;j<3;j++){
+   const start=starts[j];
+   y.set(x.subarray(start,start+len),j*len);
+  }
+  return y;
+ });
+ const {result}=await auxJob('taste',{chs,sr,variants,intent,protect,origI:S.oA.lufs},null,null,signal);
+ if(!result)return null;
+ return {items:result.pick?candidates[result.pick]:items.filter(x=>x.locked),pick:result.pick,count:variants.length-1,axes:result.axes};
+}
+
+// Original loudness is an explicit local instruction. Keep current-target locks separate.
+function aiSourceRequest(txt){
+ const keep=/유지|그대로|보존|지켜|살리|keep|preserve|retain|match/i;
+ const clauses=txt.split(/[,·/。.!?]|그리고|하지만|\bbut\b/i);
+ const source=clauses.some(c=>keep.test(c)&&/(원곡|원본|입력|original|source).{0,12}(음압|음량|볼륨|크기|loudness|volume|level)/i.test(c)&&!/말고|하지\s*마|do not|don't|현재 설정/i.test(c));
+ const tone=clauses.some(c=>keep.test(c)&&/(원곡|원본|original|source).{0,16}(음색|다이내믹|다이나믹|타격감|tone|dynamics|punch)/i.test(c)&&!/말고|하지\s*마|do not|don't/i.test(c));
+ return {source,tone};
+}
+function aiSourceApply(eq,source){
+ if(source)$('#norm').checked=false;
+ if(!eq)return;
+ S.aiPreserve=true;
+ for(let i=0;i<8;i++)$('#by'+i).checked=i===0;
+ eq.forEach((v,i)=>$('#eq'+i).value=v);
+ $('#atb').checked=false;$('#linPh').checked=false;$('#clip').value=0;
+}
+async function aiSourceProposal(request,text,locked,en,signal){
+ const {source}=request,buf=S.orig,o=opts(),a=S.oA;
+ const intent=aiTasteIntent(text,locked);
+ const tone=request.tone||!!(source&&(intent.bass||intent.voice||intent.high));
+ const skip=msg=>({items:[],noop:true,reason:msg,summary:msg});
+ if(!a||!Number.isFinite(a.lufs)||album()||REF||o.trim||o.ig||
+    (source&&(a.lufs< -30||a.lufs> -6))||
+    (tone&&(o.tone||o.gEq||o.lr||o.shimmer||o.msc||o.mt||o.limMode!=='trans')))
+  return skip(en?'Check the source level, reference and active effects first.':'원곡 음량과 레퍼런스, 추가 효과 설정을 먼저 확인해 주세요.');
+ const sr=buf.sampleRate,len=Math.round(sr*.01)*200;
+ let eq=tone?[0,0,0,0]:null,taste=null;
+ // A kick preservation clause is a constraint, not an instruction to add attack.
+ const protect={bass:locked.has('eq0'),punch:true};
+ if(intent.punch&&/묻히지|안\s*묻|without losing|not.*buried/i.test(text))delete intent.punch;
+ if(tone&&(intent.width||intent.warmth||intent.punch||a.clip>0))
+  return skip(en?'Review clipping and extra processing requests separately.':'클리핑 또는 공간·배음·어택 변경 요청을 먼저 따로 확인해 주세요.');
+ if(tone&&buf.length>=sr*7&&(intent.voice||intent.high||intent.bass)){
+  const starts=aiTasteStarts(buf,len,a);
+  const chs=Array.from({length:Math.min(buf.numberOfChannels,2)},(_,c)=>{
+   const x=buf.getChannelData(c),y=new Float32Array(3*len);
+   starts.forEach((start,j)=>y.set(x.subarray(start,start+len),j*len));
+   return y;
+  });
+  const plans=[eq];
+  for(const [body,top] of [[.5,.5],[.5,1],[1,.5],[1,1],[.5,1.5]]){
+   const v=[Math.sign(intent.bass||0)*body,0,Math.sign(intent.voice||0)*body,Math.sign(intent.high||0)*top];
+   if(!plans.some(p=>p.every((n,i)=>v[i]===n)))plans.push(v);
+  }
+  // Resolve the exact bypass states used by audition and export, before yielding.
+  const saved=['norm','atb','linPh','clip','eq0','eq1','eq2','eq3',...Array.from({length:8},(_,i)=>'by'+i)].map(id=>{
+   const el=$('#'+id);return [el,el.value,el.checked];
+  });
+  const prev=S.aiPreserve;
+  let variants;
+  try{variants=plans.map(v=>{aiSourceApply(v,source);return opts()})}
+  finally{S.aiPreserve=prev;for(const [el,val,on] of saved){el.value=val;el.checked=on}}
+  const {result}=await auxJob('taste',{chs,sr,variants,intent,protect,origI:a.lufs},null,null,signal);
+  if(result){eq=plans[result.pick];taste={pick:result.pick,count:plans.length-1,axes:result.axes}}
+ }
+ const level=source||!o.norm?a.lufs:o.target;
+ const label=en?'Source level':'원곡 음량';
+ const summary=tone?(en?'Preserve source tone and dynamics':'원곡 음색·다이내믹 보존'):label;
+ const bands=eq?eq.map((v,i)=>v?['90 Hz','250 Hz','3.2 kHz','11 kHz'][i]+' '+(v>0?'+':'')+v+' dB':'').filter(Boolean).join(' · '):'';
+ const reason=(tone?(en?'Bypass other modules and soft clipping. ':'다른 모듈과 소프트 클리핑을 끄고 기본 EQ를 초기화해요. ')+(bands||(en?'No extra EQ.':'추가 EQ 없음.'))+' ':'')+
+  (en?'Target ':'목표 ')+level.toFixed(2)+' LUFS. '+(en?'Peak ceiling takes priority.':'피크 제한을 우선해요.');
+ const item={key:'sourcePlan',mod:'AI DIRECTOR',ko:summary,en:summary,before:false,proposed:true,checked:true,locked:false,eq,source,rationaleKo:reason,rationaleEn:reason};
+ return {items:[item],taste,summary,reason,noop:false};
+}
+
 async function ai04Preview(rawPrompt,view,resolvedChoice){
  const txt=String(rawPrompt||'').trim();
  if(!txt||!S.orig){if(!S.orig)prog(0,'곡을 먼저 열면 AI 비교 제안을 볼 수 있어요.');return null}
@@ -25566,6 +26264,13 @@ async function ai04Preview(rawPrompt,view,resolvedChoice){
  const {locked,changeText}=ai04ParseLocks(txt);
  AI04.state='analyzing';AI04.conflict=null;AI04.proposal=null;ai04Render();
  let source='local',params=null,summary='',reason='',noop=false;
+ const request=aiSourceRequest(txt);
+ let items,taste=null;
+ if(request.source||request.tone){
+  try{({items,summary,reason,noop,taste}=await aiSourceProposal(request,changeText,locked,en,ctl.signal))}
+  catch{items=[];noop=true;summary=reason=en?'Source check unavailable. Settings kept.':'원곡 비교를 완료하지 못해 현재 설정을 유지해요.'}
+  if(isStale())return null;
+ }else{
  const url=AI_CLOUD_URL(),cd=aiCooldownRemaining();
  if(url&&cd===0){
   const tm=setTimeout(()=>ctl.abort(),9000);
@@ -25590,9 +26295,20 @@ async function ai04Preview(rawPrompt,view,resolvedChoice){
   const loc=ai04BuildLocalTargets(changeText||txt,locked);
   source='local';params=loc.targets;summary=loc.summary;reason=loc.reason;noop=!!loc.noop;
  }
- const items=ai04BuildItems(params,locked,source);
+ items=ai04BuildItems(params,locked,source);
+ if(!noop){
+  try{taste=await aiTasteCompare(items,changeText,locked,ctl.signal)}catch{taste=null}
+  if(isStale())return null;
+  if(taste){
+   items=taste.items;
+   if(taste.pick)summary=items.filter(x=>!x.locked).map(x=>en?x.en:x.ko).join(' · ');
+   else summary=en?'Keep current settings':'현재 설정 유지';
+   reason=en?(taste.pick?'Compared the requested changes on three excerpts. Listen before applying.':'No clear improvement on the three excerpts. Keep the current settings.'):(taste.pick?'세 구간에서 요청한 변화의 강도를 비교했어요. 적용 전 A/B로 들어보세요.':'세 구간에서 뚜렷한 개선이 없어 현재 설정을 권해요.');
+  }
+ }
+ }
  const anyChange=items.some(x=>!x.locked);
- AI04.proposal={trackId:snapTrackId,editRev:snapEditRev,prompt:txt,source,summary,reason,stereoNote:ai04StereoNote(txt,en),noop:noop||!anyChange,items};
+ AI04.proposal={taste,trackId:snapTrackId,editRev:snapEditRev,prompt:txt,source,summary,reason,stereoNote:ai04StereoNote(txt,en),noop:noop||!anyChange,items};
  AI04.state=AI04.proposal.noop?'noop':'proposal';
  AI04.abSide='A';
  aiClearSlot('director_prev',ctl);
@@ -25626,7 +26342,7 @@ async function ai04ApplyProposal(view){
   if(typeof qmSync==='function')qmSync();
   aiPushHist(prevTrack,pr.prompt);
  }finally{S._aiApplying=false}
- AI04.pendingQc={trackId:pr.trackId,tpCeil:+$('#tp').value,target:tgt(),undo:AI04.lastUndo};
+ AI04.pendingQc={trackId:pr.trackId,tpCeil:+$('#tp').value,target:$('#norm').checked?tgt():S.oA.lufs,undo:AI04.lastUndo};
  AI04.lastQc=null;
  AI04.state='applied';
  ai04Render();
@@ -25647,7 +26363,7 @@ function ai04RestoreLast(){
  }finally{S._aiApplying=false}
  const afterUI=snapUI();
  let diff=0;
- for(const k of ['eq','mb','glue','sat','air','wid','spc','amb','tra','clip','ds','hpf','lpf','resAmt','mono','chLift','limMode','tp','loud']){
+ for(const k of ['eq','mb','glue','sat','air','wid','spc','amb','tra','clip','ds','hpf','lpf','resAmt','mono','chLift','limMode','tp','loud','norm','by','atb','linPh','aiPreserve']){
   if(JSON.stringify(afterUI[k])!==JSON.stringify(u.ui[k]))diff++;
  }
  AI04.lastRestoreDiff=diff;
@@ -27349,15 +28065,6 @@ function compileTone(list,baseSat,trackBands){
   btn.addEventListener('click',()=>openLibModal('genre'));
   box.appendChild(btn);
  }
- try{
-  const p=JSON.parse(localStorage.getItem('masterroom.v1')||'null');
-  if(p){
-   if(p.genre&&LIB_EXTRA_GENRES.some(x=>x.id===p.genre)){const el=document.querySelector(`input[name=genre][value="${p.genre}"]`);if(el)el.checked=true}
-   if(p.spaceMode&&SPACE_MODES[p.spaceMode])S.spaceMode=p.spaceMode;
-   if(Array.isArray(p.toneChars))S.toneChars=p.toneChars.filter(t=>TONE_CHARS.some(x=>x.id===t.id)).slice(0,4).map(t=>({id:t.id,amt:clamp(+t.amt||50,0,100)}));
-   if(typeof p.toneOn==='boolean')S.toneOn=p.toneOn;
-  }
- }catch(e){}
 })();
 
 var LIB_READY=false;
@@ -36161,7 +36868,7 @@ function isp(x,n){const C=TPC;let m=0;for(let p=0;p<72;p+=24){let v=0;for(let k=
   club:mk2(()=>[new BQ(),new BQ()]),
   teq:mk2(()=>Array.from({length:10},()=>new BQ())),
   thf:mk2(()=>new BQ()),
-  mat:mk2(()=>Array.from({length:10},()=>new BQ())),
+  mat:mk2(()=>Array.from({length:31},()=>new BQ())),
   bpf:[0,1,2].map(k=>mk2(()=>new BQ(rbj('bp',k===0?3500:k===1?8500:6500,k===1?0.8:1.0,0)))),
   dynRef:mk2(()=>new BQ(rbj('hp',200,S2,0))),
   res:[0,1,2].map(()=>mk2(()=>new BQ(rbj('bp',3000,7.5,0)))),
@@ -36258,7 +36965,7 @@ function isp(x,n){const C=TPC;let m=0;for(let p=0;p<72;p+=24){let v=0;for(let k=
  let P={eq:[0,0,0,0],clean:0,dynMax:[2,3],resAmt:0,resBands:null,shimmer:false,mb:[1,1,1],glue:1,width:1,mono:false,space:0,amb:0,ambD:16,ambT:'room',chorusLift:false,limMode:'trans',limLink:1,st1:3,clip:0,sat:0,air:0,hpf:0,lpf:0,ds:0,dsf:6500,ig:0,trim:0,target:-14,tp:-1,norm:true,origI:-14,tr:null,cmp:null,peq:null,geq:null,tone:null,match:null,lrG:[1,1]};
  const sm={pre:1,out:1,trim:1,wid:1,sat:0,even:0,air:0,amb:0,cmMx:1,sp360:0,orb360:0};
  let level=1,tLevel=1,tPre=1,tOut=1,tTrim=1,tWid=1,tSat=0,tEven=0,tAir=0,tAmb=0,tCmMx=1,tSp360=0,tOrb360=0,scOn=false,swOn=false,spOn=false,airOn=false,trOn=false,mbOn=false,cmOn=false,resOn=false,shOn=false,clOn=false,thfOn=false;
- const active={hpf:false,lpf:false,eq:[false,false,false,false,false,false],peq:[false,false,false,false],peqMode:['st','st','st','st'],geq:Array(10).fill(false),gEq:Array(10).fill(false),club:false,teq:Array(10).fill(false),mat:Array(10).fill(false)};
+ const active={hpf:false,lpf:false,eq:[false,false,false,false,false,false],peq:[false,false,false,false],peqMode:['st','st','st','st'],geq:Array(10).fill(false),gEq:Array(10).fill(false),club:false,teq:Array(10).fill(false),mat:[]};
  function rstBQ(b){b.x1=0;b.x2=0;b.y1=0;b.y2=0}
 
  function update(o){
@@ -36267,6 +36974,7 @@ function isp(x,n){const C=TPC;let m=0;for(let p=0;p<72;p+=24){let v=0;for(let k=
    for(const pair of F.sub)for(const f of pair)rstBQ(f);
    dcX0=dcX1=dcY0=dcY1=0;
   }
+  const previousMatch=P.match;
   P=o;
   const origI=isFinite(o.origI)?o.origI:-14,ig=Math.max(-12,Math.min(12,o.ig||0));
   tPre=db2l(Math.max(-20,Math.min(30,-18-origI))+ig);
@@ -36308,7 +37016,17 @@ function isp(x,n){const C=TPC;let m=0;for(let p=0;p<72;p+=24){let v=0;for(let k=
   for(let k=0;k<10;k++){const g=o.geq?o.geq[k]||0:0,on=Math.abs(g)>0.05&&GQ[k]<sr*0.45;active.geq[k]=on;const cf=on?rbj(k===0?'ls':k===9?'hs':'pk',k===0?45:k===9?12000:GQ[k],k===0||k===9?S2:1.4,g):BYP;F.geq[0][k].set(cf);F.geq[1][k].set(cf)}
   for(let k=0;k<10;k++){const g=o.gEq?o.gEq[k]||0:0,was=active.gEq[k],on=Math.abs(g)>0.05&&GQ[k]<sr*0.45;active.gEq[k]=on;const cf=on?rbj(k===0?'ls':k===9?'hs':'pk',k===0?45:k===9?12000:GQ[k],k===0||k===9?S2:1.4,g):BYP;F.gEq[0][k].set(cf);F.gEq[1][k].set(cf);if(on&&!was){rstBQ(F.gEq[0][k]);rstBQ(F.gEq[1][k])}}
   {const cs=o.clubSub||0,was=active.club,on=cs>0.05;active.club=on;const c0=on?rbj('pk',65,1.1,2.4*cs):BYP,c1=on?rbj('pk',220,1.1,-1.5*cs):BYP;F.club[0][0].set(c0);F.club[1][0].set(c0);F.club[0][1].set(c1);F.club[1][1].set(c1);if(on&&!was){rstBQ(F.club[0][0]);rstBQ(F.club[1][0]);rstBQ(F.club[0][1]);rstBQ(F.club[1][1])}}
-  for(let k=0;k<10;k++){const m=o.match&&o.match[k],on=!!(m&&Math.abs(m[1])>0.05&&m[0]<sr*0.45);active.mat[k]=on;const cf=on?rbj('pk',m[0],1.0,m[1]):BYP;F.mat[0][k].set(cf);F.mat[1][k].set(cf)}
+  active.mat.length=0;
+  for(let k=0;k<31;k++){
+   const m=o.match?.[k],prev=previousMatch?.[k];
+   if(!m||Math.abs(m[1])<=.05||m[0]>=sr*.45)continue;
+   active.mat.push(k);
+   const cf=rbj('pk',m[0],m[2]||1,m[1]);
+   for(const bank of F.mat){
+    if(!prev||Math.abs(prev[1])<=.05||prev[0]!==m[0]||prev[2]!==m[2])rstBQ(bank[k]);
+    bank[k].set(cf);
+   }
+  }
   const cDs=rbj('bp',Math.min(o.dsf||6500,sr*0.42),1.0,0);F.bpf[2][0].set(cDs);F.bpf[2][1].set(cDs);
   const rb=o.resAmt>0.01&&Array.isArray(o.resBands)?o.resBands:[];resOn=false;
   const resAmtC=Math.max(0,Math.min(1,o.resAmt||0));
@@ -36386,7 +37104,7 @@ function isp(x,n){const C=TPC;let m=0;for(let p=0;p<72;p+=24){let v=0;for(let k=
    if(active.club){x0=F.club[0][1].step(F.club[0][0].step(x0));x1=F.club[1][1].step(F.club[1][0].step(x1))}
    for(let k=0;k<10;k++)if(active.teq[k]){x0=F.teq[0][k].step(x0);x1=F.teq[1][k].step(x1)}
    if(thfOn){x0=F.thf[0].step(x0);x1=F.thf[1].step(x1)}
-   for(let k=0;k<10;k++)if(active.mat[k]){x0=F.mat[0][k].step(x0);x1=F.mat[1][k].step(x1)}
+   for(let j=0;j<active.mat.length;j++){const k=active.mat[j];x0=F.mat[0][k].step(x0);x1=F.mat[1][k].step(x1)}
 
    /* 입력부 사이드 저역 모노화 (110Hz 아래 사이드 컷) */
    if(o.mono){const M0=F.sMonoAp.step((x0+x1)*0.5),S0=F.sMonoHp[1].step(F.sMonoHp[0].step((x0-x1)*0.5));x0=M0+S0;x1=M0-S0}
@@ -36585,7 +37303,9 @@ function liveParams(){
   for(let i=0;i<x0.length;i+=16){a+=x0[i]*x0[i];b+=x1[i]*x1[i]}
   if(a>0&&b>0){const lr=10*Math.log10(a/b);if(Math.abs(lr)>0.25&&Math.abs(lr)<6)o.lrG=[db2l(-lr/2),db2l(lr/2)]}
  }
- if(o.mt&&S.oA&&S.oA.bands){
+ const plan31=referencePlan31(o.mt?.src31,o,sr);
+ if(plan31)o.match=plan31.filters;
+ else if(o.mt&&S.oA&&S.oA.bands){
   const ob=S.oA.bands,be=o.baseEq||o.eq||[0,0,0,0];
   const baseF=[rbj('ls',90,0.7071,be[0],sr),rbj('pk',250,0.9,be[1],sr),rbj('pk',3200,0.9,be[2],sr),rbj('hs',11000,0.7071,be[3],sr),...tonePairF(be,sr)];
   const er=BC.map(f=>f<sr*0.45?baseF.reduce((s,c)=>s+magDb(c,f,sr),0):0);let em=0;for(let k=2;k<=7;k++)em+=er[k];em/=6;
@@ -40330,6 +41050,38 @@ albumTone:'Aligns each track’s tonal balance toward the album average so the r
 })();
 
 
+function studioRelease84(en){
+ return {id:'release-84',kind:'update',created:'2026-12-21T15:35:28Z',
+ title:en?'v8.4 · Fresh track settings and three reference modes':'v8.4 · 새 곡 설정 초기화와 31대역 레퍼런스 매칭',
+ body:en?`01 · Start fresh
+Opening a replacement track in Quick or Pro clears the previous mix settings, reference, AI instructions and undo history. Automatic analysis may suggest adjustments for the new audio. Returning to a saved project or an existing album track restores its settings.
+
+02 · Choose how closely to match
+In Pro Mastering, load a reference and open Tone Balance. NATURAL prioritizes the original tone. BALANCED brings the mix closer to the reference. PRECISION follows it more closely. Adjust the strength, match playback levels and compare the kick and vocal in the chorus.
+
+03 · Direct the sound
+Try “Keep the original loudness and tone, and soften only the harsh highs.” AI Director can distinguish source loudness from a selected target and check attack and dynamics when comparing eligible settings.
+
+04 · Review and export
+The QC report compares levels across up to eight sections, suggests up to 30 seconds to audition and shows available reference-band differences. MP3 and AAC exports now recheck decoded peaks after retries where supported. If verification is unavailable, check the saved file before release.`:
+ `01 · 새 곡을 열면 이전 설정을 비워요
+퀵 마스터와 프로 마스터링에서 곡을 교체할 때 이전 EQ, 톤 캐릭터, 공간 설정, 레퍼런스, AI 요청과 실행 취소 기록이 따라오던 문제를 고쳤어요. 자동 진단을 켜 두면 새 곡을 분석해 필요한 설정을 다시 제안해요. 지난 작업을 복원하거나 앨범에서 작업하던 곡을 다시 선택하면 그 곡의 설정이 돌아와요.
+
+02 · 레퍼런스에 얼마나 가깝게 맞출지 골라요
+프로 마스터링에서 ‘레퍼런스 곡 넣기’를 누르고 톤 밸런스에서 모드와 매칭 강도를 선택해 보세요. 31개 대역을 비교해 신호가 충분한 부분을 중심으로 조정해요.
+
+NATURAL · 원곡의 음색과 악기 질감을 우선해요.
+BALANCED · 원곡의 개성을 살리면서 기준 곡의 색감을 더해요.
+PRECISION · 기준 곡의 주파수 균형을 더 적극적으로 따라가요.
+
+‘음량 맞춰 비교’를 켜고 후렴의 킥과 보컬을 A/B로 들어보세요. 변화가 크면 강도를 낮추거나 NATURAL로 바꿔 보세요.
+
+03 · AI 디렉터에 지키고 싶은 소리까지 알려 주세요
+“원곡 음량과 음색은 유지하고 거친 고음만 부드럽게 해줘”처럼 요청해 보세요. 원곡 음량과 설정한 목표 음량을 구분하고, 조건에 따라 후보를 비교할 때 어택과 다이내믹의 변화도 살펴요.
+
+04 · 저장 전후를 점검해요
+QC 보고서에서 최대 8개 구간의 음량 변화, 비교해 볼 최대 30초 구간과 레퍼런스 대역 차이를 확인할 수 있어요. MP3와 AAC는 지원 환경에서 재변환한 파일의 피크도 다시 측정해요. 검증할 수 없다는 안내가 뜨면 저장한 파일을 직접 확인해 주세요.`};
+}
 function studioRelease83(en){
  return {id:'release-83',kind:'update',created:'2026-12-18T12:00:00Z',
  title:en?'v8.3 · AI mastering that respects your mix':'v8.3 · 원곡의 타격감과 음색을 지키는 AI 마스터링',
@@ -40817,15 +41569,15 @@ footer a:hover{color:var(--bd-gold-hi)}
    if(targetIndex>=0)listBox?.querySelector('details[open]')?.scrollIntoView({block:'start'})
    pending=null
   };
-  const release=studioRelease83(en)
+  const release=studioRelease84(en)
   const load=async()=>{
    if(!offset&&pending===release.id){
     allRows=[release];box.innerHTML='<div id="newsList"></div>';renderRows()
    }
    const result=await api('list',{offset});
    if(!box.isConnected)return
-   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v8\.3(?:\s|$)/i.test(row.title)))
-   if(!offset)allRows.unshift(release)
+   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v8\.[34](?:\s|$)/i.test(row.title)))
+   if(!offset)allRows.unshift(release,studioRelease83(en))
    box.innerHTML=`<div class="comm-head" style="margin-bottom:10px"><input type="search" id="boardSearch" aria-label="${t('공개 공지 검색','Search public announcements')}" placeholder="${t('공개 공지·업데이트 검색 (로컬 필터)','Search public news (local filter)')}" value="${esc(query)}" style="flex:1;max-width:340px"></div><div id="newsList"></div>`;
    const sEl=q('#boardSearch');if(sEl)sEl.oninput=()=>{query=sEl.value;renderRows()};
    renderRows();
@@ -41252,7 +42004,7 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
 
 
 ;(()=>{
- const key='ms.news.opened.v83',quiet='ms.news.until'
+ const key='ms.news.opened.v84',quiet='ms.news.until'
  const intro=()=>['','#intro'].includes(location.hash)&&!document.querySelector('#pgIntro').hidden
  async function start(){
   if(!intro()||!window.HTMLDialogElement?.prototype.showModal)return
@@ -41263,13 +42015,13 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   dlg.id='msNews';dlg.setAttribute('aria-labelledby','msNewsTitle');dlg.setAttribute('translate','no')
   dlg.innerHTML=`<header><small>MASTER STUDIO　 /　 NEWS</small><button type="button" aria-label="${t('닫기','Close')}" autofocus></button></header>
   <h2 id="msNewsTitle">${t('공지와 업데이트','News & updates')}</h2>
-  <section><small>v8.3　 /　 AI MASTERING</small>
-   <h3>${t('원곡의 타격감과 음색을 지켜요','Keep the punch and tone of your mix')}</h3>
+  <section><small>v8.4　 /　 MASTERING</small>
+   <h3>${t('새 곡은 새 설정으로 시작해요','A fresh start for each track')}</h3>
    <ul>
-    <li>${t('두드러진 소리의 시간과 주파수를 짚어줘요.','Find persistent peaks by time and frequency.')}</li>
-    <li>${t('이미 충분히 큰 곡은 추가 압축을 줄여요.','Limit extra compression on loud tracks.')}</li>
-    <li>${t('킥·베이스·보컬 대역을 살피며 최대 7가지 설정을 비교해요.','Compare up to seven settings for kick, bass and vocal range.')}</li>
-    <li>${t('처리 후 기준을 벗어나면 기본 설정으로 다시 작업해요.','Render again with the default settings if final checks fail.')}</li>
+    <li>${t('곡을 바꾸면 이전 EQ·톤·레퍼런스가 초기화돼요.','Changing tracks clears the previous EQ, tone and reference.')}</li>
+    <li>${t('31대역 매칭을 원음 보존부터 정밀 매칭까지 3가지 모드로 골라요.','Choose from three 31-band reference modes.')}</li>
+    <li>${t('AI 디렉터에 원곡 음량과 음색을 지켜 달라고 요청해 보세요.','Ask AI Director to retain your original level and tone.')}</li>
+    <li>${t('보고서에서 전후 변화와 비교할 구간을 확인해요.','See what changed and where to listen in the QC report.')}</li>
    </ul>
   </section><nav></nav>
   <a href="#board">${t('게시판에서 자세히 보기','Read the full update')}　→</a>
@@ -41297,7 +42049,7 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   btn.hidden=!support||support.hidden
   btn.onclick=()=>{dlg.close();support.click()}
   dlg.querySelector('header button').onclick=()=>dlg.close()
-  dlg.querySelector(':scope > a').onclick=()=>openPost('release-83')
+  dlg.querySelector(':scope > a').onclick=()=>openPost('release-84')
   dlg.onclick=e=>{
    if(e.target!==dlg)return
    const rect=dlg.getBoundingClientRect()
