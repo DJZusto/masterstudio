@@ -14502,13 +14502,43 @@ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] 
 #msNews header{padding-right:5px}
 @media(max-width:760px){#msNews header{padding-right:8px}#msNews header small{letter-spacing:.4px}}
 </style>
-</head>
+<style id="delta85-css">#delta85[hidden]{display:none}
+#delta85{position:relative;isolation:isolate;margin:12px 0;padding:15px clamp(22px,3%,42px) 14px;color:#e1ded6;border:1px solid #090a0b;border-radius:7px;background:repeating-linear-gradient(#ffffff04 0 1px,#05060908 1px 3px),linear-gradient(102deg,#24262a,#3a3e43 25%,#272b30 60%,#33363a);box-shadow:inset 0 2px #ffffff29,inset 0 -4px 3px #0006,0 4px 8px #0007;word-break:keep-all;container-type:inline-size}
+#delta85>i{position:absolute;top:10px;left:7px;width:10px;height:10px;border-radius:50%;background:linear-gradient(125deg,#3f4244,#888b8e 40%,#090b0c 44% 55%,#686c70 59%,#222);box-shadow:0 1px 1px #fff4,0 -1px 2px #000}
+#delta85>i:nth-child(even){left:auto;right:7px;transform:rotate(68deg)}
+#delta85>i:nth-child(n+3){top:auto;bottom:10px}
+#delta85 .d85head,#delta85 .d85strip,#delta85 .d85glass>div:first-child{display:flex;align-items:center;gap:12px}
+#delta85 .d85head{font:700 12px/1.3 system-ui;letter-spacing:.075em;color:#e8e3d8;text-shadow:0 1px 2px #111;flex-wrap:wrap}
+#delta85 em{color:#ffbc61;font-size:16px;font-style:normal}
+#delta85 .d85vents{flex:1;height:10px;background:repeating-linear-gradient(90deg,#111316 0 3px,#54575c 3px 4px,transparent 4px 8px);mask-image:linear-gradient(90deg,transparent,#000 10% 90%,transparent)}
+#delta85 .d85core{display:grid;grid-template-columns:minmax(240px,.88fr) 1.25fr;gap:18px;margin:12px 0;align-items:center}
+#delta85 .d85glass{padding:8px 14px;background:linear-gradient(167deg,#ffffff09 44%,transparent 45%),#10100e;border:3px solid #161719;box-shadow:inset 0 4px 10px #000,0 -1px 2px #000,0 1px 1px #ffffff50;border-radius:5px;font:600 13px/1.4 ui-monospace,monospace;color:#f6b765;text-shadow:0 0 7px #ffae3659}
+#delta85 .d85glass>div:first-child{justify-content:space-between;font-size:16px}
+#delta85 .d85meter{margin:6px 0;height:6px;background:#382e1c;mask-image:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px)}
+#delta85 .d85meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ce873e,#ffdb7a)}
+#delta85 .d85keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:6px 6px 10px;background:#141618;box-shadow:0 1px #fff3,inset 0 3px 5px #000;border-radius:6px}
+#delta85 button{appearance:none;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;background:linear-gradient(#50535a,#33363b 32%,#292c30 87%,#363a3c);color:#f1ece0;border:1px solid #111316;border-radius:4px;box-shadow:inset 0 1px #ffffff50,0 3px #0c0d0e,0 4px 4px #0008;cursor:pointer;padding:6px 5px;min-height:34px;font:600 12px/1.3 system-ui;white-space:nowrap}
+#delta85 button:focus-visible,#delta85 input:focus-visible{outline:2px solid #ffca73;outline-offset:3px}
+#delta85 button:hover:enabled{filter:brightness(1.15)}
+#delta85 .d85keys button{min-height:66px}
+#delta85 .d85keys button:before{content:'';width:17px;height:3px;border-radius:2px;background:#16181b;box-shadow:0 1px #ffffff22;margin-bottom:3px}
+#delta85 button[aria-pressed=true],#delta85 button:active:enabled{transform:translateY(2px);color:#ffcc80;background:linear-gradient(#292822,#3c3832);box-shadow:inset 0 2px 4px #0009,0 1px #000}
+#delta85 .d85keys button[aria-pressed=true]:before{background:#ffdb8e;box-shadow:0 0 5px #ffac28,0 0 10px #ff9800}
+#delta85 button:disabled{opacity:.52;cursor:default}
+#delta85 small{font:500 11px/1.3 system-ui;color:inherit;letter-spacing:0}
+#delta85 .d85strip input{flex:1;min-width:40px;width:100%;accent-color:#e9b663;cursor:pointer;height:24px}
+#delta85 .d85strip button{padding-inline:12px}
+#delta85 .d85note{font:400 12px/1.55 system-ui;color:#d1d1cf;margin-top:10px}
+@container (max-width:640px){#delta85 .d85core{grid-template-columns:100%;gap:8px}#delta85 .d85head small,#delta85 .d85vents{display:none}#delta85 .d85keys{gap:4px}#delta85 .d85keys button{font-size:11px;padding:4px 1px}#delta85 .d85strip{gap:6px}#delta85 .d85strip button{padding-inline:7px}#delta85 .d85glass{font-size:12px}}
+
+#delta85 .d85freq{white-space:pre-line;min-height:2.8em;letter-spacing:.025em}
+</style></head>
 <body>
 <div id="studioBoard" translate="no" hidden></div>
 <div id="appView">
 <header class="top">
  <div class="pwr"><button type="button" class="rocker" id="pwr" aria-pressed="true" aria-label="메인 전원 끄기" title="메인 전원"><span>I</span><span>O</span></button><span class="pwtag" aria-hidden="true">POWER</span></div>
- <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.4</span>
+ <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.5</span>
  <nav class="vtabs" aria-label="작업 화면"><a href="#intro" data-v="intro">소개</a><a href="#quick" data-v="quick" aria-current="page">퀵 마스터</a><a href="#master" data-v="master">프로 마스터링</a><a href="#daw" data-v="daw">KRONIX DAW<span class="beta-tag">BETA</span></a><a href="#stems" data-v="stems">MIXBOX</a><a href="#analyze" data-v="analyze">곡 분석</a><a href="#tools" data-v="tools">오디오 도구</a><a href="#lyric" data-v="lyric">리릭비디오</a></nav>
  <div class="file" id="fileBox" hidden><b id="fname"></b><span id="finfo"></span><button type="button" class="fdel" id="fDel" aria-label="지금 곡 지우기" title="지금 곡 지우기">✕</button><span class="fdelq" id="fDelQ" hidden role="alertdialog" aria-label="곡 지우기 확인"><span>이 곡을 지울까요? 버전과 설정도 함께 사라져요.</span><button type="button" class="fdy" id="fDelY">지우기</button><button type="button" class="fdn" id="fDelN">취소</button></span></div>
  <div class="sp"></div>
@@ -14638,6 +14668,22 @@ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] 
    </div>
    <div class="stat" id="statBox" role="status" aria-live="polite"><div class="bar"><i id="pb"></i></div><span id="st">곡을 열면 바로 분석합니다.</span><button class="tb" id="cancel" hidden>취소</button></div>
   </section>
+
+  <section id="delta85" hidden translate="no" aria-label="MS-9000 Delta Monitor">
+ <i></i><i></i><i></i><i></i>
+ <div class="d85head"><b>MS-9000 <em>Δ</em> MONITOR</b><span data-d85="label"></span><span class="d85vents"></span><small>STEREO LINK</small></div>
+ <div class="d85core">
+  <div class="d85glass"><div><b data-d85="mode">INPUT</b><time>0:00.00</time></div><div class="d85meter"><span></span></div><div class="d85freq"></div></div>
+  <div class="d85keys" role="group" aria-label="Monitor source">
+   <button type="button" data-mode="0"><b>INPUT</b><small></small></button>
+   <button type="button" data-mode="1"><b>OUTPUT</b><small></small></button>
+   <button type="button" data-mode="2"><b>Δ DIFF</b><small></small></button>
+   <button type="button" id="deltaBoost"><b>+18 dB</b><small>Δ ONLY</small></button>
+  </div>
+ </div>
+ <div class="d85strip"><button type="button" id="deltaPlay">▶</button><input type="range" min="0" max="1" value="0" step="0.01" id="deltaSeek"><button type="button" id="deltaCue"></button></div>
+ <div class="d85note"></div>
+</section>
 
   <nav id="msQuickJump" aria-label="MS-9000 모듈 빠른 이동">
    <span class="msqj-lbl">MS-9000 JUMP</span>
@@ -15088,7 +15134,7 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
 <footer class="i8-foot"><div class="i8-wrap">
  <img data-ms-logo alt="" width="58" height="22">
  <span class="i8-fl"><a href="#board" class="board-link"><span class="i7k">소식·문의</span><span class="i7e" translate="no">Board</span></a><a href="#intro-devices"><span class="i7k">장비</span><span class="i7e" translate="no">Gear</span></a><a href="#help"><span class="i7k">도움말</span><span class="i7e" translate="no">Help</span></a><a href="#help-privacy"><span class="i7k">개인정보와 데이터</span><span class="i7e" translate="no">Privacy &amp; Data</span></a><a href="#help-licenses"><span class="i7k">라이선스</span><span class="i7e" translate="no">Licenses</span></a></span>
- <span class="i8-by">Master Studio · By Zusto</span><span class="i8-ver" translate="no">v8.4</span>
+ <span class="i8-by">Master Studio · By Zusto</span><span class="i8-ver" translate="no">v8.5</span>
 </div></footer>
 </section>
 <div class="ms-ph" data-for="pgQuick"><h1>퀵 마스터</h1><span class="ms-ph-m">MS-9000 MINI</span><p>곡을 넣고 목적을 고르면 마스터링까지 한 번에 끝납니다.</p></div>
@@ -16191,7 +16237,7 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
  <div class="devfoot"><span>MODEL MV-1 · SERIAL Nº 0401</span><span>CINEVA · VISUAL LYRIC ENGINE</span></div>
 </div>
 
-<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.4</span></footer>
+<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.5</span></footer>
 </div>
 <div id="helpView" hidden>
  <header class="top">
@@ -17818,6 +17864,133 @@ function tone360Sample(x0,x1,sp,orb,st){
 const TPC=(()=>{const o=new Float64Array(72);for(let p=1;p<=3;p++){const f=p/4,c=[];let sm=0;for(let k=-11;k<=12;k++){const t=k-f,v=Math.sin(Math.PI*t)/(Math.PI*t)*(0.5+0.5*Math.cos(Math.PI*t/12.5));c.push(v);sm+=v}for(let k=0;k<24;k++)o[(p-1)*24+k]=c[k]/sm}return o})();
 function isp(x,n){const C=TPC;let m=0;for(let p=0;p<72;p+=24){let v=0;for(let k=0;k<24;k++)v+=C[p+k]*x[n-11+k];if(v<0)v=-v;if(v>m)m=v}return m}
 
+/* 04-G · 시험용. 압축 감쇄가 있는 동안에만 작동한다.
+ * 저역은 최초 압축과 회복 구간까지, 버스는 강한 구간을 중심으로 보호한다.
+ * 기존 검출기와 스무딩을 유지하고 실제 감쇄량을 미터로 보낸다. */
+function guardReduction(gr,low){
+ if(!(gr<0))return gr;
+ const d=-gr;
+ return gr+Math.min(low?1.25:0.85,d*(low?0.62:0.48*d/(d+0.65)));
+}
+
+/* 원본의 DC와 초저역을 확인한 중립 체인에서만 기본 저역 필터의 위상 회전을 피한다. */
+function phaseSafe04G(o,q,I,clip){
+ return !!(o.guard04G&&q?.rails===0&&q.dc>=0&&q.dc<.0005&&q.thirds?.[0]<-25&&q.thirds[1]<-23&&
+  clip===0&&I>=-30&&I<=-6&&o.target<=-10&&!o.ig&&!o.trim&&!o.linPhase&&!o.gEq&&!o.geq&&!o.tone&&
+  !o.clubSub&&!o.cmp&&!o.tr&&o.eq.every(v=>v===0)&&!o.peq?.length&&!o.hpf&&!o.lpf&&!o.clean&&!o.ds&&
+  !o.resAmt&&!o.clip&&!o.sat&&!o.air&&!o.lr&&!o.shimmer&&!o.msc&&o.width===1&&!o.mono&&!o.space&&!o.amb&&!o.chorusLift&&!o.mt);
+}
+
+/* 원본 1초 단위 에너지로 조용한 구간 다음의 지속 상승만 찾는다.
+ * 시간표는 렌더와 모니터가 공유한다. 한 번의 강한 타격은 제외한다. */
+function plan04G(x,sr,adaptive=false){
+ const n=Math.floor(x[0].length/sr),e=[],map=new Float32Array(n+1);
+ if(n<9)return map;
+ for(let j=0;j<n;j++){
+  let p=0;
+  for(const c of x)for(let i=j*sr;i<(j+1)*sr;i++)p+=c[i]*c[i];
+  e.push(10*Math.log10(1e-14+p/(sr*x.length)));
+ }
+ const mid=e.slice().sort((a,b)=>a-b)[n>>1];
+ for(let j=4;j+4<=n;j++){
+  const pre=(e[j-4]+e[j-3]+e[j-2]+e[j-1])/4;
+  const floor=Math.min(e[j],e[j+1],e[j+2],e[j+3]);
+  if(pre<-48||floor<Math.max(-38,mid-1)||floor-pre<2||e[j]-e[j-1]<2)continue;
+  const cap=adaptive?Math.max(.34,.42-.014*Math.max(0,floor-pre-4)):.42;
+  const g=Math.pow(10,Math.min(cap,.15*(floor-pre-1))/20)-1;
+  while(j<n&&e[j]>=mid-2.5)map[++j]=g;
+ }
+ return map;
+}
+function section04G(map,sec){
+ const j=Math.floor(sec),f=sec-j;
+ return 1+(map[j]||0)*(1-f)+(map[j+1]||0)*f;
+}
+
+/* 04-H · LR4는 검출 전용. 원 신호에 대역별 이득 차이만 합산한다.
+ * 양 채널의 어택과 고역 비중을 함께 추적해 위상과 좌우 위치를 지킨다. */
+function makeGuard04H(sr){
+ const pole=f=>1-Math.exp(-2*Math.PI*f/sr);
+ const low=pole(140),top=pole(4000),fast=pole(85),slow=pole(2.4),smooth=pole(38);
+ let l=0,r=0,u=0,v=0,f=0,s=0,h=0,z=0,attack=0;
+ return {left:0,right:0,step(x,y,a,b,c){
+  l+=low*(x-l);r+=low*(y-r);u+=top*(x-u);v+=top*(y-v);
+  const hi=x-u,hj=y-v,p=x*x+y*y;
+  f+=fast*(p-f);s+=slow*(p-s);h+=fast*(hi*hi+hj*hj-h);
+  z+=fast*(l*l+r*r-z);
+  const rise=Math.min(1,Math.max(0,(f-1.55*s)/(f+1e-7)*2));
+  const bright=Math.min(1,2*h/(f+1e-7));
+  attack+=smooth*(rise*(1-bright)-attack);
+  // 저역이 이어질 때 감쇄를 완화한다. 추가 증폭과 고역 부스트는 없다.
+  const body=Math.min(1,z/(s+1e-6));
+  const ga=a+(1-a)*(.24*body+.55*attack);
+  const gb=b+(1-b)*(.14+.6*attack);
+  const gc=c+(1-c)*(.14+.45*attack)*(1-bright);
+  this.left=x*gb+l*(ga-gb)+hi*(gc-gb);
+  this.right=y*gb+r*(ga-gb)+hj*(gc-gb);
+ }};
+}
+
+// 고립된 피크의 빠른 회복만 단축한다. 지속 감쇄의 느린 회복은 유지한다.
+function release04H(o,seconds){
+ return o.guard04H&&!o.linPhase&&(!o.limMode||o.limMode==='trans')?seconds*.9:seconds;
+}
+
+// 실험 후보를 동일 조건의 기본 렌더와 대조한다. 전환점이 없는 경우 lift는 생략한다.
+function choose04H(src,base,candidate,target,ceiling){
+ const c=candidate;
+ if(![c.I,c.tp,c.crest,c.lra,c.attackDelta,c.toneChange,c.clip,c.rails].every(Number.isFinite)||
+    c.clip||c.rails||c.tp>ceiling||Math.abs(c.I-target)>.1)return base;
+ if(c.attackDelta>base.attackDelta||c.toneChange>base.toneChange||
+    c.crest<base.crest-.1||Math.abs(c.lra-src.lra)>Math.abs(base.lra-src.lra)+.1)return base;
+ if(Number.isFinite(src.lift)&&(!Number.isFinite(c.lift)||
+    Math.abs(c.lift-src.lift)>Math.abs(base.lift-src.lift)+.1))return base;
+ return c;
+}
+
+// 04-I · 단일 구간만 처리하는 스테레오 연동 피킹 필터. 구간 양끝은 원음으로 복귀한다.
+function makeRepair04I(sr,plan){
+ if(!Array.isArray(plan)||!plan.length)return null;
+ const filters=[];
+ for(const w of plan.slice(0,15)){
+  const {hz,startSec,endSec,cutDb,kind}=w;
+  const broad=kind==='sibilance'||kind==='shimmer'||kind==='mud';
+  if(![hz,startSec,endSec,cutDb].every(Number.isFinite)||hz<200||hz>sr*.42||
+     startSec<0||endSec-startSec<(broad?.24:.5)||cutDb<=0)continue;
+  const start=Math.round(startSec*sr),end=Math.round(endSec*sr);
+  if(filters.some(f=>f.start<end&&start<f.end))continue;
+  const a=10**(-Math.min(1.2,cutDb)/40),w0=2*Math.PI*hz/sr;
+  const alpha=Math.sin(w0)/(2*(broad?(kind==='mud'?1.45:2):18)),norm=1/(1+alpha/a);
+  filters.push({start,end,b0:(1+alpha*a)*norm,b1:-2*Math.cos(w0)*norm,
+   b2:(1-alpha*a)*norm,a2:(1-alpha/a)*norm,l1:0,l2:0,r1:0,r2:0});
+ }
+ if(!filters.length)return null;
+ const fade=.075*sr;
+ let last=-2;
+ return {left:0,right:0,step(l,r,i){
+  this.left=l;this.right=r;
+  for(let k=0;k<filters.length;k++){
+   const f=filters[k];
+   if(i<f.start||i>=f.end)continue;
+   if(i===f.start||i!==last+1)f.l1=f.l2=f.r1=f.r2=0;
+   const x=f.b0*l+f.l1,y=f.b0*r+f.r1;
+   f.l1=f.b1*(l-x)+f.l2;f.l2=f.b2*l-f.a2*x;
+   f.r1=f.b1*(r-y)+f.r2;f.r2=f.b2*r-f.a2*y;
+   const t=Math.min(1,(i-f.start)/fade,(f.end-1-i)/fade),mix=t*t*(3-2*t);
+   this.left=l+(x-l)*mix;this.right=r+(y-r)*mix;
+   break;
+  }
+  last=i;
+ }};
+}
+
+// 미리듣기, 자동 비교, 레벨 보정의 발췌 구간을 원곡 샘플 위치로 환산한다.
+function sourceFrame85(i,timeline){
+ if(!timeline)return i;
+ const j=Math.floor(i/timeline.len);
+ return (timeline.starts[j]??i)+i-j*timeline.len;
+}
+
 // Build injects this planner into the render worker and the control thread.
 // No filter fitting in the live sample loop.
 function referencePlan31(src,o,sr){
@@ -18027,6 +18200,8 @@ function run(chs,sr,o,det){
  const BPF=[[3500,1.0,'bp'],[8500,0.8,'bp'],[Math.min(o.dsf||6500,sr*0.42),1.0,'bp']].map(([f,q,t])=>chs.map(()=>new BQ(rbj(t,f,q,0,sr))));
  const DREF=dynOn?chs.map(()=>new BQ(rbj('hp',200,S2,0,sr))):null;
  const mbOn=!!(o.mb&&(o.mb[0]>1.0001||o.mb[1]>1.0001||o.mb[2]>1.0001));
+ const guardH=ap&&mbOn&&o.guard04H&&!lin?makeGuard04H(sr):null;
+ const gainsH=guardH?[0,1,2].map(()=>new Float64Array(B)):null;
  const XO=lin||!mbOn?null:chs.map(()=>xover(sr,140,4000));
  /* 입력부 사이드 저역 모노화(110Hz): 새츄레이션·컴프레서 앞단에서 저역 센터 기둥을 먼저 고정해 퍼짐 원천 차단 */
  const SMONO=!lin&&nc===2&&o.mono?{hp:lr4(sr,'hp',110),ap:new BQ(rbj('ap',110,S2,0,sr))}:null;
@@ -18080,8 +18255,8 @@ function run(chs,sr,o,det){
  const satDelay=ap&&SAT.k>0?TONE_SAT_DELAY:0,totN=N+satDelay;
  const nd=Math.ceil(N/D),nk=Math.ceil(N/K);
  const log=ap?null:{b:[new Float32Array(nd),new Float32Array(nd),new Float32Array(nd)],mb:[0,1,2].map(()=>new Float32Array(nk)),glue:new Float32Array(nk),gD:new Float32Array(nd),tc:{mb:mb.map(m=>m.aR2?[m.aA,m.aR,m.aA2,m.aR2]:[m.aA,m.aR]),gl:GAUTO?[gl.aA,gl.aR,gl.aA2,gl.aR2]:[gl.aA,gl.aR]}};
- const ctl=(m,gr,mkp)=>{m.s+=(gr<m.s?m.aA:m.aR)*(gr-m.s);m.maxGR=Math.max(m.maxGR||0,-m.s);m.step=(db2l(m.s+mkp)-m.g)/K;m.tot++;if(m.s<-0.1){m.on++;m.sum-=m.s}};
- const ctl2=(m,gr,mkp)=>{m.s+=(gr<m.s?m.aA:m.aR)*(gr-m.s);m.s2+=(gr<m.s2?m.aA2:m.aR2)*(gr-m.s2);const se=m.s<m.s2?m.s:m.s2;m.maxGR=Math.max(m.maxGR||0,-se);m.step=(db2l(se+mkp)-m.g)/K;m.tot++;if(se<-0.1){m.on++;m.sum-=se}};
+ const ctl=(m,gr,mkp)=>{m.s+=(gr<m.s?m.aA:m.aR)*(gr-m.s);const se=o.guard04G&&m===gl?guardReduction(m.s,false):m.s;m.maxGR=Math.max(m.maxGR||0,-se);m.step=(db2l(se+mkp)-m.g)/K;m.tot++;if(se<-0.1){m.on++;m.sum-=se}};
+ const ctl2=(m,gr,mkp)=>{m.s+=(gr<m.s?m.aA:m.aR)*(gr-m.s);m.s2+=(gr<m.s2?m.aA2:m.aR2)*(gr-m.s2);const raw=m.s<m.s2?m.s:m.s2,se=o.guard04G?guardReduction(raw,m===mb[0]):raw;m.maxGR=Math.max(m.maxGR||0,-se);m.step=(db2l(se+mkp)-m.g)/K;m.tot++;if(se<-0.1){m.on++;m.sum-=se}};
 
  for(let s=0;s<totN;s+=B){
   const n=Math.min(B,totN-s),X=[];
@@ -18175,12 +18350,17 @@ function run(chs,sr,o,det){
      const m=mb[k],b0=BD[k][0],b1=st?BD[k][1]:BD[k][0],a=m.a,th=ap?det.mbT[k]:0,mk=ap?det.mbM[k]:0,r=o.mb[k];let e=m.e;
      for(let i=0;i<n;i++){
       const p=st?(b0[i]*b0[i]+b1[i]*b1[i])*0.5:b0[i]*b0[i];e+=a*(p-e);
-      if(ap){if(i%K===0)(k===0?ctl2:ctl)(m,gc(pw2db(e),th,r,6),mk);m.g+=m.step;b0[i]*=m.g;if(st)b1[i]*=m.g}
+      if(ap){if(i%K===0)(k===0?ctl2:ctl)(m,gc(pw2db(e),th,r,6),mk);m.g+=m.step;if(guardH)gainsH[k][i]=m.g;else{b0[i]*=m.g;if(st)b1[i]*=m.g}}
       else if(i%K===0)log.mb[k][(s+i)/K]=pw2db(e);
      }
      m.e=e;
     }
-    if(ap)for(let c=0;c<nc;c++){const x=X[c],a=LO[c],b=MI[c],d=HI[c];for(let i=0;i<n;i++)x[i]=a[i]+b[i]+d[i]}
+    if(guardH){
+     for(let i=0;i<n;i++){
+      guardH.step(x0[i],st?x1[i]:x0[i],gainsH[0][i],gainsH[1][i],gainsH[2][i]);
+      x0[i]=guardH.left;if(st)x1[i]=guardH.right;
+     }
+    }else if(ap)for(let c=0;c<nc;c++){const x=X[c],a=LO[c],b=MI[c],d=HI[c];for(let i=0;i<n;i++)x[i]=a[i]+b[i]+d[i]}
    }
 
    /* 6) 마스터 컴프레서 (m8 + 메이크업 게인 지원) */
@@ -18765,6 +18945,11 @@ function master(chs,sr,o,origI,prog){
  let lr=0;if(o.lr&&chs.length===2){let a=0,b=0;const x0=chs[0],x1=chs[1];for(let i=0;i<N;i++){a+=x0[i]*x0[i];b+=x1[i]*x1[i]}
   if(a>0&&b>0){lr=10*Math.log10(a/b);if(Math.abs(lr)>0.25&&Math.abs(lr)<6){const gl=db2l(-lr/2),gr=db2l(lr/2);for(let i=0;i<N;i++){x0[i]*=gl;x1[i]*=gr}}else if(Math.abs(lr)>=6)lr=NaN}}
  for(const x of chs)for(let i=0;i<N;i++)x[i]*=pre;
+ const repairI=makeRepair04I(sr,o.repair04I);
+ if(repairI)for(let i=0;i<N;i++){
+  repairI.step(chs[0][i],(chs[1]||chs[0])[i],sourceFrame85(i,o.timeline85));
+  chs[0][i]=repairI.left;if(chs[1])chs[1][i]=repairI.right;
+ }
  const shR=o.shimmer?preClean(chs,sr):null;
  const resBands=o.resAmt>0.01?(Array.isArray(o.resBands)?o.resBands:scanResonances(chs,sr)):null;
  const resR=resBands&&resBands.length?applyResNotch(chs,sr,resBands,o.resAmt):null;
@@ -18786,8 +18971,15 @@ function master(chs,sr,o,origI,prog){
  let mc=null;if(o.mt&&!plan31){mc=BC.map(()=>0);for(let it=0;it<2;it++){const post=bands(chs,sr);let g=fitG(shapeD(want,post,BLIM.map(()=>3),1,0,0.1),sr);
   g=g.map((v,k)=>{if(o.air>0.01&&k>=8&&v<0)return 0;if(o.lpf>0&&BC[k]>o.lpf*0.8)return 0;if(o.hpf>20&&BC[k]<o.hpf*1.2)return 0;return v});
   if(Math.max(...g.map(Math.abs))<0.15)break;applyEQ(chs,sr,g);mc=mc.map((v,k)=>v+g[k])}}
+ if(o.guard04G&&o.map04G){
+  for(let i=0;i<N;i++){
+   const g=section04G(o.map04G,sourceFrame85(i,o.timeline85)/sr);
+   chs[0][i]*=g;if(chs.length>1)chs[1][i]*=g;
+  }
+ }
  const clR=o.chorusLift?applyChorusLift(chs,sr,o.chorusSecs,o.target>-11.5):null;
  if(plan31)rep.plan31=plan31;
+ if(repairI)rep.repair85=o.repair04I;
  rep.mf=mf;rep.mc=mc;rep.lr=lr;rep.tr=trR;rep.shimmer=shR;rep.res=resR;rep.ig=ig;rep.amb=o.amb>0.001?{amt:o.amb,type:o.ambT||'room',pre:o.ambD??16}:null;rep.chorusLift=clR;rep.linPhase=!!o.linPhase;
  prog(40,'목표 음량을 계산하는 중…');
  const out=chs.map(()=>new Float32Array(N)),sc={req:new Float32Array(N),mn:new Float32Array(N),dq:new Int32Array(N)};
@@ -18803,7 +18995,7 @@ function master(chs,sr,o,origI,prog){
   const s1=X1>0?limStage(out,db2l(ceV+X1),{sr,la:lmCfg.la1,rf:lmCfg.rf1,rs:lmCfg.rs1,tp:false,gr:g1,link:lLink},sc):{max:0,pct:0,avg:0};
   const crL=cl>0?sclip(out,db2l(ceV+X1-2.8*cl),sc.req):null;
   if(cl>0){const rD=Math.exp(-2*Math.PI*5/sr);for(const y of out){let px=0,py=0;for(let i=0;i<N;i++){const v=y[i],z=v-px+rD*py;px=v;py=z;y[i]=z}}}
-  const s2=limStage(out,db2l(ceV),{sr,la:lmCfg.la2,rf:lmCfg.rf2,rs:lmCfg.rs2,tp:true,gr:g2,link:lLink},sc);
+  const s2=limStage(out,db2l(ceV),{sr,la:lmCfg.la2,rf:release04H(o,lmCfg.rf2),rs:lmCfg.rs2,tp:true,gr:g2,link:lLink},sc);
   return {g:gV,ce:ceV,s1,s2,L:loud(out,sr).I,T:truePeak(out),g1,g2,cr:crL};
  };
  for(let it=0;it<11;it++){
@@ -18905,7 +19097,7 @@ function qcThirds(chs,sr){
   return sum>total*1e-7?10*Math.log10(sum/total):null;
  });
 }
-function qcMeasure(chs,sr){
+function qcMeasure(chs,sr,restore=false){
  const n=chs[0].length,q={rails:0,crest:null,dc:0,share:[],lowCorr:null,hot:null};
  let energy=0,peak=0;
  for(const channel of chs){
@@ -18918,9 +19110,39 @@ function qcMeasure(chs,sr){
   if(n)q.dc=Math.max(q.dc,Math.abs(dc/n));
  }
  if(energy>0)q.crest=10*Math.log10(peak*peak*n*chs.length/energy);
+ if(restore)q.windows=[];
  const listen=scanListeningWindows(chs,sr,q);
  q.thirds=qcThirds(chs,sr);
+ if(restore){
+  const d=diagnose04I(chs,sr,q,listen);
+  const studio85={map:Array.from(plan04G(chs,sr,true)),ring:d.plan,events:q.events||[]};
+  delete q.events;delete q.windows;
+  return {qc:q,listen,studio85};
+ }
  return {qc:q,listen};
+}
+
+// 04-J · 곡 전체의 평소 비중과 비교한다. 검출되지 않으면 필터를 만들지 않는다.
+function plan04J(list,step){
+ if(list.length<24)return [];
+ const events=[];
+ for(const key of ['haze','mud']){
+  const high=key==='haze',values=list.map(x=>x[key]).sort((a,b)=>a-b);
+  const threshold=Math.max(high?.075:.50,values[values.length>>1]*(high?3:2.2));
+  let run=null;
+  for(const x of list){
+   if(x[key]<threshold||(!high&&x.bass>.32)){run=null;continue}
+   if(!run||run.last+1!==x.t)run={last:x.t,first:x.t,peak:0};
+   run.last=x.t;run.peak=Math.max(run.peak,x[key]);
+   const count=run.last-run.first+1;
+   if(count===(high?2:7))events.push(run);
+   run.kind=high?(count<=4?'sibilance':'shimmer'):'mud';
+   run.hz=high?7100:315;
+   run.startSec=run.first*step;run.endSec=(run.last+1)*step;
+   run.cutDb=Math.min(high?.95:.65,.3+.35*(run.peak/threshold-1));
+  }
+ }
+ return events.filter(v=>v.endSec-v.startSec<=4).sort((a,b)=>b.cutDb-a.cutDb).slice(0,12);
 }
 
 function scanListeningWindows(chs,sr,q){
@@ -18961,9 +19183,24 @@ function scanListeningWindows(chs,sr,q){
    all+=total;
    for(let b=0;b<6;b++)totals[b]+=sum[bins[b+1]]-sum[bins[b]];
    hf[t]=(sum[Math.min(half,Math.ceil(8500/bin))]-sum[Math.min(half,Math.ceil(5200/bin))])/total;
+   let left=0,right=0,cross=0;
    if(R)for(let k=bins[0];k<Math.ceil(120/bin);k++){
     const a=re[k]+re[N-k],b=im[k]-im[N-k],c=im[k]+im[N-k],d=re[N-k]-re[k];
     ll+=a*a+b*b;rr+=c*c+d*d;lr+=a*c+b*d;
+    if(q.windows){left+=a*a+b*b;right+=c*c+d*d;cross+=a*c+b*d}
+   }
+   if(q.windows){
+    const bass=(sum[Math.ceil(140/bin)]-sum[bins[0]])/total;
+    // 구간 에너지의 분포를 측정한다. 좁은 음정과 순간 타격은 후보에서 제외한다.
+    const broad=(lo,hi)=>{
+     const start=Math.ceil(lo/bin),end=Math.min(half,Math.ceil(hi/bin));
+     let peak=0,squares=0;
+     for(let k=start;k<end;k++){peak=Math.max(peak,power[k]);squares+=power[k]*power[k]}
+     const band=sum[end]-sum[start];
+     return band>0&&peak<band*.22&&band*band>12*squares?band/total:0;
+    };
+    const haze=sr>=24000?broad(5300,9800):0,mud=broad(180,500);
+    q.windows.push({t,bass,haze,mud,hf:sr>=17000?hf[t]:0,corr:left*right>0?cross/Math.sqrt(left*right):1});
    }
   }
   musicalMask(power,total,bin,mask,tones);
@@ -18986,6 +19223,25 @@ function scanListeningWindows(chs,sr,q){
  for(let t=0;t<frames;t++)if(levels[t]>=gate){
   active++;
   for(let h=0;h<B;h++)hist[h*81+Math.min(80,Math.max(0,Math.round(-shares[t*B+h])))]++;
+ }
+ if(q?.windows){
+  const list=q.windows.filter(x=>levels[x.t]>=loudest*.005);
+  q.events=plan04J(list,hop/sr);
+  q.windows=[];
+  for(const kind of ['phase','bass','sibilance']){
+   const key=kind==='sibilance'?'hf':'bass';
+   const values=list.map(x=>x[key]).sort((a,b)=>a-b),median=values[values.length>>1]||0;
+   const threshold=kind==='bass'?Math.max(.65,median+.18):Math.max(.06,median*4);
+   let run=null;
+   for(const x of list){
+    const hit=kind==='phase'?x.bass>.08&&x.corr<-.2:x[key]>threshold;
+    if(!hit){run=null;continue}
+    if(!run||run.last+1!==x.t)run={kind,startSec:x.t*hop/sr,last:x.t,count:0,peak:kind==='phase'?1:0};
+    run.last=x.t;run.endSec=(x.t+1)*hop/sr;
+    run.peak=kind==='phase'?Math.min(run.peak,x.corr):Math.max(run.peak,x[key]);
+    if(++run.count===(kind==='bass'?4:2))q.windows.push(run);
+   }
+  }
  }
  if(q&&all>0&&active>=16){
   q.share=Array.from(totals,(v,i)=>edges[i+1]<=sr/2&&v>0?10*Math.log10(v/all):null);
@@ -19033,6 +19289,80 @@ function scanListeningWindows(chs,sr,q){
   if(selected.length===3)break;
  }
  return selected.sort((a,b)=>a.startSec-b.startSec);
+}
+
+// 04-I · 원곡의 청취 후보와 실제 자동 보정 구간을 구분한다.
+// 양 끝에서 같은 주파수의 위상이 이어지는 동안만 50 ms 단위 확장.
+// 첫 불연속에서 정지하며 앞뒤 최대 3초를 넘지 않는다.
+function trace04I(chs,sr,h){
+ const size=Math.round(.05*sr),omega=2*Math.PI*h.hz/sr;
+ function probe(start){
+  let a=0,b=0,c=0,d=0,p=0;
+  for(let i=start;i<start+size;i++){
+   const x=chs[0][i],y=(chs[1]||chs[0])[i],co=Math.cos(i*omega),si=Math.sin(i*omega);
+   a+=x*co;b+=x*si;c+=y*co;d+=y*si;p+=x*x+y*y;
+  }
+  const power=a*a+b*b+c*c+d*d;
+  return {a,b,c,d,power,share:2*power/(size*p+1e-12)};
+ }
+ for(const sign of [-1,1]){
+  let pos=sign<0?Math.round(h.startSec*sr):Math.round(h.endSec*sr)-size;
+  let prev=probe(pos);
+  const ref=prev.power;
+  for(let j=0;j<60;j++){
+   const next=pos+size*sign;
+   if(next<0||next+size>chs[0].length)break;
+   const v=probe(next);
+   if(v.share<.009||v.power<ref*.35||v.power>ref*2.4||
+      v.a*prev.a+v.b*prev.b+v.c*prev.c+v.d*prev.d<.88*Math.sqrt(v.power*prev.power))break;
+   pos=next;prev=v;
+  }
+  if(sign<0)h.startSec=pos/sr;else h.endSec=(pos+size)/sr;
+ }
+}
+function diagnose04I(chs,sr,q={windows:[]},hits=scanListeningWindows(chs,sr,q)){
+ const plan=[],review=[];
+ const n=2**Math.round(Math.log2(sr*.09)),bin=sr/n,L=chs[0],R=chs[1]||L;
+ const re=new Float64Array(n),im=new Float64Array(n),p=new Float64Array(n/2);
+ const mask=new Uint8Array(n/2),tones=new Float64Array(128);
+ for(const h of hits){
+  let count=0,stable=0,protectedFrames=0,totalDb=0;
+  const k=Math.round(h.hz/bin),radius=Math.max(4,Math.round(k*.045));
+  for(let off=Math.round(sr*h.startSec);off+n<=Math.min(L.length,h.endSec*sr);off+=n/2){
+   for(let i=0;i<n;i++){
+    const win=.5-.5*Math.cos(2*Math.PI*i/(n-1));
+    re[i]=L[off+i]*win;im[i]=R[off+i]*win;
+   }
+   fftc(re,im);
+   let total=0;
+   for(let i=1;i<n/2;i++){
+    p[i]=re[i]**2+im[i]**2+re[n-i]**2+im[n-i]**2;total+=p[i];
+   }
+   count++;
+   if(total<1e-8)continue;
+   musicalMask(p,total,bin,mask,tones);
+   let peak=k,side=0,sideN=0;
+   for(let j=Math.max(1,k-radius*2);j<Math.min(k+radius*2,n/2-1);j++){
+    if(Math.abs(j-k)<=radius){if(p[j]>p[peak])peak=j}
+    else{side+=p[j];sideN++}
+   }
+   if(p[peak]+p[peak-1]+p[peak+1]>total*.995||mask[peak]||transientPeak(L,R,off,n,peak)){protectedFrames++;continue}
+   const db=10*Math.log10((p[peak]+1e-18)/(side/Math.max(1,sideN)+1e-18));
+   if(Math.abs(peak-k)<=Math.max(1,k*.009)&&db>11&&p[peak]>total*.003){
+    stable++;totalDb+=Math.min(db,30);
+   }
+  }
+  const agreement=stable/Math.max(1,count);
+  // 단독 음정과 짧은 자음, 타격은 청취 안내만 제공한다.
+  if(h.hz>=1200&&h.endSec-h.startSec>=1&&agreement>=.8&&protectedFrames<=count*.1)trace04I(chs,sr,h);
+  const reason=h.hz<1200?'low-note':h.endSec-h.startSec<1?'short':
+   protectedFrames>count*.1?'musical':agreement<.8?'unstable':
+   plan.some(x=>h.startSec<x.endSec&&h.endSec>x.startSec)?'overlap':'persistent';
+  const cutDb=reason==='persistent'?Math.min(1.2,.5+(totalDb/stable-11)*.05):0;
+  const row={...h,agreement,protectedFrames,count,reason,cutDb};
+  review.push(row);if(cutDb)plan.push(row);
+ }
+ return {plan,review,lowCorr:q.lowCorr??null,hot:q.hot||null,windows:q.windows};
 }
 
 function fftc(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
@@ -19410,6 +19740,8 @@ function trialPlan(chs,sr,o,origI,diagnostic={}){
  if(heavy)variants.push(['low',{hpf:20}],['low-dynamic',{...neutral,...gentle,hpf:25}]);
  const rows=variants.map(([name,patch])=>{
   const target=full?o.target:goal,opt={...o,...patch,target};
+  if(!full)opt.timeline85={starts:w.map(x=>x.start),len:Math.round(sr*.01)*200};
+  if(patch.mb){delete opt.guard04H;if(opt.glue<=1)delete opt.guard04G}
   const {out,a,rep}=master((full?chs:src).map(x=>x.slice()),sr,opt,origI,()=>{});
   const clip=full?trialSlice(out,w,sr):out;
   const err=trialError(ref,trialProfile(clip,sr,w)),lim=rep.lim2.max;
@@ -19498,11 +19830,16 @@ if(typeof self!=='undefined')self.onmessage=e=>{
  try{
   if(m.cmd==='tp'){self.postMessage({type:'done',id,tp:truePeak(m.chs)})}
   else if(m.cmd==='lufsTp'){self.postMessage({type:'done',id,I:loud(m.chs,m.sr).I,tp:truePeak(m.chs)})}
-  else if(m.cmd==='analyze'){self.postMessage({type:'done',id,a:{...measure(m.chs,m.sr,true),...qcMeasure(m.chs,m.sr)}})}
+  else if(m.cmd==='analyze'){
+   const a={...measure(m.chs,m.sr,true),...qcMeasure(m.chs,m.sr,m.studio85===true)};
+   if(a.studio85)a.studio85.phaseOK=a.qc.rails===0&&a.qc.dc<.0005&&Number.isFinite(a.qc.thirds[0])&&Number.isFinite(a.qc.thirds[1])&&a.qc.thirds[0]<-25&&a.qc.thirds[1]<-23&&a.clip===0&&a.I>=-30&&a.I<=-6;
+   self.postMessage({type:'done',id,a});
+  }
   else if(m.cmd==='neutral'){const out=neutral(m.chs,m.sr,m.sw,m.mono,m.hpf,m.lpf,m.linPhase,m.mbOn!==false,!!m.preservePhase);self.postMessage({type:'done',id,out},out.map(x=>x.buffer))}
   else if(m.cmd==='preview'){const I0=loud(m.chs,m.sr).I,m0=measure(m.chs.map(x=>x.slice()),m.sr,false),b0=m0.bands,r=master(m.chs,m.sr,m.o,m.origI,()=>{});self.postMessage({type:'done',id,out:r.out,a:{I:r.a.I,TP:r.a.TP,bands:r.a.bands,wid:r.a.wid,LRA:r.a.LRA},segI:I0,segB:b0,segA:{TP:m0.TP,wid:m0.wid},rep:{lr:r.rep.lr,glue:r.rep.glue,lim2:r.rep.lim2}},r.out.map(x=>x.buffer))}
   else if(m.cmd==='song'){const r=analyzeSong(m.chs,m.sr,p=>self.postMessage({type:'p',id,p,t:'곡을 분석하는 중…'}));self.postMessage({type:'done',id,r})}
   else if(m.cmd==='taste')self.postMessage({type:'done',id,result:tasteProbe(m.chs,m.sr,m.variants,m.intent,m.origI,m.protect)});
+  else if(m.cmd==='diagnose04I')self.postMessage({type:'done',id,diagnosis:diagnose04I(m.chs,m.sr)});
   else if(m.cmd==='scanRes'){const bands=scanResonances(m.chs,m.sr);self.postMessage({type:'done',id,bands})}
   else if(m.cmd==='stretch'){const out=wsola(m.chs,m.sr,m.rate);self.postMessage({type:'done',id,out},out.map(x=>x.buffer))}
   else if(m.cmd==='master'){
@@ -19907,6 +20244,31 @@ function applyGenre(fromUser){
  if(typeof autoBalanceGEQ==='function'&&S.oA&&S.oA.bands&&!S.geqMan)autoBalanceGEQ(true);
  if(REF&&$('#refWm').checked)refWid();
  const an={1:'자연스럽게','1.7':'보통','2.5':'진하게'}[rv('amt')];$('#pname').textContent=REF?`톤은 레퍼런스, 다이내믹은 ${g.n} 장르 기준 (${an})`:`${g.n} 장르, ${an} 강도로 자동 설정됨`;outs();if(typeof drawCmp==='function')drawCmp();if(typeof updateLiveTL==='function')updateLiveTL()}
+// 퀵과 프로 공통. 곡별 분석 데이터만 사용하고 수동 필터와 자동 보정을 겹치지 않는다.
+function studioOptions85(o,a){
+ const d=a?.studio85;
+ if(!d||o.linPhase||o.mt?.ref31)return o;
+ const mb=o.mb.some(v=>v>1.0001),gl=o.glue>1.0001;
+ if((mb||gl)&&o.mb.every(v=>v<=2)&&o.glue<=2.4){
+  o.guard04G=true;
+  if(mb)o.guard04H=true;
+  if(gl&&!o.chorusLift&&!o.tr&&o.norm&&o.target<=-10&&d.map.some(Boolean))o.map04G=d.map;
+  if(d.phaseOK&&!o.gEq&&!o.geq&&!o.cmp&&!o.tr&&!o.tone&&!o.mt&&!o.clip&&!o.ig&&!o.trim&&
+     !o.sat&&!o.air&&!o.hpf&&!o.lpf&&!o.clean&&!o.ds&&!o.resAmt&&!o.lr&&!o.msc&&!o.shimmer&&
+     o.width===1&&!o.mono&&!o.space&&!o.amb&&!o.chorusLift&&!o.clubSub&&!o.peq?.length&&
+     o.target<=-10&&o.eq.every(v=>v===0))o.preservePhase=true;
+ }
+ if(o.clean>0&&!o.resAmt){
+  const high=!o.shimmer&&!o.ds;
+  const plan=d.ring.filter(w=>high||w.hz<5000);
+  for(const w of d.events){
+   if(w.kind==='mud'?o.msc||o.clean<2:!high)continue;
+   if(!plan.some(v=>w.startSec<v.endSec&&v.startSec<w.endSec))plan.push(w);
+  }
+  if(plan.length)o.repair04I=plan;
+ }
+ return o;
+}
 function opts(t){
  t=t||T[cur];const on=i=>$('#by'+i).checked,g=GENRES.find(x=>x.id===rv('genre'))||GENRES[0],k0=+rv('amt'),ap=AMTP[k0]||AMTP[1.7],clean=on(1)?+rv('dyn'):0;
  const cSecs=t&&t.an&&Array.isArray(t.an.sections)?t.an.sections.filter(s=>s.label==='chorus').map(s=>[s.a,s.b]):(t&&t.an&&t.an.chorus?[[t.an.chorus.a,t.an.chorus.b]]:null);
@@ -19950,7 +20312,7 @@ function opts(t){
  if(referencePhaseSafe(o,t?.oA))o.preservePhase=true;
  // Revalidate the source and effective controls after recall, manual edits or target changes.
  if(S.aiPreserve&&t===T[cur]&&!album()&&!REF&&((g.id==='bal'&&aiCanPreserve(o,S.oA,k0))||aiSourcePhaseSafe(o,S.oA)))o.preservePhase=true;
- return o;
+ return studioOptions85(o,t?.oA);
 }
 function aiSourcePhaseSafe(o,a){
  return !!a&&a.clip===0&&Number.isFinite(a.lufs)&&a.lufs>=-30&&a.lufs<=-6&&
@@ -19989,7 +20351,7 @@ function eqF(sr){const on=$('#by0').checked,e=[0,1,2,3].map(i=>on?+$('#eq'+i).va
  if($('#by5').checked){const hp=+$('#hpf').value,lp=+$('#lpf').value;if(hp>20)F.push(rbj('hp',hp,0.7071,0,sr),rbj('hp',hp,0.7071,0,sr));if(lp<20000)F.push(rbj('lp',lp,0.7071,0,sr),rbj('lp',lp,0.7071,0,sr));for(const b of peqVals())if(Math.abs(b.g)>0.05&&b.m!=='s')F.push(rbj(b.t,b.f,b.q,b.g,sr))}
  if($('#by6').checked)geqVals().forEach((g,k)=>{if(Math.abs(g)>0.05)F.push(rbj(k===0?'ls':k===9?'hs':'pk',k===0?45:k===9?12000:BC[k],k===0||k===9?0.7071:1.4,g,sr))});
  if(typeof compileTone==='function'&&S.toneOn!==false&&S.toneChars&&S.toneChars.length){const tc=compileTone(S.toneChars,+$('#sat').value/100,S.oA&&S.oA.bands);tc.eq10.forEach((g,k)=>{if(Math.abs(g)>0.05)F.push(rbj(k===0?'ls':k===9?'hs':'pk',k===0?45:k===9?12000:BC[k],k===0||k===9?0.7071:1.4,g,sr))});if(tc.hfRoll>0.05)F.push(rbj('hs',Math.min(6500,sr*0.45),0.7071,-tc.hfRoll,sr))}
- if((S.aiPreserve||REF)&&opts().preservePhase)F.splice(0,2);
+ if(opts().preservePhase)F.splice(0,2);
  return F}
 /* 새 설정을 누르는 즉시 그리는 '예상' 톤: 원본 + EQ 곡선 + 장르 자동 보정(사용자 EQ는 되돌리지 않는 규칙). 미리 듣기가 끝나면 실제 측정값으로 바뀐다 */
 function predictBands(){const o=S.oA&&S.oA.bands;if(!o)return null;const sr=S.sr||48000,F=eqF(sr),nm=b=>{let m=0,n=0;for(let k=2;k<=7;k++)if(isFinite(b[k])){m+=b[k];n++}m/=n||1;return b.map(v=>v-m)};
@@ -20081,7 +20443,7 @@ function job(cmd,data){return new Promise((ok,no)=>{const id=++jobN;jobs[id]={ok
 function cancelJob(){if(WK){WK.terminate();WK=null}for(const k in jobs){jobs[k].no(new Error('cancel'));delete jobs[k]}}
 const copies=buf=>{const a=[];for(let c=0;c<Math.min(2,buf.numberOfChannels);c++)a.push(buf.getChannelData(c).slice());return a};
 const maxSTOf=st=>{let m=-70;if(st)for(let i=0;i<st.length;i++)if(isFinite(st[i])&&st[i]>m)m=st[i];return m};
-const meas=a=>({lufs:a.I,tp:a.TP,maxST:a.maxST!=null?a.maxST:maxSTOf(a.st),lra:a.LRA,corr:a.corr,wid:a.wid,mom:a.mom,st:a.st,clip:a.clip||0,bands:a.bands,listen:a.listen||[],qc:a.qc});
+const meas=a=>({studio85:a.studio85,lufs:a.I,tp:a.TP,maxST:a.maxST!=null?a.maxST:maxSTOf(a.st),lra:a.LRA,corr:a.corr,wid:a.wid,mom:a.mom,st:a.st,clip:a.clip||0,bands:a.bands,listen:a.listen||[],qc:a.qc});
 
 async function master(){
  if(!S.orig||S.blocked)return;const o=opts(),was=playing,at=pos();stopPlay(false);S.op='master';busy(true);prog(3,'처리를 준비하는 중…');
@@ -20183,7 +20545,7 @@ async function addTracks(files,replace){
  if(T.length===1&&T[0].buf&&!T[0].file){/* 데모는 앨범에 섞지 않음 */resetMasterSession();T.length=0;cur=-1}
  const start=T.length;for(const f of files)T.push(mkTrack(f));albumUI();renderTrk();
  for(let i=start;i<T.length;i++){const t=T[i];t.st='ana';renderTrk();prog(10+80*(i-start)/(T.length-start),`곡을 분석하는 중 (${i-start+1}/${T.length-start}) ${t.name}`);
-  try{const buf=await decodeFile(t.file);t.sr=buf.sampleRate;t.dur=buf.duration;const r=await job('analyze',{chs:copies(buf),sr:t.sr});t.oA=meas(r.a);t.st=t.oA.lufs<=-69?'err':'ready'}
+  try{const buf=await decodeFile(t.file);t.sr=buf.sampleRate;t.dur=buf.duration;const r=await job('analyze',{studio85:true,chs:copies(buf),sr:t.sr});t.oA=meas(r.a);t.st=t.oA.lufs<=-69?'err':'ready'}
   catch(e){audioNotice('decode',e);t.st='err'}
   renderTrk()}
  busy(false);
@@ -20238,7 +20600,7 @@ async function select(i){dropPv(false);clearTimeout(_contTimer);_contTimer=0;
   $('#fileBox').hidden=false;$('#fname').textContent=t.name;$('#fname').title=t.name;
   $('#finfo').textContent=`${tf(buf.duration)}, ${(S.sr/1000).toFixed(1)}kHz, ${buf.numberOfChannels>1?'스테레오':'모노'}`;
   $('#openBtn2').textContent='다른 곡';$('#openBtn2').classList.remove('pri');drawAll();
-  if(!t.oA){prog(50,'원본을 분석하는 중…');const r=await job('analyze',{chs:copies(buf),sr:S.sr});t.oA=meas(r.a);t.st='ready'}
+  if(!t.oA){prog(50,'원본을 분석하는 중…');const r=await job('analyze',{studio85:true,chs:copies(buf),sr:S.sr});t.oA=meas(r.a);t.st='ready'}
   S.oA=t.oA;S.blocked=S.oA.lufs<=-69;if(typeof updateLiveTL==='function')updateLiveTL();
   t.vers=t.vers||[];lruEvict(i);
   for(const v of t.vers)if(!v.mbuf&&v.blob&&(v===t.res||!album())){prog(70,'마스터 결과를 불러오는 중…');v.mbuf=mkBuf(await decodeBlob(v.blob,S.sr),S.sr)}
@@ -20279,7 +20641,7 @@ async function demo(){
 function prog(p,t){$('#pb').style.width=p+'%';$('#st').textContent=t}
 $('#cancel').addEventListener('click',cancelJob);
 for(const id of ['#trim','#fade','#fin','#mbr','#dith','#match','#tmatch','#alCont'])if($(id))$(id).addEventListener('change',()=>persistSoon());
-function busy(on){$('#cancel').hidden=!(on&&S.op==='master');$('#go').disabled=on||!S.orig||S.blocked;if($('#goAll'))$('#goAll').disabled=on||!album()||!T.some(t=>t.st!=='err'&&(!t.res||t.dirty));for(const id of ['#demo','#demo2','#file','#fileAdd','#fileRef'])$(id).disabled=on;$('#album').classList.toggle('busy',on);$('#tl').style.opacity=on?0.8:1}
+function busy(on){S.delta85?.busy(on);$('#cancel').hidden=!(on&&S.op==='master');$('#go').disabled=on||!S.orig||S.blocked;if($('#goAll'))$('#goAll').disabled=on||!album()||!T.some(t=>t.st!=='err'&&(!t.res||t.dirty));for(const id of ['#demo','#demo2','#file','#fileAdd','#fileRef'])$(id).disabled=on;$('#album').classList.toggle('busy',on);$('#tl').style.opacity=on?0.8:1}
 function steps(){
  const has=!!S.orig&&!S.blocked,mastered=album()?T.every(t=>t.st==='err'||(t.res&&!t.dirty)):!!S.mast&&!S.dirty;
  const st=[has,has,has,has,mastered,false],now=!has?0:!mastered?4:5;
@@ -20291,7 +20653,7 @@ function steps(){
  if($('#alCopyPrev'))$('#alCopyPrev').disabled=!album()||cur<=0;
  if($('#alApplyAll'))$('#alApplyAll').disabled=!album()||!S.orig;
  $('#saveAll').hidden=!album();$('#saveAll').disabled=!T.some(t=>t.res);$('#savePack').hidden=album();$('#savePack').disabled=!S.mast||!!S.op}
-function markDirty(){if(!S._aiApplying&&typeof aiOnTrackStateChange==='function')aiOnTrackStateChange('edit');let ch=false;const ct=T[cur];if(ct){ct.ui=snapUI();ct.aiInfo=S.aiInfo||null;if(ct.res&&!ct.dirty){ct.dirty=true;ch=true}}if(S.mast&&!S.dirty){S.dirty=true;ch=true}outs();drawBal();if(typeof updateLiveTL==='function')updateLiveTL();drawWave();drawGR();drawLH();settingsChanged();
+function markDirty(){if(S.delta85)queueMicrotask(S.delta85.refresh);if(!S._aiApplying&&typeof aiOnTrackStateChange==='function')aiOnTrackStateChange('edit');let ch=false;const ct=T[cur];if(ct){ct.ui=snapUI();ct.aiInfo=S.aiInfo||null;if(ct.res&&!ct.dirty){ct.dirty=true;ch=true}}if(S.mast&&!S.dirty){S.dirty=true;ch=true}outs();drawBal();if(typeof updateLiveTL==='function')updateLiveTL();drawWave();drawGR();drawLH();settingsChanged();
  persistSoon();if(ch){$('#statBox').classList.add('dirty');prog(0,album()?'이 곡의 설정이 바뀌었어요. ‘새 버전 만들기’나 ‘변경곡 일괄 마스터링’으로 반영할 수 있어요.':'설정이 바뀌었어요. ‘새 버전 만들기’를 누르면 지금 버전은 남겨 두고 새 버전을 만듭니다.');versUI();renderTrk()}steps()}
 function tf(s,d){s=Math.max(0,s);const m=Math.floor(s/60),r=s%60;return m+':'+(d?r.toFixed(1).padStart(4,'0'):String(Math.floor(r)).padStart(2,'0'))}
 /* 플랫폼 기준 점검: 결과 음량·최고점으로 각 서비스가 재생할 때 어떻게 바뀌는지 미리 알려 준다 */
@@ -20841,7 +21203,7 @@ function bGain(){return $('#match').checked&&S.mA?db2l(S.oA.lufs-S.mA.lufs):1}
 function rGain(){return $('#match').checked&&REF&&S.oA?db2l(S.oA.lufs-REF.rA.lufs):1}
 let VS=[];const vOn=x=>(side==='D'||(side==='B'&&!S.pv))&&T[cur]&&x.v===T[cur].res;
 /* Δ 차이: 원본에도 처리 체인과 같은 위상 변화를 준 사본을 만들어 빼야 진짜 바뀐 소리만 남는다 */
-const nSpec=v=>{const mo=v&&v.mo||{},st=!!(S.orig&&S.orig.numberOfChannels===2);return {sw:st&&(mo.mono||Math.abs((mo.width??1)-1)>1e-3||(mo.space||0)>0.05),mono:st&&!!mo.mono,hpf:mo.hpf||0,lpf:mo.lpf||0,linPhase:!!mo.linPhase,preservePhase:!!mo.preservePhase,mbOn:!!(mo.mb&&(mo.mb[0]>1.0001||mo.mb[1]>1.0001||mo.mb[2]>1.0001))}};
+const nSpec=v=>{const mo=v&&v.mo||{},st=!!(S.orig&&S.orig.numberOfChannels===2);return {sw:st&&(mo.mono||Math.abs((mo.width??1)-1)>1e-3||(mo.space||0)>0.05),mono:st&&!!mo.mono,hpf:mo.hpf||0,lpf:mo.lpf||0,linPhase:!!mo.linPhase,preservePhase:!!mo.preservePhase,mbOn:!!(!mo.guard04H&&mo.mb&&(mo.mb[0]>1.0001||mo.mb[1]>1.0001||mo.mb[2]>1.0001))}};
 const nKey=v=>{const s=nSpec(v);return `${s.sw?1:0}:${s.mono?1:0}:${s.hpf}:${s.lpf}:${s.linPhase?1:0}:${s.mbOn?1:0}:${s.preservePhase?1:0}`};
 const curN=()=>{const t=T[cur],v=t&&t.res;return v&&t.nb&&t.nb[nKey(v)]||null};
 async function ensureN(){const t=T[cur],v=t&&t.res;if(!v||curN())return;const s=nSpec(v),k=nKey(v);
@@ -20852,7 +21214,7 @@ let sC=null,gC=null;
 function codecActive(){return CODEC.mode!=='off'&&!!CODEC.buf&&CODEC.forBuf===(S.mbuf||S.orig)}
 function codecClear(resetSel){CODEC.seq++;CODEC.buf=null;CODEC.forBuf=null;CODEC.busy=false;if(resetSel){CODEC.mode='off';if($('#codecAud')){$('#codecAud').value='off';$('#codecAud').classList.remove('on')}}if($('#codecInfo'))$('#codecInfo').hidden=true}
 function gains(){if(!gA)return;const t=AC.currentTime,la=typeof liveActive==='function'&&liveActive(),ca=codecActive()&&!!gC;gA.gain.setTargetAtTime(side==='A'?1:side==='D'&&!gN?-1:0,t,0.012);if(gN)gN.gain.setTargetAtTime(side==='D'?-1:0,t,0.012);for(const x of VS)x.g.gain.setTargetAtTime(vOn(x)&&!la&&!ca?(side==='D'?mGain():bGain()):0,t,0.012);if(gC)gC.gain.setTargetAtTime(ca&&(side==='B'||side==='D')?(side==='D'?mGain():bGain()):0,t,0.012);if(gR)gR.gain.setTargetAtTime(side==='R'?rGain():0,t,0.012);if(gP)gP.gain.setTargetAtTime(side==='B'&&!ca?pvGain():0,t,0.012);if(gL)gL.gain.setTargetAtTime(side==='B'&&la&&!ca?liveGain():0,t,0.012)}
-function startAt(t){
+function startAt(t){S.delta85?.stop();
  if(!AC){AC=new AudioContext();AN=AC.createAnalyser();AN.fftSize=8192;AN.smoothingTimeConstant=0.78;FB=new Float32Array(AN.frequencyBinCount);
   MN=AC.createGain();MN.channelCount=1;MN.channelCountMode='explicit';MN.channelInterpretation='speakers';MN.connect(AC.destination);route()}
  AC.resume();
@@ -21340,7 +21702,7 @@ $('#vRestore').addEventListener('click',()=>{const t=T[cur];if(!t||!t.res)return
 async function setRef(f,silent){
  if(!f)return;busy(true);prog(20,'레퍼런스 곡을 분석하는 중…');
  try{const buf=await decodeFile(f),chs=[];for(let c=0;c<Math.min(2,buf.numberOfChannels);c++)chs.push(buf.getChannelData(c));
-  const r=await job('analyze',{chs:copies(buf),sr:buf.sampleRate});
+  const r=await job('analyze',{studio85:true,chs:copies(buf),sr:buf.sampleRate});
   if(r.a.I<=-69)throw new Error('silent');
   const was=playing,at=pos();if(was)stopPlay(false);
   REF={buf,file:f,name:f.name.replace(/\.[^.]+$/,''),rA:meas(r.a),bands:r.a.bands,rpk:pkCh(chs),dur:buf.duration};
@@ -21476,7 +21838,7 @@ async function masterAll(){
    try{
     applyUI(t.ui||freshTrackUI());
     const buf=i===cur&&S.orig?S.orig:(t.buf||await decodeFile(t.file));
-    if(!t.oA){const r=await job('analyze',{chs:copies(buf),sr:buf.sampleRate});t.oA=meas(r.a)}
+    if(!t.oA){const r=await job('analyze',{studio85:true,chs:copies(buf),sr:buf.sampleRate});t.oA=meas(r.a)}
     if($('#by1').checked&&$('#resAmt')&&+$('#resAmt').value>0&&!t.resBands){try{const rs=await job('scanRes',{chs:copies(buf),sr:buf.sampleRate});t.resBands=rs.bands||[]}catch(e){}}
     const o=opts(t),r=await job('master',{chs:copies(buf),sr:buf.sampleRate,o,origI:t.oA.lufs});
     const v={id:uid(),ui:snapUI(),label:vlabel(o),mA:meas(r.a),rep:r.rep,mo:o,blob:new Blob([wav(r.out,buf.sampleRate,24)])};
@@ -22241,7 +22603,7 @@ function pvSeg(){const D=dur(),L=Math.min(20,D);
 async function runPv(){if(!S.orig||S.op||!$('#pvOn').checked)return;
  const seg=pvSeg(),sr=S.sr,my=++pvSeq,chs=chOf(S.orig,Math.floor(seg.a*sr),Math.floor(seg.b*sr));
  $('#statBox').classList.add('pv');prog(35,`미리 듣기 계산 중 (${tf(seg.a)}~${tf(seg.b)})…`);
- try{const r=await auxJob('preview',{chs,sr,o:opts(),origI:S.oA.lufs},null,'pv');if(my!==pvSeq)return;
+ try{const r=await auxJob('preview',{chs,sr,o:{...opts(),timeline85:{starts:[Math.floor(seg.a*sr)],len:chs[0].length}},origI:S.oA.lufs},null,'pv');if(my!==pvSeq)return;
   const pk=new Float32Array(S.pk.length),stp=S.orig.length/pk.length,sa=Math.floor(seg.a*sr);for(let i=Math.floor(sa/stp),e=Math.min(pk.length,Math.ceil((sa+r.out[0].length)/stp));i<e;i++){let m=0;for(const x of r.out)for(let j=Math.max(0,Math.floor(i*stp)-sa),q=Math.min(x.length,Math.floor((i+1)*stp)-sa);j<q;j++){const v=x[j]<0?-x[j]:x[j];if(v>m)m=v}pk[i]=m}
   const bands=S.oA&&S.oA.bands&&r.segB?S.oA.bands.map((v,k)=>v+(r.a.bands[k]-r.segB[k])):null;
   S.pv={buf:mkBuf(r.out,sr),a:seg.a,b:seg.b,I:r.a.I,segI:r.segI,pk,bands,pa:r.a,sa:r.segA,sb:r.segB};drawWave();drawBal();lvRender();S.loop={a:seg.a,b:seg.b};loopUI();side='B';
@@ -26174,7 +26536,7 @@ async function aiTasteCompare(items,text,locked,signal){
   }
   return y;
  });
- const {result}=await auxJob('taste',{chs,sr,variants,intent,protect,origI:S.oA.lufs},null,null,signal);
+ const {result}=await auxJob('taste',{chs,sr,variants:variants.map(v=>({...v,timeline85:{starts,len}})),intent,protect,origI:S.oA.lufs},null,null,signal);
  if(!result)return null;
  return {items:result.pick?candidates[result.pick]:items.filter(x=>x.locked),pick:result.pick,count:variants.length-1,axes:result.axes};
 }
@@ -26231,7 +26593,7 @@ async function aiSourceProposal(request,text,locked,en,signal){
   let variants;
   try{variants=plans.map(v=>{aiSourceApply(v,source);return opts()})}
   finally{S.aiPreserve=prev;for(const [el,val,on] of saved){el.value=val;el.checked=on}}
-  const {result}=await auxJob('taste',{chs,sr,variants,intent,protect,origI:a.lufs},null,null,signal);
+  const {result}=await auxJob('taste',{chs,sr,variants:variants.map(v=>({...v,timeline85:{starts,len}})),intent,protect,origI:a.lufs},null,null,signal);
   if(result){eq=plans[result.pick];taste={pick:result.pick,count:plans.length-1,axes:result.axes}}
  }
  const level=source||!o.norm?a.lufs:o.target;
@@ -36827,6 +37189,133 @@ function tone360Sample(x0,x1,sp,orb,st){
 const TPC=(()=>{const o=new Float64Array(72);for(let p=1;p<=3;p++){const f=p/4,c=[];let sm=0;for(let k=-11;k<=12;k++){const t=k-f,v=Math.sin(Math.PI*t)/(Math.PI*t)*(0.5+0.5*Math.cos(Math.PI*t/12.5));c.push(v);sm+=v}for(let k=0;k<24;k++)o[(p-1)*24+k]=c[k]/sm}return o})();
 function isp(x,n){const C=TPC;let m=0;for(let p=0;p<72;p+=24){let v=0;for(let k=0;k<24;k++)v+=C[p+k]*x[n-11+k];if(v<0)v=-v;if(v>m)m=v}return m}
 
+/* 04-G · 시험용. 압축 감쇄가 있는 동안에만 작동한다.
+ * 저역은 최초 압축과 회복 구간까지, 버스는 강한 구간을 중심으로 보호한다.
+ * 기존 검출기와 스무딩을 유지하고 실제 감쇄량을 미터로 보낸다. */
+function guardReduction(gr,low){
+ if(!(gr<0))return gr;
+ const d=-gr;
+ return gr+Math.min(low?1.25:0.85,d*(low?0.62:0.48*d/(d+0.65)));
+}
+
+/* 원본의 DC와 초저역을 확인한 중립 체인에서만 기본 저역 필터의 위상 회전을 피한다. */
+function phaseSafe04G(o,q,I,clip){
+ return !!(o.guard04G&&q?.rails===0&&q.dc>=0&&q.dc<.0005&&q.thirds?.[0]<-25&&q.thirds[1]<-23&&
+  clip===0&&I>=-30&&I<=-6&&o.target<=-10&&!o.ig&&!o.trim&&!o.linPhase&&!o.gEq&&!o.geq&&!o.tone&&
+  !o.clubSub&&!o.cmp&&!o.tr&&o.eq.every(v=>v===0)&&!o.peq?.length&&!o.hpf&&!o.lpf&&!o.clean&&!o.ds&&
+  !o.resAmt&&!o.clip&&!o.sat&&!o.air&&!o.lr&&!o.shimmer&&!o.msc&&o.width===1&&!o.mono&&!o.space&&!o.amb&&!o.chorusLift&&!o.mt);
+}
+
+/* 원본 1초 단위 에너지로 조용한 구간 다음의 지속 상승만 찾는다.
+ * 시간표는 렌더와 모니터가 공유한다. 한 번의 강한 타격은 제외한다. */
+function plan04G(x,sr,adaptive=false){
+ const n=Math.floor(x[0].length/sr),e=[],map=new Float32Array(n+1);
+ if(n<9)return map;
+ for(let j=0;j<n;j++){
+  let p=0;
+  for(const c of x)for(let i=j*sr;i<(j+1)*sr;i++)p+=c[i]*c[i];
+  e.push(10*Math.log10(1e-14+p/(sr*x.length)));
+ }
+ const mid=e.slice().sort((a,b)=>a-b)[n>>1];
+ for(let j=4;j+4<=n;j++){
+  const pre=(e[j-4]+e[j-3]+e[j-2]+e[j-1])/4;
+  const floor=Math.min(e[j],e[j+1],e[j+2],e[j+3]);
+  if(pre<-48||floor<Math.max(-38,mid-1)||floor-pre<2||e[j]-e[j-1]<2)continue;
+  const cap=adaptive?Math.max(.34,.42-.014*Math.max(0,floor-pre-4)):.42;
+  const g=Math.pow(10,Math.min(cap,.15*(floor-pre-1))/20)-1;
+  while(j<n&&e[j]>=mid-2.5)map[++j]=g;
+ }
+ return map;
+}
+function section04G(map,sec){
+ const j=Math.floor(sec),f=sec-j;
+ return 1+(map[j]||0)*(1-f)+(map[j+1]||0)*f;
+}
+
+/* 04-H · LR4는 검출 전용. 원 신호에 대역별 이득 차이만 합산한다.
+ * 양 채널의 어택과 고역 비중을 함께 추적해 위상과 좌우 위치를 지킨다. */
+function makeGuard04H(sr){
+ const pole=f=>1-Math.exp(-2*Math.PI*f/sr);
+ const low=pole(140),top=pole(4000),fast=pole(85),slow=pole(2.4),smooth=pole(38);
+ let l=0,r=0,u=0,v=0,f=0,s=0,h=0,z=0,attack=0;
+ return {left:0,right:0,step(x,y,a,b,c){
+  l+=low*(x-l);r+=low*(y-r);u+=top*(x-u);v+=top*(y-v);
+  const hi=x-u,hj=y-v,p=x*x+y*y;
+  f+=fast*(p-f);s+=slow*(p-s);h+=fast*(hi*hi+hj*hj-h);
+  z+=fast*(l*l+r*r-z);
+  const rise=Math.min(1,Math.max(0,(f-1.55*s)/(f+1e-7)*2));
+  const bright=Math.min(1,2*h/(f+1e-7));
+  attack+=smooth*(rise*(1-bright)-attack);
+  // 저역이 이어질 때 감쇄를 완화한다. 추가 증폭과 고역 부스트는 없다.
+  const body=Math.min(1,z/(s+1e-6));
+  const ga=a+(1-a)*(.24*body+.55*attack);
+  const gb=b+(1-b)*(.14+.6*attack);
+  const gc=c+(1-c)*(.14+.45*attack)*(1-bright);
+  this.left=x*gb+l*(ga-gb)+hi*(gc-gb);
+  this.right=y*gb+r*(ga-gb)+hj*(gc-gb);
+ }};
+}
+
+// 고립된 피크의 빠른 회복만 단축한다. 지속 감쇄의 느린 회복은 유지한다.
+function release04H(o,seconds){
+ return o.guard04H&&!o.linPhase&&(!o.limMode||o.limMode==='trans')?seconds*.9:seconds;
+}
+
+// 실험 후보를 동일 조건의 기본 렌더와 대조한다. 전환점이 없는 경우 lift는 생략한다.
+function choose04H(src,base,candidate,target,ceiling){
+ const c=candidate;
+ if(![c.I,c.tp,c.crest,c.lra,c.attackDelta,c.toneChange,c.clip,c.rails].every(Number.isFinite)||
+    c.clip||c.rails||c.tp>ceiling||Math.abs(c.I-target)>.1)return base;
+ if(c.attackDelta>base.attackDelta||c.toneChange>base.toneChange||
+    c.crest<base.crest-.1||Math.abs(c.lra-src.lra)>Math.abs(base.lra-src.lra)+.1)return base;
+ if(Number.isFinite(src.lift)&&(!Number.isFinite(c.lift)||
+    Math.abs(c.lift-src.lift)>Math.abs(base.lift-src.lift)+.1))return base;
+ return c;
+}
+
+// 04-I · 단일 구간만 처리하는 스테레오 연동 피킹 필터. 구간 양끝은 원음으로 복귀한다.
+function makeRepair04I(sr,plan){
+ if(!Array.isArray(plan)||!plan.length)return null;
+ const filters=[];
+ for(const w of plan.slice(0,15)){
+  const {hz,startSec,endSec,cutDb,kind}=w;
+  const broad=kind==='sibilance'||kind==='shimmer'||kind==='mud';
+  if(![hz,startSec,endSec,cutDb].every(Number.isFinite)||hz<200||hz>sr*.42||
+     startSec<0||endSec-startSec<(broad?.24:.5)||cutDb<=0)continue;
+  const start=Math.round(startSec*sr),end=Math.round(endSec*sr);
+  if(filters.some(f=>f.start<end&&start<f.end))continue;
+  const a=10**(-Math.min(1.2,cutDb)/40),w0=2*Math.PI*hz/sr;
+  const alpha=Math.sin(w0)/(2*(broad?(kind==='mud'?1.45:2):18)),norm=1/(1+alpha/a);
+  filters.push({start,end,b0:(1+alpha*a)*norm,b1:-2*Math.cos(w0)*norm,
+   b2:(1-alpha*a)*norm,a2:(1-alpha/a)*norm,l1:0,l2:0,r1:0,r2:0});
+ }
+ if(!filters.length)return null;
+ const fade=.075*sr;
+ let last=-2;
+ return {left:0,right:0,step(l,r,i){
+  this.left=l;this.right=r;
+  for(let k=0;k<filters.length;k++){
+   const f=filters[k];
+   if(i<f.start||i>=f.end)continue;
+   if(i===f.start||i!==last+1)f.l1=f.l2=f.r1=f.r2=0;
+   const x=f.b0*l+f.l1,y=f.b0*r+f.r1;
+   f.l1=f.b1*(l-x)+f.l2;f.l2=f.b2*l-f.a2*x;
+   f.r1=f.b1*(r-y)+f.r2;f.r2=f.b2*r-f.a2*y;
+   const t=Math.min(1,(i-f.start)/fade,(f.end-1-i)/fade),mix=t*t*(3-2*t);
+   this.left=l+(x-l)*mix;this.right=r+(y-r)*mix;
+   break;
+  }
+  last=i;
+ }};
+}
+
+// 미리듣기, 자동 비교, 레벨 보정의 발췌 구간을 원곡 샘플 위치로 환산한다.
+function sourceFrame85(i,timeline){
+ if(!timeline)return i;
+ const j=Math.floor(i/timeline.len);
+ return (timeline.starts[j]??i)+i-j*timeline.len;
+}
+
  function rbj(t,f,Q,g){
   if(t==='byp'||f<=0||f>=sr*0.48)return BYP;
   if(t==='pk')return toneMatchedPk(f,Q,g,sr);
@@ -36968,12 +37457,14 @@ function isp(x,n){const C=TPC;let m=0;for(let p=0;p<72;p+=24){let v=0;for(let k=
  const active={hpf:false,lpf:false,eq:[false,false,false,false,false,false],peq:[false,false,false,false],peqMode:['st','st','st','st'],geq:Array(10).fill(false),gEq:Array(10).fill(false),club:false,teq:Array(10).fill(false),mat:[]};
  function rstBQ(b){b.x1=0;b.x2=0;b.y1=0;b.y2=0}
 
+ let guardH=null,repairI=null;
  function update(o){
   if(!o)return;
   if(P.preservePhase&&!o.preservePhase){
    for(const pair of F.sub)for(const f of pair)rstBQ(f);
    dcX0=dcX1=dcY0=dcY1=0;
   }
+  if(o.repair04I!==P.repair04I)repairI=makeRepair04I(sr,o.repair04I);
   const previousMatch=P.match;
   P=o;
   const origI=isFinite(o.origI)?o.origI:-14,ig=Math.max(-12,Math.min(12,o.ig||0));
@@ -36998,6 +37489,7 @@ function isp(x,n){const C=TPC;let m=0;for(let p=0;p<72;p+=24){let v=0;for(let k=
   const wasTr=trOn,wasMb=mbOn;
   airOn=tAir>1e-4;trOn=!!(o.tr&&(o.tr.a||o.tr.s));mbOn=!!(o.mb&&(o.mb[0]>1.0001||o.mb[1]>1.0001||o.mb[2]>1.0001));cmOn=!!o.cmp;shOn=!!o.shimmer;clOn=!!o.chorusLift;
   if(trOn&&!wasTr){trS.e1=trS.e2=trS.e3=trS.e4=trS.eRef=trS.dc0=trS.dc1=0;trS.g=trS.tg=1;for(let c=0;c<2;c++){rstBQ(F.trHp[c][0]);rstBQ(F.trHp[c][1])}}
+  if(!mbOn||!o.guard04H||o.linPhase)guardH=null;else if(!guardH)guardH=makeGuard04H(sr);
   if(mbOn&&!wasMb){for(let c=0;c<2;c++){const X=F.xo[c];rstBQ(X.ap);for(let j=0;j<2;j++){rstBQ(X.l1[j]);rstBQ(X.h1[j]);rstBQ(X.l2[j]);rstBQ(X.h2[j])}}for(let k=0;k<3;k++){mb[k].e=1e-12;mb[k].s=0;if(k===0)mb[k].s2=0;mb[k].g=1;mb[k].step=0}}
   swOn=!!(o.mono||Math.abs(tWid-1)>1e-3||(o.space||0)>0.05);
   spOn=(o.space||0)>0.05;
@@ -37051,7 +37543,7 @@ function isp(x,n){const C=TPC;let m=0;for(let p=0;p<72;p+=24){let v=0;for(let k=
   const dsWide=o.dsw===true;
   const den0=o.clean>0,den2=o.ds>0,dmx0=o.dynMax?o.dynMax[0]:2,dmx1=o.dynMax?o.dynMax[1]:3,dmx2=o.ds||0;
   const lmP=modeCfg[o.limMode]||modeCfg.trans;
-  const limRf=lmP[0],limRs=lmP[1],lLink=o.limLink==null?1:Math.max(0,Math.min(1,o.limLink));
+  const limRf=release04H(o,lmP[0]),limRs=lmP[1],lLink=o.limLink==null?1:Math.max(0,Math.min(1,o.limLink));
   const ce=db2l((o.tp??-1)-0.15),ceSafe=ce*0.9999,cl=Math.max(0,Math.min(1,(o.clip||0)+lmP[2])),clTop=ce*db2l(Math.max(o.st1||0,2.8*cl+0.5)-2.8*cl),clThr=clTop*db2l(-1.5),clKn=clTop-clThr;
   const trA=o.tr?o.tr.a||0:0,trSv=o.tr?o.tr.s||0:0;
   const cmTh=cmOn?o.cmp.th:-20,cmRa=cmOn?o.cmp.r:1,cmKn=cmOn?(o.cmp.kn??6):6,cmMk=cmOn?(o.cmp.mk||0):0;
@@ -37063,6 +37555,7 @@ function isp(x,n){const C=TPC;let m=0;for(let p=0;p<72;p+=24){let v=0;for(let k=
    sm.sp360+=smP*(tSp360-sm.sp360);sm.orb360+=smP*(tOrb360-sm.orb360);
    let x0=inL[i]*lrL*sm.pre,x1=inR[i]*lrR*sm.pre;
 
+   if(repairI){repairI.step(x0,x1,sourceFrame85(curSample,o.timeline85));x0=repairI.left;x1=repairI.right}
    /* 디지털 쉬머 정리 (순수 동적 5.5~11kHz 쉬머 억제) */
    if(shOn){
     const sb0=F.shBp[0].step(x0),sb1=F.shBp[1].step(x1);
@@ -37164,7 +37657,7 @@ function isp(x,n){const C=TPC;let m=0;for(let p=0;p<72;p+=24){let v=0;for(let k=
 
    /* 버스(글루) 압축 */
    {const g0=gscOn?F.gsc[0][1].step(F.gsc[0][0].step(x0)):x0,g1=gscOn?F.gsc[1][1].step(F.gsc[1][0].step(x1)):x1;gl.e+=gl.a*((g0*g0+g1*g1)*0.5-gl.e)}
-   if((cnt&31)===0){const gr=gc(pw2db(gl.e),glThr,glR,6);gl.s+=(gr<gl.s?gl.aA:gl.aR)*(gr-gl.s);let se=gl.s;if(glAuto){gl.s2+=(gr<gl.s2?gl.aA2:gl.aR2)*(gr-gl.s2);if(gl.s2<se)se=gl.s2}else gl.s2=gl.s;gl.step=(db2l(se+glMkp)-gl.g)/K;if(-se>mPk.glue)mPk.glue=-se}
+   if((cnt&31)===0){const gr=gc(pw2db(gl.e),glThr,glR,6);gl.s+=(gr<gl.s?gl.aA:gl.aR)*(gr-gl.s);let se=gl.s;if(glAuto){gl.s2+=(gr<gl.s2?gl.aA2:gl.aR2)*(gr-gl.s2);if(gl.s2<se)se=gl.s2}else gl.s2=gl.s;if(o.guard04G)se=guardReduction(se,false);gl.step=(db2l(se+glMkp)-gl.g)/K;if(-se>mPk.glue)mPk.glue=-se}
    gl.g+=gl.step;x0*=gl.g;x1*=gl.g;
 
    /* 3밴드 LR4 분할 및 압축 (전 밴드 1:1이면 크로스오버 완전 바이패스) */
@@ -37175,10 +37668,11 @@ function isp(x,n){const C=TPC;let m=0;for(let p=0;p<72;p+=24){let v=0;for(let k=
     for(let k=0;k<3;k++){
      const m=mb[k],left=k===0?lo0:k===1?mi0:hi0,right=k===0?lo1:k===1?mi1:hi1;
      m.e+=m.a*((left*left+right*right)*0.5-m.e);
-     if((cnt&31)===0){const gr=gc(pw2db(m.e),mbThr[k],k===0?mbR0:k===1?mbR1:mbR2,6);m.s+=(gr<m.s?m.aA:m.aR)*(gr-m.s);let se=m.s;if(k===0){m.s2+=(gr<m.s2?m.aA2:m.aR2)*(gr-m.s2);if(m.s2<se)se=m.s2}m.step=(db2l(se+mbMkp[k])-m.g)/K;if(-se>mPk.mb[k])mPk.mb[k]=-se}
+     if((cnt&31)===0){const gr=gc(pw2db(m.e),mbThr[k],k===0?mbR0:k===1?mbR1:mbR2,6);m.s+=(gr<m.s?m.aA:m.aR)*(gr-m.s);let se=m.s;if(k===0){m.s2+=(gr<m.s2?m.aA2:m.aR2)*(gr-m.s2);if(m.s2<se)se=m.s2;if(o.guard04G)se=guardReduction(se,true)}m.step=(db2l(se+mbMkp[k])-m.g)/K;if(-se>mPk.mb[k])mPk.mb[k]=-se}
      m.g+=m.step;
     }
-    x0=lo0*mb[0].g+mi0*mb[1].g+hi0*mb[2].g;x1=lo1*mb[0].g+mi1*mb[1].g+hi1*mb[2].g;
+    if(guardH){guardH.step(x0,x1,mb[0].g,mb[1].g,mb[2].g);x0=guardH.left;x1=guardH.right}
+    else{x0=lo0*mb[0].g+mi0*mb[1].g+hi0*mb[2].g;x1=lo1*mb[0].g+mi1*mb[1].g+hi1*mb[2].g;}
    }
 
    /* 마스터 컴프레서 (m8 + 메이크업 게인) */
@@ -37233,6 +37727,7 @@ function isp(x,n){const C=TPC;let m=0;for(let p=0;p<72;p+=24){let v=0;for(let k=
    }
 
    /* 후렴 다이내믹 리프트 실시간 프리뷰 (분석된 후렴 구간 chorusSecs 우선, 미분석 시 곡 적응 임계값 glThr+0.5dB) */
+   if(o.guard04G&&o.map04G){const g=section04G(o.map04G,sourceFrame85(curSample,o.timeline85)/sr);x0*=g;x1*=g}
    if(clOn||clEnv>1e-4){
     clEnv+=clEnvC*(tgtCl-clEnv);
     if(clEnv>1e-4){
@@ -37407,6 +37902,13 @@ function solveLiveDyn(chs,sr,p){
  const pre=Math.pow(10,(Math.max(-20,Math.min(30,-18-origI))+ig)/20);
  const lrL=p.lrG?p.lrG[0]:1,lrR=p.lrG?p.lrG[1]:1;
  const work=chs.map((x,c)=>{const k=pre*(c?lrR:lrL),y=new Float32Array(n);for(let i=0;i<n;i++)y[i]=x[i]*k;return y});
+ if(p.repair04I?.length){
+  const fx=makeRepair04I(sr,p.repair04I);
+  if(fx)for(let i=0;i<n;i++){
+   fx.step(work[0][i],(work[1]||work[0])[i],sourceFrame85(i,p.timeline85));
+   work[0][i]=fx.left;if(work[1])work[1][i]=fx.right;
+  }
+ }
  if(p.shimmer&&typeof preClean==='function')preClean(work,sr);
  if(p.resAmt>0.01&&Array.isArray(p.resBands)&&p.resBands.length&&typeof applyResNotch==='function')applyResNotch(work,sr,p.resBands,p.resAmt);
  if(p.tr&&(p.tr.a||p.tr.s)&&typeof trans==='function')trans(work,sr,p.tr.a||0,p.tr.s||0);
@@ -37421,7 +37923,7 @@ function solveLiveCal(chs,sr,p){
 }
 
 /* 긴 곡은 활성 구간 초반·중간·후반의 연속 구간만 복사한다. */
-function liveProbe(buf,mom){
+function liveProbe(buf,mom,timeline){
  const sr=buf.sampleRate,n=buf.length,len=Math.round(2*sr);
  const limit=Math.min(n,len*3),starts=[];
  if(n<=limit)starts.push(0);
@@ -37433,6 +37935,7 @@ function liveProbe(buf,mom){
    starts.push(Math.max(0,Math.min(n-len,Math.round(center-len/2))));
   }
  }
+ if(timeline){timeline.starts=starts;timeline.len=len}
  const chs=[];
  for(let c=0;c<Math.min(2,buf.numberOfChannels);c++){
   const x=buf.getChannelData(c),y=new Float32Array(limit);
@@ -37509,8 +38012,8 @@ function refreshLiveLevel(p,delayMs){
     liveLevels.set(buf,{key,db,dyn,target:p.target,norm:p.norm});
     sendLiveParams({...now,levelDb:db,dyn});
    };
-   const chs=liveProbe(buf,S.oA?.mom);
-   w.postMessage({chs,sr:buf.sampleRate,p},chs.map(x=>x.buffer));
+   const timeline85={},chs=liveProbe(buf,S.oA?.mom,timeline85);
+   w.postMessage({chs,sr:buf.sampleRate,p:{...p,timeline85}},chs.map(x=>x.buffer));
    watch=setTimeout(fallback,15000);
   }catch(_){fallback()}
  },waitMs);
@@ -41050,6 +41553,23 @@ albumTone:'Aligns each track’s tonal balance toward the album average so the r
 })();
 
 
+function studioRelease85(en){
+ return {id:'release-85',kind:'update',created:'2026-12-22T02:15:56Z',
+ title:en?'v8.5 · Dynamics and selective cleanup':'v8.5 · 타격감 보호와 구간별 정리',
+ body:en?`Quick and Pro now use gentler gain changes for moderate compression. The low end can sustain between hits. With loudness normalization, glue compression can preserve contrast after quieter passages.
+
+High-frequency cleanup checks for sustained ringing and unusually strong bursts of high-frequency energy. Strong cleanup also checks for low-mid buildup. Short attacks and musical harmonics can be left alone. Manual filters take priority.
+
+In Pro, load a song and find MS-9000 Δ MONITOR under the transport. Switch between INPUT, OUTPUT and Δ DIFF. Find cut jumps to the next correction. With no extra cuts the difference is silent. +18 dB is for listening only.
+
+Compare at equal loudness. Linear phase and dedicated reference matching retain their previous signal paths.`:`퀵 마스터와 프로 마스터링에서 압축을 적당히 걸면 킥의 첫 타격과 베이스의 여운을 보호해요. 음량 맞춤과 글루 압축을 함께 쓰면 조용한 구간 다음에 커지는 부분의 강약을 살려요.
+
+고음 거침 정리를 켜면 특정 주파수가 오래 울리거나 고역이 갑자기 두드러지는 구간을 확인해요. 강하게 설정하면 중저역이 뭉치는 구간도 살펴봐요. 짧은 타격이나 악기 배음으로 보이는 소리는 추가로 깎지 않을 수 있어요.
+
+프로에서 곡을 열면 재생 버튼 아래에 MS-9000 Δ MONITOR가 나타나요. INPUT과 OUTPUT으로 구간 보정 전후를 비교하고, Δ DIFF로 줄어든 소리만 들어보세요. 보정 구간 버튼을 누르면 해당 위치로 이동해요. 추가 보정이 없으면 차이음은 무음이에요. +18 dB는 차이음을 들을 때만 적용돼요.
+
+같은 체감 음량으로 원곡과 비교해 보세요. 직접 설정한 필터를 우선하고, 리니어 페이즈와 별도 레퍼런스 매칭은 기존 방식으로 처리해요.`};
+}
 function studioRelease84(en){
  return {id:'release-84',kind:'update',created:'2026-12-21T15:35:28Z',
  title:en?'v8.4 · Fresh track settings and three reference modes':'v8.4 · 새 곡 설정 초기화와 31대역 레퍼런스 매칭',
@@ -41569,15 +42089,15 @@ footer a:hover{color:var(--bd-gold-hi)}
    if(targetIndex>=0)listBox?.querySelector('details[open]')?.scrollIntoView({block:'start'})
    pending=null
   };
-  const release=studioRelease84(en)
+  const release=studioRelease85(en)
   const load=async()=>{
    if(!offset&&pending===release.id){
     allRows=[release];box.innerHTML='<div id="newsList"></div>';renderRows()
    }
    const result=await api('list',{offset});
    if(!box.isConnected)return
-   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v8\.[34](?:\s|$)/i.test(row.title)))
-   if(!offset)allRows.unshift(release,studioRelease83(en))
+   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v8\.[345](?:\s|$)/i.test(row.title)))
+   if(!offset)allRows.unshift(release,studioRelease84(en),studioRelease83(en))
    box.innerHTML=`<div class="comm-head" style="margin-bottom:10px"><input type="search" id="boardSearch" aria-label="${t('공개 공지 검색','Search public announcements')}" placeholder="${t('공개 공지·업데이트 검색 (로컬 필터)','Search public news (local filter)')}" value="${esc(query)}" style="flex:1;max-width:340px"></div><div id="newsList"></div>`;
    const sEl=q('#boardSearch');if(sEl)sEl.oninput=()=>{query=sEl.value;renderRows()};
    renderRows();
@@ -42004,7 +42524,7 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
 
 
 ;(()=>{
- const key='ms.news.opened.v84',quiet='ms.news.until'
+ const key='ms.news.opened.v85',quiet='ms.news.until'
  const intro=()=>['','#intro'].includes(location.hash)&&!document.querySelector('#pgIntro').hidden
  async function start(){
   if(!intro()||!window.HTMLDialogElement?.prototype.showModal)return
@@ -42015,13 +42535,12 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   dlg.id='msNews';dlg.setAttribute('aria-labelledby','msNewsTitle');dlg.setAttribute('translate','no')
   dlg.innerHTML=`<header><small>MASTER STUDIO　 /　 NEWS</small><button type="button" aria-label="${t('닫기','Close')}" autofocus></button></header>
   <h2 id="msNewsTitle">${t('공지와 업데이트','News & updates')}</h2>
-  <section><small>v8.4　 /　 MASTERING</small>
-   <h3>${t('새 곡은 새 설정으로 시작해요','A fresh start for each track')}</h3>
+  <section><small>v8.5　 /　 MASTERING</small>
+   <h3>${t('킥의 첫 타격과 후렴의 강약을 살려요','Preserve the attack and the lift into a chorus')}</h3>
    <ul>
-    <li>${t('곡을 바꾸면 이전 EQ·톤·레퍼런스가 초기화돼요.','Changing tracks clears the previous EQ, tone and reference.')}</li>
-    <li>${t('31대역 매칭을 원음 보존부터 정밀 매칭까지 3가지 모드로 골라요.','Choose from three 31-band reference modes.')}</li>
-    <li>${t('AI 디렉터에 원곡 음량과 음색을 지켜 달라고 요청해 보세요.','Ask AI Director to retain your original level and tone.')}</li>
-    <li>${t('보고서에서 전후 변화와 비교할 구간을 확인해요.','See what changed and where to listen in the QC report.')}</li>
+    <li>${t('퀵과 프로에서 압축할 때 저음의 여운을 보호해요.','Quick and Pro protect bass sustain during compression.')}</li>
+    <li>${t('고음 거침 정리를 켜면 오래 울리는 주파수를 한 번 더 확인해요.','High-frequency cleanup checks persistent ringing twice.')}</li>
+    <li>${t('프로에서 Δ DIFF로 구간 보정이 줄인 소리만 들어보세요.','Listen to what selective cleanup removed with Δ DIFF in Pro.')}</li>
    </ul>
   </section><nav></nav>
   <a href="#board">${t('게시판에서 자세히 보기','Read the full update')}　→</a>
@@ -42049,7 +42568,7 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   btn.hidden=!support||support.hidden
   btn.onclick=()=>{dlg.close();support.click()}
   dlg.querySelector('header button').onclick=()=>dlg.close()
-  dlg.querySelector(':scope > a').onclick=()=>openPost('release-84')
+  dlg.querySelector(':scope > a').onclick=()=>openPost('release-85')
   dlg.onclick=e=>{
    if(e.target!==dlg)return
    const rect=dlg.getBoundingClientRect()
@@ -42078,6 +42597,179 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
  if(document.readyState==='complete')start()
  else window.addEventListener('load',start,{once:true})
 })()
+
+
+// 구간 보정 전용 모니터. 원본은 공유하고 보정 구간 차이만 별도로 보관한다.
+;(()=>{
+ function makeRepair04I(sr,plan){
+ if(!Array.isArray(plan)||!plan.length)return null;
+ const filters=[];
+ for(const w of plan.slice(0,15)){
+  const {hz,startSec,endSec,cutDb,kind}=w;
+  const broad=kind==='sibilance'||kind==='shimmer'||kind==='mud';
+  if(![hz,startSec,endSec,cutDb].every(Number.isFinite)||hz<200||hz>sr*.42||
+     startSec<0||endSec-startSec<(broad?.24:.5)||cutDb<=0)continue;
+  const start=Math.round(startSec*sr),end=Math.round(endSec*sr);
+  if(filters.some(f=>f.start<end&&start<f.end))continue;
+  const a=10**(-Math.min(1.2,cutDb)/40),w0=2*Math.PI*hz/sr;
+  const alpha=Math.sin(w0)/(2*(broad?(kind==='mud'?1.45:2):18)),norm=1/(1+alpha/a);
+  filters.push({start,end,b0:(1+alpha*a)*norm,b1:-2*Math.cos(w0)*norm,
+   b2:(1-alpha*a)*norm,a2:(1-alpha/a)*norm,l1:0,l2:0,r1:0,r2:0});
+ }
+ if(!filters.length)return null;
+ const fade=.075*sr;
+ let last=-2;
+ return {left:0,right:0,step(l,r,i){
+  this.left=l;this.right=r;
+  for(let k=0;k<filters.length;k++){
+   const f=filters[k];
+   if(i<f.start||i>=f.end)continue;
+   if(i===f.start||i!==last+1)f.l1=f.l2=f.r1=f.r2=0;
+   const x=f.b0*l+f.l1,y=f.b0*r+f.r1;
+   f.l1=f.b1*(l-x)+f.l2;f.l2=f.b2*l-f.a2*x;
+   f.r1=f.b1*(r-y)+f.r2;f.r2=f.b2*r-f.a2*y;
+   const t=Math.min(1,(i-f.start)/fade,(f.end-1-i)/fade),mix=t*t*(3-2*t);
+   this.left=l+(x-l)*mix;this.right=r+(y-r)*mix;
+   break;
+  }
+  last=i;
+ }};
+}
+
+// 미리듣기, 자동 비교, 레벨 보정의 발췌 구간을 원곡 샘플 위치로 환산한다.
+
+ const root=$('#delta85'),get=s=>root.querySelector(s),keys=[...root.querySelectorAll('[data-mode]')];
+ const play=get('#deltaPlay'),seek=get('#deltaSeek'),cue=get('#deltaCue'),amp=get('#deltaBoost'),meter=get('.d85meter span');
+ let ctx,track,notice="",plan=[],signature='',mode=0,boost=false,at=0,started=0,nodes=null,clips=null,raf=0,locked=false,failed=false;
+ const en=()=>document.documentElement.lang==='en',tr=(k,e)=>en()?e:k;
+ const allowed=()=>PWR.on&&!$('#pgMaster').hidden&&S.orig&&!S.blocked&&!S.op&&!locked&&S.oA&&T[cur]?.oA===S.oA;
+ function clock(sec){const n=Math.floor(sec*100);return Math.floor(n/6000)+':'+String(Math.floor(n/100)%60).padStart(2,'0')+'.'+String(n%100).padStart(2,'0')}
+ function position(){return nodes?Math.min(track.duration,at+Math.max(0,ctx.currentTime-started)):at}
+ function draw(){
+  const t=position();
+  seek.value=t;seek.setAttribute('aria-valuetext',clock(t));get('time').textContent=clock(t);
+  const w=plan.find(v=>t>=v.startSec&&t<v.endSec)||plan.find(v=>t<v.startSec)||plan[0];
+  const msg=w?clock(w.startSec)+' – '+clock(w.endSec)+'\n'+(w.hz>=1000?+(w.hz/1000).toFixed(3)+' kHz':w.hz+' Hz')+'  /  −'+w.cutDb.toFixed(2)+' dB':tr('추가 보정 없음 · Δ 무음','NO EXTRA CUT · Δ SILENT');
+  const readout=get('.d85freq');
+  if(readout.textContent!==msg)readout.textContent=msg;
+  if(!nodes){meter.style.width='0';return}
+  nodes.meter.getFloatTimeDomainData(nodes.samples);
+  let peak=0;for(const x of nodes.samples)peak=Math.max(peak,Math.abs(x));
+  meter.style.width=Math.max(0,Math.min(100,100+20*Math.log10(peak+1e-8)*100/60))+'%';
+  raf=requestAnimationFrame(draw);
+ }
+ function paint(){
+  const active=!!nodes;
+  get('[data-d85=label]').textContent=tr('구간 보정 차이음','Selective cleanup');
+  get('[data-d85=mode]').textContent=['INPUT','OUTPUT',boost?'Δ +18 dB':'Δ DIFF'][mode];
+  keys.forEach((b,i)=>{b.setAttribute('aria-pressed',i===mode);b.querySelector('small').textContent=(en()?['Before','After','Removed']:['보정 전','보정 후','차이음'])[i]});
+  play.textContent=active?tr('Ⅱ 일시정지','Ⅱ Pause'):tr('▶ 듣기','▶ Listen');
+  cue.textContent=tr('보정 구간','Find cut')+' · '+plan.length;
+  cue.disabled=!plan.length;amp.disabled=mode!==2||!plan.length;amp.setAttribute('aria-pressed',boost);
+  seek.setAttribute('aria-label',tr('차이음 재생 위치','Monitor position'));
+  get('.d85note').textContent=failed?tr('재생할 수 없어요. 다시 시도해 보세요.','Playback failed. Try again.'):tr('현재 설정의 추가 구간 보정만 비교해요. 최종 마스터는 위의 A/B로 비교하세요. +18 dB는 차이음 듣기에만 적용돼요.','Compare only the extra cleanup at current settings. Use A/B above for the full master. +18 dB affects difference monitoring only.');
+  if(notice&&!failed)get('.d85note').textContent=notice;
+  if(!active)draw();
+ }
+ function stop(reset=false){
+  if(nodes){
+   at=position();const n=nodes;nodes=null;cancelAnimationFrame(raf);
+   if(n.sources[0])n.sources[0].onended=null;
+   const t=ctx.currentTime;n.out.gain.cancelScheduledValues(t);n.out.gain.setTargetAtTime(0,t,.003);
+   for(const source of n.sources)try{source.stop(t+.025)}catch{}
+   setTimeout(()=>n.out.disconnect(),60);
+  }
+  if(reset){resumeSeek=false;at=0;mode=0;boost=false;clips=null}
+  paint();
+ }
+ function refresh(){
+  if(!allowed()){
+   if(nodes||track)stop(true);
+   track=null;signature='';root.hidden=true;return;
+  }
+  const o=opts(),analysis=S.oA.studio85;
+  const next=(o.repair04I||[]).slice().sort((a,b)=>a.startSec-b.startSec);
+  notice='';
+  if(!next.length&&analysis&&(analysis.ring.length||analysis.events.length)){
+   notice=o.clean&&!o.linPhase&&!o.mt?.ref31&&(o.resAmt||o.ds||o.shimmer||o.msc)?
+    tr('기존 필터와 겹치는 추가 보정을 생략했어요. 전체 처리 차이는 위의 Δ로 들어보세요.','Overlapping cleanup was skipped. Use Δ above for the full master difference.'):
+    tr('현재 설정에서 추가 보정이 꺼져 있어요. 전체 처리 차이는 위의 Δ로 들어보세요.','Selective cleanup is inactive at these settings. Use Δ above for the full master difference.');
+  }
+  const key=JSON.stringify(next);
+  if(track!==S.orig||signature!==key){
+   stop(true);track=S.orig;signature=key;plan=next;failed=false;seek.max=track.duration;
+  }
+  root.hidden=false;paint();
+ }
+ function prepare(){
+  if(clips)return;
+  const sr=track.sampleRate,L=track.getChannelData(0),R=track.numberOfChannels>1?track.getChannelData(1):L;
+  clips=plan.map(w=>{
+   const start=Math.round(w.startSec*sr),end=Math.min(L.length,Math.round(w.endSec*sr));
+   const fx=makeRepair04I(sr,[w]);
+   if(!fx||end<=start)return null;
+   const buf=ctx.createBuffer(Math.min(2,track.numberOfChannels),end-start,sr);
+   const a=buf.getChannelData(0),b=buf.numberOfChannels===2?buf.getChannelData(1):null;
+   let peak=0;
+   for(let i=start;i<end;i++){
+    fx.step(L[i],R[i],i);
+    a[i-start]=L[i]-fx.left;if(b)b[i-start]=R[i]-fx.right;
+    peak=Math.max(peak,Math.abs(a[i-start]),b?Math.abs(b[i-start]):0);
+   }
+   return {buf,start:start/sr,end:end/sr,peak};
+  }).filter(Boolean);
+ }
+ function gains(now){
+  if(!nodes)return;
+  const level=boost?Math.min(10**.9,.9/Math.max(.00001,...clips.map(c=>c.peak))):1;
+  const apply=(g,v)=>{if(now)g.gain.value=v;else g.gain.setTargetAtTime(v,ctx.currentTime,.006)};
+  apply(nodes.input,mode===2?0:1);
+  apply(nodes.diff,mode===0?0:mode===1?-1:level);
+ }
+ function begin(){
+  if(!allowed()||nodes||!track||track!==S.orig)return;
+  try{
+   failed=false;
+   if(playing)stopPlay(false);
+   if(at>=track.duration-.005)at=0;
+   if(!ctx||ctx.state==='closed')ctx=new AudioContext();
+   const resume=ctx.resume();prepare();
+   const input=ctx.createGain(),diff=ctx.createGain(),out=ctx.createGain(),meter=ctx.createAnalyser();
+   meter.fftSize=512;input.connect(meter);diff.connect(meter);meter.connect(out);out.connect(ctx.destination);
+   const n=nodes={input,diff,out,meter,samples:new Float32Array(512),sources:[]};
+   resume.catch(()=>{if(nodes===n){failed=true;stop()}});
+   started=ctx.currentTime+.025;
+   out.gain.value=0;out.gain.setTargetAtTime(1,started,.003);gains(true);
+   function add(buf,g,start,offset){
+    const src=ctx.createBufferSource();src.buffer=buf;src.connect(g);n.sources.push(src);src.start(started+start,offset);
+   }
+   add(track,input,0,at);
+   n.sources[0].onended=()=>{if(nodes===n){stop();at=0;paint()}};
+   for(const c of clips)if(at<c.end)add(c.buf,diff,Math.max(0,c.start-at),Math.max(0,at-c.start));
+   paint();draw();
+  }catch{failed=true;stop()}
+ }
+ function move(t,run){if(nodes)stop();at=t;paint();if(run)begin()}
+ keys.forEach((b,i)=>b.onclick=()=>{if(!allowed())return;mode=i;boost=false;gains(false);paint()});
+ amp.onclick=()=>{if(mode!==2||!allowed())return;boost=!boost;gains(false);paint()};
+ play.onclick=()=>{if(nodes)stop();else{refresh();begin()}};
+ cue.onclick=()=>{const t=position(),w=plan.find(v=>v.startSec>t+1.01)||plan[0];if(w)move(Math.max(0,w.startSec-1),true)};
+ let resumeSeek=false;
+ seek.oninput=()=>{const t=+seek.value;if(nodes){resumeSeek=true;stop()}at=t;draw()};
+ seek.onchange=()=>{if(resumeSeek)begin();resumeSeek=false};
+ root.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(/^[123]$/.test(e.key)){e.preventDefault();e.stopPropagation();keys[+e.key-1].click()}
+  if(e.code==='Space')e.stopPropagation();
+ });
+ window.addEventListener('pagehide',()=>stop(true));
+ const observer=new MutationObserver(refresh);
+ observer.observe($('#pwr'),{attributes:true,attributeFilter:['aria-pressed']});
+ observer.observe($('#pgMaster'),{attributes:true,attributeFilter:['hidden']});
+ observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ S.delta85={refresh,stop,busy(on){locked=on;refresh()}};
+ refresh();
+})();
 
 }</script>
 <dialog id="aiConsent" class="aicon" aria-labelledby="aiConT">
