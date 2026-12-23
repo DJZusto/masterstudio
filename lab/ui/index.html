@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MASTER STUDIO® RESTORATION LAB · BETA V0.5</title>
+<title>MASTER STUDIO® RESTORATION LAB · BETA V0.6</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0e14'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='18' fill='%23e8b856'%3ES%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="./lab.css">
 </head>
@@ -36,9 +36,9 @@
 <!-- Master Studio Standard Page Title Strip -->
 <div class="ms-ph">
   <h1>음원 복원</h1>
-  <span class="ms-ph-m">RL-05 · RESTORATION LAB</span>
-  <span class="ms-ph-ver">BETA V0.5 · ISOLATED RESEARCH ENGINE</span>
-  <p>AI 음원의 결함을 정밀 계측하고, 원곡 음색과 타격감을 지키며 적응형 DSP·이중 ONNX로 복원합니다.</p>
+  <span class="ms-ph-m">RL-05 MK II · RESTORATION LAB</span>
+  <span class="ms-ph-ver">BETA V0.6 · ISOLATED PRECISION ENGINE</span>
+  <p>AI 음원의 국소 결함을 정밀 계측하고, 원곡 음색과 타격감을 지키며 시간·주파수 제한 복원과 자동 롤백으로 복원합니다.</p>
 </div>
 
 <div class="lab-app">
@@ -53,11 +53,11 @@
       <div class="lab-brand">
         <div class="rl-plate">
           <span class="rl-plate-k">MASTER STUDIO® · PRECISION ACOUSTIC RESTORATION</span>
-          <h2>RL-05 <span>RESTORATION ENGINE</span></h2>
+          <h2>RL-05 <span>RESTORATION ENGINE V0.6</span></h2>
         </div>
         <div class="rl-spec-badge">
-          <b>DUAL ONNX · SPECNET-V2 + VOCALSEP-MINI</b>
-          <small>ADAPTIVE DSP · NEURAL SBR · QUALITY GATE · 100% ON-DEVICE</small>
+          <b>RL-07D~G PRECISION · RL-08 AUTO-ROLLBACK</b>
+          <small>ADAPTIVE DSP · DUAL ONNX · QUALITY GATE · 100% ON-DEVICE</small>
         </div>
       </div>
       <div class="lab-status-bar" aria-live="polite">
@@ -234,23 +234,16 @@
           </section>
         </div>
 
-        <!-- D01-D12 Defect Detection Evidence Board + RL-07D~G / RL-08A~C Precision Cue Inspector -->
-        <section class="lab-card" aria-labelledby="hDefects">
+        <!-- 08: Promoted Precision Cue Inspector (RL-07D~G · RL-08A~C) -->
+        <section class="lab-card rl-prec-bay" id="precisionCueWrap" aria-labelledby="hPrecision">
           <div class="lab-ch">
-            <h2 id="hDefects"><span class="rl-num">08</span>DEFECT CANDIDATES (D01–D12 · HEURISTIC CONFIDENCE)</h2>
-            <span class="lab-pill" id="defectSummaryBadge">0 DETECTED</span>
-          </div>
-          <p class="lab-disclaimer">결함 검출은 관측된 음향 이상만 보고하며 AI 생성 여부를 판정하지 않아요. 근거 부족 시 UNKNOWN, 스템 의존(D06·D11) 및 실험(D05)은 자동 보정을 차단해요.</p>
-          <div class="lab-defects" id="defectGrid"></div>
-
-          <div class="rl-prec-wrap" id="precisionCueWrap" aria-labelledby="hPrecision">
-            <div class="rl-prec-hd">
-              <h3 id="hPrecision">PRECISION CUE INSPECTOR <span>RL-07D~G · RL-08A~C</span></h3>
-              <div class="lab-player-flags">
-                <span class="lab-pill" id="precisionBadge">0 CUES</span>
-                <button type="button" class="lab-btn teal sm" id="btnPrecisionRepair" disabled>국소 안전 복원 (자동 롤백)</button>
-              </div>
+            <h2 id="hPrecision"><span class="rl-num">08</span>PRECISION CUE INSPECTOR · RL-07D~G / RL-08A~C</h2>
+            <div class="lab-player-flags">
+              <span class="lab-pill" id="precisionBadge">0 CUES</span>
+              <button type="button" class="lab-btn teal sm" id="btnPrecisionRepair" disabled>국소 안전 복원 (자동 롤백)</button>
             </div>
+          </div>
+          <div class="rl-prec-wrap">
             <p class="rl-prec-note">원본 파형을 바꾸지 않고 국소 이상 구간만 찾아 표시해요. 먼저 <b>구간 반복 듣기</b>로 직접 확인한 뒤, 자동 복원 가능 항목만 필요 시 국소 안전 복원(구간 외 0샘플 변형 · 원음 손상 시 자동 롤백)을 실행하세요.</p>
             <div class="rl-prec-list" id="precisionCueList">
               <div class="rl-prec-empty">음원을 분석하면 정밀 구간 청취 후보가 여기에 표시돼요.</div>
@@ -258,10 +251,20 @@
           </div>
         </section>
 
-        <!-- Listening Evaluation Form + Phase 5 Neural Runtime Readiness -->
+        <!-- 09: D01-D12 Defect Detection Evidence Board -->
+        <section class="lab-card" aria-labelledby="hDefects">
+          <div class="lab-ch">
+            <h2 id="hDefects"><span class="rl-num">09</span>DEFECT CANDIDATES (D01–D12 · HEURISTIC CONFIDENCE)</h2>
+            <span class="lab-pill" id="defectSummaryBadge">0 DETECTED</span>
+          </div>
+          <p class="lab-disclaimer">결함 검출은 관측된 음향 이상만 보고하며 AI 생성 여부를 판정하지 않아요. 근거 부족 시 UNKNOWN, 스템 의존(D06·D11) 및 실험(D05)은 자동 보정을 차단해요.</p>
+          <div class="lab-defects" id="defectGrid"></div>
+        </section>
+
+        <!-- 10 Listening Evaluation Form + 11 Phase 5 Neural Runtime Readiness -->
         <div class="lab-two">
           <section class="lab-card" aria-labelledby="hEval">
-            <div class="lab-ch"><h2 id="hEval"><span class="rl-num">09</span>LISTENING EVALUATION LOG</h2><button type="button" class="lab-btn ghost sm" id="btnSaveEval">평가 기록 추가</button></div>
+            <div class="lab-ch"><h2 id="hEval"><span class="rl-num">10</span>LISTENING EVALUATION LOG</h2><button type="button" class="lab-btn ghost sm" id="btnSaveEval">평가 기록 추가</button></div>
             <div class="lab-eval-grid" id="evalForm">
               <label>보컬 자연스러움<select data-ev="vocal"><option value="0">0 (동일)</option><option value="1">+1 개선</option><option value="2">+2 뚜렷한 개선</option><option value="-1">-1 저하</option><option value="-2">-2 심한 저하</option></select></label>
               <label>악기 질감<select data-ev="instrument"><option value="0">0 (동일)</option><option value="1">+1 개선</option><option value="2">+2 뚜렷한 개선</option><option value="-1">-1 저하</option><option value="-2">-2 심한 저하</option></select></label>
@@ -279,7 +282,7 @@
 
           <section class="lab-card" aria-labelledby="hNeural">
             <div class="lab-ch">
-              <h2 id="hNeural"><span class="rl-num">10</span>NEURAL RUNTIME</h2>
+              <h2 id="hNeural"><span class="rl-num">11</span>NEURAL RUNTIME</h2>
               <div class="lab-player-flags">
                 <button type="button" class="lab-btn ghost sm" id="btnRunBench">로컬 연산 벤치마크</button>
                 <span class="lab-pill" id="runtimeBadge">PROBING…</span>
@@ -300,7 +303,7 @@
 
     <!-- Engraved Studio Chassis Footer -->
     <footer class="rl-foot">
-      <span>MODEL RL-05 · SERIAL Nº 0501</span>
+      <span>MODEL RL-05 MK II · SERIAL Nº 0601</span>
       <em>Master Studio Restoration Lab</em>
       <span>BY ZUSTO · MADE FOR MASTER STUDIO</span>
     </footer>

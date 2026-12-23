@@ -1404,3 +1404,362 @@ canvas {
   .lab-togs { margin-left: 0; }
   .ms-top-meta { display: none; }
 }
+
+
+/* ==========================================================================
+   15. RL-05 MK II — MATTE-BLACK ANODIZED STUDIO OUTBOARD HARDWARE EDITION
+   Approved black real-hardware direction (restoration-02):
+   - Neutral brushed black anodized 19-inch rack chassis & machined mounting ears
+   - Zero wood tone · Zero fake meters/power · Zero commercial brand names
+   - Sticky left control rack + single-row 1U top-LED monitor controller + knurled 1U faders
+   ========================================================================== */
+
+/* 19-inch Matte-Black Brushed Anodized Rack Chassis & Machined Rack Ears */
+.rl-chassis {
+  padding: 16px 32px 20px;
+  border-radius: 9px;
+  border: 1px solid #303238;
+  background:
+    var(--rl-grain),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .028) 0, transparent 1px, rgba(0, 0, 0, .22) 2px, transparent 3px),
+    linear-gradient(108deg, rgba(255, 255, 255, .035) 0%, transparent 28%, rgba(255, 255, 255, .045) 48%, transparent 72%, rgba(0, 0, 0, .18) 100%),
+    linear-gradient(180deg, #1b1c20 0%, #121316 44%, #0a0b0e 100%);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, .20),
+    inset 0 -2px #000,
+    inset 18px 0 0 #0f1013,
+    inset -18px 0 0 #0f1013,
+    inset 19px 0 0 #2b2d33,
+    inset -19px 0 0 #2b2d33,
+    0 24px 58px rgba(0, 0, 0, .86);
+}
+
+/* Machined 19-inch Rack Ear Mounting Slots */
+.rl-chassis::before,
+.rl-chassis::after {
+  content: "";
+  position: absolute;
+  top: 34px;
+  bottom: 34px;
+  width: 8px;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      #040506 0 12px,
+      rgba(255, 255, 255, .15) 12px 13px,
+      transparent 13px 68px
+    );
+  opacity: .8;
+}
+.rl-chassis::before { left: 5px; border-radius: 4px; }
+.rl-chassis::after { right: 5px; border-radius: 4px; }
+
+.rl-screw.tl { top: 10px; left: 3px; }
+.rl-screw.tr { top: 10px; right: 3px; }
+.rl-screw.bl { bottom: 10px; left: 3px; }
+.rl-screw.br { bottom: 10px; right: 3px; }
+
+/* Signature Brushed Black-Titanium Faceplate Header + Recessed Smoked OLED Bar */
+.lab-top {
+  padding: 14px 20px;
+  border-radius: 5px;
+  border: 1px solid #262930;
+  background:
+    var(--rl-grain),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0, transparent 1px, rgba(0, 0, 0, .25) 2px, transparent 3px),
+    linear-gradient(110deg, rgba(0, 0, 0, .25) 0%, transparent 25%, rgba(255, 255, 255, .05) 48%, transparent 70%, rgba(0, 0, 0, .3) 100%),
+    linear-gradient(180deg, #21242a 0%, #15171c 50%, #0d0f13 100%);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, .24),
+    inset 0 -2px #040506,
+    inset 4px 0 var(--rl-amber),
+    0 6px 18px rgba(0, 0, 0, .72);
+}
+.lab-brand h2 {
+  font-size: 18px;
+  letter-spacing: .1em;
+}
+.rl-spec-badge {
+  background: linear-gradient(180deg, #06080a, #0b0f13);
+  border-color: #2c4a4f;
+  box-shadow: inset 0 2px 6px #000000ee, 0 1px 0 rgba(255, 255, 255, .1);
+}
+.lab-status-bar {
+  background: linear-gradient(180deg, #050709, #0a0d11);
+  border-color: #2d343e;
+  box-shadow: inset 0 2px 7px #000000f0, 0 1px 0 rgba(255, 255, 255, .08);
+}
+
+/* Sticky Left Control Rack on Desktop (Eliminates Bottom-Left Dead Void) */
+@media (min-width: 1221px) {
+  .lab-controls {
+    position: sticky;
+    top: 68px;
+    align-self: start;
+  }
+}
+
+/* Matte-Black Anodized Modular Hardware Bays (.lab-card) */
+.lab-card {
+  border: 1px solid #07080a;
+  border-radius: 5px;
+  background:
+    var(--rl-grain),
+    linear-gradient(180deg, #1b1d22 0%, #111317 100%);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, .16),
+    inset 0 -1px #000,
+    0 1px 0 #2b2e36,
+    0 8px 20px rgba(0, 0, 0, .65);
+}
+.lab-ch {
+  background: linear-gradient(180deg, #25272e 0%, #17191e 100%);
+  border-bottom: 1px solid #060709;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .18), 0 1px 0 rgba(255, 255, 255, .06);
+}
+.rl-num {
+  background: linear-gradient(180deg, #08090c, #111318);
+  border-color: #3e424d;
+  color: var(--rl-amber-hi);
+  text-shadow: 0 0 8px rgba(232, 184, 86, .35);
+}
+
+/* Bay 02: Machined 1U Fader Tracks & Knurled Metallic Caps + Petrol-Black ONNX Bay */
+.lab-modules {
+  background: #08090c;
+  border-color: #24272f;
+}
+.lab-mod {
+  padding: 7px 9px;
+  background: linear-gradient(180deg, #1e2026 0%, #131519 100%);
+  border-color: #262932;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .11), 0 2px 4px rgba(0, 0, 0, .7);
+}
+.lab-mod.neural {
+  background: linear-gradient(180deg, #112429 0%, #0a161a 100%);
+  border-color: #214e55;
+  box-shadow: inset 0 1px rgba(142, 242, 232, .16), inset 2px 0 var(--rl-teal), 0 2px 5px rgba(0, 0, 0, .75);
+}
+.lab-mod input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 72px;
+  height: 16px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .20) 0 1px, transparent 1px 17px) center / 100% 9px no-repeat,
+    linear-gradient(180deg, #040507, #0d0f13) center / 100% 5px no-repeat;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.lab-mod input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 16px;
+  border-radius: 2px;
+  border: 1px solid #07080a;
+  background:
+    linear-gradient(90deg, #868b96 0%, #e6e9ef 34%, #52565f 50%, #d8dce3 68%, #737882 100%);
+  box-shadow: inset 0 1px #fff, 0 2px 4px #000;
+}
+.lab-mod output {
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: #06070a;
+  border: 1px solid #282c36;
+  color: #ece8df;
+  font: 700 10.5px/1.2 var(--ms-mono);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bay 04: Broadcast/Mastering Desk Monitor Controller with Sculpted Top-LED Source Keys */
+.lab-player {
+  background:
+    var(--rl-grain),
+    linear-gradient(180deg, #1f2127 0%, #14161a 54%, #0f1115 100%);
+  border-color: #2b2e37;
+}
+.lab-player #playTime {
+  background: #140706;
+  border-color: #662620;
+  color: #ff8c7a;
+  text-shadow: 0 0 8px rgba(255, 110, 88, .42);
+  letter-spacing: .09em;
+}
+.lab-seg {
+  padding: 4px;
+  border-radius: 5px;
+  background: #07080b;
+  border: 1px solid #262932;
+  box-shadow: var(--rl-recess);
+}
+.lab-seg button {
+  position: relative;
+  padding: 8px 9px 5px;
+  font-size: 11px;
+  border-radius: 3px;
+  border: 1px solid #16181e;
+  background: linear-gradient(180deg, #2a2d34 0%, #1c1e24 100%);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .16), 0 1px 2px #000a;
+  color: #d4d7de;
+  transition: filter .12s, background .12s;
+}
+.lab-seg button::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 24%;
+  right: 24%;
+  height: 2.5px;
+  border-radius: 2px;
+  background: #3e424c;
+}
+.lab-seg button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #382b13 0%, #221a0b 100%);
+  border-color: #a87b29;
+  color: var(--rl-amber-hi);
+  box-shadow: inset 0 1px #ffe09444, 0 0 12px rgba(232, 184, 86, .2);
+}
+.lab-seg button[aria-pressed="true"]::before {
+  background: var(--rl-amber-hi);
+  box-shadow: 0 0 8px rgba(255, 215, 120, .85);
+}
+.lab-seg button[data-src="A"][aria-pressed="true"] {
+  background: linear-gradient(180deg, #2b2f38 0%, #1b1e25 100%);
+  border-color: #7c8599;
+  color: #f6f8fb;
+}
+.lab-seg button[data-src="A"][aria-pressed="true"]::before {
+  background: #e4ecff;
+  box-shadow: 0 0 8px rgba(210, 226, 255, .85);
+}
+.lab-seg button[data-src="DIFF"][aria-pressed="true"] {
+  background: linear-gradient(180deg, #0f3036 0%, #081e22 100%);
+  border-color: #369c94;
+  color: var(--rl-teal-hi);
+}
+.lab-seg button[data-src="DIFF"][aria-pressed="true"]::before {
+  background: var(--rl-teal-hi);
+  box-shadow: 0 0 8px rgba(120, 245, 232, .85);
+}
+.lab-togs { gap: 5px; }
+.lab-chk span { padding: 4px 8px; font-size: 11px; }
+
+/* Bay 05: Laboratory CRT Glass Scope Hoods */
+.rl-scope-glass {
+  position: relative;
+  border-radius: 5px;
+  border: 1px solid #2b2f39;
+  background: #050608;
+  box-shadow:
+    inset 0 3px 12px #000000f5,
+    inset 0 0 0 1px #020304,
+    0 1px 0 rgba(255, 255, 255, .12);
+  overflow: hidden;
+}
+.rl-scope-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .05) 0%, transparent 18%, transparent 86%, rgba(0, 0, 0, .28) 100%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .016) 0 1px, transparent 1px 3px);
+}
+
+/* Bay 06 & 07: Laboratory Ledger Telemetry + Annunciator Lamp Quality Gate */
+.lab-tbl th {
+  background: #0a0b0e;
+  color: #aeb3be;
+  border-bottom: 1px solid #272b34;
+}
+.lab-tbl tr:nth-child(even) td {
+  background: rgba(255, 255, 255, .018);
+}
+
+/* Bay 08: Promoted Precision Cue Inspector (Dedicated Matte-Black Petrol Hardware Bay) */
+.rl-prec-bay {
+  border-color: #1f4b52;
+  background:
+    var(--rl-grain),
+    linear-gradient(180deg, #132126 0%, #0d1519 55%, #0a1013 100%);
+  box-shadow:
+    inset 0 1px rgba(157, 244, 234, .22),
+    inset 3px 0 var(--rl-teal),
+    0 8px 22px rgba(0, 0, 0, .72);
+}
+.rl-prec-bay .lab-ch {
+  background: linear-gradient(180deg, #173138 0%, #0f2025 100%);
+  border-bottom-color: #081519;
+}
+.rl-prec-wrap {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.rl-prec-item {
+  background: linear-gradient(180deg, #0b0f13 0%, #070a0d 100%);
+  border: 1px solid #24333d;
+  border-left: 3px solid var(--rl-amber);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .06), 0 2px 6px rgba(0, 0, 0, .65);
+}
+.rl-prec-item.repairable {
+  border-left-color: var(--rl-teal);
+}
+.rl-cue-time {
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: #171207;
+  border: 1px solid #6b4f1b;
+  color: var(--rl-amber-hi);
+  font: 700 10.5px/1.2 var(--ms-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bay 09: D01-D12 Cards (High-Signal Detected Emphasis + Calm Clear Cards) */
+.lab-def {
+  background: linear-gradient(180deg, #16181d, #0f1115);
+  border-color: #242730;
+}
+.lab-def:not(.detected):not(.unknown) { opacity: .76; }
+.lab-def:not(.detected):not(.unknown):hover { opacity: 1; }
+.lab-def.detected {
+  background: linear-gradient(180deg, #21190d 0%, #141009 100%);
+  border-color: #8f6722;
+  box-shadow: inset 0 1px rgba(255, 217, 136, .18), inset 3px 0 var(--rl-amber), 0 4px 12px rgba(0, 0, 0, .65);
+}
+.lab-def-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: #171207;
+  border: 1px solid #72541d;
+  color: var(--rl-amber-hi);
+  font: 700 10.5px/1.2 var(--ms-mono);
+}
+
+/* Responsive Rack Ear Collapse & Mobile Header Wrap */
+@media (max-width: 960px) {
+  .rl-chassis {
+    padding: 14px 14px 18px;
+    box-shadow: inset 0 1px rgba(255, 255, 255, .18), inset 0 -2px #000, 0 16px 40px rgba(0, 0, 0, .78);
+  }
+  .rl-chassis::before,
+  .rl-chassis::after {
+    display: none;
+  }
+  .rl-screw.tl { left: 8px; }
+  .rl-screw.tr { right: 8px; }
+  .rl-screw.bl { left: 8px; }
+  .rl-screw.br { right: 8px; }
+}
+@media (max-width: 560px) {
+  .rl-chassis { padding: 22px 10px 14px; }
+  .lab-ch h2 { white-space: normal; overflow: visible; line-height: 1.3; }
+}

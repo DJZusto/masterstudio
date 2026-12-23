@@ -726,7 +726,7 @@ function renderPrecisionCues() {
         <div class="rl-prec-meta">
           <span>${c.cueId}</span>
           <span>${c.kind}</span>
-          <span>${fmtTime(c.startSec)} – ${fmtTime(c.endSec)}</span>
+          <span class="rl-cue-time">${fmtTime(c.startSec)} – ${fmtTime(c.endSec)}</span>
           ${tag}
         </div>
         <p class="rl-prec-prompt">${c.prompt}</p>
