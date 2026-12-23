@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MASTER STUDIO® RESTORATION LAB · BETA V0.6</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0e14'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='18' fill='%23e8b856'%3ES%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="./lab.css?v=066">
+<link rel="stylesheet" href="./lab.css?v=067">
 </head>
 <body>
 
@@ -239,9 +239,9 @@
           </details>
         </section>
 
-        <!-- STEP 3: Save & Reports -->
+        <!-- STEP 3: Save, Direct Mastering Handoff & Reports -->
         <section class="lab-card" aria-labelledby="hExport">
-          <div class="lab-ch"><h2 id="hExport"><span class="rl-step-tag">STEP 3</span>복원 파일 저장</h2></div>
+          <div class="lab-ch"><h2 id="hExport"><span class="rl-step-tag">STEP 3</span>저장 · 마스터링 연동</h2></div>
           <div class="lab-export-row">
             <select id="wavFmt" aria-label="WAV 출력 비트 심도">
               <option value="pcm24">WAV 24-bit (추천)</option>
@@ -249,6 +249,13 @@
               <option value="pcm16">WAV 16-bit PCM</option>
             </select>
             <button type="button" class="lab-btn pri" id="btnExportWav" disabled>복원 WAV 저장</button>
+          </div>
+          <div class="rl-handoff-box">
+            <span class="rl-handoff-lbl">복원 완료 음원 → 바로 마스터링 (24-bit 무손실 전송)</span>
+            <div class="rl-handoff-row">
+              <button type="button" class="lab-btn teal sm" id="btnSendQuick" disabled>⚡ 퀵 마스터로</button>
+              <button type="button" class="lab-btn sm" id="btnSendPro" disabled>🎛 프로 마스터링으로</button>
+            </div>
           </div>
           <div class="rl-export-sub">
             <button type="button" class="lab-btn ghost sm" id="btnExportJson" disabled>분석 JSON</button>
@@ -271,7 +278,7 @@
             </div>
           </div>
           <div class="lab-transport">
-            <button type="button" class="lab-btn" id="btnPlay" disabled>▶ 재생</button>
+            <button type="button" class="lab-btn" id="btnPlay" title="재생 / 일시정지 (Space)" aria-keyshortcuts="Space" disabled>▶ 재생</button>
             <div class="lab-seg" role="group" aria-label="비교 소스 선택" id="abGroup">
               <button type="button" data-src="A" aria-pressed="true" disabled>A 원본</button>
               <button type="button" data-src="B" aria-pressed="false" disabled>B 복원본</button>
@@ -446,6 +453,6 @@
     </footer>
   </div>
 </div>
-<script type="module" src="./lab.js?v=066"></script>
+<script type="module" src="./lab.js?v=067"></script>
 </body>
 </html>

@@ -89,7 +89,7 @@ function setBusy(on) {
 
 function ensureWorker() {
   if (state.worker) return state.worker;
-  const url = new URL('../workers/restoration-worker.mjs?v=066', import.meta.url);
+  const url = new URL('../workers/restoration-worker.mjs?v=067', import.meta.url);
   state.worker = new Worker(url, { type: 'module' });
   return state.worker;
 }
@@ -146,7 +146,7 @@ function durationSec() {
 
 function curPlaySec() {
   if (!state.playing || !state.ac) return state.offsetSec;
-  const elapsed = state.ac.currentTime - state.startTime;
+  const elapsed = Math.max(0, state.ac.currentTime - state.startTime);
   if (state.loop) {
     const len = Math.max(0.05, state.loop.b - state.loop.a);
     return state.loop.a + ((state.offsetSec - state.loop.a + elapsed) % len + len) % len;
@@ -190,6 +190,25 @@ function resolvedSourceKey() {
   return state.srcKey;
 }
 
+function buildExactDiffChannels() {
+  if (!state.origChannels || !state.restChannels) return null;
+  const bMatch = loudnessMatchGain('B');
+  const nc = Math.min(state.origChannels.length, state.restChannels.length);
+  const len = Math.min(state.origChannels[0].length, state.restChannels[0].length);
+  const out = [];
+  for (let c = 0; c < nc; c++) {
+    const a = state.origChannels[c];
+    const b = state.restChannels[c];
+    const d = new Float32Array(len);
+    for (let i = 0; i < len; i++) {
+      const v = b[i] * bMatch - a[i];
+      d[i] = v > 1 ? 1 : v < -1 ? -1 : v;
+    }
+    out.push(d);
+  }
+  return out;
+}
+
 function updatePlayerGains() {
   const key = resolvedSourceKey();
   const bMatch = loudnessMatchGain('B');
@@ -200,17 +219,12 @@ function updatePlayerGains() {
     const t = state.ac.currentTime;
     const setG = (g, val) => { if (g) g.gain.setTargetAtTime(val, t, 0.012); };
 
-    if (key === 'DIFF' && state.nodes.gains.A && state.nodes.gains.B) {
-      setG(state.nodes.gains.A, -1.0);
-      setG(state.nodes.gains.B, bMatch);
-      setG(state.nodes.gains.C, 0);
-      setG(state.nodes.gains.D, 0);
-    } else {
-      setG(state.nodes.gains.A, key === 'A' ? 1.0 : 0);
-      setG(state.nodes.gains.B, key === 'B' ? bMatch : 0);
-      setG(state.nodes.gains.C, key === 'C' ? cMatch : 0);
-      setG(state.nodes.gains.D, key === 'D' ? dMatch : 0);
-    }
+    // Use dedicated sample-exact pre-computed DIFF buffer (zero comb-filter/phase doubling!)
+    setG(state.nodes.gains.A, key === 'A' ? 1.0 : 0);
+    setG(state.nodes.gains.B, key === 'B' ? bMatch : 0);
+    setG(state.nodes.gains.C, key === 'C' ? cMatch : 0);
+    setG(state.nodes.gains.D, key === 'D' ? dMatch : 0);
+    setG(state.nodes.gains.DIFF, key === 'DIFF' ? 1.0 : 0);
   }
 
   const refI = state.slotLufs.A ?? state.initialAnalysis?.analysis?.dynamics?.integratedLufs;
@@ -256,26 +270,33 @@ function startAudio() {
   if (lp && (pos < lp.a || pos >= lp.b)) pos = lp.a;
   if (pos >= durationSec() - 0.02) pos = lp ? lp.a : 0;
 
-  const attach = (k, chs) => {
-    if (!chs) return;
+  // Pre-build ALL AudioBuffers BEFORE calling .start() so A/B/C/D/DIFF launch on the EXACT same sample clock!
+  const entries = [
+    ['A', state.origChannels],
+    ['B', state.restChannels],
+    ['C', state.cChannels],
+    ['D', state.dChannels],
+    ['DIFF', buildExactDiffChannels()],
+  ];
+  const prepared = [];
+  for (const [k, chs] of entries) {
+    if (!chs) continue;
     const s = ac.createBufferSource();
     s.buffer = toAudioBuffer(ac, chs, state.sr);
     if (lp) { s.loop = true; s.loopStart = lp.a; s.loopEnd = lp.b; }
     const g = ac.createGain();
     g.gain.value = 0;
     s.connect(g).connect(masterOut);
-    s.start(0, pos);
     sources[k] = s;
     gains[k] = g;
-  };
-  attach('A', state.origChannels);
-  attach('B', state.restChannels);
-  attach('C', state.cChannels);
-  attach('D', state.dChannels);
+    prepared.push(s);
+  }
+  const tStart = ac.currentTime + 0.025;
+  for (const s of prepared) s.start(tStart, pos);
 
   state.nodes = { masterOut, sources, gains };
   state.offsetSec = pos;
-  state.startTime = ac.currentTime;
+  state.startTime = tStart;
   state.playing = true;
   updatePlayerGains();
   $('#btnPlay').textContent = 'Ⅱ 일시정지';
@@ -327,7 +348,10 @@ function syncAbButtons() {
     b.disabled = m !== 'orig' && !hasB;
     b.setAttribute('aria-pressed', state.specMode === m);
   });
-  $('#btnExportWav').disabled = !hasB || state.isPreviewOnly;
+  const canExportFull = hasB && !state.isPreviewOnly;
+  $('#btnExportWav').disabled = !canExportFull;
+  if ($('#btnSendQuick')) $('#btnSendQuick').disabled = !canExportFull;
+  if ($('#btnSendPro')) $('#btnSendPro').disabled = !canExportFull;
   $('#btnExportJson').disabled = !state.initialAnalysis;
   $('#btnExportMd').disabled = !state.initialAnalysis;
   updateWorkflowSteps();
@@ -1439,7 +1463,29 @@ $$('#abGroup button').forEach(btn => btn.addEventListener('click', () => {
   syncAbButtons();
   updatePlayerGains();
 }));
-$('#chkMatch').addEventListener('change', updatePlayerGains);
+$('#chkMatch').addEventListener('change', () => {
+  if (state.playing && state.srcKey === 'DIFF') {
+    const p = curPlaySec();
+    stopAudio(false);
+    state.offsetSec = p;
+    startAudio();
+  } else {
+    updatePlayerGains();
+  }
+});
+
+// Spacebar global Play / Pause shortcut (ignores text inputs so typing stays natural)
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space' || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  const el = e.target;
+  const tag = el?.tagName;
+  if (tag === 'TEXTAREA' || tag === 'SELECT' || el?.isContentEditable) return;
+  if (tag === 'INPUT' && !['checkbox', 'radio', 'range', 'button'].includes(el.type)) return;
+  if (!state.origChannels) return;
+  e.preventDefault();
+  if (state.playing) stopAudio(false);
+  else startAudio();
+});
 $('#chkMono').addEventListener('change', () => {
   if (state.playing) { const p = curPlaySec(); stopAudio(false); state.offsetSec = p; startAudio(); }
 });
@@ -1498,6 +1544,51 @@ cvWave.addEventListener('pointerup', e => {
     drawWaveform();
   }
 });
+
+// Direct Lossless Handoff to Master Studio Quick Master / Pro Mastering via shared IndexedDB ('masterroom')
+async function sendRestoredToStudio(target = 'quick') {
+  if (!state.restChannels || state.isPreviewOnly) return;
+  const targetHash = target === 'master' ? 'master' : 'quick';
+  const btnQ = $('#btnSendQuick');
+  const btnP = $('#btnSendPro');
+  if (btnQ) btnQ.disabled = true;
+  if (btnP) btnP.disabled = true;
+  setStatus(`24-bit 무손실 WAV 준비 중 → ${targetHash === 'quick' ? '퀵 마스터' : '프로 마스터링'}로 이동할게요…`, 60);
+  try {
+    const wavBuf = encodeWav(state.restChannels, state.sr, 'pcm24');
+    const blob = new Blob([wavBuf], { type: 'audio/wav' });
+    const baseName = (state.label || 'restored_track').replace(/\.[^.]+$/, '');
+    const fileName = `${baseName}_restored.wav`;
+    await new Promise((resolve, reject) => {
+      const req = indexedDB.open('masterroom', 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains('kv')) req.result.createObjectStore('kv');
+      };
+      req.onerror = () => reject(req.error || new Error('IndexedDB open failed'));
+      req.onsuccess = () => {
+        const db = req.result;
+        const tx = db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put({
+          blob,
+          name: fileName,
+          target: targetHash,
+          sr: state.sr,
+          at: Date.now(),
+        }, 'rl:handoff');
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = tx.onabort = () => { db.close(); reject(tx.error || new Error('IndexedDB write failed')); };
+      };
+    });
+    setStatus('무손실 전송 완료 · 마스터링 화면으로 이동해요…', 100);
+    window.location.href = `../../?from=lab#${targetHash}`;
+  } catch (err) {
+    setStatus(`마스터링 전송 실패: ${err.message}`, 0);
+    syncAbButtons();
+  }
+}
+
+$('#btnSendQuick')?.addEventListener('click', () => sendRestoredToStudio('quick'));
+$('#btnSendPro')?.addEventListener('click', () => sendRestoredToStudio('master'));
 
 // Exports
 $('#btnExportWav').addEventListener('click', () => {

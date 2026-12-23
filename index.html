@@ -28889,6 +28889,43 @@ window.AL_AI07={
  }
 })();
 
+/* PHASE E: Lossless IndexedDB Handoff Receiver from Restoration Lab (/lab/) -> Quick / Pro Master */
+(function initRestorationLabHandoff(){
+ async function consume(){
+  try{
+   if(typeof DB==='undefined'||!DB.get)return;
+   const item=await DB.get('rl:handoff');
+   if(!item||!item.blob)return;
+   await DB.del('rl:handoff');
+   if(Date.now()-(item.at||0)>10*60*1000)return;
+   const target=item.target==='master'?'master':'quick';
+   try{
+    if(location.search&&location.search.includes('from=lab')){
+     history.replaceState(null,'',location.pathname+'#'+target);
+    }
+   }catch(_){}
+   const nm=$('#newsModal');if(nm&&!nm.hidden)nm.hidden=true;
+   const file=new File([item.blob],item.name||'restored.wav',{type:'audio/wav'});
+   if(target==='master'){
+    if(typeof PWR!=='undefined'&&!PWR.on&&typeof power==='function')power(true,true);
+    go('master');
+    await openFiles([file]);
+    if(typeof prog==='function')prog(100,`복원실에서 보낸 ‘${file.name}’을 24-bit 무손실로 불러왔어요.`);
+   }else{
+    go('quick');
+    if(typeof qmProcessFiles==='function')await qmProcessFiles([file]);
+    else{
+     if(typeof PWR!=='undefined'&&!PWR.on&&typeof power==='function')power(true,true);
+     await openFiles([file]);
+    }
+   }
+  }catch(err){
+   if(typeof prog==='function')prog(0,`복원실 음원 전달 중 오류: ${err&&err.message?err.message:err}`);
+  }
+ }
+ setTimeout(consume,160);
+})();
+
 /* ================= MS-9000 LIBRARY: 장르 43종 · 톤 캐릭터 64종 · 공간감 3종 ================= */
 const LIB_CATS_G=[
  {id:'all',ko:'전체',en:'All'},
