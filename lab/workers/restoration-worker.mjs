@@ -13,6 +13,7 @@ import { evaluateQualityGate } from '../core/quality-gate.mjs';
 import { measureLoudness, measureTruePeak } from '../core/dsp-math.mjs';
 import { NeuralInferenceAdapter } from '../neural/inference-adapter.mjs';
 import { runPrecisionScan, runPrecisionRepair } from '../core/precision/index.mjs';
+import { processAiClarityRestoration } from '../processors/ai-clarity-restorer.mjs';
 
 let activeJobId = 0;
 let neuralAdapter = null;
@@ -231,6 +232,333 @@ async function runNeuralHybrid(msg, myJob) {
   };
 }
 
+async function runUnifiedRestoration(msg, myJob) {
+  const t0 = performance.now();
+  const { id, channels, sampleRate, label, options = {} } = msg;
+  const tier = options.tier === 'conservative' ? 'conservative' : options.tier === 'active' ? 'active' : 'standard';
+
+  // Step 1: Causal DSP orchestrator (fixes high-confidence clipping, phase/delay, comb, hum/hiss first)
+  const baseRes = orchestrateRestoration(
+    { channels, sampleRate, label },
+    {
+      mode: 'conservative',
+      onProgress: p => {
+        if (myJob === activeJobId) {
+          self.postMessage({ type: 'progress', id, stage: p.stage, pct: Math.round(p.pct * (tier === 'conservative' ? 1 : 0.30)) });
+        }
+      },
+    }
+  );
+  if (!baseRes.ok || myJob !== activeJobId) return baseRes;
+  if (tier === 'conservative') {
+    return { ...baseRes, tier: 'conservative' };
+  }
+
+  let curChannels = baseRes.channels;
+  let curAnalysis = baseRes.finalAnalysis;
+  let curDetection = baseRes.finalDetection;
+  let modified = baseRes.modified;
+  const stageReports = [...baseRes.stageReports];
+  let precisionRepair = null;
+  let r07Stats = null;
+  let neuralStats = null;
+  let vocalStats = null;
+
+  // Step 2: RL-08 Localized Precision Repair (only touches detected narrow defect windows; 0 change outside)
+  if (myJob !== activeJobId) return null;
+  self.postMessage({ type: 'progress', id, stage: 'RL-08 국소 정밀 복원', pct: 38 });
+  const pRes = runPrecisionRepair(curChannels, sampleRate, {});
+  if (myJob !== activeJobId) return null;
+  precisionRepair = {
+    status: pRes.status,
+    applied: pRes.applied,
+    rolledBack: pRes.rolledBack,
+    reviewOnly: pRes.reviewOnly,
+    cumulativeAudit: pRes.cumulativeAudit,
+  };
+  if (pRes.modified && pRes.channels) {
+    curChannels = pRes.channels;
+    curAnalysis = analyzeAudio({ channels: curChannels, sampleRate, label: `${label || 'track'}_RL08` });
+    curDetection = detectDefects(curAnalysis);
+    modified = true;
+    for (const a of pRes.applied) {
+      stageReports.push({
+        processorId: a.processorId,
+        targetDefectIds: [a.kind],
+        requestedStrength: a.strength,
+        effectiveStrength: a.strength,
+        retried: a.strength < 1,
+        decision: a.strength < 1 ? 'accepted_reduced' : 'accepted',
+        gateStatus: 'PASS',
+        targetImprovements: a.target ? [{
+          defectId: a.kind, improved: Boolean(a.target.improved), metric: a.target.metric,
+          before: JSON.stringify(a.target.before), after: JSON.stringify(a.target.after),
+        }] : [],
+        warnings: [`국소 개입 ${a.startSec.toFixed(2)}s–${a.endSec.toFixed(2)}s · 구간 외 0샘플 변형`],
+      });
+    }
+  }
+
+  // Step 3: R07 Adaptive AI-Texture & Clarity Restorer (HPSS HF haze + Dynamic Mid De-Mud + De-Harsh/De-Ess + Focus)
+  if (myJob !== activeJobId) return null;
+  self.postMessage({ type: 'progress', id, stage: 'R07 AI 질감·선명도 정리', pct: 55 });
+  const preR07Ch = curChannels.map(c => c.slice());
+  const preR07An = curAnalysis;
+  const tryR07 = (str) => {
+    const out = processAiClarityRestoration(preR07Ch, sampleRate, preR07An, null, { tier, strength: str });
+    if (!out.applied) return { out, postAn: null, gate: null };
+    const postAn = analyzeAudio({ channels: out.channels, sampleRate, label: `${label || 'track'}_R07` });
+    const gate = evaluateQualityGate({
+      beforeAnalysis: preR07An,
+      afterAnalysis: postAn,
+      beforeChannels: preR07Ch,
+      afterChannels: out.channels,
+      targetDefectIds: [],
+      processorId: 'R03',
+    });
+    return { out, postAn, gate };
+  };
+
+  const baseR07Str = tier === 'active' ? 0.90 : 0.78;
+  let r07Att = tryR07(baseR07Str);
+  let r07Retried = false;
+  if (r07Att.out?.applied && r07Att.gate?.status === 'WARNING') {
+    r07Retried = true;
+    const retry = tryR07(+(baseR07Str * 0.55).toFixed(3));
+    if (retry.out?.applied && (retry.gate.status === 'PASS' || retry.gate.status === 'WARNING')) {
+      r07Att = retry;
+    }
+  }
+
+  if (r07Att.out?.applied) {
+    r07Stats = r07Att.out.stats;
+    if (r07Att.gate.status === 'FAIL') {
+      stageReports.push({
+        processorId: 'R07',
+        targetDefectIds: ['AI_CLARITY'],
+        requestedStrength: baseR07Str,
+        effectiveStrength: 0,
+        retried: r07Retried,
+        decision: 'rolled_back',
+        gateStatus: r07Att.gate.status,
+        gateChecks: r07Att.gate.checks,
+        targetImprovements: [],
+        stats: r07Stats,
+        warnings: [r07Att.gate.summary],
+      });
+    } else {
+      curChannels = r07Att.out.channels;
+      curAnalysis = r07Att.postAn;
+      curDetection = detectDefects(curAnalysis);
+      modified = true;
+      const st = r07Stats;
+      stageReports.push({
+        processorId: 'R07',
+        targetDefectIds: ['AI_CLARITY'],
+        requestedStrength: baseR07Str,
+        effectiveStrength: r07Att.out.effectiveStrength,
+        retried: r07Retried,
+        decision: r07Retried ? 'accepted_reduced' : 'accepted',
+        gateStatus: r07Att.gate.status,
+        gateChecks: r07Att.gate.checks,
+        targetImprovements: [{
+          defectId: 'R07',
+          improved: true,
+          metric: 'AI 질감 정리',
+          before: `금속잔류 -${st.meanHazeCutDb}dB · 탁함 -${st.meanMudCutDb}dB`,
+          after: `거침 -${st.meanHarshCutDb}dB · 치찰 -${st.meanSibCutDb}dB · 에어 +${st.airBoostDb}dB · 타격 +${st.maxPunchDb}dB`,
+        }],
+        stats: r07Stats,
+        warnings: [],
+      });
+    }
+  }
+
+  // Step 4 (Active tier only): Local ONNX N02 VocalSep + N01 SpecNet-v2 (graceful skip if ONNX unavailable)
+  if (tier === 'active' && myJob === activeJobId) {
+    try {
+      const adapter = getNeuralAdapter();
+      const preVCh = curChannels.map(c => c.slice());
+      const preVAn = curAnalysis;
+      self.postMessage({ type: 'progress', id, stage: 'N02 보컬 스템 정리 (ONNX)', pct: 74 });
+      const vOut = await adapter.processVocalStemRestoration(preVCh, sampleRate, {
+        strength: 0.50,
+        onProgress: p => { if (myJob === activeJobId) self.postMessage({ type: 'progress', id, ...p }); },
+      });
+      if (myJob !== activeJobId) return null;
+      const vPostAn = analyzeAudio({ channels: vOut.channels, sampleRate, label: `${label || 'track'}_N02` });
+      const vGate = evaluateQualityGate({
+        beforeAnalysis: preVAn, afterAnalysis: vPostAn, beforeChannels: preVCh, afterChannels: vOut.channels,
+        targetDefectIds: [], processorId: 'R03',
+      });
+      vocalStats = vOut.stats;
+      if (vGate.status !== 'FAIL') {
+        curChannels = vOut.channels;
+        curAnalysis = vPostAn;
+        curDetection = detectDefects(curAnalysis);
+        modified = true;
+        stageReports.push({
+          processorId: 'N02', targetDefectIds: ['D11', 'D06'], requestedStrength: 0.50,
+          effectiveStrength: vOut.effectiveStrength, retried: false, decision: 'accepted',
+          gateStatus: vGate.status, gateChecks: vGate.checks,
+          targetImprovements: [{
+            defectId: 'N02', improved: true, metric: 'VocalSep-ONNX',
+            before: `${vocalStats.provider.toUpperCase()}`, after: `${vocalStats.inferMs}ms · deEss ${vocalStats.deEssedFrames}f`,
+          }],
+          stats: vocalStats, warnings: [],
+        });
+      }
+
+      const preNCh = curChannels.map(c => c.slice());
+      const preNAn = curAnalysis;
+      const detectedCut = preNAn?.analysis?.spectral?.bandwidthCutoff;
+      const cutoffHz = detectedCut?.detected ? detectedCut.cutoffHz : null;
+      self.postMessage({ type: 'progress', id, stage: 'N01 스펙트럼 정리 (ONNX)', pct: 86 });
+      const runN01 = async (str) => {
+        const out = await adapter.processChunked(preNCh, sampleRate, {
+          modelId: 'ms-restorer-specnet-v2',
+          strength: str,
+          enableBwe: Boolean(cutoffHz),
+          cutoffHz,
+          onProgress: p => { if (myJob === activeJobId) self.postMessage({ type: 'progress', id, ...p }); },
+        });
+        if (myJob !== activeJobId) return null;
+        const postAn = analyzeAudio({ channels: out.channels, sampleRate, label: `${label || 'track'}_N01` });
+        const gate = evaluateQualityGate({
+          beforeAnalysis: preNAn, afterAnalysis: postAn, beforeChannels: preNCh, afterChannels: out.channels,
+          targetDefectIds: [], processorId: 'R03',
+        });
+        return { out, postAn, gate };
+      };
+      let nAtt = await runN01(0.48);
+      if (!nAtt || myJob !== activeJobId) return null;
+      let nRetried = false;
+      if (nAtt.gate.status === 'WARNING') {
+        nRetried = true;
+        const retry = await runN01(0.24);
+        if (retry && retry.gate.status === 'PASS') nAtt = retry;
+      }
+      neuralStats = nAtt.out.stats;
+      if (nAtt.gate.status === 'PASS') {
+        curChannels = nAtt.out.channels;
+        curAnalysis = nAtt.postAn;
+        curDetection = detectDefects(curAnalysis);
+        modified = true;
+        stageReports.push({
+          processorId: 'N01', targetDefectIds: ['NEURAL_SPEC'], requestedStrength: 0.48,
+          effectiveStrength: nAtt.out.effectiveStrength, retried: nRetried,
+          decision: nRetried ? 'accepted_reduced' : 'accepted',
+          gateStatus: nAtt.gate.status, gateChecks: nAtt.gate.checks,
+          targetImprovements: [{
+            defectId: 'N01', improved: true, metric: 'SpecNet-ONNX',
+            before: `${neuralStats.provider.toUpperCase()}`, after: `${neuralStats.inferMs}ms · Δ${neuralStats.meanAbsMagDeltaDb}dB`,
+          }],
+          stats: neuralStats, warnings: [],
+        });
+      } else {
+        stageReports.push({
+          processorId: 'N01', targetDefectIds: ['NEURAL_SPEC'], requestedStrength: 0.48,
+          effectiveStrength: 0, retried: nRetried, decision: 'rolled_back',
+          gateStatus: nAtt.gate.status, gateChecks: nAtt.gate.checks,
+          targetImprovements: [], stats: neuralStats,
+          warnings: [`누적 과보정 방지를 위해 N01 단계를 자동 롤백하고 이전 단계 결과를 유지했어요 (${nAtt.gate.summary})`],
+        });
+      }
+    } catch (onnxErr) {
+      stageReports.push({
+        processorId: 'ONNX',
+        targetDefectIds: ['NEURAL_SPEC'],
+        requestedStrength: 0.48,
+        effectiveStrength: 0,
+        decision: 'bypassed',
+        gateStatus: 'PASS',
+        targetImprovements: [],
+        warnings: [`로컬 ONNX 추론을 건너뛰고 DSP+R07 결과를 유지했어요 (${onnxErr?.message || 'runtime unavailable'})`],
+      });
+    }
+  }
+
+  // Final loudness-neutral alignment for honest A/B listening (ceiling-guarded, zero clipping)
+  if (modified) {
+    const origLufs = baseRes.initialAnalysis?.analysis?.dynamics?.integratedLufs;
+    const curLufs = curAnalysis?.analysis?.dynamics?.integratedLufs;
+    if (Number.isFinite(origLufs) && Number.isFinite(curLufs) && origLufs > -60 && curLufs > -60) {
+      const diffLu = origLufs - curLufs;
+      if (Math.abs(diffLu) > 0.25 && Math.abs(diffLu) <= 2.5) {
+        let origPk = 0;
+        let curPk = 0;
+        for (let c = 0; c < channels.length; c++) {
+          const a = channels[c];
+          const b = curChannels[c];
+          for (let i = 0; i < a.length; i++) {
+            const va = a[i] < 0 ? -a[i] : a[i];
+            const vb = b[i] < 0 ? -b[i] : b[i];
+            if (va > origPk) origPk = va;
+            if (vb > curPk) curPk = vb;
+          }
+        }
+        const rawLin = Math.pow(10, diffLu / 20);
+        const ceil = Math.min(0.985, Math.max(origPk * 1.01, 0.90));
+        const safeLin = curPk * rawLin > ceil ? ceil / Math.max(1e-9, curPk) : rawLin;
+        if (Math.abs(safeLin - 1.0) > 0.01) {
+          for (let c = 0; c < curChannels.length; c++) {
+            const ch = curChannels[c];
+            for (let i = 0; i < ch.length; i++) {
+              const v = ch[i] * safeLin;
+              ch[i] = v > 0.99 ? 0.99 : v < -0.99 ? -0.99 : v;
+            }
+          }
+          curAnalysis = analyzeAudio({ channels: curChannels, sampleRate, label: `${label || 'track'}_aligned` });
+          curDetection = detectDefects(curAnalysis);
+        }
+      }
+    }
+  }
+
+  const acceptedProcs = stageReports
+    .filter(s => s.decision.startsWith('accepted'))
+    .map(s => (s.processorId === 'R07' || s.processorId === 'N01' || s.processorId === 'N02' ? 'R03' : s.processorId));
+
+  const finalQualityGate = modified
+    ? evaluateQualityGate({
+        beforeAnalysis: baseRes.initialAnalysis,
+        afterAnalysis: curAnalysis,
+        beforeChannels: channels,
+        afterChannels: curChannels,
+        targetDefectIds: [],
+        processorId: acceptedProcs[0] || 'R03',
+        processorIds: acceptedProcs,
+      })
+    : baseRes.qualityGate;
+
+  // Build plain-Korean audible summary
+  if (modified && r07Stats) {
+    const tierKo = tier === 'active' ? '적극 복원 + AI' : '표준 AI 정리';
+    const mniVal = finalQualityGate?.musicalNoise?.mni ?? 0;
+    const dLufs = (curAnalysis.analysis.dynamics.integratedLufs - baseRes.initialAnalysis.analysis.dynamics.integratedLufs).toFixed(2);
+    finalQualityGate.summary =
+      `${tierKo} 완료: 중저역 탁함 -${r07Stats.meanMudCutDb}dB · 보컬 거침 -${r07Stats.meanHarshCutDb}dB · 치찰음 -${r07Stats.meanSibCutDb}dB · 고역 잔류 -${r07Stats.meanHazeCutDb}dB · 에어 +${r07Stats.airBoostDb}dB (ΔLUFS ${dLufs} LU, MNI ${mniVal}). 상단 [Δ 차이만 듣기]로 정리된 성분을 바로 확인해 보세요.`;
+  }
+
+  self.postMessage({ type: 'progress', id, stage: 'complete', pct: 100 });
+  return {
+    ...baseRes,
+    mode: `unified_${tier}`,
+    tier,
+    finalAnalysis: curAnalysis,
+    finalDetection: curDetection,
+    qualityGate: finalQualityGate,
+    channels: curChannels,
+    stageReports,
+    precisionRepair,
+    r07Stats,
+    neuralStats,
+    vocalStats,
+    modified,
+    timingMs: +(performance.now() - t0).toFixed(2),
+  };
+}
+
 if (typeof self !== 'undefined') {
   self.onmessage = async event => {
     const msg = event.data || {};
@@ -343,6 +671,13 @@ if (typeof self !== 'undefined') {
         };
         const transfers = Array.isArray(result.channels) ? result.channels.map(ch => ch.buffer) : [];
         self.postMessage({ type: 'progress', id, stage: 'complete', pct: 100 });
+        self.postMessage({ type: 'done', id, result }, transfers);
+      } else if (cmd === 'restore_unified') {
+        const result = await runUnifiedRestoration(msg, myJob);
+        if (!result || myJob !== activeJobId) return;
+        const transfers = Array.isArray(result.channels)
+          ? result.channels.map(ch => ch.buffer)
+          : [];
         self.postMessage({ type: 'done', id, result }, transfers);
       } else if (cmd === 'restore') {
         const result = orchestrateRestoration(

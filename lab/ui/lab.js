@@ -39,6 +39,7 @@ const state = {
   restoreResult: null,
   runtimeProbe: null,
   specMode: 'orig',
+  tier: 'standard', // conservative | standard | active
   evaluations: [],
   // Web Audio A/B/C/D/DIFF player
   ac: null,
@@ -86,7 +87,7 @@ function setBusy(on) {
 
 function ensureWorker() {
   if (state.worker) return state.worker;
-  const url = new URL('../workers/restoration-worker.mjs', import.meta.url);
+  const url = new URL('../workers/restoration-worker.mjs?v=064', import.meta.url);
   state.worker = new Worker(url, { type: 'module' });
   return state.worker;
 }
@@ -626,7 +627,15 @@ function renderQualityGate() {
   const st = res.qualityGate?.status || 'UNKNOWN';
   badge.className = 'lab-pill ' + (st === 'PASS' ? 'pass' : st === 'WARNING' ? 'warn' : st === 'FAIL' ? 'fail' : '');
   badge.textContent = `${st}${res.modified ? ' · MODIFIED' : ' · PASSTHROUGH'}`;
-  box.textContent = res.qualityGate?.summary || '';
+  if (!res.modified) {
+    box.innerHTML =
+      `<div>현재 조건(${res.tier === 'conservative' ? '원음 보존' : res.mode})에서는 자동 보정 기준을 넘는 결함이 없어 <b>원본과 동일(변화 0.0 dB)</b>하게 유지됐어요.</div>` +
+      `<div class="rl-gate-retry"><button type="button" class="lab-btn pri sm" id="btnRetryStandard">표준 AI 정리로 체감 비교하기</button><button type="button" class="lab-btn teal sm" id="btnRetryActive">적극 복원+AI 실행</button></div>`;
+    $('#btnRetryStandard')?.addEventListener('click', () => { setRestorationTier('standard'); runRestore(); });
+    $('#btnRetryActive')?.addEventListener('click', () => { setRestorationTier('active'); runRestore(); });
+  } else {
+    box.textContent = res.qualityGate?.summary || '';
+  }
 
   if (!res.stageReports.length) {
     list.innerHTML = '<li><div class="st-hd"><b>NO STAGE EXECUTED</b><span class="lab-pill pass">BYPASS</span></div><small>자동 보정 대상 결함이 없거나 Analysis Only 모드라 원본 파형을 그대로 보존했어요.</small></li>';
@@ -1077,6 +1086,41 @@ async function runWithDirector(promptOverride = null) {
   }
 }
 
+const TIER_COPY = {
+  conservative: {
+    badge: 'CONSERVATIVE',
+    title: '원음 보존 복원 시작',
+    tag: '최소 개입',
+    sub: '명백한 손상만 보정 · 애매하면 원본 100% 그대로 유지',
+  },
+  standard: {
+    badge: 'STANDARD AI',
+    title: '표준 AI 정리 시작',
+    tag: '추천',
+    sub: '금속성 잔류 잡음·먹먹함·거친 보컬 정리 + 자동 롤백',
+  },
+  active: {
+    badge: 'ACTIVE + AI',
+    title: '적극 복원 + AI 시작',
+    tag: '최대 체감',
+    sub: 'DSP + AI 질감 정리 + 국소 복원 + ONNX 보컬·스펙트럼',
+  },
+};
+
+function setRestorationTier(tier) {
+  const t = TIER_COPY[tier] ? tier : 'standard';
+  state.tier = t;
+  const c = TIER_COPY[t];
+  $$('#tierSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tier === t)));
+  if ($('#modeBadge')) $('#modeBadge').textContent = c.badge;
+  if ($('#restoreCtaTitle')) $('#restoreCtaTitle').textContent = c.title;
+  if ($('#restoreCtaBadge')) $('#restoreCtaBadge').textContent = c.tag;
+  if ($('#restoreCtaSub')) $('#restoreCtaSub').textContent = c.sub;
+  // Reset pro drawer mode back to conservative when user picks a main tier
+  const consRadio = document.querySelector('input[name=labMode][value=conservative]');
+  if (consRadio) consRadio.checked = true;
+}
+
 async function runRestore() {
   if (currentMode() === 'manual' && ($('#chkN01')?.checked || $('#chkN02')?.checked)) {
     return runNeuralHybridRestore({
@@ -1088,14 +1132,28 @@ async function runRestore() {
   stopAudio(false);
   setBusy(true);
   const mode = currentMode();
-  setStatus(`Web Worker에서 복원 오케스트레이터 실행 중 (${mode})…`, 15);
+  const useUnified = mode === 'conservative';
+  const tier = state.tier || 'standard';
+  setStatus(
+    useUnified
+      ? `Web Worker에서 ${TIER_COPY[tier].title.replace(' 시작', '')} 실행 중…`
+      : `Web Worker에서 복원 오케스트레이터 실행 중 (${mode})…`,
+    15
+  );
   try {
-    const res = await runWorkerJob('restore', {
-      channels: state.origChannels,
-      sampleRate: state.sr,
-      label: state.label,
-      options: { mode, modules: readManualModules() },
-    });
+    const res = useUnified
+      ? await runWorkerJob('restore_unified', {
+          channels: state.origChannels,
+          sampleRate: state.sr,
+          label: state.label,
+          options: { tier },
+        })
+      : await runWorkerJob('restore', {
+          channels: state.origChannels,
+          sampleRate: state.sr,
+          label: state.label,
+          options: { mode, modules: readManualModules() },
+        });
     const out = res.result;
     state.initialAnalysis = out.initialAnalysis;
     state.initialDetection = out.initialDetection;
@@ -1105,7 +1163,12 @@ async function runRestore() {
     state.slotLufs.B = out.finalAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
     state.srcKey = out.modified ? 'B' : 'A';
     if (state.blind) shuffleBlind();
-    setStatus(`복원 완료 (${out.timingMs} ms) · Quality Gate: ${out.qualityGate.status}${out.modified ? '' : ' (원본 그대로 보존)'}`, 100);
+    const r7 = out.r07Stats;
+    const r7Note = r7 ? ` · 탁함 -${r7.meanMudCutDb}dB · 거침 -${r7.meanHarshCutDb}dB · 에어 +${r7.airBoostDb}dB` : '';
+    setStatus(
+      `복원 완료 (${out.timingMs} ms) · Quality Gate: ${out.qualityGate.status}${out.modified ? r7Note : ' (변화 0.0 dB · 원본 유지)'}`,
+      100
+    );
     renderMetrics();
     renderQualityGate();
     renderDefects();
@@ -1265,6 +1328,10 @@ $$('input[name=labMode]').forEach(r => r.addEventListener('change', () => {
 }));
 $$('#moduleList .lab-mod input[type=range]').forEach(rng => rng.addEventListener('input', () => {
   rng.nextElementSibling.textContent = `${rng.value}%`;
+}));
+
+$$('#tierSeg button').forEach(btn => btn.addEventListener('click', () => {
+  setRestorationTier(btn.dataset.tier);
 }));
 
 $('#btnAnalyze').addEventListener('click', runAnalyze);

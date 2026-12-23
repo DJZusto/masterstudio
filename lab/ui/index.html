@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MASTER STUDIO® RESTORATION LAB · BETA V0.6</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0e14'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='18' fill='%23e8b856'%3ES%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="./lab.css">
+<link rel="stylesheet" href="./lab.css?v=064">
 </head>
 <body>
 
@@ -146,18 +146,25 @@
           </details>
         </section>
 
-        <!-- STEP 2: One-Click Safe Restoration + Collapsible Pro Chain -->
+        <!-- STEP 2: One-Click Safe Restoration + 3-Tier Intensity + Collapsible Pro Chain -->
         <section class="lab-card" aria-labelledby="hMode">
           <div class="lab-ch">
             <h2 id="hMode"><span class="rl-step-tag teal">STEP 2</span>안전 복원 실행</h2>
-            <span class="lab-pill amber" id="modeBadge">CONSERVATIVE</span>
+            <span class="lab-pill amber" id="modeBadge">STANDARD AI</span>
+          </div>
+
+          <!-- 3-Tier Perceptual Restoration Intensity Selector -->
+          <div class="rl-tier-seg" role="group" aria-label="복원 강도 선택" id="tierSeg">
+            <button type="button" data-tier="conservative" aria-pressed="false">원음 보존</button>
+            <button type="button" data-tier="standard" aria-pressed="true">표준 AI 정리</button>
+            <button type="button" data-tier="active" aria-pressed="false">적극 복원+AI</button>
           </div>
 
           <!-- Clear 2-Button Primary Decision -->
           <div class="rl-cta-stack">
             <button type="button" class="lab-btn pri rl-cta-btn" id="btnRestore" disabled>
-              <span class="cta-title">자동 안전 복원 시작 <span class="rl-cta-badge">추천</span></span>
-              <span class="cta-sub">고신뢰 결함만 보정 · 원음 손상 감지 시 자동 롤백</span>
+              <span class="cta-title"><span id="restoreCtaTitle">표준 AI 정리 시작</span> <span class="rl-cta-badge" id="restoreCtaBadge">추천</span></span>
+              <span class="cta-sub" id="restoreCtaSub">금속성 잔류 잡음·먹먹함·거친 보컬 정리 + 자동 롤백</span>
             </button>
             <button type="button" class="lab-btn teal rl-cta-btn" id="btnPrecisionRepair" disabled>
               <span class="cta-title">문제 구간만 국소 복원 <span class="rl-cta-badge" id="precBtnBadge">0 CUES</span></span>
@@ -428,6 +435,6 @@
     </footer>
   </div>
 </div>
-<script type="module" src="./lab.js"></script>
+<script type="module" src="./lab.js?v=064"></script>
 </body>
 </html>
