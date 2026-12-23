@@ -1,0 +1,51 @@
+{
+  "id": "ms-restorer-specnet-v2",
+  "name": "MS-Restorer-SpecNet-v2 (Stereo Mid/Side ONNX)",
+  "version": "0.4.0-proto2",
+  "license": "MASTER STUDIO Self-Owned Proprietary (Zero 3rd-party datasets or weights)",
+  "commercialCleared": true,
+  "trainingDataDisclosure": "Trained exclusively on 100% self-generated stereo Mid/Side procedural musical pairs (360 train / 90 held-out val: hiss, comb peaks, 3-10 kHz metallic AM shimmer, codec spectral-hole birdies, D02a bandwidth cutoff, HF stereo flutter, and 25% genre-hardened clean identity pairs). Research prototype: real-world multi-genre studio generalization requires scaling on a large licensed/CC0 corpus.",
+  "inputSpec": {
+    "name": "mag_in",
+    "shape": [
+      1,
+      2,
+      513,
+      64
+    ],
+    "channels": [
+      "Mid",
+      "Side"
+    ],
+    "stftN": 1024,
+    "stftHop": 256,
+    "window": "hann_periodic",
+    "transform": "log1p(mag * 10.0)",
+    "sampleRateReference": 48000
+  },
+  "outputSpec": {
+    "name": "mag_out",
+    "shape": [
+      1,
+      2,
+      513,
+      64
+    ],
+    "inverseTransform": "expm1(mag_out) / 10.0"
+  },
+  "parameters": 35930,
+  "sizeBytes": 173154,
+  "sizeMb": 0.165,
+  "training": {
+    "device": "cpu",
+    "epochs": 14,
+    "trainSeconds": 315.34,
+    "valDegradedL1Before": 0.49862,
+    "valDegradedL1After": 0.20611,
+    "valDegradedL1ReductionPct": 58.66,
+    "valCutoffL1ReductionPct": 43.58,
+    "valCleanIdentityDriftL1": 0.01283,
+    "ortCpuMsPerStereoPatch": 10.77,
+    "onnxParityMaxAbsDiff": 2.623e-06
+  }
+}

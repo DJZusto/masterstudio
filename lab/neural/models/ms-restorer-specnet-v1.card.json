@@ -1,0 +1,44 @@
+{
+  "id": "ms-restorer-specnet-v1",
+  "name": "MS-Restorer-SpecNet-v1 (Self-Owned ONNX Prototype)",
+  "version": "0.3.0-proto1",
+  "license": "MASTER STUDIO Self-Owned Proprietary (Zero 3rd-party datasets or weights)",
+  "commercialCleared": true,
+  "trainingDataDisclosure": "Trained exclusively on 100% self-generated procedural musical degradation pairs (320 train / 80 held-out val patches: hiss, comb peaks, 3-10 kHz metallic AM shimmer, HF bandwidth cutoff, and 22% clean identity passthrough). Research prototype: real-world multi-genre studio generalization requires scaling on a large licensed/CC0 corpus.",
+  "inputSpec": {
+    "name": "mag_in",
+    "shape": [
+      1,
+      1,
+      513,
+      64
+    ],
+    "stftN": 1024,
+    "stftHop": 256,
+    "window": "hann_periodic",
+    "transform": "log1p(mag * 10.0)",
+    "sampleRateReference": 48000
+  },
+  "outputSpec": {
+    "name": "mag_out",
+    "shape": [
+      1,
+      1,
+      513,
+      64
+    ],
+    "inverseTransform": "expm1(mag_out) / 10.0"
+  },
+  "parameters": 100297,
+  "sizeBytes": 443898,
+  "sizeMb": 0.423,
+  "training": {
+    "device": "cpu (Apple M3)",
+    "epochs": 16,
+    "valDegradedL1Before": 0.55843,
+    "valDegradedL1After": 0.19169,
+    "valDegradedL1ReductionPct": 65.67,
+    "valCleanIdentityDriftL1": 0.00562,
+    "ortCpuMsPerPatch": 13.61
+  }
+}
