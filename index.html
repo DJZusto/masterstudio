@@ -42422,6 +42422,35 @@ albumTone:'Aligns each track’s tonal balance toward the album average so the r
 })();
 
 
+function studioRelease852(en){
+ return {id:'release-852',kind:'update',created:'2026-12-23T15:30:00Z',
+ title:en?'v8.5.2 · Quick Master upgrade and Restoration Lab BETA':'v8.5.2 · 퀵 마스터 고도화와 음원 복원실(RL-05 MK II) BETA 오픈',
+ body:en?`01 · MS-9000 MINI Quick Master
+Quick Master now includes a collapsible 30-second guide, four non-stacking one-click Quick Styles (Natural, Easy Listen, Clear Vocal, Release Ready), a one-line measured track readout, vocal tone lock, reset vs. continue choice for AI requests, two-step cumulative drift warning, and one-click Take comparison.
+
+02 · Restoration Lab BETA (RL-05 MK II)
+Open Restoration BETA from the top bar next to Pro Mastering. All analysis and processing run locally on your device with zero uploads.
+- Precision Cue Inspector (RL-07D~G): flags localized distortion, metallic modulation, comb ringing, vocal warble, pitch drift, and digital reverb anomalies with loop audition.
+- Opt-in Localized Safe Repair (RL-08A~C): edits only detected time/frequency windows (0 sample changes outside) and automatically rolls back to the bit-exact original if tonal, attack, loudness, or musical-noise checks fail.
+- Built into a 19-inch matte-black hardware console alongside V0.5 DSP and local ONNX prototypes.
+
+03 · Master Check Panels & 360°/8D Router
+Added post-master inspection readouts in Quick and Pro (loudness, true peak, codec preview, report) and refined the 360°/8D section router panel without altering existing mastering DSP.`:`01 · 퀵 마스터(MS-9000 MINI) 집중 고도화
+입문자도 헤매지 않고 원곡 보컬 음색을 지키며 작업할 수 있도록 퀵 마스터를 보강했어요.
+- 상단 접이식 ‘퀵 마스터 30초 사용법’ 및 전용 도움말(#help-quick) 추가
+- 누적 없이 깔끔하게 바뀌는 원클릭 QUICK STYLE 4종(원음 보존 · 귀 편하게 · 또렷한 보컬 · 단단한 발매용)
+- 원곡 실측 1줄 진단 바, 4슬라이더 초보자 1줄 설명 추가
+- AI 요청 시 ‘보컬 음색 유지 잠금’ 기본 ON, ‘기본에서 새로 적용 / 현재 상태에서 이어서’ 선택, 2회 이상 누적 변질 경고 및 TAKE 비교 1클릭 복원 지원
+
+02 · 음원 복원실 RL-05 MK II BETA 신설
+상단 메뉴 ‘프로 마스터링’ 바로 옆에 ‘음원 복원 BETA’를 열었어요. 모든 분석과 복원은 음원 외부 전송 없이 기기 안에서 로컬로 처리해요.
+- 정밀 구간 청취 후보(RL-07D~G): 국소 비반복 왜곡, 금속성 변조·빗살 공명, 보컬 떨림·음정 흔들림, 디지털 잔향 이상 구간을 찾아 ‘구간 반복 듣기’로 바로 비교할 수 있어요.
+- 국소 안전 복원 & 자동 롤백(RL-08A~C): 자동 복원 가능 항목을 선택 실행하면 검출 구간 바깥은 0샘플 변형으로 유지하고, 음색·타격감·음량·잡음 기준을 넘으면 비트 동일 원음으로 자동 취소해요.
+- 19인치 매트 블랙 아노다이징 하드웨어 콘솔 디자인으로 기존 V0.5 DSP 및 로컬 ONNX 프로토타입을 한곳에 통합했어요.
+
+03 · 퀵·프로 마스터 검수 패널 & 360°/8D 라우터 정비
+퀵·프로 마스터링 완료 후 음량·피크·코덱 미리보기를 바로 확인하는 검수 패널과 360°/8D 구간 라우터 패널 디자인을 정비했어요. 기존 마스터링 DSP와 음색 처리는 그대로 유지돼요.`};
+}
 function studioRelease851(en){
  return {id:'release-851',kind:'update',created:'2026-12-22T07:26:00Z',
  title:en?'v8.5.1 · Pro monitoring controls':'v8.5.1 · 프로 마스터링 비교 청취 안내',
@@ -42559,7 +42588,7 @@ function showStudioBoard(hash){
   <details><summary>${t('기능별 개발 상태와 운영 원칙','Feature status and operating principles')}</summary>
    <dl>
     <dt>LIVE</dt><dd>MS-9000 · MS-9000 MINI (${t('퀵 마스터','Quick Master')}) · AVANTEK XDJ-MX4 · NOVIAN TE-4 · CINEVA MV-1</dd>
-    <dt>BETA</dt><dd>QUESTRA SA-7 · KRONIX KX-16 · AI DIRECTOR · AI AUTO TUNE (${t('2단계 검증 루프','two-step verification loop')})</dd>
+    <dt>BETA</dt><dd>RL-05 MK II (${t('음원 복원','Restoration Lab')}) · QUESTRA SA-7 · KRONIX KX-16 · AI DIRECTOR · AI AUTO TUNE (${t('2단계 검증 루프','two-step verification loop')})</dd>
     <dt>PLANNED</dt><dd>${t('MIXBOX 타임라인 믹스 편집','MIXBOX timeline mix editing')}</dd>
    </dl>
    <p>${t('MIDI LEARN은 브라우저와 연결한 장비에 따라 지원 여부가 달라요.','MIDI LEARN support depends on your browser and hardware.')}</p>
@@ -42971,15 +43000,15 @@ footer a:hover{color:var(--bd-gold-hi)}
    if(targetIndex>=0)listBox?.querySelector('details[open]')?.scrollIntoView({block:'start'})
    pending=null
   };
-  const release=studioRelease851(en)
+  const release=studioRelease852(en)
   const load=async()=>{
    if(!offset&&pending===release.id){
     allRows=[release];box.innerHTML='<div id="newsList"></div>';renderRows()
    }
    const result=await api('list',{offset});
    if(!box.isConnected)return
-   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v8\.(?:[34]|5(?:\.1)?)(?:\s|$)/i.test(row.title)))
-   if(!offset)allRows.unshift(release,studioRelease85(en),studioRelease84(en),studioRelease83(en))
+   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v8\.(?:[34]|5(?:\.[12])?)(?:\s|$)/i.test(row.title)))
+   if(!offset)allRows.unshift(release,studioRelease851(en),studioRelease85(en),studioRelease84(en),studioRelease83(en))
    box.innerHTML=`<div class="comm-head" style="margin-bottom:10px"><input type="search" id="boardSearch" aria-label="${t('공개 공지 검색','Search public announcements')}" placeholder="${t('공개 공지·업데이트 검색 (로컬 필터)','Search public news (local filter)')}" value="${esc(query)}" style="flex:1;max-width:340px"></div><div id="newsList"></div>`;
    const sEl=q('#boardSearch');if(sEl)sEl.oninput=()=>{query=sEl.value;renderRows()};
    renderRows();
@@ -43408,7 +43437,7 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
 
 
 ;(()=>{
- const key='ms.news.opened.v851',quiet='ms.news.until'
+ const key='ms.news.opened.v852',quiet='ms.news.until'
  const intro=()=>['','#intro'].includes(location.hash)&&!document.querySelector('#pgIntro').hidden
  async function start(){
   if(!intro()||!window.HTMLDialogElement?.prototype.showModal)return
@@ -43419,12 +43448,12 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   dlg.id='msNews';dlg.setAttribute('aria-labelledby','msNewsTitle');dlg.setAttribute('translate','no')
   dlg.innerHTML=`<header><small>MASTER STUDIO　 /　 NEWS</small><button type="button" aria-label="${t('닫기','Close')}" autofocus></button></header>
   <h2 id="msNewsTitle">${t('공지와 업데이트','News & updates')}</h2>
-  <section><small>v8.5.1　 /　 MS-9000</small>
-   <h3>${t('프로 마스터링 비교 청취를 한곳에 모았어요','Compare your sound in one place')}</h3>
+  <section><small>v8.5.2　 /　 QUICK · RL-05 BETA</small>
+   <h3>${t('퀵 마스터 고도화와 음원 복원실 BETA를 열었어요','Upgraded Quick Master and Restoration Lab BETA')}</h3>
    <ul>
-    <li>${t('상단 A와 B로 원본과 처리한 소리를 비교하세요.','Use A and B to compare the original and processed audio.')}</li>
-    <li>${t('마스터링을 마치면 Δ로 달라진 소리만 들을 수 있어요.','After rendering, use Δ to hear what changed.')}</li>
-    <li>${t('하단 구간 모니터는 개선을 위해 잠시 숨겼어요.','The lower section monitor is hidden while we refine it.')}</li>
+    <li>${t('퀵 마스터에 30초 사용법, 원클릭 스타일 4종, 보컬 음색 유지 잠금과 TAKE 비교를 추가했어요.','Quick Master now includes a 30-second guide, 4 one-click styles, vocal tone lock, and Take compare.')}</li>
+    <li>${t('상단 메뉴에 음원 복원(RL-05 MK II BETA)을 신설해 정밀 구간 청취와 국소 안전 복원(자동 롤백)을 지원해요.','Restoration Lab (RL-05 MK II BETA) is live in the top bar with loop audition and auto-rollback local repair.')}</li>
+    <li>${t('퀵·프로 마스터 검수 패널과 360°/8D 구간 라우터 디자인도 함께 정비했어요.','Refined the Quick/Pro master inspection panels and the 360°/8D section router.')}</li>
    </ul>
   </section><nav></nav>
   <a href="#board">${t('게시판에서 자세히 보기','Read the full update')}　→</a>
@@ -43452,7 +43481,7 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   btn.hidden=!support||support.hidden
   btn.onclick=()=>{dlg.close();support.click()}
   dlg.querySelector('header button').onclick=()=>dlg.close()
-  dlg.querySelector(':scope > a').onclick=()=>openPost('release-851')
+  dlg.querySelector(':scope > a').onclick=()=>openPost('release-852')
   dlg.onclick=e=>{
    if(e.target!==dlg)return
    const rect=dlg.getBoundingClientRect()
