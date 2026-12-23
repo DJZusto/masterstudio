@@ -6791,7 +6791,7 @@ html[lang="en"] .tb{font-size:11.5px}
 #appView>header.top .vtabs a:hover{color:var(--ms-t1)!important}
 #appView>header.top .vtabs a[aria-current="page"]{color:var(--ms-t1)!important;box-shadow:inset 0 -2px 0 var(--ms-acc)!important}
 #appView>header.top .vtabs a:focus-visible{outline:2px solid var(--ms-acc)!important;outline-offset:-4px!important}
-.vtabs a[data-v=intro]{--o:0}.vtabs a[data-v=quick]{--o:1}.vtabs a[data-v=master]{--o:2}.vtabs a[data-v=stems]{--o:3}.vtabs a[data-v=daw]{--o:4}.vtabs a[data-v=lyric]{--o:5}.vtabs a[data-v=analyze]{--o:6}.vtabs a[data-v=tools]{--o:7}
+.vtabs a[data-v=intro]{--o:0}.vtabs a[data-v=quick]{--o:1}.vtabs a[data-v=master]{--o:2}.vtabs a[data-v=lab]{--o:3}.vtabs a[data-v=stems]{--o:4}.vtabs a[data-v=daw]{--o:5}.vtabs a[data-v=lyric]{--o:6}.vtabs a[data-v=analyze]{--o:7}.vtabs a[data-v=tools]{--o:8}
 #appView>header.top .vtabs a[data-v=quick],#appView>header.top .vtabs a[data-v=stems],#appView>header.top .vtabs a[data-v=analyze]{margin-left:17px!important}
 #appView>header.top .vtabs a[data-v=quick]::before,#appView>header.top .vtabs a[data-v=stems]::before,#appView>header.top .vtabs a[data-v=analyze]::before{content:"";position:absolute;left:-9px;top:50%;width:1px;height:18px;margin-top:-9px;background:var(--ms-line)}
 #appView>header.top .beta-tag{position:static!important;display:inline-block!important;margin:0 0 0 6px!important;padding:2px 5px!important;background:none!important;border:1px solid var(--ms-line2)!important;border-radius:4px!important;color:var(--ms-t3)!important;font:600 11px/1 var(--ms-font)!important;letter-spacing:.02em!important;box-shadow:none!important;transform:none!important}
@@ -14968,7 +14968,7 @@ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] 
 <header class="top">
  <div class="pwr"><button type="button" class="rocker" id="pwr" aria-pressed="true" aria-label="메인 전원 끄기" title="메인 전원"><span>I</span><span>O</span></button><span class="pwtag" aria-hidden="true">POWER</span></div>
  <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.5.2</span>
- <nav class="vtabs" aria-label="작업 화면"><a href="#intro" data-v="intro">소개</a><a href="#quick" data-v="quick" aria-current="page">퀵 마스터</a><a href="#master" data-v="master">프로 마스터링</a><a href="#daw" data-v="daw">KRONIX DAW<span class="beta-tag">BETA</span></a><a href="#stems" data-v="stems">MIXBOX</a><a href="#analyze" data-v="analyze">곡 분석</a><a href="#tools" data-v="tools">오디오 도구</a><a href="#lyric" data-v="lyric">리릭비디오</a></nav>
+ <nav class="vtabs" aria-label="작업 화면"><a href="#intro" data-v="intro">소개</a><a href="#quick" data-v="quick" aria-current="page">퀵 마스터</a><a href="#master" data-v="master">프로 마스터링</a><a href="./lab/" data-v="lab" title="RESTORATION LAB · 음원 복원 연구실 (BETA)">음원 복원<span class="beta-tag">BETA</span></a><a href="#daw" data-v="daw">KRONIX DAW<span class="beta-tag">BETA</span></a><a href="#stems" data-v="stems">MIXBOX</a><a href="#analyze" data-v="analyze">곡 분석</a><a href="#tools" data-v="tools">오디오 도구</a><a href="#lyric" data-v="lyric">리릭비디오</a></nav>
  <div class="file" id="fileBox" hidden><b id="fname"></b><span id="finfo"></span><button type="button" class="fdel" id="fDel" aria-label="지금 곡 지우기" title="지금 곡 지우기">✕</button><span class="fdelq" id="fDelQ" hidden role="alertdialog" aria-label="곡 지우기 확인"><span>이 곡을 지울까요? 버전과 설정도 함께 사라져요.</span><button type="button" class="fdy" id="fDelY">지우기</button><button type="button" class="fdn" id="fDelN">취소</button></span></div>
  <div class="sp"></div>
  <span class="saved" id="savedAt" hidden title="원본, 레퍼런스, 버전과 설정을 이 브라우저에 자동으로 저장합니다"></span>
@@ -41193,7 +41193,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
  const LK='masterstudio.lang';
 
  const EN_NAV={
-  intro:'Overview',quick:'Quick Master',master:'Pro Mastering',daw:'KRONIX DAW',
+  intro:'Overview',quick:'Quick Master',master:'Pro Mastering',lab:'Restoration',daw:'KRONIX DAW',
   stems:'MIXBOX',analyze:'Analyzer',tools:'Audio Tools',lyric:'Lyric Video'
  };
 
@@ -41259,7 +41259,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
   'EQ부터 리미터까지 직접 만집니다.':'Hands-on control from EQ to limiter.',
   /* 공통 · 상단 · 설정 · 모달 */
   'MASTER STUDIO — 마스터링 · 믹스박스 · 오디오 도구':'MASTER STUDIO — Mastering · MIXBOX · DAW · Lyric Video',
-  '소개':'Overview','퀵 마스터':'Quick Master','프로 마스터링':'Pro Mastering','곡 분석':'Analyzer','오디오 도구':'Audio Tools','리릭비디오':'Lyric Video',
+  '소개':'Overview','퀵 마스터':'Quick Master','프로 마스터링':'Pro Mastering','음원 복원':'Restoration','곡 분석':'Analyzer','오디오 도구':'Audio Tools','리릭비디오':'Lyric Video',
   '이 곡을 지울까요? 버전과 설정도 함께 사라져요.':'Delete this track? All versions and settings will be removed.',
   '지우기':'Delete','취소':'Cancel','앨범 만들기':'Album Mode','데모 비트':'Demo Beat','후원하기':'Support','도움말':'Help',
   '언어 · Language':'Language','화면 크기':'UI Scale','작게':'Small','기본':'Default','크게':'Large','아주 크게':'Extra Large',
@@ -41863,7 +41863,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('#pgIntro [data-d
   "guide_toc":"3-minute guide",
 albumTone:'Aligns each track’s tonal balance toward the album average so the release sounds cohesive (or toward your reference track if loaded). When enabled, spectral matching may shift LRA by ~0.5–1 LU compared to single-track mastering; turning it off produces the exact same LRA as single-track mastering.',language:'Language',moment:'MOM',short:'SHORT',demo:'Try Demo'};
  const compactNav=matchMedia('(min-width:1240px) and (max-width:1420px)');
- const compactNames={intro:'Home',quick:'Quick',master:'Pro',tools:'Tools',lyric:'Lyrics'};
+ const compactNames={intro:'Home',quick:'Quick',master:'Pro',lab:'Restore',tools:'Tools',lyric:'Lyrics'};
  function syncNav(){
   document.querySelectorAll('.vtabs a[data-v]').forEach(a=>{
    const k=a.dataset.v;
