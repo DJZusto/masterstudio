@@ -1763,3 +1763,391 @@ canvas {
   .rl-chassis { padding: 22px 10px 14px; }
   .lab-ch h2 { white-space: normal; overflow: visible; line-height: 1.3; }
 }
+
+/* ==========================================================================
+   16. RESTORATION-04 — 1-GLANCE 3-STEP WORKFLOW UX LAYER
+   Approved 1-glance UX refinement on Matte-Black RL-05 MK II hardware:
+   - Compact top faceplate + 3-step LED workflow strip + 30s quick guide
+   - Focused 2-CTA primary actions + collapsible anodized hardware drawers
+   - Promoted diagnosis verdict & precision cue bay + unified tabbed CRT scope
+   ========================================================================== */
+
+/* Compact Top Bar + 3-Step Workflow LED Strip */
+.rl-top-compact {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 12px 16px;
+  gap: 9px;
+}
+.rl-top-compact .lab-status-bar {
+  width: 100%;
+  max-width: none;
+  flex: none;
+}
+.rl-top-compact #labStatusTxt {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.35;
+}
+.rl-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.rl-steps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #07090d 0%, #0b0e14 100%);
+  border: 1px solid #262c38;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .88), 0 1px 0 rgba(255, 255, 255, .07);
+}
+.rl-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid #232833;
+  background: linear-gradient(180deg, #171a22 0%, #101218 100%);
+  color: #a9afb9;
+  font: 600 12px/1.2 var(--ms-font);
+}
+.rl-step i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font: 800 10.5px/1 var(--ms-mono);
+  font-style: normal;
+  background: #0a0c10;
+  border: 1px solid #353c4a;
+  color: #9ea5b3;
+}
+.rl-step.is-done {
+  border-color: #215748;
+  background: linear-gradient(180deg, #102421 0%, #0a1715 100%);
+  color: #c8f3e3;
+}
+.rl-step.is-done i {
+  background: #123e2e;
+  border-color: #36b881;
+  color: #9ff7d1;
+}
+.rl-step.is-active {
+  border-color: #9c7124;
+  background: linear-gradient(180deg, #2b210f 0%, #1a1409 100%);
+  color: #fff2cf;
+  box-shadow: inset 0 1px rgba(255, 224, 150, .2), 0 0 12px rgba(232, 184, 86, .14);
+}
+.rl-step.is-active i {
+  background: var(--rl-amber);
+  border-color: #ffe09a;
+  color: #1f1404;
+}
+.rl-step-arrow {
+  color: #5c6372;
+  font: 700 12px/1 var(--ms-mono);
+  user-select: none;
+}
+.rl-steps-sp { flex: 1 1 auto; }
+
+/* Collapsible 30-Second Plain-Korean Quick Guide */
+.rl-guide-drawer {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #101b1f 0%, #091115 100%);
+  border: 1px solid #24525a;
+  box-shadow: inset 0 1px rgba(130, 240, 230, .14), 0 4px 12px rgba(0, 0, 0, .55);
+}
+.rl-guide-drawer[hidden] { display: none; }
+.rl-guide-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 4px;
+  background: rgba(5, 9, 12, .7);
+  border: 1px solid #1e3a42;
+}
+.rl-guide-item b {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: #17343b;
+  border: 1px solid #358c8a;
+  color: var(--rl-teal-hi);
+  font: 800 11px/1 var(--ms-mono);
+}
+.rl-guide-item p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #d6e4e8;
+}
+.rl-guide-item strong { color: #fff4d6; font-weight: 700; }
+
+/* Step Header Badges inside Left Rack */
+.rl-step-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #2d230f, #1c1509);
+  border: 1px solid #8a6420;
+  color: var(--rl-amber-hi);
+  font: 800 10px/1.1 var(--ms-mono);
+  letter-spacing: .08em;
+}
+.rl-step-tag.teal {
+  background: linear-gradient(180deg, #112d32, #091a1e);
+  border-color: #2b7a7c;
+  color: var(--rl-teal-hi);
+}
+
+/* Primary 2-Action Stack in Step 2 */
+.rl-cta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rl-cta-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  padding: 11px 13px;
+  text-align: left;
+  min-height: 52px;
+}
+.rl-cta-btn .cta-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.rl-cta-btn .cta-sub {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: .84;
+  text-shadow: none;
+}
+.rl-cta-badge {
+  padding: 2px 6px;
+  border-radius: 3px;
+  font: 800 9.5px/1.1 var(--ms-mono);
+  letter-spacing: .05em;
+  background: rgba(0, 0, 0, .24);
+  border: 1px solid rgba(0, 0, 0, .28);
+}
+.rl-mode-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 6px 9px;
+  border-radius: 4px;
+  background: #080a0e;
+  border: 1px solid #222835;
+  font-size: 11px;
+  color: #aeb6c4;
+}
+.rl-mode-note strong { color: var(--rl-amber-hi); font-family: var(--ms-mono); font-size: 10.5px; }
+
+/* Anodized Collapsible Hardware Drawers (<details>) */
+.rl-drawer {
+  margin-top: 10px;
+  border-radius: 5px;
+  border: 1px solid #262c38;
+  background: linear-gradient(180deg, #13161d 0%, #0d0f14 100%);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .07);
+  overflow: hidden;
+}
+.rl-drawer > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  cursor: pointer;
+  user-select: none;
+  font: 700 11.5px/1.25 var(--ms-font);
+  color: #d2d7e2;
+  background: linear-gradient(180deg, #1b1e26 0%, #13161d 100%);
+  transition: background .12s, color .12s;
+}
+.rl-drawer > summary::-webkit-details-marker { display: none; }
+.rl-drawer > summary:hover {
+  background: linear-gradient(180deg, #222630 0%, #171a22 100%);
+  color: #fff;
+}
+.rl-drawer > summary::after {
+  content: "▾";
+  font: 700 12px/1 var(--ms-mono);
+  color: var(--rl-amber);
+  transition: transform .16s ease;
+}
+.rl-drawer[open] > summary {
+  border-bottom: 1px solid #232936;
+  color: var(--rl-amber-hi);
+}
+.rl-drawer[open] > summary::after {
+  transform: rotate(180deg);
+}
+.rl-drawer-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.rl-drawer-chip {
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: #0a0d12;
+  border: 1px solid #2b3343;
+  color: #9ba3b4;
+  font: 700 9.5px/1.1 var(--ms-mono);
+  letter-spacing: .04em;
+}
+.rl-drawer-body {
+  padding: 10px 11px 11px;
+}
+
+/* Promoted Diagnosis Verdict Bar inside Precision Cue Bay */
+.rl-verdict-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 9px 11px;
+  margin-bottom: 9px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #0b191e 0%, #071115 100%);
+  border: 1px solid #245a62;
+  box-shadow: inset 0 1px rgba(135, 245, 236, .12);
+}
+.rl-verdict-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #eaf7f5;
+  line-height: 1.4;
+}
+.rl-verdict-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+  background: radial-gradient(circle at 35% 30%, #fff 0 12%, #a8fff5 28%, #4fd1c5 58%, #106a66);
+  box-shadow: 0 0 8px rgba(79, 209, 197, .8);
+}
+
+/* Tabbed CRT Scope Switcher (Replaces 3 Tall Stacked Canvases) */
+.rl-scope-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 5px;
+  background: #07090d;
+  border: 1px solid #262c38;
+  box-shadow: var(--rl-recess);
+}
+.rl-scope-tabs button {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #aeb5c4;
+  font: 700 11px/1.2 var(--ms-font);
+  padding: 5px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  min-height: 26px;
+}
+.rl-scope-tabs button:hover { color: #ece8df; }
+.rl-scope-tabs button[aria-selected="true"] {
+  background: linear-gradient(180deg, #332712 0%, #20180a 100%);
+  border-color: #a47928;
+  color: var(--rl-amber-hi);
+  box-shadow: inset 0 1px rgba(255, 224, 150, .2);
+}
+.rl-scope-pane[hidden] { display: none; }
+.rl-scope-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+/* Bottom Collapsible Research Vault Drawer on Right Workspace */
+.rl-research-drawer {
+  margin-top: 0;
+  border-color: #2c3342;
+  background:
+    var(--rl-grain),
+    linear-gradient(180deg, #171920 0%, #101217 100%);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .1), 0 6px 16px rgba(0, 0, 0, .55);
+}
+.rl-research-drawer > summary {
+  padding: 12px 15px;
+  font-size: 12.5px;
+  background: linear-gradient(180deg, #21242d 0%, #151820 100%);
+}
+.rl-research-drawer .rl-drawer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  background: #0c0e13;
+}
+
+/* Compact Secondary Export Row */
+.rl-export-sub {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+.rl-export-sub .lab-btn {
+  flex: 1;
+  font-size: 11px;
+  min-height: 28px;
+  padding: 4px 8px;
+}
+
+@media (max-width: 960px) {
+  .rl-guide-drawer { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .rl-steps { padding: 6px; gap: 5px; }
+  .rl-step { font-size: 11px; padding: 4px 8px; }
+  .rl-step-arrow { display: none; }
+  .rl-steps-sp { display: none; }
+  .rl-verdict-text { font-size: 12px; }
+}

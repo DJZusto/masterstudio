@@ -291,6 +291,18 @@ function startAudio() {
   tick();
 }
 
+function updateWorkflowSteps() {
+  const s1 = $('#step1Badge');
+  const s2 = $('#step2Badge');
+  const s3 = $('#step3Badge');
+  if (!s1 || !s2 || !s3) return;
+  const hasA = Boolean(state.origChannels);
+  const hasB = Boolean(state.restChannels);
+  s1.className = 'rl-step ' + (hasA ? 'is-done' : 'is-active');
+  s2.className = 'rl-step ' + (hasB ? 'is-done' : hasA ? 'is-active' : '');
+  s3.className = 'rl-step ' + (hasB ? 'is-active' : '');
+}
+
 function syncAbButtons() {
   const hasA = Boolean(state.origChannels);
   const hasB = Boolean(state.restChannels);
@@ -302,8 +314,8 @@ function syncAbButtons() {
     const k = btn.dataset.src;
     btn.disabled = !map[k];
     btn.setAttribute('aria-pressed', state.srcKey === k);
-    if (k === 'A') btn.textContent = state.blind ? 'X (Blind)' : 'A Original';
-    if (k === 'B') btn.textContent = state.blind ? 'Y (Blind)' : 'B Restored';
+    if (k === 'A') btn.textContent = state.blind ? 'X (블라인드)' : 'A 원본';
+    if (k === 'B') btn.textContent = state.blind ? 'Y (블라인드)' : 'B 복원본';
   }
   $('#btnReveal').hidden = !state.blind || !hasB;
   $('#btnClrLoop').hidden = !state.loop;
@@ -315,6 +327,7 @@ function syncAbButtons() {
   $('#btnExportWav').disabled = !hasB;
   $('#btnExportJson').disabled = !state.initialAnalysis;
   $('#btnExportMd').disabled = !state.initialAnalysis;
+  updateWorkflowSteps();
 }
 
 // --- Waveform & Real Log-Frequency STFT Spectrogram ---
@@ -694,24 +707,42 @@ function renderPrecisionCues() {
   const wrap = $('#precisionCueList');
   const badge = $('#precisionBadge');
   const btnAll = $('#btnPrecisionRepair');
+  const btnBadge = $('#precBtnBadge');
+  const vTxt = $('#verdictText');
+  const vPill = $('#verdictPill');
   if (!wrap || !badge) return;
   const p = state.precisionScan;
   if (!p) {
     badge.className = 'lab-pill';
     badge.textContent = '0 CUES';
+    if (btnBadge) btnBadge.textContent = '0 CUES';
     if (btnAll) btnAll.disabled = true;
+    if (vTxt) vTxt.textContent = '음원을 불러오면 원음은 건드리지 않고 문제 구간만 자동으로 찾아드려요.';
+    if (vPill) { vPill.className = 'lab-pill pass'; vPill.textContent = '구간 외 원음 100% 보존'; }
     wrap.innerHTML = '<div class="rl-prec-empty">음원을 분석하면 정밀 구간 청취 후보가 여기에 표시돼요.</div>';
     return;
   }
   const n = p.cues.length;
   badge.className = 'lab-pill ' + (n === 0 ? 'pass' : p.repairableCount > 0 ? 'teal' : 'amber');
   badge.textContent = n === 0
-    ? '0 CUES · CLEAN'
-    : `${n} CUES · ${p.repairableCount} REPAIRABLE · ${p.reviewOnlyCount} REVIEW`;
+    ? '0 CUES · 양호'
+    : `${n} CUES · 국소복원 ${p.repairableCount} · 확인 ${p.reviewOnlyCount}`;
+  if (btnBadge) btnBadge.textContent = p.repairableCount > 0 ? `${p.repairableCount} CUES` : '0 CUES';
   if (btnAll) btnAll.disabled = state.busy || !state.origChannels || p.repairableCount === 0;
   if (!n) {
+    if (vTxt) vTxt.textContent = '국소 이상 구간이 발견되지 않았어요. 원음을 그대로 유지하는 것이 가장 좋아요.';
+    if (vPill) { vPill.className = 'lab-pill pass'; vPill.textContent = '원음 양호'; }
     wrap.innerHTML = '<div class="rl-prec-empty">국소 비반복 왜곡·금속성 잡음·음정 흔들림·잔향 이상이 검출되지 않았어요. 원음을 그대로 유지하는 것이 좋아요.</div>';
     return;
+  }
+  if (vTxt) {
+    vTxt.textContent = p.repairableCount > 0
+      ? `문제 구간 ${n}건을 찾았어요 (${p.repairableCount}건 국소 복원 가능 · ${p.reviewOnlyCount}건 청취 확인). 먼저 들어본 뒤 필요할 때만 복원을 누르세요.`
+      : `확인 권장 구간 ${n}건을 찾았어요. 의도한 표현일 수 있어 자동 보정은 막아두었으니 먼저 들어보고 결정하세요.`;
+  }
+  if (vPill) {
+    vPill.className = 'lab-pill ' + (p.repairableCount > 0 ? 'pass' : 'amber');
+    vPill.textContent = p.repairableCount > 0 ? '구간 외 원음 100% 보존' : '직접 청취 확인 권장';
   }
   wrap.innerHTML = p.cues.map(c => {
     const cls = c.repairable ? 'repairable' : '';
@@ -719,7 +750,7 @@ function renderPrecisionCues() {
       ? `<span class="lab-pill teal">국소 복원 가능 · ${c.processorId}</span>`
       : `<span class="lab-pill amber">청취 확인 전용</span>`;
     const repBtn = c.repairable
-      ? `<button type="button" class="lab-btn ghost sm" data-prec-repair="${c.kind}">이 항목 국소 복원</button>`
+      ? `<button type="button" class="lab-btn ghost sm" data-prec-repair="${c.kind}">이 구간만 복원</button>`
       : '';
     return `<div class="rl-prec-item ${cls}">
       <div class="rl-prec-main">
@@ -732,7 +763,7 @@ function renderPrecisionCues() {
         <p class="rl-prec-prompt">${c.prompt}</p>
       </div>
       <div class="rl-prec-acts">
-        <button type="button" class="lab-btn sm" data-prec-listen="${c.cueId}">▶ 구간 반복 듣기</button>
+        <button type="button" class="lab-btn ${c.repairable ? 'pri' : 'ghost'} sm" data-prec-listen="${c.cueId}">▶ 이 구간 반복 듣기</button>
         ${repBtn}
       </div>
     </div>`;
@@ -1459,6 +1490,27 @@ async function runLocalComputeBenchmark() {
   btn.disabled = false;
   return resObj;
 }
+
+// 30-Second Quick Guide Toggle & Tabbed Scope Monitor Switcher
+$('#btnQuickGuide')?.addEventListener('click', () => {
+  const box = $('#quickGuideBox');
+  if (!box) return;
+  const opening = box.hasAttribute('hidden');
+  box.toggleAttribute('hidden', !opening);
+  $('#btnQuickGuide').setAttribute('aria-expanded', String(opening));
+  $('#btnQuickGuide').textContent = opening ? '✕ 사용법 닫기' : '? 30초 사용법';
+});
+
+$$('#scopeTabs [role="tab"]').forEach(tab => tab.addEventListener('click', () => {
+  const target = tab.dataset.tab;
+  $$('#scopeTabs [role="tab"]').forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+  $$('.rl-scope-pane').forEach(p => p.toggleAttribute('hidden', p.dataset.pane !== target));
+  if (state.origChannels) {
+    if (target === 'wave') drawWaveform();
+    else if (target === 'spec') drawSpectrogram();
+    else if (target === 'bands') drawBands31();
+  }
+}));
 
 $('#btnRunBench').addEventListener('click', runLocalComputeBenchmark);
 

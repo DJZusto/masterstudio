@@ -38,7 +38,7 @@
   <h1>음원 복원</h1>
   <span class="ms-ph-m">RL-05 MK II · RESTORATION LAB</span>
   <span class="ms-ph-ver">BETA V0.6 · ISOLATED PRECISION ENGINE</span>
-  <p>AI 음원의 국소 결함을 정밀 계측하고, 원곡 음색과 타격감을 지키며 시간·주파수 제한 복원과 자동 롤백으로 복원합니다.</p>
+  <p>음원을 넣으면 이상 구간을 자동으로 찾아요. 문제 구간을 직접 들어본 뒤 원클릭 안전 복원으로 정리하세요.</p>
 </div>
 
 <div class="lab-app">
@@ -48,142 +48,223 @@
     <i class="rl-screw bl" aria-hidden="true"></i>
     <i class="rl-screw br" aria-hidden="true"></i>
 
-    <!-- Instrument Faceplate Header -->
-    <header class="lab-top">
-      <div class="lab-brand">
-        <div class="rl-plate">
-          <span class="rl-plate-k">MASTER STUDIO® · PRECISION ACOUSTIC RESTORATION</span>
-          <h2>RL-05 <span>RESTORATION ENGINE V0.6</span></h2>
-        </div>
-        <div class="rl-spec-badge">
-          <b>RL-07D~G PRECISION · RL-08 AUTO-ROLLBACK</b>
-          <small>ADAPTIVE DSP · DUAL ONNX · QUALITY GATE · 100% ON-DEVICE</small>
+    <!-- Instrument Faceplate Header + 1-Glance 3-Step Workflow Strip -->
+    <header class="lab-top rl-top-compact">
+      <div class="rl-top-row">
+        <div class="lab-brand" style="flex:1 1 auto">
+          <div class="rl-plate">
+            <span class="rl-plate-k">MASTER STUDIO® · PRECISION ACOUSTIC RESTORATION</span>
+            <h2>RL-05 <span>MK II · V0.6</span></h2>
+          </div>
+          <div class="rl-spec-badge">
+            <b>100% ON-DEVICE · AUTO ROLLBACK</b>
+            <small>ORIGINAL TONE &amp; TRANSIENT GUARD · ZERO UPLOAD</small>
+          </div>
         </div>
       </div>
+
+      <!-- 3-Step Visual Workflow Strip -->
+      <div class="rl-steps" aria-label="복원 진행 단계">
+        <span class="rl-step is-active" id="step1Badge"><i>1</i>음원 넣기</span>
+        <span class="rl-step-arrow" aria-hidden="true">→</span>
+        <span class="rl-step" id="step2Badge"><i>2</i>문제 구간 확인 · 복원</span>
+        <span class="rl-step-arrow" aria-hidden="true">→</span>
+        <span class="rl-step" id="step3Badge"><i>3</i>A/B 비교 · WAV 저장</span>
+        <span class="rl-steps-sp"></span>
+        <button type="button" class="lab-btn ghost sm" id="btnQuickGuide" aria-expanded="false">? 30초 사용법</button>
+      </div>
+
+      <!-- Compact 30-Second Guide Drawer (Collapsed by default, toggleable) -->
+      <div class="rl-guide-drawer" id="quickGuideBox" hidden>
+        <div class="rl-guide-item">
+          <b>1</b>
+          <p><strong>음원 넣기:</strong> 왼쪽 상자에 곡을 끌어다 놓으면 기기 안에서 바로 분석해 이상 구간을 찾아요.</p>
+        </div>
+        <div class="rl-guide-item">
+          <b>2</b>
+          <p><strong>듣고 복원하기:</strong> 오른쪽 <strong>▶ 구간 반복 듣기</strong>로 문제를 확인한 뒤, <strong>자동 안전 복원</strong> 또는 <strong>문제 구간만 국소 복원</strong>을 누르세요.</p>
+        </div>
+        <div class="rl-guide-item">
+          <b>3</b>
+          <p><strong>비교 후 저장:</strong> <strong>A 원본</strong>과 <strong>B 복원본</strong>을 같은 음량으로 비교해 보고 마음에 들면 WAV로 저장해요.</p>
+        </div>
+      </div>
+
       <div class="lab-status-bar" aria-live="polite">
         <div class="lab-prog"><i id="labProgBar"></i></div>
-        <span id="labStatusTxt">음원을 불러오거나 연구용 합성 신호를 선택해 분석을 시작하세요.</span>
+        <span id="labStatusTxt">왼쪽 STEP 1에 복원할 음원을 넣거나 테스트 신호를 선택해 자동 진단을 시작하세요.</span>
         <button type="button" class="lab-btn ghost sm" id="btnCancel" hidden>취소</button>
       </div>
     </header>
 
     <main class="lab-grid">
-      <!-- Left Column: Input, Mode, Modules, Export -->
+      <!-- Left Column: Focused 3-Step Control Rack (Sticky on Desktop) -->
       <aside class="lab-col lab-controls">
+
+        <!-- STEP 1: Input -->
         <section class="lab-card" aria-labelledby="hInput">
-          <div class="lab-ch"><h2 id="hInput"><span class="rl-num">01</span>INPUT &amp; FIXTURES</h2><span class="lab-pill" id="metaBadge">NO AUDIO</span></div>
+          <div class="lab-ch">
+            <h2 id="hInput"><span class="rl-step-tag">STEP 1</span>음원 불러오기</h2>
+            <span class="lab-pill" id="metaBadge">NO AUDIO</span>
+          </div>
           <div class="lab-drop" id="dropZone" tabindex="0" role="button" aria-label="오디오 파일 불러오기 또는 끌어다 놓기">
-            <strong>오디오 파일 끌어다 놓기 또는 클릭</strong>
-            <small>WAV · FLAC · MP3 · M4A · 원본 샘플레이트 유지 · 기기 내 로컬 처리</small>
+            <strong>복원할 음원 파일 넣기 (클릭 · 드래그)</strong>
+            <small>WAV · FLAC · MP3 · M4A · 서버 전송 없이 내 기기에서 처리</small>
             <input type="file" id="fileInput" accept="audio/*,.wav,.flac,.mp3,.m4a,.aac,.ogg" hidden>
           </div>
-          <div class="lab-fixtures">
-            <span class="lab-sub"><span>합성 검증 신호 (학습 데이터 없이 검증)</span><span>8 FIXTURES</span></span>
-            <div class="lab-btn-grid">
-              <button type="button" class="lab-btn" data-fixture="clean">정상 믹스 (무처리)</button>
-              <button type="button" class="lab-btn" data-fixture="multi">복합 결함 (D09+D07+D02b)</button>
-              <button type="button" class="lab-btn" data-fixture="flutter">고역 위상 플러터 (D08)</button>
-              <button type="button" class="lab-btn" data-fixture="noise">히스·험 오염 (D12)</button>
-              <button type="button" class="lab-btn" data-fixture="mod">금속성 변조 (D02c)</button>
-              <button type="button" class="lab-btn" data-fixture="delay">위상 지연 1.25ms (D07)</button>
-              <button type="button" class="lab-btn" data-fixture="cutoff">컷오프 12.5kHz (D02a)</button>
-              <button type="button" class="lab-btn" data-fixture="flat">과압축 평탄화 (D05)</button>
+
+          <!-- Collapsed by default: Synthetic Fixtures & C/D Comparison Slots -->
+          <details class="rl-drawer" id="drwFixtures">
+            <summary>
+              <span class="rl-drawer-meta">
+                <span>테스트용 합성 신호 · C/D 비교 파일</span>
+                <span class="rl-drawer-chip">8 FIXTURES</span>
+              </span>
+            </summary>
+            <div class="rl-drawer-body">
+              <div class="lab-fixtures">
+                <span class="lab-sub" style="margin-top:0"><span>합성 검증 신호 (체험·테스트용)</span><span>8 TYPES</span></span>
+                <div class="lab-btn-grid">
+                  <button type="button" class="lab-btn" data-fixture="clean">정상 믹스 (무처리)</button>
+                  <button type="button" class="lab-btn" data-fixture="multi">복합 결함 (D09+D07+D02b)</button>
+                  <button type="button" class="lab-btn" data-fixture="flutter">고역 위상 플러터 (D08)</button>
+                  <button type="button" class="lab-btn" data-fixture="noise">히스·험 오염 (D12)</button>
+                  <button type="button" class="lab-btn" data-fixture="mod">금속성 변조 (D02c)</button>
+                  <button type="button" class="lab-btn" data-fixture="delay">위상 지연 1.25ms (D07)</button>
+                  <button type="button" class="lab-btn" data-fixture="cutoff">컷오프 12.5kHz (D02a)</button>
+                  <button type="button" class="lab-btn" data-fixture="flat">과압축 평탄화 (D05)</button>
+                </div>
+              </div>
+              <div class="lab-extra-slots">
+                <span class="lab-sub"><span>C/D 추가 비교 슬롯 (선택)</span><span>4-WAY</span></span>
+                <div class="lab-slot-row">
+                  <label class="lab-btn ghost sm">C 마스터 파일<input type="file" id="fileC" accept="audio/*" hidden></label>
+                  <label class="lab-btn ghost sm">D 복원+마스터<input type="file" id="fileD" accept="audio/*" hidden></label>
+                </div>
+              </div>
             </div>
-          </div>
-          <div class="lab-extra-slots">
-            <span class="lab-sub"><span>C/D 비교 슬롯 (선택 · 보유 마스터 파일)</span><span>4-WAY</span></span>
-            <div class="lab-slot-row">
-              <label class="lab-btn ghost sm">C 마스터만 불러오기<input type="file" id="fileC" accept="audio/*" hidden></label>
-              <label class="lab-btn ghost sm">D 복원+마스터 불러오기<input type="file" id="fileD" accept="audio/*" hidden></label>
-            </div>
-          </div>
+          </details>
         </section>
 
+        <!-- STEP 2: One-Click Safe Restoration + Collapsible Pro Chain -->
         <section class="lab-card" aria-labelledby="hMode">
-          <div class="lab-ch"><h2 id="hMode"><span class="rl-num">02</span>RESTORATION CHAIN</h2><span class="lab-pill amber" id="modeBadge">CONSERVATIVE</span></div>
-          <div class="lab-modes" role="radiogroup" aria-label="복원 모드">
-            <label><input type="radio" name="labMode" value="analysis_only"><span>Analysis Only<small>분석·검출만 수행 (음원 무변경)</small></span></label>
-            <label><input type="radio" name="labMode" value="conservative" checked><span>Conservative<small>고신뢰 결함만 제한 보정 + 자동 롤백</small></span></label>
-            <label><input type="radio" name="labMode" value="manual"><span>Manual Research<small>개별 모듈·강도 직접 제어 + Quality Gate</small></span></label>
-            <label><input type="radio" name="labMode" value="experimental"><span>Experimental<small>실험 모듈 R06 허용 (주의 표시)</small></span></label>
+          <div class="lab-ch">
+            <h2 id="hMode"><span class="rl-step-tag teal">STEP 2</span>안전 복원 실행</h2>
+            <span class="lab-pill amber" id="modeBadge">CONSERVATIVE</span>
           </div>
 
-          <div class="lab-modules" id="moduleList" aria-label="개별 복원 모듈 제어">
-            <div class="lab-mod" data-proc="R05"><label><input type="checkbox" checked><b>R05</b> 클리핑·클릭 제한 복원</label><input type="range" min="0" max="100" value="65"><output>65%</output></div>
-            <div class="lab-mod" data-proc="R04"><label><input type="checkbox" checked><b>R04</b> 스테레오·위상 안정화</label><input type="range" min="0" max="100" value="65"><output>65%</output></div>
-            <div class="lab-mod" data-proc="R03"><label><input type="checkbox" checked><b>R03</b> 아티팩트·히스 억제</label><input type="range" min="0" max="100" value="55"><output>55%</output></div>
-            <div class="lab-mod" data-proc="R01"><label><input type="checkbox" checked><b>R01</b> 적응형 스펙트럼 보정</label><input type="range" min="0" max="100" value="45"><output>45%</output></div>
-            <div class="lab-mod" data-proc="R02"><label><input type="checkbox" checked><b>R02</b> 트랜지언트 보존·보강</label><input type="range" min="0" max="100" value="40"><output>40%</output></div>
-            <div class="lab-mod exp" data-proc="R06"><label><input type="checkbox"><b>R06</b> 다이내믹 확장 <em>EXP</em></label><input type="range" min="0" max="100" value="30"><output>30%</output></div>
-            <div class="lab-mod neural" data-proc="N01"><label><input type="checkbox" id="chkN01"><b>N01</b> SpecNet-v2 M/S <em>ONNX</em></label><input type="range" id="rngN01" min="0" max="100" value="65"><output>65%</output></div>
-            <div class="lab-mod neural" data-proc="N02"><label><input type="checkbox" id="chkN02"><b>N02</b> VocalSep 보컬 <em>ONNX</em></label><input type="range" id="rngN02" min="0" max="100" value="60"><output>60%</output></div>
+          <!-- Clear 2-Button Primary Decision -->
+          <div class="rl-cta-stack">
+            <button type="button" class="lab-btn pri rl-cta-btn" id="btnRestore" disabled>
+              <span class="cta-title">자동 안전 복원 시작 <span class="rl-cta-badge">추천</span></span>
+              <span class="cta-sub">고신뢰 결함만 보정 · 원음 손상 감지 시 자동 롤백</span>
+            </button>
+            <button type="button" class="lab-btn teal rl-cta-btn" id="btnPrecisionRepair" disabled>
+              <span class="cta-title">문제 구간만 국소 복원 <span class="rl-cta-badge" id="precBtnBadge">0 CUES</span></span>
+              <span class="cta-sub">탐지된 시간·주파수만 개입 · 구간 외 0샘플 변형</span>
+            </button>
           </div>
 
-          <div class="lab-director" aria-label="AI 복원 디렉터 자연어 요청">
-            <span class="lab-sub" style="margin-top:0"><span>AI RESTORATION DIRECTOR</span><span>LOCAL RECIPE</span></span>
-            <div class="lab-dir-chips">
-              <button type="button" class="lab-chip" data-dir="원본 음색과 타격감을 최대 보존하면서 안전하게 정리해줘">음색·타격 보존</button>
-              <button type="button" class="lab-chip" data-dir="보컬 치찰음과 금속성 질감만 악기 건드리지 말고 정리해줘">보컬 스템 정리(N02)</button>
-              <button type="button" class="lab-chip" data-dir="막힌 고역(D02a)을 자연스럽게 열어주고 타격감은 유지해줘">막힌 고역 확장</button>
-              <button type="button" class="lab-chip" data-dir="클리핑과 위상 지연만 안전하게 복구해줘">클리핑·위상만</button>
+          <div class="rl-mode-note">
+            <span>안전 기준: 원음 음색·타격감 보호</span>
+            <strong>AUTO ROLLBACK ON</strong>
+          </div>
+
+          <!-- Collapsed by default: Pro Modes, 8 Individual Modules, AI Director, Extra Actions -->
+          <details class="rl-drawer" id="drwProControls">
+            <summary>
+              <span class="rl-drawer-meta">
+                <span>전문가 세부 제어 · 모듈(R05–N02) · AI 디렉터</span>
+                <span class="rl-drawer-chip">PRO</span>
+              </span>
+            </summary>
+            <div class="rl-drawer-body">
+              <div class="lab-modes" role="radiogroup" aria-label="복원 모드">
+                <label><input type="radio" name="labMode" value="analysis_only"><span>Analysis Only<small>분석만 (무변경)</small></span></label>
+                <label><input type="radio" name="labMode" value="conservative" checked><span>Conservative<small>고신뢰만 + 롤백</small></span></label>
+                <label><input type="radio" name="labMode" value="manual"><span>Manual<small>개별 모듈 제어</small></span></label>
+                <label><input type="radio" name="labMode" value="experimental"><span>Experimental<small>R06 실험 허용</small></span></label>
+              </div>
+
+              <div class="lab-modules" id="moduleList" aria-label="개별 복원 모듈 제어">
+                <div class="lab-mod" data-proc="R05"><label><input type="checkbox" checked><b>R05</b> 클리핑·클릭 제한 복원</label><input type="range" min="0" max="100" value="65"><output>65%</output></div>
+                <div class="lab-mod" data-proc="R04"><label><input type="checkbox" checked><b>R04</b> 스테레오·위상 안정화</label><input type="range" min="0" max="100" value="65"><output>65%</output></div>
+                <div class="lab-mod" data-proc="R03"><label><input type="checkbox" checked><b>R03</b> 아티팩트·히스 억제</label><input type="range" min="0" max="100" value="55"><output>55%</output></div>
+                <div class="lab-mod" data-proc="R01"><label><input type="checkbox" checked><b>R01</b> 적응형 스펙트럼 보정</label><input type="range" min="0" max="100" value="45"><output>45%</output></div>
+                <div class="lab-mod" data-proc="R02"><label><input type="checkbox" checked><b>R02</b> 트랜지언트 보존·보강</label><input type="range" min="0" max="100" value="40"><output>40%</output></div>
+                <div class="lab-mod exp" data-proc="R06"><label><input type="checkbox"><b>R06</b> 다이내믹 확장 <em>EXP</em></label><input type="range" min="0" max="100" value="30"><output>30%</output></div>
+                <div class="lab-mod neural" data-proc="N01"><label><input type="checkbox" id="chkN01"><b>N01</b> SpecNet-v2 M/S <em>ONNX</em></label><input type="range" id="rngN01" min="0" max="100" value="65"><output>65%</output></div>
+                <div class="lab-mod neural" data-proc="N02"><label><input type="checkbox" id="chkN02"><b>N02</b> VocalSep 보컬 <em>ONNX</em></label><input type="range" id="rngN02" min="0" max="100" value="60"><output>60%</output></div>
+              </div>
+
+              <div class="lab-director" aria-label="AI 복원 디렉터 자연어 요청">
+                <span class="lab-sub" style="margin-top:0"><span>AI RESTORATION DIRECTOR</span><span>LOCAL RECIPE</span></span>
+                <div class="lab-dir-chips">
+                  <button type="button" class="lab-chip" data-dir="원본 음색과 타격감을 최대 보존하면서 안전하게 정리해줘">음색·타격 보존</button>
+                  <button type="button" class="lab-chip" data-dir="보컬 치찰음과 금속성 질감만 악기 건드리지 말고 정리해줘">보컬 스템 정리(N02)</button>
+                  <button type="button" class="lab-chip" data-dir="막힌 고역(D02a)을 자연스럽게 열어주고 타격감은 유지해줘">막힌 고역 확장</button>
+                  <button type="button" class="lab-chip" data-dir="클리핑과 위상 지연만 안전하게 복구해줘">클리핑·위상만</button>
+                </div>
+                <div class="lab-dir-row">
+                  <input type="text" id="directorInput" class="lab-input" style="margin-top:0" placeholder="예: 금속성 고역만 줄이고 킥 타격감은 유지해줘">
+                  <button type="button" class="lab-btn ghost sm" id="btnPlanDirector" disabled>설계</button>
+                  <button type="button" class="lab-btn teal sm" id="btnRunDirector" disabled>실행</button>
+                </div>
+                <div id="directorPlanBox" class="lab-dir-box" hidden></div>
+              </div>
+
+              <div class="lab-actions" style="margin-bottom:0">
+                <button type="button" class="lab-btn ghost sm" id="btnAnalyze" disabled>분석만 다시 실행</button>
+                <button type="button" class="lab-btn teal sm" id="btnNeuralRestore" disabled>AI 하이브리드 (N01)</button>
+              </div>
             </div>
-            <div class="lab-dir-row">
-              <input type="text" id="directorInput" class="lab-input" style="margin-top:0" placeholder="예: 금속성 고역만 줄이고 킥 타격감과 공간감은 유지해줘">
-              <button type="button" class="lab-btn ghost sm" id="btnPlanDirector" disabled>설계</button>
-              <button type="button" class="lab-btn teal sm" id="btnRunDirector" disabled>실행</button>
-            </div>
-            <div id="directorPlanBox" class="lab-dir-box" hidden></div>
-          </div>
-
-          <div class="lab-actions">
-            <button type="button" class="lab-btn" id="btnAnalyze" disabled>분석만 실행</button>
-            <button type="button" class="lab-btn pri" id="btnRestore" disabled>DSP 복원 실행</button>
-            <button type="button" class="lab-btn teal" id="btnNeuralRestore" disabled>AI 하이브리드 실행 (N01)</button>
-          </div>
+          </details>
         </section>
 
+        <!-- STEP 3: Save & Reports -->
         <section class="lab-card" aria-labelledby="hExport">
-          <div class="lab-ch"><h2 id="hExport"><span class="rl-num">03</span>EXPORT &amp; REPORTS</h2></div>
+          <div class="lab-ch"><h2 id="hExport"><span class="rl-step-tag">STEP 3</span>복원 파일 저장</h2></div>
           <div class="lab-export-row">
             <select id="wavFmt" aria-label="WAV 출력 비트 심도">
-              <option value="pcm24">WAV 24-bit PCM (TPDF Dither)</option>
-              <option value="f32">WAV 32-bit Float (No Quantization)</option>
-              <option value="pcm16">WAV 16-bit PCM (TPDF Dither)</option>
+              <option value="pcm24">WAV 24-bit (추천)</option>
+              <option value="f32">WAV 32-bit Float</option>
+              <option value="pcm16">WAV 16-bit PCM</option>
             </select>
             <button type="button" class="lab-btn pri" id="btnExportWav" disabled>복원 WAV 저장</button>
           </div>
-          <div class="lab-export-row">
-            <button type="button" class="lab-btn ghost" id="btnExportJson" disabled>분석 JSON 저장</button>
-            <button type="button" class="lab-btn ghost" id="btnExportMd" disabled>연구 보고서 MD 저장</button>
+          <div class="rl-export-sub">
+            <button type="button" class="lab-btn ghost sm" id="btnExportJson" disabled>분석 JSON</button>
+            <button type="button" class="lab-btn ghost sm" id="btnExportMd" disabled>연구 보고서 MD</button>
           </div>
-          <p class="lab-honest">※ 손실된 원본 정보의 완벽한 복구를 주장하지 않아요. 신뢰도(Confidence)는 휴리스틱 점수이며, N01/N02/Neural SBR 출력은 자체 청정 합성쌍 프로토타입의 추정 재구성 결과예요.</p>
+          <p class="lab-honest">※ 손실된 원음의 완벽 복구를 과장하지 않아요. 신뢰도(Confidence)는 휴리스틱 점수이며 음질 보호 기준을 넘으면 자동으로 보정을 취소해요.</p>
         </section>
       </aside>
 
-      <!-- Main Column: A/B/C/D Player, Waveform & Spectrogram, Metrics, Quality Gate, D01-D12, Listening Eval, Neural Readiness -->
+      <!-- Right Workspace: Essential Monitor, Promoted Cues, Unified Tabbed Scope, Safety Telemetry, Collapsible Research Vault -->
       <section class="lab-col lab-workspace">
+
         <!-- A/B/C/D Loudness-Matched Monitor Controller -->
         <section class="lab-card lab-player" aria-labelledby="hPlayer">
           <div class="lab-ch">
-            <h2 id="hPlayer"><span class="rl-num">04</span>A/B/C/D LOUDNESS-MATCHED MONITOR CONTROLLER</h2>
+            <h2 id="hPlayer"><span class="rl-num">A/B</span>비교 청취 모니터</h2>
             <div class="lab-player-flags">
               <span class="lab-pill" id="playTime">0:00.0 / 0:00.0</span>
-              <span class="lab-pill teal" id="matchBadge">MATCH OFF</span>
+              <span class="lab-pill teal" id="matchBadge">MATCH READY</span>
             </div>
           </div>
           <div class="lab-transport">
             <button type="button" class="lab-btn" id="btnPlay" disabled>▶ 재생</button>
             <div class="lab-seg" role="group" aria-label="비교 소스 선택" id="abGroup">
-              <button type="button" data-src="A" aria-pressed="true" disabled>A Original</button>
-              <button type="button" data-src="B" aria-pressed="false" disabled>B Restored</button>
-              <button type="button" data-src="C" aria-pressed="false" disabled>C Master Only</button>
-              <button type="button" data-src="D" aria-pressed="false" disabled>D Restored+Master</button>
-              <button type="button" data-src="DIFF" aria-pressed="false" disabled>Δ Diff (B−A)</button>
+              <button type="button" data-src="A" aria-pressed="true" disabled>A 원본</button>
+              <button type="button" data-src="B" aria-pressed="false" disabled>B 복원본</button>
+              <button type="button" data-src="DIFF" aria-pressed="false" disabled>Δ 차이만 듣기</button>
+              <button type="button" data-src="C" aria-pressed="false" disabled>C 마스터</button>
+              <button type="button" data-src="D" aria-pressed="false" disabled>D 복원+마스터</button>
             </div>
             <div class="lab-togs">
               <label class="lab-chk"><input type="checkbox" id="chkMatch" checked><span>음량 매칭</span></label>
-              <label class="lab-chk"><input type="checkbox" id="chkMono"><span>모노 청취</span></label>
-              <label class="lab-chk"><input type="checkbox" id="chkBlind"><span>블라인드 (X/Y)</span></label>
+              <label class="lab-chk"><input type="checkbox" id="chkMono"><span>모노</span></label>
+              <label class="lab-chk"><input type="checkbox" id="chkBlind"><span>블라인드</span></label>
               <button type="button" class="lab-btn ghost sm" id="btnReveal" hidden>정답 공개</button>
               <button type="button" class="lab-btn ghost sm" id="btnClrLoop" hidden>구간 반복 해제</button>
             </div>
@@ -191,113 +272,151 @@
           <p class="lab-blind-note" id="blindNote" hidden></p>
         </section>
 
-        <!-- Waveform + Real STFT Spectrogram + 31-Band Overlay -->
-        <section class="lab-card" aria-labelledby="hViz">
-          <div class="lab-ch">
-            <h2 id="hViz"><span class="rl-num">05</span>PROGRAM SCOPE &amp; STFT SPECTROGRAM</h2>
-            <div class="lab-seg sm" id="specViewSeg" role="group" aria-label="스펙트로그램 보기 대상">
-              <button type="button" data-spec="orig" aria-pressed="true">Original</button>
-              <button type="button" data-spec="rest" aria-pressed="false" disabled>Restored</button>
-              <button type="button" data-spec="diff" aria-pressed="false" disabled>Δ Diff</button>
-            </div>
-          </div>
-          <div class="lab-canvas-wrap">
-            <div class="lab-canvas-lbl"><span>파형 (클릭 이동 · 드래그 구간 반복 · 앰버 음영 = 결함 구간)</span><span id="loopInfo">전체 재생</span></div>
-            <div class="rl-scope-glass"><canvas id="cvWave" width="960" height="124"></canvas></div>
-          </div>
-          <div class="lab-canvas-wrap">
-            <div class="lab-canvas-lbl"><span>로그 주파수 스펙트로그램 (STFT N=1024 · 20 Hz – Nyquist)</span><span id="specInfo">대기 중</span></div>
-            <div class="rl-scope-glass"><canvas id="cvSpec" width="960" height="164"></canvas></div>
-          </div>
-          <div class="lab-canvas-wrap">
-            <div class="lab-canvas-lbl"><span>31-BAND (1/3 OCTAVE) 스펙트럼 오버레이 · <i class="lg-orig">■ Original</i> <i class="lg-rest">■ Restored</i></span><span id="bands31Info">대기 중</span></div>
-            <div class="rl-scope-glass"><canvas id="cvBands31" width="960" height="132"></canvas></div>
-          </div>
-        </section>
-
-        <!-- Before / After Metrics + Quality Gate & Stage Rollback Audit -->
-        <div class="lab-two">
-          <section class="lab-card" aria-labelledby="hMetrics">
-            <div class="lab-ch"><h2 id="hMetrics"><span class="rl-num">06</span>BEFORE / AFTER TELEMETRY</h2><span class="lab-pill" id="timingBadge">–</span></div>
-            <div class="lab-table-wrap">
-              <table class="lab-tbl" id="tblMetrics">
-                <thead><tr><th>지표</th><th>Original</th><th>Restored</th><th>Δ</th></tr></thead>
-                <tbody><tr><td colspan="4" class="lab-empty">음원을 분석하면 계측값이 표시돼요.</td></tr></tbody>
-              </table>
-            </div>
-          </section>
-
-          <section class="lab-card" aria-labelledby="hGate">
-            <div class="lab-ch"><h2 id="hGate"><span class="rl-num">07</span>QUALITY GATE &amp; ROLLBACK AUDIT</h2><span class="lab-pill" id="gateBadge">IDLE</span></div>
-            <div id="gateSummary" class="lab-gate-box">복원 실행 후 자동 검증 및 단계별 롤백 이력이 여기에 표시돼요.</div>
-            <ul class="lab-stage-list" id="stageList"></ul>
-          </section>
-        </div>
-
-        <!-- 08: Promoted Precision Cue Inspector (RL-07D~G · RL-08A~C) -->
+        <!-- Promoted 1-Glance Diagnosis & Precision Cue Inspector (RL-07D~G / RL-08A~C) -->
         <section class="lab-card rl-prec-bay" id="precisionCueWrap" aria-labelledby="hPrecision">
           <div class="lab-ch">
-            <h2 id="hPrecision"><span class="rl-num">08</span>PRECISION CUE INSPECTOR · RL-07D~G / RL-08A~C</h2>
+            <h2 id="hPrecision"><span class="rl-num">진단</span>발견된 문제 구간 · 바로 듣기</h2>
             <div class="lab-player-flags">
               <span class="lab-pill" id="precisionBadge">0 CUES</span>
-              <button type="button" class="lab-btn teal sm" id="btnPrecisionRepair" disabled>국소 안전 복원 (자동 롤백)</button>
             </div>
           </div>
           <div class="rl-prec-wrap">
-            <p class="rl-prec-note">원본 파형을 바꾸지 않고 국소 이상 구간만 찾아 표시해요. 먼저 <b>구간 반복 듣기</b>로 직접 확인한 뒤, 자동 복원 가능 항목만 필요 시 국소 안전 복원(구간 외 0샘플 변형 · 원음 손상 시 자동 롤백)을 실행하세요.</p>
+            <div class="rl-verdict-bar">
+              <div class="rl-verdict-text">
+                <i class="rl-verdict-dot" aria-hidden="true"></i>
+                <span id="verdictText">음원을 불러오면 원음은 건드리지 않고 문제 구간만 자동으로 찾아드려요.</span>
+              </div>
+              <span class="lab-pill pass" id="verdictPill">구간 외 원음 100% 보존</span>
+            </div>
             <div class="rl-prec-list" id="precisionCueList">
               <div class="rl-prec-empty">음원을 분석하면 정밀 구간 청취 후보가 여기에 표시돼요.</div>
             </div>
           </div>
         </section>
 
-        <!-- 09: D01-D12 Defect Detection Evidence Board -->
-        <section class="lab-card" aria-labelledby="hDefects">
+        <!-- Unified Tabbed CRT Scope (Waveform | STFT Spectrogram | 31-Band) -->
+        <section class="lab-card" aria-labelledby="hViz">
           <div class="lab-ch">
-            <h2 id="hDefects"><span class="rl-num">09</span>DEFECT CANDIDATES (D01–D12 · HEURISTIC CONFIDENCE)</h2>
-            <span class="lab-pill" id="defectSummaryBadge">0 DETECTED</span>
-          </div>
-          <p class="lab-disclaimer">결함 검출은 관측된 음향 이상만 보고하며 AI 생성 여부를 판정하지 않아요. 근거 부족 시 UNKNOWN, 스템 의존(D06·D11) 및 실험(D05)은 자동 보정을 차단해요.</p>
-          <div class="lab-defects" id="defectGrid"></div>
-        </section>
-
-        <!-- 10 Listening Evaluation Form + 11 Phase 5 Neural Runtime Readiness -->
-        <div class="lab-two">
-          <section class="lab-card" aria-labelledby="hEval">
-            <div class="lab-ch"><h2 id="hEval"><span class="rl-num">10</span>LISTENING EVALUATION LOG</h2><button type="button" class="lab-btn ghost sm" id="btnSaveEval">평가 기록 추가</button></div>
-            <div class="lab-eval-grid" id="evalForm">
-              <label>보컬 자연스러움<select data-ev="vocal"><option value="0">0 (동일)</option><option value="1">+1 개선</option><option value="2">+2 뚜렷한 개선</option><option value="-1">-1 저하</option><option value="-2">-2 심한 저하</option></select></label>
-              <label>악기 질감<select data-ev="instrument"><option value="0">0 (동일)</option><option value="1">+1 개선</option><option value="2">+2 뚜렷한 개선</option><option value="-1">-1 저하</option><option value="-2">-2 심한 저하</option></select></label>
-              <label>타격감<select data-ev="punch"><option value="0">0 (동일)</option><option value="1">+1 개선</option><option value="2">+2 뚜렷한 개선</option><option value="-1">-1 저하</option><option value="-2">-2 심한 저하</option></select></label>
-              <label>공간감<select data-ev="space"><option value="0">0 (동일)</option><option value="1">+1 개선</option><option value="2">+2 뚜렷한 개선</option><option value="-1">-1 저하</option><option value="-2">-2 심한 저하</option></select></label>
-              <label>선명도<select data-ev="clarity"><option value="0">0 (동일)</option><option value="1">+1 개선</option><option value="2">+2 뚜렷한 개선</option><option value="-1">-1 저하</option><option value="-2">-2 심한 저하</option></select></label>
-              <label>청취 피로도<select data-ev="fatigue"><option value="0">0 (동일)</option><option value="1">+1 편안해짐</option><option value="2">+2 매우 편안</option><option value="-1">-1 피로 증가</option><option value="-2">-2 거칠어짐</option></select></label>
-              <label>인공적 질감 감소<select data-ev="artificial"><option value="0">0 (동일)</option><option value="1">+1 감소</option><option value="2">+2 뚜렷 감소</option><option value="-1">-1 증가</option><option value="-2">-2 심함</option></select></label>
-              <label>원본 의도 보존<select data-ev="intent"><option value="0">0 (유지)</option><option value="1">+1 잘 보존</option><option value="-1">-1 변형됨</option><option value="-2">-2 훼손됨</option></select></label>
-              <label>전체 선호도<select data-ev="overall"><option value="tie">동일 / 판단 보류</option><option value="B">B (복원본 선호)</option><option value="A">A (원본 선호)</option><option value="C">C (마스터만 선호)</option><option value="D">D (복원+마스터 선호)</option></select></label>
+            <h2 id="hViz"><span class="rl-num">파형</span>시각화 모니터</h2>
+            <div class="rl-scope-tabs" role="tablist" aria-label="시각화 보기 전환" id="scopeTabs">
+              <button type="button" role="tab" data-tab="wave" aria-selected="true">파형 · 구간</button>
+              <button type="button" role="tab" data-tab="spec" aria-selected="false">스펙트로그램</button>
+              <button type="button" role="tab" data-tab="bands" aria-selected="false">31밴드 비교</button>
             </div>
-            <input type="text" id="evalMemo" class="lab-input" placeholder="청취 메모 (예: 0:12 후렴 심벌 질감, 모노 베이스 안정성 등)">
-            <div class="lab-eval-log" id="evalLog"></div>
-          </section>
+          </div>
 
-          <section class="lab-card" aria-labelledby="hNeural">
-            <div class="lab-ch">
-              <h2 id="hNeural"><span class="rl-num">11</span>NEURAL RUNTIME</h2>
-              <div class="lab-player-flags">
-                <button type="button" class="lab-btn ghost sm" id="btnRunBench">로컬 연산 벤치마크</button>
-                <span class="lab-pill" id="runtimeBadge">PROBING…</span>
+          <div class="rl-scope-pane" data-pane="wave">
+            <div class="lab-canvas-wrap" style="margin-bottom:0">
+              <div class="lab-canvas-lbl">
+                <span>클릭해 이동 · 드래그로 반복 구간 지정 · 앰버 영역 = 발견된 문제 구간</span>
+                <span id="loopInfo">전체 재생</span>
+              </div>
+              <div class="rl-scope-glass"><canvas id="cvWave" width="960" height="128"></canvas></div>
+            </div>
+          </div>
+
+          <div class="rl-scope-pane" data-pane="spec" hidden>
+            <div class="rl-scope-toolbar">
+              <span style="font-size:11px;color:#aeb5c4">STFT N=1024 로그 주파수 스펙트로그램 (20 Hz – Nyquist)</span>
+              <div class="lab-seg sm" id="specViewSeg" role="group" aria-label="스펙트로그램 보기 대상">
+                <button type="button" data-spec="orig" aria-pressed="true">원본</button>
+                <button type="button" data-spec="rest" aria-pressed="false" disabled>복원본</button>
+                <button type="button" data-spec="diff" aria-pressed="false" disabled>Δ 차이</button>
               </div>
             </div>
-            <div id="runtimeCaps" class="lab-caps"></div>
-            <div id="benchResult" class="lab-bench-box" hidden></div>
+            <div class="lab-canvas-wrap" style="margin-bottom:0">
+              <div class="lab-canvas-lbl"><span>시간 × 주파수 에너지 분포</span><span id="specInfo">대기 중</span></div>
+              <div class="rl-scope-glass"><canvas id="cvSpec" width="960" height="164"></canvas></div>
+            </div>
+          </div>
+
+          <div class="rl-scope-pane" data-pane="bands" hidden>
+            <div class="lab-canvas-wrap" style="margin-bottom:0">
+              <div class="lab-canvas-lbl">
+                <span>31-BAND (1/3 OCTAVE) 음색 변화 비교 · <i class="lg-orig">■ 원본</i> <i class="lg-rest">■ 복원본</i></span>
+                <span id="bands31Info">대기 중</span>
+              </div>
+              <div class="rl-scope-glass"><canvas id="cvBands31" width="960" height="140"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Before / After Telemetry + Quality Gate & Rollback Audit -->
+        <div class="lab-two">
+          <section class="lab-card" aria-labelledby="hMetrics">
+            <div class="lab-ch"><h2 id="hMetrics"><span class="rl-num">안전</span>복원 전/후 계측 수치</h2><span class="lab-pill" id="timingBadge">–</span></div>
             <div class="lab-table-wrap">
-              <table class="lab-tbl sm" id="tblNeural">
-                <thead><tr><th>신경망 모델 (Tier 1 자체 ONNX / 외부 후보)</th><th>크기</th><th>상태 / 라이선스</th></tr></thead>
-                <tbody></tbody>
+              <table class="lab-tbl" id="tblMetrics">
+                <thead><tr><th>지표</th><th>원본</th><th>복원본</th><th>변화</th></tr></thead>
+                <tbody><tr><td colspan="4" class="lab-empty">음원을 분석하면 계측값이 표시돼요.</td></tr></tbody>
               </table>
             </div>
           </section>
+
+          <section class="lab-card" aria-labelledby="hGate">
+            <div class="lab-ch"><h2 id="hGate"><span class="rl-num">검증</span>자동 안전 검증 (Quality Gate)</h2><span class="lab-pill" id="gateBadge">IDLE</span></div>
+            <div id="gateSummary" class="lab-gate-box">복원 실행 후 자동 검증 및 단계별 롤백 이력이 여기에 표시돼요.</div>
+            <ul class="lab-stage-list" id="stageList"></ul>
+          </section>
         </div>
+
+        <!-- Collapsible Research & Engineering Vault (Collapsed by Default!) -->
+        <details class="rl-drawer rl-research-drawer" id="drwResearchVault">
+          <summary>
+            <span class="rl-drawer-meta">
+              <span>상세 연구 데이터 열기 · 12개 결함 진단표 (D01–D12) · 청취 평가 기록 · ONNX 런타임</span>
+              <span class="rl-drawer-chip" id="defectSummaryBadge">0 DETECTED</span>
+            </span>
+          </summary>
+          <div class="rl-drawer-body">
+            <!-- D01-D12 Defect Detection Evidence Board -->
+            <section class="lab-card" aria-labelledby="hDefects">
+              <div class="lab-ch">
+                <h2 id="hDefects"><span class="rl-num">D01–D12</span>전체 결함 후보 진단표 (휴리스틱 신뢰도)</h2>
+              </div>
+              <p class="lab-disclaimer">결함 검출은 관측된 음향 이상만 보고하며 AI 생성 여부를 판정하지 않아요. 근거 부족 시 UNKNOWN, 스템 의존(D06·D11) 및 실험(D05)은 자동 보정을 차단해요.</p>
+              <div class="lab-defects" id="defectGrid"></div>
+            </section>
+
+            <!-- Listening Evaluation Form + Neural Runtime Readiness -->
+            <div class="lab-two">
+              <section class="lab-card" aria-labelledby="hEval">
+                <div class="lab-ch"><h2 id="hEval"><span class="rl-num">평가</span>청취 평가 로그</h2><button type="button" class="lab-btn ghost sm" id="btnSaveEval">평가 기록 추가</button></div>
+                <div class="lab-eval-grid" id="evalForm">
+                  <label>보컬 자연스러움<select data-ev="vocal"><option value="0">0 (동일)</option><option value="1">+1 개선</option><option value="2">+2 뚜렷한 개선</option><option value="-1">-1 저하</option><option value="-2">-2 심한 저하</option></select></label>
+                  <label>악기 질감<select data-ev="instrument"><option value="0">0 (동일)</option><option value="1">+1 개선</option><option value="2">+2 뚜렷한 개선</option><option value="-1">-1 저하</option><option value="-2">-2 심한 저하</option></select></label>
+                  <label>타격감<select data-ev="punch"><option value="0">0 (동일)</option><option value="1">+1 개선</option><option value="2">+2 뚜렷한 개선</option><option value="-1">-1 저하</option><option value="-2">-2 심한 저하</option></select></label>
+                  <label>공간감<select data-ev="space"><option value="0">0 (동일)</option><option value="1">+1 개선</option><option value="2">+2 뚜렷한 개선</option><option value="-1">-1 저하</option><option value="-2">-2 심한 저하</option></select></label>
+                  <label>선명도<select data-ev="clarity"><option value="0">0 (동일)</option><option value="1">+1 개선</option><option value="2">+2 뚜렷한 개선</option><option value="-1">-1 저하</option><option value="-2">-2 심한 저하</option></select></label>
+                  <label>청취 피로도<select data-ev="fatigue"><option value="0">0 (동일)</option><option value="1">+1 편안해짐</option><option value="2">+2 매우 편안</option><option value="-1">-1 피로 증가</option><option value="-2">-2 거칠어짐</option></select></label>
+                  <label>인공적 질감 감소<select data-ev="artificial"><option value="0">0 (동일)</option><option value="1">+1 감소</option><option value="2">+2 뚜렷 감소</option><option value="-1">-1 증가</option><option value="-2">-2 심함</option></select></label>
+                  <label>원본 의도 보존<select data-ev="intent"><option value="0">0 (유지)</option><option value="1">+1 잘 보존</option><option value="-1">-1 변형됨</option><option value="-2">-2 훼손됨</option></select></label>
+                  <label>전체 선호도<select data-ev="overall"><option value="tie">동일 / 판단 보류</option><option value="B">B (복원본 선호)</option><option value="A">A (원본 선호)</option><option value="C">C (마스터만 선호)</option><option value="D">D (복원+마스터 선호)</option></select></label>
+                </div>
+                <input type="text" id="evalMemo" class="lab-input" placeholder="청취 메모 (예: 0:12 후렴 심벌 질감, 모노 베이스 안정성 등)">
+                <div class="lab-eval-log" id="evalLog"></div>
+              </section>
+
+              <section class="lab-card" aria-labelledby="hNeural">
+                <div class="lab-ch">
+                  <h2 id="hNeural"><span class="rl-num">ONNX</span>로컬 신경망 런타임</h2>
+                  <div class="lab-player-flags">
+                    <button type="button" class="lab-btn ghost sm" id="btnRunBench">로컬 연산 벤치마크</button>
+                    <span class="lab-pill" id="runtimeBadge">PROBING…</span>
+                  </div>
+                </div>
+                <div id="runtimeCaps" class="lab-caps"></div>
+                <div id="benchResult" class="lab-bench-box" hidden></div>
+                <div class="lab-table-wrap">
+                  <table class="lab-tbl sm" id="tblNeural">
+                    <thead><tr><th>신경망 모델 (Tier 1 자체 ONNX / 외부 후보)</th><th>크기</th><th>상태 / 라이선스</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          </div>
+        </details>
       </section>
     </main>
 
