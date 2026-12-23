@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MASTER STUDIO® RESTORATION LAB · BETA V0.6</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0e14'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='18' fill='%23e8b856'%3ES%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="./lab.css?v=064">
+<link rel="stylesheet" href="./lab.css?v=065">
 </head>
 <body>
 
@@ -160,11 +160,15 @@
             <button type="button" data-tier="active" aria-pressed="false">적극 복원+AI</button>
           </div>
 
-          <!-- Clear 2-Button Primary Decision -->
+          <!-- Clear Primary Action Stack + 5s Fast Highlight Preview -->
           <div class="rl-cta-stack">
             <button type="button" class="lab-btn pri rl-cta-btn" id="btnRestore" disabled>
-              <span class="cta-title"><span id="restoreCtaTitle">표준 AI 정리 시작</span> <span class="rl-cta-badge" id="restoreCtaBadge">추천</span></span>
-              <span class="cta-sub" id="restoreCtaSub">금속성 잔류 잡음·먹먹함·거친 보컬 정리 + 자동 롤백</span>
+              <span class="cta-title"><span id="restoreCtaTitle">표준 AI 정리 시작</span> <span class="rl-cta-badge" id="restoreCtaBadge">PHASE A-3</span></span>
+              <span class="cta-sub" id="restoreCtaSub">ERB 동적 공진·잔향 정리·배음 에어 복원 + 5ms 타격 보호</span>
+            </button>
+            <button type="button" class="lab-btn ghost rl-cta-btn" id="btnQuickPreview" disabled style="min-height:44px;padding:8px 12px">
+              <span class="cta-title">⚡ 5초 핵심 구간 고속 미리듣기 <span class="rl-cta-badge">&lt;0.6s</span></span>
+              <span class="cta-sub">전곡 대기 없이 후렴 5초만 즉시 복원해 A/B/Δ 비교</span>
             </button>
             <button type="button" class="lab-btn teal rl-cta-btn" id="btnPrecisionRepair" disabled>
               <span class="cta-title">문제 구간만 국소 복원 <span class="rl-cta-badge" id="precBtnBadge">0 CUES</span></span>
@@ -435,6 +439,6 @@
     </footer>
   </div>
 </div>
-<script type="module" src="./lab.js?v=064"></script>
+<script type="module" src="./lab.js?v=065"></script>
 </body>
 </html>

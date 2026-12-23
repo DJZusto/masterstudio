@@ -40,6 +40,7 @@ const state = {
   runtimeProbe: null,
   specMode: 'orig',
   tier: 'standard', // conservative | standard | active
+  isPreviewOnly: false,
   evaluations: [],
   // Web Audio A/B/C/D/DIFF player
   ac: null,
@@ -76,6 +77,7 @@ function setBusy(on) {
   $('#btnCancel').hidden = !on;
   $('#btnAnalyze').disabled = on || !state.origChannels;
   $('#btnRestore').disabled = on || !state.origChannels;
+  if ($('#btnQuickPreview')) $('#btnQuickPreview').disabled = on || !state.origChannels;
   $('#btnNeuralRestore').disabled = on || !state.origChannels;
   if ($('#btnPlanDirector')) $('#btnPlanDirector').disabled = on || !state.initialDetection;
   if ($('#btnRunDirector')) $('#btnRunDirector').disabled = on || !state.initialDetection;
@@ -87,7 +89,7 @@ function setBusy(on) {
 
 function ensureWorker() {
   if (state.worker) return state.worker;
-  const url = new URL('../workers/restoration-worker.mjs?v=064', import.meta.url);
+  const url = new URL('../workers/restoration-worker.mjs?v=065', import.meta.url);
   state.worker = new Worker(url, { type: 'module' });
   return state.worker;
 }
@@ -325,7 +327,7 @@ function syncAbButtons() {
     b.disabled = m !== 'orig' && !hasB;
     b.setAttribute('aria-pressed', state.specMode === m);
   });
-  $('#btnExportWav').disabled = !hasB;
+  $('#btnExportWav').disabled = !hasB || state.isPreviewOnly;
   $('#btnExportJson').disabled = !state.initialAnalysis;
   $('#btnExportMd').disabled = !state.initialAnalysis;
   updateWorkflowSteps();
@@ -817,6 +819,7 @@ async function runPrecisionRepairUi(allowKinds = null) {
     state.initialDetection = out.initialDetection;
     state.restoreResult = out;
     state.restChannels = out.channels;
+    state.isPreviewOnly = false;
     state.slotLufs.A = out.initialAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
     state.slotLufs.B = out.finalAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
     state.srcKey = out.modified ? 'B' : 'A';
@@ -868,6 +871,7 @@ function loadTrack(channels, sr, label) {
   stopAudio(true);
   state.origChannels = channels;
   state.restChannels = null;
+  state.isPreviewOnly = false;
   state.slotLufs.A = null;
   state.slotLufs.B = null;
   state.sr = sr;
@@ -971,6 +975,7 @@ async function runNeuralHybridRestore(overrideOpts = null) {
     state.initialDetection = out.initialDetection;
     state.restoreResult = out;
     state.restChannels = out.channels;
+    state.isPreviewOnly = false;
     state.slotLufs.A = out.initialAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
     state.slotLufs.B = out.finalAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
     state.srcKey = out.modified ? 'B' : 'A';
@@ -1068,6 +1073,7 @@ async function runWithDirector(promptOverride = null) {
     const out = res.result;
     state.restoreResult = out;
     state.restChannels = out.channels;
+    state.isPreviewOnly = false;
     state.slotLufs.B = out.finalAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
     state.srcKey = out.modified ? 'B' : 'A';
     setStatus(`AI 디렉터 DSP 복원 완료 (${out.timingMs} ms) · Quality Gate: ${out.qualityGate.status}`, 100);
@@ -1096,14 +1102,14 @@ const TIER_COPY = {
   standard: {
     badge: 'STANDARD AI',
     title: '표준 AI 정리 시작',
-    tag: '추천',
-    sub: '금속성 잔류 잡음·먹먹함·거친 보컬 정리 + 자동 롤백',
+    tag: 'PHASE A-3',
+    sub: 'ERB 동적 공진·잔향 정리·배음 에어 복원 + 5ms 타격 보호',
   },
   active: {
     badge: 'ACTIVE + AI',
     title: '적극 복원 + AI 시작',
     tag: '최대 체감',
-    sub: 'DSP + AI 질감 정리 + 국소 복원 + ONNX 보컬·스펙트럼',
+    sub: 'PHASE A-3 강화 + 국소 복원 + ONNX 보컬·스펙트럼',
   },
 };
 
@@ -1119,6 +1125,63 @@ function setRestorationTier(tier) {
   // Reset pro drawer mode back to conservative when user picks a main tier
   const consRadio = document.querySelector('input[name=labMode][value=conservative]');
   if (consRadio) consRadio.checked = true;
+}
+
+async function runQuickPreview() {
+  if (!state.origChannels || state.busy) return;
+  stopAudio(false);
+  setBusy(true);
+  const tier = state.tier === 'conservative' ? 'standard' : (state.tier || 'standard');
+  setStatus(`⚡ 5초 핵심 구간 고속 미리듣기 생성 중 (${tier === 'active' ? '적극' : '표준'} · PHASE A-3)…`, 30);
+  try {
+    const res = await runWorkerJob('preview_phase_a', {
+      channels: state.origChannels,
+      sampleRate: state.sr,
+      label: state.label,
+      options: { tier, revision: 3 },
+    });
+    const out = res.result;
+    const startSec = out.startSec || 0;
+    const at = Math.round(startSec * state.sr);
+    const clipLen = out.channels[0].length;
+    const endSec = Math.min(durationSec(), (at + clipLen) / state.sr);
+    // Splice 5s preview cleanly into full-length copy so A/B/Δ monitor & waveform seek stay sample-locked
+    const spliced = state.origChannels.map((orig, c) => {
+      const buf = orig.slice();
+      const src = out.channels[c];
+      const n = Math.min(src.length, Math.max(0, buf.length - at));
+      buf.set(src.subarray(0, n), at);
+      return buf;
+    });
+    state.restChannels = spliced;
+    state.isPreviewOnly = true;
+    state.slotLufs.B = state.slotLufs.A;
+    state.loop = { a: startSec, b: endSec };
+    state.offsetSec = startSec;
+    state.srcKey = out.modified ? 'B' : 'A';
+    $('#loopInfo').textContent = `⚡ 5초 미리듣기 반복 ${fmtTime(startSec)} – ${fmtTime(endSec)}`;
+    $('#playTime').textContent = `${fmtTime(startSec)} / ${fmtTime(durationSec())}`;
+    const box = $('#gateSummary');
+    if (box) {
+      box.textContent = `⚡ 5초 핵심 구간 고속 미리듣기 준비 완료 (${out.timingMs.toFixed(0)} ms · ${fmtTime(startSec)}–${fmtTime(endSec)}). 상단 [▶ 재생]으로 A 원본 / B 복원본 / Δ 차이만 듣기를 바로 비교해 보신 뒤, 마음에 들면 전곡 복원을 실행해 WAV를 저장하세요.`;
+    }
+    const gBadge = $('#gateBadge');
+    if (gBadge) {
+      gBadge.className = 'lab-pill teal';
+      gBadge.textContent = `PREVIEW · ${out.timingMs.toFixed(0)}ms`;
+    }
+    setStatus(
+      `⚡ 5초 고속 미리듣기 완료 (${out.timingMs.toFixed(0)} ms) · ${fmtTime(startSec)}–${fmtTime(endSec)} 반복 설정됨 · [▶ 재생]으로 비교하세요!`,
+      100
+    );
+    syncAbButtons();
+    updatePlayerGains();
+    drawWaveform();
+  } catch (e) {
+    setStatus(e.message === 'cancelled' ? '미리듣기를 취소했어요.' : `미리듣기 오류: ${e.message}`, 0);
+  } finally {
+    setBusy(false);
+  }
 }
 
 async function runRestore() {
@@ -1159,12 +1222,15 @@ async function runRestore() {
     state.initialDetection = out.initialDetection;
     state.restoreResult = out;
     state.restChannels = out.channels;
+    state.isPreviewOnly = false;
     state.slotLufs.A = out.initialAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
     state.slotLufs.B = out.finalAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
     state.srcKey = out.modified ? 'B' : 'A';
     if (state.blind) shuffleBlind();
     const r7 = out.r07Stats;
-    const r7Note = r7 ? ` · 탁함 -${r7.meanMudCutDb}dB · 거침 -${r7.meanHarshCutDb}dB · 에어 +${r7.airBoostDb}dB` : '';
+    const r7Note = r7 && r7.revision === 3
+      ? ` · 공진 최대 -${r7.peakCutDb}dB · 잔향 -${r7.peakTailCutDb}dB · 에어 ${r7.R09AirBins}빈`
+      : r7 ? ` · 탁함 -${r7.meanMudCutDb}dB · 거침 -${r7.meanHarshCutDb}dB · 에어 +${r7.airBoostDb}dB` : '';
     setStatus(
       `복원 완료 (${out.timingMs} ms) · Quality Gate: ${out.qualityGate.status}${out.modified ? r7Note : ' (변화 0.0 dB · 원본 유지)'}`,
       100
@@ -1336,6 +1402,7 @@ $$('#tierSeg button').forEach(btn => btn.addEventListener('click', () => {
 
 $('#btnAnalyze').addEventListener('click', runAnalyze);
 $('#btnRestore').addEventListener('click', runRestore);
+$('#btnQuickPreview')?.addEventListener('click', runQuickPreview);
 $('#btnNeuralRestore').addEventListener('click', () => runNeuralHybridRestore());
 $('#btnPlanDirector')?.addEventListener('click', () => planWithDirector());
 $('#btnRunDirector')?.addEventListener('click', () => runWithDirector());
@@ -1588,4 +1655,4 @@ new NeuralInferenceAdapter().probe().then(renderRuntimeReadiness).catch(err => {
   $('#runtimeCaps').textContent = String(err);
 });
 
-window.RESTORATION_LAB = { state, runAnalyze, runRestore, runNeuralHybridRestore, runPrecisionRepairUi, planWithDirector, runWithDirector, encodeWav, sniffAudioSampleRate, jumpToDefectRange, jumpToPrecisionCue, runLocalComputeBenchmark };
+window.RESTORATION_LAB = { state, runAnalyze, runRestore, runQuickPreview, runNeuralHybridRestore, runPrecisionRepairUi, planWithDirector, runWithDirector, encodeWav, sniffAudioSampleRate, jumpToDefectRange, jumpToPrecisionCue, runLocalComputeBenchmark };

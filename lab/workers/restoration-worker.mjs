@@ -13,7 +13,7 @@ import { evaluateQualityGate } from '../core/quality-gate.mjs';
 import { measureLoudness, measureTruePeak } from '../core/dsp-math.mjs';
 import { NeuralInferenceAdapter } from '../neural/inference-adapter.mjs';
 import { runPrecisionScan, runPrecisionRepair } from '../core/precision/index.mjs';
-import { processAiClarityRestoration } from '../processors/ai-clarity-restorer.mjs';
+import { phaseA3 } from '../processors/phase-a3.mjs';
 
 let activeJobId = 0;
 let neuralAdapter = null;
@@ -299,15 +299,15 @@ async function runUnifiedRestoration(msg, myJob) {
     }
   }
 
-  // Step 3: R07 Adaptive AI-Texture & Clarity Restorer (HPSS HF haze + Dynamic Mid De-Mud + De-Harsh/De-Ess + Focus)
+  // Step 3: PHASE A-3 (R07-v3 ERB Resonance + HPSS Haze + Mid De-Mud · R08-v3 Per-Band Decay · R09-v3 Harmonic Air + 5ms Attack Lock)
   if (myJob !== activeJobId) return null;
-  self.postMessage({ type: 'progress', id, stage: 'R07 AI 질감·선명도 정리', pct: 55 });
+  self.postMessage({ type: 'progress', id, stage: 'PHASE A-3 (R07·R08·R09) 정밀 정리', pct: 55 });
   const preR07Ch = curChannels.map(c => c.slice());
   const preR07An = curAnalysis;
-  const tryR07 = (str) => {
-    const out = processAiClarityRestoration(preR07Ch, sampleRate, preR07An, null, { tier, strength: str });
+  const tryA3 = (str) => {
+    const out = phaseA3(preR07Ch, sampleRate, { tier, strength: str });
     if (!out.applied) return { out, postAn: null, gate: null };
-    const postAn = analyzeAudio({ channels: out.channels, sampleRate, label: `${label || 'track'}_R07` });
+    const postAn = analyzeAudio({ channels: out.channels, sampleRate, label: `${label || 'track'}_A3` });
     const gate = evaluateQualityGate({
       beforeAnalysis: preR07An,
       afterAnalysis: postAn,
@@ -319,54 +319,53 @@ async function runUnifiedRestoration(msg, myJob) {
     return { out, postAn, gate };
   };
 
-  const baseR07Str = tier === 'active' ? 0.90 : 0.78;
-  let r07Att = tryR07(baseR07Str);
-  let r07Retried = false;
-  if (r07Att.out?.applied && r07Att.gate?.status === 'WARNING') {
-    r07Retried = true;
-    const retry = tryR07(+(baseR07Str * 0.55).toFixed(3));
+  let a3Att = tryA3(1.0);
+  let a3Retried = false;
+  if (a3Att.out?.applied && a3Att.gate?.status === 'WARNING') {
+    a3Retried = true;
+    const retry = tryA3(0.55);
     if (retry.out?.applied && (retry.gate.status === 'PASS' || retry.gate.status === 'WARNING')) {
-      r07Att = retry;
+      a3Att = retry;
     }
   }
 
-  if (r07Att.out?.applied) {
-    r07Stats = r07Att.out.stats;
-    if (r07Att.gate.status === 'FAIL') {
+  if (a3Att.out?.applied) {
+    r07Stats = a3Att.out.stats;
+    if (a3Att.gate.status === 'FAIL') {
       stageReports.push({
-        processorId: 'R07',
-        targetDefectIds: ['AI_CLARITY'],
-        requestedStrength: baseR07Str,
+        processorId: 'A3',
+        targetDefectIds: ['R07', 'R08', 'R09'],
+        requestedStrength: 1.0,
         effectiveStrength: 0,
-        retried: r07Retried,
+        retried: a3Retried,
         decision: 'rolled_back',
-        gateStatus: r07Att.gate.status,
-        gateChecks: r07Att.gate.checks,
+        gateStatus: a3Att.gate.status,
+        gateChecks: a3Att.gate.checks,
         targetImprovements: [],
         stats: r07Stats,
-        warnings: [r07Att.gate.summary],
+        warnings: [a3Att.gate.summary],
       });
     } else {
-      curChannels = r07Att.out.channels;
-      curAnalysis = r07Att.postAn;
+      curChannels = a3Att.out.channels;
+      curAnalysis = a3Att.postAn;
       curDetection = detectDefects(curAnalysis);
       modified = true;
       const st = r07Stats;
       stageReports.push({
-        processorId: 'R07',
-        targetDefectIds: ['AI_CLARITY'],
-        requestedStrength: baseR07Str,
-        effectiveStrength: r07Att.out.effectiveStrength,
-        retried: r07Retried,
-        decision: r07Retried ? 'accepted_reduced' : 'accepted',
-        gateStatus: r07Att.gate.status,
-        gateChecks: r07Att.gate.checks,
+        processorId: 'R07·R08·R09',
+        targetDefectIds: ['PHASE_A3'],
+        requestedStrength: 1.0,
+        effectiveStrength: a3Retried ? 0.55 : 1.0,
+        retried: a3Retried,
+        decision: a3Retried ? 'accepted_reduced' : 'accepted',
+        gateStatus: a3Att.gate.status,
+        gateChecks: a3Att.gate.checks,
         targetImprovements: [{
-          defectId: 'R07',
+          defectId: 'PHASE A-3',
           improved: true,
-          metric: 'AI 질감 정리',
-          before: `금속잔류 -${st.meanHazeCutDb}dB · 탁함 -${st.meanMudCutDb}dB`,
-          after: `거침 -${st.meanHarshCutDb}dB · 치찰 -${st.meanSibCutDb}dB · 에어 +${st.airBoostDb}dB · 타격 +${st.maxPunchDb}dB`,
+          metric: 'ERB 공진·잔향·배음에어',
+          before: `최대 공진감쇄 -${st.peakCutDb}dB · 잔향 -${st.peakTailCutDb}dB`,
+          after: `배음에어 ${st.R09AirBins}빈 · 타격보호 ${st.protectedSamples}샘플`,
         }],
         stats: r07Stats,
         warnings: [],
@@ -388,11 +387,11 @@ async function runUnifiedRestoration(msg, myJob) {
       if (myJob !== activeJobId) return null;
       const vPostAn = analyzeAudio({ channels: vOut.channels, sampleRate, label: `${label || 'track'}_N02` });
       const vGate = evaluateQualityGate({
-        beforeAnalysis: preVAn, afterAnalysis: vPostAn, beforeChannels: preVCh, afterChannels: vOut.channels,
-        targetDefectIds: [], processorId: 'R03',
+        beforeAnalysis: baseRes.initialAnalysis, afterAnalysis: vPostAn, beforeChannels: channels, afterChannels: vOut.channels,
+        targetDefectIds: [], processorId: 'R03', processorIds: ['R01', 'R03'],
       });
       vocalStats = vOut.stats;
-      if (vGate.status !== 'FAIL') {
+      if (vGate.status === 'PASS') {
         curChannels = vOut.channels;
         curAnalysis = vPostAn;
         curDetection = detectDefects(curAnalysis);
@@ -425,8 +424,8 @@ async function runUnifiedRestoration(msg, myJob) {
         if (myJob !== activeJobId) return null;
         const postAn = analyzeAudio({ channels: out.channels, sampleRate, label: `${label || 'track'}_N01` });
         const gate = evaluateQualityGate({
-          beforeAnalysis: preNAn, afterAnalysis: postAn, beforeChannels: preNCh, afterChannels: out.channels,
-          targetDefectIds: [], processorId: 'R03',
+          beforeAnalysis: baseRes.initialAnalysis, afterAnalysis: postAn, beforeChannels: channels, afterChannels: out.channels,
+          targetDefectIds: [], processorId: 'R03', processorIds: ['R01', 'R03'],
         });
         return { out, postAn, gate };
       };
@@ -517,7 +516,7 @@ async function runUnifiedRestoration(msg, myJob) {
 
   const acceptedProcs = stageReports
     .filter(s => s.decision.startsWith('accepted'))
-    .map(s => (s.processorId === 'R07' || s.processorId === 'N01' || s.processorId === 'N02' ? 'R03' : s.processorId));
+    .map(s => (s.processorId === 'R07·R08·R09' || s.processorId === 'R07' || s.processorId === 'N01' || s.processorId === 'N02' ? 'R03' : s.processorId));
 
   const finalQualityGate = modified
     ? evaluateQualityGate({
@@ -533,11 +532,11 @@ async function runUnifiedRestoration(msg, myJob) {
 
   // Build plain-Korean audible summary
   if (modified && r07Stats) {
-    const tierKo = tier === 'active' ? '적극 복원 + AI' : '표준 AI 정리';
+    const tierKo = tier === 'active' ? '적극 복원 + AI (PHASE A-3)' : '표준 AI 정리 (PHASE A-3)';
     const mniVal = finalQualityGate?.musicalNoise?.mni ?? 0;
     const dLufs = (curAnalysis.analysis.dynamics.integratedLufs - baseRes.initialAnalysis.analysis.dynamics.integratedLufs).toFixed(2);
     finalQualityGate.summary =
-      `${tierKo} 완료: 중저역 탁함 -${r07Stats.meanMudCutDb}dB · 보컬 거침 -${r07Stats.meanHarshCutDb}dB · 치찰음 -${r07Stats.meanSibCutDb}dB · 고역 잔류 -${r07Stats.meanHazeCutDb}dB · 에어 +${r07Stats.airBoostDb}dB (ΔLUFS ${dLufs} LU, MNI ${mniVal}). 상단 [Δ 차이만 듣기]로 정리된 성분을 바로 확인해 보세요.`;
+      `${tierKo} 완료: ERB 공진 최대 -${r07Stats.peakCutDb}dB · 서브밴드 잔향 최대 -${r07Stats.peakTailCutDb}dB · 위상정합 배음에어 ${r07Stats.R09AirBins}빈 · 5ms 타격보호 적용 (ΔLUFS ${dLufs} LU, MNI ${mniVal}). 상단 [Δ 차이만 듣기]로 걷어낸 성분을 바로 확인해 보세요.`;
   }
 
   self.postMessage({ type: 'progress', id, stage: 'complete', pct: 100 });
@@ -572,7 +571,16 @@ if (typeof self !== 'undefined') {
 
     const myJob = ++activeJobId;
     try {
-      if (cmd === 'analyze') {
+      if (cmd === 'preview_phase_a' || cmd === 'restore_phase_a') {
+        const {runPhaseA} = await import('../core/phase-a.mjs');
+        if (myJob !== activeJobId) return;
+        const rev = msg.options?.revision === 3 ? 3 : msg.options?.revision === 2 ? 2 : 1;
+        const result = runPhaseA(msg.channels, msg.sampleRate, {
+          tier: msg.options?.tier, preview: cmd === 'preview_phase_a',
+          revision: rev,
+        });
+        self.postMessage({type:'done', id, result}, result.channels.map(x => x.buffer));
+      } else if (cmd === 'analyze') {
         self.postMessage({ type: 'progress', id, stage: 'analyze', pct: 15 });
         const analysis = analyzeAudio({
           channels: msg.channels,
