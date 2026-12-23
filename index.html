@@ -14502,13 +14502,472 @@ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] 
 #msNews header{padding-right:5px}
 @media(max-width:760px){#msNews header{padding-right:8px}#msNews header small{letter-spacing:.4px}}
 </style>
+<style id="inspect-04r">/* Phase 04-R — Approved Router 01 + Quick/Pro Master Inspection Consoles */
+
+/* 1. 360° / 8D Router (router-01) — Teal metal faceplate, ivory OFF key, charcoal body */
+#pgMaster #m4x.s360-bay {
+ background:
+  repeating-linear-gradient(0deg,#ffffff0b 0,transparent 1px,#001b211c 2px,transparent 3px),
+  linear-gradient(103deg,#00172245,transparent 18%,#caffff18 32%,transparent 58%,#00142133),
+  linear-gradient(#328c91,#11666e 45%,#094751);
+ border-color:#06161a;
+ box-shadow:inset 0 1px #b0f5eeaa,inset 0 -2px #002934,inset 4px 0 #eab969,0 3px 8px #000a;
+}
+#pgMaster #m4x #s360Title {color:#fffae7;text-shadow:0 1px 1px #002832}
+#pgMaster #m4x .s360-silk,#pgMaster #m4x .s360-stat {background:#062e34;color:#defbf5;border-color:#7fbcbc88}
+#pgMaster #m4x #s360Led.off {background:#10272a;box-shadow:inset 0 2px 4px #000,0 1px 1px #ace0df99}
+#pgMaster #m4x #s360Scope {background:#06171b;box-shadow:0 1px #98cacc88,inset 0 2px 4px black}
+#pgMaster #m4x #s360Scope button.on {background:linear-gradient(#a2f6de,#4bc8b6);color:#05242a}
+#pgMaster #m4x #s360Scope button.on[data-s360-scope=off] {background:linear-gradient(#fff4db,#c5b99f);color:#29261f}
+#pgMaster #m4x.s360-bay:not(.ms-folded) {
+ background:
+  linear-gradient(180deg,#0000 0 2px,#11202866 6px,#111820 100%) 0 100%/100% calc(100% - 52px) no-repeat,
+  repeating-linear-gradient(0deg,#ffffff10 0,transparent 1px,#001b211c 2px,transparent 3px),
+  linear-gradient(103deg,#00172245,transparent 18%,#caffff18 32%,transparent 58%,#00142133),
+  linear-gradient(#328c91,#11666e 28px,#094751 52px);
+}
+#pgMaster #m4x .s360-body {background:#11171e;border-radius:4px;box-shadow:0 0 0 6px #11171e,0 0 0 7px #071318}
+
+/* 2. Quick & Pro Inspection Consoles (inspect-01) — Strictly scoped under .insp04r */
+.insp04r {
+ --i04-bolt:var(--qm-bolt,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='.5' y2='1'%3E%3Cstop stop-color='%23c9c4b8'/%3E%3Cstop offset='.42' stop-color='%2362605b'/%3E%3Cstop offset='.8' stop-color='%23121112'/%3E%3Cstop offset='1' stop-color='%23656360'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='8' cy='8.7' r='7' fill='%23000000' stroke='%23ffffff' stroke-opacity='.28'/%3E%3Ccircle cx='8' cy='7.5' r='6' fill='url(%23g)'/%3E%3Cpath d='M4 7.5h8M8 3.5v8' stroke='%23131211' stroke-width='1.8' transform='rotate(32 8 7.5)'/%3E%3C/svg%3E"));
+ --i04-grain:var(--qm-grain,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence baseFrequency='.014 .79' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='.27'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23f)' d='M0 0H220V180H0z'/%3E%3C/svg%3E"));
+ --i04-keys:var(--qm-keys,linear-gradient(119deg,#ffffff08,transparent 50%),linear-gradient(#353638,#26272a 50%,#202123));
+ --i04-edge:var(--qm-edge,inset 0 1px #ffffff4d,inset 1px 0 #ffffff17,inset -1px -2px #0c0c0c,0 2px 0 #060607,0 3px 0 #111,1px 5px 5px #000d);
+ --i04-nickel:var(--nickel,linear-gradient(90deg,#141312,#88857e 9%,#fffcea 17%,#989690 24%,#e8e4d7 30%,#94928d 51%,#484644 57%,#191818 80%,#ccc7bc 93%,#151514));
+ --i04-ivory:var(--ivory6,linear-gradient(#fffdf7,#eae7dc 12%,#d7d1c1 80%,#948e81));
+ --i04-lit:var(--lit6,linear-gradient(#fff3b8,#fcd679 16%,#e8a536 81%,#975614));
+ --i04-lift:var(--lift6,inset 1px 1px #fff4,inset -1px -1px #0006,0 2px #101010,1px 4px 4px #0009);
+ --i04-press:var(--press6,inset 0 1px 3px #2b12057f,0 1px #17130f,0 0 6px #ff9f2626);
+ --i04-walnut:var(--v5-walnut,linear-gradient(180deg,#5b351b,#2d180a,#4e2d15));
+ --i04-champagne:var(--v5-champagne,linear-gradient(180deg,#dfd7c6,#c4ba9f));
+ --i04-oxblood:var(--v5-oxblood,linear-gradient(180deg,#7b1e21,#450f12));
+ --i04-chassis:var(--v5-chassis,linear-gradient(180deg,#262930,#14161b));
+ container-type:inline-size;
+ font:600 14px/1.45 "SUIT Variable",system-ui,sans-serif;
+ word-break:keep-all;
+ color:#ece8df;
+ min-width:0;
+}
+.insp04r[hidden] {display:none}
+.insp04r-quick {margin:12px 0 14px}
+.insp04r-pro {margin:0}
+.insp04r * {box-sizing:border-box}
+.insp04r button {font:inherit;cursor:pointer;color:inherit;border:0;touch-action:manipulation}
+.insp04r button:focus-visible {outline:3px solid #5bc4ee;outline-offset:2px}
+.insp04r button:hover:not(:disabled) {filter:brightness(1.1)}
+.insp04r button:disabled {opacity:.58;cursor:not-allowed}
+
+.insp04r .i04-rack {
+ padding:6px 24px;
+ position:relative;
+ background:linear-gradient(90deg,#0b0b0a,#43413e 2%,#0b0a0a 4% 96%,#383532 98%,#060606);
+ box-shadow:0 12px 22px #0009,0 2px 4px #000,inset 0 1px #ffffff42;
+ border-radius:5px;
+}
+.insp04r .i04-rack::before,
+.insp04r .i04-rack::after {
+ content:"";
+ position:absolute;
+ inset:0 auto 0 0;
+ width:18px;
+ background:linear-gradient(90deg,#1c1009aa,#fdbd7240 16%,#46180540 36%,#1808018f 90%),var(--i04-walnut) center/cover;
+ box-shadow:inset 0 1px #ffe3ad77,inset 1px 0 #e9b89755,inset -2px 0 #201308,2px 1px 4px #0008;
+ border-radius:4px 2px 2px 4px;
+ pointer-events:none;
+}
+.insp04r .i04-rack::after {left:auto;right:0;transform:rotate(180deg)}
+
+.insp04r .i04-face {
+ position:relative;
+ border-radius:3px;
+ border:1px solid #080706;
+ box-shadow:inset 0 1px #ffffffe6,inset 0 -2px #150c0959,inset 2px 0 #fff3,0 1px 2px #000;
+}
+.insp04r .i04-screw {
+ position:absolute;
+ background:var(--i04-bolt) center/100% no-repeat;
+ width:14px;
+ height:14px;
+ top:10px;
+ left:10px;
+ filter:drop-shadow(0 1px 1px #0008);
+ pointer-events:none;
+}
+.insp04r .i04-screw:nth-child(even) {left:auto;right:10px;transform:rotate(53deg)}
+.insp04r .i04-screw:nth-child(n+3) {top:auto;bottom:10px;transform:rotate(124deg)}
+.insp04r .i04-screw:nth-child(4) {transform:rotate(78deg)}
+
+.insp04r .i04-handle {
+ position:absolute;
+ width:11px;
+ left:16px;
+ top:50%;
+ height:49%;
+ transform:translateY(-50%);
+ background:linear-gradient(#fff9,transparent 6%,transparent 93%,#000a),var(--i04-nickel);
+ border-radius:6px;
+ box-shadow:0 2px 1px #080603,3px 5px 5px #0009;
+ pointer-events:none;
+}
+.insp04r .i04-handle::before,
+.insp04r .i04-handle::after {
+ content:"";
+ position:absolute;
+ inset:-4px -2px auto;
+ height:12px;
+ z-index:-1;
+ border-radius:5px;
+ background:linear-gradient(#443c35,#ece6d9,#25231f);
+ box-shadow:1px 2px 3px #000a;
+}
+.insp04r .i04-handle::after {top:auto;bottom:-4px}
+.insp04r .i04-handle.right {left:auto;right:16px}
+
+.insp04r .i04-head,
+.insp04r .i04-keys,
+.insp04r .i04-memo,
+.insp04r .i04-badge {display:flex;align-items:center}
+.insp04r .i04-head {justify-content:space-between;gap:14px}
+.insp04r .i04-fine {font:700 10px/1.4 Arial,sans-serif;letter-spacing:1.6px}
+
+.insp04r .i04-lamp {
+ display:inline-block;
+ flex:none;
+ width:10px;
+ height:10px;
+ border-radius:100%;
+ background:radial-gradient(circle at 34% 24%,#fff 0 8%,#b4ffd1 15%,#4de091 37%,#109757 68%,#052717);
+ box-shadow:0 0 0 2px #08140e,0 0 0 3px #ffffff21,0 0 9px #38ff8744,0 2px 1px #fff6;
+}
+.insp04r .i04-lamp.warn {
+ background:radial-gradient(circle at 34% 24%,#fff 0 8%,#fff08f 19%,#ffb426 47%,#cd5805 74%);
+ box-shadow:0 0 0 2px #201405,0 0 0 3px #ffffff26,0 0 10px #ffbe4099;
+}
+.insp04r .i04-badge {font:700 10px Arial,sans-serif;letter-spacing:1.5px;gap:9px;white-space:nowrap}
+.insp04r .i04-badge .i04-lamp {
+ width:13px;
+ height:13px;
+ box-shadow:0 0 0 2px #44392b,0 0 0 4px #a59d8d,0 1px 0 5px #fff8,0 0 12px #ffd381;
+}
+
+/* Quick Champagne Console */
+.insp04r .i04-quick {
+ color:#2e2721;
+ background:var(--i04-grain),linear-gradient(110deg,#61574830,#fff5 32%,#9c8d792b 66%,#ffefd72e),var(--i04-champagne) center/100% 100%;
+ padding:14px 44px 20px;
+ text-shadow:0 1px #fff7;
+}
+.insp04r .i04-quick .i04-head {margin:0 0 12px}
+.insp04r .i04-brand {font-weight:900;letter-spacing:1.3px;font-size:16px}
+.insp04r .i04-brand span {font-size:10px;letter-spacing:2.1px;margin-left:10px}
+.insp04r .i04-qrow {display:grid;grid-template-columns:25% minmax(0,1fr) 15%;gap:16px;align-items:stretch}
+
+.insp04r .i04-window,
+.insp04r .i04-meter,
+.insp04r .i04-shell {
+ border-radius:7px;
+ border:2px solid #171513;
+ box-shadow:0 1px #fff7,0 -1px #000b,inset 0 2px #ffffff4d,inset 0 -2px #0008,1px 4px 5px #20160780;
+ background:linear-gradient(140deg,#454240,#201f20 56%,#28282a);
+ padding:6px;
+ min-width:0;
+}
+.insp04r .i04-meter {position:relative;display:flex;padding:8px}
+.insp04r .i04-meter svg {width:100%;display:block;align-self:center;max-height:146px}
+.insp04r .i04-dial {
+ display:flex;
+ align-items:center;
+ width:100%;
+ position:relative;
+ border-radius:4px;
+ overflow:hidden;
+ background:radial-gradient(ellipse at 50% 68%,#ffefbe,#ffdc98 68%,#d49651);
+ box-shadow:inset 0 3px 12px #43210fea,0 1px #ffffff3b;
+}
+.insp04r .i04-dial::after,
+.insp04r .i04-glass::after {
+ position:absolute;
+ content:"";
+ inset:0;
+ pointer-events:none;
+ background:linear-gradient(123deg,#ffffff0a 2%,#fff1 19%,transparent 19.4%,transparent 70%,#ffffff06 70.5%,#fff0);
+ border-radius:inherit;
+}
+.insp04r .i04-glass {
+ position:relative;
+ background:radial-gradient(ellipse at top left,#22241e,#0b0f0e 72%);
+ color:#eae6d9;
+ box-shadow:inset 0 3px 9px #000,inset 0 0 0 1px #050604,0 1px #fff2;
+ border-radius:4px;
+ text-shadow:none;
+ height:100%;
+}
+.insp04r .i04-quick .i04-window .i04-glass {
+ background:linear-gradient(175deg,#ffffff08,transparent 40%),radial-gradient(ellipse at top left,#22241e,#0b0f0e 72%);
+ padding:14px 18px;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ gap:6px;
+}
+.insp04r .i04-glass strong {font-size:18px;line-height:1.4;letter-spacing:-.035em;color:#ffcf76;text-shadow:0 0 9px #ffad2730}
+.insp04r .i04-amber {color:#ffcf76;text-shadow:0 0 9px #ffad2730}
+.insp04r .i04-glass p {margin:0;font-size:13.5px;color:#dad8d0}
+.insp04r .i04-checks {
+ display:flex;
+ gap:10px 20px;
+ border-top:1px solid #ffffff24;
+ margin-top:5px;
+ padding-top:10px;
+ font-size:12px;
+ flex-wrap:wrap;
+}
+.insp04r .i04-checks span {display:flex;gap:8px;align-items:center}
+.insp04r .i04-checks .i04-lamp {width:8px;height:8px}
+.insp04r .i04-qbuttons {display:flex;flex-direction:column;justify-content:center;gap:10px;text-align:center}
+.insp04r .i04-qbuttons .i04-fine {font-size:9px;color:#3d3328}
+
+.insp04r .i04-key {
+ background:var(--i04-keys);
+ box-shadow:var(--i04-edge),0 0 0 2px #100f10,0 0 0 3px #ffffff4a;
+ border-radius:4px;
+ padding:9px 10px;
+ min-height:36px;
+ color:#eeeae1;
+ text-shadow:0 -1px #000;
+ font-size:12.5px;
+ font-weight:800;
+ white-space:nowrap;
+}
+.insp04r .i04-key:active,
+.insp04r .i04-key[aria-pressed=true],
+.insp04r .i04-key[aria-expanded=true] {
+ background:var(--i04-lit);
+ color:#30200a;
+ box-shadow:var(--i04-press),0 0 0 2px #180f06;
+ text-shadow:0 1px #fff6;
+ transform:translateY(1px);
+}
+.insp04r .i04-extra {margin-top:14px;color:#eeeae1;text-shadow:none}
+
+/* Pro Burgundy Console */
+.insp04r .i04-pro {
+ background:linear-gradient(110deg,#fff1,#13090a0d 42%,#0003),var(--i04-oxblood) center/100% 100%;
+ box-shadow:inset 0 1px #ffcda279,inset 0 -3px #260806;
+ padding:14px 42px 18px;
+}
+.insp04r .i04-pro .i04-head {margin-bottom:13px}
+.insp04r .i04-plate {
+ color:#efce94;
+ padding:6px 22px;
+ position:relative;
+ background:repeating-linear-gradient(0deg,#fff1 0px,transparent 1px 3px),linear-gradient(115deg,#56483b,#211e1d 70%);
+ border:2px ridge #a68c6e;
+ border-radius:3px;
+ text-shadow:1px 2px 2px #000;
+ box-shadow:1px 3px 4px #150504;
+ text-align:center;
+ flex:none;
+}
+.insp04r .i04-plate::before,
+.insp04r .i04-plate::after {
+ content:"";
+ position:absolute;
+ left:6px;
+ top:calc(50% - 4px);
+ width:9px;
+ height:9px;
+ background:var(--i04-bolt) center/cover;
+}
+.insp04r .i04-plate::after {left:auto;right:6px}
+.insp04r .i04-plate b {font:700 18px Georgia,serif;letter-spacing:3.5px;display:block;line-height:1.15}
+.insp04r .i04-plate small {display:block;font:700 8px Arial,sans-serif;letter-spacing:2px;margin-top:2px}
+.insp04r .i04-vents {
+ height:28px;
+ flex:1;
+ min-width:12px;
+ background:repeating-linear-gradient(90deg,#0d0809 0 4px,#230e0b 4px 5px,#e6a59c42 6px,transparent 7px 11px);
+ -webkit-mask:linear-gradient(transparent,#000 9% 91%,transparent);
+ mask:linear-gradient(transparent,#000 9% 91%,transparent);
+}
+.insp04r .i04-keys {
+ padding:5px;
+ background:#151414;
+ box-shadow:inset 1px 3px 8px #000,0 1px #ffc8a755,0 -1px #190709;
+ gap:6px;
+ border-radius:5px;
+ flex:none;
+}
+.insp04r .i04-keys .i04-key {
+ background:var(--i04-ivory);
+ color:#2c241c;
+ text-shadow:0 1px #fff9;
+ box-shadow:var(--i04-lift);
+ min-width:82px;
+ font:800 11px Arial,sans-serif;
+ letter-spacing:1px;
+ padding:9px 10px;
+}
+.insp04r .i04-keys .i04-key[aria-pressed=true] {background:var(--i04-lit);box-shadow:var(--i04-press);color:#30200a}
+.insp04r .i04-pro .i04-badge {color:#ffdfab;text-shadow:0 1px #000}
+.insp04r .i04-pro .i04-badge .i04-lamp {box-shadow:0 0 0 2px #201913,0 0 0 4px #80644e,0 1px 0 5px #311817}
+.insp04r .i04-shell {
+ background:linear-gradient(112deg,#fff1,transparent 40%),var(--i04-chassis) center/cover;
+ padding:8px;
+ box-shadow:0 1px #ec998776,0 -1px #200,inset 0 2px #ffffff3d,inset 0 -2px #09090a,0 4px 7px #160000ad;
+}
+
+.insp04r .i04-mainview {display:grid;grid-template-columns:30% 38% 32%;padding:15px 0}
+.insp04r .i04-cell {min-width:0;padding:0 15px}
+.insp04r .i04-cell + .i04-cell {border-left:1px solid #ffffff26}
+.insp04r .i04-cell > label,
+.insp04r .i04-cell > .i04-fine {display:block;color:#d6c9ad;margin-bottom:10px;font:700 10px Arial,sans-serif;letter-spacing:1.3px}
+.insp04r .i04-values {display:flex;justify-content:space-between;gap:8px;align-items:flex-end}
+.insp04r .i04-values b {font:700 clamp(16px,2.2cqi,24px)/1.1 "DSEG7",ui-monospace,monospace;letter-spacing:.3px;white-space:nowrap}
+.insp04r .i04-values small {display:block;font:700 10px Arial,sans-serif;color:#bebbb3;margin-bottom:6px;letter-spacing:1px}
+.insp04r .i04-bar {display:flex;gap:2px;margin:6px 0;height:8px}
+.insp04r .i04-bar i {flex:1;background:#302b22;border-radius:1px}
+.insp04r .i04-bar i.on {background:#f8c159;box-shadow:0 0 4px #fcaf3238}
+.insp04r .i04-bar.in i.on {background:#e1e5df;box-shadow:none}
+.insp04r .i04-scale {display:flex;justify-content:space-between;color:#aaa89e;font:10px ui-monospace,monospace}
+.insp04r .i04-meters {margin-top:12px}
+
+.insp04r .i04-detail {
+ display:flex;
+ justify-content:space-between;
+ align-items:baseline;
+ gap:6px;
+ font-size:12.5px;
+ color:#d1cfc5;
+ min-height:26px;
+}
+.insp04r .i04-detail b {font:700 14px ui-monospace,monospace;color:#ffcf76;white-space:nowrap;font-variant-numeric:tabular-nums}
+.insp04r .i04-detail em {font:600 10px Arial,sans-serif;font-style:normal;color:#bdb5a3}
+.insp04r .i04-detail span {display:flex;align-items:center;gap:8px;min-width:0}
+.insp04r .i04-detail .i04-lamp {width:7px;height:7px}
+.insp04r .i04-plot {width:100%;display:block}
+
+.insp04r .i04-memo {padding:11px 12px 2px;gap:14px;font-size:13px;color:#e9e3d7}
+.insp04r .i04-memo .i04-fine {white-space:nowrap;color:#ffca6e}
+.insp04r .i04-memo span:last-child {border-left:1px solid #68615c;padding-left:14px;min-width:0}
+
+.insp04r table {width:100%;border-collapse:collapse}
+.insp04r th,
+.insp04r td {text-align:right;padding:6px 12px;font-size:13px;font-variant-numeric:tabular-nums}
+.insp04r th {color:#d5c4a4}
+.insp04r td:first-child,
+.insp04r th:first-child {text-align:left}
+.insp04r td:last-child {color:#ffcf76}
+.insp04r tr + tr {border-top:1px solid #ffffff19}
+.insp04r .i04-note {padding:11px 14px;color:#ded6c7;font-size:12.5px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.insp04r .i04-note > div {min-width:0;flex:1 1 220px}
+.insp04r .i04-note b {display:block;color:#ffcf76;margin-bottom:3px}
+.insp04r .i04-runbtn {
+ background:var(--i04-keys);
+ box-shadow:var(--i04-edge),0 0 0 1px #0f0e0e;
+ color:#ffdf9e;
+ border-radius:4px;
+ padding:7px 12px;
+ min-height:34px;
+ font-size:12px;
+ font-weight:800;
+ white-space:nowrap;
+ flex:none;
+}
+.insp04r .i04-dirty {
+ display:inline-block;
+ margin-left:8px;
+ padding:1px 7px;
+ border-radius:3px;
+ background:#3a2710;
+ border:1px solid #d4963c;
+ color:#ffcf76;
+ font-size:10.5px;
+ font-weight:700;
+ vertical-align:middle;
+}
+
+/* Container-responsive layout for both narrow Pro .center and mobile viewports */
+@container (max-width: 920px) {
+ .insp04r .i04-rack {padding:5px 18px}
+ .insp04r .i04-rack::before,
+ .insp04r .i04-rack::after {width:13px}
+ .insp04r .i04-quick,
+ .insp04r .i04-pro {padding-left:32px;padding-right:32px}
+ .insp04r .i04-handle {left:10px;width:9px}
+ .insp04r .i04-handle.right {right:10px}
+ .insp04r .i04-qrow {gap:12px;grid-template-columns:27% minmax(0,1fr) 16%}
+ .insp04r .i04-cell {padding:0 10px}
+ .insp04r .i04-vents {display:none}
+ .insp04r .i04-keys .i04-key {min-width:72px;padding:8px 8px}
+ .insp04r .i04-plate {padding:5px 18px}
+ .insp04r .i04-plate b {font-size:16px;letter-spacing:2.5px}
+ .insp04r .i04-detail {font-size:12px}
+ .insp04r .i04-detail b {font-size:13px}
+}
+@container (max-width: 720px) {
+ .insp04r .i04-qrow {grid-template-columns:34% minmax(0,1fr)}
+ .insp04r .i04-qbuttons {grid-column:1/-1;flex-direction:row}
+ .insp04r .i04-qbuttons button {flex:1}
+ .insp04r .i04-qbuttons .i04-fine,
+ .insp04r .i04-brand span {display:none}
+ .insp04r .i04-pro .i04-badge {display:none}
+ .insp04r .i04-mainview {grid-template-columns:1fr 1fr}
+ .insp04r .i04-mainview .i04-chart {grid-column:1/-1;grid-row:2;border-left:0;border-top:1px solid #fff2;padding-top:14px;margin-top:10px}
+ .insp04r .i04-plot {max-width:440px;margin:auto}
+ .insp04r .i04-values b {font-size:21px}
+ .insp04r .i04-memo {font-size:12.5px}
+}
+@container (max-width: 520px) {
+ .insp04r .i04-rack {padding:4px 10px}
+ .insp04r .i04-rack::before,
+ .insp04r .i04-rack::after {width:8px}
+ .insp04r .i04-handle {display:none}
+ .insp04r .i04-screw {width:10px;height:10px;top:6px;left:5px}
+ .insp04r .i04-screw:nth-child(even) {right:5px}
+ .insp04r .i04-screw:nth-child(n+3) {bottom:6px}
+ .insp04r .i04-quick,
+ .insp04r .i04-pro {padding:12px 10px 16px}
+ .insp04r .i04-quick .i04-head {padding:0 8px}
+ .insp04r .i04-brand {font-size:14px}
+ .insp04r .i04-badge {font-size:9px;letter-spacing:1px}
+ .insp04r .i04-qrow {grid-template-columns:1fr;gap:10px}
+ .insp04r .i04-meter {width:78%;max-width:248px;justify-self:center}
+ .insp04r .i04-glass strong {font-size:16px}
+ .insp04r .i04-glass p {font-size:12.5px}
+ .insp04r .i04-checks {font-size:11.5px;justify-content:space-between;gap:8px 12px}
+ .insp04r .i04-pro .i04-head {flex-wrap:wrap;gap:10px;justify-content:center}
+ .insp04r .i04-pro .i04-badge {display:flex}
+ .insp04r .i04-keys {width:100%;order:4}
+ .insp04r .i04-keys .i04-key {min-width:0;flex:1;padding:8px 3px;font-size:10px}
+ .insp04r .i04-key {min-height:42px}
+ .insp04r .i04-shell {padding:6px}
+ .insp04r .i04-mainview {display:block}
+ .insp04r .i04-cell {padding:0 10px}
+ .insp04r .i04-cell + .i04-cell,
+ .insp04r .i04-mainview .i04-chart {border-left:0;border-top:1px solid #fff2;padding-top:13px;margin-top:13px}
+ .insp04r .i04-values b {font-size:22px}
+ .insp04r .i04-detail,
+ .insp04r .i04-detail b {font-size:13px}
+ .insp04r .i04-memo {display:block;padding:10px 8px 4px}
+ .insp04r .i04-memo span:last-child {display:block;margin-top:4px;border-left:0;padding-left:0}
+ .insp04r td,
+ .insp04r th {font-size:12px;padding:7px 5px}
+ .insp04r .i04-note {padding:10px}
+}
+@media (prefers-reduced-motion: no-preference) {
+ .insp04r .i04-key,
+ .insp04r .i04-runbtn {transition:transform .08s,box-shadow .08s}
+}
+</style>
 </head>
 <body>
 <div id="studioBoard" translate="no" hidden></div>
 <div id="appView">
 <header class="top">
  <div class="pwr"><button type="button" class="rocker" id="pwr" aria-pressed="true" aria-label="메인 전원 끄기" title="메인 전원"><span>I</span><span>O</span></button><span class="pwtag" aria-hidden="true">POWER</span></div>
- <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.5.1</span>
+ <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.5.2</span>
  <nav class="vtabs" aria-label="작업 화면"><a href="#intro" data-v="intro">소개</a><a href="#quick" data-v="quick" aria-current="page">퀵 마스터</a><a href="#master" data-v="master">프로 마스터링</a><a href="#daw" data-v="daw">KRONIX DAW<span class="beta-tag">BETA</span></a><a href="#stems" data-v="stems">MIXBOX</a><a href="#analyze" data-v="analyze">곡 분석</a><a href="#tools" data-v="tools">오디오 도구</a><a href="#lyric" data-v="lyric">리릭비디오</a></nav>
  <div class="file" id="fileBox" hidden><b id="fname"></b><span id="finfo"></span><button type="button" class="fdel" id="fDel" aria-label="지금 곡 지우기" title="지금 곡 지우기">✕</button><span class="fdelq" id="fDelQ" hidden role="alertdialog" aria-label="곡 지우기 확인"><span>이 곡을 지울까요? 버전과 설정도 함께 사라져요.</span><button type="button" class="fdy" id="fDelY">지우기</button><button type="button" class="fdn" id="fDelN">취소</button></span></div>
  <div class="sp"></div>
@@ -14642,6 +15101,7 @@ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] 
   
   <nav id="msQuickJump" aria-label="MS-9000 모듈 빠른 이동">
    <span class="msqj-lbl">MS-9000 JUMP</span>
+   <button type="button" data-jump="#proInspect04R" id="msQjInspect" hidden>검수 콘솔</button>
    <button type="button" data-jump="#tl">타임라인</button>
    <button type="button" data-jump="#cs">스펙트럼</button>
    <button type="button" data-jump="#tcConsole">TC-64 톤</button>
@@ -14652,6 +15112,7 @@ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] 
    <button type="button" data-jump="#album" id="msQjAlbum" hidden>앨범</button>
    <button type="button" class="msqj-fold" id="msQjFoldAll">모두 접기</button>
   </nav>
+  <section class="insp04r insp04r-pro" id="proInspect04R" hidden translate="no" aria-label="프로 마스터링 검수 콘솔"></section>
 
   <section class="pn" id="album" aria-labelledby="h-al" hidden>
    <div class="ph"><h2 id="h-al">앨범</h2><a class="q" href="#help-album" aria-label="앨범 모드 도움말">?</a><span class="hint" id="alHint"></span><div class="r"><button type="button" class="tb" id="alApplyAll" title="현재 곡의 장르·톤·음량·EQ 설정을 앨범의 모든 곡에 복사합니다">현재 설정 전체 적용</button><button type="button" class="tb" id="alCopyPrev" title="바로 위 트랙의 설정을 현재 곡으로 복사합니다">이전 곡 설정 복사</button><select id="alCont" aria-label="연속 재생" title="곡 재생이 끝나면 다음 트랙으로 자동 이동합니다" style="height:28px;font-size:11.5px;background:var(--bg2,#171a20);color:var(--ink,#eef1f6);border:1px solid var(--ln,#303642);border-radius:4px;padding:0 6px"><option value="off">연속 재생: 끔</option><option value="0">연속 재생: 0초</option><option value="1.5">연속 재생: 1.5초</option><option value="2">연속 재생: 2초</option><option value="3">연속 재생: 3초</option></select><label class="sw" title="곡마다 톤 균형을 앨범 평균 쪽으로 맞춥니다. 레퍼런스가 있으면 레퍼런스를 따라갑니다."><input type="checkbox" id="tmatch" checked>곡끼리 톤 맞추기</label><label for="fileAdd" class="tb" tabindex="0">곡 추가</label></div></div>
@@ -15089,7 +15550,7 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
 <footer class="i8-foot"><div class="i8-wrap">
  <img data-ms-logo alt="" width="58" height="22">
  <span class="i8-fl"><a href="#board" class="board-link"><span class="i7k">소식·문의</span><span class="i7e" translate="no">Board</span></a><a href="#intro-devices"><span class="i7k">장비</span><span class="i7e" translate="no">Gear</span></a><a href="#help"><span class="i7k">도움말</span><span class="i7e" translate="no">Help</span></a><a href="#help-privacy"><span class="i7k">개인정보와 데이터</span><span class="i7e" translate="no">Privacy &amp; Data</span></a><a href="#help-licenses"><span class="i7k">라이선스</span><span class="i7e" translate="no">Licenses</span></a></span>
- <span class="i8-by">Master Studio · By Zusto</span><span class="i8-ver" translate="no">v8.5.1</span>
+ <span class="i8-by">Master Studio · By Zusto</span><span class="i8-ver" translate="no">v8.5.2</span>
 </div></footer>
 </section>
 <div class="ms-ph" data-for="pgQuick"><h1>퀵 마스터</h1><span class="ms-ph-m">MS-9000 MINI</span><p>곡을 넣고 목적을 고르면 마스터링까지 한 번에 끝납니다.</p></div>
@@ -15303,6 +15764,8 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
      <button type="button" class="qm-btn" id="qmReRun">다시 적용</button>
     </div>
    </div>
+
+   <section class="insp04r insp04r-quick" id="qmInspect04R" hidden translate="no" aria-label="퀵 마스터 검수 콘솔"></section>
 
    <div class="qm-exp">
     <select id="qmFmt" aria-label="파일 형식">
@@ -16192,7 +16655,7 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
  <div class="devfoot"><span>MODEL MV-1 · SERIAL Nº 0401</span><span>CINEVA · VISUAL LYRIC ENGINE</span></div>
 </div>
 
-<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.5.1</span></footer>
+<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.5.2</span></footer>
 </div>
 <div id="helpView" hidden>
  <header class="top">
@@ -20467,6 +20930,7 @@ function resetMasterSession(){
  codecClear(true);QM.mode='music';QM.dirty=false;QM.anchor=0;
  $('input[name=qmMode][value=music]').checked=true;$('#qmRefBox').hidden=true;
  $('#statBox').classList.remove('dirty');
+ if(typeof refreshInspect04R==='function')refreshInspect04R();
 }
 function resetTrackHistory(){
  clearTimeout(HIS.t);HIS.a=[];HIS.i=-1;histNow();
@@ -20542,6 +21006,7 @@ async function select(i){dropPv(false);clearTimeout(_contTimer);_contTimer=0;
   const buf=t.buf||await decodeFile(t.file);t.buf=buf;t.sr=buf.sampleRate;t.dur=buf.duration;lruTouch(t);
   S.orig=buf;S.sr=buf.sampleRate;S.name=t.name;S.lossy=t.lossy;S.loop=null;S.geqMan=false;loopUI();off=0;wipe=1;
   S.mast=S.mbuf=S.mA=S.mpk=S.mopk=S.rep=S.mo=S.liveTL=null;S.resBands=t.resBands||null;resUI(S.resBands);S.dirty=!!t.dirty;$('#save').disabled=true;
+  if(typeof refreshInspect04R==='function')refreshInspect04R();
   S.oA=t.oA||null;
   for(const k in FXD)delete FXD[k];
   $('#qmAiDirIn').value=$('#proAiDirIn').value='';
@@ -20786,7 +21251,7 @@ function showA(){
   if(tg>=-9.5&&(a.lufs>-11||(a.tp-a.lufs)<9.5)){v=`목표 ${tg} LUFS는 상한 ${(+$('#tp').value).toFixed(1)} dBTP 안에서 펌핑이나 음량 상한 도달이 생길 수 있어요 · 이 소스는 -11 LUFS 이하를 권장해요.`;warn=true}
   if(a.corr<0){v=(v?v+' ':'')+'원본의 좌우 위상이 서로 반대인 부분이 많아 모노로 들으면 소리가 빠질 수 있어요.';warn=true}}
  vd.textContent=v;for(const n of notes){const e=document.createElement('span');e.className='src-note';e.textContent=n;vd.append(e)}
- vd.hidden=!v&&!notes.length;vd.classList.toggle('warn',warn);chg()}
+ vd.hidden=!v&&!notes.length;vd.classList.toggle('warn',warn);chg();if(typeof refreshInspect04R==='function')refreshInspect04R()}
 function qcTarget(a,o){
  return o?.norm===false&&Number.isFinite(a?.lufs)?Math.max(-30,Math.min(-6,a.lufs)):o?.target;
 }
@@ -25037,6 +25502,7 @@ function qmSync(){
  qmSyncSlidersFromPro();
  if($('#qmDirty'))$('#qmDirty').hidden=!QM.dirty;
  qmDrawWave();
+ if(typeof refreshInspect04R==='function')refreshInspect04R();
 }
 function qmModal(show,title,step,pct){
  const m=$('#qmBusyModal');if(!m)return;
@@ -42567,6 +43033,425 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
  if(document.readyState==='complete')start()
  else window.addEventListener('load',start,{once:true})
 })()
+
+
+/* Phase 04-R — Quick & Pro Real-Measurement Inspection Consoles (zero DSP/tone impact) */
+;(()=>{
+ const profCache=new WeakMap();
+ const revCache=new WeakMap();
+ const codecCache=new WeakMap();
+ const uiState={quickDrawer:'',proMode:'master',codecBusy:false,codecErr:'',codecSeq:0};
+
+ const isEn=()=>document.documentElement.lang==='en';
+ const T=(ko,en)=>isEn()?en:ko;
+ const clampV=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+ const fmtN=(v,d=2)=>Number.isFinite(v)?(Math.abs(v)<.5*Math.pow(10,-d)?0:v).toFixed(d):'—';
+ const fmtSigned=(v,d=2)=>{
+  if(!Number.isFinite(v))return '—';
+  const z=Math.abs(v)<.5*Math.pow(10,-d)?0:v;
+  return (z>0?'+':'')+z.toFixed(d);
+ };
+ const escH=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+ // Read-only 10 ms energy + 120 Hz bass phase + mono sum ratio (matches tests/mastering/light04q.js)
+ function profileBuf(buf){
+  if(!buf||typeof buf.getChannelData!=='function'||!buf.length||!(buf.sampleRate>0))return null;
+  let cached=profCache.get(buf);
+  if(cached!==undefined)return cached;
+  try{
+   const sr=buf.sampleRate,L=buf.getChannelData(0),R=buf.numberOfChannels>1?buf.getChannelData(1):L;
+   const hop=Math.round(sr*.01);
+   if(!(hop>0&&L.length&&L.length===R.length)){profCache.set(buf,null);return null}
+   const energy=new Float64Array(Math.ceil(L.length/hop));
+   const k=1-Math.exp(-2*Math.PI*120/sr);
+   let aa=0,bb=0,ab=0,x=0,y=0,xx=0,yy=0,xy=0,rails=0;
+   const stereo=buf.numberOfChannels>1;
+   for(let j=0;j<energy.length;j++){
+    let z=0;
+    for(let i=j*hop,end=Math.min(i+hop,L.length);i<end;i++){
+     const l=L[i],r=R[i];
+     z+=l*l+r*r;aa+=l*l;bb+=r*r;ab+=l*r;
+     x+=k*(l-x);y+=k*(r-y);xx+=x*x;yy+=y*y;xy+=x*y;
+     if(l>=1||l<=-1)rails++;
+     if(stereo&&(r>=1||r<=-1))rails++;
+    }
+    energy[j]=z;
+   }
+   cached=Number.isFinite(aa+bb)?{
+    energy,rails,
+    bass:xx*yy>1e-20?xy/Math.sqrt(xx*yy):null,
+    mono:aa+bb>1e-12?10*Math.log10(Math.max(1e-12,.5+ab/(aa+bb))):null
+   }:null;
+  }catch(_){cached=null}
+  profCache.set(buf,cached);
+  return cached;
+ }
+
+ function computeReview(origBuf,mastBuf,oA,mA,mo){
+  if(!origBuf||!mastBuf||!oA||!mA)return null;
+  let byOrig=revCache.get(mastBuf);
+  const ceiling=Number.isFinite(mo?.tp)?mo.tp:(+$('#tp')?.value||-1);
+  const target=typeof qcTarget==='function'&&mo?qcTarget(oA,mo):(Number.isFinite(mo?.target)?mo.target:(typeof tgt==='function'?tgt():-11));
+  if(byOrig&&byOrig.orig===origBuf&&byOrig.ceiling===ceiling&&byOrig.target===target)return byOrig.res;
+
+  const pre=profileBuf(origBuf),post=profileBuf(mastBuf);
+  let attack=null,count=0,mono=post?post.mono:null,bass=post?post.bass:(Number.isFinite(mA.qc?.lowCorr)?mA.qc.lowCorr:null);
+  let rails=post?post.rails:(mA.qc?.rails||0);
+  if(pre&&post){
+   const e=pre.energy,f=post.energy,len=Math.min(e.length,f.length);
+   if(len>30){
+    const top=[],err=[];
+    const punch=(t,i)=>{
+     let peak=0,tail=0;
+     for(let j=i-1;j<i+3;j++)if(t[j]>peak)peak=t[j];
+     for(let j=i+5;j<i+15;j++)tail+=t[j];
+     return peak>1e-9&&tail>1e-9?10*Math.log10(peak*10/tail):null;
+    };
+    const cands=[];
+    for(let i=10;i<len-18;i++)if(e[i]-e[i-2]>1e-8)cands.push(i);
+    cands.sort((a,b)=>(e[b]-e[b-2])-(e[a]-e[a-2]));
+    for(const i of cands){
+     if(top.some(j=>Math.abs(i-j)<=35))continue;
+     const p=punch(e,i),q=punch(f,i);
+     if(p===null||q===null)continue;
+     top.push(i);err.push(Math.abs(p-q));
+     if(top.length===100)break;
+    }
+    err.sort((a,b)=>a-b);
+    count=err.length;
+    if(count)attack=err[count>>1];
+   }
+  }
+  const ob=oA.bands&&oA.bands.length>=10?oA.bands:null;
+  const mb=mA.bands&&mA.bands.length>=10?mA.bands:null;
+  const tone=ob&&mb?Array.from({length:10},(_,i)=>{
+   const d=mb[i]-ob[i];
+   return Number.isFinite(d)?d:0;
+  }):Array(10).fill(0);
+  const range=Number.isFinite(mA.lra)&&Number.isFinite(oA.lra)?mA.lra-oA.lra:0;
+  const lufsErr=Number.isFinite(mA.lufs)&&Number.isFinite(target)?mA.lufs-target:0;
+  const clips=(mA.clip||0)+(rails||0);
+  const reasons=[];
+  if(mA.tp>ceiling+.05||clips>0)reasons.push('peak');
+  if(Math.abs(lufsErr)>.35)reasons.push('loudness');
+  if(attack!==null&&attack>1)reasons.push('attack');
+  if(Math.abs(range)>.75)reasons.push('range');
+  if(bass!==null&&bass<0)reasons.push('low-phase');
+  if(mono!==null&&mono<-3.1)reasons.push('mono');
+  const res={
+   input:oA.lufs,out:mA.lufs,target,lufsErr,
+   origTp:oA.tp,tp:mA.tp,ceiling,
+   oldLra:oA.lra,lra:mA.lra,range,
+   origPlr:oA.tp-oA.lufs,plr:mA.tp-mA.lufs,
+   origCrest:oA.qc?.crest??null,crest:mA.qc?.crest??null,
+   clips,clipRuns:mA.clip||0,rails,
+   attack,count,tone,mono,bass,reasons
+  };
+  revCache.set(mastBuf,{orig:origBuf,ceiling,target,res});
+  return res;
+ }
+
+ const boltHTML='<i class="i04-screw" aria-hidden="true"></i>'.repeat(4)+'<i class="i04-handle" aria-hidden="true"></i><i class="i04-handle right" aria-hidden="true"></i>';
+ const lampHTML=(warn=false)=>'<i aria-hidden="true" class="i04-lamp'+(warn?' warn':'')+'"></i>';
+
+ function dialSVG(peak){
+  const clamped=clampV(Number.isFinite(peak)?peak:-6,-6,0);
+  const angle=v=>-51+(v+6)*17;
+  let ticks='';
+  for(let i=0;i<=60;i++){
+   const v=i/10-6,color=i>50?'#a92a1c':'#38281a';
+   ticks+='<g transform="rotate('+angle(v)+' 150 160)"><path stroke="'+color+'" stroke-width="'+(i%10?1:2.4)+'" d="M150 40v'+(i%10?(i%5?5:9):14)+'"/>';
+   if(!(i%10))ticks+='<text x="150" y="32" font-size="14" font-weight="900" fill="'+color+'">'+v+'</text>';
+   ticks+='</g>';
+  }
+  const txt=fmtN(peak,2)+' dBTP';
+  return '<div class="i04-meter"><div class="i04-dial"><svg role="img" aria-label="True Peak '+escH(txt)+'" viewBox="0 0 300 160" text-anchor="middle" font-family="Arial,sans-serif"><path d="M56.7 84.5 A120 120 0 0 1 217.1 60.5" stroke="#483120" stroke-width="2" fill="none"/><path d="M217.1 60.5 A120 120 0 0 1 243.3 84.5" stroke="#ae2817" stroke-width="5" fill="none"/>'+ticks+'<g fill="#4a311f"><text x="130" y="86" font-size="11" font-weight="bold" letter-spacing="2">TRUE PEAK</text><text x="130" y="109" font-size="19" font-weight="bold">'+escH(txt)+'</text></g><g transform="rotate('+angle(clamped).toFixed(2)+' 150 160)"><path d="M148 160L150 30L152 160Z" fill="#200f08" style="filter:drop-shadow(3px 2px 1px #0006)"/></g><path d="M0 155H98Q150 106 202 155H300V175H0" fill="#292523" stroke="#100d0c" stroke-width="4"/><circle cx="150" cy="152" r="12" fill="#131312" stroke="#625951" stroke-width="2"/><circle cx="150" cy="152" r="5" fill="#8a7960"/></svg></div></div>';
+ }
+
+ function tonePlotSVG(tone){
+  const names=['31.5','63','125','250','500','1k','2k','4k','8k','16k'];
+  const maxAbs=Math.max(1.5,...tone.map(v=>Math.abs(v)));
+  const scaleMax=maxAbs<=1.5?1.5:maxAbs<=3?3:6;
+  const step=scaleMax/3;
+  const ticks=[scaleMax,step*2,step,0,-step,-step*2,-scaleMax];
+  const x=i=>33+i*31,y=v=>58-(48/scaleMax)*clampV(v,-scaleMax,scaleMax);
+  const points=tone.map((v,i)=>x(i)+','+y(v).toFixed(1)).join(' ');
+  const aria=names.map((s,i)=>s+' Hz '+fmtSigned(tone[i],2)+' dB').join(', ');
+  let svg='<svg class="i04-plot" viewBox="0 0 337 136" role="img" aria-label="'+escH(aria)+'"><defs><linearGradient id="i04ToneGrad" x2="0" y2="1"><stop stop-color="#ffbb4f" stop-opacity=".42"/><stop offset="1" stop-color="#fbb943" stop-opacity=".04"/></linearGradient></defs>';
+  for(const v of ticks){
+   const lbl=Number.isInteger(v)?String(v):v.toFixed(1);
+   svg+='<path d="M28 '+y(v).toFixed(1)+'H326" stroke="'+(v?'#383c35':'#9e9479')+'"/><text x="22" y="'+(y(v)+4).toFixed(1)+'" text-anchor="end" font-size="10" fill="#b5b8ae">'+lbl+'</text>';
+  }
+  names.forEach((name,i)=>{
+   svg+='<path d="M'+x(i)+' 10V106" stroke="#ffffff14"/><text x="'+x(i)+'" y="125" fill="#c0c1b3" font-size="11" text-anchor="middle">'+name+'</text>';
+  });
+  svg+='<polygon points="33,58 '+points+' 312,58" fill="url(#i04ToneGrad)"/><polyline points="'+points+'" fill="none" stroke="#ffbd54" stroke-width="2"/>';
+  tone.forEach((v,i)=>{
+   svg+='<circle cx="'+x(i)+'" cy="'+y(v).toFixed(1)+'" r="3.4" fill="#ffcc71" stroke="#493d20"><title>'+names[i]+' Hz · '+fmtSigned(v,2)+' dB</title></circle>';
+  });
+  return svg+'</svg>';
+ }
+
+ function tableHTML(head,rows){
+  return '<table><thead><tr>'+head.map(s=>'<th>'+escH(s)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+escH(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ }
+
+ function barsHTML(v,cls){
+  const n=Number.isFinite(v)?clampV(Math.round(48+2*v),0,48):0;
+  let s='<div aria-hidden="true" class="i04-bar '+cls+'">';
+  for(let i=0;i<48;i++)s+='<i'+(i<n?' class="on"':'')+'></i>';
+  return s+'</div>';
+ }
+
+ function detailRow(label,value,unit='',warn=false){
+  return '<div class="i04-detail"><span>'+lampHTML(warn)+escH(label)+'</span><b>'+escH(value)+(unit?' <em>'+escH(unit)+'</em>':'')+'</b></div>';
+ }
+
+ function getCodecRows(buf){
+  return buf?codecCache.get(buf)||null:null;
+ }
+
+ function recordCodecResult(buf,entry){
+  if(!buf||!entry)return;
+  const list=codecCache.get(buf)||[];
+  const idx=list.findIndex(r=>r.label===entry.label);
+  if(idx>=0)list[idx]=entry;else list.push(entry);
+  codecCache.set(buf,list);
+  refreshInspect04R();
+ }
+
+ async function runCodecCheck(){
+  if(uiState.codecBusy||!S.mbuf||!S.mast)return;
+  const buf=S.mbuf,sr=S.sr,ceiling=Number.isFinite(S.mo?.tp)?S.mo.tp:-1;
+  const mySeq=++uiState.codecSeq;
+  uiState.codecBusy=true;uiState.codecErr='';
+  refreshInspect04R();
+  try{
+   const rows=[];
+   const hasAac=typeof AudioEncoder!=='undefined'&&typeof AudioData!=='undefined'&&typeof aacMp4==='function';
+   let srcChs=S.mast.map(x=>x.slice()),useSr=sr;
+   if(![44100,48000].includes(sr)&&typeof toSR==='function'){srcChs=await toSR(srcChs,sr,48000);useSr=48000}
+   if(mySeq!==uiState.codecSeq||S.mbuf!==buf)return;
+
+   const verifyOne=async(kind,br)=>{
+    let curChs=srcChs.map(x=>x.slice()),retries=0,lufs=NaN,tp=NaN;
+    for(let pass=0;pass<3;pass++){
+     let ab;
+     if(kind==='aac'){
+      const u=await aacMp4(curChs,useSr,'m4a',br);
+      ab=u.slice().buffer;
+     }else{
+      const blob=await mp3(curChs,useSr,br);
+      ab=await blob.arrayBuffer();
+     }
+     if(mySeq!==uiState.codecSeq||S.mbuf!==buf)return null;
+     const dec=await new OfflineAudioContext(curChs.length,1,useSr).decodeAudioData(ab);
+     const dchs=[];
+     for(let c=0;c<dec.numberOfChannels;c++)dchs.push(dec.getChannelData(c).slice());
+     const m=await job('lufsTp',{chs:dchs,sr:dec.sampleRate});
+     lufs=m.I;tp=m.tp;
+     if(Number.isFinite(tp)&&tp<=ceiling)break;
+     if(!Number.isFinite(tp)||pass===2)break;
+     retries++;
+     const drop=tp-ceiling+.15,k=db2l(-drop);
+     curChs=curChs.map(x=>x.map(v=>v*k));
+    }
+    return {kind,bitrate:br,label:(kind==='aac'?'AAC ':'MP3 ')+br+' kbps',lufs,tp,retries,ceiling};
+   };
+
+   if(hasAac){
+    const r128=await verifyOne('aac',128);if(r128)rows.push(r128);
+    const r256=await verifyOne('aac',256);if(r256)rows.push(r256);
+   }else if(typeof mp3==='function'){
+    const r128=await verifyOne('mp3',128);if(r128)rows.push(r128);
+    const r320=await verifyOne('mp3',320);if(r320)rows.push(r320);
+   }else{
+    throw new Error(T('이 브라우저는 압축 코덱 검수를 지원하지 않아요.','Codec verification is unavailable in this browser.'));
+   }
+   if(mySeq!==uiState.codecSeq||S.mbuf!==buf)return;
+   codecCache.set(buf,rows);
+  }catch(e){
+   if(mySeq===uiState.codecSeq)uiState.codecErr=e&&e.message?e.message:String(e);
+  }finally{
+   if(mySeq===uiState.codecSeq){uiState.codecBusy=false;refreshInspect04R()}
+  }
+ }
+
+ function codecSectionHTML(d){
+  const rows=getCodecRows(S.mbuf);
+  const ceilingTxt=fmtN(d.ceiling,1)+' dBTP';
+  const btnLbl=uiState.codecBusy?T('측정 중…','Measuring…'):rows&&rows.length?T('다시 측정','Re-measure'):T('압축 검수 측정','Run codec check');
+  if(!rows||!rows.length){
+   const errTxt=uiState.codecErr?'<div style="color:#ff9e7d;margin-top:4px">'+escH(uiState.codecErr)+'</div>':'';
+   return '<div class="i04-note"><div><b>'+T('압축 후 검수','After encoding')+'</b>'+T('브라우저 안에서 AAC(128 · 256 kbps)로 변환하고 다시 디코딩해 실제 음량과 트루 피크를 재요. 음원이나 장비 설정은 바뀌지 않아요.','Encodes and decodes AAC (128 · 256 kbps) locally in your browser to measure loudness and true peak. Audio and settings stay unchanged.')+errTxt+'</div><button type="button" class="i04-runbtn" data-i04="run-codec"'+(uiState.codecBusy?' disabled':'')+'>'+escH(btnLbl)+'</button></div>';
+  }
+  const allSafe=rows.every(r=>Number.isFinite(r.tp)&&r.tp<=d.ceiling+.02);
+  return '<div class="i04-note"><div><b>'+T('압축 후 검수','After encoding')+'</b>'+T('브라우저에서 변환한 파일을 다시 디코딩해 측정한 결과예요.','Measured locally after encoding and decoding in your browser.')+'</div><button type="button" class="i04-runbtn" data-i04="run-codec"'+(uiState.codecBusy?' disabled':'')+'>'+escH(btnLbl)+'</button></div>'
+   +tableHTML([T('형식','Format'),'LUFS','dBTP',T('재보정','Retries')],rows.map(r=>[r.label,fmtN(r.lufs,3),fmtN(r.tp,3),String(r.retries||0)]))
+   +'<div class="i04-note"><div>'+T('피크 상한 '+ceilingTxt+' · '+(allSafe?'측정 형식 모두 기준 이내예요.':'일부 형식이 상한을 넘었어요. 트루 피크 상한을 낮춰 비교해 보세요.'),'Peak ceiling '+ceilingTxt+' · '+(allSafe?'All measured formats are within ceiling.':'A format exceeded the ceiling. Try lowering the true peak ceiling.'))+'</div></div>';
+ }
+
+ function reportSectionHTML(d){
+  const rows=[
+   ['LUFS-I',fmtN(d.input,2),fmtN(d.out,2),fmtSigned(d.out-d.input,2)],
+   ['Peak · dBTP',fmtN(d.origTp,2),fmtN(d.tp,2),fmtSigned(d.tp-d.origTp,2)],
+   ['LRA · LU',fmtN(d.oldLra,2),fmtN(d.lra,2),fmtSigned(d.range,2)],
+   ['PLR · dB',fmtN(d.origPlr,2),fmtN(d.plr,2),fmtSigned(d.plr-d.origPlr,2)]
+  ];
+  if(Number.isFinite(d.origCrest)&&Number.isFinite(d.crest)){
+   rows.push(['Crest · dB',fmtN(d.origCrest,2),fmtN(d.crest,2),fmtSigned(d.crest-d.origCrest,2)]);
+  }
+  return tableHTML([T('검수 항목','Measurement'),T('원곡','Input'),T('마스터','Master'),T('변화','Change')],rows)
+   +'<div class="i04-note"><div>'+T('PLR은 순간 최고점과 평균 체감 음량의 차이예요. 값이 클수록 강약 여유가 넓어요.','PLR measures the difference between true peak and integrated loudness.')+'</div></div>';
+ }
+
+ function buildSummary(d){
+  if(d.reasons.includes('peak')){
+   return {
+    warn:true,
+    headline:T('출력 최고점이 기준을 넘었어요.','Output peaks exceed the ceiling.'),
+    msg:T('리미터 상한을 −1.0 dBTP 이하로 두고 가장 큰 구간을 비교해 보세요.','Keep the ceiling at or below −1.0 dBTP and audition the loudest section.'),
+    memo:T('트루 피크 '+fmtN(d.tp,2)+' dBTP · 클리핑 '+d.clips+'건이에요. 출력 상한이나 목표 음량을 한 단계 낮춰 비교해 보세요.','True Peak is '+fmtN(d.tp,2)+' dBTP with '+d.clips+' clip sample(s). Try lowering ceiling or loudness.')
+   };
+  }
+  if(d.reasons.includes('attack')){
+   return {
+    warn:true,
+    headline:T('타격감이 원곡과 조금 달라요.','The attack has changed slightly.'),
+    msg:T('음량을 맞추고 드럼이 들어오는 부분을 비교해 보세요.','Match the volume and compare where the drums come in.'),
+    memo:T('타격음 오차가 '+fmtN(d.attack,2)+' dB예요. 원곡의 어택을 더 살리려면 압축을 조금 줄여 비교해 보세요.','Attack error is '+fmtN(d.attack,2)+' dB. Try less compression and compare the attack.')
+   };
+  }
+  if(d.reasons.includes('low-phase')||d.reasons.includes('mono')){
+   return {
+    warn:true,
+    headline:T('모노 재생에서 저역이나 좌우 밸런스를 확인해 주세요.','Check bass and balance in mono playback.'),
+    msg:T('모노 체크를 켜고 베이스와 보컬이 줄어들지 않는지 들어 보세요.','Switch mono on and check whether bass or vocal pulls back.'),
+    memo:T('저역 상관도 '+fmtSigned(d.bass,2)+' · 모노 합산 '+fmtN(d.mono,2)+' dB예요. 스테레오 폭이나 120 Hz 저역 모노 설정을 확인해 보세요.','Low correlation is '+fmtSigned(d.bass,2)+' and mono sum is '+fmtN(d.mono,2)+' dB. Check width or low-end mono.')
+   };
+  }
+  if(d.reasons.includes('range')){
+   return {
+    warn:true,
+    headline:T('강약 폭이 원곡보다 달라졌어요.','Dynamic range shifted from the source.'),
+    msg:T('음량을 맞추고 조용한 구간과 후렴의 대비를 비교해 보세요.','Match the volume and compare the verse-to-chorus lift.'),
+    memo:T('다이내믹 범위 변화가 '+fmtSigned(d.range,2)+' LU예요. 원곡의 강약을 유지하려면 목표 음량이나 글루 압축을 줄여 비교해 보세요.','Dynamic range changed by '+fmtSigned(d.range,2)+' LU. Try a lower target loudness or gentler glue.')
+   };
+  }
+  if(d.reasons.includes('loudness')){
+   return {
+    warn:true,
+    headline:T('목표 음량과 차이가 조금 있어요.','Loudness differs slightly from target.'),
+    msg:T('피크 상한 보호 때문에 '+fmtN(d.out,2)+' LUFS에서 정리됐어요. 음량을 맞춰 비교해 보세요.','Limited to '+fmtN(d.out,2)+' LUFS to protect peak headroom. Compare at matched level.'),
+    memo:T('목표 '+fmtN(d.target,1)+' LUFS 대비 '+fmtSigned(d.lufsErr,2)+' LU 차이예요. 상한 보호가 작동했으니 실제 크기로도 확인해 보세요.','Output is '+fmtSigned(d.lufsErr,2)+' LU from target '+fmtN(d.target,1)+' LUFS due to peak protection.')
+   };
+  }
+  const lraDiff=Math.abs(d.range).toFixed(2);
+  return {
+   warn:false,
+   headline:T('원곡의 강약이 잘 살아 있어요.','The original dynamics come through.'),
+   msg:T('마지막 소리가 자연스럽게 사라지는지 확인해 보세요.','Listen for a natural fade at the end.'),
+   memo:T('다이내믹 범위 차이가 '+lraDiff+' LU예요. '+(d.bass!==null&&d.bass>=.5?'저역은 모노에서도 안정적이에요.':'목표 음량과 트루 피크 모두 기준 안쪽이에요.'),'Dynamics differ by '+lraDiff+' LU. '+(d.bass!==null&&d.bass>=.5?'The bass is stable in mono.':'Loudness and true peak are within target.'))
+  };
+ }
+
+ function audioBadgeText(){
+  const sr=S.sr||48000;
+  const srTxt=(sr%1000===0?(sr/1000):(sr/1000).toFixed(1))+' kHz';
+  const fmt=typeof rv==='function'?rv('fmt'):'w24';
+  const bitTxt={w24:'24 BIT',w16:'16 BIT',flac:'24 BIT FLAC',w32f:'32F WAV',aif:'24 BIT AIFF',mp3:'MP3',m4a:'M4A AAC',mp4:'MP4 AAC'}[fmt]||'24 BIT';
+  return srTxt+'　'+bitTxt;
+ }
+
+ function renderQuick(d){
+  const host=$('#qmInspect04R');
+  if(!host)return;
+  if(!d){host.hidden=true;host.innerHTML='';return}
+  host.hidden=false;
+  const s=buildSummary(d);
+  const loudWarn=d.reasons.includes('loudness');
+  const clipWarn=d.reasons.includes('peak');
+  const atkWarn=d.reasons.includes('attack');
+  const dirtyBadge=QM&&QM.dirty?'<span class="i04-dirty">'+T('설정 변경됨','Edited')+'</span>':'';
+  const atkLbl=d.attack===null?T('타격감 —','Attack —'):(T('타격감 ','Attack ')+(atkWarn?T('확인','check'):T('양호','OK')));
+  const clipLbl=d.clips===0?T('클리핑 0건','No clips'):T('클리핑 '+d.clips+'건',d.clips+' clips');
+  const extra=uiState.quickDrawer?'<div class="i04-extra i04-shell"><div class="i04-glass">'+(uiState.quickDrawer==='aac'?codecSectionHTML(d):reportSectionHTML(d))+'</div></div>':'';
+  host.innerHTML=`<div class="i04-rack"><div class="i04-face i04-quick">${boltHTML}
+   <div class="i04-head"><div class="i04-brand">MS-9000 MINI<span>MASTER CHECK</span>${dirtyBadge}</div><div class="i04-badge">${lampHTML(s.warn)} ${s.warn?'CHECK':'PASS'}</div></div>
+   <div class="i04-qrow">${dialSVG(d.tp)}<div class="i04-window"><div class="i04-glass"><strong>${escH(s.headline)}</strong><p>${escH(s.msg)}</p>
+   <div class="i04-checks"><span>${lampHTML(loudWarn)}${T('목표 음량','Loudness')}</span><span>${lampHTML(clipWarn)}${escH(clipLbl)}</span><span>${lampHTML(atkWarn)}${escH(atkLbl)}</span></div></div></div>
+   <div class="i04-qbuttons"><div class="i04-fine">INSPECTION</div>
+    <button type="button" class="i04-key" data-i04="q-details" aria-expanded="${uiState.quickDrawer==='details'}">${T('상세 보기','Details')}</button>
+    <button type="button" class="i04-key" data-i04="q-aac" aria-expanded="${uiState.quickDrawer==='aac'}">${T('압축 결과','Codec')}</button>
+   </div></div>${extra}</div></div>`;
+ }
+
+ function renderPro(d){
+  const host=$('#proInspect04R');
+  const qj=$('#msQjInspect');
+  if(!host)return;
+  if(!d){host.hidden=true;host.innerHTML='';if(qj)qj.hidden=true;return}
+  host.hidden=false;
+  if(qj){qj.hidden=false;qj.textContent=T('검수 콘솔','Inspector')}
+  const s=buildSummary(d);
+  const mode=uiState.proMode;
+  const masterBody='<div class="i04-mainview">'
+   +'<div class="i04-cell"><label>LOUDNESS · LUFS-I</label><div class="i04-values"><div><small>IN</small><b>'+escH(fmtN(d.input,2))+'</b></div><div><small>OUT</small><b class="i04-amber">'+escH(fmtN(d.out,2))+'</b></div></div><div class="i04-meters">'+barsHTML(d.input,'in')+barsHTML(d.out,'out')+'<div class="i04-scale"><span>−24</span><span>−18</span><span>−12</span><span>−6</span><span>0</span></div></div></div>'
+   +'<div class="i04-cell i04-chart"><label>'+T('음색 변화','TONAL CHANGE')+'　·　Δ dB / Hz</label>'+tonePlotSVG(d.tone)+'</div>'
+   +'<div class="i04-cell"><label>OUTPUT CHECK</label>'
+   +detailRow('True Peak',fmtN(d.tp,2),'dBTP',d.reasons.includes('peak'))
+   +detailRow(T('다이내믹','Dynamics'),fmtN(d.lra,2),'LU',d.reasons.includes('range'))
+   +detailRow(T('타격음 오차','Attack error'),d.attack===null?'—':fmtN(d.attack,2),d.attack===null?'':'dB',d.reasons.includes('attack'))
+   +detailRow(T('저역 상관도','Low correlation'),d.bass===null?'—':fmtSigned(d.bass,2),'',d.bass!==null&&d.bass<.3)
+   +detailRow(T('모노 합산','Mono sum'),d.mono===null?'—':fmtN(d.mono,2),d.mono===null?'':'dB',d.reasons.includes('mono'))
+   +'</div></div>';
+  const body=mode==='master'?masterBody:mode==='codec'?codecSectionHTML(d):reportSectionHTML(d);
+  let memo=mode==='codec'
+   ?T('압축 파일은 형식에 따라 최고점이 달라져요. 저장할 형식의 결과를 확인하세요.','Peaks can change after encoding. Check the format you plan to save.')
+   :s.memo;
+  if(S.dirty)memo+=' · '+T('이후 변경한 설정은 아직 반영되지 않았어요.','Edits since last render are not yet reflected.');
+  const tabBtn=k=>'<button type="button" class="i04-key" data-i04="p-'+k+'" aria-pressed="'+(mode===k)+'">'+k.toUpperCase()+'</button>';
+  host.innerHTML=`<div class="i04-rack"><div class="i04-face i04-pro">${boltHTML}
+   <div class="i04-head"><div class="i04-plate"><b>MS-9000</b><small>MASTER INSPECTOR</small></div><div class="i04-vents" aria-hidden="true"></div><div class="i04-keys">${tabBtn('master')}${tabBtn('codec')}${tabBtn('report')}</div><div class="i04-vents" aria-hidden="true"></div><div class="i04-badge">${lampHTML(s.warn)} ${escH(audioBadgeText())}</div></div>
+   <div class="i04-shell"><div class="i04-glass">${body}</div>
+   <div class="i04-memo"><span class="i04-fine">AI DIRECTOR</span><span>${escH(memo)}</span></div></div>
+  </div></div>`;
+ }
+
+ function refreshInspect04R(){
+  const ready=!!(S&&S.orig&&S.mbuf&&S.oA&&S.mA);
+  const d=ready?computeReview(S.orig,S.mbuf,S.oA,S.mA,S.mo):null;
+  renderQuick(d);
+  renderPro(d);
+ }
+
+ document.addEventListener('click',e=>{
+  const btn=e.target&&e.target.closest?e.target.closest('[data-i04]'):null;
+  if(!btn)return;
+  const k=btn.dataset.i04;
+  if(k==='q-details')uiState.quickDrawer=uiState.quickDrawer==='details'?'':'details';
+  else if(k==='q-aac')uiState.quickDrawer=uiState.quickDrawer==='aac'?'':'aac';
+  else if(k==='p-master')uiState.proMode='master';
+  else if(k==='p-codec')uiState.proMode='codec';
+  else if(k==='p-report')uiState.proMode='report';
+  else if(k==='run-codec'){runCodecCheck();return}
+  else return;
+  refreshInspect04R();
+  const next=btn.closest('.insp04r')?.querySelector('[data-i04="'+k+'"]');
+  if(next)next.focus({preventScroll:true});
+ });
+
+ document.addEventListener('change',e=>{
+  if(e.target&&(e.target.name==='fmt'||e.target.id==='osr'))refreshInspect04R();
+ });
+
+ if(typeof MutationObserver!=='undefined'){
+  new MutationObserver(()=>refreshInspect04R()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ }
+
+ window.refreshInspect04R=refreshInspect04R;
+ window.msInspect04R={refresh:refreshInspect04R,recordCodec:recordCodecResult,runCodecCheck,profileBuf,computeReview};
+})();
 
 }</script>
 <dialog id="aiConsent" class="aicon" aria-labelledby="aiConT">
