@@ -89,7 +89,7 @@ function setBusy(on) {
 
 function ensureWorker() {
   if (state.worker) return state.worker;
-  const url = new URL('../workers/restoration-worker.mjs?v=065', import.meta.url);
+  const url = new URL('../workers/restoration-worker.mjs?v=066', import.meta.url);
   state.worker = new Worker(url, { type: 'module' });
   return state.worker;
 }
@@ -1132,9 +1132,11 @@ async function runQuickPreview() {
   stopAudio(false);
   setBusy(true);
   const tier = state.tier === 'conservative' ? 'standard' : (state.tier || 'standard');
-  setStatus(`⚡ 5초 핵심 구간 고속 미리듣기 생성 중 (${tier === 'active' ? '적극' : '표준'} · PHASE A-3)…`, 30);
+  const stemMode = Boolean($('#chkStemMode')?.checked);
+  const modeLabel = stemMode ? 'PHASE D 보컬·반주 스템 분리' : 'PHASE A-3';
+  setStatus(`⚡ 5초 핵심 구간 고속 미리듣기 생성 중 (${tier === 'active' ? '적극' : '표준'} · ${modeLabel})…`, 30);
   try {
-    const res = await runWorkerJob('preview_phase_a', {
+    const res = await runWorkerJob(stemMode ? 'preview_stem' : 'preview_phase_a', {
       channels: state.origChannels,
       sampleRate: state.sr,
       label: state.label,
@@ -1163,7 +1165,10 @@ async function runQuickPreview() {
     $('#playTime').textContent = `${fmtTime(startSec)} / ${fmtTime(durationSec())}`;
     const box = $('#gateSummary');
     if (box) {
-      box.textContent = `⚡ 5초 핵심 구간 고속 미리듣기 준비 완료 (${out.timingMs.toFixed(0)} ms · ${fmtTime(startSec)}–${fmtTime(endSec)}). 상단 [▶ 재생]으로 A 원본 / B 복원본 / Δ 차이만 듣기를 바로 비교해 보신 뒤, 마음에 들면 전곡 복원을 실행해 WAV를 저장하세요.`;
+      const stemInfo = out.stats?.processor === 'S01_STEM'
+        ? ` · 보컬 점유 ${out.stats.meanVocalMaskPct}% · 보컬 거침 -${out.stats.peakVocalHarshCutDb}dB · 반주 포켓 -${out.stats.peakInstPocketDb}dB`
+        : '';
+      box.textContent = `⚡ 5초 고속 미리듣기 준비 완료 (${out.timingMs.toFixed(0)} ms · ${modeLabel}${stemInfo}). 상단 [▶ 재생]으로 A 원본 / B 복원본 / Δ 차이만 듣기를 비교한 뒤 전곡 복원을 실행하세요.`;
     }
     const gBadge = $('#gateBadge');
     if (gBadge) {
@@ -1171,7 +1176,7 @@ async function runQuickPreview() {
       gBadge.textContent = `PREVIEW · ${out.timingMs.toFixed(0)}ms`;
     }
     setStatus(
-      `⚡ 5초 고속 미리듣기 완료 (${out.timingMs.toFixed(0)} ms) · ${fmtTime(startSec)}–${fmtTime(endSec)} 반복 설정됨 · [▶ 재생]으로 비교하세요!`,
+      `⚡ 5초 고속 미리듣기 완료 (${out.timingMs.toFixed(0)} ms · ${modeLabel}) · ${fmtTime(startSec)}–${fmtTime(endSec)} 반복 설정됨 · [▶ 재생]으로 비교하세요!`,
       100
     );
     syncAbButtons();
@@ -1197,9 +1202,10 @@ async function runRestore() {
   const mode = currentMode();
   const useUnified = mode === 'conservative';
   const tier = state.tier || 'standard';
+  const stemMode = Boolean($('#chkStemMode')?.checked);
   setStatus(
     useUnified
-      ? `Web Worker에서 ${TIER_COPY[tier].title.replace(' 시작', '')} 실행 중…`
+      ? `Web Worker에서 ${TIER_COPY[tier].title.replace(' 시작', '')}${stemMode && tier !== 'conservative' ? ' (보컬·반주 분리)' : ''} 실행 중…`
       : `Web Worker에서 복원 오케스트레이터 실행 중 (${mode})…`,
     15
   );
@@ -1209,7 +1215,7 @@ async function runRestore() {
           channels: state.origChannels,
           sampleRate: state.sr,
           label: state.label,
-          options: { tier },
+          options: { tier, stemMode },
         })
       : await runWorkerJob('restore', {
           channels: state.origChannels,
@@ -1227,12 +1233,15 @@ async function runRestore() {
     state.slotLufs.B = out.finalAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
     state.srcKey = out.modified ? 'B' : 'A';
     if (state.blind) shuffleBlind();
+    const st = out.stemStats;
     const r7 = out.r07Stats;
-    const r7Note = r7 && r7.revision === 3
-      ? ` · 공진 최대 -${r7.peakCutDb}dB · 잔향 -${r7.peakTailCutDb}dB · 에어 ${r7.R09AirBins}빈`
-      : r7 ? ` · 탁함 -${r7.meanMudCutDb}dB · 거침 -${r7.meanHarshCutDb}dB · 에어 +${r7.airBoostDb}dB` : '';
+    const detailNote = st
+      ? ` · 보컬분리 ${st.meanVocalMaskPct}% · 보컬거침 -${st.peakVocalHarshCutDb}dB · 반주포켓 -${st.peakInstPocketDb}dB`
+      : r7 && r7.revision === 3
+        ? ` · 공진 최대 -${r7.peakCutDb}dB · 잔향 -${r7.peakTailCutDb}dB · 에어 ${r7.R09AirBins}빈`
+        : '';
     setStatus(
-      `복원 완료 (${out.timingMs} ms) · Quality Gate: ${out.qualityGate.status}${out.modified ? r7Note : ' (변화 0.0 dB · 원본 유지)'}`,
+      `복원 완료 (${out.timingMs} ms) · Quality Gate: ${out.qualityGate.status}${out.modified ? detailNote : ' (변화 0.0 dB · 원본 유지)'}`,
       100
     );
     renderMetrics();

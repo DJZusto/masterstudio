@@ -14,6 +14,8 @@ import { measureLoudness, measureTruePeak } from '../core/dsp-math.mjs';
 import { NeuralInferenceAdapter } from '../neural/inference-adapter.mjs';
 import { runPrecisionScan, runPrecisionRepair } from '../core/precision/index.mjs';
 import { phaseA3 } from '../processors/phase-a3.mjs';
+import { processStemSeparatedRestoration } from '../processors/stem-restorer.mjs';
+import { highlight } from '../core/phase-a.mjs';
 
 let activeJobId = 0;
 let neuralAdapter = null;
@@ -236,6 +238,7 @@ async function runUnifiedRestoration(msg, myJob) {
   const t0 = performance.now();
   const { id, channels, sampleRate, label, options = {} } = msg;
   const tier = options.tier === 'conservative' ? 'conservative' : options.tier === 'active' ? 'active' : 'standard';
+  const stemMode = options.stemMode !== false; // PHASE D default ON for standard/active
 
   // Step 1: Causal DSP orchestrator (fixes high-confidence clipping, phase/delay, comb, hum/hiss first)
   const baseRes = orchestrateRestoration(
@@ -260,6 +263,7 @@ async function runUnifiedRestoration(msg, myJob) {
   let modified = baseRes.modified;
   const stageReports = [...baseRes.stageReports];
   let precisionRepair = null;
+  let stemStats = null;
   let r07Stats = null;
   let neuralStats = null;
   let vocalStats = null;
@@ -299,77 +303,141 @@ async function runUnifiedRestoration(msg, myJob) {
     }
   }
 
-  // Step 3: PHASE A-3 (R07-v3 ERB Resonance + HPSS Haze + Mid De-Mud · R08-v3 Per-Band Decay · R09-v3 Harmonic Air + 5ms Attack Lock)
-  if (myJob !== activeJobId) return null;
-  self.postMessage({ type: 'progress', id, stage: 'PHASE A-3 (R07·R08·R09) 정밀 정리', pct: 55 });
-  const preR07Ch = curChannels.map(c => c.slice());
-  const preR07An = curAnalysis;
-  const tryA3 = (str) => {
-    const out = phaseA3(preR07Ch, sampleRate, { tier, strength: str });
-    if (!out.applied) return { out, postAn: null, gate: null };
-    const postAn = analyzeAudio({ channels: out.channels, sampleRate, label: `${label || 'track'}_A3` });
-    const gate = evaluateQualityGate({
-      beforeAnalysis: preR07An,
-      afterAnalysis: postAn,
-      beforeChannels: preR07Ch,
-      afterChannels: out.channels,
-      targetDefectIds: [],
-      processorId: 'R03',
-    });
-    return { out, postAn, gate };
-  };
-
-  let a3Att = tryA3(1.0);
-  let a3Retried = false;
-  if (a3Att.out?.applied && a3Att.gate?.status === 'WARNING') {
-    a3Retried = true;
-    const retry = tryA3(0.55);
-    if (retry.out?.applied && (retry.gate.status === 'PASS' || retry.gate.status === 'WARNING')) {
-      a3Att = retry;
+  // Step 3A (PHASE D): Stereo Phase-Coherent + HPSS Stem-Separated Independent Restoration (Vocal / Inst)
+  if (stemMode && myJob === activeJobId) {
+    self.postMessage({ type: 'progress', id, stage: 'PHASE D · 보컬/반주 스템 분리 복원 (S01)', pct: 50 });
+    const preSCh = curChannels.map(c => c.slice());
+    const preSAn = curAnalysis;
+    const tryStem = (str) => {
+      const out = processStemSeparatedRestoration(preSCh, sampleRate, { tier, strength: str });
+      if (!out.applied) return { out, postAn: null, gate: null };
+      const postAn = analyzeAudio({ channels: out.channels, sampleRate, label: `${label || 'track'}_S01` });
+      const gate = evaluateQualityGate({
+        beforeAnalysis: baseRes.initialAnalysis,
+        afterAnalysis: postAn,
+        beforeChannels: channels,
+        afterChannels: out.channels,
+        targetDefectIds: [],
+        processorId: 'R03',
+        processorIds: ['R01', 'R03'],
+      });
+      return { out, postAn, gate };
+    };
+    let sAtt = tryStem(1.0);
+    let sRetried = false;
+    if (sAtt.out?.applied && sAtt.gate?.status === 'WARNING') {
+      sRetried = true;
+      const retry = tryStem(0.55);
+      if (retry.out?.applied && (retry.gate.status === 'PASS' || retry.gate.status === 'WARNING')) sAtt = retry;
+    }
+    if (sAtt.out?.applied) {
+      stemStats = sAtt.out.stats;
+      if (sAtt.gate.status === 'FAIL') {
+        stageReports.push({
+          processorId: 'S01-STEM', targetDefectIds: ['VOCAL_INST_STEM'], requestedStrength: 1.0, effectiveStrength: 0,
+          retried: sRetried, decision: 'rolled_back', gateStatus: sAtt.gate.status, gateChecks: sAtt.gate.checks,
+          targetImprovements: [], stats: stemStats, warnings: [sAtt.gate.summary],
+        });
+      } else {
+        curChannels = sAtt.out.channels;
+        curAnalysis = sAtt.postAn;
+        curDetection = detectDefects(curAnalysis);
+        modified = true;
+        const st = stemStats;
+        stageReports.push({
+          processorId: 'S01-STEM',
+          targetDefectIds: ['VOCAL', 'INST'],
+          requestedStrength: 1.0,
+          effectiveStrength: sRetried ? 0.55 : 1.0,
+          retried: sRetried,
+          decision: sRetried ? 'accepted_reduced' : 'accepted',
+          gateStatus: sAtt.gate.status,
+          gateChecks: sAtt.gate.checks,
+          targetImprovements: [{
+            defectId: '보컬·반주 분리',
+            improved: true,
+            metric: `보컬 점유 ${st.meanVocalMaskPct}%`,
+            before: `보컬 거침 -${st.peakVocalHarshCutDb}dB · 치찰 -${st.peakVocalDeEssDb}dB`,
+            after: `반주 포켓 -${st.peakInstPocketDb}dB · 에어 ${st.vocalAirBins}빈 · 타격보호`,
+          }],
+          stats: stemStats,
+          warnings: [],
+        });
+      }
     }
   }
 
-  if (a3Att.out?.applied) {
-    r07Stats = a3Att.out.stats;
-    if (a3Att.gate.status === 'FAIL') {
-      stageReports.push({
-        processorId: 'A3',
-        targetDefectIds: ['R07', 'R08', 'R09'],
-        requestedStrength: 1.0,
-        effectiveStrength: 0,
-        retried: a3Retried,
-        decision: 'rolled_back',
-        gateStatus: a3Att.gate.status,
-        gateChecks: a3Att.gate.checks,
-        targetImprovements: [],
-        stats: r07Stats,
-        warnings: [a3Att.gate.summary],
+  // Step 3B (PHASE A-3): Full-Mix ERB Resonance + Per-Band Decay + Harmonic Air
+  // Runs in full-mix mode (stemMode=false), or as light polish in active stemMode if cumulative gate stays PASS
+  if ((!stemMode || tier === 'active') && myJob === activeJobId) {
+    self.postMessage({ type: 'progress', id, stage: 'PHASE A-3 (R07·R08·R09) 정밀 정리', pct: 64 });
+    const preR07Ch = curChannels.map(c => c.slice());
+    const a3BaseStr = stemMode ? 0.50 : 1.0;
+    const tryA3 = (str) => {
+      const out = phaseA3(preR07Ch, sampleRate, { tier, strength: str });
+      if (!out.applied) return { out, postAn: null, gate: null };
+      const postAn = analyzeAudio({ channels: out.channels, sampleRate, label: `${label || 'track'}_A3` });
+      const gate = evaluateQualityGate({
+        beforeAnalysis: baseRes.initialAnalysis,
+        afterAnalysis: postAn,
+        beforeChannels: channels,
+        afterChannels: out.channels,
+        targetDefectIds: [],
+        processorId: 'R03',
+        processorIds: ['R01', 'R03'],
       });
-    } else {
-      curChannels = a3Att.out.channels;
-      curAnalysis = a3Att.postAn;
-      curDetection = detectDefects(curAnalysis);
-      modified = true;
-      const st = r07Stats;
-      stageReports.push({
-        processorId: 'R07·R08·R09',
-        targetDefectIds: ['PHASE_A3'],
-        requestedStrength: 1.0,
-        effectiveStrength: a3Retried ? 0.55 : 1.0,
-        retried: a3Retried,
-        decision: a3Retried ? 'accepted_reduced' : 'accepted',
-        gateStatus: a3Att.gate.status,
-        gateChecks: a3Att.gate.checks,
-        targetImprovements: [{
-          defectId: 'PHASE A-3',
-          improved: true,
-          metric: 'ERB 공진·잔향·배음에어',
-          before: `최대 공진감쇄 -${st.peakCutDb}dB · 잔향 -${st.peakTailCutDb}dB`,
-          after: `배음에어 ${st.R09AirBins}빈 · 타격보호 ${st.protectedSamples}샘플`,
-        }],
-        stats: r07Stats,
-        warnings: [],
-      });
+      return { out, postAn, gate };
+    };
+
+    let a3Att = tryA3(a3BaseStr);
+    let a3Retried = false;
+    if (a3Att.out?.applied && a3Att.gate?.status === 'WARNING') {
+      a3Retried = true;
+      const retry = tryA3(+(a3BaseStr * 0.5).toFixed(2));
+      if (retry.out?.applied && retry.gate.status === 'PASS') a3Att = retry;
+    }
+
+    if (a3Att.out?.applied) {
+      r07Stats = a3Att.out.stats;
+      if (a3Att.gate.status !== 'PASS' && stemMode) {
+        stageReports.push({
+          processorId: 'R07·R08·R09', targetDefectIds: ['PHASE_A3'], requestedStrength: a3BaseStr, effectiveStrength: 0,
+          retried: a3Retried, decision: 'rolled_back', gateStatus: a3Att.gate.status, gateChecks: a3Att.gate.checks,
+          targetImprovements: [], stats: r07Stats,
+          warnings: ['스템 복원 결과에 누적 과보정이 발생하지 않도록 보조 단계를 자동 생략했어요.'],
+        });
+      } else if (a3Att.gate.status === 'FAIL') {
+        stageReports.push({
+          processorId: 'R07·R08·R09', targetDefectIds: ['PHASE_A3'], requestedStrength: a3BaseStr, effectiveStrength: 0,
+          retried: a3Retried, decision: 'rolled_back', gateStatus: a3Att.gate.status, gateChecks: a3Att.gate.checks,
+          targetImprovements: [], stats: r07Stats, warnings: [a3Att.gate.summary],
+        });
+      } else {
+        curChannels = a3Att.out.channels;
+        curAnalysis = a3Att.postAn;
+        curDetection = detectDefects(curAnalysis);
+        modified = true;
+        const st = r07Stats;
+        stageReports.push({
+          processorId: 'R07·R08·R09',
+          targetDefectIds: ['PHASE_A3'],
+          requestedStrength: a3BaseStr,
+          effectiveStrength: a3Retried ? +(a3BaseStr * 0.5).toFixed(2) : a3BaseStr,
+          retried: a3Retried,
+          decision: a3Retried ? 'accepted_reduced' : 'accepted',
+          gateStatus: a3Att.gate.status,
+          gateChecks: a3Att.gate.checks,
+          targetImprovements: [{
+            defectId: 'PHASE A-3',
+            improved: true,
+            metric: 'ERB 공진·잔향·배음에어',
+            before: `최대 공진감쇄 -${st.peakCutDb}dB · 잔향 -${st.peakTailCutDb}dB`,
+            after: `배음에어 ${st.R09AirBins}빈 · 타격보호 ${st.protectedSamples}샘플`,
+          }],
+          stats: r07Stats,
+          warnings: [],
+        });
+      }
     }
   }
 
@@ -516,7 +584,7 @@ async function runUnifiedRestoration(msg, myJob) {
 
   const acceptedProcs = stageReports
     .filter(s => s.decision.startsWith('accepted'))
-    .map(s => (s.processorId === 'R07·R08·R09' || s.processorId === 'R07' || s.processorId === 'N01' || s.processorId === 'N02' ? 'R03' : s.processorId));
+    .map(s => (s.processorId === 'S01-STEM' || s.processorId === 'R07·R08·R09' || s.processorId === 'R07' || s.processorId === 'N01' || s.processorId === 'N02' ? 'R03' : s.processorId));
 
   const finalQualityGate = modified
     ? evaluateQualityGate({
@@ -531,7 +599,13 @@ async function runUnifiedRestoration(msg, myJob) {
     : baseRes.qualityGate;
 
   // Build plain-Korean audible summary
-  if (modified && r07Stats) {
+  if (modified && stemStats) {
+    const tierKo = tier === 'active' ? '적극 보컬·반주 분리 복원' : '표준 보컬·반주 분리 복원';
+    const mniVal = finalQualityGate?.musicalNoise?.mni ?? 0;
+    const dLufs = (curAnalysis.analysis.dynamics.integratedLufs - baseRes.initialAnalysis.analysis.dynamics.integratedLufs).toFixed(2);
+    finalQualityGate.summary =
+      `${tierKo} 완료 (보컬 분리 ${stemStats.meanVocalMaskPct}%): 보컬 거침 최대 -${stemStats.peakVocalHarshCutDb}dB · 치찰 -${stemStats.peakVocalDeEssDb}dB · 반주 보컬포켓 -${stemStats.peakInstPocketDb}dB · 타격 보호 적용 (ΔLUFS ${dLufs} LU, MNI ${mniVal}). 상단 [Δ 차이만 듣기]로 정리된 성분을 바로 확인해 보세요.`;
+  } else if (modified && r07Stats) {
     const tierKo = tier === 'active' ? '적극 복원 + AI (PHASE A-3)' : '표준 AI 정리 (PHASE A-3)';
     const mniVal = finalQualityGate?.musicalNoise?.mni ?? 0;
     const dLufs = (curAnalysis.analysis.dynamics.integratedLufs - baseRes.initialAnalysis.analysis.dynamics.integratedLufs).toFixed(2);
@@ -542,14 +616,16 @@ async function runUnifiedRestoration(msg, myJob) {
   self.postMessage({ type: 'progress', id, stage: 'complete', pct: 100 });
   return {
     ...baseRes,
-    mode: `unified_${tier}`,
+    mode: `unified_${tier}${stemMode ? '_stem' : ''}`,
     tier,
+    stemMode,
     finalAnalysis: curAnalysis,
     finalDetection: curDetection,
     qualityGate: finalQualityGate,
     channels: curChannels,
     stageReports,
     precisionRepair,
+    stemStats,
     r07Stats,
     neuralStats,
     vocalStats,
@@ -571,7 +647,29 @@ if (typeof self !== 'undefined') {
 
     const myJob = ++activeJobId;
     try {
-      if (cmd === 'preview_phase_a' || cmd === 'restore_phase_a') {
+      if (cmd === 'preview_stem') {
+        const tPrev = performance.now();
+        const sel = highlight(msg.channels, msg.sampleRate);
+        const hop = (2 ** Math.round(Math.log2(0.043 * msg.sampleRate))) >> 2;
+        const at = Math.round(sel.startSec * msg.sampleRate);
+        const begin = Math.max(0, (Math.floor(at / hop) - 24) * hop);
+        const src = msg.channels.map(x => x.subarray(begin, Math.min(x.length, at + sel.channels[0].length + 4 * hop)));
+        const out = processStemSeparatedRestoration(src, msg.sampleRate, {
+          tier: msg.options?.tier || 'standard',
+          sampleOffset: begin,
+        });
+        const clipped = out.channels.map(x => x.slice(at - begin, at - begin + sel.channels[0].length));
+        const result = {
+          channels: clipped,
+          modified: out.applied,
+          preview: true,
+          stemMode: true,
+          startSec: sel.startSec,
+          stats: out.stats,
+          timingMs: +(performance.now() - tPrev).toFixed(1),
+        };
+        self.postMessage({ type: 'done', id, result }, result.channels.map(x => x.buffer));
+      } else if (cmd === 'preview_phase_a' || cmd === 'restore_phase_a') {
         const {runPhaseA} = await import('../core/phase-a.mjs');
         if (myJob !== activeJobId) return;
         const rev = msg.options?.revision === 3 ? 3 : msg.options?.revision === 2 ? 2 : 1;

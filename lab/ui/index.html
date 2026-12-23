@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MASTER STUDIO® RESTORATION LAB · BETA V0.6</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0e14'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='18' fill='%23e8b856'%3ES%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="./lab.css?v=065">
+<link rel="stylesheet" href="./lab.css?v=066">
 </head>
 <body>
 
@@ -159,6 +159,13 @@
             <button type="button" data-tier="standard" aria-pressed="true">표준 AI 정리</button>
             <button type="button" data-tier="active" aria-pressed="false">적극 복원+AI</button>
           </div>
+
+          <!-- PHASE D Stem-Separated Restoration Toggle -->
+          <label class="rl-stem-tog" for="chkStemMode">
+            <input type="checkbox" id="chkStemMode" checked>
+            <span class="rl-stem-txt"><b>보컬·반주 스템 분리 복원</b><small>보컬 거침·치찰 정리 + 반주 마스킹 포켓 (잔차 100% 보존)</small></span>
+            <span class="rl-cta-badge">PHASE D</span>
+          </label>
 
           <!-- Clear Primary Action Stack + 5s Fast Highlight Preview -->
           <div class="rl-cta-stack">
@@ -439,6 +446,6 @@
     </footer>
   </div>
 </div>
-<script type="module" src="./lab.js?v=065"></script>
+<script type="module" src="./lab.js?v=066"></script>
 </body>
 </html>
