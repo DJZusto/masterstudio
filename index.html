@@ -14961,6 +14961,400 @@ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] 
  .insp04r .i04-runbtn {transition:transform .08s,box-shadow .08s}
 }
 </style>
+<style id="quick-04">/* ==========================================================================
+   MASTER STUDIO® — MS-9000 MINI Quick Master Upgrade (quick-04)
+   Strictly scoped under #pgQuick .q04-* and #help-quick. Zero !important bloat.
+   Preserves approved quick-02 champagne/walnut/graphite hardware identity.
+   ========================================================================== */
+
+/* 1. Beginner 30-Second Guide Rail & Collapsible Drawer */
+#pgQuick .q04-rail {
+  max-width: 1008px;
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #1b1f29, #13161e);
+  border: 1px solid #2b3140;
+  box-shadow: inset 0 1px #ffffff16, 0 4px 12px #0006;
+  font-family: var(--ms-font, "SUIT Variable", system-ui, sans-serif);
+}
+#pgQuick .q04-rail-l,
+#pgQuick .q04-rail-r {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#pgQuick .q04-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 5px 12px;
+  border-radius: 4px;
+  border: 1px solid #755822;
+  background: linear-gradient(180deg, #322510, #1f1709);
+  color: #ffe2a0;
+  font: 700 12px/1.2 var(--ms-font, "SUIT Variable", system-ui, sans-serif);
+  cursor: pointer;
+  box-shadow: inset 0 1px #ffd98838, 0 1px 3px #0008;
+}
+#pgQuick .q04-toggle:hover { filter: brightness(1.12); }
+#pgQuick .q04-rail-hint { font-size: 12px; color: #b8b4aa; }
+#pgQuick .q04-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid #303747;
+  background: #10131a;
+  color: #cfd4df;
+  font: 600 11.5px/1.2 var(--ms-font, "SUIT Variable", system-ui, sans-serif);
+  text-decoration: none;
+  cursor: pointer;
+}
+#pgQuick .q04-link:hover { border-color: #e8b856; color: #fff; }
+
+#pgQuick .q04-drawer {
+  max-width: 1008px;
+  margin: 0 auto 12px;
+  padding: 14px 16px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #161a23, #10131a);
+  border: 1px solid #343c4d;
+  box-shadow: inset 0 1px #ffffff16, 0 10px 24px #0008;
+  font-family: var(--ms-font, "SUIT Variable", system-ui, sans-serif);
+  color: #ece8df;
+  text-align: left;
+}
+#pgQuick .q04-drawer[hidden] { display: none; }
+#pgQuick .q04-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 11px;
+}
+#pgQuick .q04-step {
+  padding: 10px 11px;
+  border-radius: 5px;
+  background: #0b0e14;
+  border: 1px solid #242b3a;
+}
+#pgQuick .q04-step b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #ffe09c;
+  margin-bottom: 4px;
+}
+#pgQuick .q04-step b em {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background: #291f0c;
+  border: 1px solid #7d5c20;
+  font-style: normal;
+  font: 800 10.5px ui-monospace, Menlo, monospace;
+  color: #f4c561;
+  flex: none;
+}
+#pgQuick .q04-step p { margin: 0; font-size: 11.5px; color: #c4c9d6; line-height: 1.48; }
+#pgQuick .q04-cols {
+  display: grid;
+  grid-template-columns: 1.32fr 1fr;
+  gap: 10px;
+}
+#pgQuick .q04-box {
+  padding: 10px 12px;
+  border-radius: 5px;
+  background: #0c0f15;
+  border: 1px solid #242b3a;
+}
+#pgQuick .q04-box h3 {
+  margin: 0 0 7px;
+  font: 700 11.5px/1.2 ui-monospace, Menlo, monospace;
+  letter-spacing: .06em;
+  color: #e8b856;
+}
+#pgQuick .q04-dict {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11.5px;
+}
+#pgQuick .q04-dict li { color: #c4c9d6; line-height: 1.45; }
+#pgQuick .q04-dict strong { color: #f4f0e7; }
+#pgQuick .q04-faq {
+  background: linear-gradient(180deg, #1d170d, #13100a);
+  border-color: #624a1f;
+}
+#pgQuick .q04-faq p { margin: 0 0 6px; font-size: 12px; color: #ece2ce; line-height: 1.52; }
+#pgQuick .q04-faq p:last-child { margin: 0; font-size: 11.5px; color: #bdc6d4; }
+
+/* 2. Non-Stacking One-Click Quick Style Strip */
+#pgQuick .q04-styles {
+  display: grid;
+  grid-template-columns: auto repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  align-items: stretch;
+  margin-top: 9px;
+  padding: 8px 9px;
+  border-radius: 5px;
+  background: #0a0c11;
+  border: 1px solid #242936;
+  box-shadow: inset 0 2px 6px #000a;
+}
+#pgQuick .q04-st-lbl {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-right: 8px;
+  border-right: 1px solid #232835;
+}
+#pgQuick .q04-st-lbl b {
+  font: 800 10px/1.2 ui-monospace, Menlo, monospace;
+  letter-spacing: .1em;
+  color: #e8b856;
+  white-space: nowrap;
+}
+#pgQuick .q04-st-lbl small {
+  font-size: 10px;
+  color: #939aa9;
+  white-space: nowrap;
+}
+#pgQuick .q04-st-btn {
+  padding: 7px 9px;
+  border-radius: 4px;
+  border: 1px solid #292f3d;
+  background: linear-gradient(180deg, #22252d, #16181f);
+  color: #e2dfd6;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color .14s, filter .12s;
+  font-family: var(--ms-font, "SUIT Variable", system-ui, sans-serif);
+}
+#pgQuick .q04-st-btn:hover { border-color: #6b768f; filter: brightness(1.08); }
+#pgQuick .q04-st-btn[aria-pressed="true"] {
+  border-color: #c99636;
+  background: linear-gradient(180deg, #332611, #1f170a);
+  color: #ffe3a3;
+  box-shadow: inset 0 0 9px rgba(232, 184, 86, .22);
+}
+#pgQuick .q04-st-btn strong { display: block; font-size: 11.5px; line-height: 1.25; margin-bottom: 2px; }
+#pgQuick .q04-st-btn span { display: block; font-size: 10.5px; line-height: 1.32; color: #a1a7b5; }
+#pgQuick .q04-st-btn[aria-pressed="true"] span { color: #dcc495; }
+
+/* 3. Honest 1-Line Measured Source Diagnosis Banner */
+#pgQuick .q04-diag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin: 10px 0 8px;
+  padding: 8px 12px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #0f1c20, #0a1317);
+  border: 1px solid #245059;
+  color: #d8efea;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+}
+#pgQuick .q04-diag[hidden] { display: none; }
+#pgQuick .q04-diag b {
+  color: #7ef0e3;
+  font: 800 10.5px ui-monospace, Menlo, monospace;
+  letter-spacing: .07em;
+  margin-right: 6px;
+}
+#pgQuick .q04-diag-rec {
+  color: #ffe09c;
+  font-weight: 700;
+  font-size: 11.5px;
+}
+
+/* 4. Instant Take Memory + Vocal Protection + Cumulative Drift Safety */
+#pgQuick .q04-takes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+  padding: 7px 10px;
+  border-radius: 5px;
+  background: #0b0e14;
+  border: 1px solid #252c3b;
+}
+#pgQuick .q04-takes[hidden] { display: none; }
+#pgQuick .q04-takes-lbl {
+  font: 700 10.5px ui-monospace, Menlo, monospace;
+  color: #9ba3b4;
+  letter-spacing: .06em;
+  margin-right: 3px;
+}
+#pgQuick .q04-take {
+  min-height: 27px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid #2e3647;
+  background: #161a24;
+  color: #d2d7e2;
+  font: 700 11.5px/1.2 var(--ms-font, "SUIT Variable", system-ui, sans-serif);
+  cursor: pointer;
+}
+#pgQuick .q04-take:hover { border-color: #6a7690; color: #fff; }
+#pgQuick .q04-take[aria-pressed="true"] {
+  border-color: #d8a33e;
+  background: linear-gradient(180deg, #332610, #211809);
+  color: #ffe3a0;
+}
+#pgQuick .q04-take-hint { margin-left: auto; font-size: 11px; color: #969eae; }
+
+#pgQuick .q04-safety {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+  padding: 7px 10px;
+  border-radius: 5px;
+  background: #0d121a;
+  border: 1px solid #263144;
+}
+#pgQuick .q04-saf-l {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#pgQuick .q04-vlock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #2f8b81;
+  background: #0c2b29;
+  color: #a4f6ec;
+  font: 700 11.5px/1.2 var(--ms-font, "SUIT Variable", system-ui, sans-serif);
+  cursor: pointer;
+}
+#pgQuick .q04-vlock[aria-pressed="false"] {
+  border-color: #3a4254;
+  background: #151922;
+  color: #a2aab9;
+}
+#pgQuick .q04-amode {
+  display: inline-flex;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid #2e3648;
+  background: #090c11;
+}
+#pgQuick .q04-amode button {
+  border: 0;
+  min-height: 27px;
+  padding: 4px 9px;
+  background: transparent;
+  color: #9ea6b6;
+  font: 700 11px/1.2 var(--ms-font, "SUIT Variable", system-ui, sans-serif);
+  cursor: pointer;
+}
+#pgQuick .q04-amode button[aria-pressed="true"] {
+  background: #2c2312;
+  color: #ffe19d;
+}
+#pgQuick .q04-saf-note { font-size: 11px; color: #9ea6b6; }
+
+#pgQuick .q04-drift {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+  margin: 0 0 9px;
+  padding: 8px 11px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #2a1d0b, #1c1307);
+  border: 1px solid #9e6b21;
+  color: #ffdfa0;
+  font-size: 11.5px;
+  text-align: left;
+}
+#pgQuick .q04-drift[hidden] { display: none; }
+#pgQuick .q04-drift-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+#pgQuick .q04-mini-btn {
+  min-height: 26px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  border: 1px solid #8a6424;
+  background: #2f220f;
+  color: #ffe6b3;
+  font: 700 11px/1.2 var(--ms-font, "SUIT Variable", system-ui, sans-serif);
+  cursor: pointer;
+}
+#pgQuick .q04-mini-btn.clean {
+  border-color: #358c82;
+  background: #0d2c2a;
+  color: #a5f6ec;
+}
+
+/* 5. Beginner 1-Line Hint Under Quick Sliders (High-Contrast Dark Brown on Champagne Faceplate) */
+#pgQuick .q04-sl-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #463d33;
+  text-shadow: 0 1px #ffffff66;
+  text-align: left;
+}
+
+/* 6. Help Section (#help-quick) Styling */
+#helpView #help-quick .q04-hgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+@media (max-width: 900px) {
+  #pgQuick .q04-steps { grid-template-columns: 1fr 1fr; }
+  #pgQuick .q04-cols { grid-template-columns: 1fr; }
+  #pgQuick .q04-styles { grid-template-columns: 1fr 1fr; }
+  #pgQuick .q04-st-lbl {
+    grid-column: 1 / -1;
+    border-right: 0;
+    border-bottom: 1px solid #232835;
+    padding: 0 0 6px;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 600px) {
+  #pgQuick .q04-steps { grid-template-columns: 1fr; }
+  #pgQuick .q04-dict { grid-template-columns: 1fr; }
+  #pgQuick .q04-take-hint { margin-left: 0; }
+  #helpView #help-quick .q04-hgrid { grid-template-columns: 1fr; }
+}
+</style>
 </head>
 <body>
 <div id="studioBoard" translate="no" hidden></div>
@@ -15555,6 +15949,16 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
 </section>
 <div class="ms-ph" data-for="pgQuick"><h1>퀵 마스터</h1><span class="ms-ph-m">MS-9000 MINI</span><p>곡을 넣고 목적을 고르면 마스터링까지 한 번에 끝납니다.</p></div>
 <div id="pgQuick" class="page qm-page">
+ <div class="q04-rail" id="qmGuideRail" translate="no">
+  <div class="q04-rail-l">
+   <button type="button" class="q04-toggle" id="qmGuideToggle" aria-expanded="false" aria-controls="qmGuideDrawer">📖 퀵 마스터 30초 사용법 ▾</button>
+   <span class="q04-rail-hint" id="qmGuideHint">처음 오셨나요? 어떤 순서로 만지고 언제 멈추면 되는지 바로 확인해요.</span>
+  </div>
+  <div class="q04-rail-r">
+   <a class="q04-link" id="qmGuideHelpLink" href="#help-quick">상세 가이드 ↗</a>
+  </div>
+ </div>
+ <section class="q04-drawer" id="qmGuideDrawer" hidden translate="no" aria-label="퀵 마스터 초보자 사용법"></section>
  <div class="qm-chassis qmoff" id="qmChassis">
   <header class="qm-headbar">
    <div class="qm-brand-l">
@@ -15642,6 +16046,13 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
      <button type="button" data-a="2.5" aria-pressed="false">진하게</button>
     </div>
    </div>
+   <div class="q04-styles" id="qmStyleRow" translate="no" role="group" aria-label="원클릭 퀵 스타일">
+    <div class="q04-st-lbl" id="qmStyleLbl"><b>QUICK STYLE</b><small>누적 없이 1클릭 전환</small></div>
+    <button type="button" class="q04-st-btn" data-qstyle="natural" aria-pressed="false"><strong>원음 보존</strong><span>보컬·음색 그대로, 음량·피크만 안전 정리</span></button>
+    <button type="button" class="q04-st-btn" data-qstyle="smooth" aria-pressed="false"><strong>귀 편하게</strong><span>쏘는 고음·치찰음 완화, 편안한 밸런스</span></button>
+    <button type="button" class="q04-st-btn" data-qstyle="vocal" aria-pressed="false"><strong>또렷한 보컬</strong><span>가사와 중심 보컬을 반주 위로 선명하게</span></button>
+    <button type="button" class="q04-st-btn" data-qstyle="punch" aria-pressed="false"><strong>단단한 발매용</strong><span>킥·베이스 펀치와 스트리밍 존재감 강화</span></button>
+   </div>
    <div class="qm-refbox" id="qmRefBox" hidden>
     <input type="file" id="qmRefFile" class="hid" accept="audio/*,video/*,.wav,.mp3,.flac,.m4a,.aac,.ogg,.mp4,.mov,.webm">
     <b>REF</b>
@@ -15715,6 +16126,8 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
     </div>
    </div>
 
+   <div class="q04-diag" id="qmDiagBar" hidden translate="no" aria-live="polite"></div>
+
    <div class="qm-qc" aria-label="QC 계기">
     <div class="qm-qci"><span>LOUDNESS</span><b id="qmLufs">–</b><small id="qmLufsSub">–</small></div>
     <div class="qm-qci"><span>TRUE PEAK</span><b id="qmTp">–</b><small id="qmTpSub">–</small></div>
@@ -15732,12 +16145,30 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
       <button type="button" class="qm-btn ai-tune-btn" id="qmAiTune" style="min-height:28px;padding:0 11px;font-size:11.5px">AI AUTO TUNE</button>
      </div>
     </div>
+    <div class="q04-takes" id="qmTakeBar" hidden translate="no" role="group" aria-label="버전 빠른 비교"></div>
     <form class="qm-aidir" id="qmAiDirForm" autocomplete="off">
      <span class="ai-badge" aria-hidden="true">AI 디렉터</span>
      <input type="text" id="qmAiDirIn" maxlength="120" placeholder="원하는 사운드를 편하게 적어 주세요 — 예: 보컬 촉촉하게, 유튜브용으로 귀 안 아프게" aria-label="AI 사운드 디렉팅 입력">
      <button type="button" class="qm-btn ghost aidir04-trig" id="qmAiPrevBtn" title="적용 전 바꿀 항목과 유지 항목을 A/B 비교하고 승인합니다">미리 비교</button>
      <button type="submit" class="qm-btn ai-tune-btn" id="qmAiDirGo">AI 적용</button>
     </form>
+    <div class="q04-safety" id="qmAiSafety" translate="no">
+     <div class="q04-saf-l">
+      <button type="button" class="q04-vlock" id="qmVocalLock" aria-pressed="true">🔒 보컬 음색 유지 ON</button>
+      <div class="q04-amode" id="qmAiApplyMode" role="group" aria-label="AI 적용 기준">
+       <button type="button" data-qmode="fresh" aria-pressed="true">기본에서 새로 적용 (추천)</button>
+       <button type="button" data-qmode="stack" aria-pressed="false">현재 상태에서 이어서</button>
+      </div>
+     </div>
+     <span class="q04-saf-note" id="qmSafetyNote">여러 번 요청해도 보컬이 겹쳐 망가지지 않아요</span>
+    </div>
+    <div class="q04-drift" id="qmDriftWarn" hidden translate="no" role="status">
+     <div id="qmDriftTxt"></div>
+     <div class="q04-drift-acts">
+      <button type="button" class="q04-mini-btn" id="qmDriftTake1">↩ AI 1차로 되돌리기</button>
+      <button type="button" class="q04-mini-btn clean" id="qmDriftFresh">기본 상태에서 깔끔하게 재적용</button>
+     </div>
+    </div>
     <div class="ai-reason qm" id="qmAiReason" hidden><b>AI 사운드 엔지니어</b><p id="qmAiReasonTxt"></p></div>
     <div class="aidir04-comp qm" id="qmAiComp" hidden aria-live="polite"></div>
     <div class="qm-aichips" id="qmAiChips" role="group" aria-label="AI 원클릭 사운드 디렉팅">
@@ -15751,10 +16182,10 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
     </div>
     <p class="ai-beta-note qm"><i>BETA</i>AI 기능은 API 토큰이 소모되므로 정식 배포 전에는 사용이 일부 제한될 수 있어요. (제한 시 로컬 DSP 엔진으로 자동 전환)</p>
     <div class="qm-sliders">
-     <div class="qm-sl"><label for="qmLo"><span>저음</span><output id="qmLoV">0.0 dB</output></label><input type="range" id="qmLo" min="-4" max="4" step="0.5" value="0"></div>
-     <div class="qm-sl"><label for="qmMid"><span>보컬</span><output id="qmMidV">0.0 dB</output></label><input type="range" id="qmMid" min="-4" max="4" step="0.5" value="0"></div>
-     <div class="qm-sl"><label for="qmHi"><span>공기감</span><output id="qmHiV">0.0 dB</output></label><input type="range" id="qmHi" min="-4" max="4" step="0.5" value="0"></div>
-     <div class="qm-sl"><label for="qmWid"><span>폭</span><output id="qmWidV">100%</output></label><input type="range" id="qmWid" min="70" max="140" step="5" value="100"></div>
+     <div class="qm-sl"><label for="qmLo"><span>저음</span><output id="qmLoV">0.0 dB</output></label><input type="range" id="qmLo" min="-4" max="4" step="0.5" value="0"><small class="q04-sl-sub" translate="no">킥·베이스 무게감</small></div>
+     <div class="qm-sl"><label for="qmMid"><span>보컬</span><output id="qmMidV">0.0 dB</output></label><input type="range" id="qmMid" min="-4" max="4" step="0.5" value="0"><small class="q04-sl-sub" translate="no">가사·목소리 앞뒤 거리</small></div>
+     <div class="qm-sl"><label for="qmHi"><span>공기감</span><output id="qmHiV">0.0 dB</output></label><input type="range" id="qmHi" min="-4" max="4" step="0.5" value="0"><small class="q04-sl-sub" translate="no">숨소리·심벌 밝기</small></div>
+     <div class="qm-sl"><label for="qmWid"><span>폭</span><output id="qmWidV">100%</output></label><input type="range" id="qmWid" min="70" max="140" step="5" value="100"><small class="q04-sl-sub" translate="no">좌우 공간 넓이</small></div>
     </div>
     <div class="qm-tunefoot">
      <button type="button" class="qm-btn ghost" id="qmUndo" disabled title="이전 설정으로 되돌리기 (Cmd/Ctrl+Z)">↩ 실행 취소</button>
@@ -16667,6 +17098,7 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
   <nav class="toc" aria-label="도움말 목차">
    <p class="toc-h">처음이라면</p>
    <button data-i18n="guide_toc" data-go="help-guide">3분 시작 가이드</button>
+   <button data-go="help-quick">퀵 마스터 사용법</button>
    <button data-go="help-start">마스터링이 뭔가요</button>
    <button data-go="help-screen">화면 읽는 법</button>
    <button data-go="help-listen">듣고 비교하는 법</button>
@@ -16712,6 +17144,21 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
     <h2>마스터링이 뭔가요</h2>
     <p data-i18n="guide_about">공개 전에 곡의 음량과 톤을 다듬고 큰 소리가 깨지지 않는지 확인하는 마지막 손질이에요.</p>
    </div>
+   <section class="creator" id="help-quick">
+    <h2>퀵 마스터 (MS-9000 MINI) 완전 사용법</h2>
+    <p>복잡한 프로 랙을 만지지 않고도 1분 안에 안정적인 마스터를 완성하는 기본 화면이에요. 아래 순서대로만 진행하면 보컬 음색을 지키면서 깔끔하게 마무리할 수 있어요.</p>
+    <ol class="steps4">
+     <li><b>1단계 · 곡 올리기 &amp; 목적 선택</b><span>파일을 끌어다 놓으면 전원이 자동으로 켜져요. 스트리밍 발매는 <strong>음원 발매(-11 LUFS)</strong>, 영상 업로드는 <strong>유튜브·영상(-14 LUFS)</strong>을 골라요.</span></li>
+     <li><b>2단계 · 원클릭 스타일 1개 선택</b><span><strong>원음 보존 · 귀 편하게 · 또렷한 보컬 · 단단한 발매용</strong> 중 하나를 눌러 보세요. 이전 스타일 위에 겹쳐지지 않고 깔끔하게 전환돼요.</span></li>
+     <li><b>3단계 · 음량 맞춰 A/B 비교</b><span><strong>음량 맞춤</strong>을 켠 채로 가장 큰 후렴을 드래그해 반복 재생하며 <strong>A 원본</strong>과 <strong>B 마스터</strong>를 번갈아 들어 보세요.</span></li>
+     <li><b>4단계 · AI는 1~2회만 &amp; Take 비교</b><span>필요한 경우에만 <strong>🔒 보컬 음색 유지</strong>와 <strong>기본에서 새로 적용</strong>을 켠 상태로 AI 디렉터에 1~2번 요청해요. 상단 <strong>TAKE 비교</strong> 칩으로 1차 결과로 언제든 돌아갈 수 있어요.</span></li>
+    </ol>
+    <div class="q04-hgrid">
+     <div class="card"><h3>큰 노브 2개 &amp; 스위치</h3><p><b>OUTPUT GAIN</b>은 목표 음량(유튜브 −14, 발매 −11 추천), <b>PEAK REDUCTION</b>은 압축·단단함이에요. 너무 높이면 킥과 스네어 첫 타격이 눌릴 수 있어요. 왼쪽 <b>WARM / CLEAN</b> 토글로 따뜻한 아날로그 질감과 투명한 원음을 비교해 보세요.</p></div>
+     <div class="card"><h3>하단 4개 슬라이더 &amp; 모니터링</h3><p><b>저음</b>(킥·베이스 무게), <b>보컬</b>(가사 앞뒤 거리), <b>공기감</b>(숨소리·심벌 밝기), <b>폭</b>(좌우 넓이)은 마지막 미세 손질용이에요(±1~2 dB 권장). <b>모노 체크</b>와 <b>스마트폰/이어폰 모니터</b>로 기기별 느낌을 미리 점검해요.</p></div>
+    </div>
+    <p class="tip"><b>자주 묻는 질문 · AI에 계속 물어봤더니 보컬이 바뀌었어요. 그냥 기본값이나 ‘귀 편하게’로 만족해도 될까요?</b><br>네! 마스터링은 많이 만질수록 좋아지는 작업이 아니에요. 원본이 이미 자연스럽거나 ‘귀 편하게’ 1회로 만족스럽다면 거기서 멈추고 저장하는 게 가장 좋은 결과예요. AI에게 여러 번 다르게 시도하고 싶다면 반드시 <b>[기본에서 새로 적용]</b>과 <b>[🔒 보컬 음색 유지]</b>를 켜 두고, 가장 좋았던 <b>TAKE</b>를 골라 저장하세요.</p>
+   </section>
    <h2>4단계로 끝내기</h2><ol class="steps4"><li><b data-i18n="guide_step0">곡 열기</b><span data-i18n="guide_line0">전원을 켜고 파일을 선택해요. 미공개 곡은 원본부터 백업해 두세요.</span></li>
 <li><b data-i18n="guide_step1">장르와 목표 음량 고르기</b><span data-i18n="guide_line1">곡과 가까운 장르를 골라요. 퀵에서는 용도를, 프로에서는 목표 음량을 선택해요.</span></li>
 <li><b data-i18n="guide_step2">고칠 점 확인 · 실행 · A/B 비교</b><span data-i18n="guide_line2">거슬리는 부분을 먼저 듣고 마스터링해요. 음량 맞춤을 켜고 같은 후렴에서 A(원본)와 B(마스터)를 번갈아 들어요.</span></li>
@@ -25503,6 +25950,7 @@ function qmSync(){
  if($('#qmDirty'))$('#qmDirty').hidden=!QM.dirty;
  qmDrawWave();
  if(typeof refreshInspect04R==='function')refreshInspect04R();
+ if(typeof refreshQuick04==='function')refreshQuick04();
 }
 function qmModal(show,title,step,pct){
  const m=$('#qmBusyModal');if(!m)return;
@@ -26498,7 +26946,7 @@ async function aiDirectSmart(raw,opt){
  return runP;
 }
 /* AI DIRECTOR 폼 · 원클릭 칩 바인딩 (MS-9000 MINI + PRO 양쪽 동시 지원) */
-const runQmDir=async(txt,useCloud)=>{if(!QM.pwr||!S.orig||QM.busy)return;const res=useCloud?await aiDirectSmart(txt,{quiet:true}):aiDirect(txt,{quiet:true});if(res){QM.dirty=true;await qmReMaster()}};
+const runQmDir=async(txt,useCloud)=>{if(typeof window.q04RunDir==='function')return window.q04RunDir(txt,useCloud);if(!QM.pwr||!S.orig||QM.busy)return;const res=useCloud?await aiDirectSmart(txt,{quiet:true}):aiDirect(txt,{quiet:true});if(res){QM.dirty=true;await qmReMaster()}};
 if($('#qmAiDirForm'))$('#qmAiDirForm').addEventListener('submit',e=>{e.preventDefault();const inp=$('#qmAiDirIn');const v=inp.value.trim();if(v){inp.value='';runQmDir(v,true)}});
 if($('#qmAiChips'))$('#qmAiChips').addEventListener('click',e=>{const b=e.target.closest('button[data-dir]');if(b)runQmDir(b.dataset.dir,false)});
 if($('#proAiDirForm'))$('#proAiDirForm').addEventListener('submit',e=>{e.preventDefault();const inp=$('#proAiDirIn');const v=inp.value.trim();if(v){inp.value='';aiDirectSmart(v,{quiet:false})}});
@@ -27275,7 +27723,7 @@ if($('#pgQuick')){
  bindS('#qmMid','#eq2','#qmMidV',v=>(v>0?'+':'')+v.toFixed(1)+' dB');
  bindS('#qmHi','#eq3','#qmHiV',v=>(v>0?'+':'')+v.toFixed(1)+' dB');
  bindS('#qmWid','#wid','#qmWidV',v=>Math.round(v)+'%');
- $('#qmResetTune').addEventListener('click',()=>{if(!QM.pwr)return;S.custom=false;if(typeof peqReset==='function')peqReset();if($('#resAmt'))$('#resAmt').value=0;if($('#by7'))$('#by7').checked=false;if(typeof geqSet==='function')geqSet([]);if($('#hpf'))$('#hpf').value=20;if($('#ds'))$('#ds').value=0;applyGenre();if($('#qmAiLog'))$('#qmAiLog').hidden=true;if($('#proAiLog'))$('#proAiLog').hidden=true;$$('#qmFlavor button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.fl==='warm'));histNow();QM.dirty=true;qmSync()});
+ $('#qmResetTune').addEventListener('click',()=>{if(!QM.pwr)return;S.custom=false;if(typeof peqReset==='function')peqReset();if($('#resAmt'))$('#resAmt').value=0;if($('#by7'))$('#by7').checked=false;if(typeof geqSet==='function')geqSet([]);if($('#hpf'))$('#hpf').value=20;if($('#ds'))$('#ds').value=0;applyGenre();if($('#qmAiLog'))$('#qmAiLog').hidden=true;if($('#proAiLog'))$('#proAiLog').hidden=true;$$('#qmFlavor button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.fl==='warm'));if(cur>=0&&T[cur]){T[cur]._q04Stack=0;T[cur]._q04Base=typeof snapUI==='function'?snapUI():null}histNow();QM.dirty=true;qmSync()});
  $('#qmReRun').addEventListener('click',()=>{if(!QM.pwr)return;qmReMaster()});
  /* 저장 형식 & 다운로드 (브라우저 AAC 인코딩 미지원 시 사전 표시) */
  if(typeof AudioEncoder==='undefined'||typeof AudioData==='undefined'){for(const v of ['m4a','mp4']){const op=$('#qmFmt').querySelector(`option[value="${v}"]`);if(op){op.disabled=true;op.textContent+=' (미지원)'}}}
@@ -43451,6 +43899,661 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
 
  window.refreshInspect04R=refreshInspect04R;
  window.msInspect04R={refresh:refreshInspect04R,recordCodec:recordCodecResult,runCodecCheck,profileBuf,computeReview};
+})();
+
+
+/* ==========================================================================
+   MASTER STUDIO® — MS-9000 MINI Quick Master Upgrade Controller (quick-04)
+   - Zero DSP algorithm modification (uses existing snapUI/applyUI/qmReMaster)
+   - Zero fake telemetry (reads only completed S.oA real analysis)
+   - Track-scoped Take snapshots + Vocal Lock + Non-stacking Quick Styles
+   ========================================================================== */
+;(() => {
+'use strict';
+
+const Q04 = {
+  vocalLock: true,
+  applyMode: 'fresh', // 'fresh' (default, prevents vocal stacking drift) | 'stack'
+  styleId: null,
+  lastTrackKey: '',
+  pendingPrompt: '',
+  lastApplyModeUsed: 'fresh',
+};
+
+const isEn = () => document.documentElement.lang === 'en';
+const tr = (ko, en) => (isEn() ? en : ko);
+
+function q04Track() {
+  return typeof cur === 'number' && cur >= 0 && Array.isArray(T) ? T[cur] : null;
+}
+
+function q04TrackKey(t) {
+  if (!t) return '';
+  return String(t.id || t.fid || t.name || '') + ':' + (t.dur || 0);
+}
+
+/* --------------------------------------------------------------------------
+   1. Beginner 30-Second Guide Drawer (KO / EN)
+   -------------------------------------------------------------------------- */
+function q04RenderGuide() {
+  const rail = $('#qmGuideRail');
+  const drawer = $('#qmGuideDrawer');
+  if (!rail || !drawer) return;
+  const open = !drawer.hidden;
+  const btn = $('#qmGuideToggle');
+  if (btn) {
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = tr(
+      open ? '📖 퀵 마스터 30초 사용법 ▴' : '📖 퀵 마스터 30초 사용법 ▾',
+      open ? '📖 30-Sec Quick Guide ▴' : '📖 30-Sec Quick Guide ▾'
+    );
+  }
+  const hint = $('#qmGuideHint');
+  if (hint) {
+    hint.textContent = tr(
+      '처음 오셨나요? 어떤 순서로 만지고 언제 멈추면 되는지 바로 확인해요.',
+      'New here? See the 4-step routine and when to stop.'
+    );
+  }
+  const helpLink = $('#qmGuideHelpLink');
+  if (helpLink) helpLink.textContent = tr('상세 가이드 ↗', 'Full Quick Guide ↗');
+
+  drawer.innerHTML = isEn()
+    ? `<div class="q04-steps">
+        <div class="q04-step"><b><em>1</em>Drop Track &amp; Goal</b><p>Drop your audio and pick <strong>Streaming (-11)</strong> or <strong>YouTube (-14)</strong>.</p></div>
+        <div class="q04-step"><b><em>2</em>Pick 1 Quick Style</b><p>Choose <strong>Natural · Smooth · Vocal Focus · Punchy</strong> without stacking previous edits.</p></div>
+        <div class="q04-step"><b><em>3</em>A/B at Equal Loudness</b><p>Keep <strong>Level Match ON</strong> and compare A (Original) vs B (Master) on the chorus.</p></div>
+        <div class="q04-step"><b><em>4</em>1–2 AI Prompts Max</b><p>Keep <strong>Vocal Lock ON</strong>. Use <strong>TAKE</strong> chips to jump right back to Take 1 anytime.</p></div>
+      </div>
+      <div class="q04-cols">
+        <div class="q04-box">
+          <h3>Quick Control Cheat Sheet</h3>
+          <ul class="q04-dict">
+            <li><strong>OUTPUT GAIN</strong>: Target loudness (−14 YouTube, −11 Streaming)</li>
+            <li><strong>PEAK REDUCTION</strong>: Tightness &amp; glue (too high flattens kicks)</li>
+            <li><strong>WARM / CLEAN</strong>: Warm analog color vs transparent original</li>
+            <li><strong>Bass · Vocal · Air · Width</strong>: Gentle final touch (±1–2 dB)</li>
+          </ul>
+        </div>
+        <div class="q04-box q04-faq">
+          <h3>FAQ · Is a default or "Smooth" pass enough?</h3>
+          <p><strong>Yes — that is often the best master.</strong> If the vocal already sounds natural on pass 1, stop there and export.</p>
+          <p>Stacking 3–4 AI prompts in a row can shift vocal timbre. Keeping <strong>Fresh from Base</strong> and <strong>Vocal Lock</strong> enabled prevents over-processing.</p>
+        </div>
+      </div>`
+    : `<div class="q04-steps">
+        <div class="q04-step"><b><em>1</em>곡 올리기 · 목적 선택</b><p>파일을 끌어다 놓고 <strong>음원 발매(-11)</strong> 또는 <strong>유튜브(-14)</strong>를 골라요.</p></div>
+        <div class="q04-step"><b><em>2</em>원클릭 스타일 1개 선택</b><p><strong>원음 보존 · 귀 편하게 · 또렷한 보컬 · 단단한 발매용</strong> 중 가장 편한 소리를 골라요.</p></div>
+        <div class="q04-step"><b><em>3</em>음량 맞춰 A/B 비교</b><p><strong>음량 맞춤</strong>을 켠 채 A(원본)와 B(마스터)를 번갈아 들으며 보컬 자연스러움을 확인해요.</p></div>
+        <div class="q04-step"><b><em>4</em>AI는 1~2회만 · Take 비교</b><p><strong>보컬 음색 유지</strong>를 켜고 1~2번만 요청하세요. <strong>AI 1차</strong>가 좋았다면 클릭 한 번으로 즉시 복귀해요.</p></div>
+      </div>
+      <div class="q04-cols">
+        <div class="q04-box">
+          <h3>장비 버튼 한눈에 보기</h3>
+          <ul class="q04-dict">
+            <li><strong>OUTPUT GAIN</strong>: 최종 음량 크기 (유튜브 −14, 발매 −11 추천)</li>
+            <li><strong>PEAK REDUCTION</strong>: 소리 단단함 (너무 높이면 킥이 눌려요)</li>
+            <li><strong>WARM / CLEAN</strong>: 따뜻한 아날로그 질감 vs 투명한 원음 유지</li>
+            <li><strong>저음·보컬·공기감·폭</strong>: 마지막 미세 보정 (±1~2 dB 이내 권장)</li>
+          </ul>
+        </div>
+        <div class="q04-box q04-faq">
+          <h3>FAQ · 기본값이나 ‘귀 편하게’ 한 번으로 만족해도 될까요?</h3>
+          <p><strong>네, 그게 가장 좋은 마스터링이에요!</strong> 원본이 이미 좋거나 1차 결과에서 보컬이 자연스럽다면, AI에 계속 추가 요청을 쌓지 말고 그대로 저장하는 게 정답이에요.</p>
+          <p>※ AI 요청을 3~4번 연속 덧씌우면 EQ와 배음이 겹쳐 보컬 음색이 바뀔 수 있어요. 아래 <strong>[기본에서 새로 적용]</strong>과 <strong>[🔒 보컬 음색 유지]</strong>를 켜 두면 안전해요.</p>
+        </div>
+      </div>`;
+}
+
+/* --------------------------------------------------------------------------
+   2. Non-Stacking One-Click Quick Styles (4 Everyday Targets)
+   -------------------------------------------------------------------------- */
+const Q04_STYLES = {
+  natural: {
+    ko: '원음 보존',
+    en: 'Natural',
+    apply() {
+      if ($('#eq0')) $('#eq0').value = 0;
+      if ($('#eq1')) $('#eq1').value = 0;
+      if ($('#eq2')) $('#eq2').value = 0;
+      if ($('#eq3')) $('#eq3').value = 0;
+      if ($('#sat')) $('#sat').value = 0;
+      if ($('#ds')) $('#ds').value = 0;
+      if ($('#resAmt')) $('#resAmt').value = 0;
+      if ($('#wid')) $('#wid').value = 100;
+      if ($('#glue')) $('#glue').value = 0.6;
+      if ($('#tra')) $('#tra').value = 0;
+      S.toneChars = [];
+      S.toneOn = false;
+      S.aiPreserve = true;
+      $$('#qmFlavor button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fl === 'clean')));
+      if ($('#qmCharSw')) $('#qmCharSw').setAttribute('aria-pressed', 'false');
+    },
+  },
+  smooth: {
+    ko: '귀 편하게',
+    en: 'Smooth',
+    apply() {
+      if ($('#eq0')) $('#eq0').value = 0;
+      if ($('#eq1')) $('#eq1').value = -0.5;
+      if ($('#eq2')) $('#eq2').value = 0;
+      if ($('#eq3')) $('#eq3').value = -0.6;
+      if ($('#sat')) $('#sat').value = 8;
+      if ($('#ds')) $('#ds').value = 2.2;
+      if ($('#resAmt')) $('#resAmt').value = 35;
+      if ($('#wid')) $('#wid').value = 100;
+      if ($('#glue')) $('#glue').value = 1.0;
+      if ($('#tra')) $('#tra').value = 0;
+      S.toneChars = [];
+      S.toneOn = false;
+      S.aiPreserve = false;
+      $$('#qmFlavor button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fl === 'warm')));
+      if ($('#qmCharSw')) $('#qmCharSw').setAttribute('aria-pressed', 'true');
+    },
+  },
+  vocal: {
+    ko: '또렷한 보컬',
+    en: 'Vocal Focus',
+    apply() {
+      if ($('#eq0')) $('#eq0').value = 0;
+      if ($('#eq1')) $('#eq1').value = -0.8;
+      if ($('#eq2')) $('#eq2').value = 1.2;
+      if ($('#eq3')) $('#eq3').value = 0.3;
+      if ($('#sat')) $('#sat').value = 6;
+      if ($('#ds')) $('#ds').value = 1.6;
+      if ($('#resAmt')) $('#resAmt').value = 20;
+      if ($('#wid')) $('#wid').value = 100;
+      if ($('#glue')) $('#glue').value = 1.0;
+      if ($('#tra')) $('#tra').value = 0;
+      S.toneChars = [];
+      S.toneOn = false;
+      S.aiPreserve = false;
+      $$('#qmFlavor button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fl === 'clean')));
+      if ($('#qmCharSw')) $('#qmCharSw').setAttribute('aria-pressed', 'false');
+    },
+  },
+  punch: {
+    ko: '단단한 발매용',
+    en: 'Punchy Release',
+    apply() {
+      if ($('#eq0')) $('#eq0').value = 0.8;
+      if ($('#eq1')) $('#eq1').value = -0.3;
+      if ($('#eq2')) $('#eq2').value = 0.5;
+      if ($('#eq3')) $('#eq3').value = 0.4;
+      if ($('#sat')) $('#sat').value = 14;
+      if ($('#ds')) $('#ds').value = 1.0;
+      if ($('#resAmt')) $('#resAmt').value = 15;
+      if ($('#wid')) $('#wid').value = 106;
+      if ($('#glue')) $('#glue').value = 1.5;
+      if ($('#tra')) $('#tra').value = 14;
+      S.toneChars = [];
+      S.toneOn = false;
+      S.aiPreserve = false;
+      $$('#qmFlavor button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fl === 'punch')));
+      if ($('#qmCharSw')) $('#qmCharSw').setAttribute('aria-pressed', 'true');
+    },
+  },
+};
+
+function q04ResetCleanBase() {
+  S.custom = false;
+  S.aiPreserve = false;
+  if (typeof peqReset === 'function') peqReset();
+  if ($('#resAmt')) $('#resAmt').value = 0;
+  if ($('#by7')) $('#by7').checked = false;
+  if (typeof geqSet === 'function') geqSet([]);
+  if ($('#hpf')) $('#hpf').value = QM.mode === 'podcast' ? 60 : 20;
+  if ($('#ds')) $('#ds').value = QM.mode === 'podcast' ? 2.5 : 0;
+  S.toneChars = [];
+  S.toneOn = false;
+  if (typeof applyGenre === 'function') applyGenre();
+}
+
+async function q04ApplyStyle(id) {
+  const st = Q04_STYLES[id];
+  if (!st || QM.busy) return;
+  if (!QM.pwr && typeof qmPower === 'function') {
+    if (typeof clack === 'function') clack(true, 'ms');
+    qmPower(true);
+  }
+  q04ResetCleanBase();
+  st.apply();
+  S.custom = id !== 'natural';
+  Q04.styleId = id;
+  if (typeof outs === 'function') outs();
+  if (typeof drawEQ === 'function') drawEQ();
+  if (typeof drawBal === 'function') drawBal();
+  if (typeof syncLibUI === 'function') syncLibUI();
+  if (typeof histNow === 'function') histNow();
+  if (typeof liveSync === 'function') liveSync();
+  const t = q04Track();
+  if (t) {
+    t._q04Base = typeof snapUI === 'function' ? snapUI() : null;
+    t._q04Stack = 0;
+  }
+  if ($('#qmAiLog')) {
+    $('#qmAiLog').textContent = tr(`스타일 · ${st.ko}`, `STYLE · ${st.en}`);
+    $('#qmAiLog').hidden = false;
+  }
+  q04SyncStyleUI();
+  if (S.orig) {
+    QM.dirty = true;
+    await qmReMaster();
+    q04RecordTake(tr(`스타일: ${st.ko}`, `Style: ${st.en}`), false);
+  } else {
+    qmSync();
+  }
+}
+
+function q04SyncStyleUI() {
+  $$('#qmStyleRow .q04-st-btn').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.qstyle === Q04.styleId));
+  });
+}
+
+/* --------------------------------------------------------------------------
+   3. Real Measured 1-Line Source Diagnosis (S.oA only — Zero Fake Metrics)
+   -------------------------------------------------------------------------- */
+function q04RenderDiag() {
+  const bar = $('#qmDiagBar');
+  if (!bar) return;
+  const a = S.oA;
+  if (!S.orig || !a || !Number.isFinite(a.lufs) || a.lufs <= -69) {
+    bar.hidden = true;
+    return;
+  }
+  const plr = Number.isFinite(a.tp) ? a.tp - a.lufs : 10;
+  const shape = typeof autoShape === 'function' ? autoShape() : null;
+  const hiDiff =
+    shape && Array.isArray(a.bands) && Number.isFinite(a.bands[8])
+      ? ((a.bands[7] - shape.b[7]) + (a.bands[8] - shape.b[8])) * 0.5
+      : 0;
+  const mudDiff =
+    shape && Array.isArray(a.bands) && Number.isFinite(a.bands[3])
+      ? ((a.bands[3] - shape.b[3]) + (a.bands[4] - shape.b[4])) * 0.5
+      : 0;
+
+  let toneNote = tr('주파수 밸런스가 고른 편이에요.', 'Tonal balance is already fairly even.');
+  let rec = tr('추천: 기본 마스터 또는 ‘원음 보존’으로 가볍게 정리', 'Tip: Default master or "Natural" is enough');
+
+  if (a.tp >= -0.2) {
+    toneNote = tr('원곡 피크가 0 dBTP에 매우 가까워 여유가 적어요.', 'Source peaks are close to 0 dBTP with tight headroom.');
+    rec = tr('추천: ‘원음 보존’으로 피크 안전 여유(-1 dBTP) 확보', 'Tip: Try "Natural" to restore clean peak headroom');
+  } else if (hiDiff > 2.2) {
+    toneNote = tr('7–10 kHz 고역이 살짝 밝거나 쏘는 편이에요.', '7–10 kHz highs lean slightly bright/sharp.');
+    rec = tr('추천: ‘귀 편하게’ 1회 적용 후 A/B 비교', 'Tip: Try "Smooth" once and compare A/B');
+  } else if (mudDiff > 2.4) {
+    toneNote = tr('250–500 Hz 중저역이 살짝 두텁게 모여 있어요.', '250–500 Hz low-mids are slightly thick.');
+    rec = tr('추천: ‘또렷한 보컬’로 중저역 정리 후 확인', 'Tip: Try "Vocal Focus" to clear low-mid buildup');
+  } else if (plr < 7.5 || (Number.isFinite(a.lra) && a.lra < 4.5)) {
+    toneNote = tr('이미 강하게 압축된 편이라 과한 드라이브는 피하는 게 좋아요.', 'Already dense/compressed — avoid heavy drive.');
+    rec = tr('추천: ‘원음 보존’ 또는 압축 강도 낮춰서 비교', 'Tip: Use "Natural" or lower Peak Reduction');
+  }
+
+  const peakTxt = Number.isFinite(a.tp) ? `${a.tp.toFixed(1)} dBTP` : '–';
+  bar.innerHTML = `<div><b>${tr('원곡 실측 진단', 'SOURCE DIAGNOSIS')}</b>${tr(
+    `평균 ${a.lufs.toFixed(1)} LUFS · 최고점 ${peakTxt} · ${toneNote}`,
+    `Avg ${a.lufs.toFixed(1)} LUFS · Peak ${peakTxt} · ${toneNote}`
+  )}</div><span class="q04-diag-rec">${rec}</span>`;
+  bar.hidden = false;
+}
+
+/* --------------------------------------------------------------------------
+   4. Track-Scoped Take Memory + Vocal Protection + Cumulative Drift Guard
+   -------------------------------------------------------------------------- */
+function q04EnsureTrackState() {
+  const t = q04Track();
+  const key = q04TrackKey(t);
+  if (key !== Q04.lastTrackKey) {
+    Q04.lastTrackKey = key;
+    Q04.styleId = null;
+    q04SyncStyleUI();
+  }
+  if (!t) return null;
+  if (!Array.isArray(t._q04Takes)) t._q04Takes = [];
+  if (typeof t._q04Stack !== 'number') t._q04Stack = 0;
+  if (typeof t._q04ActiveTake !== 'number') t._q04ActiveTake = 0;
+  if (!t._q04Base && S.mbuf && typeof snapUI === 'function') {
+    t._q04Base = snapUI();
+    if (t._q04Takes.length === 0) {
+      t._q04Takes.push({
+        id: 'base',
+        labelKo: '기본 마스터',
+        labelEn: 'Base Master',
+        ui: structuredClone(t._q04Base),
+        isBase: true,
+      });
+      t._q04ActiveTake = 0;
+    }
+  }
+  return t;
+}
+
+function q04RecordTake(shortLabel, isAi) {
+  const t = q04EnsureTrackState();
+  if (!t || typeof snapUI !== 'function') return;
+  const snap = snapUI();
+  if (isAi) {
+    const aiCount = t._q04Takes.filter((x) => !x.isBase).length + 1;
+    const trimmed = String(shortLabel || '').slice(0, 14);
+    const entry = {
+      id: 'ai-' + Date.now(),
+      labelKo: `AI ${aiCount}차${trimmed ? ' · ' + trimmed : ''}`,
+      labelEn: `AI #${aiCount}${trimmed ? ' · ' + trimmed : ''}`,
+      ui: structuredClone(snap),
+      isBase: false,
+    };
+    t._q04Takes.push(entry);
+    // Keep Base + latest 3 AI takes so the bar stays crisp and compact
+    while (t._q04Takes.length > 4) t._q04Takes.splice(1, 1);
+    t._q04ActiveTake = t._q04Takes.length - 1;
+  } else {
+    t._q04Takes[0] = {
+      id: 'base',
+      labelKo: shortLabel || '기본 마스터',
+      labelEn: shortLabel || 'Base Master',
+      ui: structuredClone(snap),
+      isBase: true,
+    };
+    t._q04ActiveTake = 0;
+  }
+  q04RenderTakes();
+}
+
+async function q04LoadTake(idx) {
+  const t = q04Track();
+  if (!t || !t._q04Takes || !t._q04Takes[idx] || QM.busy) return;
+  const take = t._q04Takes[idx];
+  if (typeof applyUI === 'function') applyUI(structuredClone(take.ui));
+  t._q04ActiveTake = idx;
+  if (take.isBase) t._q04Stack = 0;
+  if (typeof histNow === 'function') histNow();
+  if (typeof liveSync === 'function') liveSync();
+  QM.dirty = true;
+  q04RenderTakes();
+  q04RenderSafety();
+  await qmReMaster();
+}
+
+function q04RenderTakes() {
+  const bar = $('#qmTakeBar');
+  if (!bar) return;
+  const t = q04Track();
+  const takes = t && Array.isArray(t._q04Takes) ? t._q04Takes : [];
+  if (!S.orig || takes.length < 2) {
+    bar.hidden = true;
+    return;
+  }
+  bar.hidden = false;
+  bar.innerHTML = '';
+  const lbl = document.createElement('span');
+  lbl.className = 'q04-takes-lbl';
+  lbl.textContent = tr('TAKE 비교', 'TAKES');
+  bar.append(lbl);
+  takes.forEach((tk, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'q04-take';
+    b.setAttribute('aria-pressed', String(idx === t._q04ActiveTake));
+    b.textContent = isEn() ? tk.labelEn : tk.labelKo;
+    b.onclick = () => q04LoadTake(idx);
+    bar.append(b);
+  });
+  const note = document.createElement('span');
+  note.className = 'q04-take-hint';
+  note.textContent = tr('클릭 한 번으로 이전 잘 나온 버전으로 즉시 복귀', 'One click to return to any earlier take');
+  bar.append(note);
+}
+
+function q04ClampVocalDrift(preSnap) {
+  if (!Q04.vocalLock || !preSnap) return false;
+  let clamped = false;
+  const clampBand = (id, prevVal, maxDelta) => {
+    const el = $(id);
+    if (!el) return;
+    const curV = +el.value;
+    const lo = prevVal - maxDelta;
+    const hi = prevVal + maxDelta;
+    if (curV < lo || curV > hi) {
+      el.value = String(Math.round(clamp(curV, lo, hi) * 10) / 10);
+      clamped = true;
+    }
+  };
+  // Protect vocal core presence & body against stacked over-EQ
+  clampBand('#eq1', preSnap.eq[1] || 0, 1.5);
+  clampBand('#eq2', preSnap.eq[2] || 0, 1.5);
+  if ($('#sat')) {
+    const maxSat = Math.max(preSnap.sat || 0, 18);
+    if (+$('#sat').value > maxSat) {
+      $('#sat').value = String(maxSat);
+      clamped = true;
+    }
+  }
+  if (Array.isArray(S.toneChars) && S.toneChars.length > 1) {
+    S.toneChars = S.toneChars.slice(0, 1);
+    clamped = true;
+  }
+  if (typeof geqVals === 'function' && typeof geqSet === 'function' && Array.isArray(preSnap.geq)) {
+    const g = geqVals();
+    let gMod = false;
+    for (let i = 4; i <= 7; i++) {
+      const p0 = preSnap.geq[i] || 0;
+      if (Math.abs((g[i] || 0) - p0) > 1.5) {
+        g[i] = Math.round(clamp(g[i], p0 - 1.5, p0 + 1.5) * 10) / 10;
+        gMod = true;
+      }
+    }
+    if (gMod) {
+      geqSet(g);
+      clamped = true;
+    }
+  }
+  if (clamped) {
+    if (typeof outs === 'function') outs();
+    if (typeof drawEQ === 'function') drawEQ();
+    if (typeof drawBal === 'function') drawBal();
+    if (typeof syncLibUI === 'function') syncLibUI();
+  }
+  return clamped;
+}
+
+function q04RenderSafety() {
+  const lockBtn = $('#qmVocalLock');
+  if (lockBtn) {
+    lockBtn.setAttribute('aria-pressed', String(Q04.vocalLock));
+    lockBtn.textContent = Q04.vocalLock
+      ? tr('🔒 보컬 음색 유지 ON', '🔒 Vocal Tone Lock ON')
+      : tr('🔓 보컬 음색 유지 OFF', '🔓 Vocal Tone Lock OFF');
+  }
+  $$('#qmAiApplyMode button').forEach((b) => {
+    const m = b.dataset.qmode;
+    b.setAttribute('aria-pressed', String(m === Q04.applyMode));
+    b.textContent = m === 'fresh'
+      ? tr('기본에서 새로 적용 (추천)', 'Fresh from Base (Rec.)')
+      : tr('현재 상태에서 이어서', 'Layer on Current');
+  });
+  const note = $('#qmSafetyNote');
+  if (note) {
+    note.textContent = Q04.applyMode === 'fresh'
+      ? tr('여러 번 요청해도 보컬이 겹쳐 망가지지 않아요', 'Prevents vocal drift across repeated prompts')
+      : tr('직전 수정 위에 덧씌워 미세 조정해요 (2회 이상 주의)', 'Layers onto previous edits (watch for drift)');
+  }
+  const warn = $('#qmDriftWarn');
+  const t = q04Track();
+  if (warn) {
+    const stacked = !!(t && t._q04Stack >= 2 && S.orig);
+    warn.hidden = !stacked;
+    if (stacked) {
+      const txt = $('#qmDriftTxt');
+      if (txt) {
+        txt.innerHTML = tr(
+          `⚠ <strong>AI 수정이 ${t._q04Stack}회 누적</strong>됐어요. 계속 덧씌우면 보컬 음색이 원곡에서 멀어질 수 있어요.`,
+          `⚠ <strong>${t._q04Stack} stacked AI edits.</strong> Layering further may alter vocal timbre.`
+        );
+      }
+      const b1 = $('#qmDriftTake1');
+      if (b1) {
+        b1.hidden = !(t._q04Takes && t._q04Takes.length >= 2);
+        b1.textContent = tr('↩ AI 1차로 되돌리기', '↩ Back to AI #1');
+      }
+      const b2 = $('#qmDriftFresh');
+      if (b2) b2.textContent = tr('기본 상태에서 깔끔하게 재적용', 'Re-apply Clean from Base');
+    }
+  }
+}
+
+/* Global hook called by runQmDir() in extra.js */
+window.q04RunDir = async function q04RunDir(txt, useCloud) {
+  if (!QM.pwr || !S.orig || QM.busy) return null;
+  const t = q04EnsureTrackState();
+  const baseRef = t && t._q04Base ? structuredClone(t._q04Base) : (typeof snapUI === 'function' ? snapUI() : null);
+
+  Q04.pendingPrompt = txt;
+  Q04.lastApplyModeUsed = Q04.applyMode;
+
+  if (Q04.applyMode === 'fresh' && baseRef && typeof applyUI === 'function') {
+    applyUI(baseRef);
+    if (t) t._q04Stack = 0;
+  }
+
+  const preSnap = typeof snapUI === 'function' ? snapUI() : null;
+  const needVocalGuard =
+    Q04.vocalLock && !/(보컬.*바꿔|목소리.*바꿔|로봇|왜곡|드라이브 강하게)/i.test(txt);
+  const promptForAi = needVocalGuard
+    ? `${txt} (${tr('원곡 보컬 음색 유지', 'preserve original vocal timbre')})`
+    : txt;
+
+  const res = useCloud
+    ? await aiDirectSmart(promptForAi, { quiet: true })
+    : aiDirect(promptForAi, { quiet: true });
+
+  if (res) {
+    const clamped = q04ClampVocalDrift(preSnap);
+    if (t) t._q04Stack = Q04.applyMode === 'fresh' ? 1 : (t._q04Stack || 0) + 1;
+    Q04.styleId = null;
+    q04SyncStyleUI();
+    QM.dirty = true;
+    await qmReMaster();
+    q04RecordTake(txt, true);
+    if (clamped && $('#qmAiReasonTxt') && !$('#qmAiReason').hidden) {
+      $('#qmAiReasonTxt').textContent += tr(
+        ' · 보컬 음색 보호 상한이 자동 적용됐어요.',
+        ' · Vocal tone protection cap applied.'
+      );
+    }
+    q04RenderSafety();
+  }
+  return res;
+};
+
+/* Global hook called at end of qmSync() in extra.js */
+window.refreshQuick04 = function refreshQuick04() {
+  q04EnsureTrackState();
+  q04RenderDiag();
+  q04RenderTakes();
+  q04RenderSafety();
+  q04SyncStyleUI();
+};
+
+/* Bind Events */
+function q04Init() {
+  if (!$('#pgQuick')) return;
+  q04RenderGuide();
+
+  const tg = $('#qmGuideToggle');
+  if (tg) {
+    tg.addEventListener('click', () => {
+      const d = $('#qmGuideDrawer');
+      if (!d) return;
+      d.hidden = !d.hidden;
+      q04RenderGuide();
+    });
+  }
+
+  const sr = $('#qmStyleRow');
+  if (sr) {
+    sr.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-qstyle]');
+      if (b) q04ApplyStyle(b.dataset.qstyle);
+    });
+  }
+
+  const vl = $('#qmVocalLock');
+  if (vl) {
+    vl.addEventListener('click', () => {
+      Q04.vocalLock = !Q04.vocalLock;
+      q04RenderSafety();
+    });
+  }
+
+  const am = $('#qmAiApplyMode');
+  if (am) {
+    am.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-qmode]');
+      if (!b) return;
+      Q04.applyMode = b.dataset.qmode === 'stack' ? 'stack' : 'fresh';
+      q04RenderSafety();
+    });
+  }
+
+  const bTake1 = $('#qmDriftTake1');
+  if (bTake1) {
+    bTake1.addEventListener('click', () => {
+      const t = q04Track();
+      if (t && t._q04Takes && t._q04Takes.length >= 2) q04LoadTake(1);
+    });
+  }
+
+  const bFresh = $('#qmDriftFresh');
+  if (bFresh) {
+    bFresh.addEventListener('click', () => {
+      Q04.applyMode = 'fresh';
+      q04RenderSafety();
+      if (Q04.pendingPrompt) window.q04RunDir(Q04.pendingPrompt, true);
+      else q04LoadTake(0);
+    });
+  }
+
+  // Update guide & labels when KO/EN toggles
+  const syncLang = () => {
+    q04RenderGuide();
+    q04RenderDiag();
+    q04RenderTakes();
+    q04RenderSafety();
+    const stLbl = $('#qmStyleLbl');
+    if (stLbl) {
+      stLbl.innerHTML = isEn()
+        ? '<b>QUICK STYLE</b><small>1-click · no stack</small>'
+        : '<b>QUICK STYLE</b><small>누적 없이 1클릭 전환</small>';
+    }
+    const styleCopy = {
+      natural: ['원음 보존', '보컬·음색 그대로, 음량·피크만 안전 정리', 'Natural', 'Keep original vocal & tone, safe loudness only'],
+      smooth: ['귀 편하게', '쏘는 고음·치찰음 완화, 편안한 밸런스', 'Smooth', 'Tame harsh highs & sibilance for easy listening'],
+      vocal: ['또렷한 보컬', '가사와 중심 보컬을 반주 위로 선명하게', 'Vocal Focus', 'Bring lyrics & lead vocal clearly forward'],
+      punch: ['단단한 발매용', '킥·베이스 펀치와 스트리밍 존재감 강화', 'Punchy Release', 'Tighter kick/bass punch for release impact'],
+    };
+    $$('#qmStyleRow .q04-st-btn').forEach((b) => {
+      const c = styleCopy[b.dataset.qstyle];
+      if (!c) return;
+      b.innerHTML = isEn()
+        ? `<strong>${c[2]}</strong><span>${c[3]}</span>`
+        : `<strong>${c[0]}</strong><span>${c[1]}</span>`;
+    });
+    const subs = isEn()
+      ? ['Kick & bass weight', 'Lyrics & vocal presence', 'Breath & cymbal air', 'Left-right stereo space']
+      : ['킥·베이스 무게감', '가사·목소리 앞뒤 거리', '숨소리·심벌 밝기', '좌우 공간 넓이'];
+    $$('#pgQuick .q04-sl-sub').forEach((el, i) => {
+      if (subs[i]) el.textContent = subs[i];
+    });
+  };
+  syncLang();
+  new MutationObserver(syncLang).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['lang'],
+  });
+}
+
+q04Init();
 })();
 
 }</script>
