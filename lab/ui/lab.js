@@ -35,6 +35,7 @@ const state = {
   slotLufs: { A: null, B: null, C: null, D: null },
   initialAnalysis: null,
   initialDetection: null,
+  precisionScan: null,
   restoreResult: null,
   runtimeProbe: null,
   specMode: 'orig',
@@ -77,6 +78,10 @@ function setBusy(on) {
   $('#btnNeuralRestore').disabled = on || !state.origChannels;
   if ($('#btnPlanDirector')) $('#btnPlanDirector').disabled = on || !state.initialDetection;
   if ($('#btnRunDirector')) $('#btnRunDirector').disabled = on || !state.initialDetection;
+  if ($('#btnPrecisionRepair')) {
+    const canRepair = Boolean(state.precisionScan && state.precisionScan.repairableCount > 0);
+    $('#btnPrecisionRepair').disabled = on || !state.origChannels || !canRepair;
+  }
 }
 
 function ensureWorker() {
@@ -685,6 +690,118 @@ function jumpToDefectRange(defectId) {
   setStatus(`${defectId} (${f.name}) 주요 구간 ${fmtTime(a)} – ${fmtTime(b)}로 이동했어요.`);
 }
 
+function renderPrecisionCues() {
+  const wrap = $('#precisionCueList');
+  const badge = $('#precisionBadge');
+  const btnAll = $('#btnPrecisionRepair');
+  if (!wrap || !badge) return;
+  const p = state.precisionScan;
+  if (!p) {
+    badge.className = 'lab-pill';
+    badge.textContent = '0 CUES';
+    if (btnAll) btnAll.disabled = true;
+    wrap.innerHTML = '<div class="rl-prec-empty">음원을 분석하면 정밀 구간 청취 후보가 여기에 표시돼요.</div>';
+    return;
+  }
+  const n = p.cues.length;
+  badge.className = 'lab-pill ' + (n === 0 ? 'pass' : p.repairableCount > 0 ? 'teal' : 'amber');
+  badge.textContent = n === 0
+    ? '0 CUES · CLEAN'
+    : `${n} CUES · ${p.repairableCount} REPAIRABLE · ${p.reviewOnlyCount} REVIEW`;
+  if (btnAll) btnAll.disabled = state.busy || !state.origChannels || p.repairableCount === 0;
+  if (!n) {
+    wrap.innerHTML = '<div class="rl-prec-empty">국소 비반복 왜곡·금속성 잡음·음정 흔들림·잔향 이상이 검출되지 않았어요. 원음을 그대로 유지하는 것이 좋아요.</div>';
+    return;
+  }
+  wrap.innerHTML = p.cues.map(c => {
+    const cls = c.repairable ? 'repairable' : '';
+    const tag = c.repairable
+      ? `<span class="lab-pill teal">국소 복원 가능 · ${c.processorId}</span>`
+      : `<span class="lab-pill amber">청취 확인 전용</span>`;
+    const repBtn = c.repairable
+      ? `<button type="button" class="lab-btn ghost sm" data-prec-repair="${c.kind}">이 항목 국소 복원</button>`
+      : '';
+    return `<div class="rl-prec-item ${cls}">
+      <div class="rl-prec-main">
+        <div class="rl-prec-meta">
+          <span>${c.cueId}</span>
+          <span>${c.kind}</span>
+          <span>${fmtTime(c.startSec)} – ${fmtTime(c.endSec)}</span>
+          ${tag}
+        </div>
+        <p class="rl-prec-prompt">${c.prompt}</p>
+      </div>
+      <div class="rl-prec-acts">
+        <button type="button" class="lab-btn sm" data-prec-listen="${c.cueId}">▶ 구간 반복 듣기</button>
+        ${repBtn}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function jumpToPrecisionCue(cueId) {
+  const cue = state.precisionScan?.cues?.find(c => c.cueId === cueId);
+  if (!cue || !state.origChannels) return;
+  const dur = durationSec();
+  let a = clamp(cue.listen[0], 0, dur);
+  let b = clamp(cue.listen[1], a, dur);
+  if (b - a < 0.8) {
+    const center = 0.5 * (a + b);
+    a = clamp(center - 0.4, 0, Math.max(0, dur - 0.8));
+    b = clamp(a + 0.8, a + 0.25, dur);
+  }
+  state.loop = { a, b };
+  state.offsetSec = a;
+  $('#loopInfo').textContent = `${cue.cueId} (${cue.kind}) 반복 ${fmtTime(a)} – ${fmtTime(b)}`;
+  $('#playTime').textContent = `${fmtTime(a)} / ${fmtTime(dur)}`;
+  syncAbButtons();
+  if (state.playing) { stopAudio(false); state.offsetSec = a; startAudio(); }
+  else drawWaveform();
+  setStatus(`${cue.cueId} (${cue.kind}) 구간 ${fmtTime(a)} – ${fmtTime(b)} 반복 청취를 준비했어요.`);
+}
+
+async function runPrecisionRepairUi(allowKinds = null) {
+  if (!state.origChannels || state.busy) return;
+  stopAudio(false);
+  setBusy(true);
+  setStatus('Web Worker에서 RL-08 국소 안전 복원 및 자동 롤백 감사 실행 중…', 15);
+  try {
+    const res = await runWorkerJob('precision_repair', {
+      channels: state.origChannels,
+      sampleRate: state.sr,
+      label: state.label,
+      options: allowKinds ? { allowKinds } : {},
+    });
+    const out = res.result;
+    state.initialAnalysis = out.initialAnalysis;
+    state.initialDetection = out.initialDetection;
+    state.restoreResult = out;
+    state.restChannels = out.channels;
+    state.slotLufs.A = out.initialAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
+    state.slotLufs.B = out.finalAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
+    state.srcKey = out.modified ? 'B' : 'A';
+    if (state.blind) shuffleBlind();
+    const pr = out.precisionRepair;
+    setStatus(
+      `RL-08 국소 복원 완료 (${out.timingMs} ms) · 상태: ${pr.status} · 적용 ${pr.applied.length}건 · 롤백 ${pr.rolledBack.length}건`,
+      100
+    );
+    renderMetrics();
+    renderQualityGate();
+    renderDefects();
+    renderPrecisionCues();
+    syncAbButtons();
+    updatePlayerGains();
+    drawWaveform();
+    drawSpectrogram();
+    drawBands31();
+  } catch (e) {
+    setStatus(e.message === 'cancelled' ? '국소 복원 작업을 취소했어요.' : `국소 복원 오류: ${e.message}`, 0);
+  } finally {
+    setBusy(false);
+  }
+}
+
 function renderRuntimeReadiness(probe) {
   state.runtimeProbe = probe;
   const c = probe.capabilities;
@@ -717,6 +834,7 @@ function loadTrack(channels, sr, label) {
   state.label = label;
   state.initialAnalysis = null;
   state.initialDetection = null;
+  state.precisionScan = null;
   state.restoreResult = null;
   state.loop = null;
   state.srcKey = 'A';
@@ -729,6 +847,7 @@ function loadTrack(channels, sr, label) {
   renderMetrics();
   renderQualityGate();
   renderDefects();
+  renderPrecisionCues();
   drawWaveform();
   drawSpectrogram();
   drawBands31();
@@ -760,10 +879,13 @@ async function runAnalyze() {
     });
     state.initialAnalysis = res.analysis;
     state.initialDetection = res.detection;
+    state.precisionScan = res.precision || null;
     state.slotLufs.A = res.analysis?.analysis?.dynamics?.integratedLufs ?? null;
-    setStatus(`분석 완료 (${res.analysis.timingMs} ms) · 검출 ${res.detection.summary.detectedCount}건 · 자동 후보 ${res.detection.summary.autoEligibleCount}건`, 100);
+    const pCnt = state.precisionScan ? state.precisionScan.cues.length : 0;
+    setStatus(`분석 완료 (${res.analysis.timingMs} ms) · 검출 ${res.detection.summary.detectedCount}건 · 정밀 구간 ${pCnt}건`, 100);
     renderMetrics();
     renderDefects();
+    renderPrecisionCues();
     drawWaveform();
     drawBands31();
     syncAbButtons();
@@ -1119,6 +1241,13 @@ $('#btnRestore').addEventListener('click', runRestore);
 $('#btnNeuralRestore').addEventListener('click', () => runNeuralHybridRestore());
 $('#btnPlanDirector')?.addEventListener('click', () => planWithDirector());
 $('#btnRunDirector')?.addEventListener('click', () => runWithDirector());
+$('#btnPrecisionRepair')?.addEventListener('click', () => runPrecisionRepairUi());
+$('#precisionCueList')?.addEventListener('click', e => {
+  const listenBtn = e.target.closest('[data-prec-listen]');
+  if (listenBtn) { jumpToPrecisionCue(listenBtn.dataset.precListen); return; }
+  const repBtn = e.target.closest('[data-prec-repair]');
+  if (repBtn) runPrecisionRepairUi([repBtn.dataset.precRepair]);
+});
 $$('.lab-chip[data-dir]').forEach(ch => ch.addEventListener('click', () => {
   $('#directorInput').value = ch.dataset.dir;
   if (state.initialDetection) planWithDirector(ch.dataset.dir);
@@ -1209,11 +1338,13 @@ $('#btnExportJson').addEventListener('click', () => {
     label: state.label,
     initialAnalysis: state.initialAnalysis,
     initialDetection: state.initialDetection,
+    precisionScan: state.precisionScan,
     restoreSummary: state.restoreResult ? {
       mode: state.restoreResult.mode,
       modified: state.restoreResult.modified,
       qualityGate: state.restoreResult.qualityGate,
       stageReports: state.restoreResult.stageReports,
+      precisionRepair: state.restoreResult.precisionRepair || null,
       finalAnalysis: state.restoreResult.finalAnalysis,
       finalDetection: state.restoreResult.finalDetection,
     } : null,
@@ -1338,4 +1469,4 @@ new NeuralInferenceAdapter().probe().then(renderRuntimeReadiness).catch(err => {
   $('#runtimeCaps').textContent = String(err);
 });
 
-window.RESTORATION_LAB = { state, runAnalyze, runRestore, runNeuralHybridRestore, planWithDirector, runWithDirector, encodeWav, sniffAudioSampleRate, jumpToDefectRange, runLocalComputeBenchmark };
+window.RESTORATION_LAB = { state, runAnalyze, runRestore, runNeuralHybridRestore, runPrecisionRepairUi, planWithDirector, runWithDirector, encodeWav, sniffAudioSampleRate, jumpToDefectRange, jumpToPrecisionCue, runLocalComputeBenchmark };

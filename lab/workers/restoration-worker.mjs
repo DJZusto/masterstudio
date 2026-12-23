@@ -12,6 +12,7 @@ import { orchestrateRestoration } from '../core/restoration-orchestrator.mjs';
 import { evaluateQualityGate } from '../core/quality-gate.mjs';
 import { measureLoudness, measureTruePeak } from '../core/dsp-math.mjs';
 import { NeuralInferenceAdapter } from '../neural/inference-adapter.mjs';
+import { runPrecisionScan, runPrecisionRepair } from '../core/precision/index.mjs';
 
 let activeJobId = 0;
 let neuralAdapter = null;
@@ -252,7 +253,97 @@ if (typeof self !== 'undefined') {
         });
         if (myJob !== activeJobId) return;
         const detection = analysis.ok ? detectDefects(analysis) : null;
-        self.postMessage({ type: 'done', id, analysis, detection });
+        let precision = null;
+        if (analysis.ok) {
+          self.postMessage({ type: 'progress', id, stage: 'precision_scan', pct: 70 });
+          precision = runPrecisionScan(msg.channels, msg.sampleRate);
+          if (myJob !== activeJobId) return;
+        }
+        self.postMessage({ type: 'done', id, analysis, detection, precision });
+      } else if (cmd === 'precision_repair') {
+        self.postMessage({ type: 'progress', id, stage: 'precision_repair', pct: 20 });
+        const initialAnalysis = analyzeAudio({
+          channels: msg.channels,
+          sampleRate: msg.sampleRate,
+          label: msg.label,
+        });
+        if (myJob !== activeJobId) return;
+        const initialDetection = initialAnalysis.ok ? detectDefects(initialAnalysis) : null;
+        const pRes = runPrecisionRepair(msg.channels, msg.sampleRate, msg.options || {});
+        if (myJob !== activeJobId) return;
+        self.postMessage({ type: 'progress', id, stage: 'precision_audit', pct: 80 });
+        const finalAnalysis = pRes.modified
+          ? analyzeAudio({ channels: pRes.channels, sampleRate: msg.sampleRate, label: `${msg.label || 'track'}_RL08` })
+          : initialAnalysis;
+        const finalDetection = pRes.modified && finalAnalysis.ok ? detectDefects(finalAnalysis) : initialDetection;
+        const afterPrecision = pRes.modified ? runPrecisionScan(pRes.channels, msg.sampleRate) : null;
+        if (myJob !== activeJobId) return;
+        const stageReports = [
+          ...pRes.applied.map(a => ({
+            processorId: a.processorId,
+            targetDefectIds: [a.kind],
+            requestedStrength: a.strength,
+            effectiveStrength: a.strength,
+            retried: a.strength < 1,
+            decision: a.strength < 1 ? 'accepted_reduced' : 'accepted',
+            gateStatus: 'PASS',
+            targetImprovements: a.target ? [{
+              defectId: a.kind,
+              improved: Boolean(a.target.improved),
+              metric: a.target.metric,
+              before: JSON.stringify(a.target.before),
+              after: JSON.stringify(a.target.after),
+            }] : [],
+            warnings: [`구간 ${a.startSec.toFixed(2)}s–${a.endSec.toFixed(2)}s 국소 개입 · 구간 외 변형 ${a.outsideChanged}샘플`],
+          })),
+          ...pRes.rolledBack.map(r => ({
+            processorId: r.processorId,
+            targetDefectIds: [r.kind],
+            requestedStrength: 1,
+            effectiveStrength: 0,
+            retried: true,
+            decision: 'rolled_back',
+            gateStatus: 'FAIL',
+            targetImprovements: [],
+            warnings: [`원음 보호 기준 초과로 자동 롤백 (${r.startSec.toFixed(2)}s–${r.endSec.toFixed(2)}s)`],
+          })),
+        ];
+        const gateStatus = pRes.status === 'restored-verified' ? 'PASS' : pRes.status === 'rolled-back' ? 'WARNING' : 'PASS';
+        const gateSummary = pRes.status === 'restored-verified'
+          ? `RL-08 국소 안전 복원 통과 (${pRes.applied.length}건 적용 · 구간 외 변형 0샘플 · ΔLUFS ${pRes.cumulativeAudit?.deltaLufs ?? 0} LU · MNI ${pRes.cumulativeAudit?.mni ?? 0}).`
+          : pRes.status === 'rolled-back'
+            ? `RL-08 자동 롤백 보호 작동 (${pRes.rolledBack.length}건 취소): 원음 음색·타격감 보호를 위해 비트 동일 원본을 유지했어요.`
+            : '국소 자동 복원 대상이 없어 비트 동일 원본을 유지했어요.';
+        const result = {
+          ok: true,
+          mode: 'precision_rl08',
+          initialAnalysis,
+          initialDetection,
+          finalAnalysis,
+          finalDetection,
+          qualityGate: {
+            status: gateStatus,
+            summary: gateSummary,
+            musicalNoise: pRes.cumulativeAudit ? { mni: pRes.cumulativeAudit.mni } : null,
+            checks: [],
+            targetImprovements: [],
+          },
+          channels: pRes.channels,
+          stageReports,
+          precisionRepair: {
+            status: pRes.status,
+            applied: pRes.applied,
+            rolledBack: pRes.rolledBack,
+            reviewOnly: pRes.reviewOnly,
+            cumulativeAudit: pRes.cumulativeAudit,
+          },
+          afterPrecision,
+          modified: pRes.modified,
+          timingMs: pRes.timingMs,
+        };
+        const transfers = Array.isArray(result.channels) ? result.channels.map(ch => ch.buffer) : [];
+        self.postMessage({ type: 'progress', id, stage: 'complete', pct: 100 });
+        self.postMessage({ type: 'done', id, result }, transfers);
       } else if (cmd === 'restore') {
         const result = orchestrateRestoration(
           { channels: msg.channels, sampleRate: msg.sampleRate, label: msg.label },

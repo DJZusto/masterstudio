@@ -1286,6 +1286,93 @@ canvas {
 }
 
 /* ==========================================================================
+   13B. PRECISION CUE INSPECTOR (RL-07D~G · RL-08A~C)
+   ========================================================================== */
+.rl-prec-wrap {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #262e3d;
+}
+.rl-prec-hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.rl-prec-hd h3 {
+  margin: 0;
+  font: 700 12px/1.2 var(--ms-mono);
+  letter-spacing: .08em;
+  color: var(--ms-t1);
+}
+.rl-prec-hd h3 span {
+  margin-left: 6px;
+  font-weight: 600;
+  color: var(--rl-teal);
+}
+.rl-prec-note {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #aeb5c4;
+}
+.rl-prec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rl-prec-empty {
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: #090c11;
+  border: 1px dashed #252f42;
+  font-size: 11.5px;
+  color: #8f9bb2;
+}
+.rl-prec-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 11px;
+  border-radius: 4px;
+  background: #090d13;
+  border: 1px solid #243043;
+  border-left: 3px solid var(--rl-amber);
+}
+.rl-prec-item.repairable {
+  border-left-color: var(--rl-teal);
+}
+.rl-prec-main {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.rl-prec-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+  font: 700 11px/1.2 var(--ms-mono);
+  color: #d7dee9;
+}
+.rl-prec-prompt {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #cbd2df;
+}
+.rl-prec-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ==========================================================================
    14. RESPONSIVE (1440 / 1220 / 820 / 768 / 390)
    ========================================================================== */
 @media (max-width: 1220px) {
