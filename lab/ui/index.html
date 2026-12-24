@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MASTER STUDIO® RESTORATION LAB · BETA V0.6</title>
+<title>MASTER STUDIO® RESTORATION LAB · V1.0 BETA</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0e14'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='18' fill='%23e8b856'%3ES%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="./lab.css?v=070">
+<link rel="stylesheet" href="./lab.css?v=100">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-40CHXKV25K"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());if(/^https?:/.test(location.protocol))gtag("config","G-40CHXKV25K",{anonymize_ip:true});</script>
 </head>
 <body>
 
 <!-- Shared Master Studio v5 Warm Obsidian Header -->
 <header class="ms-top">
   <a class="ms-brand" href="../../#intro" aria-label="Master Studio">
-    <span class="ms-logo-mark">Master<br>Studio</span>
-    <span class="ms-logo-badge" aria-hidden="true">S</span>
+    <img class="ms-logo-img" src="../../intro/v8/logo.svg" alt="Master Studio" width="76" height="29">
   </a>
   <nav class="ms-vtabs" aria-label="작업 화면">
     <a href="../../#intro">소개</a>
@@ -37,7 +38,7 @@
 <div class="ms-ph">
   <h1>음원 복원</h1>
   <span class="ms-ph-m">RL-05 MK II · RESTORATION LAB</span>
-  <span class="ms-ph-ver">BETA V0.6 · ISOLATED PRECISION ENGINE</span>
+  <span class="ms-ph-ver">V1.0 HYBRID · ISOLATED PRECISION ENGINE</span>
   <p>음원을 넣으면 이상 구간을 자동으로 찾아요. 문제 구간을 직접 들어본 뒤 원클릭 안전 복원으로 정리하세요.</p>
 </div>
 
@@ -54,7 +55,7 @@
         <div class="lab-brand" style="flex:1 1 auto">
           <div class="rl-plate">
             <span class="rl-plate-k">MASTER STUDIO® · PRECISION ACOUSTIC RESTORATION</span>
-            <h2>RL-05 <span>MK II · V0.6</span></h2>
+            <h2>RL-05 <span>MK II · V1.0</span></h2>
           </div>
           <div class="rl-spec-badge">
             <b>100% ON-DEVICE · AUTO ROLLBACK</b>
@@ -69,7 +70,7 @@
         <span class="rl-step-arrow" aria-hidden="true">→</span>
         <span class="rl-step" id="step2Badge"><i>2</i>문제 구간 확인 · 복원</span>
         <span class="rl-step-arrow" aria-hidden="true">→</span>
-        <span class="rl-step" id="step3Badge"><i>3</i>A/B 비교 · WAV 저장</span>
+        <span class="rl-step" id="step3Badge"><i>3</i>A/B 비교 · WAV/FLAC 저장</span>
         <span class="rl-steps-sp"></span>
         <button type="button" class="lab-btn ghost sm" id="btnQuickGuide" aria-expanded="false">? 30초 사용법</button>
       </div>
@@ -78,7 +79,7 @@
       <div class="rl-guide-drawer" id="quickGuideBox" hidden>
         <div class="rl-guide-item">
           <b>1</b>
-          <p><strong>음원 넣기:</strong> 왼쪽 상자에 곡을 끌어다 놓으면 기기 안에서 바로 분석해 이상 구간을 찾아요.</p>
+          <p><strong>음원 넣기:</strong> STEP 1 상자에 곡을 끌어다 놓으면 기기 안에서 바로 분석해 이상 구간을 찾아요.</p>
         </div>
         <div class="rl-guide-item">
           <b>2</b>
@@ -92,7 +93,7 @@
 
       <div class="lab-status-bar" aria-live="polite">
         <div class="lab-prog"><i id="labProgBar"></i></div>
-        <span id="labStatusTxt">왼쪽 STEP 1에 복원할 음원을 넣거나 테스트 신호를 선택해 자동 진단을 시작하세요.</span>
+        <span id="labStatusTxt">STEP 1에 복원할 음원을 넣거나 테스트 신호를 선택해 자동 진단을 시작하세요.</span>
         <button type="button" class="lab-btn ghost sm" id="btnCancel" hidden>취소</button>
       </div>
     </header>
@@ -180,7 +181,7 @@
           <!-- Clear Primary Action Stack + 5s Fast Highlight Preview -->
           <div class="rl-cta-stack">
             <button type="button" class="lab-btn pri rl-cta-btn" id="btnRestore" disabled>
-              <span class="cta-title"><span id="restoreCtaTitle">표준 AI 정리 시작</span> <span class="rl-cta-badge" id="restoreCtaBadge">PHASE A-3</span></span>
+              <span class="cta-title"><span id="restoreCtaTitle">표준 AI 정리 시작</span> <span class="rl-cta-badge" id="restoreCtaBadge">V1.0 HYBRID</span></span>
               <span class="cta-sub" id="restoreCtaSub">ERB 동적 공진·잔향 정리·배음 에어 복원 + 5ms 타격 보호</span>
             </button>
             <button type="button" class="lab-btn ghost rl-cta-btn" id="btnQuickPreview" disabled style="min-height:44px;padding:8px 12px">
@@ -470,6 +471,6 @@
     </footer>
   </div>
 </div>
-<script type="module" src="./lab.js?v=070"></script>
+<script type="module" src="./lab.js?v=100"></script>
 </body>
 </html>

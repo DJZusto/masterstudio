@@ -93,7 +93,7 @@ function setBusy(on) {
 
 function ensureWorker() {
   if (state.worker) return state.worker;
-  const url = new URL('../workers/restoration-worker.mjs?v=070', import.meta.url);
+  const url = new URL('../workers/restoration-worker.mjs?v=100', import.meta.url);
   state.worker = new Worker(url, { type: 'module' });
   return state.worker;
 }
@@ -1159,14 +1159,14 @@ const TIER_COPY = {
   standard: {
     badge: 'STANDARD AI',
     title: '표준 AI 정리 시작',
-    tag: 'PHASE A-3',
+    tag: 'V1.0 HYBRID',
     sub: 'ERB 동적 공진·잔향 정리·배음 에어 복원 + 5ms 타격 보호',
   },
   active: {
     badge: 'ACTIVE + AI',
     title: '적극 복원 + AI 시작',
     tag: '최대 체감',
-    sub: 'PHASE A-3 강화 + 국소 복원 + ONNX 보컬·스펙트럼',
+    sub: '3-스템 WPE + Lock-In AM + BWE v2 + ONNX 보컬·스펙트럼',
   },
 };
 
@@ -1191,7 +1191,7 @@ async function runQuickPreview() {
   const tier = state.tier === 'conservative' ? 'standard' : (state.tier || 'standard');
   const stemMode = Boolean($('#chkStemMode')?.checked);
   const focus = state.focus || 'balanced';
-  const modeLabel = stemMode ? `PHASE D-2 3-스템(${focus})` : 'PHASE A-3';
+  const modeLabel = stemMode ? `V1.0 3-스템(${focus})` : 'V1.0 HYBRID';
   setStatus(`⚡ 5초 핵심 구간 고속 미리듣기 생성 중 (${tier === 'active' ? '적극' : '표준'} · ${modeLabel})…`, 30);
   try {
     const res = await runWorkerJob(stemMode ? 'preview_stem' : 'preview_phase_a', {

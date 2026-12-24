@@ -92,6 +92,13 @@ html, body {
   flex: none;
 }
 
+.ms-logo-img {
+  display: block;
+  height: 28px;
+  width: auto;
+  flex: none;
+}
+
 .ms-logo-mark {
   display: inline-flex;
   align-items: center;
