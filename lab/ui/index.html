@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MASTER STUDIO® RESTORATION LAB · V1.0 BETA</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0e14'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='18' fill='%23e8b856'%3ES%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="./lab.css?v=100">
+<link rel="stylesheet" href="./lab.css?v=102">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-40CHXKV25K"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());if(/^https?:/.test(location.protocol))gtag("config","G-40CHXKV25K",{anonymize_ip:true});</script>
 </head>
@@ -30,6 +30,7 @@
   <div class="ms-top-sp"></div>
   <div class="ms-top-meta">
     <span class="ms-top-pill"><i></i>LOCAL ENGINE · 0 MB UPLOAD</span>
+    <button type="button" class="ms-top-link ms-guide-btn" id="btnLabGuidePop" title="초보자 길잡이 팝업 열기">🧭 길잡이</button>
     <a class="ms-top-link" href="../../#quick">스튜디오로</a>
   </div>
 </header>
@@ -68,9 +69,9 @@
       <div class="rl-steps" aria-label="복원 진행 단계">
         <span class="rl-step is-active" id="step1Badge"><i>1</i>음원 넣기</span>
         <span class="rl-step-arrow" aria-hidden="true">→</span>
-        <span class="rl-step" id="step2Badge"><i>2</i>문제 구간 확인 · 복원</span>
+        <span class="rl-step" id="step2Badge"><i>2</i>고민 고르고 자동 복원</span>
         <span class="rl-step-arrow" aria-hidden="true">→</span>
-        <span class="rl-step" id="step3Badge"><i>3</i>A/B 비교 · WAV/FLAC 저장</span>
+        <span class="rl-step" id="step3Badge"><i>3</i>원본 비교 · WAV/FLAC 저장</span>
         <span class="rl-steps-sp"></span>
         <button type="button" class="lab-btn ghost sm" id="btnQuickGuide" aria-expanded="false">? 30초 사용법</button>
       </div>
@@ -106,7 +107,7 @@
         <section class="lab-card" aria-labelledby="hInput">
           <div class="lab-ch">
             <h2 id="hInput"><span class="rl-step-tag">STEP 1</span>음원 불러오기</h2>
-            <span class="lab-pill" id="metaBadge">NO AUDIO</span>
+            <span class="lab-pill" id="metaBadge">파일 대기</span>
           </div>
           <div class="lab-drop" id="dropZone" tabindex="0" role="button" aria-label="오디오 파일 불러오기 또는 끌어다 놓기">
             <strong>복원할 음원 파일 넣기 (클릭 · 드래그)</strong>
@@ -118,8 +119,8 @@
           <details class="rl-drawer" id="drwFixtures">
             <summary>
               <span class="rl-drawer-meta">
-                <span>테스트용 합성 신호 · C/D 비교 파일</span>
-                <span class="rl-drawer-chip">8 FIXTURES</span>
+                <span>샘플 테스트 신호 · C/D 비교 파일</span>
+                <span class="rl-drawer-chip">샘플 8종</span>
               </span>
             </summary>
             <div class="rl-drawer-body">
@@ -147,31 +148,23 @@
           </details>
         </section>
 
-        <!-- STEP 2: One-Click Safe Restoration + 3-Tier Intensity + Collapsible Pro Chain -->
+        <!-- STEP 2: Beginner-Friendly 1-Click Safe Restoration + Collapsible Fine/Pro Drawers -->
         <section class="lab-card" aria-labelledby="hMode">
           <div class="lab-ch">
             <h2 id="hMode"><span class="rl-step-tag teal">STEP 2</span>안전 복원 실행</h2>
-            <span class="lab-pill amber" id="modeBadge">STANDARD AI</span>
+            <span class="lab-pill amber" id="modeBadge">자동 추천</span>
           </div>
 
-          <!-- 3-Tier Perceptual Restoration Intensity Selector -->
-          <div class="rl-tier-seg" role="group" aria-label="복원 강도 선택" id="tierSeg">
-            <button type="button" data-tier="conservative" aria-pressed="false">원음 보존</button>
-            <button type="button" data-tier="standard" aria-pressed="true">표준 AI 정리</button>
-            <button type="button" data-tier="active" aria-pressed="false">적극 복원+AI</button>
+          <div class="rl-simple-lbl">
+            <span>가장 거슬리는 부분을 골라 주세요</span>
+            <small>모르면 ‘전체 균형’ 그대로</small>
           </div>
 
-          <!-- PHASE F Hybrid Neural-DSP 3-Stem Restoration Toggle + 4 Purpose Focus Presets -->
-          <label class="rl-stem-tog" for="chkStemMode">
-            <input type="checkbox" id="chkStemMode" checked>
-            <span class="rl-stem-txt"><b>cIRM 하이브리드 3-스템 + 보컬 WPE · BWE2</b><small>5.3MB 보컬 신경망 · 수중 고역 정리 · 잔차 100% 보존</small></span>
-            <span class="rl-cta-badge">PHASE F+G</span>
-          </label>
-          <div class="rl-focus-grid" role="group" aria-label="복원 목적 선택" id="focusSeg">
-            <button type="button" data-focus="balanced" aria-pressed="true">균형 복원</button>
-            <button type="button" data-focus="vocal_clean" aria-pressed="false">보컬 쇳소리·치찰</button>
-            <button type="button" data-focus="dereverb" aria-pressed="false">플라스틱 잔향 제거</button>
-            <button type="button" data-focus="punch_clear" aria-pressed="false">먹먹함·타격 살리기</button>
+          <div class="rl-focus-grid rl-focus-easy" role="group" aria-label="복원 목적 선택" id="focusSeg">
+            <button type="button" data-focus="balanced" aria-pressed="true"><b>✨ 전체 균형 정리</b><small>처음이라면 추천 · 자연스럽게 다듬기</small></button>
+            <button type="button" data-focus="vocal_clean" aria-pressed="false"><b>🎤 보컬 쇳소리·치찰음</b><small>날카로운 ‘스·츠’ 소리와 금속성 완화</small></button>
+            <button type="button" data-focus="dereverb" aria-pressed="false"><b>🌫️ 플라스틱 잔향 제거</b><small>인공 울림·안개 낀 번짐 걷어내기</small></button>
+            <button type="button" data-focus="punch_clear" aria-pressed="false"><b>🥁 먹먹함·타격 살리기</b><small>답답한 소리 열고 킥·드럼 선명하게</small></button>
           </div>
           <div class="rl-rec-box" id="autoRecBox" hidden>
             <span class="rl-rec-txt" id="autoRecTxt"></span>
@@ -181,23 +174,44 @@
           <!-- Clear Primary Action Stack + 5s Fast Highlight Preview -->
           <div class="rl-cta-stack">
             <button type="button" class="lab-btn pri rl-cta-btn" id="btnRestore" disabled>
-              <span class="cta-title"><span id="restoreCtaTitle">표준 AI 정리 시작</span> <span class="rl-cta-badge" id="restoreCtaBadge">V1.0 HYBRID</span></span>
-              <span class="cta-sub" id="restoreCtaSub">ERB 동적 공진·잔향 정리·배음 에어 복원 + 5ms 타격 보호</span>
+              <span class="cta-title"><span id="restoreCtaTitle">AI 안전 복원 시작</span> <span class="rl-cta-badge" id="restoreCtaBadge">자동 추천</span></span>
+              <span class="cta-sub" id="restoreCtaSub">반주 공간감과 타격감은 지키고 보컬 잡음·잔향만 정리해요</span>
             </button>
             <button type="button" class="lab-btn ghost rl-cta-btn" id="btnQuickPreview" disabled style="min-height:44px;padding:8px 12px">
-              <span class="cta-title">⚡ 5초 핵심 구간 고속 미리듣기 <span class="rl-cta-badge">&lt;0.6s</span></span>
-              <span class="cta-sub">전곡 대기 없이 후렴 5초만 즉시 복원해 A/B/Δ 비교</span>
-            </button>
-            <button type="button" class="lab-btn teal rl-cta-btn" id="btnPrecisionRepair" disabled>
-              <span class="cta-title">문제 구간만 국소 복원 <span class="rl-cta-badge" id="precBtnBadge">0 CUES</span></span>
-              <span class="cta-sub">탐지된 시간·주파수만 개입 · 구간 외 0샘플 변형</span>
+              <span class="cta-title">⚡ 후렴 5초만 먼저 들어보기 <span class="rl-cta-badge">즉시 비교</span></span>
+              <span class="cta-sub">전곡 대기 없이 핵심 5초만 즉시 복원해 A/B로 먼저 확인해요</span>
             </button>
           </div>
 
-          <div class="rl-mode-note">
-            <span>안전 기준: 원음 음색·타격감 보호</span>
-            <strong>AUTO ROLLBACK ON</strong>
+          <div class="rl-safe-banner">
+            <b>🛡️ 원음 자동 보호 켜짐:</b> 처리 후 소리가 부자연스러워지면 자동으로 원래 소리를 지켜요.
           </div>
+
+          <!-- Collapsed by default: Intensity, Hybrid 3-Stem Engine Toggle (Default ON), Precision-Only Repair -->
+          <details class="rl-drawer rl-fine-drawer" id="drwFineTune">
+            <summary>
+              <span class="rl-drawer-meta">
+                <span>세부 강도 · 분리 엔진 설정 (기본값 추천)</span>
+                <span class="rl-drawer-chip">세부 옵션</span>
+              </span>
+            </summary>
+            <div class="rl-drawer-body">
+              <div class="rl-tier-seg" role="group" aria-label="복원 강도 선택" id="tierSeg">
+                <button type="button" data-tier="conservative" aria-pressed="false">원음 보존</button>
+                <button type="button" data-tier="standard" aria-pressed="true">표준 AI 정리</button>
+                <button type="button" data-tier="active" aria-pressed="false">적극 복원+AI</button>
+              </div>
+              <label class="rl-stem-tog" for="chkStemMode">
+                <input type="checkbox" id="chkStemMode" checked>
+                <span class="rl-stem-txt"><b>보컬·반주 분리 정밀 엔진 (cIRM 3-스템 + WPE · BWE2)</b><small>5.3MB 보컬 신경망 · 수중 고역 정리 · 잔차 100% 보존</small></span>
+                <span class="rl-cta-badge">V1.0</span>
+              </label>
+              <button type="button" class="lab-btn teal rl-cta-btn" id="btnPrecisionRepair" disabled>
+                <span class="cta-title">문제 구간만 국소 복원 <span class="rl-cta-badge" id="precBtnBadge">자동 탐지</span></span>
+                <span class="cta-sub">탐지된 시간·주파수만 개입 · 구간 외 0샘플 변형</span>
+              </button>
+            </div>
+          </details>
 
           <!-- Collapsed by default: Pro Modes, 8 Individual Modules, AI Director, Extra Actions -->
           <details class="rl-drawer" id="drwProControls">
@@ -290,7 +304,7 @@
             <h2 id="hPlayer"><span class="rl-num">A/B</span>비교 청취 모니터</h2>
             <div class="lab-player-flags">
               <span class="lab-pill" id="playTime">0:00.0 / 0:00.0</span>
-              <span class="lab-pill teal" id="matchBadge">MATCH READY</span>
+              <span class="lab-pill teal" id="matchBadge">비교 준비</span>
             </div>
           </div>
           <div class="lab-transport">
@@ -320,7 +334,7 @@
           <div class="lab-ch">
             <h2 id="hPrecision"><span class="rl-num">진단</span>발견된 문제 구간 · 바로 듣기</h2>
             <div class="lab-player-flags">
-              <span class="lab-pill" id="precisionBadge">0 CUES</span>
+              <span class="lab-pill" id="precisionBadge">자동 탐지 대기</span>
             </div>
           </div>
           <div class="rl-prec-wrap">
@@ -471,6 +485,6 @@
     </footer>
   </div>
 </div>
-<script type="module" src="./lab.js?v=100"></script>
+<script type="module" src="./lab.js?v=102"></script>
 </body>
 </html>

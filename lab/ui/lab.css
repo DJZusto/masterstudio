@@ -2378,3 +2378,220 @@ canvas {
   .rl-steps-sp { display: none; }
   .rl-verdict-text { font-size: 12px; }
 }
+
+/* ==========================================================================
+   RL-05 MK II — Beginner STEP 2 Cards + Photorealistic Black Anodized Finish
+   ========================================================================== */
+:root {
+  --rl-bead: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72 .72' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='.072'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='120' height='120' fill='%23fff' filter='url(%23p)'/%3E%3C/svg%3E");
+  --rl-glass: linear-gradient(118deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .04) 18%, transparent 18.4% 66%, rgba(160, 225, 240, .045) 66.3%, transparent 82%), linear-gradient(180deg, rgba(255, 255, 255, .06), transparent 36%, rgba(0, 0, 0, .14) 94%, rgba(255, 255, 255, .05));
+}
+
+/* Deeper anodized brushed aluminum chassis + bead-blasted modular bays */
+.rl-chassis {
+  background:
+    var(--rl-grain),
+    var(--rl-bead),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .03) 0, transparent 1px, rgba(0, 0, 0, .24) 2px, transparent 3px),
+    linear-gradient(108deg, rgba(255, 255, 255, .045) 0%, transparent 28%, rgba(255, 255, 255, .055) 48%, transparent 72%, rgba(0, 0, 0, .22) 100%),
+    linear-gradient(180deg, #1d1f24 0%, #121418 45%, #090a0d 100%);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, .28),
+    inset 0 -2px #000,
+    inset 18px 0 0 #0e1014,
+    inset -18px 0 0 #0e1014,
+    inset 19px 0 0 #31343d,
+    inset -19px 0 0 #31343d,
+    0 28px 66px rgba(0, 0, 0, .9);
+}
+
+.lab-card {
+  background:
+    var(--rl-bead),
+    var(--rl-grain),
+    linear-gradient(180deg, #1e2128 0%, #111318 100%);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, .22),
+    inset 1px 0 rgba(255, 255, 255, .06),
+    inset 0 -2px #050608,
+    0 1px 0 #2e323c,
+    0 10px 24px rgba(0, 0, 0, .72);
+}
+
+.lab-ch {
+  background:
+    var(--rl-grain),
+    linear-gradient(180deg, #282b34 0%, #171920 100%);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .22), 0 1px 0 rgba(255, 255, 255, .07);
+}
+
+/* Optical recessed glass sheen on waveform/spectrogram/OLED status displays */
+.lab-wave-box,
+.rl-spec-badge,
+.lab-status-bar {
+  position: relative;
+}
+.lab-wave-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--rl-glass);
+  pointer-events: none;
+  z-index: 2;
+  box-shadow: inset 0 6px 14px rgba(0, 0, 0, .62), inset 0 -1px rgba(255, 255, 255, .14);
+}
+
+/* Tactile milled keycap press physics */
+.lab-btn:not(:disabled),
+.rl-focus-easy button,
+.rl-tier-seg button {
+  transition: transform 75ms ease-out, box-shadow 75ms ease-out, border-color .14s, background .14s;
+}
+.lab-btn:not(:disabled):active,
+.rl-focus-easy button:active {
+  transform: translateY(1px);
+}
+
+/* Beginner-Friendly STEP 2 Layout Styles */
+.rl-simple-lbl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #dcd8cf;
+}
+.rl-simple-lbl small {
+  font-size: 11px;
+  font-weight: 500;
+  color: #939aa9;
+}
+
+.rl-focus-easy {
+  gap: 7px;
+  margin-bottom: 11px;
+}
+.rl-focus-easy button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  text-align: left;
+  border: 1px solid #2b3140;
+  background:
+    var(--rl-bead),
+    linear-gradient(180deg, #21252f 0%, #14171f 100%);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, .18),
+    inset 0 -2px rgba(0, 0, 0, .6),
+    0 2px 5px rgba(0, 0, 0, .65);
+}
+.rl-focus-easy button b {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f4f1ea;
+  line-height: 1.25;
+}
+.rl-focus-easy button small {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #9ca3b2;
+  line-height: 1.32;
+}
+.rl-focus-easy button[aria-pressed="true"] {
+  border-color: #35b4aa;
+  background:
+    var(--rl-bead),
+    linear-gradient(180deg, #13363b 0%, #0b2025 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, .7),
+    inset 0 -2px 0 #4fd1c5,
+    0 0 10px rgba(79, 209, 197, .2);
+}
+.rl-focus-easy button[aria-pressed="true"] b {
+  color: var(--rl-teal-hi);
+}
+.rl-focus-easy button[aria-pressed="true"] small {
+  color: #bceee8;
+}
+
+.rl-safe-banner {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #0f1e1c, #0a1514);
+  border: 1px solid #224d46;
+  box-shadow: inset 0 1px rgba(120, 245, 220, .14), 0 2px 6px rgba(0, 0, 0, .5);
+  font-size: 11.5px;
+  color: #c2efe4;
+  line-height: 1.45;
+}
+.rl-safe-banner b { color: #75f4da; }
+.rl-fine-drawer { margin-top: 10px; }
+.rl-fine-drawer .rl-drawer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Restoration Lab Top Guide Button & Shared Beginner Guide Popup (#labGuidePop) */
+.ms-guide-btn {
+  border-color: #7c5c22;
+  background: linear-gradient(180deg, #32240e, #1d1508);
+  color: #ffe29f;
+  cursor: pointer;
+}
+.ms-guide-btn:hover {
+  border-color: #e8b856;
+  color: #fff;
+}
+#labGuidePop {
+  padding: 0;
+  width: min(620px, calc(100vw - 24px));
+  max-height: min(88vh, 740px);
+  border: 1px solid #383b44;
+  border-radius: 10px;
+  background:
+    var(--rl-bead),
+    linear-gradient(180deg, #1f222a 0%, #12141a 55%, #0c0e13 100%);
+  color: #ece8df;
+  box-shadow: inset 0 1px #ffffff2c, 0 0 0 3px #08090c, 0 26px 68px rgba(0, 0, 0, .88);
+  font-family: var(--ms-font);
+  overflow: auto;
+}
+#labGuidePop::backdrop { background: rgba(5, 7, 11, .76); backdrop-filter: blur(4px); }
+#labGuidePop .gp-in { padding: 18px 20px 16px; display: flex; flex-direction: column; gap: 13px; }
+#labGuidePop .gp-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid #262a34; }
+#labGuidePop .gp-tag { display: inline-flex; align-items: center; gap: 8px; font: 700 11px/1 var(--ms-mono); letter-spacing: .12em; color: #7ef2e2; }
+#labGuidePop .gp-tag i { width: 8px; height: 8px; border-radius: 50%; background: #4fd1c5; box-shadow: 0 0 9px #4fd1c5aa; }
+#labGuidePop .gp-x { width: 30px; height: 30px; border-radius: 5px; border: 1px solid #353944; background: linear-gradient(180deg, #2a2d36, #1a1c22); color: #dcd8cf; font: 700 15px/1 sans-serif; cursor: pointer; }
+#labGuidePop h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.03em; color: #f8f5ee; }
+#labGuidePop .gp-ctx { padding: 11px 13px; border-radius: 6px; background: linear-gradient(180deg, #0d181a, #091113); border: 1px solid #244a4d; border-left: 3px solid #4fd1c5; font-size: 13px; line-height: 1.52; color: #d8e5e6; }
+#labGuidePop .gp-ctx b { display: block; font-size: 11px; color: #7ef2e2; margin-bottom: 3px; }
+#labGuidePop .gp-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+#labGuidePop .gp-st { padding: 9px 10px; border-radius: 5px; background: #101319; border: 1px solid #262b38; font-size: 11.5px; color: #c2c7d4; line-height: 1.4; }
+#labGuidePop .gp-st b { display: block; font-size: 12px; color: #ffe09c; margin-bottom: 3px; }
+#labGuidePop .gp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#labGuidePop .gp-card { display: flex; flex-direction: column; gap: 3px; padding: 11px 12px; border-radius: 6px; border: 1px solid #2d323f; text-decoration: none; background: linear-gradient(180deg, #1b1e26, #12151c); color: #ece8df; }
+#labGuidePop .gp-card:hover { border-color: #636b80; }
+#labGuidePop .gp-card span { font-size: 10.5px; font-weight: 700; color: #9ea5b5; }
+#labGuidePop .gp-card strong { font-size: 13.5px; font-weight: 800; color: #f6f3ec; }
+#labGuidePop .gp-card small { font-size: 11.5px; color: #aeb4c2; line-height: 1.38; }
+#labGuidePop .gp-card.is-q { border-color: #a87a2a; background: linear-gradient(180deg, #2b2110, #18130a); }
+#labGuidePop .gp-card.is-q span { color: #f3c66f; }
+#labGuidePop .gp-card.is-q strong { color: #ffebb8; }
+#labGuidePop .gp-ft { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid #252934; }
+#labGuidePop .gp-checks { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12px; color: #b8b4aa; }
+#labGuidePop .gp-checks label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+#labGuidePop .gp-go { min-height: 36px; padding: 0 16px; border-radius: 5px; border: 1px solid #000; background: linear-gradient(180deg, #f6cf84, #dca044); color: #181207; font: 800 13px/1 var(--ms-font); cursor: pointer; }
+@media (max-width: 600px) {
+  #labGuidePop .gp-in { padding: 14px; }
+  #labGuidePop .gp-steps, #labGuidePop .gp-grid { grid-template-columns: 1fr; }
+  #labGuidePop .gp-ft { flex-direction: column; align-items: stretch; }
+  #labGuidePop .gp-go { width: 100%; }
+}

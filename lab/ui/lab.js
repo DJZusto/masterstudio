@@ -1151,22 +1151,22 @@ async function runWithDirector(promptOverride = null) {
 
 const TIER_COPY = {
   conservative: {
-    badge: 'CONSERVATIVE',
+    badge: '원음 보존',
     title: '원음 보존 복원 시작',
     tag: '최소 개입',
-    sub: '명백한 손상만 보정 · 애매하면 원본 100% 그대로 유지',
+    sub: '명백한 손상만 보정 · 애매하면 원본 100% 그대로 유지해요',
   },
   standard: {
-    badge: 'STANDARD AI',
-    title: '표준 AI 정리 시작',
-    tag: 'V1.0 HYBRID',
-    sub: 'ERB 동적 공진·잔향 정리·배음 에어 복원 + 5ms 타격 보호',
+    badge: '자동 추천',
+    title: 'AI 안전 복원 시작',
+    tag: '자동 추천',
+    sub: '반주 공간감과 타격감은 지키고 보컬 잡음·잔향만 정리해요',
   },
   active: {
-    badge: 'ACTIVE + AI',
+    badge: '적극 복원',
     title: '적극 복원 + AI 시작',
     tag: '최대 체감',
-    sub: '3-스템 WPE + Lock-In AM + BWE v2 + ONNX 보컬·스펙트럼',
+    sub: '보컬·반주 분리 + 잔향·고역 잡음 집중 정리 + 자동 원음 보호',
   },
 };
 
@@ -1828,3 +1828,86 @@ new NeuralInferenceAdapter().probe().then(renderRuntimeReadiness).catch(err => {
 });
 
 window.RESTORATION_LAB = { state, runAnalyze, runRestore, runQuickPreview, runNeuralHybridRestore, runPrecisionRepairUi, planWithDirector, runWithDirector, encodeWav, sniffAudioSampleRate, jumpToDefectRange, jumpToPrecisionCue, runLocalComputeBenchmark };
+
+/* Shared Beginner Guide Popup for Restoration Lab (/lab/) */
+(function initLabGuidePopup() {
+  const K_OFF = 'ms.guidePop.off';
+  const K_UNTIL = 'ms.guidePop.until';
+  const K_SEEN = 'ms.guidePop.seen';
+
+  function openLabGuidePop() {
+    if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
+    const old = document.getElementById('labGuidePop');
+    if (old) { if (old.open) return; old.remove(); }
+    const dlg = document.createElement('dialog');
+    dlg.id = 'labGuidePop';
+    dlg.setAttribute('aria-labelledby', 'lgpTitle');
+    dlg.innerHTML = `<div class="gp-in">
+      <div class="gp-hd">
+        <span class="gp-tag"><i></i>RL-05 MK II / 초보자 길잡이</span>
+        <button type="button" class="gp-x" aria-label="닫기">✕</button>
+      </div>
+      <h2 id="lgpTitle">음원 복원실, 이렇게 쓰면 쉬워요</h2>
+      <div class="gp-ctx"><b>현재 화면: 음원 복원실 (RL-05 MK II · V1.0)</b>AI 음원의 쇳소리·인공 잔향·보컬 번짐을 원음 손상 없이 정리하는 곳이에요. 정리가 끝나면 버튼 한 번으로 마스터링까지 무손실로 이어집니다.</div>
+      <div class="gp-steps">
+        <div class="gp-st"><b>1. STEP 1에 파일 넣기</b>곡을 올리면 기기 안에서 문제를 자동 진단하고 추천을 띄워줘요.</div>
+        <div class="gp-st"><b>2. 고민 고르고 실행</b>모르면 ‘전체 균형 정리’ 그대로 두고 [AI 안전 복원 시작]만 누르세요.</div>
+        <div class="gp-st"><b>3. 비교 후 마스터링</b>A 원본·B 복원본을 비교한 뒤 [⚡ 퀵 마스터로] 누르면 바로 마무리돼요.</div>
+      </div>
+      <div class="gp-grid">
+        <a class="gp-card is-q" href="../../#quick">
+          <span>잡음은 괜찮고 음량만 키우고 싶다면</span>
+          <strong>⚡ 퀵 마스터로 이동</strong>
+          <small>파일만 올리면 음량·선명도 자동 완성</small>
+        </a>
+        <a class="gp-card" href="../../#master">
+          <span>EQ · 컴프레서 직접 세밀 조정</span>
+          <strong>🎛 프로 마스터링으로 이동</strong>
+          <small>진공관·EQ·리미터 풀 아웃보드 콘솔</small>
+        </a>
+      </div>
+      <div class="gp-ft">
+        <div class="gp-checks">
+          <label><input type="checkbox" id="lgpToday"> 오늘은 그만 보기</label>
+          <label><input type="checkbox" id="lgpNever"> 다시 보지 않기</label>
+        </div>
+        <button type="button" class="gp-go">복원실에서 바로 시작하기</button>
+      </div>
+    </div>`;
+    const closePop = () => {
+      try {
+        if (dlg.querySelector('#lgpNever')?.checked) localStorage.setItem(K_OFF, '1');
+        else if (dlg.querySelector('#lgpToday')?.checked) {
+          const d = new Date(); d.setHours(24, 0, 0, 0);
+          localStorage.setItem(K_UNTIL, String(+d));
+        }
+        sessionStorage.setItem(K_SEEN, '1');
+      } catch (_) {}
+      if (dlg.open) dlg.close();
+    };
+    dlg.querySelector('.gp-x').onclick = closePop;
+    dlg.querySelector('.gp-go').onclick = closePop;
+    dlg.addEventListener('click', (e) => {
+      if (e.target !== dlg) return;
+      const r = dlg.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closePop();
+    });
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.appendChild(dlg);
+    dlg.showModal();
+  }
+
+  $('#btnLabGuidePop')?.addEventListener('click', openLabGuidePop);
+  try {
+    const off = localStorage.getItem(K_OFF) === '1';
+    const until = Number(localStorage.getItem(K_UNTIL)) > Date.now();
+    const seen = Boolean(sessionStorage.getItem(K_SEEN));
+    if (!off && !until && !seen) {
+      setTimeout(() => {
+        if (document.querySelector('dialog[open]')) return;
+        try { sessionStorage.setItem(K_SEEN, '1'); } catch (_) {}
+        openLabGuidePop();
+      }, 380);
+    }
+  } catch (_) {}
+})();
