@@ -194,24 +194,24 @@ export function processStudioLifeRestoration(channels, sr, {
   const vSibBp = Array.from({ length: nc }, () => makeBiquad());  // Dynamic split-band De-Esser band (7.2 kHz)
   const vSilkAir = Array.from({ length: nc }, () => makeBiquad()); // Ultra-high 14.5 kHz silk ONLY (above fizz zone!)
 
-  const vocWarmDb = clamp(1.15 * wet * prof.vocal, 0, 1.9);
-  const vocUnmudDb = -clamp(2.1 * wet * prof.unmask, 0, 3.1);
-  const vocPresDb = clamp(3.3 * wet * prof.vocal, 0, 4.6);      // 2.55 kHz: vivid studio vocal vitality, BELOW sibilance!
-  const vocFizzStaticDb = -clamp(0.25 * wet * prof.defizz, 0, 0.5); // Light polish (S01-STEM already removes constant AI fizz!)
-  const vocHarmMix = clamp(0.14 * wet * prof.vocal, 0, 0.23);
-  const vocSilkDb = clamp(2.6 * wet * prof.vocal, 0, 3.6);       // Open >14.2 kHz condenser air (strictly above 6–12k fizz!)
+  const vocWarmDb = clamp(1.0 * wet * prof.vocal, 0, 1.6);
+  const vocUnmudDb = -clamp(3.2 * wet * prof.unmask, 0, 4.6);
+  const vocPresDb = clamp(5.2 * wet * prof.vocal, 0, 7.2);       // 3.1 kHz: vivid forward close-mic studio vocal!
+  const vocFizzStaticDb = 0;                                      // ZERO static high-end muffling!
+  const vocHarmMix = clamp(0.20 * wet * prof.vocal, 0, 0.30);
+  const vocSilkDb = clamp(6.6 * wet * prof.vocal, 0, 8.8);        // Open 7.8 kHz high-shelf -> net +3.5..+5 dB crystal studio air!
 
   for (let c = 0; c < nc; c++) {
-    setPeaking(vWarm[c], sr, 175, 1.15, vocWarmDb);
-    setPeaking(vUnmud[c], sr, 305, 1.25, vocUnmudDb);
-    setPeaking(vPres[c], sr, 2550, 0.95, vocPresDb);
-    setPeaking(vFizzDip[c], sr, 7800, 1.25, vocFizzStaticDb);
-    setBandPass(vExcBp[c], sr, 1550, 0.85);
-    setLowPass(vExcLp[c], sr, 4600, 0.707);
-    setHighPass(vDcHp[c], sr, 100, 0.707);
-    setBandPass(vBodyBp[c], sr, 1200, 0.65);
-    setBandPass(vSibBp[c], sr, 7100, 1.65); // Narrow surgical sibilance band (5.8–8.8 kHz) — zero vowel dulling!
-    setHighShelf(vSilkAir[c], sr, 14200, 0.78, vocSilkDb);
+    setPeaking(vWarm[c], sr, 165, 1.15, vocWarmDb);
+    setPeaking(vUnmud[c], sr, 300, 1.05, vocUnmudDb);
+    setPeaking(vPres[c], sr, 3100, 0.78, vocPresDb);
+    setPeaking(vFizzDip[c], sr, 7400, 2.00, vocFizzStaticDb);
+    setBandPass(vExcBp[c], sr, 1800, 0.80);
+    setLowPass(vExcLp[c], sr, 5800, 0.707);
+    setHighPass(vDcHp[c], sr, 110, 0.707);
+    setBandPass(vBodyBp[c], sr, 1300, 0.65);
+    setBandPass(vSibBp[c], sr, 7200, 2.40); // Narrow surgical dynamic De-Esser ONLY on sharp S/Ch bursts!
+    setHighShelf(vSilkAir[c], sr, 7800, 0.65, vocSilkDb);
   }
 
   // --- L02 + L03: Inst / Mix 3-Band DAW Transient Snap + Analog Body + Split-Band Dynamic De-Fizz (6.5–11.8 kHz) ---
@@ -229,39 +229,39 @@ export function processStudioLifeRestoration(channels, sr, {
   const iExcLp = Array.from({ length: nc }, () => makeBiquad()); // Strict LP <4.4 kHz -> warm analog body, ZERO fizz!
   const iExcDc = Array.from({ length: nc }, () => makeBiquad());
 
-  const instLowPunchDb = clamp(0.85 * wet * prof.body, 0, 1.45);
-  const instUnmudDb = -clamp(2.0 * wet * prof.unmask, 0, 3.0);
-  const instVividDb = clamp(2.15 * wet * prof.body, 0, 3.1);
-  const instFizzStaticDb = -clamp(0.25 * wet * prof.defizz, 0, 0.5);
-  const instSilkDb = clamp(2.45 * wet * prof.body, 0, 3.4);
-  const bassHarmMix = clamp(0.16 * wet * prof.body, 0, 0.26);
-  const instHarmMix = clamp(0.12 * wet * prof.body, 0, 0.21);
+  const instLowPunchDb = clamp(2.1 * wet * prof.body, 0, 3.1);
+  const instUnmudDb = -clamp(3.6 * wet * prof.unmask, 0, 5.0);    // Bold blanket removal (290 Hz mud/fog!)
+  const instVividDb = clamp(4.4 * wet * prof.body, 0, 6.2);       // Vivid acoustic guitar/piano/snare clarity (2.9 kHz)!
+  const instFizzStaticDb = 0;                                     // ZERO static HF muffling!
+  const instSilkDb = clamp(6.4 * wet * prof.body, 0, 8.6);        // Crisp studio air & cymbal sheen (7.8 kHz shelf -> net +3.5..+5 dB)!
+  const bassHarmMix = clamp(0.24 * wet * prof.body, 0, 0.36);
+  const instHarmMix = clamp(0.18 * wet * prof.body, 0, 0.28);
 
   for (let c = 0; c < nc; c++) {
-    setLowPass(iLowLp[c], sr, 180, 0.7071);
+    setLowPass(iLowLp[c], sr, 175, 0.7071);
     setHighPass(iHiHp[c], sr, 4400, 0.7071);
-    setPeaking(iLowPunch[c], sr, 88, 0.85, instLowPunchDb);
-    setPeaking(iUnmud[c], sr, 300, 1.10, instUnmudDb);
-    setPeaking(iMidVivid[c], sr, 2150, 0.90, instVividDb);
-    setPeaking(iFizzStatic[c], sr, 8600, 1.20, instFizzStaticDb);
-    setBandPass(iFizzBp[c], sr, 8600, 1.55);
-    setHighShelf(iSilkAir[c], sr, 14500, 0.78, instSilkDb);
-    setBandPass(iSubBp[c], sr, 80, 1.15);
-    setHighPass(iSubDc[c], sr, 46, 0.707);
-    setBandPass(iExcBp[c], sr, 1450, 0.85);
-    setLowPass(iExcLp[c], sr, 4400, 0.707);
+    setPeaking(iLowPunch[c], sr, 78, 0.85, instLowPunchDb);
+    setPeaking(iUnmud[c], sr, 290, 1.00, instUnmudDb);
+    setPeaking(iMidVivid[c], sr, 2900, 0.75, instVividDb);
+    setPeaking(iFizzStatic[c], sr, 8400, 2.00, instFizzStaticDb);
+    setBandPass(iFizzBp[c], sr, 8200, 2.20);
+    setHighShelf(iSilkAir[c], sr, 7800, 0.65, instSilkDb);
+    setBandPass(iSubBp[c], sr, 76, 1.10);
+    setHighPass(iSubDc[c], sr, 44, 0.707);
+    setBandPass(iExcBp[c], sr, 1700, 0.82);
+    setLowPass(iExcLp[c], sr, 5600, 0.707);
     setHighPass(iExcDc[c], sr, 160, 0.707);
   }
 
-  // --- L04: 3D DAW Stereo Stage (Widens musical 1.1–4.4 kHz instruments, tames harsh 8.5 kHz Side fizz, mono-safe!) ---
+  // --- L04: 3D DAW Stereo Stage (Wide open studio stage, guaranteed mono-compatible!) ---
   const sSubHp = makeBiquad();
   const sStageMidCut = makeBiquad();
-  const sStagePresence = makeBiquad(); // Peaking @ 2.3 kHz (piano/guitar/strings width!)
-  const sStageFizzCut = makeBiquad();  // Peaking @ 8.5 kHz (-dB -> removes wide sandy AI wash!)
-  setHighPass(sSubHp, sr, 120, 0.707);
-  setPeaking(sStageMidCut, sr, 310, 1.1, -clamp(1.5 * wet * prof.unmask, 0, 2.5));
-  setPeaking(sStagePresence, sr, 2300, 0.80, clamp(1.75 * wet * prof.stage, 0, 2.45));
-  setPeaking(sStageFizzCut, sr, 8500, 1.10, -clamp(1.25 * wet * prof.defizz, 0, 2.2));
+  const sStagePresence = makeBiquad();
+  const sStageFizzCut = makeBiquad();
+  setHighPass(sSubHp, sr, 125, 0.707);
+  setPeaking(sStageMidCut, sr, 300, 1.05, -clamp(2.0 * wet * prof.unmask, 0, 3.0));
+  setPeaking(sStagePresence, sr, 2600, 0.80, clamp(1.25 * wet * prof.stage, 0, 1.8));
+  setHighShelf(sStageFizzCut, sr, 8500, 0.75, clamp(1.15 * wet * prof.stage, 0, 1.6));
 
   // Envelope coefficients (sample-rate invariant)
   const aLowFast = Math.exp(-1 / (0.0018 * sr));
@@ -286,13 +286,13 @@ export function processStudioLifeRestoration(channels, sr, {
   // Inst dynamic De-Fizz state (suppresses steady sandy 6–12 kHz AI hiss while sparing brief attacks)
   let eInstBody = 1e-6, eInstFizz = 1e-6, gDeFizzSm = 1;
 
-  const snapLowMax = clamp(0.62 * wet * prof.snap, 0, 1.00);
-  const snapMidMax = clamp(0.68 * wet * prof.snap, 0, 1.10);
-  const snapHiMax  = clamp(0.18 * wet * prof.snap, 0, 0.30); // Gentle crispness only — never accentuates AI fizz!
-  const tailTightMax = clamp(0.28 * wet * prof.snap, 0, 0.40);
-  const vocArtMax = clamp(0.28 * wet * prof.vocal, 0, 0.45);
-  const maxDeEssCut = clamp(0.48 * wet * prof.defizz, 0.20, 0.58); // Up to ~-7.5 dB peak on sharp S/T/Sh bursts, zero lisping!
-  const maxDeFizzCut = clamp(0.38 * wet * prof.defizz, 0.14, 0.46); // Up to ~-5.4 dB peak on steady sandy HF wash!
+  const snapLowMax = clamp(1.10 * wet * prof.snap, 0, 1.65);
+  const snapMidMax = clamp(1.25 * wet * prof.snap, 0, 1.85);
+  const snapHiMax  = clamp(0.55 * wet * prof.snap, 0, 0.85); // Crisp drum stick & guitar pick transient sparkle!
+  const tailTightMax = clamp(0.38 * wet * prof.snap, 0, 0.50);
+  const vocArtMax = clamp(0.45 * wet * prof.vocal, 0, 0.65);
+  const maxDeEssCut = clamp(0.42 * wet * prof.defizz, 0.18, 0.52); // Surgical -6.4 dB ONLY on piercing S/Ch spikes!
+  const maxDeFizzCut = clamp(0.28 * wet * prof.defizz, 0.12, 0.36); // Gentle -3.9 dB ONLY on extreme steady harsh wash!
 
   let origSq = 0, origPk = 0, outSq = 0, outPk = 0;
   let peakSnapLin = 1.0, minDeEssLin = 1.0, minDeFizzLin = 1.0;
@@ -343,10 +343,10 @@ export function processStudioLifeRestoration(channels, sr, {
       eVocBody = aBodyEnv * eVocBody + (1 - aBodyEnv) * (vCoreAbs + 0.35 * vAbs);
       eVocSib = (vSibAbs > eVocSib ? aSibFast : aSibRel) * eVocSib + (1 - (vSibAbs > eVocSib ? aSibFast : aSibRel)) * vSibAbs;
       const sibFrac = eVocSib / (eVocBody + 1e-5);
-      const isSibilant = eVocSib > 0.0024 && sibFrac > 0.185;
+      const isSibilant = eVocSib > 0.0032 && sibFrac > 0.235;
 
       const targetDeEss = isSibilant
-        ? 1.0 - clamp((sibFrac - 0.185) * 2.0 * wet * prof.defizz, 0, maxDeEssCut)
+        ? 1.0 - clamp((sibFrac - 0.235) * 1.9 * wet * prof.defizz, 0, maxDeEssCut)
         : 1.0;
       gDeEssSm = aRelSmooth * gDeEssSm + (1 - aRelSmooth) * targetDeEss;
       if (gDeEssSm < minDeEssLin) minDeEssLin = gDeEssSm;
@@ -416,9 +416,9 @@ export function processStudioLifeRestoration(channels, sr, {
     eInstBody = aBodyEnv * eInstBody + (1 - aBodyEnv) * instFullAbs;
     eInstFizz = aBodyEnv * eInstFizz + (1 - aBodyEnv) * fizzAbs;
     const fizzFrac = eInstFizz / (eInstBody + 1e-5);
-    const isSteadyFizz = eInstFizz > 0.0024 && fizzFrac > 0.175 && rHi < 1.22;
+    const isSteadyFizz = eInstFizz > 0.0035 && fizzFrac > 0.28 && rHi < 1.18;
     const targetDeFizz = isSteadyFizz
-      ? 1.0 - clamp((fizzFrac - 0.175) * 1.8 * wet * prof.defizz, 0, maxDeFizzCut)
+      ? 1.0 - clamp((fizzFrac - 0.28) * 1.5 * wet * prof.defizz, 0, maxDeFizzCut)
       : 1.0;
     gDeFizzSm = aRelSmooth * gDeFizzSm + (1 - aRelSmooth) * targetDeFizz;
     if (gDeFizzSm < minDeFizzLin) minDeFizzLin = gDeFizzSm;
@@ -476,32 +476,39 @@ export function processStudioLifeRestoration(channels, sr, {
   stats.peakDeEssCutDb = +(-20 * Math.log10(Math.max(0.1, minDeEssLin))).toFixed(2);
   stats.peakDeFizzCutDb = +(-20 * Math.log10(Math.max(0.1, minDeFizzLin))).toFixed(2);
 
-  // Loudness-neutral RMS alignment + Pre-Mastering Clean Headroom Ceiling (soft-knee, zero clipping!)
+  // Loudness-neutral RMS alignment + smooth gain-envelope + strictly curved soft-knee (ZERO flat-top clips!)
   const origRms = Math.sqrt(origSq / Math.max(1, len * nc));
   const outRms = Math.sqrt(outSq / Math.max(1, len * nc));
   let comp = clamp(origRms / Math.max(1e-12, outRms), dbToLin(-4.5), dbToLin(3.5));
-  // Preserve pre-mastering headroom (clean <= -1.2 dBTP ceiling so Quick/Pro Mastering gets crisp un-squashed peaks!)
-  const safeCeil = Math.min(0.87, Math.max(origPk * 1.005, 0.84));
-  const kneeStart = safeCeil * 0.90;
+  // Soft-knee headroom below -1.2 dBTP; never creates flat-top runs
+  const safeCeil = Math.min(0.87, Math.max(origPk * 1.02, 0.82));
+  const knee = safeCeil * 0.78;
+  const span = Math.max(1e-6, safeCeil - knee);
+  const aLimAtk = Math.exp(-1 / (0.0012 * sr));
+  const aLimRel = Math.exp(-1 / (0.055 * sr));
+  let limEnv = 1.0;
 
-  for (let c = 0; c < nc; c++) {
-    const dst = out[c];
-    const sv = outVoc ? outVoc[c] : null;
-    const si = outInst ? outInst[c] : null;
-    for (let i = 0; i < len; i++) {
-      let y = dst[i] * comp;
-      const ay = y < 0 ? -y : y;
-      let limG = 1.0;
-      if (ay > kneeStart) {
-        const excess = ay - kneeStart;
-        const span = Math.max(1e-6, safeCeil - kneeStart);
-        const soft = kneeStart + span * Math.tanh(excess / span);
-        limG = soft / ay;
-        y = y >= 0 ? soft : -soft;
-      }
-      dst[i] = clamp(y, -0.99, 0.99);
-      if (sv) sv[i] = clamp(sv[i] * comp * limG, -0.99, 0.99);
-      if (si) si[i] = clamp(si[i] * comp * limG, -0.99, 0.99);
+  for (let i = 0; i < len; i++) {
+    let pk = 0;
+    for (let c = 0; c < nc; c++) {
+      const a = Math.abs(out[c][i] * comp);
+      if (a > pk) pk = a;
+    }
+    const wantG = pk > knee ? (knee + span * Math.tanh((pk - knee) / span)) / pk : 1.0;
+    limEnv = wantG < limEnv
+      ? aLimAtk * limEnv + (1 - aLimAtk) * wantG
+      : aLimRel * limEnv + (1 - aLimRel) * wantG;
+    let g = comp * limEnv;
+    // Strictly monotonic final soft-saturation only if a fast impulse pokes past knee
+    const pkAfter = pk * limEnv;
+    if (pkAfter > knee) {
+      const softPk = knee + span * Math.tanh((pkAfter - knee) / span);
+      g *= softPk / pkAfter;
+    }
+    for (let c = 0; c < nc; c++) {
+      out[c][i] = clamp(out[c][i] * g, -0.95, 0.95);
+      if (outVoc) outVoc[c][i] = clamp(outVoc[c][i] * g, -0.95, 0.95);
+      if (outInst) outInst[c][i] = clamp(outInst[c][i] * g, -0.95, 0.95);
     }
   }
   stats.compGainDb = +(20 * Math.log10(comp)).toFixed(2);

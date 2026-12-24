@@ -97,7 +97,7 @@ function setBusy(on) {
 
 function ensureWorker() {
   if (state.worker) return state.worker;
-  const url = new URL('../workers/restoration-worker.mjs?v=107', import.meta.url);
+  const url = new URL('../workers/restoration-worker.mjs?v=108', import.meta.url);
   state.worker = new Worker(url, { type: 'module' });
   return state.worker;
 }

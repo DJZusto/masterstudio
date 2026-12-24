@@ -164,22 +164,22 @@ export function processStudioLife4StemDAW(origChannels, stems, sr, {
   const vSilk = Array.from({ length: nc }, mkBq);
   const vSideHp = mkBq();
 
-  const vHarmMix = clamp(0.15 * wet * p.vocal, 0, 0.25);
+  const vHarmMix = clamp(0.22 * wet * p.vocal, 0, 0.34);
   for (let c = 0; c < nc; c++) {
-    setPeak(vWarm[c], sr, 175, 1.15, clamp(1.35 * wet * p.vocal, 0, 2.2));
-    setPeak(vUnmud[c], sr, 305, 1.25, -clamp(2.2 * wet * p.vocal, 0, 3.3));
-    setPeak(vPres[c], sr, 2550, 0.95, clamp(3.4 * wet * p.vocal, 0, 4.9));
-    setPeak(vFizzDip[c], sr, 8200, 1.10, -clamp(1.6 * wet * p.defizz, 0, 2.8));
-    setBP(vExcBp[c], sr, 1550, 0.85);
-    setLP(vExcLp[c], sr, 4600, 0.707);
-    setHP(vDcHp[c], sr, 100, 0.707);
-    setBP(vBodyBp[c], sr, 1200, 0.65);
-    setBP(vSibBp[c], sr, 7100, 1.60);
-    setHiShelf(vSilk[c], sr, 14200, 0.78, clamp(2.1 * wet * p.vocal, 0, 3.2));
+    setPeak(vWarm[c], sr, 165, 1.15, clamp(1.0 * wet * p.vocal, 0, 1.7));
+    setPeak(vUnmud[c], sr, 300, 1.05, -clamp(3.4 * wet * p.vocal, 0, 4.8));
+    setPeak(vPres[c], sr, 3100, 0.78, clamp(5.2 * wet * p.vocal, 0, 7.2));
+    setPeak(vFizzDip[c], sr, 7400, 2.00, 0);
+    setBP(vExcBp[c], sr, 1800, 0.80);
+    setLP(vExcLp[c], sr, 5800, 0.707);
+    setHP(vDcHp[c], sr, 110, 0.707);
+    setBP(vBodyBp[c], sr, 1300, 0.65);
+    setBP(vSibBp[c], sr, 7200, 2.40);
+    setHiShelf(vSilk[c], sr, 7800, 0.65, clamp(6.6 * wet * p.vocal, 0, 8.8));
   }
   setHP(vSideHp, sr, 260, 0.707);
 
-  // --- BUS 2: DRUMS (Pure Isolated Kick/Snare 3-Band Transient Shaper + Cymbal De-Fizz) ---
+  // --- BUS 2: DRUMS (Pure Isolated Kick/Snare 3-Band Transient Shaper + Crisp Studio Overheads) ---
   const dBoxCut = Array.from({ length: nc }, mkBq);
   const dKickBody = Array.from({ length: nc }, mkBq);
   const dSnareLife = Array.from({ length: nc }, mkBq);
@@ -189,14 +189,14 @@ export function processStudioLife4StemDAW(origChannels, stems, sr, {
   const dFizzBp = Array.from({ length: nc }, mkBq);
   const dSilk = Array.from({ length: nc }, mkBq);
   for (let c = 0; c < nc; c++) {
-    setPeak(dBoxCut[c], sr, 380, 1.35, -clamp(2.1 * wet * p.drums, 0, 3.4));
-    setPeak(dKickBody[c], sr, 78, 0.95, clamp(1.3 * wet * p.drums, 0, 2.1));
-    setPeak(dSnareLife[c], sr, 2250, 1.00, clamp(1.8 * wet * p.drums, 0, 2.8));
-    setPeak(dCymDip[c], sr, 8500, 1.15, -clamp(1.7 * wet * p.defizz, 0, 3.0));
-    setLP(dLowLp[c], sr, 160, 0.7071);
+    setPeak(dBoxCut[c], sr, 360, 1.25, -clamp(3.2 * wet * p.drums, 0, 4.6));
+    setPeak(dKickBody[c], sr, 74, 0.90, clamp(2.6 * wet * p.drums, 0, 3.8));
+    setPeak(dSnareLife[c], sr, 2800, 0.85, clamp(4.2 * wet * p.drums, 0, 5.8));
+    setPeak(dCymDip[c], sr, 8400, 2.00, 0);
+    setLP(dLowLp[c], sr, 165, 0.7071);
     setHP(dHiHp[c], sr, 4200, 0.7071);
-    setBP(dFizzBp[c], sr, 8500, 1.50);
-    setHiShelf(dSilk[c], sr, 14600, 0.78, clamp(1.8 * wet * p.drums, 0, 2.8));
+    setBP(dFizzBp[c], sr, 8200, 2.20);
+    setHiShelf(dSilk[c], sr, 7800, 0.65, clamp(6.0 * wet * p.drums, 0, 8.2));
   }
 
   // --- BUS 3: BASS (Sub Mono Lock + 280 Hz De-Mud + Tight 2nd-Order Analog Harmonics) ---
@@ -206,17 +206,17 @@ export function processStudioLife4StemDAW(origChannels, stems, sr, {
   const bHarmLp = Array.from({ length: nc }, mkBq);
   const bHarmHp = Array.from({ length: nc }, mkBq);
   const bSideHp = mkBq();
-  const bHarmMix = clamp(0.22 * wet * p.bass, 0, 0.36);
+  const bHarmMix = clamp(0.32 * wet * p.bass, 0, 0.48);
   for (let c = 0; c < nc; c++) {
-    setPeak(bUnmud[c], sr, 280, 1.20, -clamp(2.0 * wet * p.bass, 0, 3.2));
-    setPeak(bPunch[c], sr, 76, 0.95, clamp(1.1 * wet * p.bass, 0, 1.9));
-    setBP(bSubBp[c], sr, 80, 1.10);
-    setLP(bHarmLp[c], sr, 900, 0.707); // Strictly <900 Hz — zero HF fizz!
-    setHP(bHarmHp[c], sr, 50, 0.707);
+    setPeak(bUnmud[c], sr, 280, 1.15, -clamp(3.2 * wet * p.bass, 0, 4.8));
+    setPeak(bPunch[c], sr, 72, 0.90, clamp(2.8 * wet * p.bass, 0, 4.2));
+    setBP(bSubBp[c], sr, 76, 1.10);
+    setLP(bHarmLp[c], sr, 950, 0.707);
+    setHP(bHarmHp[c], sr, 48, 0.707);
   }
   setHP(bSideHp, sr, 150, 0.707);
 
-  // --- BUS 4: OTHER (Piano/Guitar/Synth Vitality + Fog Cut + De-Fizz + 3D DAW Stage) ---
+  // --- BUS 4: OTHER (Piano/Guitar/Synth Vivid Openness + Bold Fog Cut + Wide 3D DAW Stage) ---
   const oUnmud = Array.from({ length: nc }, mkBq);
   const oVivid = Array.from({ length: nc }, mkBq);
   const oFizzDip = Array.from({ length: nc }, mkBq);
@@ -228,20 +228,20 @@ export function processStudioLife4StemDAW(origChannels, stems, sr, {
   const oSideMud = mkBq();
   const oSideWide = mkBq();
   const oSideFizz = mkBq();
-  const oHarmMix = clamp(0.13 * wet * p.other, 0, 0.22);
+  const oHarmMix = clamp(0.22 * wet * p.other, 0, 0.34);
   for (let c = 0; c < nc; c++) {
-    setPeak(oUnmud[c], sr, 295, 1.05, -clamp(2.6 * wet * p.other, 0, 3.9));
-    setPeak(oVivid[c], sr, 2150, 0.90, clamp(2.15 * wet * p.other, 0, 3.3));
-    setPeak(oFizzDip[c], sr, 8600, 1.05, -clamp(1.9 * wet * p.defizz, 0, 3.2));
-    setBP(oExcBp[c], sr, 1450, 0.85);
-    setLP(oExcLp[c], sr, 4200, 0.707);
+    setPeak(oUnmud[c], sr, 295, 0.98, -clamp(3.8 * wet * p.other, 0, 5.4));
+    setPeak(oVivid[c], sr, 2900, 0.75, clamp(4.5 * wet * p.other, 0, 6.4));
+    setPeak(oFizzDip[c], sr, 8400, 2.00, 0);
+    setBP(oExcBp[c], sr, 1700, 0.82);
+    setLP(oExcLp[c], sr, 5600, 0.707);
     setHP(oExcHp[c], sr, 170, 0.707);
-    setHiShelf(oSilk[c], sr, 14500, 0.78, clamp(1.7 * wet * p.other, 0, 2.7));
+    setHiShelf(oSilk[c], sr, 7800, 0.65, clamp(6.2 * wet * p.other, 0, 8.4));
   }
   setHP(oSideHp, sr, 130, 0.707);
-  setPeak(oSideMud, sr, 310, 1.1, -clamp(1.6 * wet * p.other, 0, 2.6));
-  setPeak(oSideWide, sr, 2300, 0.80, clamp(2.1 * wet * p.stage, 0, 3.0));
-  setPeak(oSideFizz, sr, 8500, 1.05, -clamp(1.9 * wet * p.defizz, 0, 3.2));
+  setPeak(oSideMud, sr, 300, 1.05, -clamp(2.0 * wet * p.other, 0, 3.0));
+  setPeak(oSideWide, sr, 2600, 0.80, clamp(1.35 * wet * p.stage, 0, 1.9));
+  setHiShelf(oSideFizz, sr, 8500, 0.75, clamp(1.25 * wet * p.stage, 0, 1.75));
 
   // Envelope coefficients (sample-rate invariant)
   const aLowF = Math.exp(-1 / (0.0016 * sr));
@@ -260,14 +260,14 @@ export function processStudioLife4StemDAW(origChannels, stems, sr, {
   let eDBody = 1e-6, eDFizz = 1e-6, gDeFizz = 1, gDLo = 1, gDMd = 1, gDHi = 1;
   let eOF = 1e-6, eOS = 1e-6, gOSnap = 1;
 
-  const maxDeEss = clamp(0.58 * wet * p.defizz, 0.24, 0.68);
-  const maxDeFizz = clamp(0.48 * wet * p.defizz, 0.18, 0.58);
-  const dLoMax = clamp(0.75 * wet * p.drums, 0, 1.15);
-  const dMdMax = clamp(0.85 * wet * p.drums, 0, 1.25);
-  const dHiMax = clamp(0.24 * wet * p.drums, 0, 0.38);
-  const tailCutMax = clamp(0.32 * wet * p.drums, 0, 0.44);
-  const oSnapMax = clamp(0.36 * wet * p.other, 0, 0.52);
-  const vSnapMax = clamp(0.26 * wet * p.vocal, 0, 0.40);
+  const maxDeEss = clamp(0.45 * wet * p.defizz, 0.18, 0.56);
+  const maxDeFizz = clamp(0.30 * wet * p.defizz, 0.12, 0.38);
+  const dLoMax = clamp(1.30 * wet * p.drums, 0, 1.85);
+  const dMdMax = clamp(1.50 * wet * p.drums, 0, 2.10);
+  const dHiMax = clamp(0.68 * wet * p.drums, 0, 0.98);
+  const tailCutMax = clamp(0.42 * wet * p.drums, 0, 0.54);
+  const oSnapMax = clamp(0.58 * wet * p.other, 0, 0.82);
+  const vSnapMax = clamp(0.44 * wet * p.vocal, 0, 0.62);
 
   let origSq = 0, origPk = 0, outSq = 0;
   let peakSnapLin = 1, minDeEssLin = 1, minDeFizzLin = 1;
@@ -305,8 +305,8 @@ export function processStudioLife4StemDAW(origChannels, stems, sr, {
     eVBody = aBody * eVBody + (1 - aBody) * (vCoreAbs + 0.35 * vAbs);
     eVSib = (vSibAbs > eVSib ? aSibF : aSibR) * eVSib + (1 - (vSibAbs > eVSib ? aSibF : aSibR)) * vSibAbs;
     const sibFrac = eVSib / (eVBody + 1e-5);
-    const isSib = eVSib > 0.0020 && sibFrac > 0.155;
-    const tDeEss = isSib ? 1.0 - clamp((sibFrac - 0.155) * 2.2 * wet * p.defizz, 0, maxDeEss) : 1.0;
+    const isSib = eVSib > 0.0030 && sibFrac > 0.23;
+    const tDeEss = isSib ? 1.0 - clamp((sibFrac - 0.23) * 1.9 * wet * p.defizz, 0, maxDeEss) : 1.0;
     gDeEss = aSm * gDeEss + (1 - aSm) * tDeEss;
     if (gDeEss < minDeEssLin) minDeEssLin = gDeEss;
 
@@ -358,8 +358,8 @@ export function processStudioLife4StemDAW(origChannels, stems, sr, {
     eDBody = aBody * eDBody + (1 - aBody) * dFullA;
     eDFizz = aBody * eDFizz + (1 - aBody) * dfA;
     const fzFrac = eDFizz / (eDBody + 1e-5);
-    const isSteadyFz = eDFizz > 0.0020 && fzFrac > 0.16 && rDH < 1.24;
-    const tDFz = isSteadyFz ? 1.0 - clamp((fzFrac - 0.16) * 2.0 * wet * p.defizz, 0, maxDeFizz) : 1.0;
+    const isSteadyFz = eDFizz > 0.0032 && fzFrac > 0.27 && rDH < 1.18;
+    const tDFz = isSteadyFz ? 1.0 - clamp((fzFrac - 0.27) * 1.6 * wet * p.defizz, 0, maxDeFizz) : 1.0;
     gDeFizz = aSm * gDeFizz + (1 - aSm) * tDFz;
     if (gDeFizz < minDeFizzLin) minDeFizzLin = gDeFizz;
 
@@ -441,32 +441,39 @@ export function processStudioLife4StemDAW(origChannels, stems, sr, {
   stats.peakDeEssCutDb = +(-20 * Math.log10(Math.max(0.1, minDeEssLin))).toFixed(2);
   stats.peakDeFizzCutDb = +(-20 * Math.log10(Math.max(0.1, minDeFizzLin))).toFixed(2);
 
-  // Exact loudness-neutral RMS alignment + clean pre-mastering headroom (<= -1.2 dBTP)
+  // Exact loudness-neutral RMS alignment + smooth gain-envelope + strictly curved soft-knee (ZERO clipping!)
   const origRms = Math.sqrt(origSq / Math.max(1, len * nc));
   const outRms = Math.sqrt(outSq / Math.max(1, len * nc));
   const comp = clamp(origRms / Math.max(1e-12, outRms), dbToLin(-4.5), dbToLin(3.5));
-  const safeCeil = Math.min(0.87, Math.max(origPk * 1.005, 0.84));
-  const kneeStart = safeCeil * 0.90;
+  const safeCeil = Math.min(0.87, Math.max(origPk * 1.02, 0.82));
+  const knee = safeCeil * 0.78;
+  const span = Math.max(1e-6, safeCeil - knee);
+  const aLimAtk = Math.exp(-1 / (0.0012 * sr));
+  const aLimRel = Math.exp(-1 / (0.055 * sr));
+  let limEnv = 1.0;
 
-  for (let c = 0; c < nc; c++) {
-    const m = outMix[c], v = outV[c], d = outD[c], b = outB[c], o = outO[c];
-    for (let i = 0; i < len; i++) {
-      let y = m[i] * comp;
-      const ay = y < 0 ? -y : y;
-      let limG = 1.0;
-      if (ay > kneeStart) {
-        const excess = ay - kneeStart;
-        const span = Math.max(1e-6, safeCeil - kneeStart);
-        const soft = kneeStart + span * Math.tanh(excess / span);
-        limG = soft / ay;
-        y = y >= 0 ? soft : -soft;
-      }
-      const g = comp * limG;
-      m[i] = clamp(y, -0.99, 0.99);
-      v[i] = clamp(v[i] * g, -0.99, 0.99);
-      d[i] = clamp(d[i] * g, -0.99, 0.99);
-      b[i] = clamp(b[i] * g, -0.99, 0.99);
-      o[i] = clamp(o[i] * g, -0.99, 0.99);
+  for (let i = 0; i < len; i++) {
+    let pk = 0;
+    for (let c = 0; c < nc; c++) {
+      const a = Math.abs(outMix[c][i] * comp);
+      if (a > pk) pk = a;
+    }
+    const wantG = pk > knee ? (knee + span * Math.tanh((pk - knee) / span)) / pk : 1.0;
+    limEnv = wantG < limEnv
+      ? aLimAtk * limEnv + (1 - aLimAtk) * wantG
+      : aLimRel * limEnv + (1 - aLimRel) * wantG;
+    let g = comp * limEnv;
+    const pkAfter = pk * limEnv;
+    if (pkAfter > knee) {
+      const softPk = knee + span * Math.tanh((pkAfter - knee) / span);
+      g *= softPk / pkAfter;
+    }
+    for (let c = 0; c < nc; c++) {
+      outMix[c][i] = clamp(outMix[c][i] * g, -0.95, 0.95);
+      outV[c][i] = clamp(outV[c][i] * g, -0.95, 0.95);
+      outD[c][i] = clamp(outD[c][i] * g, -0.95, 0.95);
+      outB[c][i] = clamp(outB[c][i] * g, -0.95, 0.95);
+      outO[c][i] = clamp(outO[c][i] * g, -0.95, 0.95);
     }
   }
   stats.compGainDb = +(20 * Math.log10(comp)).toFixed(2);

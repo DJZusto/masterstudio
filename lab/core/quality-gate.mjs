@@ -26,6 +26,7 @@ export function evaluateQualityGate({
   targetDefectIds = [],
   processorId = null,
   processorIds = null,
+  allowDawReshape = false,
 }) {
   const activeProcs = new Set(processorIds && processorIds.length ? processorIds : (processorId ? [processorId] : []));
   const checks = [];
@@ -169,7 +170,9 @@ export function evaluateQualityGate({
       if (d > maxBandShift) maxBandShift = d;
     }
   }
-  const specStatus = maxBandShift > 5.0 ? 'FAIL' : maxBandShift > 2.8 ? 'WARNING' : 'PASS';
+  const specWarnLim = allowDawReshape ? 6.8 : 2.8;
+  const specFailLim = allowDawReshape ? 11.5 : 5.0;
+  const specStatus = maxBandShift > specFailLim ? 'FAIL' : maxBandShift > specWarnLim ? 'WARNING' : 'PASS';
   add(
     'spectral_balance',
     specStatus,

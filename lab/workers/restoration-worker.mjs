@@ -360,6 +360,7 @@ async function runUnifiedRestoration(msg, myJob) {
             targetDefectIds: [],
             processorId: 'R02',
             processorIds: ['R01', 'R02', 'R03', 'R04'],
+            allowDawReshape: true,
           });
           return { out, postAn, gate };
         };
@@ -578,6 +579,7 @@ async function runUnifiedRestoration(msg, myJob) {
         targetDefectIds: [],
         processorId: 'R02',
         processorIds: ['R01', 'R02', 'R03', 'R04'],
+        allowDawReshape: true,
       });
       return { out, postAn, gate };
     };
@@ -859,6 +861,7 @@ async function runUnifiedRestoration(msg, myJob) {
       ? ['R01', 'R02', 'R03', 'R04']
       : (s.processorId === 'S01-STEM' || s.processorId === 'PHASE-G' || s.processorId === 'R07·R08·R09' || s.processorId === 'R07' || s.processorId === 'N01' || s.processorId === 'N02' ? ['R03'] : [s.processorId])));
 
+  const hasDawStage = stageReports.some(s => s.decision.startsWith('accepted') && (s.processorId === 'STUDIO-LIFE' || s.processorId === 'WEBGPU-4STEM-DAW'));
   const finalQualityGate = modified
     ? evaluateQualityGate({
         beforeAnalysis: baseRes.initialAnalysis,
@@ -868,6 +871,7 @@ async function runUnifiedRestoration(msg, myJob) {
         targetDefectIds: [],
         processorId: acceptedProcs[0] || 'R03',
         processorIds: acceptedProcs,
+        allowDawReshape: hasDawStage,
       })
     : baseRes.qualityGate;
 

@@ -555,8 +555,8 @@ export function processStemSeparatedRestoration(channels, sr, {
       const sibRatio = Math.sqrt((vocSibEnv + eps) / (vocSibBase + eps));
       const sibShare = frameVocSibPow / (frameVocPow + eps);
       let targetDeEssDb = 0;
-      if (sibRatio > 1.12 && sibShare > 0.011) {
-        targetDeEssDb = clamp(wet * clamp((sibRatio - 1.12) * 2.4, 0.2, 1) * 7.2 * prof.deess, 0, 12.0);
+      if (sibRatio > 1.38 && sibShare > 0.022) {
+        targetDeEssDb = clamp(wet * clamp((sibRatio - 1.38) * 1.8, 0.15, 1) * 4.5 * prof.deess, 0, 6.2);
         stats.vocalDeEssFrames++;
         if (targetDeEssDb > stats.peakVocalDeEssDb) stats.peakVocalDeEssDb = +targetDeEssDb.toFixed(2);
       }
@@ -630,19 +630,19 @@ export function processStemSeparatedRestoration(channels, sr, {
       }
     }
 
-    // I3: Harmonic-Stem HPSS HF Metallic Wash + Diffuse Reverb Cloud Cleanup (1.2–14.5 kHz, smooth anti-MNI)
+    // I3: Harmonic-Stem HPSS Extreme Diffuse Haze Cleanup ONLY (preserves crisp cymbals, hi-hats & studio air!)
     const kCloudLo = Math.max(kVocMudHi + 1, Math.round(1200 / step));
     for (let k = kCloudLo; k <= kHazeHi; k++) {
       const instFrac = 1.0 - vocMask[k];
       if (instFrac < 0.15 || p[k] < floor * 2) continue;
       const isHf = k >= kHazeLo;
-      const diffuseScore = clamp(((isHf ? 2.15 : 1.75) - harmRatio[k]) / 1.45, 0, 1);
-      if (diffuseScore > 0.14) {
+      const diffuseScore = clamp(((isHf ? 1.18 : 1.35) - harmRatio[k]) / 0.95, 0, 1);
+      if (diffuseScore > 0.22) {
         let edge = 1.0;
         if (k - kCloudLo < 6) edge = (k - kCloudLo + 1) / 7;
         else if (kHazeHi - k < 6) edge = (kHazeHi - k + 1) / 7;
-        const baseDb = isHf ? 7.8 * prof.haze : 3.6 * prof.wpe;
-        const cutDb = clamp(wet * edge * diffuseScore * baseDb, 0, isHf ? 12.5 : 6.5);
+        const baseDb = isHf ? 2.4 * prof.haze : 2.2 * prof.wpe;
+        const cutDb = clamp(wet * edge * diffuseScore * baseDb, 0, isHf ? 3.8 : 3.6);
         const g = dbToLin(-cutDb) - 1;
         if (g < instGainRaw[k]) {
           instGainRaw[k] = g;
