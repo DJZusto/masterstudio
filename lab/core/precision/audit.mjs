@@ -250,8 +250,14 @@ export function auditRestoration(baseSnap, candSnap, opts = {}) {
   const p = preservation(baseSnap.channels, candSnap.channels, sr);
   const isPreEchoOnly = processorIds.length > 0 && processorIds.every((id) => id === 'RL08-PREECHO');
   const isSurgicalHfCut = processorIds.length > 0 && processorIds.every((id) => id === 'RL08-TAIL' || id === 'RL08-PREECHO');
+  const isSurgicalAm = processorIds.length > 0 && processorIds.every((id) => id === 'RL08-AM');
   const isSurgicalHfTarget = isSurgicalHfCut || (processorIds.length > 0 && processorIds.every((id) => id === 'RL08-COMB'));
-  const tonalCheck = isSurgicalHfTarget ? bandTonalError(baseSnap.channels, candSnap.channels, sr, 2500) : { tone95: p.tone95, maxTone: p.maxTone };
+  // RL08-AM operates strictly >= 3.7 kHz via synchronous lock-in demodulation; protect full vocal F1-F3 body up to 3.2 kHz
+  const tonalCheck = isSurgicalAm
+    ? bandTonalError(baseSnap.channels, candSnap.channels, sr, 3200)
+    : isSurgicalHfTarget
+      ? bandTonalError(baseSnap.channels, candSnap.channels, sr, 2500)
+      : { tone95: p.tone95, maxTone: p.maxTone };
   const attackCheck = isPreEchoOnly ? bodyAttackError(baseSnap.channels, candSnap.channels, sr) : { attack95: p.attack95, maxAttack: p.maxAttack };
   if (tonalCheck.tone95 > 0.55 || tonalCheck.maxTone > 2.2) issues.push('tonal-damage');
   if (attackCheck.attack95 > 0.45 || attackCheck.maxAttack > 0.75) issues.push('transient-damage');

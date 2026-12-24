@@ -1,6 +1,7 @@
 // RL-07E. Read-only review evidence. These rules cannot infer artistic intent.
 import {bassFrames} from './bass.mjs'
 import {upperFrames} from './upper.mjs'
+import {Biquad,rbj} from '../dsp-math.mjs'
 
 // Veto brief rises of energy or brightness (pick, kick, cymbal). Never alter audio.
 function attacks(x,sr){
@@ -15,6 +16,23 @@ function attacks(x,sr){
   }
   if(p>2.8*env+n*1e-4||d>5*edge+n*1e-5)bins.fill(1,Math.max(0,i-2),i+6)
   env=Math.max(p,env*.8);edge=Math.max(d,edge*.8)
+ }
+ return t=>bins[Math.floor(t*sr/n)]
+}
+// Low-band-only onset veto (<320 Hz) for bass so busy-mix hi-hats/cymbals don't blind bass distortion scans
+function lowAttacks(x,sr){
+ const lp=new Biquad(rbj('lp',320,Math.SQRT1_2,0,sr))
+ const n=Math.round(sr*.01)
+ const bins=new Uint8Array(Math.ceil(x.length/n))
+ let env=0
+ for(let i=0;i<bins.length;i++){
+  let p=0
+  for(let j=i*n;j<Math.min(x.length,(i+1)*n);j++){
+   const z=lp.step(x[j])
+   p+=z*z
+  }
+  if(p>3.2*env+n*1e-4)bins.fill(1,Math.max(0,i-1),i+4)
+  env=Math.max(p,env*.82)
  }
  return t=>bins[Math.floor(t*sr/n)]
 }
@@ -70,11 +88,11 @@ function identify(rows,channel,band,onset){
  const score=low?r=>Math.sqrt(r.h3*r.h4)*r.c3*r.c4*r.amp:
   r=>r.hi*r.air*r.rms*10**(r.airdb/20)
  const candidates=rows.filter(r=>valid(r)&&like(r)&&!onset(r.t))
- const runs=groups(candidates,.035).filter(g=>g.length>=4)
+ const runs=groups(candidates,low?.065:.045).filter(g=>g.length>=(low?3:4))
  const found=[]
  for(const segment of groups(runs.flat(),.79)){
   const a=segment[0].t,b=segment.at(-1).t
-  if(b-a<.20||b-a>5||segment.length<9||segment.length*.02<.15*(b-a))continue
+  if(b-a<(low?.095:.20)||b-a>5||segment.length<(low?6:9)||segment.length*.02<.15*(b-a))continue
   if(!context(rows,a,b,valid,like,background))continue
   const best=segment.reduce((p,q)=>score(p)>score(q)?p:q)
   if(!low&&best.airdb<-79)continue
@@ -91,7 +109,8 @@ export function scanHarmonics(channels,sr){
  for(const [channel,x] of channels.entries()){
   if(x.length<sr*1.5)continue
   const onset=attacks(x,sr)
-  results.push(...identify(bassFrames(x,sr),channel,'low',onset))
+  const lowOnset=lowAttacks(x,sr)
+  results.push(...identify(bassFrames(x,sr),channel,'low',lowOnset))
   if(sr>=40000)results.push(...identify(upperFrames(x,sr),channel,'upper',onset))
  }
  return results

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MASTER STUDIO® RESTORATION LAB · BETA V0.6</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0e14'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='18' fill='%23e8b856'%3ES%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="./lab.css?v=067">
+<link rel="stylesheet" href="./lab.css?v=068">
 </head>
 <body>
 
@@ -160,12 +160,18 @@
             <button type="button" data-tier="active" aria-pressed="false">적극 복원+AI</button>
           </div>
 
-          <!-- PHASE D Stem-Separated Restoration Toggle -->
+          <!-- PHASE D-2 3-Stem Restoration Toggle + 4 Purpose Focus Presets -->
           <label class="rl-stem-tog" for="chkStemMode">
             <input type="checkbox" id="chkStemMode" checked>
-            <span class="rl-stem-txt"><b>보컬·반주 스템 분리 복원</b><small>보컬 거침·치찰 정리 + 반주 마스킹 포켓 (잔차 100% 보존)</small></span>
-            <span class="rl-cta-badge">PHASE D</span>
+            <span class="rl-stem-txt"><b>3-스템 분리 + 보컬 WPE 잔향 제거</b><small>보컬·드럼·반주 독립 복원 (잔차 100% 보존)</small></span>
+            <span class="rl-cta-badge">PHASE D-2</span>
           </label>
+          <div class="rl-focus-grid" role="group" aria-label="복원 목적 선택" id="focusSeg">
+            <button type="button" data-focus="balanced" aria-pressed="true">균형 복원</button>
+            <button type="button" data-focus="vocal_clean" aria-pressed="false">보컬 쇳소리·치찰</button>
+            <button type="button" data-focus="dereverb" aria-pressed="false">플라스틱 잔향 제거</button>
+            <button type="button" data-focus="punch_clear" aria-pressed="false">먹먹함·타격 살리기</button>
+          </div>
 
           <!-- Clear Primary Action Stack + 5s Fast Highlight Preview -->
           <div class="rl-cta-stack">
@@ -282,7 +288,9 @@
             <div class="lab-seg" role="group" aria-label="비교 소스 선택" id="abGroup">
               <button type="button" data-src="A" aria-pressed="true" disabled>A 원본</button>
               <button type="button" data-src="B" aria-pressed="false" disabled>B 복원본</button>
-              <button type="button" data-src="DIFF" aria-pressed="false" disabled>Δ 차이만 듣기</button>
+              <button type="button" data-src="DIFF" aria-pressed="false" disabled>Δ 차이만</button>
+              <button type="button" data-src="VOC" aria-pressed="false" disabled>🎤 보컬만</button>
+              <button type="button" data-src="INST" aria-pressed="false" disabled>🎸 반주만</button>
               <button type="button" data-src="C" aria-pressed="false" disabled>C 마스터</button>
               <button type="button" data-src="D" aria-pressed="false" disabled>D 복원+마스터</button>
             </div>
@@ -453,6 +461,6 @@
     </footer>
   </div>
 </div>
-<script type="module" src="./lab.js?v=067"></script>
+<script type="module" src="./lab.js?v=068"></script>
 </body>
 </html>

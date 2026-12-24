@@ -21,11 +21,21 @@ export function upperFrames(x,sr){
   for(let i=0;i<n;i++)u[i]-=3*p/n*a[i]
   fftInPlace(a,b,false);fftInPlace(u,v,false)
   for(const [name,lo,hi] of bands){
-   let pp=0,qq=0,pq=0
-   for(let i=Math.ceil(lo*n/sr);i<Math.min(n/2,hi*n/sr);i++){
-    pp+=a[i]*a[i]+b[i]*b[i];qq+=u[i]*u[i]+v[i]*v[i];pq+=a[i]*u[i]+b[i]*v[i]
+   const k0=Math.ceil(lo*n/sr),k1=Math.min(n/2,Math.floor(hi*n/sr))
+   let pp=0,qq=0,pq=0,qSum=0,cnt=0
+   for(let i=k0;i<k1;i++){
+    pp+=a[i]*a[i]+b[i]*b[i]
+    const q2=u[i]*u[i]+v[i]*v[i]
+    qSum+=q2;cnt++
    }
-   r[name]=pq/Math.sqrt(pp*qq+1e-30)
+   const qGate=name==='mid'?0:(qSum/Math.max(1,cnt))*.35
+   let ppW=0
+   for(let i=k0;i<k1;i++){
+    const q2=u[i]*u[i]+v[i]*v[i]
+    if(q2<qGate)continue
+    ppW+=a[i]*a[i]+b[i]*b[i];qq+=q2;pq+=a[i]*u[i]+b[i]*v[i]
+   }
+   r[name]=pq/Math.sqrt(ppW*qq+1e-30)
    r[name+'db']=10*Math.log10(pp/(n*p)+1e-20)
   }
  }

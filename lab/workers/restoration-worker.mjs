@@ -239,6 +239,7 @@ async function runUnifiedRestoration(msg, myJob) {
   const { id, channels, sampleRate, label, options = {} } = msg;
   const tier = options.tier === 'conservative' ? 'conservative' : options.tier === 'active' ? 'active' : 'standard';
   const stemMode = options.stemMode !== false; // PHASE D default ON for standard/active
+  const focus = options.focus || 'balanced';
 
   // Step 1: Causal DSP orchestrator (fixes high-confidence clipping, phase/delay, comb, hum/hiss first)
   const baseRes = orchestrateRestoration(
@@ -264,6 +265,8 @@ async function runUnifiedRestoration(msg, myJob) {
   const stageReports = [...baseRes.stageReports];
   let precisionRepair = null;
   let stemStats = null;
+  let vocalChannels = null;
+  let instChannels = null;
   let r07Stats = null;
   let neuralStats = null;
   let vocalStats = null;
@@ -303,13 +306,12 @@ async function runUnifiedRestoration(msg, myJob) {
     }
   }
 
-  // Step 3A (PHASE D): Stereo Phase-Coherent + HPSS Stem-Separated Independent Restoration (Vocal / Inst)
+  // Step 3A (PHASE D-2): 3-Stem Lossless Restoration + Vocal-Only WPE-Lite Dereverb
   if (stemMode && myJob === activeJobId) {
-    self.postMessage({ type: 'progress', id, stage: 'PHASE D · 보컬/반주 스템 분리 복원 (S01)', pct: 50 });
+    self.postMessage({ type: 'progress', id, stage: 'PHASE D-2 · 3-스템 분리 + 보컬 WPE 디리버브', pct: 50 });
     const preSCh = curChannels.map(c => c.slice());
-    const preSAn = curAnalysis;
     const tryStem = (str) => {
-      const out = processStemSeparatedRestoration(preSCh, sampleRate, { tier, strength: str });
+      const out = processStemSeparatedRestoration(preSCh, sampleRate, { tier, focus, strength: str, returnStems: true });
       if (!out.applied) return { out, postAn: null, gate: null };
       const postAn = analyzeAudio({ channels: out.channels, sampleRate, label: `${label || 'track'}_S01` });
       const gate = evaluateQualityGate({
@@ -340,13 +342,15 @@ async function runUnifiedRestoration(msg, myJob) {
         });
       } else {
         curChannels = sAtt.out.channels;
+        vocalChannels = sAtt.out.vocalChannels || null;
+        instChannels = sAtt.out.instChannels || null;
         curAnalysis = sAtt.postAn;
         curDetection = detectDefects(curAnalysis);
         modified = true;
         const st = stemStats;
         stageReports.push({
           processorId: 'S01-STEM',
-          targetDefectIds: ['VOCAL', 'INST'],
+          targetDefectIds: ['VOCAL', 'PERC', 'HARM'],
           requestedStrength: 1.0,
           effectiveStrength: sRetried ? 0.55 : 1.0,
           retried: sRetried,
@@ -354,11 +358,11 @@ async function runUnifiedRestoration(msg, myJob) {
           gateStatus: sAtt.gate.status,
           gateChecks: sAtt.gate.checks,
           targetImprovements: [{
-            defectId: '보컬·반주 분리',
+            defectId: `3-스템(${st.focus})`,
             improved: true,
-            metric: `보컬 점유 ${st.meanVocalMaskPct}%`,
+            metric: `보컬 ${st.meanVocalMaskPct}% · WPE -${st.meanWpeSubDb}dB`,
             before: `보컬 거침 -${st.peakVocalHarshCutDb}dB · 치찰 -${st.peakVocalDeEssDb}dB`,
-            after: `반주 포켓 -${st.peakInstPocketDb}dB · 에어 ${st.vocalAirBins}빈 · 타격보호`,
+            after: `반주 포켓 -${st.peakInstPocketDb}dB · 타격 ${st.percPunchBins}빈`,
           }],
           stats: stemStats,
           warnings: [],
@@ -600,11 +604,11 @@ async function runUnifiedRestoration(msg, myJob) {
 
   // Build plain-Korean audible summary
   if (modified && stemStats) {
-    const tierKo = tier === 'active' ? '적극 보컬·반주 분리 복원' : '표준 보컬·반주 분리 복원';
+    const focusKo = { balanced: '균형 복원', vocal_clean: '보컬 쇳소리·치찰 집중', dereverb: '플라스틱 잔향 제거', punch_clear: '먹먹함·타격 살리기' }[stemStats.focus] || '균형 복원';
     const mniVal = finalQualityGate?.musicalNoise?.mni ?? 0;
     const dLufs = (curAnalysis.analysis.dynamics.integratedLufs - baseRes.initialAnalysis.analysis.dynamics.integratedLufs).toFixed(2);
     finalQualityGate.summary =
-      `${tierKo} 완료 (보컬 분리 ${stemStats.meanVocalMaskPct}%): 보컬 거침 최대 -${stemStats.peakVocalHarshCutDb}dB · 치찰 -${stemStats.peakVocalDeEssDb}dB · 반주 보컬포켓 -${stemStats.peakInstPocketDb}dB · 타격 보호 적용 (ΔLUFS ${dLufs} LU, MNI ${mniVal}). 상단 [Δ 차이만 듣기]로 정리된 성분을 바로 확인해 보세요.`;
+      `3-스템 분리 복원(${focusKo}) 완료: 보컬 WPE 잔향 -${stemStats.meanWpeSubDb}dB · 거침 -${stemStats.peakVocalHarshCutDb}dB · 치찰 -${stemStats.peakVocalDeEssDb}dB · 반주 포켓 -${stemStats.peakInstPocketDb}dB (ΔLUFS ${dLufs} LU, MNI ${mniVal}). 상단 [🎤 보컬만] / [🎸 반주만] / [Δ 차이만]으로 바로 비교해 보세요.`;
   } else if (modified && r07Stats) {
     const tierKo = tier === 'active' ? '적극 복원 + AI (PHASE A-3)' : '표준 AI 정리 (PHASE A-3)';
     const mniVal = finalQualityGate?.musicalNoise?.mni ?? 0;
@@ -619,10 +623,13 @@ async function runUnifiedRestoration(msg, myJob) {
     mode: `unified_${tier}${stemMode ? '_stem' : ''}`,
     tier,
     stemMode,
+    focus,
     finalAnalysis: curAnalysis,
     finalDetection: curDetection,
     qualityGate: finalQualityGate,
     channels: curChannels,
+    vocalChannels,
+    instChannels,
     stageReports,
     precisionRepair,
     stemStats,
@@ -656,11 +663,19 @@ if (typeof self !== 'undefined') {
         const src = msg.channels.map(x => x.subarray(begin, Math.min(x.length, at + sel.channels[0].length + 4 * hop)));
         const out = processStemSeparatedRestoration(src, msg.sampleRate, {
           tier: msg.options?.tier || 'standard',
+          focus: msg.options?.focus || 'balanced',
           sampleOffset: begin,
+          returnStems: true,
         });
-        const clipped = out.channels.map(x => x.slice(at - begin, at - begin + sel.channels[0].length));
+        const clipLen = sel.channels[0].length;
+        const clip = arr => arr ? arr.map(x => x.slice(at - begin, at - begin + clipLen)) : null;
+        const clipped = clip(out.channels);
+        const clippedVoc = clip(out.vocalChannels);
+        const clippedInst = clip(out.instChannels);
         const result = {
           channels: clipped,
+          vocalChannels: clippedVoc,
+          instChannels: clippedInst,
           modified: out.applied,
           preview: true,
           stemMode: true,
@@ -668,7 +683,12 @@ if (typeof self !== 'undefined') {
           stats: out.stats,
           timingMs: +(performance.now() - tPrev).toFixed(1),
         };
-        self.postMessage({ type: 'done', id, result }, result.channels.map(x => x.buffer));
+        const tr = [
+          ...clipped.map(x => x.buffer),
+          ...(clippedVoc ? clippedVoc.map(x => x.buffer) : []),
+          ...(clippedInst ? clippedInst.map(x => x.buffer) : []),
+        ];
+        self.postMessage({ type: 'done', id, result }, tr);
       } else if (cmd === 'preview_phase_a' || cmd === 'restore_phase_a') {
         const {runPhaseA} = await import('../core/phase-a.mjs');
         if (myJob !== activeJobId) return;
@@ -781,9 +801,11 @@ if (typeof self !== 'undefined') {
       } else if (cmd === 'restore_unified') {
         const result = await runUnifiedRestoration(msg, myJob);
         if (!result || myJob !== activeJobId) return;
-        const transfers = Array.isArray(result.channels)
-          ? result.channels.map(ch => ch.buffer)
-          : [];
+        const transfers = [
+          ...(Array.isArray(result.channels) ? result.channels.map(ch => ch.buffer) : []),
+          ...(Array.isArray(result.vocalChannels) ? result.vocalChannels.map(ch => ch.buffer) : []),
+          ...(Array.isArray(result.instChannels) ? result.instChannels.map(ch => ch.buffer) : []),
+        ];
         self.postMessage({ type: 'done', id, result }, transfers);
       } else if (cmd === 'restore') {
         const result = orchestrateRestoration(

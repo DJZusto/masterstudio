@@ -2034,6 +2034,42 @@ canvas {
   border-color: #2c6d73;
   flex: none;
 }
+.rl-focus-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 9px;
+}
+.rl-focus-grid button {
+  padding: 6px 8px;
+  border-radius: 4px;
+  border: 1px solid #242b38;
+  background: linear-gradient(180deg, #1b1f28 0%, #12151c 100%);
+  color: #bfc6d4;
+  font: 700 11px/1.2 var(--ms-font);
+  cursor: pointer;
+  text-align: center;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .08);
+  transition: background .12s, border-color .12s, color .12s;
+}
+.rl-focus-grid button:hover { color: #f4f1ea; border-color: #3a455a; }
+.rl-focus-grid button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #123339 0%, #0a1f24 100%);
+  border-color: #38a39b;
+  color: var(--rl-teal-hi);
+  box-shadow: inset 0 1px rgba(142, 242, 232, .22), 0 0 8px rgba(79, 209, 197, .16);
+}
+.lab-seg button[data-src="VOC"][aria-pressed="true"],
+.lab-seg button[data-src="INST"][aria-pressed="true"] {
+  background: linear-gradient(180deg, #11343a 0%, #091f24 100%);
+  border-color: #37a098;
+  color: var(--rl-teal-hi);
+}
+.lab-seg button[data-src="VOC"][aria-pressed="true"]::before,
+.lab-seg button[data-src="INST"][aria-pressed="true"]::before {
+  background: var(--rl-teal-hi);
+  box-shadow: 0 0 8px rgba(120, 245, 232, .85);
+}
 
 .rl-cta-stack {
   display: flex;

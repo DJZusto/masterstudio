@@ -84,40 +84,110 @@ function applyLocalized(channels, sr, startSec, endSec, fadeSec, padSec, fn) {
   return { applied: true, maskRange: [i0, i1], channels: out };
 }
 
-// 1. Localized HF Metallic AM Shimmer / Ring-Mod Demodulation (targets metallic-am)
+// 1. RL-08D Formant-Guarded Synchronous Quadrature Lock-In AM Demodulator (targets metallic-am)
+// Locks strictly onto the detected artificial AM modulation rate (modHz) in log-envelope domain so
+// vocal syllables, musical formants (<3.8 kHz), and aperiodic drum/hi-hat hits remain untouched!
 export function repairMetallicAm(channels, sr, event, strength = 1.0) {
   const s = clamp(strength, 0.1, 1.0);
   const startSec = Math.max(0, (event.firstSec ?? event.startSec) - 0.18);
   const endSec = Math.min(channels[0].length / sr, (event.lastSec ?? event.endSec) + 0.18);
-  const modHz = clamp(event.modHz || 31, 16, 75);
+  const modHzHint = clamp(event.modHz || 31, 16, 75);
 
   return applyLocalized(channels, sr, startSec, endSec, 0.035, 0.06, (sub) => {
     const n = sub[0].length;
-    const hf = sub.map((x) => zeroPhaseBandpass(x, sr, 3200, Math.min(10500, sr * 0.42), 0.001));
-    const env = new Float32Array(n);
+    const hf = sub.map((x) => zeroPhaseBandpass(x, sr, 3700, Math.min(10800, sr * 0.43), 0.0012));
+
+    // Downsampled RMS envelope (~250 Hz -> Nyquist 125 Hz, clean for 16-75 Hz AM lock-in)
+    const hop = Math.max(1, Math.round(sr * 0.004));
+    const rate = sr / hop;
+    const nF = Math.max(16, Math.floor(n / hop));
+    const eH = new Float64Array(nF);
+    for (let f = 0; f < nF; f++) {
+      let sh = 0;
+      const base = f * hop;
+      const lim = Math.min(n, base + hop);
+      for (let c = 0; c < sub.length; c++) {
+        const h = hf[c];
+        for (let i = base; i < lim; i++) sh += h[i] * h[i];
+      }
+      eH[f] = Math.sqrt(sh / Math.max(1, (lim - base) * sub.length));
+    }
+
+    // Detrended log-envelope: multiplicative AM (1 + m cos(wt)) becomes pure additive m cos(wt)
+    const lH = new Float64Array(nF);
+    for (let f = 0; f < nF; f++) lH[f] = Math.log(eH[f] + 1.2e-4);
+    const dH = new Float64Array(nF);
+    const R = Math.max(3, Math.round(0.028 * rate));
+    for (let f = 0; f < nF; f++) {
+      let sum = 0, cnt = 0;
+      const a0 = Math.max(0, f - R), a1 = Math.min(nF - 1, f + R);
+      for (let k = a0; k <= a1; k++) { sum += lH[k]; cnt++; }
+      dH[f] = lH[f] - sum / cnt;
+    }
+
+    // Fine-lock modulation frequency around modHzHint (+-2.0 Hz in 0.25 Hz steps)
+    let bestF = modHzHint;
+    let bestMag = -1;
+    for (let df = -2.0; df <= 2.001; df += 0.25) {
+      const fTry = clamp(modHzHint + df, 15, 78);
+      const w = (2 * Math.PI * fTry) / rate;
+      let re = 0, im = 0;
+      for (let f = 0; f < nF; f++) {
+        const v = dH[f];
+        re += v * Math.cos(w * f);
+        im += v * Math.sin(w * f);
+      }
+      const mag = re * re + im * im;
+      if (mag > bestMag) { bestMag = mag; bestF = fTry; }
+    }
+
+    // Synchronous quadrature lock-in demodulator: tracks ONLY periodic bestF AM depth & phase
+    const wLock = (2 * Math.PI * bestF) / rate;
+    const cProd = new Float64Array(nF);
+    const sProd = new Float64Array(nF);
+    for (let f = 0; f < nF; f++) {
+      const v = 2 * dH[f];
+      cProd[f] = v * Math.cos(wLock * f);
+      sProd[f] = v * Math.sin(wLock * f);
+    }
+    const lockAlpha = 1 / Math.max(4, rate * 0.085);
+    smoothZeroPhase(cProd, lockAlpha);
+    smoothZeroPhase(sProd, lockAlpha);
+
+    const modF = new Float32Array(nF);
+    for (let f = 0; f < nF; f++) {
+      modF[f] = cProd[f] * Math.cos(wLock * f) + sProd[f] * Math.sin(wLock * f);
+    }
+
+    // Full-band (body + HF) transient guard so kick, snare, and hi-hat attacks never soften
     const body = new Float32Array(n);
+    const hfEnv = new Float32Array(n);
     for (let c = 0; c < sub.length; c++) {
       const x = sub[c], h = hf[c];
       for (let i = 0; i < n; i++) {
-        env[i] += Math.abs(h[i]);
         body[i] += Math.abs(x[i] - h[i]);
+        hfEnv[i] += Math.abs(h[i]);
       }
     }
-    smoothZeroPhase(env, 1 / Math.max(4, sr * 0.0016));
     smoothZeroPhase(body, 1 / Math.max(4, sr * 0.002));
-    // Slow reference envelope tuned just below the detected modulation rate so AM ripple flattens cleanly
-    const slowTime = clamp(1.15 / modHz, 0.022, 0.065);
-    const slow = smoothZeroPhase(env.slice(), 1 / Math.max(8, sr * slowTime));
+    smoothZeroPhase(hfEnv, 1 / Math.max(4, sr * 0.002));
     const refBody = smoothZeroPhase(body.slice(), 1 / Math.max(8, sr * 0.022));
+    const refHf = smoothZeroPhase(hfEnv.slice(), 1 / Math.max(8, sr * 0.024));
 
     const gain = new Float32Array(n);
-    const maxCut = -0.24 * s;
-    const maxBoost = 0.16 * s;
+    const maxCut = -0.36 * s;
+    const maxBoost = 0.42 * s;
     for (let i = 0; i < n; i++) {
-      // Transient body guard: never dull loud drum/percussive attacks
-      const guard = clamp((1.65 - body[i] / (refBody[i] + 1e-6)) * 1.6, 0, 1);
-      const raw = 0.38 * s * (slow[i] - env[i]) / (env[i] + 0.00025);
-      gain[i] = guard * clamp(raw, maxCut, maxBoost);
+      const fp = i / hop;
+      const f0 = Math.min(nF - 1, Math.floor(fp));
+      const f1 = Math.min(nF - 1, f0 + 1);
+      const frac = fp - f0;
+      const mVal = modF[f0] + frac * (modF[f1] - modF[f0]);
+      const gBody = clamp((1.75 - body[i] / (refBody[i] + 1e-6)) * 1.6, 0, 1);
+      const gHf = clamp((1.95 - hfEnv[i] / (refHf[i] + 1e-6)) * 1.5, 0, 1);
+      const guard = gBody * gHf;
+      const inv = Math.exp(-1.12 * s * mVal) - 1;
+      gain[i] = guard * clamp(inv, maxCut, maxBoost);
     }
     return sub.map((x, c) => {
       const y = x.slice();

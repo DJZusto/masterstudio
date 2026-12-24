@@ -30,6 +30,8 @@ const state = {
   sr: 48000,
   origChannels: null,
   restChannels: null,
+  vocalChannels: null,
+  instChannels: null,
   cChannels: null,
   dChannels: null,
   slotLufs: { A: null, B: null, C: null, D: null },
@@ -40,6 +42,7 @@ const state = {
   runtimeProbe: null,
   specMode: 'orig',
   tier: 'standard', // conservative | standard | active
+  focus: 'balanced', // balanced | vocal_clean | dereverb | punch_clear
   isPreviewOnly: false,
   evaluations: [],
   // Web Audio A/B/C/D/DIFF player
@@ -89,7 +92,7 @@ function setBusy(on) {
 
 function ensureWorker() {
   if (state.worker) return state.worker;
-  const url = new URL('../workers/restoration-worker.mjs?v=067', import.meta.url);
+  const url = new URL('../workers/restoration-worker.mjs?v=068', import.meta.url);
   state.worker = new Worker(url, { type: 'module' });
   return state.worker;
 }
@@ -219,12 +222,14 @@ function updatePlayerGains() {
     const t = state.ac.currentTime;
     const setG = (g, val) => { if (g) g.gain.setTargetAtTime(val, t, 0.012); };
 
-    // Use dedicated sample-exact pre-computed DIFF buffer (zero comb-filter/phase doubling!)
+    // Use dedicated sample-exact pre-computed DIFF buffer + Solo VOC / INST buffers!
     setG(state.nodes.gains.A, key === 'A' ? 1.0 : 0);
     setG(state.nodes.gains.B, key === 'B' ? bMatch : 0);
     setG(state.nodes.gains.C, key === 'C' ? cMatch : 0);
     setG(state.nodes.gains.D, key === 'D' ? dMatch : 0);
     setG(state.nodes.gains.DIFF, key === 'DIFF' ? 1.0 : 0);
+    setG(state.nodes.gains.VOC, key === 'VOC' ? bMatch : 0);
+    setG(state.nodes.gains.INST, key === 'INST' ? bMatch : 0);
   }
 
   const refI = state.slotLufs.A ?? state.initialAnalysis?.analysis?.dynamics?.integratedLufs;
@@ -277,6 +282,8 @@ function startAudio() {
     ['C', state.cChannels],
     ['D', state.dChannels],
     ['DIFF', buildExactDiffChannels()],
+    ['VOC', state.vocalChannels],
+    ['INST', state.instChannels],
   ];
   const prepared = [];
   for (const [k, chs] of entries) {
@@ -332,8 +339,10 @@ function syncAbButtons() {
   const hasB = Boolean(state.restChannels);
   const hasC = Boolean(state.cChannels);
   const hasD = Boolean(state.dChannels);
+  const hasVoc = Boolean(state.vocalChannels);
+  const hasInst = Boolean(state.instChannels);
   $('#btnPlay').disabled = !hasA;
-  const map = { A: hasA, B: hasB, C: hasC, D: hasD, DIFF: hasA && hasB };
+  const map = { A: hasA, B: hasB, C: hasC, D: hasD, DIFF: hasA && hasB, VOC: hasVoc, INST: hasInst };
   for (const btn of $$('#abGroup button')) {
     const k = btn.dataset.src;
     btn.disabled = !map[k];
@@ -895,6 +904,8 @@ function loadTrack(channels, sr, label) {
   stopAudio(true);
   state.origChannels = channels;
   state.restChannels = null;
+  state.vocalChannels = null;
+  state.instChannels = null;
   state.isPreviewOnly = false;
   state.slotLufs.A = null;
   state.slotLufs.B = null;
@@ -1157,29 +1168,31 @@ async function runQuickPreview() {
   setBusy(true);
   const tier = state.tier === 'conservative' ? 'standard' : (state.tier || 'standard');
   const stemMode = Boolean($('#chkStemMode')?.checked);
-  const modeLabel = stemMode ? 'PHASE D 보컬·반주 스템 분리' : 'PHASE A-3';
+  const focus = state.focus || 'balanced';
+  const modeLabel = stemMode ? `PHASE D-2 3-스템(${focus})` : 'PHASE A-3';
   setStatus(`⚡ 5초 핵심 구간 고속 미리듣기 생성 중 (${tier === 'active' ? '적극' : '표준'} · ${modeLabel})…`, 30);
   try {
     const res = await runWorkerJob(stemMode ? 'preview_stem' : 'preview_phase_a', {
       channels: state.origChannels,
       sampleRate: state.sr,
       label: state.label,
-      options: { tier, revision: 3 },
+      options: { tier, focus, revision: 3 },
     });
     const out = res.result;
     const startSec = out.startSec || 0;
     const at = Math.round(startSec * state.sr);
     const clipLen = out.channels[0].length;
     const endSec = Math.min(durationSec(), (at + clipLen) / state.sr);
-    // Splice 5s preview cleanly into full-length copy so A/B/Δ monitor & waveform seek stay sample-locked
-    const spliced = state.origChannels.map((orig, c) => {
-      const buf = orig.slice();
-      const src = out.channels[c];
+    const spliceInto = (srcArr, baseArr) => baseArr.map((orig, c) => {
+      const buf = orig ? orig.slice() : new Float32Array(state.origChannels[c].length);
+      const src = srcArr[c];
       const n = Math.min(src.length, Math.max(0, buf.length - at));
       buf.set(src.subarray(0, n), at);
       return buf;
     });
-    state.restChannels = spliced;
+    state.restChannels = spliceInto(out.channels, state.origChannels);
+    state.vocalChannels = out.vocalChannels ? spliceInto(out.vocalChannels, state.origChannels.map(() => null)) : null;
+    state.instChannels = out.instChannels ? spliceInto(out.instChannels, state.origChannels.map(() => null)) : null;
     state.isPreviewOnly = true;
     state.slotLufs.B = state.slotLufs.A;
     state.loop = { a: startSec, b: endSec };
@@ -1189,10 +1202,10 @@ async function runQuickPreview() {
     $('#playTime').textContent = `${fmtTime(startSec)} / ${fmtTime(durationSec())}`;
     const box = $('#gateSummary');
     if (box) {
-      const stemInfo = out.stats?.processor === 'S01_STEM'
-        ? ` · 보컬 점유 ${out.stats.meanVocalMaskPct}% · 보컬 거침 -${out.stats.peakVocalHarshCutDb}dB · 반주 포켓 -${out.stats.peakInstPocketDb}dB`
+      const stemInfo = out.stats?.processor?.startsWith('S01_STEM')
+        ? ` · 보컬 ${out.stats.meanVocalMaskPct}% · WPE 잔향 -${out.stats.meanWpeSubDb ?? 0}dB · 거침 -${out.stats.peakVocalHarshCutDb}dB · 반주 포켓 -${out.stats.peakInstPocketDb}dB`
         : '';
-      box.textContent = `⚡ 5초 고속 미리듣기 준비 완료 (${out.timingMs.toFixed(0)} ms · ${modeLabel}${stemInfo}). 상단 [▶ 재생]으로 A 원본 / B 복원본 / Δ 차이만 듣기를 비교한 뒤 전곡 복원을 실행하세요.`;
+      box.textContent = `⚡ 5초 고속 미리듣기 준비 완료 (${out.timingMs.toFixed(0)} ms · ${modeLabel}${stemInfo}). [Space] 재생 후 A 원본 / B 복원본 / Δ 차이만 / 🎤 보컬만 / 🎸 반주만을 바로 비교하세요.`;
     }
     const gBadge = $('#gateBadge');
     if (gBadge) {
@@ -1200,7 +1213,7 @@ async function runQuickPreview() {
       gBadge.textContent = `PREVIEW · ${out.timingMs.toFixed(0)}ms`;
     }
     setStatus(
-      `⚡ 5초 고속 미리듣기 완료 (${out.timingMs.toFixed(0)} ms · ${modeLabel}) · ${fmtTime(startSec)}–${fmtTime(endSec)} 반복 설정됨 · [▶ 재생]으로 비교하세요!`,
+      `⚡ 5초 고속 미리듣기 완료 (${out.timingMs.toFixed(0)} ms · ${modeLabel}) · ${fmtTime(startSec)}–${fmtTime(endSec)} 반복 설정됨 · [Space]로 비교하세요!`,
       100
     );
     syncAbButtons();
@@ -1227,9 +1240,10 @@ async function runRestore() {
   const useUnified = mode === 'conservative';
   const tier = state.tier || 'standard';
   const stemMode = Boolean($('#chkStemMode')?.checked);
+  const focus = state.focus || 'balanced';
   setStatus(
     useUnified
-      ? `Web Worker에서 ${TIER_COPY[tier].title.replace(' 시작', '')}${stemMode && tier !== 'conservative' ? ' (보컬·반주 분리)' : ''} 실행 중…`
+      ? `Web Worker에서 ${TIER_COPY[tier].title.replace(' 시작', '')}${stemMode && tier !== 'conservative' ? ' (3-스템+WPE)' : ''} 실행 중…`
       : `Web Worker에서 복원 오케스트레이터 실행 중 (${mode})…`,
     15
   );
@@ -1239,7 +1253,7 @@ async function runRestore() {
           channels: state.origChannels,
           sampleRate: state.sr,
           label: state.label,
-          options: { tier, stemMode },
+          options: { tier, stemMode, focus },
         })
       : await runWorkerJob('restore', {
           channels: state.origChannels,
@@ -1252,6 +1266,8 @@ async function runRestore() {
     state.initialDetection = out.initialDetection;
     state.restoreResult = out;
     state.restChannels = out.channels;
+    state.vocalChannels = out.vocalChannels || null;
+    state.instChannels = out.instChannels || null;
     state.isPreviewOnly = false;
     state.slotLufs.A = out.initialAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
     state.slotLufs.B = out.finalAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
@@ -1260,7 +1276,7 @@ async function runRestore() {
     const st = out.stemStats;
     const r7 = out.r07Stats;
     const detailNote = st
-      ? ` · 보컬분리 ${st.meanVocalMaskPct}% · 보컬거침 -${st.peakVocalHarshCutDb}dB · 반주포켓 -${st.peakInstPocketDb}dB`
+      ? ` · 보컬 ${st.meanVocalMaskPct}% · WPE -${st.meanWpeSubDb ?? 0}dB · 거침 -${st.peakVocalHarshCutDb}dB · 포켓 -${st.peakInstPocketDb}dB`
       : r7 && r7.revision === 3
         ? ` · 공진 최대 -${r7.peakCutDb}dB · 잔향 -${r7.peakTailCutDb}dB · 에어 ${r7.R09AirBins}빈`
         : '';
@@ -1431,6 +1447,12 @@ $$('#moduleList .lab-mod input[type=range]').forEach(rng => rng.addEventListener
 
 $$('#tierSeg button').forEach(btn => btn.addEventListener('click', () => {
   setRestorationTier(btn.dataset.tier);
+}));
+
+$$('#focusSeg button').forEach(btn => btn.addEventListener('click', () => {
+  state.focus = btn.dataset.focus || 'balanced';
+  $$('#focusSeg button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+  if ($('#chkStemMode') && !$('#chkStemMode').checked) $('#chkStemMode').checked = true;
 }));
 
 $('#btnAnalyze').addEventListener('click', runAnalyze);
