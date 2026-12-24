@@ -2595,3 +2595,53 @@ canvas {
   #labGuidePop .gp-ft { flex-direction: column; align-items: stretch; }
   #labGuidePop .gp-go { width: 100%; }
 }
+
+/* WebGPU 4-Stem DAW Engine Card */
+.rl-wgpu-box {
+  margin-bottom: 10px;
+  padding: 9px 10px;
+  border-radius: 7px;
+  border: 1px solid #2b4447;
+  background: linear-gradient(180deg, #0f1b1e 0%, #0a1215 100%);
+  box-shadow: inset 0 1px 0 rgba(126, 242, 226, .08);
+}
+.rl-wgpu-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.rl-wgpu-top input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #4fd1c5;
+  flex: 0 0 auto;
+}
+.rl-wgpu-top input[type="checkbox"]:disabled { opacity: .45; cursor: not-allowed; }
+.rl-wgpu-badge {
+  background: rgba(79, 209, 197, .14) !important;
+  color: #7ef2e2 !important;
+  border-color: rgba(79, 209, 197, .38) !important;
+  white-space: nowrap;
+}
+.rl-wgpu-badge.is-off {
+  background: rgba(148, 163, 184, .12) !important;
+  color: #9aa4b4 !important;
+  border-color: rgba(148, 163, 184, .28) !important;
+}
+.rl-wgpu-foot {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(79, 209, 197, .16);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.rl-wgpu-foot[hidden] { display: none; }
+.rl-wgpu-note {
+  font-size: 11px;
+  color: #98b2b6;
+  line-height: 1.35;
+}
+

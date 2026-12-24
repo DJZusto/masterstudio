@@ -17,14 +17,22 @@ import { phaseA3 } from '../processors/phase-a3.mjs';
 import { processStemSeparatedRestoration } from '../processors/stem-restorer.mjs';
 import { processPhaseG } from '../processors/phase-g.mjs';
 import { processStudioLifeRestoration } from '../processors/studio-life.mjs';
+import { processStudioLife4StemDAW } from '../processors/studio-life-4stem.mjs';
+import { HTDemucsWebGPUSeparator } from '../neural/htdemucs-webgpu.mjs';
 import { highlight } from '../core/phase-a.mjs';
 
 let activeJobId = 0;
 let neuralAdapter = null;
+let demucs4Stem = null;
 
 function getNeuralAdapter() {
   if (!neuralAdapter) neuralAdapter = new NeuralInferenceAdapter();
   return neuralAdapter;
+}
+
+function getDemucs4Stem() {
+  if (!demucs4Stem) demucs4Stem = new HTDemucsWebGPUSeparator();
+  return demucs4Stem;
 }
 
 async function runNeuralHybrid(msg, myJob) {
@@ -242,6 +250,7 @@ async function runUnifiedRestoration(msg, myJob) {
   const tier = options.tier === 'conservative' ? 'conservative' : options.tier === 'active' ? 'active' : 'standard';
   const stemMode = options.stemMode !== false; // PHASE D default ON for standard/active
   const lifeMode = options.lifeMode !== false; // L01–L04 Studio Life & Re-Staging default ON
+  const webgpu4Stem = Boolean(options.webgpu4Stem); // Optional WebGPU HTDemucs 4-Stem DAW Engine
   const focus = options.focus || 'studio_life';
 
   // Step 1: Causal DSP orchestrator (fixes high-confidence clipping, phase/delay, comb, hum/hiss first)
@@ -271,6 +280,10 @@ async function runUnifiedRestoration(msg, myJob) {
   let phaseGStats = null;
   let vocalChannels = null;
   let instChannels = null;
+  let drumsChannels = null;
+  let bassChannels = null;
+  let otherChannels = null;
+  let daw4StemStats = null;
   let r07Stats = null;
   let neuralStats = null;
   let vocalStats = null;
@@ -310,9 +323,103 @@ async function runUnifiedRestoration(msg, myJob) {
     }
   }
 
+  // Step 3-WG (Optional WebGPU 4-Stem HTDemucs + STUDIO LIFE v3 · 4-Bus DAW Re-Mix Engine)
+  let usedWebgpu4Stem = false;
+  if (webgpu4Stem && myJob === activeJobId) {
+    try {
+      const sepEngine = getDemucs4Stem();
+      self.postMessage({ type: 'progress', id, stage: '⚡ WebGPU 4-스템 AI 분리 준비 중 (로컬 GPU)', pct: 40 });
+      const sepRes = await sepEngine.separate(curChannels, sampleRate, {
+        shouldAbort: () => myJob !== activeJobId,
+        onProgress: p => {
+          if (myJob !== activeJobId) return;
+          if (p.stage === 'download') {
+            const mbDone = (p.loadedBytes / 1048576).toFixed(1);
+            const mbTot = (p.totalBytes / 1048576).toFixed(0);
+            self.postMessage({ type: 'progress', id, stage: `⚡ WebGPU 4-스템 모델 다운로드 중 (${mbDone}/${mbTot} MB · 1회 캐시)`, pct: 40 + Math.round((p.pct || 0) * 0.14) });
+          } else if (p.stage === 'compile') {
+            self.postMessage({ type: 'progress', id, stage: '⚡ WebGPU GPU 셰이더 컴파일 중…', pct: 55 });
+          } else if (p.stage === 'infer') {
+            self.postMessage({ type: 'progress', id, stage: `⚡ WebGPU 4-스템 AI 분리 중 (${p.segment}/${p.totalSegments} 구간 · 보컬/드럼/베이스/악기)`, pct: 56 + Math.round((p.pct || 0) * 0.22) });
+          }
+        },
+      });
+      if (myJob !== activeJobId) return null;
+      if (sepRes.ok) {
+        self.postMessage({ type: 'progress', id, stage: '🎛️ STUDIO LIFE v3 · 4트랙 독립 DAW 믹싱 (보컬/드럼/베이스/악기)', pct: 80 });
+        const pre4Ch = curChannels.map(c => c.slice());
+        const tryDaw4 = (str) => {
+          const out = processStudioLife4StemDAW(pre4Ch, sepRes, sampleRate, { tier, focus, strength: str });
+          if (!out.applied) return { out, postAn: null, gate: null };
+          const postAn = analyzeAudio({ channels: out.channels, sampleRate, label: `${label || 'track'}_DAW4` });
+          const gate = evaluateQualityGate({
+            beforeAnalysis: baseRes.initialAnalysis,
+            afterAnalysis: postAn,
+            beforeChannels: channels,
+            afterChannels: out.channels,
+            targetDefectIds: [],
+            processorId: 'R02',
+            processorIds: ['R01', 'R02', 'R03', 'R04'],
+          });
+          return { out, postAn, gate };
+        };
+        let dAtt = tryDaw4(1.0);
+        let dRetried = false;
+        if (dAtt.out?.applied && dAtt.gate?.status === 'WARNING') {
+          dRetried = true;
+          const retry = tryDaw4(0.62);
+          if (retry.out?.applied && (retry.gate.status === 'PASS' || retry.gate.status === 'WARNING')) dAtt = retry;
+        }
+        if (dAtt.out?.applied && dAtt.gate.status !== 'FAIL') {
+          usedWebgpu4Stem = true;
+          daw4StemStats = { ...dAtt.out.stats, sep: sepRes.stats };
+          curChannels = dAtt.out.channels;
+          vocalChannels = dAtt.out.stems.vocals;
+          drumsChannels = dAtt.out.stems.drums;
+          bassChannels = dAtt.out.stems.bass;
+          otherChannels = dAtt.out.stems.other;
+          // Build combined instChannels (drums + bass + other) for backward compatibility with 2-stem export/solo
+          instChannels = drumsChannels.map((ch, c) => {
+            const sum = new Float32Array(ch.length);
+            const ba = bassChannels[c], ot = otherChannels[c];
+            for (let i = 0; i < ch.length; i++) sum[i] = ch[i] + ba[i] + ot[i];
+            return sum;
+          });
+          curAnalysis = dAtt.postAn;
+          curDetection = detectDefects(curAnalysis);
+          modified = true;
+          const ds = daw4StemStats;
+          stageReports.push({
+            processorId: 'WEBGPU-4STEM-DAW',
+            targetDefectIds: ['VOCALS_BUS', 'DRUMS_BUS', 'BASS_BUS', 'OTHER_BUS'],
+            requestedStrength: 1.0,
+            effectiveStrength: dRetried ? 0.62 : 1.0,
+            retried: dRetried,
+            decision: dRetried ? 'accepted_reduced' : 'accepted',
+            gateStatus: dAtt.gate.status,
+            gateChecks: dAtt.gate.checks,
+            targetImprovements: [{
+              defectId: `WebGPU 4-스템 DAW v3 (${ds.sep.modelId})`,
+              improved: true,
+              metric: `치찰 -${ds.peakDeEssCutDb}dB · 샤함 -${ds.peakDeFizzCutDb}dB · 드럼 어택 +${ds.peakDrumSnapDb}dB · 보컬 생기 +${ds.vocalPresenceDb}dB`,
+              before: `4트랙 AI 분리(${ds.sep.segments}구간 · ${(ds.sep.elapsedMs / 1000).toFixed(1)}초) · 먹먹함 -${ds.unmaskFogDb}dB`,
+              after: `베이스 배음 ${ds.bassHarmonicPct}% · 3D 무대 +${ds.stageWidthBoostDb}dB · 마스터링 헤드룸 확보`,
+            }],
+            stats: daw4StemStats,
+            warnings: [],
+          });
+        }
+      } else {
+        self.postMessage({ type: 'progress', id, stage: `WebGPU 4-스템 폴백(${sepRes.error || '미지원'}) → 3-스템 엔진 실행`, pct: 42 });
+      }
+    } catch (e) {
+      self.postMessage({ type: 'progress', id, stage: `WebGPU 4-스템 폴백 → 3-스템 엔진 실행`, pct: 42 });
+    }
+  }
+
   // Step 3A (PHASE F · S01-STEM v3): Hybrid Neural-DSP 3-Stem Restoration + Vocal-Only WPE-Lite Dereverb
   let usedHybridGuide = false;
-  if (stemMode && myJob === activeJobId) {
+  if (!usedWebgpu4Stem && stemMode && myJob === activeJobId) {
     let neuralGuide = null;
     try {
       self.postMessage({ type: 'progress', id, stage: 'PHASE F · VocalSep-cIRM-v2 신경망 보컬 마스크 추정', pct: 44 });
@@ -448,7 +555,7 @@ async function runUnifiedRestoration(msg, myJob) {
 
   // Step 3A-L (STUDIO LIFE · L01–L04): Close-Mic Vocal + Multiband MIDI Transient Snap + Harmonic Exciter + 3D Stage
   let studioLifeStats = null;
-  if (lifeMode && myJob === activeJobId) {
+  if (!usedWebgpu4Stem && lifeMode && myJob === activeJobId) {
     self.postMessage({ type: 'progress', id, stage: 'STUDIO LIFE v2 (L01–L04) · 치찰·샤함 제거 · 보컬·악기 DAW 생동감 복원', pct: 68 });
     const preLCh = curChannels.map(c => c.slice());
     const preLVoc = vocalChannels ? vocalChannels.map(c => c.slice()) : null;
@@ -748,7 +855,7 @@ async function runUnifiedRestoration(msg, myJob) {
 
   const acceptedProcs = stageReports
     .filter(s => s.decision.startsWith('accepted'))
-    .flatMap(s => (s.processorId === 'STUDIO-LIFE'
+    .flatMap(s => ((s.processorId === 'STUDIO-LIFE' || s.processorId === 'WEBGPU-4STEM-DAW')
       ? ['R01', 'R02', 'R03', 'R04']
       : (s.processorId === 'S01-STEM' || s.processorId === 'PHASE-G' || s.processorId === 'R07·R08·R09' || s.processorId === 'R07' || s.processorId === 'N01' || s.processorId === 'N02' ? ['R03'] : [s.processorId])));
 
@@ -765,7 +872,13 @@ async function runUnifiedRestoration(msg, myJob) {
     : baseRes.qualityGate;
 
   // Build plain-Korean audible summary
-  if (modified && stemStats) {
+  if (modified && daw4StemStats) {
+    const focusKo = { studio_life: 'DAW 믹싱·생동감', balanced: '균형 복원', vocal_clean: '보컬 치찰·선명', dereverb: '플라스틱 잔향 제거', punch_clear: '드럼·악기 타격' }[daw4StemStats.focus] || 'DAW 믹싱';
+    const mniVal = finalQualityGate?.musicalNoise?.mni ?? 0;
+    const dLufs = (curAnalysis.analysis.dynamics.integratedLufs - baseRes.initialAnalysis.analysis.dynamics.integratedLufs).toFixed(2);
+    finalQualityGate.summary =
+      `⚡ WebGPU 4-스템 DAW 믹싱(${focusKo} · ${daw4StemStats.sep.modelId}) 완료: 치찰 -${daw4StemStats.peakDeEssCutDb}dB · 샤함 -${daw4StemStats.peakDeFizzCutDb}dB · 드럼 어택 +${daw4StemStats.peakDrumSnapDb}dB · 보컬 생기 +${daw4StemStats.vocalPresenceDb}dB · 마스터링 헤드룸 확보 (ΔLUFS ${dLufs} LU, MNI ${mniVal}). 상단 [🎤 보컬] [🥁 드럼] [🎸 베이스] [🎹 악기]로 4트랙을 개별 비교해 보세요.`;
+  } else if (modified && stemStats) {
     const focusKo = { balanced: '균형 복원', vocal_clean: '보컬 쇳소리·치찰 집중', dereverb: '플라스틱 잔향 제거', punch_clear: '먹먹함·타격 살리기' }[stemStats.focus] || '균형 복원';
     const mniVal = finalQualityGate?.musicalNoise?.mni ?? 0;
     const dLufs = (curAnalysis.analysis.dynamics.integratedLufs - baseRes.initialAnalysis.analysis.dynamics.integratedLufs).toFixed(2);
@@ -786,9 +899,10 @@ async function runUnifiedRestoration(msg, myJob) {
   self.postMessage({ type: 'progress', id, stage: 'complete', pct: 100 });
   return {
     ...baseRes,
-    mode: `unified_${tier}${stemMode ? '_stem' : ''}`,
+    mode: `unified_${tier}${usedWebgpu4Stem ? '_webgpu4stem' : stemMode ? '_stem' : ''}`,
     tier,
     stemMode,
+    usedWebgpu4Stem,
     focus,
     finalAnalysis: curAnalysis,
     finalDetection: curDetection,
@@ -796,6 +910,10 @@ async function runUnifiedRestoration(msg, myJob) {
     channels: curChannels,
     vocalChannels,
     instChannels,
+    drumsChannels,
+    bassChannels,
+    otherChannels,
+    daw4StemStats,
     stageReports,
     precisionRepair,
     stemStats,
@@ -819,9 +937,40 @@ if (typeof self !== 'undefined') {
       return;
     }
 
+    if (cmd === 'webgpu_4stem_status') {
+      try {
+        const status = await getDemucs4Stem().getStatus();
+        self.postMessage({ type: 'done', id, status });
+      } catch (err) {
+        self.postMessage({ type: 'done', id, status: { webgpuReady: false, error: String(err?.message || err) } });
+      }
+      return;
+    }
+
     const myJob = ++activeJobId;
     try {
-      if (cmd === 'preview_stem') {
+      if (cmd === 'webgpu_4stem_prepare') {
+        const res = await getDemucs4Stem().ensureSession({
+          onProgress: p => {
+            if (myJob !== activeJobId) return;
+            if (p.stage === 'download') {
+              const mbDone = (p.loadedBytes / 1048576).toFixed(1);
+              const mbTot = (p.totalBytes / 1048576).toFixed(0);
+              self.postMessage({ type: 'progress', id, stage: `⚡ WebGPU 4-스템 모델 다운로드 중 (${mbDone}/${mbTot} MB · 1회 로컬 캐시)`, pct: Math.round((p.pct || 0) * 0.9) });
+            } else if (p.stage === 'compile') {
+              self.postMessage({ type: 'progress', id, stage: '⚡ WebGPU GPU 셰이더 컴파일 중…', pct: 95 });
+            }
+          },
+        });
+        const status = await getDemucs4Stem().getStatus();
+        self.postMessage({ type: 'done', id, result: res, status });
+        return;
+      } else if (cmd === 'webgpu_4stem_clear_cache') {
+        await getDemucs4Stem().clearCache();
+        const status = await getDemucs4Stem().getStatus();
+        self.postMessage({ type: 'done', id, status });
+        return;
+      } else if (cmd === 'preview_stem') {
         const tPrev = performance.now();
         const sel = highlight(msg.channels, msg.sampleRate);
         const hop = (2 ** Math.round(Math.log2(0.043 * msg.sampleRate))) >> 2;
@@ -1002,6 +1151,9 @@ if (typeof self !== 'undefined') {
           ...(Array.isArray(result.channels) ? result.channels.map(ch => ch.buffer) : []),
           ...(Array.isArray(result.vocalChannels) ? result.vocalChannels.map(ch => ch.buffer) : []),
           ...(Array.isArray(result.instChannels) ? result.instChannels.map(ch => ch.buffer) : []),
+          ...(Array.isArray(result.drumsChannels) ? result.drumsChannels.map(ch => ch.buffer) : []),
+          ...(Array.isArray(result.bassChannels) ? result.bassChannels.map(ch => ch.buffer) : []),
+          ...(Array.isArray(result.otherChannels) ? result.otherChannels.map(ch => ch.buffer) : []),
         ];
         self.postMessage({ type: 'done', id, result }, transfers);
       } else if (cmd === 'restore') {

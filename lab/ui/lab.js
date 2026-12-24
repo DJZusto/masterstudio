@@ -33,6 +33,10 @@ const state = {
   restChannels: null,
   vocalChannels: null,
   instChannels: null,
+  drumsChannels: null,
+  bassChannels: null,
+  otherChannels: null,
+  webgpu4Status: null,
   cChannels: null,
   dChannels: null,
   slotLufs: { A: null, B: null, C: null, D: null },
@@ -93,7 +97,7 @@ function setBusy(on) {
 
 function ensureWorker() {
   if (state.worker) return state.worker;
-  const url = new URL('../workers/restoration-worker.mjs?v=105', import.meta.url);
+  const url = new URL('../workers/restoration-worker.mjs?v=106', import.meta.url);
   state.worker = new Worker(url, { type: 'module' });
   return state.worker;
 }
@@ -230,6 +234,9 @@ function updatePlayerGains() {
     setG(state.nodes.gains.D, key === 'D' ? dMatch : 0);
     setG(state.nodes.gains.DIFF, key === 'DIFF' ? 1.0 : 0);
     setG(state.nodes.gains.VOC, key === 'VOC' ? bMatch : 0);
+    setG(state.nodes.gains.DRUMS, key === 'DRUMS' ? bMatch : 0);
+    setG(state.nodes.gains.BASS, key === 'BASS' ? bMatch : 0);
+    setG(state.nodes.gains.OTHER, key === 'OTHER' ? bMatch : 0);
     setG(state.nodes.gains.INST, key === 'INST' ? bMatch : 0);
   }
 
@@ -284,6 +291,9 @@ function startAudio() {
     ['D', state.dChannels],
     ['DIFF', buildExactDiffChannels()],
     ['VOC', state.vocalChannels],
+    ['DRUMS', state.drumsChannels],
+    ['BASS', state.bassChannels],
+    ['OTHER', state.otherChannels],
     ['INST', state.instChannels],
   ];
   const prepared = [];
@@ -341,11 +351,15 @@ function syncAbButtons() {
   const hasC = Boolean(state.cChannels);
   const hasD = Boolean(state.dChannels);
   const hasVoc = Boolean(state.vocalChannels);
+  const hasDrums = Boolean(state.drumsChannels);
+  const hasBass = Boolean(state.bassChannels);
+  const hasOther = Boolean(state.otherChannels);
   const hasInst = Boolean(state.instChannels);
   $('#btnPlay').disabled = !hasA;
-  const map = { A: hasA, B: hasB, C: hasC, D: hasD, DIFF: hasA && hasB, VOC: hasVoc, INST: hasInst };
+  const map = { A: hasA, B: hasB, C: hasC, D: hasD, DIFF: hasA && hasB, VOC: hasVoc, DRUMS: hasDrums, BASS: hasBass, OTHER: hasOther, INST: hasInst };
   for (const btn of $$('#abGroup button')) {
     const k = btn.dataset.src;
+    if (k === 'DRUMS' || k === 'BASS' || k === 'OTHER') btn.hidden = !map[k];
     btn.disabled = !map[k];
     btn.setAttribute('aria-pressed', state.srcKey === k);
     if (k === 'A') btn.textContent = state.blind ? 'X (블라인드)' : 'A 원본';
@@ -927,6 +941,9 @@ function loadTrack(channels, sr, label) {
   state.restChannels = null;
   state.vocalChannels = null;
   state.instChannels = null;
+  state.drumsChannels = null;
+  state.bassChannels = null;
+  state.otherChannels = null;
   state.isPreviewOnly = false;
   state.slotLufs.A = null;
   state.slotLufs.B = null;
@@ -1217,6 +1234,9 @@ async function runQuickPreview() {
     state.restChannels = spliceInto(out.channels, state.origChannels);
     state.vocalChannels = out.vocalChannels ? spliceInto(out.vocalChannels, state.origChannels.map(() => null)) : null;
     state.instChannels = out.instChannels ? spliceInto(out.instChannels, state.origChannels.map(() => null)) : null;
+    state.drumsChannels = null;
+    state.bassChannels = null;
+    state.otherChannels = null;
     state.isPreviewOnly = true;
     state.slotLufs.B = state.slotLufs.A;
     state.loop = { a: startSec, b: endSec };
@@ -1265,10 +1285,11 @@ async function runRestore() {
   const tier = state.tier || 'standard';
   const stemMode = Boolean($('#chkStemMode')?.checked);
   const lifeMode = Boolean($('#chkLifeMode')?.checked ?? true);
+  const webgpu4Stem = Boolean($('#chkWebgpu4Stem')?.checked && !$('#chkWebgpu4Stem')?.disabled);
   const focus = state.focus || 'studio_life';
   setStatus(
     useUnified
-      ? `Web Worker에서 ${TIER_COPY[tier].title.replace(' 시작', '')}${stemMode && tier !== 'conservative' ? ` (3-스템${lifeMode ? '+실녹음L01~L04' : ''})` : ''} 실행 중…`
+      ? `Web Worker에서 ${TIER_COPY[tier].title.replace(' 시작', '')}${webgpu4Stem && tier !== 'conservative' ? ' (⚡ WebGPU 4-스템 DAW v3)' : stemMode && tier !== 'conservative' ? ` (3-스템${lifeMode ? '+DAW L01~L04' : ''})` : ''} 실행 중…`
       : `Web Worker에서 복원 오케스트레이터 실행 중 (${mode})…`,
     15
   );
@@ -1278,7 +1299,7 @@ async function runRestore() {
           channels: state.origChannels,
           sampleRate: state.sr,
           label: state.label,
-          options: { tier, stemMode, lifeMode, focus },
+          options: { tier, stemMode, lifeMode, webgpu4Stem, focus },
         })
       : await runWorkerJob('restore', {
           channels: state.origChannels,
@@ -1293,6 +1314,10 @@ async function runRestore() {
     state.restChannels = out.channels;
     state.vocalChannels = out.vocalChannels || null;
     state.instChannels = out.instChannels || null;
+    state.drumsChannels = out.drumsChannels || null;
+    state.bassChannels = out.bassChannels || null;
+    state.otherChannels = out.otherChannels || null;
+    if (out.usedWebgpu4Stem) refreshWebgpu4Status();
     state.isPreviewOnly = false;
     state.slotLufs.A = out.initialAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
     state.slotLufs.B = out.finalAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
@@ -1824,14 +1849,90 @@ $$('#scopeTabs [role="tab"]').forEach(tab => tab.addEventListener('click', () =>
 
 $('#btnRunBench').addEventListener('click', runLocalComputeBenchmark);
 
-// Boot Phase 5 Runtime Probe
+// WebGPU 4-Stem AI Engine Status & 1-Time Local Cache Preload
+function applyWebgpu4Status(st) {
+  state.webgpu4Status = st;
+  const chk = $('#chkWebgpu4Stem');
+  const badge = $('#webgpu4Badge');
+  const foot = $('#webgpu4Foot');
+  const btn = $('#btnPrep4Stem');
+  const desc = $('#webgpu4Desc');
+  if (!chk || !badge) return;
+  if (!st || !st.webgpuReady) {
+    chk.checked = false;
+    chk.disabled = true;
+    badge.textContent = '미지원 · 자동 폴백';
+    badge.classList.add('is-off');
+    if (desc) desc.textContent = '이 브라우저는 WebGPU 미지원 → 기본 3-스템 DAW 엔진을 자동 사용해요';
+    if (foot) foot.hidden = true;
+    return;
+  }
+  chk.disabled = false;
+  badge.classList.remove('is-off');
+  const mb = st.variant?.approxMb || 88;
+  const modeTag = st.shaderF16 ? `FP16 · ${mb}MB` : `FP32 · ${mb}MB`;
+  if (st.cached || st.loaded) {
+    badge.textContent = '캐시됨 · 즉시 실행';
+    if (desc) desc.textContent = `보컬·드럼·베이스·악기 4트랙 독립 DAW 복원 (${modeTag} 로컬 준비됨)`;
+    if (foot) foot.hidden = true;
+    try {
+      const pref = localStorage.getItem('ms.lab.webgpu4');
+      chk.checked = pref !== '0';
+    } catch (_) { chk.checked = true; }
+  } else {
+    badge.textContent = `WebGPU ${modeTag}`;
+    if (desc) desc.textContent = '체크 후 복원 시 보컬·드럼·베이스·악기 4트랙을 GPU로 독립 분리해요';
+    if (foot) foot.hidden = false;
+    if (btn) { btn.disabled = state.busy; btn.textContent = `⬇ 1회 로컬 캐시 받기 (~${mb}MB)`; }
+    try { chk.checked = localStorage.getItem('ms.lab.webgpu4') === '1'; } catch (_) {}
+  }
+}
+
+async function refreshWebgpu4Status() {
+  try {
+    const res = await runWorkerJob('webgpu_4stem_status', {});
+    applyWebgpu4Status(res.status);
+  } catch (_) {
+    applyWebgpu4Status(null);
+  }
+}
+
+$('#chkWebgpu4Stem')?.addEventListener('change', (e) => {
+  try { localStorage.setItem('ms.lab.webgpu4', e.target.checked ? '1' : '0'); } catch (_) {}
+});
+
+$('#btnPrep4Stem')?.addEventListener('click', async () => {
+  if (state.busy) return;
+  const btn = $('#btnPrep4Stem');
+  setBusy(true);
+  if (btn) btn.disabled = true;
+  setStatus('⚡ WebGPU 4-스템 모델 1회 로컬 캐시 다운로드 준비 중…', 8);
+  try {
+    const res = await runWorkerJob('webgpu_4stem_prepare', {});
+    if (res.result?.ok) {
+      try { localStorage.setItem('ms.lab.webgpu4', '1'); } catch (_) {}
+      applyWebgpu4Status(res.status);
+      setStatus(`⚡ WebGPU 4-스템 AI 모델 캐시 완료 (${res.result.variant?.label || 'GPU'}) · 이제 바로 실행할 수 있어요!`, 100);
+    } else {
+      setStatus(`WebGPU 4-스템 준비 실패: ${res.result?.error || '알 수 없는 오류'}`, 0);
+    }
+  } catch (e) {
+    setStatus(e.message === 'cancelled' ? '모델 다운로드를 취소했어요.' : `모델 준비 오류: ${e.message}`, 0);
+  } finally {
+    setBusy(false);
+    if (btn && !$('#webgpu4Foot')?.hidden) btn.disabled = false;
+  }
+});
+
+// Boot Phase 5 Runtime Probe + WebGPU 4-Stem Status
 $('#moduleList').style.opacity = '.68';
 new NeuralInferenceAdapter().probe().then(renderRuntimeReadiness).catch(err => {
   $('#runtimeBadge').textContent = 'PROBE ERROR';
   $('#runtimeCaps').textContent = String(err);
 });
+refreshWebgpu4Status();
 
-window.RESTORATION_LAB = { state, runAnalyze, runRestore, runQuickPreview, runNeuralHybridRestore, runPrecisionRepairUi, planWithDirector, runWithDirector, encodeWav, sniffAudioSampleRate, jumpToDefectRange, jumpToPrecisionCue, runLocalComputeBenchmark };
+window.RESTORATION_LAB = { state, runAnalyze, runRestore, runQuickPreview, runNeuralHybridRestore, runPrecisionRepairUi, planWithDirector, runWithDirector, encodeWav, sniffAudioSampleRate, jumpToDefectRange, jumpToPrecisionCue, runLocalComputeBenchmark, refreshWebgpu4Status };
 
 /* Shared Beginner Guide Popup for Restoration Lab (/lab/) */
 (function initLabGuidePopup() {

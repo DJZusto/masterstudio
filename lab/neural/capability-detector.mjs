@@ -6,14 +6,15 @@
  */
 
 export async function detectRuntimeCapabilities() {
-  const isBrowser = typeof window !== 'undefined' && typeof navigator !== 'undefined';
+  const isBrowserLike = typeof navigator !== 'undefined' && (typeof window !== 'undefined' || typeof self !== 'undefined');
+  const isWorker = typeof window === 'undefined' && typeof self !== 'undefined' && typeof navigator !== 'undefined';
   const cap = {
-    environment: isBrowser ? 'browser' : 'node',
-    userAgent: isBrowser ? navigator.userAgent : `Node ${typeof process !== 'undefined' ? process.version : 'unknown'}`,
-    hardwareConcurrency: isBrowser ? (navigator.hardwareConcurrency || null) : null,
-    deviceMemoryGb: isBrowser && 'deviceMemory' in navigator ? navigator.deviceMemory : null,
-    webWorker: typeof Worker !== 'undefined',
-    audioWorklet: isBrowser && typeof AudioWorkletNode !== 'undefined',
+    environment: isWorker ? 'web-worker' : isBrowserLike ? 'browser' : 'node',
+    userAgent: isBrowserLike ? navigator.userAgent : `Node ${typeof process !== 'undefined' ? process.version : 'unknown'}`,
+    hardwareConcurrency: isBrowserLike ? (navigator.hardwareConcurrency || null) : null,
+    deviceMemoryGb: isBrowserLike && 'deviceMemory' in navigator ? navigator.deviceMemory : null,
+    webWorker: typeof Worker !== 'undefined' || isWorker,
+    audioWorklet: typeof window !== 'undefined' && typeof AudioWorkletNode !== 'undefined',
     webCodecsAudio: typeof AudioEncoder !== 'undefined' && typeof AudioData !== 'undefined',
     wasm: typeof WebAssembly === 'object' && typeof WebAssembly.instantiate === 'function',
     wasmSimd: false,
@@ -22,6 +23,7 @@ export async function detectRuntimeCapabilities() {
     webgpu: {
       supported: false,
       adapterAvailable: false,
+      shaderF16: false,
       maxStorageBufferBindingSizeMb: null,
       maxBufferSizeMb: null,
       vramQueryable: false, // WebGPU spec intentionally omits total/free VRAM
@@ -42,13 +44,14 @@ export async function detectRuntimeCapabilities() {
     }
   }
 
-  // Probe WebGPU adapter & real buffer binding limits
-  if (isBrowser && 'gpu' in navigator && navigator.gpu) {
+  // Probe WebGPU adapter & real buffer binding limits (works in both Window and Web Worker!)
+  if (isBrowserLike && 'gpu' in navigator && navigator.gpu) {
     cap.webgpu.supported = true;
     try {
-      const adapter = await navigator.gpu.requestAdapter();
+      const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
       if (adapter) {
         cap.webgpu.adapterAvailable = true;
+        cap.webgpu.shaderF16 = Boolean(adapter.features && adapter.features.has('shader-f16'));
         const lim = adapter.limits;
         cap.webgpu.maxStorageBufferBindingSizeMb = lim?.maxStorageBufferBindingSize
           ? +(lim.maxStorageBufferBindingSize / (1024 * 1024)).toFixed(1)
@@ -56,7 +59,9 @@ export async function detectRuntimeCapabilities() {
         cap.webgpu.maxBufferSizeMb = lim?.maxBufferSize
           ? +(lim.maxBufferSize / (1024 * 1024)).toFixed(1)
           : null;
-        cap.webgpu.note = 'WebGPU adapter ready (VRAM total is not exposed by browser spec)';
+        cap.webgpu.note = cap.webgpu.shaderF16
+          ? 'WebGPU adapter ready (shader-f16 supported · FP16 4-stem eligible)'
+          : 'WebGPU adapter ready (FP32 mode · VRAM total not exposed by browser spec)';
       } else {
         cap.webgpu.note = 'navigator.gpu present, but no GPU adapter granted (fallback to WASM/JS)';
       }
@@ -64,7 +69,7 @@ export async function detectRuntimeCapabilities() {
       cap.webgpu.note = `WebGPU probe failed: ${e && e.message ? e.message : String(e)}`;
     }
   } else {
-    cap.webgpu.note = isBrowser ? 'WebGPU API unavailable in this browser (WASM/JS fallback required)' : 'Node.js runtime (no browser WebGPU)';
+    cap.webgpu.note = isBrowserLike ? 'WebGPU API unavailable in this browser (WASM/JS fallback required)' : 'Node.js runtime (no browser WebGPU)';
   }
 
   // Honest execution provider recommendation

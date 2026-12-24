@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MASTER STUDIO® RESTORATION LAB · V1.0 BETA</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0e14'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='18' fill='%23e8b856'%3ES%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="./lab.css?v=105">
+<link rel="stylesheet" href="./lab.css?v=106">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-40CHXKV25K"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());if(/^https?:/.test(location.protocol))gtag("config","G-40CHXKV25K",{anonymize_ip:true});</script>
 </head>
@@ -171,11 +171,26 @@
             <button type="button" class="lab-btn teal sm" id="btnApplyRec">추천 적용</button>
           </div>
 
-          <label class="rl-stem-tog" for="chkLifeMode" style="margin-bottom:9px">
+          <label class="rl-stem-tog" for="chkLifeMode" style="margin-bottom:8px">
             <input type="checkbox" id="chkLifeMode" checked>
             <span class="rl-stem-txt"><b>DAW 실녹음·치찰제거 체인 (L01–L04 v2)</b><small>동적 디에서·샤함 제거 · 보컬/악기 생동감 · 마스터링 헤드룸 확보</small></span>
             <span class="rl-cta-badge">DAW MIX</span>
           </label>
+
+          <div class="rl-wgpu-box" id="webgpu4StemBox">
+            <label class="rl-wgpu-top" for="chkWebgpu4Stem">
+              <input type="checkbox" id="chkWebgpu4Stem" disabled>
+              <span class="rl-stem-txt">
+                <b>⚡ WebGPU 4-스템 AI 분리 + DAW 믹싱</b>
+                <small id="webgpu4Desc">보컬·드럼·베이스·악기 4트랙 독립 복원 (로컬 PC GPU 전용)</small>
+              </span>
+              <span class="rl-cta-badge rl-wgpu-badge" id="webgpu4Badge">GPU 확인 중</span>
+            </label>
+            <div class="rl-wgpu-foot" id="webgpu4Foot" hidden>
+              <button type="button" class="lab-btn ghost sm" id="btnPrep4Stem">⬇ 1회 로컬 캐시 받기 (~88MB)</button>
+              <span class="rl-wgpu-note" id="webgpu4Note">최초 1회 브라우저 저장 · 음원 외부전송 0 · 미지원 시 자동 폴백</span>
+            </div>
+          </div>
 
           <div class="rl-simple-lbl" style="margin-top:2px">
             <span>체감 강도 선택</span>
@@ -325,6 +340,9 @@
               <button type="button" data-src="B" aria-pressed="false" disabled>B 복원본</button>
               <button type="button" data-src="DIFF" aria-pressed="false" disabled>Δ 차이만</button>
               <button type="button" data-src="VOC" aria-pressed="false" disabled>🎤 보컬만</button>
+              <button type="button" data-src="DRUMS" aria-pressed="false" disabled hidden>🥁 드럼만</button>
+              <button type="button" data-src="BASS" aria-pressed="false" disabled hidden>🎸 베이스만</button>
+              <button type="button" data-src="OTHER" aria-pressed="false" disabled hidden>🎹 악기만</button>
               <button type="button" data-src="INST" aria-pressed="false" disabled>🎸 반주만</button>
               <button type="button" data-src="C" aria-pressed="false" disabled>C 마스터</button>
               <button type="button" data-src="D" aria-pressed="false" disabled>D 복원+마스터</button>
@@ -496,6 +514,6 @@
     </footer>
   </div>
 </div>
-<script type="module" src="./lab.js?v=105"></script>
+<script type="module" src="./lab.js?v=106"></script>
 </body>
 </html>
