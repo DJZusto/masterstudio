@@ -43,7 +43,7 @@ const state = {
   runtimeProbe: null,
   specMode: 'orig',
   tier: 'standard', // conservative | standard | active
-  focus: 'balanced', // balanced | vocal_clean | dereverb | punch_clear
+  focus: 'studio_life', // studio_life | vocal_clean | dereverb | punch_clear
   isPreviewOnly: false,
   evaluations: [],
   // Web Audio A/B/C/D/DIFF player
@@ -93,7 +93,7 @@ function setBusy(on) {
 
 function ensureWorker() {
   if (state.worker) return state.worker;
-  const url = new URL('../workers/restoration-worker.mjs?v=100', import.meta.url);
+  const url = new URL('../workers/restoration-worker.mjs?v=104', import.meta.url);
   state.worker = new Worker(url, { type: 'module' });
   return state.worker;
 }
@@ -380,7 +380,8 @@ function renderAutoRecommendation() {
   }
   const rec = recommendRestorationPreset(state.initialAnalysis, state.initialDetection, state.precisionScan);
   state.lastRec = rec;
-  const targetBtn = $(`#focusSeg button[data-focus="${rec.focus}"]`);
+  const uiFocus = rec.focus === 'balanced' ? 'studio_life' : rec.focus;
+  const targetBtn = $(`#focusSeg button[data-focus="${uiFocus}"]`);
   if (targetBtn) targetBtn.classList.add('is-rec');
   txt.innerHTML = `<b>추천: ${rec.tierLabel} · ${rec.focusLabel}</b> — ${rec.reason}`;
   box.hidden = false;
@@ -1151,22 +1152,22 @@ async function runWithDirector(promptOverride = null) {
 
 const TIER_COPY = {
   conservative: {
-    badge: '원음 보존',
+    badge: '약하게 · 원음',
     title: '원음 보존 복원 시작',
-    tag: '최소 개입',
-    sub: '명백한 손상만 보정 · 애매하면 원본 100% 그대로 유지해요',
+    tag: '은은한 정리',
+    sub: '원곡 뉘앙스를 최대한 지키면서 거슬리는 잡음·잔향만 부드럽게 덜어내요',
   },
   standard: {
-    badge: '자동 추천',
+    badge: '표준 · 추천',
     title: 'AI 안전 복원 시작',
-    tag: '자동 추천',
-    sub: '반주 공간감과 타격감은 지키고 보컬 잡음·잔향만 정리해요',
+    tag: '확실한 체감',
+    sub: '보컬 근접감·타격감·배음을 실녹음처럼 생생하게 살려요',
   },
   active: {
-    badge: '적극 복원',
-    title: '적극 복원 + AI 시작',
+    badge: '강하게 · 최대',
+    title: '강력 AI 복원 시작',
     tag: '최대 체감',
-    sub: '보컬·반주 분리 + 잔향·고역 잡음 집중 정리 + 자동 원음 보호',
+    sub: '심한 AI 잔향·쇳소리를 깊게 정리하고 타격감·무대를 확 살려요',
   },
 };
 
@@ -1190,15 +1191,16 @@ async function runQuickPreview() {
   setBusy(true);
   const tier = state.tier === 'conservative' ? 'standard' : (state.tier || 'standard');
   const stemMode = Boolean($('#chkStemMode')?.checked);
-  const focus = state.focus || 'balanced';
-  const modeLabel = stemMode ? `V1.0 3-스템(${focus})` : 'V1.0 HYBRID';
-  setStatus(`⚡ 5초 핵심 구간 고속 미리듣기 생성 중 (${tier === 'active' ? '적극' : '표준'} · ${modeLabel})…`, 30);
+  const lifeMode = Boolean($('#chkLifeMode')?.checked ?? true);
+  const focus = state.focus || 'studio_life';
+  const modeLabel = stemMode ? `V1.0 3-스템${lifeMode ? '+실녹음생동감' : ''}(${focus})` : 'V1.0 HYBRID';
+  setStatus(`⚡ 5초 핵심 구간 고속 미리듣기 생성 중 (${tier === 'active' ? '강하게' : '표준'} · ${modeLabel})…`, 30);
   try {
     const res = await runWorkerJob(stemMode ? 'preview_stem' : 'preview_phase_a', {
       channels: state.origChannels,
       sampleRate: state.sr,
       label: state.label,
-      options: { tier, focus, revision: 3 },
+      options: { tier, focus, lifeMode, revision: 3 },
     });
     const out = res.result;
     const startSec = out.startSec || 0;
@@ -1262,10 +1264,11 @@ async function runRestore() {
   const useUnified = mode === 'conservative';
   const tier = state.tier || 'standard';
   const stemMode = Boolean($('#chkStemMode')?.checked);
-  const focus = state.focus || 'balanced';
+  const lifeMode = Boolean($('#chkLifeMode')?.checked ?? true);
+  const focus = state.focus || 'studio_life';
   setStatus(
     useUnified
-      ? `Web Worker에서 ${TIER_COPY[tier].title.replace(' 시작', '')}${stemMode && tier !== 'conservative' ? ' (3-스템+WPE)' : ''} 실행 중…`
+      ? `Web Worker에서 ${TIER_COPY[tier].title.replace(' 시작', '')}${stemMode && tier !== 'conservative' ? ` (3-스템${lifeMode ? '+실녹음L01~L04' : ''})` : ''} 실행 중…`
       : `Web Worker에서 복원 오케스트레이터 실행 중 (${mode})…`,
     15
   );
@@ -1275,7 +1278,7 @@ async function runRestore() {
           channels: state.origChannels,
           sampleRate: state.sr,
           label: state.label,
-          options: { tier, stemMode, focus },
+          options: { tier, stemMode, lifeMode, focus },
         })
       : await runWorkerJob('restore', {
           channels: state.origChannels,
@@ -1472,7 +1475,7 @@ $$('#tierSeg button').forEach(btn => btn.addEventListener('click', () => {
 }));
 
 $$('#focusSeg button').forEach(btn => btn.addEventListener('click', () => {
-  state.focus = btn.dataset.focus || 'balanced';
+  state.focus = btn.dataset.focus || 'studio_life';
   $$('#focusSeg button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
   if ($('#chkStemMode') && !$('#chkStemMode').checked) $('#chkStemMode').checked = true;
 }));
@@ -1481,8 +1484,9 @@ $('#btnApplyRec')?.addEventListener('click', () => {
   const rec = state.lastRec;
   if (!rec) return;
   setRestorationTier(rec.tier);
-  state.focus = rec.focus;
-  $$('#focusSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.focus === rec.focus)));
+  const uiFocus = rec.focus === 'balanced' ? 'studio_life' : rec.focus;
+  state.focus = uiFocus;
+  $$('#focusSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.focus === uiFocus)));
   if ($('#chkStemMode') && rec.tier !== 'conservative') $('#chkStemMode').checked = true;
   setStatus(`추천 설정 적용 완료: ${rec.tierLabel} · ${rec.focusLabel} (복원 시작 버튼을 누르세요)`, 100);
 });

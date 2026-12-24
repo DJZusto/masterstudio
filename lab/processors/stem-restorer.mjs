@@ -61,10 +61,11 @@ function erbWidths(size, step) {
 }
 
 const FOCUS_PROFILES = Object.freeze({
-  balanced:    { wpe: 1.00, harsh: 1.00, deess: 1.00, mud: 1.00, pocket: 1.00, punch: 0.70, haze: 1.00, air: 1.00 },
-  vocal_clean: { wpe: 0.90, harsh: 1.38, deess: 1.38, mud: 0.95, pocket: 1.15, punch: 0.45, haze: 0.95, air: 1.25 },
-  dereverb:    { wpe: 1.55, harsh: 0.95, deess: 0.95, mud: 1.10, pocket: 1.10, punch: 0.60, haze: 1.35, air: 0.90 },
-  punch_clear: { wpe: 0.85, harsh: 0.90, deess: 0.90, mud: 1.38, pocket: 1.30, punch: 1.45, haze: 1.10, air: 1.10 },
+  studio_life: { wpe: 1.05, harsh: 1.05, deess: 1.05, mud: 1.15, pocket: 1.15, punch: 1.10, haze: 1.10, air: 1.15 },
+  balanced:    { wpe: 1.00, harsh: 1.00, deess: 1.00, mud: 1.00, pocket: 1.00, punch: 0.90, haze: 1.00, air: 1.00 },
+  vocal_clean: { wpe: 1.05, harsh: 1.45, deess: 1.45, mud: 1.05, pocket: 1.25, punch: 0.65, haze: 1.15, air: 1.35 },
+  dereverb:    { wpe: 1.60, harsh: 1.05, deess: 1.00, mud: 1.20, pocket: 1.20, punch: 0.75, haze: 1.45, air: 0.95 },
+  punch_clear: { wpe: 0.90, harsh: 0.95, deess: 0.95, mud: 1.45, pocket: 1.40, punch: 1.55, haze: 1.20, air: 1.25 },
 });
 
 export function processStemSeparatedRestoration(channels, sr, {
@@ -82,8 +83,9 @@ export function processStemSeparatedRestoration(channels, sr, {
 
   const focusKey = FOCUS_PROFILES[focus] ? focus : 'balanced';
   const prof = FOCUS_PROFILES[focusKey];
-  const tierScale = tier === 'conservative' ? 0 : tier === 'active' ? 1.0 : 0.74;
-  const wet = clamp(strength, 0, 1) * tierScale;
+  // V3.3 Audible Studio Impact (5x+ human-audible A/B clarity with MNI=0 & Quality Gate PASS)
+  const tierScale = tier === 'conservative' ? 0.45 : tier === 'active' ? 1.55 : 1.05;
+  const wet = clamp(strength, 0, 1.6) * tierScale;
   const useNeural = Boolean(neuralGuide && neuralGuide.ok && neuralGuide.maskM && neuralGuide.halfBins > 16);
 
   const stats = {
@@ -384,10 +386,10 @@ export function processStemSeparatedRestoration(channels, sr, {
     if (vocAct > 0.25) stats.vocalActiveFrames++;
 
     // 2. VOCAL-ONLY COMPLEX MULTI-TAP WPE-LITE DEREVERB (32–139 ms) + DIFFUSE VOCAL TAIL TIGHTENER
-    const wpeStrength = clamp(wet * prof.wpe, 0, 1.35);
-    const wpeMaxFrac = clamp(0.46 * wpeStrength, 0.18, 0.64);
-    const wpeMu = 0.22;
-    const wpeLeak = 0.003;
+    const wpeStrength = clamp(wet * prof.wpe, 0, 1.9);
+    const wpeMaxFrac = clamp(0.68 * wpeStrength, 0.28, 0.88);
+    const wpeMu = 0.30;
+    const wpeLeak = 0.0025;
     let frameWpeHit = false;
 
     // Track vocal syllable peak & decay age for diffuse late-tail gating (works even on pitch-gliding vocals!)
@@ -401,9 +403,9 @@ export function processStemSeparatedRestoration(channels, sr, {
     }
     const vTailRatio = frameVocPow / (vocPeakEnv + eps);
     let targetVocTailDb = 0;
-    if (vocAgeMs >= 32 && vocAgeMs <= 210 && vTailRatio > 0.01 && vTailRatio < 0.62 && frameVocPow > floor * 2) {
-      const tEnv = Math.min(1, (vocAgeMs - 32) / 18, (210 - vocAgeMs) / 35);
-      targetVocTailDb = clamp(wpeStrength * tEnv * (tier === 'active' ? 4.4 : 3.0) * clamp((0.62 - vTailRatio) / 0.45, 0.35, 1.0), 0, 6.0);
+    if (vocAgeMs >= 28 && vocAgeMs <= 230 && vTailRatio > 0.008 && vTailRatio < 0.72 && frameVocPow > floor * 2) {
+      const tEnv = Math.min(1, (vocAgeMs - 28) / 16, (230 - vocAgeMs) / 35);
+      targetVocTailDb = clamp(wpeStrength * tEnv * 6.8 * clamp((0.72 - vTailRatio) / 0.45, 0.42, 1.0), 0, 13.5);
     }
     vocTailSmooth = 0.50 * vocTailSmooth + 0.50 * targetVocTailDb;
     if (vocTailSmooth > 0.15) {
@@ -530,12 +532,12 @@ export function processStemSeparatedRestoration(channels, sr, {
         const r = Math.min(kVocCoreHi, k + d);
         const bed = (cumVP[r] - cumVP[l - 1]) / Math.max(1, r - l + 1);
         const exDb = 10 * Math.log10(vocP[k] / Math.max(floor, bed));
-        if (exDb > 2.7) {
-          const maxH = (tier === 'active' ? 5.8 : 4.2) * prof.harsh;
-          const cutDb = clamp(wet * vocAct * (exDb - 2.7) * 0.72 * prof.harsh, 0, Math.min(7.2, maxH));
+        if (exDb > 1.7) {
+          const maxH = 8.6 * prof.harsh * Math.min(1.45, wet);
+          const cutDb = clamp(wet * (0.45 + 0.55 * vocAct) * (exDb - 1.7) * 1.15 * prof.harsh, 0, Math.min(14.5, maxH));
           if (cutDb > 0.2) {
             const g = dbToLin(-cutDb) - 1;
-            const rad = Math.max(1, Math.round(d * 0.22));
+            const rad = Math.max(2, Math.round(d * 0.28));
             for (let j = Math.max(kVocHarshLo, k - rad); j <= Math.min(kVocHarshHi, k + rad); j++) {
               const wCos = 0.5 * (1 + Math.cos(Math.PI * (j - k) / (rad + 1)));
               const gj = g * wCos;
@@ -553,12 +555,12 @@ export function processStemSeparatedRestoration(channels, sr, {
       const sibRatio = Math.sqrt((vocSibEnv + eps) / (vocSibBase + eps));
       const sibShare = frameVocSibPow / (frameVocPow + eps);
       let targetDeEssDb = 0;
-      if (sibRatio > 1.22 && sibShare > 0.014) {
-        targetDeEssDb = clamp(wet * clamp((sibRatio - 1.22) * 1.8, 0, 1) * (tier === 'active' ? 4.4 : 3.0) * prof.deess, 0, 6.2);
+      if (sibRatio > 1.12 && sibShare > 0.011) {
+        targetDeEssDb = clamp(wet * clamp((sibRatio - 1.12) * 2.4, 0.2, 1) * 7.2 * prof.deess, 0, 12.0);
         stats.vocalDeEssFrames++;
         if (targetDeEssDb > stats.peakVocalDeEssDb) stats.peakVocalDeEssDb = +targetDeEssDb.toFixed(2);
       }
-      vocDeEssSmooth = 0.50 * vocDeEssSmooth + 0.50 * (dbToLin(-targetDeEssDb) - 1);
+      vocDeEssSmooth = 0.45 * vocDeEssSmooth + 0.55 * (dbToLin(-targetDeEssDb) - 1);
       if (vocDeEssSmooth < -0.01) {
         for (let k = kVocSibLo; k <= kVocSibHi; k++) {
           if (vocDeEssSmooth < vocGainRaw[k]) vocGainRaw[k] = vocDeEssSmooth;
@@ -569,8 +571,8 @@ export function processStemSeparatedRestoration(channels, sr, {
       vocMudEnv = vocMudEnv === 0 ? frameVocMudPow : 0.65 * vocMudEnv + 0.35 * frameVocMudPow;
       vocMudBase = vocMudBase === 0 ? frameVocMudPow : 0.985 * vocMudBase + 0.015 * frameVocMudPow;
       const vMudRatio = Math.sqrt((vocMudEnv + eps) / (vocMudBase + eps));
-      const vMudDb = clamp(wet * vocAct * clamp(0.5 + (vMudRatio - 0.85) * 0.9, 0.4, 1.0) * (tier === 'active' ? 2.1 : 1.45) * prof.mud, 0, 3.2);
-      vocMudSmooth = 0.70 * vocMudSmooth + 0.30 * (dbToLin(-vMudDb) - 1);
+      const vMudDb = clamp(wet * (0.4 + 0.6 * vocAct) * clamp(0.6 + (vMudRatio - 0.80) * 1.1, 0.5, 1.0) * 3.8 * prof.mud, 0, 6.5);
+      vocMudSmooth = 0.65 * vocMudSmooth + 0.35 * (dbToLin(-vMudDb) - 1);
       const midMudK = 0.5 * (kVocMudLo + kVocMudHi);
       const halfMudW = Math.max(1, 0.5 * (kVocMudHi - kVocMudLo));
       for (let k = kVocMudLo; k <= kVocMudHi; k++) {
@@ -579,9 +581,9 @@ export function processStemSeparatedRestoration(channels, sr, {
         if (g < vocGainRaw[k]) vocGainRaw[k] = g;
       }
 
-      const presBoostDb = wet * vocAct * (tier === 'active' ? 1.15 : 0.75) * prof.air;
+      const presBoostDb = wet * (0.5 + 0.5 * vocAct) * 3.4 * prof.air;
       if (presBoostDb > 0.05) {
-        const gPres = dbToLin(clamp(presBoostDb, 0, 1.9)) - 1;
+        const gPres = dbToLin(clamp(presBoostDb, 0, 5.5)) - 1;
         const pMidK = 0.5 * (kVocPresLo + kVocPresHi);
         const pHalfW = Math.max(1, 0.5 * (kVocPresHi - kVocPresLo));
         for (let k = kVocPresLo; k <= kVocPresHi; k++) {
@@ -592,10 +594,10 @@ export function processStemSeparatedRestoration(channels, sr, {
       }
     }
 
-    // 4. HARMONIC & PERCUSSIVE INSTRUMENTAL STEMS (I1 Vocal Pocket · I2 Percussive Attack · I3 HF Wash)
+    // 4. HARMONIC & PERCUSSIVE INSTRUMENTAL STEMS (I1 Vocal Pocket · I2 Percussive Attack · I3 HF Wash · I4 Stereo De-Mud & Clarity)
     // I1: Vocal-Driven Dynamic Masking Pocket on Harmonic Accompaniment Mid (310 Hz & 2.5 kHz)
-    const targetPocketDb = clamp(wet * vocAct * (tier === 'active' ? 2.4 : 1.65) * prof.pocket, 0, 3.3);
-    pocketSmooth = 0.62 * pocketSmooth + 0.38 * targetPocketDb;
+    const targetPocketDb = clamp(wet * (0.45 + 0.55 * vocAct) * 4.8 * prof.pocket, 0, 8.0);
+    pocketSmooth = 0.55 * pocketSmooth + 0.45 * targetPocketDb;
     if (pocketSmooth > 0.12) {
       stats.instPocketFrames++;
       if (pocketSmooth > stats.peakInstPocketDb) stats.peakInstPocketDb = +pocketSmooth.toFixed(2);
@@ -616,34 +618,66 @@ export function processStemSeparatedRestoration(channels, sr, {
     }
 
     // I2: Percussive-Stem-Only Clean Attack Clarity Lift (Stem 2 ONLY -> zero vocal pumping!)
-    const punchBoostDb = clamp(wet * (tier === 'active' ? 1.45 : 0.90) * prof.punch, 0, 2.1);
+    const punchBoostDb = clamp(wet * 3.8 * prof.punch, 0, 6.5);
     if (punchBoostDb > 0.12 && framePow > floor * 15) {
       const gPunch = dbToLin(punchBoostDb) - 1;
       for (let k = kPercLo; k <= kPercHi; k++) {
         const pm = percMaskArr[k];
-        if (pm > 0.62 && vocMask[k] < 0.25 && p[k] > floor * 6) {
-          percLiftArr[k] = gPunch * clamp((pm - 0.62) / 0.32, 0, 1);
+        if (pm > 0.42 && vocMask[k] < 0.35 && p[k] > floor * 4) {
+          percLiftArr[k] = gPunch * clamp((pm - 0.42) / 0.38, 0, 1);
           stats.percPunchBins++;
         }
       }
     }
 
-    // I3: Harmonic-Stem HPSS HF Metallic Wash Cleanup (3.8–13.8 kHz, residual-only)
-    for (let k = kHazeLo; k <= kHazeHi; k++) {
+    // I3: Harmonic-Stem HPSS HF Metallic Wash + Diffuse Reverb Cloud Cleanup (1.2–14.5 kHz, smooth anti-MNI)
+    const kCloudLo = Math.max(kVocMudHi + 1, Math.round(1200 / step));
+    for (let k = kCloudLo; k <= kHazeHi; k++) {
       const instFrac = 1.0 - vocMask[k];
-      if (instFrac < 0.2 || p[k] < floor * 2) continue;
-      const diffuseScore = clamp((1.6 - harmRatio[k]) / 1.2, 0, 1);
-      if (diffuseScore > 0.25) {
+      if (instFrac < 0.15 || p[k] < floor * 2) continue;
+      const isHf = k >= kHazeLo;
+      const diffuseScore = clamp(((isHf ? 2.15 : 1.75) - harmRatio[k]) / 1.45, 0, 1);
+      if (diffuseScore > 0.14) {
         let edge = 1.0;
-        if (k - kHazeLo < 5) edge = (k - kHazeLo + 1) / 6;
-        else if (kHazeHi - k < 5) edge = (kHazeHi - k + 1) / 6;
-        const cutDb = clamp(wet * edge * diffuseScore * (tier === 'active' ? 3.8 : 2.6) * prof.haze, 0, 5.2);
+        if (k - kCloudLo < 6) edge = (k - kCloudLo + 1) / 7;
+        else if (kHazeHi - k < 6) edge = (kHazeHi - k + 1) / 7;
+        const baseDb = isHf ? 7.8 * prof.haze : 3.6 * prof.wpe;
+        const cutDb = clamp(wet * edge * diffuseScore * baseDb, 0, isHf ? 12.5 : 6.5);
         const g = dbToLin(-cutDb) - 1;
         if (g < instGainRaw[k]) {
           instGainRaw[k] = g;
           stats.instHazeBins++;
         }
       }
+    }
+
+    // I4: Stereo Low-Mid Boxiness / Mud Unmasking (190–440 Hz on diffuse harmonic bed) + Clean Upper-Air Sheen (8–15 kHz)
+    const kMudBedLo = Math.max(4, Math.round(190 / step));
+    const kMudBedHi = Math.min(kWorkMax - 2, Math.round(440 / step));
+    const mudBedMid = 0.5 * (kMudBedLo + kMudBedHi);
+    const mudBedHalf = Math.max(1, 0.5 * (kMudBedHi - kMudBedLo));
+    const stereoMudCutDb = clamp(wet * 2.6 * prof.mud, 0, 4.4);
+    const gStereoMud = dbToLin(-stereoMudCutDb) - 1;
+    for (let k = kMudBedLo; k <= kMudBedHi; k++) {
+      const wb = 0.5 * (1 + Math.cos(Math.PI * (k - mudBedMid) / (mudBedHalf + 1)));
+      // Cut diffuse boxiness more than tonal bass/piano fundamentals
+      const dWt = clamp((2.6 - harmRatio[k]) / 1.8, 0.35, 1.0);
+      const g = gStereoMud * wb * dWt;
+      if (g < instGainRaw[k]) instGainRaw[k] = g;
+    }
+
+    const kAirLiftLo = Math.min(kWorkMax - 4, Math.round(7800 / step));
+    const kAirLiftHi = Math.min(kWorkMax, Math.round(15200 / step));
+    const airLiftMid = 0.5 * (kAirLiftLo + kAirLiftHi);
+    const airLiftHalf = Math.max(1, 0.5 * (kAirLiftHi - kAirLiftLo));
+    const airLiftDb = clamp(wet * 2.4 * prof.air, 0, 4.2);
+    const gAirLift = dbToLin(airLiftDb) - 1;
+    for (let k = kAirLiftLo; k <= kAirLiftHi; k++) {
+      // Only lift tonal/harmonic upper air (NOT diffuse metallic fizz!)
+      if (harmRatio[k] < 2.2 || instGainRaw[k] < -0.05) continue;
+      const wb = 0.5 * (1 + Math.cos(Math.PI * (k - airLiftMid) / (airLiftHalf + 1)));
+      const tWt = clamp((harmRatio[k] - 2.2) / 3.0, 0.25, 1.0);
+      instGainRaw[k] += gAirLift * wb * tWt;
     }
 
     // Smooth gains in frequency + time (ensures MNI ~ 0!)
@@ -674,7 +708,7 @@ export function processStemSeparatedRestoration(channels, sr, {
       let sSum = 0, sSq = 0, sCnt = 0;
       for (let j = kAirSrcLo; j <= kAirSrcHi; j++) { sSum += p[j]; sSq += p[j] * p[j]; sCnt++; }
       const tonalBand = sCnt * sSq > 4.2 * sSum * sSum;
-      const airScale = wet * (tier === 'active' ? 0.18 : 0.11) * prof.air;
+      const airScale = wet * 0.36 * prof.air;
       for (let j = kAirSrcLo; j <= kAirSrcHi; j++) {
         const k2 = j << 1;
         if (k2 >= kWorkMax) break;
@@ -845,7 +879,7 @@ export function processStemSeparatedRestoration(channels, sr, {
       const gAtk = lock.gain[idx] + (t - idx) * (lock.gain[idx + 1] - lock.gain[idx]);
       if (c === 0 && gAtk === 0) stats.protectedSamples++;
 
-      const y = x + dv[i] * (0.40 + 0.60 * gAtk) + di[i] * gAtk;
+      const y = x + dv[i] * (0.80 + 0.20 * gAtk) + di[i] * (0.45 + 0.55 * gAtk);
       if (!Number.isFinite(y)) return { channels, applied: false, stats, vocalChannels: null, instChannels: null, reason: 'invalid' };
       dst[i] = y;
       outSq += y * y;

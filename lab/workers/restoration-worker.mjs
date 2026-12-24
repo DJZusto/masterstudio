@@ -16,6 +16,7 @@ import { runPrecisionScan, runPrecisionRepair } from '../core/precision/index.mj
 import { phaseA3 } from '../processors/phase-a3.mjs';
 import { processStemSeparatedRestoration } from '../processors/stem-restorer.mjs';
 import { processPhaseG } from '../processors/phase-g.mjs';
+import { processStudioLifeRestoration } from '../processors/studio-life.mjs';
 import { highlight } from '../core/phase-a.mjs';
 
 let activeJobId = 0;
@@ -240,7 +241,8 @@ async function runUnifiedRestoration(msg, myJob) {
   const { id, channels, sampleRate, label, options = {} } = msg;
   const tier = options.tier === 'conservative' ? 'conservative' : options.tier === 'active' ? 'active' : 'standard';
   const stemMode = options.stemMode !== false; // PHASE D default ON for standard/active
-  const focus = options.focus || 'balanced';
+  const lifeMode = options.lifeMode !== false; // L01–L04 Studio Life & Re-Staging default ON
+  const focus = options.focus || 'studio_life';
 
   // Step 1: Causal DSP orchestrator (fixes high-confidence clipping, phase/delay, comb, hum/hiss first)
   const baseRes = orchestrateRestoration(
@@ -439,6 +441,80 @@ async function runUnifiedRestoration(msg, myJob) {
           }],
           stats: phaseGStats,
           warnings: phaseGStats.bweV2Bins > 0 ? ['BWE v2 고역 에어는 5–9 kHz 배음에서 위상 잠금 추정 합성된 성분이에요.'] : [],
+        });
+      }
+    }
+  }
+
+  // Step 3A-L (STUDIO LIFE · L01–L04): Close-Mic Vocal + Multiband MIDI Transient Snap + Harmonic Exciter + 3D Stage
+  let studioLifeStats = null;
+  if (lifeMode && myJob === activeJobId) {
+    self.postMessage({ type: 'progress', id, stage: 'STUDIO LIFE (L01–L04) · 실녹음 생동감 · 타격감 · 3D 무대 복원', pct: 68 });
+    const preLCh = curChannels.map(c => c.slice());
+    const preLVoc = vocalChannels ? vocalChannels.map(c => c.slice()) : null;
+    const preLInst = instChannels ? instChannels.map(c => c.slice()) : null;
+    const tryLife = (str) => {
+      const out = processStudioLifeRestoration(preLCh, sampleRate, {
+        tier,
+        focus,
+        strength: str,
+        vocalChannels: preLVoc,
+        instChannels: preLInst,
+      });
+      if (!out.applied) return { out, postAn: null, gate: null };
+      const postAn = analyzeAudio({ channels: out.channels, sampleRate, label: `${label || 'track'}_LIFE` });
+      const gate = evaluateQualityGate({
+        beforeAnalysis: baseRes.initialAnalysis,
+        afterAnalysis: postAn,
+        beforeChannels: channels,
+        afterChannels: out.channels,
+        targetDefectIds: [],
+        processorId: 'R02',
+        processorIds: ['R01', 'R02', 'R03', 'R04'],
+      });
+      return { out, postAn, gate };
+    };
+    let lAtt = tryLife(1.0);
+    let lRetried = false;
+    if (lAtt.out?.applied && lAtt.gate?.status === 'WARNING') {
+      lRetried = true;
+      const retry = tryLife(0.62);
+      if (retry.out?.applied && (retry.gate.status === 'PASS' || retry.gate.status === 'WARNING')) lAtt = retry;
+    }
+    if (lAtt.out?.applied) {
+      studioLifeStats = lAtt.out.stats;
+      if (lAtt.gate.status === 'FAIL') {
+        stageReports.push({
+          processorId: 'STUDIO-LIFE', targetDefectIds: ['L01_L04'], requestedStrength: 1.0, effectiveStrength: 0,
+          retried: lRetried, decision: 'rolled_back', gateStatus: lAtt.gate.status, gateChecks: lAtt.gate.checks,
+          targetImprovements: [], stats: studioLifeStats, warnings: [lAtt.gate.summary],
+        });
+      } else {
+        curChannels = lAtt.out.channels;
+        if (lAtt.out.vocalChannels) vocalChannels = lAtt.out.vocalChannels;
+        if (lAtt.out.instChannels) instChannels = lAtt.out.instChannels;
+        curAnalysis = lAtt.postAn;
+        curDetection = detectDefects(curAnalysis);
+        modified = true;
+        const ls = studioLifeStats;
+        stageReports.push({
+          processorId: 'STUDIO-LIFE',
+          targetDefectIds: ['L01_VOCAL', 'L02_SNAP', 'L03_BODY', 'L04_STAGE'],
+          requestedStrength: 1.0,
+          effectiveStrength: lRetried ? 0.62 : 1.0,
+          retried: lRetried,
+          decision: lRetried ? 'accepted_reduced' : 'accepted',
+          gateStatus: lAtt.gate.status,
+          gateChecks: lAtt.gate.checks,
+          targetImprovements: [{
+            defectId: `STUDIO LIFE L01–L04(${ls.focus})`,
+            improved: true,
+            metric: `보컬 근접 +${ls.vocalPresenceDb}dB · 어택 스냅 +${ls.peakTransientGainDb}dB · 배음 ${ls.bassHarmonicPct}% · 3D 무대 +${ls.stageWidthBoostDb}dB`,
+            before: `먹먹함 언마스킹 -${ls.unmaskFogDb}dB`,
+            after: `실키 에어 +${ls.vocalAirDb}dB · ${ls.stemAware ? '3-스템 분리 적용' : '풀믹스 적용'}`,
+          }],
+          stats: studioLifeStats,
+          warnings: [],
         });
       }
     }
@@ -672,7 +748,9 @@ async function runUnifiedRestoration(msg, myJob) {
 
   const acceptedProcs = stageReports
     .filter(s => s.decision.startsWith('accepted'))
-    .map(s => (s.processorId === 'S01-STEM' || s.processorId === 'R07·R08·R09' || s.processorId === 'R07' || s.processorId === 'N01' || s.processorId === 'N02' ? 'R03' : s.processorId));
+    .flatMap(s => (s.processorId === 'STUDIO-LIFE'
+      ? ['R01', 'R02', 'R03', 'R04']
+      : (s.processorId === 'S01-STEM' || s.processorId === 'PHASE-G' || s.processorId === 'R07·R08·R09' || s.processorId === 'R07' || s.processorId === 'N01' || s.processorId === 'N02' ? ['R03'] : [s.processorId])));
 
   const finalQualityGate = modified
     ? evaluateQualityGate({
@@ -759,31 +837,47 @@ if (typeof self !== 'undefined') {
         }
         const out = processStemSeparatedRestoration(src, msg.sampleRate, {
           tier: msg.options?.tier || 'standard',
-          focus: msg.options?.focus || 'balanced',
+          focus: msg.options?.focus || 'studio_life',
           sampleOffset: begin,
           returnStems: true,
           neuralGuide: previewGuide,
         });
         const gPrev = processPhaseG(out.channels, msg.sampleRate, {
           tier: msg.options?.tier || 'standard',
-          focus: msg.options?.focus || 'balanced',
+          focus: msg.options?.focus || 'studio_life',
           sampleOffset: begin,
         });
-        const finalPrevCh = gPrev.applied ? gPrev.channels : out.channels;
+        let finalPrevCh = gPrev.applied ? gPrev.channels : out.channels;
+        let finalPrevVoc = out.vocalChannels;
+        let finalPrevInst = out.instChannels;
+        let lifePrev = null;
+        if (msg.options?.lifeMode !== false) {
+          lifePrev = processStudioLifeRestoration(finalPrevCh, msg.sampleRate, {
+            tier: msg.options?.tier || 'standard',
+            focus: msg.options?.focus || 'studio_life',
+            vocalChannels: finalPrevVoc,
+            instChannels: finalPrevInst,
+          });
+          if (lifePrev.applied) {
+            finalPrevCh = lifePrev.channels;
+            if (lifePrev.vocalChannels) finalPrevVoc = lifePrev.vocalChannels;
+            if (lifePrev.instChannels) finalPrevInst = lifePrev.instChannels;
+          }
+        }
         const clipLen = sel.channels[0].length;
         const clip = arr => arr ? arr.map(x => x.slice(at - begin, at - begin + clipLen)) : null;
         const clipped = clip(finalPrevCh);
-        const clippedVoc = clip(out.vocalChannels);
-        const clippedInst = clip(out.instChannels);
+        const clippedVoc = clip(finalPrevVoc);
+        const clippedInst = clip(finalPrevInst);
         const result = {
           channels: clipped,
           vocalChannels: clippedVoc,
           instChannels: clippedInst,
-          modified: out.applied || gPrev.applied,
+          modified: out.applied || gPrev.applied || Boolean(lifePrev?.applied),
           preview: true,
           stemMode: true,
           startSec: sel.startSec,
-          stats: { ...out.stats, phaseG: gPrev.stats },
+          stats: { ...out.stats, phaseG: gPrev.stats, studioLife: lifePrev?.stats || null },
           timingMs: +(performance.now() - tPrev).toFixed(1),
         };
         const tr = [

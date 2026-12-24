@@ -22,6 +22,7 @@ const RING_T = 7;
 const RING_HALF = 3;
 
 const FOCUS_SCALE = Object.freeze({
+  studio_life: { birdie: 1.10, bwe: 1.25 },
   balanced:    { birdie: 1.00, bwe: 1.00 },
   vocal_clean: { birdie: 1.25, bwe: 0.85 },
   dereverb:    { birdie: 1.10, bwe: 0.90 },
@@ -116,8 +117,8 @@ export function processPhaseG(channels, sr, {
 
   const focusKey = FOCUS_SCALE[focus] ? focus : 'balanced';
   const fScale = FOCUS_SCALE[focusKey];
-  const tierScale = tier === 'conservative' ? 0 : tier === 'active' ? 1.0 : 0.78;
-  const wet = clamp(strength, 0, 1) * tierScale;
+  const tierScale = tier === 'conservative' ? 0.45 : tier === 'active' ? 1.35 : 1.0;
+  const wet = clamp(strength, 0, 1.5) * tierScale;
 
   const stats = {
     processor: 'PHASE_G_BIRDIE_BWE2',
@@ -234,7 +235,7 @@ export function processPhaseG(channels, sr, {
 
     // --- 1. Transient-Guarded MDCT Birdie / Underwater HF Island Suppressor (4.2 – 14.5 kHz) ---
     if (!isBroadbandTransient && !isPureNoiseFrame && birdieScale > 0.04) {
-      const maxCutLin = clamp(0.76 * birdieScale, 0.20, 0.78); // up to ~-13 dB on confirmed isolated MDCT pop islands
+      const maxCutLin = clamp(0.84 * birdieScale, 0.28, 0.88); // up to ~-18 dB on confirmed isolated MDCT pop islands
       for (let k = kBirdLo; k <= kBirdHi; k++) {
         const mCur = cMag[k];
         if (mCur < floorMag * 3.5) continue;
@@ -258,7 +259,7 @@ export function processPhaseG(channels, sr, {
         // Must be sharply isolated in time vs both +/-25ms flanks (excludes sustained notes/harmonics!)
         const tRatio = mCur / (tMed + 1e-9);
         const outerRatio = mCur / (outerMax + 1e-9);
-        if (tRatio < 3.0 || outerRatio < 1.85) continue;
+        if (tRatio < 2.55 || outerRatio < 1.65) continue;
 
         // Verify strict narrowband isolation in frequency (excludes broadband cymbals/hi-hats!)
         let fLen = 0;
@@ -269,7 +270,7 @@ export function processPhaseG(channels, sr, {
         }
         const fMed = fLen > 0 ? smallMedian(scratchF, fLen) : mCur;
         const fRatio = mCur / (fMed + 1e-9);
-        if (fRatio < 2.85) continue;
+        if (fRatio < 2.35) continue;
 
         // Confirmed isolated narrowband MDCT birdie island: pull peak + immediate Hann mainlobe [k-1..k+1] back toward flank median
         const targetMag = Math.max(tMed * 1.12, fMed * 1.12);

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MASTER STUDIO® RESTORATION LAB · V1.0 BETA</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0e14'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='18' fill='%23e8b856'%3ES%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="./lab.css?v=102">
+<link rel="stylesheet" href="./lab.css?v=104">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-40CHXKV25K"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());if(/^https?:/.test(location.protocol))gtag("config","G-40CHXKV25K",{anonymize_ip:true});</script>
 </head>
@@ -156,26 +156,42 @@
           </div>
 
           <div class="rl-simple-lbl">
-            <span>가장 거슬리는 부분을 골라 주세요</span>
-            <small>모르면 ‘전체 균형’ 그대로</small>
+            <span>어떻게 살려드릴까요?</span>
+            <small>모르면 ‘실녹음·생동감’ 그대로</small>
           </div>
 
           <div class="rl-focus-grid rl-focus-easy" role="group" aria-label="복원 목적 선택" id="focusSeg">
-            <button type="button" data-focus="balanced" aria-pressed="true"><b>✨ 전체 균형 정리</b><small>처음이라면 추천 · 자연스럽게 다듬기</small></button>
-            <button type="button" data-focus="vocal_clean" aria-pressed="false"><b>🎤 보컬 쇳소리·치찰음</b><small>날카로운 ‘스·츠’ 소리와 금속성 완화</small></button>
-            <button type="button" data-focus="dereverb" aria-pressed="false"><b>🌫️ 플라스틱 잔향 제거</b><small>인공 울림·안개 낀 번짐 걷어내기</small></button>
-            <button type="button" data-focus="punch_clear" aria-pressed="false"><b>🥁 먹먹함·타격 살리기</b><small>답답한 소리 열고 킥·드럼 선명하게</small></button>
+            <button type="button" data-focus="studio_life" aria-pressed="true"><b>🎙️ 실녹음·생동감 살리기</b><small>먹먹한 AI 곡을 실제 녹음·미디처럼 생생하게</small></button>
+            <button type="button" data-focus="vocal_clean" aria-pressed="false"><b>🎤 보컬 앞으로·쇳소리 정리</b><small>콘덴서 마이크처럼 또렷·깔끔한 목소리</small></button>
+            <button type="button" data-focus="dereverb" aria-pressed="false"><b>🌫️ 플라스틱 잔향 걷어내기</b><small>인공 울림·안개 걷어내고 선명한 무대로</small></button>
+            <button type="button" data-focus="punch_clear" aria-pressed="false"><b>🥁 드럼·악기 타격감 살리기</b><small>뭉개진 킥·스네어·피킹을 미디처럼 쫀득하게</small></button>
           </div>
           <div class="rl-rec-box" id="autoRecBox" hidden>
             <span class="rl-rec-txt" id="autoRecTxt"></span>
             <button type="button" class="lab-btn teal sm" id="btnApplyRec">추천 적용</button>
           </div>
 
+          <label class="rl-stem-tog" for="chkLifeMode" style="margin-bottom:9px">
+            <input type="checkbox" id="chkLifeMode" checked>
+            <span class="rl-stem-txt"><b>실녹음·생동감 복원 (L01–L04)</b><small>보컬 근접감 · 3밴드 어택 스냅 · 아날로그 배음 · 3D 스테레오</small></span>
+            <span class="rl-cta-badge">LIFE ON</span>
+          </label>
+
+          <div class="rl-simple-lbl" style="margin-top:2px">
+            <span>체감 강도 선택</span>
+            <small>확실한 차이는 ‘표준’ 또는 ‘강하게’</small>
+          </div>
+          <div class="rl-tier-seg" role="group" aria-label="복원 강도 선택" id="tierSeg">
+            <button type="button" data-tier="conservative" aria-pressed="false">약하게 · 원음</button>
+            <button type="button" data-tier="standard" aria-pressed="true">표준 · 추천</button>
+            <button type="button" data-tier="active" aria-pressed="false">강하게 · 최대</button>
+          </div>
+
           <!-- Clear Primary Action Stack + 5s Fast Highlight Preview -->
           <div class="rl-cta-stack">
             <button type="button" class="lab-btn pri rl-cta-btn" id="btnRestore" disabled>
-              <span class="cta-title"><span id="restoreCtaTitle">AI 안전 복원 시작</span> <span class="rl-cta-badge" id="restoreCtaBadge">자동 추천</span></span>
-              <span class="cta-sub" id="restoreCtaSub">반주 공간감과 타격감은 지키고 보컬 잡음·잔향만 정리해요</span>
+              <span class="cta-title"><span id="restoreCtaTitle">AI 안전 복원 시작</span> <span class="rl-cta-badge" id="restoreCtaBadge">확실한 체감</span></span>
+              <span class="cta-sub" id="restoreCtaSub">보컬 근접감·타격감·배음을 실녹음처럼 생생하게 살려요</span>
             </button>
             <button type="button" class="lab-btn ghost rl-cta-btn" id="btnQuickPreview" disabled style="min-height:44px;padding:8px 12px">
               <span class="cta-title">⚡ 후렴 5초만 먼저 들어보기 <span class="rl-cta-badge">즉시 비교</span></span>
@@ -187,20 +203,15 @@
             <b>🛡️ 원음 자동 보호 켜짐:</b> 처리 후 소리가 부자연스러워지면 자동으로 원래 소리를 지켜요.
           </div>
 
-          <!-- Collapsed by default: Intensity, Hybrid 3-Stem Engine Toggle (Default ON), Precision-Only Repair -->
+          <!-- Collapsed by default: Hybrid 3-Stem Engine Toggle (Default ON), Precision-Only Repair -->
           <details class="rl-drawer rl-fine-drawer" id="drwFineTune">
             <summary>
               <span class="rl-drawer-meta">
-                <span>세부 강도 · 분리 엔진 설정 (기본값 추천)</span>
+                <span>분리 엔진 · 문제 구간만 국소 복원 (기본값 추천)</span>
                 <span class="rl-drawer-chip">세부 옵션</span>
               </span>
             </summary>
             <div class="rl-drawer-body">
-              <div class="rl-tier-seg" role="group" aria-label="복원 강도 선택" id="tierSeg">
-                <button type="button" data-tier="conservative" aria-pressed="false">원음 보존</button>
-                <button type="button" data-tier="standard" aria-pressed="true">표준 AI 정리</button>
-                <button type="button" data-tier="active" aria-pressed="false">적극 복원+AI</button>
-              </div>
               <label class="rl-stem-tog" for="chkStemMode">
                 <input type="checkbox" id="chkStemMode" checked>
                 <span class="rl-stem-txt"><b>보컬·반주 분리 정밀 엔진 (cIRM 3-스템 + WPE · BWE2)</b><small>5.3MB 보컬 신경망 · 수중 고역 정리 · 잔차 100% 보존</small></span>
@@ -485,6 +496,6 @@
     </footer>
   </div>
 </div>
-<script type="module" src="./lab.js?v=102"></script>
+<script type="module" src="./lab.js?v=104"></script></script></script>
 </body>
 </html>
