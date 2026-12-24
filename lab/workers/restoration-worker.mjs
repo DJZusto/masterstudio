@@ -449,7 +449,7 @@ async function runUnifiedRestoration(msg, myJob) {
   // Step 3A-L (STUDIO LIFE · L01–L04): Close-Mic Vocal + Multiband MIDI Transient Snap + Harmonic Exciter + 3D Stage
   let studioLifeStats = null;
   if (lifeMode && myJob === activeJobId) {
-    self.postMessage({ type: 'progress', id, stage: 'STUDIO LIFE (L01–L04) · 실녹음 생동감 · 타격감 · 3D 무대 복원', pct: 68 });
+    self.postMessage({ type: 'progress', id, stage: 'STUDIO LIFE v2 (L01–L04) · 치찰·샤함 제거 · 보컬·악기 DAW 생동감 복원', pct: 68 });
     const preLCh = curChannels.map(c => c.slice());
     const preLVoc = vocalChannels ? vocalChannels.map(c => c.slice()) : null;
     const preLInst = instChannels ? instChannels.map(c => c.slice()) : null;
@@ -507,11 +507,11 @@ async function runUnifiedRestoration(msg, myJob) {
           gateStatus: lAtt.gate.status,
           gateChecks: lAtt.gate.checks,
           targetImprovements: [{
-            defectId: `STUDIO LIFE L01–L04(${ls.focus})`,
+            defectId: `DAW STUDIO LIFE v2 (${ls.focus})`,
             improved: true,
-            metric: `보컬 근접 +${ls.vocalPresenceDb}dB · 어택 스냅 +${ls.peakTransientGainDb}dB · 배음 ${ls.bassHarmonicPct}% · 3D 무대 +${ls.stageWidthBoostDb}dB`,
-            before: `먹먹함 언마스킹 -${ls.unmaskFogDb}dB`,
-            after: `실키 에어 +${ls.vocalAirDb}dB · ${ls.stemAware ? '3-스템 분리 적용' : '풀믹스 적용'}`,
+            metric: `치찰 -${ls.peakDeEssCutDb}dB · 샤함 -${ls.peakDeFizzCutDb}dB · 보컬 생기 +${ls.vocalPresenceDb}dB · 어택 +${ls.peakTransientGainDb}dB`,
+            before: `먹먹함 정리 -${ls.unmaskFogDb}dB · 6~12kHz AI 거칠음 차단`,
+            after: `아날로그 배음 ${ls.bassHarmonicPct}% · 3D 무대 +${ls.stageWidthBoostDb}dB · 마스터링 헤드룸 확보 (${ls.stemAware ? '3-스템' : '풀믹스'})`,
           }],
           stats: studioLifeStats,
           warnings: [],
