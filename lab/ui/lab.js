@@ -18,9 +18,10 @@ import {
   injectFractionalPhaseDelay,
   injectBandwidthCutoff,
 } from '../evaluation/synth-signals.mjs';
-import { planRestorationDirective } from '../core/restoration-director.mjs';
+import { planRestorationDirective, recommendRestorationPreset } from '../core/restoration-director.mjs';
 import { NeuralInferenceAdapter } from '../neural/inference-adapter.mjs';
 import { encodeWav, sniffAudioSampleRate } from './wav-codec.mjs';
+import { encodeFlac24 } from '../core/flac-encoder.mjs';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -92,7 +93,7 @@ function setBusy(on) {
 
 function ensureWorker() {
   if (state.worker) return state.worker;
-  const url = new URL('../workers/restoration-worker.mjs?v=068', import.meta.url);
+  const url = new URL('../workers/restoration-worker.mjs?v=070', import.meta.url);
   state.worker = new Worker(url, { type: 'module' });
   return state.worker;
 }
@@ -359,11 +360,30 @@ function syncAbButtons() {
   });
   const canExportFull = hasB && !state.isPreviewOnly;
   $('#btnExportWav').disabled = !canExportFull;
+  if ($('#btnExportVocWav')) $('#btnExportVocWav').disabled = !(hasVoc && !state.isPreviewOnly);
+  if ($('#btnExportInstWav')) $('#btnExportInstWav').disabled = !(hasInst && !state.isPreviewOnly);
   if ($('#btnSendQuick')) $('#btnSendQuick').disabled = !canExportFull;
   if ($('#btnSendPro')) $('#btnSendPro').disabled = !canExportFull;
   $('#btnExportJson').disabled = !state.initialAnalysis;
   $('#btnExportMd').disabled = !state.initialAnalysis;
   updateWorkflowSteps();
+}
+
+function renderAutoRecommendation() {
+  const box = $('#autoRecBox');
+  const txt = $('#autoRecTxt');
+  $$('#focusSeg button').forEach(b => b.classList.remove('is-rec'));
+  if (!box || !txt || !state.initialAnalysis || !state.initialDetection) {
+    if (box) box.hidden = true;
+    state.lastRec = null;
+    return;
+  }
+  const rec = recommendRestorationPreset(state.initialAnalysis, state.initialDetection, state.precisionScan);
+  state.lastRec = rec;
+  const targetBtn = $(`#focusSeg button[data-focus="${rec.focus}"]`);
+  if (targetBtn) targetBtn.classList.add('is-rec');
+  txt.innerHTML = `<b>추천: ${rec.tierLabel} · ${rec.focusLabel}</b> — ${rec.reason}`;
+  box.hidden = false;
 }
 
 // --- Waveform & Real Log-Frequency STFT Spectrogram ---
@@ -927,6 +947,7 @@ function loadTrack(channels, sr, label) {
   renderQualityGate();
   renderDefects();
   renderPrecisionCues();
+  renderAutoRecommendation();
   drawWaveform();
   drawSpectrogram();
   drawBands31();
@@ -965,6 +986,7 @@ async function runAnalyze() {
     renderMetrics();
     renderDefects();
     renderPrecisionCues();
+    renderAutoRecommendation();
     drawWaveform();
     drawBands31();
     syncAbButtons();
@@ -985,7 +1007,7 @@ async function runNeuralHybridRestore(overrideOpts = null) {
   const vocalStrength = overrideOpts?.vocalStrength ?? ((+$('#rngN02')?.value || 60) / 100);
   const enableSpecN01 = overrideOpts?.enableSpecN01 !== undefined ? overrideOpts.enableSpecN01 : true;
   const enableVocalN02 = overrideOpts?.enableVocalN02 !== undefined ? overrideOpts.enableVocalN02 : Boolean($('#chkN02')?.checked);
-  const modelId = overrideOpts?.modelId || 'ms-restorer-specnet-v2';
+  const modelId = overrideOpts?.modelId || 'ms-restorer-specnet-v3';
   setStatus(`Web Worker에서 V0.5 AI 하이브리드(V0.2 DSP + ONNX) 실행 중…`, 10);
   try {
     const res = await runWorkerJob('restore_neural', {
@@ -1455,6 +1477,16 @@ $$('#focusSeg button').forEach(btn => btn.addEventListener('click', () => {
   if ($('#chkStemMode') && !$('#chkStemMode').checked) $('#chkStemMode').checked = true;
 }));
 
+$('#btnApplyRec')?.addEventListener('click', () => {
+  const rec = state.lastRec;
+  if (!rec) return;
+  setRestorationTier(rec.tier);
+  state.focus = rec.focus;
+  $$('#focusSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.focus === rec.focus)));
+  if ($('#chkStemMode') && rec.tier !== 'conservative') $('#chkStemMode').checked = true;
+  setStatus(`추천 설정 적용 완료: ${rec.tierLabel} · ${rec.focusLabel} (복원 시작 버튼을 누르세요)`, 100);
+});
+
 $('#btnAnalyze').addEventListener('click', runAnalyze);
 $('#btnRestore').addEventListener('click', runRestore);
 $('#btnQuickPreview')?.addEventListener('click', runQuickPreview);
@@ -1612,13 +1644,31 @@ async function sendRestoredToStudio(target = 'quick') {
 $('#btnSendQuick')?.addEventListener('click', () => sendRestoredToStudio('quick'));
 $('#btnSendPro')?.addEventListener('click', () => sendRestoredToStudio('master'));
 
-// Exports
+// Exports (WAV 16/24/32f, 24-bit Lossless FLAC, & Vocal/Inst Stem WAVs)
 $('#btnExportWav').addEventListener('click', () => {
   if (!state.restChannels) return;
   const fmt = $('#wavFmt').value;
-  const wav = encodeWav(state.restChannels, state.sr, fmt);
-  downloadBlob(`${state.label || 'restored'}_${fmt}.wav`, wav, 'audio/wav');
-  setStatus(`복원 WAV(${fmt})를 저장했어요 (${(wav.byteLength / 1048576).toFixed(2)} MB).`);
+  if (fmt === 'flac24') {
+    const flac = encodeFlac24(state.restChannels, state.sr);
+    downloadBlob(`${state.label || 'restored'}_24bit.flac`, flac, 'audio/flac');
+    setStatus(`복원 FLAC 24-bit 무손실 파일을 저장했어요 (${(flac.byteLength / 1048576).toFixed(2)} MB).`);
+  } else {
+    const wav = encodeWav(state.restChannels, state.sr, fmt);
+    downloadBlob(`${state.label || 'restored'}_${fmt}.wav`, wav, 'audio/wav');
+    setStatus(`복원 WAV(${fmt})를 저장했어요 (${(wav.byteLength / 1048576).toFixed(2)} MB).`);
+  }
+});
+$('#btnExportVocWav')?.addEventListener('click', () => {
+  if (!state.vocalChannels || state.isPreviewOnly) return;
+  const wav = encodeWav(state.vocalChannels, state.sr, 'pcm24');
+  downloadBlob(`${state.label || 'restored'}_vocal_24bit.wav`, wav, 'audio/wav');
+  setStatus(`분리된 보컬 스템 WAV(24-bit)를 저장했어요 (${(wav.byteLength / 1048576).toFixed(2)} MB).`);
+});
+$('#btnExportInstWav')?.addEventListener('click', () => {
+  if (!state.instChannels || state.isPreviewOnly) return;
+  const wav = encodeWav(state.instChannels, state.sr, 'pcm24');
+  downloadBlob(`${state.label || 'restored'}_inst_24bit.wav`, wav, 'audio/wav');
+  setStatus(`분리된 반주 스템 WAV(24-bit)를 저장했어요 (${(wav.byteLength / 1048576).toFixed(2)} MB).`);
 });
 $('#btnExportJson').addEventListener('click', () => {
   const payload = {

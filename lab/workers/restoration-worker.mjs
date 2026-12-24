@@ -15,6 +15,7 @@ import { NeuralInferenceAdapter } from '../neural/inference-adapter.mjs';
 import { runPrecisionScan, runPrecisionRepair } from '../core/precision/index.mjs';
 import { phaseA3 } from '../processors/phase-a3.mjs';
 import { processStemSeparatedRestoration } from '../processors/stem-restorer.mjs';
+import { processPhaseG } from '../processors/phase-g.mjs';
 import { highlight } from '../core/phase-a.mjs';
 
 let activeJobId = 0;
@@ -28,7 +29,7 @@ function getNeuralAdapter() {
 async function runNeuralHybrid(msg, myJob) {
   const { id, channels, sampleRate, label, options = {} } = msg;
   const neuralStrength = Math.max(0.05, Math.min(1.0, options.neuralStrength ?? 0.60));
-  const modelId = options.modelId || 'ms-restorer-specnet-v2';
+  const modelId = options.modelId || 'ms-restorer-specnet-v3';
   const enableVocalN02 = Boolean(options.enableVocalN02);
   const vocalStrength = Math.max(0.05, Math.min(1.0, options.vocalStrength ?? 0.60));
   const enableSpecN01 = options.enableSpecN01 !== false;
@@ -195,7 +196,7 @@ async function runNeuralHybrid(msg, myJob) {
             defectId: 'N01',
             improved: true,
             metric: 'ONNX',
-            before: `${attempt.procOut.stats.provider.toUpperCase()} (${attempt.procOut.stats.channelsMode === 'mid_side_2ch' ? 'M/S 2ch' : '1ch'})`,
+            before: `${attempt.procOut.stats.provider.toUpperCase()} (${attempt.procOut.stats.channelsMode === 'complex_ms_4ch' ? 'cIRM 4ch' : attempt.procOut.stats.channelsMode === 'mid_side_2ch' ? 'M/S 2ch' : '1ch'})`,
             after: `${attempt.procOut.stats.inferMs}ms (${attempt.procOut.stats.realtimeFactor}×RT, Δ${attempt.procOut.stats.meanAbsMagDeltaDb}dB${attempt.procOut.stats.bweApplied ? `, BWE>${attempt.procOut.stats.bweCutoffHz}Hz` : ''})`,
           },
         ],
@@ -265,6 +266,7 @@ async function runUnifiedRestoration(msg, myJob) {
   const stageReports = [...baseRes.stageReports];
   let precisionRepair = null;
   let stemStats = null;
+  let phaseGStats = null;
   let vocalChannels = null;
   let instChannels = null;
   let r07Stats = null;
@@ -306,12 +308,27 @@ async function runUnifiedRestoration(msg, myJob) {
     }
   }
 
-  // Step 3A (PHASE D-2): 3-Stem Lossless Restoration + Vocal-Only WPE-Lite Dereverb
+  // Step 3A (PHASE F · S01-STEM v3): Hybrid Neural-DSP 3-Stem Restoration + Vocal-Only WPE-Lite Dereverb
+  let usedHybridGuide = false;
   if (stemMode && myJob === activeJobId) {
-    self.postMessage({ type: 'progress', id, stage: 'PHASE D-2 · 3-스템 분리 + 보컬 WPE 디리버브', pct: 50 });
+    let neuralGuide = null;
+    try {
+      self.postMessage({ type: 'progress', id, stage: 'PHASE F · VocalSep-cIRM-v2 신경망 보컬 마스크 추정', pct: 44 });
+      const adapter = getNeuralAdapter();
+      neuralGuide = await adapter.estimateVocalCirmGuide(curChannels, sampleRate, {
+        modelId: 'ms-vocalsep-cirm-v2',
+        onProgress: p => { if (myJob === activeJobId) self.postMessage({ type: 'progress', id, ...p }); },
+      });
+      if (myJob !== activeJobId) return null;
+      usedHybridGuide = Boolean(neuralGuide?.ok);
+    } catch (_) {
+      neuralGuide = null;
+    }
+
+    self.postMessage({ type: 'progress', id, stage: usedHybridGuide ? 'PHASE F · cIRM 하이브리드 3-스템 + 보컬 WPE' : 'PHASE D-2 · 3-스템 분리 + 보컬 WPE 디리버브', pct: 54 });
     const preSCh = curChannels.map(c => c.slice());
     const tryStem = (str) => {
-      const out = processStemSeparatedRestoration(preSCh, sampleRate, { tier, focus, strength: str, returnStems: true });
+      const out = processStemSeparatedRestoration(preSCh, sampleRate, { tier, focus, strength: str, returnStems: true, neuralGuide });
       if (!out.applied) return { out, postAn: null, gate: null };
       const postAn = analyzeAudio({ channels: out.channels, sampleRate, label: `${label || 'track'}_S01` });
       const gate = evaluateQualityGate({
@@ -358,14 +375,70 @@ async function runUnifiedRestoration(msg, myJob) {
           gateStatus: sAtt.gate.status,
           gateChecks: sAtt.gate.checks,
           targetImprovements: [{
-            defectId: `3-스템(${st.focus})`,
+            defectId: `${st.hybridNeural ? 'cIRM 하이브리드 3-스템' : '3-스템'}(${st.focus})`,
             improved: true,
-            metric: `보컬 ${st.meanVocalMaskPct}% · WPE -${st.meanWpeSubDb}dB`,
+            metric: `보컬 ${st.meanVocalMaskPct}% · WPE -${st.meanWpeSubDb}dB${st.hybridNeural ? ` · 블리드차단 ${st.bleedRejectBins}빈` : ''}`,
             before: `보컬 거침 -${st.peakVocalHarshCutDb}dB · 치찰 -${st.peakVocalDeEssDb}dB`,
             after: `반주 포켓 -${st.peakInstPocketDb}dB · 타격 ${st.percPunchBins}빈`,
           }],
           stats: stemStats,
           warnings: [],
+        });
+      }
+    }
+  }
+
+  // Step 3A-G (PHASE G): Transient-Guarded MDCT Birdie Suppressor + Harmonic Phase-Locked BWE v2
+  if (myJob === activeJobId) {
+    self.postMessage({ type: 'progress', id, stage: 'PHASE G · 수중 고역(Birdies) 정리 + 위상 잠금 BWE v2', pct: 60 });
+    const preGCh = curChannels.map(c => c.slice());
+    const tryPhaseG = (str) => {
+      const out = processPhaseG(preGCh, sampleRate, { tier, focus, strength: str });
+      if (!out.applied) return { out, postAn: null, gate: null };
+      const postAn = analyzeAudio({ channels: out.channels, sampleRate, label: `${label || 'track'}_G` });
+      const gate = evaluateQualityGate({
+        beforeAnalysis: baseRes.initialAnalysis,
+        afterAnalysis: postAn,
+        beforeChannels: channels,
+        afterChannels: out.channels,
+        targetDefectIds: [],
+        processorId: 'R03',
+        processorIds: ['R01', 'R03'],
+      });
+      return { out, postAn, gate };
+    };
+    let gAtt = tryPhaseG(1.0);
+    let gRetried = false;
+    if (gAtt.out?.applied && gAtt.gate?.status === 'WARNING') {
+      gRetried = true;
+      const retry = tryPhaseG(0.55);
+      if (retry.out?.applied && retry.gate.status === 'PASS') gAtt = retry;
+    }
+    if (gAtt.out?.applied) {
+      phaseGStats = gAtt.out.stats;
+      if (gAtt.gate.status === 'PASS') {
+        curChannels = gAtt.out.channels;
+        curAnalysis = gAtt.postAn;
+        curDetection = detectDefects(curAnalysis);
+        modified = true;
+        stageReports.push({
+          processorId: 'PHASE-G',
+          targetDefectIds: ['MDCT_BIRDIES', 'BWE_V2'],
+          requestedStrength: 1.0,
+          effectiveStrength: gRetried ? 0.55 : 1.0,
+          retried: gRetried,
+          decision: gRetried ? 'accepted_reduced' : 'accepted',
+          gateStatus: gAtt.gate.status,
+          gateChecks: gAtt.gate.checks,
+          targetImprovements: [{
+            defectId: 'PHASE G (Birdie+BWE2)',
+            improved: true,
+            metric: `고역 아티팩트 ${phaseGStats.birdieBins}빈(-${phaseGStats.peakBirdieCutDb}dB) · BWE2 ${phaseGStats.bweV2Bins}빈`,
+            before: `고역 기울기 ${phaseGStats.airSlopeDb}dB (부족 ${phaseGStats.rolloffDeficitDb}dB)`,
+            after: phaseGStats.bweV2Bins > 0 ? '위상 잠금 2차 배음 에어 추정 합성 적용' : '충분한 고역 유지 (불필요한 부스트 생략)',
+          }],
+          stats: phaseGStats,
+          warnings: phaseGStats.bweV2Bins > 0 ? ['BWE v2 고역 에어는 5–9 kHz 배음에서 위상 잠금 추정 합성된 성분이에요.'] : [],
         });
       }
     }
@@ -445,49 +518,60 @@ async function runUnifiedRestoration(msg, myJob) {
     }
   }
 
-  // Step 4 (Active tier only): Local ONNX N02 VocalSep + N01 SpecNet-v2 (graceful skip if ONNX unavailable)
+  // Step 4 (Active tier only): Local ONNX N02 (only if not already fused into S01-STEM v3) + N01 SpecNet-v3 cIRM
   if (tier === 'active' && myJob === activeJobId) {
     try {
       const adapter = getNeuralAdapter();
-      const preVCh = curChannels.map(c => c.slice());
-      const preVAn = curAnalysis;
-      self.postMessage({ type: 'progress', id, stage: 'N02 보컬 스템 정리 (ONNX)', pct: 74 });
-      const vOut = await adapter.processVocalStemRestoration(preVCh, sampleRate, {
-        strength: 0.50,
-        onProgress: p => { if (myJob === activeJobId) self.postMessage({ type: 'progress', id, ...p }); },
-      });
-      if (myJob !== activeJobId) return null;
-      const vPostAn = analyzeAudio({ channels: vOut.channels, sampleRate, label: `${label || 'track'}_N02` });
-      const vGate = evaluateQualityGate({
-        beforeAnalysis: baseRes.initialAnalysis, afterAnalysis: vPostAn, beforeChannels: channels, afterChannels: vOut.channels,
-        targetDefectIds: [], processorId: 'R03', processorIds: ['R01', 'R03'],
-      });
-      vocalStats = vOut.stats;
-      if (vGate.status === 'PASS') {
-        curChannels = vOut.channels;
-        curAnalysis = vPostAn;
-        curDetection = detectDefects(curAnalysis);
-        modified = true;
-        stageReports.push({
-          processorId: 'N02', targetDefectIds: ['D11', 'D06'], requestedStrength: 0.50,
-          effectiveStrength: vOut.effectiveStrength, retried: false, decision: 'accepted',
-          gateStatus: vGate.status, gateChecks: vGate.checks,
-          targetImprovements: [{
-            defectId: 'N02', improved: true, metric: 'VocalSep-ONNX',
-            before: `${vocalStats.provider.toUpperCase()}`, after: `${vocalStats.inferMs}ms · deEss ${vocalStats.deEssedFrames}f`,
-          }],
-          stats: vocalStats, warnings: [],
+      if (!usedHybridGuide) {
+        const preVCh = curChannels.map(c => c.slice());
+        self.postMessage({ type: 'progress', id, stage: 'N02 보컬 cIRM 스템 정리 (ONNX v2)', pct: 74 });
+        const vOut = await adapter.processVocalStemRestoration(preVCh, sampleRate, {
+          modelId: 'ms-vocalsep-cirm-v2',
+          strength: 0.50,
+          onProgress: p => { if (myJob === activeJobId) self.postMessage({ type: 'progress', id, ...p }); },
         });
+        if (myJob !== activeJobId) return null;
+        const vPostAn = analyzeAudio({ channels: vOut.channels, sampleRate, label: `${label || 'track'}_N02` });
+        const vGate = evaluateQualityGate({
+          beforeAnalysis: baseRes.initialAnalysis, afterAnalysis: vPostAn, beforeChannels: channels, afterChannels: vOut.channels,
+          targetDefectIds: [], processorId: 'R03', processorIds: ['R01', 'R03'],
+        });
+        vocalStats = vOut.stats;
+        if (vGate.status === 'PASS') {
+          curChannels = vOut.channels;
+          curAnalysis = vPostAn;
+          curDetection = detectDefects(curAnalysis);
+          modified = true;
+          stageReports.push({
+            processorId: 'N02', targetDefectIds: ['D11', 'D06'], requestedStrength: 0.50,
+            effectiveStrength: vOut.effectiveStrength, retried: false, decision: 'accepted',
+            gateStatus: vGate.status, gateChecks: vGate.checks,
+            targetImprovements: [{
+              defectId: 'N02', improved: true, metric: 'VocalSep-ONNX',
+              before: `${vocalStats.provider.toUpperCase()}`, after: `${vocalStats.inferMs}ms · deEss ${vocalStats.deEssedFrames}f`,
+            }],
+            stats: vocalStats, warnings: [],
+          });
+        }
+      } else if (stemStats) {
+        vocalStats = {
+          modelId: stemStats.neuralModelId || 'ms-vocalsep-cirm-v2',
+          channelsMode: 'complex_ms_4ch_cirm',
+          provider: stemStats.neuralProvider || 'wasm',
+          inferMs: stemStats.neuralInferMs || 0,
+          meanVocalMask: stemStats.neuralMeanMask || 0,
+          fusedIntoStemV3: true,
+        };
       }
 
       const preNCh = curChannels.map(c => c.slice());
       const preNAn = curAnalysis;
       const detectedCut = preNAn?.analysis?.spectral?.bandwidthCutoff;
       const cutoffHz = detectedCut?.detected ? detectedCut.cutoffHz : null;
-      self.postMessage({ type: 'progress', id, stage: 'N01 스펙트럼 정리 (ONNX)', pct: 86 });
+      self.postMessage({ type: 'progress', id, stage: 'N01 복소 스펙트럼 정리 (SpecNet-v3 ONNX)', pct: 86 });
       const runN01 = async (str) => {
         const out = await adapter.processChunked(preNCh, sampleRate, {
-          modelId: 'ms-restorer-specnet-v2',
+          modelId: 'ms-restorer-specnet-v3',
           strength: str,
           enableBwe: Boolean(cutoffHz),
           cutoffHz,
@@ -607,8 +691,12 @@ async function runUnifiedRestoration(msg, myJob) {
     const focusKo = { balanced: '균형 복원', vocal_clean: '보컬 쇳소리·치찰 집중', dereverb: '플라스틱 잔향 제거', punch_clear: '먹먹함·타격 살리기' }[stemStats.focus] || '균형 복원';
     const mniVal = finalQualityGate?.musicalNoise?.mni ?? 0;
     const dLufs = (curAnalysis.analysis.dynamics.integratedLufs - baseRes.initialAnalysis.analysis.dynamics.integratedLufs).toFixed(2);
+    const hybridTag = stemStats.hybridNeural ? `cIRM 하이브리드(${(stemStats.neuralProvider || 'wasm').toUpperCase()}) ` : '';
+    const gTag = phaseGStats && (phaseGStats.birdieBins > 0 || phaseGStats.bweV2Bins > 0)
+      ? ` · 고역정리 ${phaseGStats.birdieBins}빈${phaseGStats.bweV2Bins > 0 ? ` + BWE2 ${phaseGStats.bweV2Bins}빈` : ''}`
+      : '';
     finalQualityGate.summary =
-      `3-스템 분리 복원(${focusKo}) 완료: 보컬 WPE 잔향 -${stemStats.meanWpeSubDb}dB · 거침 -${stemStats.peakVocalHarshCutDb}dB · 치찰 -${stemStats.peakVocalDeEssDb}dB · 반주 포켓 -${stemStats.peakInstPocketDb}dB (ΔLUFS ${dLufs} LU, MNI ${mniVal}). 상단 [🎤 보컬만] / [🎸 반주만] / [Δ 차이만]으로 바로 비교해 보세요.`;
+      `${hybridTag}3-스템 분리 복원(${focusKo}) 완료: 보컬 WPE 잔향 -${stemStats.meanWpeSubDb}dB · 거침 -${stemStats.peakVocalHarshCutDb}dB · 치찰 -${stemStats.peakVocalDeEssDb}dB · 반주 포켓 -${stemStats.peakInstPocketDb}dB${gTag} (ΔLUFS ${dLufs} LU, MNI ${mniVal}). 상단 [🎤 보컬만] / [🎸 반주만] / [Δ 차이만]으로 바로 비교해 보세요.`;
   } else if (modified && r07Stats) {
     const tierKo = tier === 'active' ? '적극 복원 + AI (PHASE A-3)' : '표준 AI 정리 (PHASE A-3)';
     const mniVal = finalQualityGate?.musicalNoise?.mni ?? 0;
@@ -633,6 +721,7 @@ async function runUnifiedRestoration(msg, myJob) {
     stageReports,
     precisionRepair,
     stemStats,
+    phaseGStats,
     r07Stats,
     neuralStats,
     vocalStats,
@@ -661,26 +750,40 @@ if (typeof self !== 'undefined') {
         const at = Math.round(sel.startSec * msg.sampleRate);
         const begin = Math.max(0, (Math.floor(at / hop) - 24) * hop);
         const src = msg.channels.map(x => x.subarray(begin, Math.min(x.length, at + sel.channels[0].length + 4 * hop)));
+        let previewGuide = null;
+        try {
+          const adapter = getNeuralAdapter();
+          previewGuide = await adapter.estimateVocalCirmGuide(src, msg.sampleRate, { modelId: 'ms-vocalsep-cirm-v2' });
+        } catch (_) {
+          previewGuide = null;
+        }
         const out = processStemSeparatedRestoration(src, msg.sampleRate, {
           tier: msg.options?.tier || 'standard',
           focus: msg.options?.focus || 'balanced',
           sampleOffset: begin,
           returnStems: true,
+          neuralGuide: previewGuide,
         });
+        const gPrev = processPhaseG(out.channels, msg.sampleRate, {
+          tier: msg.options?.tier || 'standard',
+          focus: msg.options?.focus || 'balanced',
+          sampleOffset: begin,
+        });
+        const finalPrevCh = gPrev.applied ? gPrev.channels : out.channels;
         const clipLen = sel.channels[0].length;
         const clip = arr => arr ? arr.map(x => x.slice(at - begin, at - begin + clipLen)) : null;
-        const clipped = clip(out.channels);
+        const clipped = clip(finalPrevCh);
         const clippedVoc = clip(out.vocalChannels);
         const clippedInst = clip(out.instChannels);
         const result = {
           channels: clipped,
           vocalChannels: clippedVoc,
           instChannels: clippedInst,
-          modified: out.applied,
+          modified: out.applied || gPrev.applied,
           preview: true,
           stemMode: true,
           startSec: sel.startSec,
-          stats: out.stats,
+          stats: { ...out.stats, phaseG: gPrev.stats },
           timingMs: +(performance.now() - tPrev).toFixed(1),
         };
         const tr = [

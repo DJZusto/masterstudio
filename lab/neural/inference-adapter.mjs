@@ -161,6 +161,159 @@ export class NeuralInferenceAdapter {
     };
   }
 
+  /** Forward Complex STFT for 4ch Complex Mid/Side models (compressed Re/Im + raw Re/Im) */
+  _forwardComplexStft(ch, totalFrames, pad, re, im) {
+    const N = ch.length;
+    const specRe = new Float32Array(totalFrames * HALF_BINS);
+    const specIm = new Float32Array(totalFrames * HALF_BINS);
+    const cRe = new Float32Array(totalFrames * HALF_BINS);
+    const cIm = new Float32Array(totalFrames * HALF_BINS);
+
+    for (let f = 0; f < totalFrames; f++) {
+      const start = f * STFT_HOP;
+      for (let i = 0; i < STFT_N; i++) {
+        const srcIdx = start + i - pad;
+        re[i] = (srcIdx >= 0 && srcIdx < N ? ch[srcIdx] : 0) * HANN[i];
+        im[i] = 0;
+      }
+      fftInPlace(re, im, false);
+      const fOff = f * HALF_BINS;
+      for (let k = 0; k < HALF_BINS; k++) {
+        const rk = re[k];
+        const ik = im[k];
+        const mag = Math.hypot(rk, ik);
+        const sc = Math.log1p(mag * LOG_SCALE) / (mag + 1e-8);
+        specRe[fOff + k] = rk;
+        specIm[fOff + k] = ik;
+        cRe[fOff + k] = rk * sc;
+        cIm[fOff + k] = ik * sc;
+      }
+    }
+    return { specRe, specIm, cRe, cIm };
+  }
+
+  /**
+   * Reconstruct channel from 4ch Complex compressed prediction (amplitude + phase-safe complex blending)
+   * with optional D02a Neural SBR upper-band synthesis shaped by SpecNet-v3's full-band predicted envelope.
+   */
+  _inverseComplexStft(specRe, specIm, accCRe, accCIm, accWeight, totalFrames, N, sr, pad, re, im, opts) {
+    const { strength, enableBwe, cutoffHz, bweStrength, isSide } = opts;
+    const paddedLen = N + 2 * pad;
+    const outBuf = new Float64Array(paddedLen);
+    const synScale = 1.0 / 1.5;
+    const binHz = sr / STFT_N;
+
+    const doBwe = Boolean(enableBwe && cutoffHz && cutoffHz >= 8000 && cutoffHz < sr * 0.43);
+    const kCut = doBwe ? clamp(Math.round((cutoffHz - 1600) / binHz), 12, HALF_BINS - 16) : HALF_BINS;
+    const kBweMax = doBwe ? clamp(Math.round(Math.min(19600, sr * 0.45) / binHz), kCut + 4, HALF_BINS - 2) : HALF_BINS;
+    const rampBins = 14;
+    const phaseBlend = 0.42 * strength;
+
+    let sumAbsDeltaDb = 0;
+    let deltaCount = 0;
+    let bweBinsActive = 0;
+
+    for (let f = 0; f < totalFrames; f++) {
+      const fOff = f * HALF_BINS;
+      const invW = accWeight[f] > 1e-6 ? 1.0 / accWeight[f] : 1.0;
+
+      let anchorSum = 0;
+      let anchorCnt = 0;
+      if (doBwe) {
+        const kA0 = clamp(Math.round(5000 / binHz), 4, kCut - 2);
+        const kA1 = clamp(Math.round(Math.min(10000, cutoffHz - 1000) / binHz), kA0 + 1, kCut);
+        for (let k = kA0; k <= kA1; k++) {
+          anchorSum += Math.hypot(specRe[fOff + k], specIm[fOff + k]);
+          anchorCnt++;
+        }
+      }
+      const anchorMean = anchorCnt > 0 ? anchorSum / anchorCnt : 0;
+
+      re[0] = specRe[fOff];
+      im[0] = 0;
+      re[STFT_N >> 1] = specRe[fOff + HALF_BINS - 1];
+      im[STFT_N >> 1] = 0;
+
+      for (let k = 1; k < HALF_BINS - 1; k++) {
+        const rk = specRe[fOff + k];
+        const ik = specIm[fOff + k];
+        const origMag = Math.hypot(rk, ik);
+        const pcr = accCRe[fOff + k] * invW;
+        const pci = accCIm[fOff + k] * invW;
+        const predCMag = Math.hypot(pcr, pci);
+        const predMag = Math.expm1(Math.max(0, predCMag)) / LOG_SCALE;
+
+        let nr = rk;
+        let ni = ik;
+
+        if (doBwe && k >= kCut && k <= kBweMax && anchorMean > 1e-5) {
+          const ramp = k < kCut + rampBins
+            ? 0.5 - 0.5 * Math.cos(Math.PI * ((k - kCut + 1) / (rampBins + 1)))
+            : 1.0;
+          const hiTaper = 1.0 - 0.55 * clamp((k - kCut) / Math.max(1, kBweMax - kCut), 0, 1);
+          const kSrc = clamp(Math.round(k * 0.5), 4, kCut - 1);
+          const sRe = specRe[fOff + kSrc];
+          const sIm = specIm[fOff + kSrc];
+          const sPow = sRe * sRe + sIm * sIm;
+          if (sPow > 1e-12) {
+            const cRe2 = (sRe * sRe - sIm * sIm) / sPow;
+            const cIm2 = (2 * sRe * sIm) / sPow;
+            const maxAir = anchorMean * (isSide ? 0.42 : 0.68) * hiTaper;
+            const targetMag = Math.min(Math.max(predMag, anchorMean * 0.28 * hiTaper), maxAir);
+            const needed = Math.max(0, targetMag - origMag) * ramp * bweStrength;
+            if (needed > 1e-6) {
+              nr = rk + cRe2 * needed;
+              ni = ik + cIm2 * needed;
+              bweBinsActive++;
+            }
+          }
+        } else if (origMag > 1e-7) {
+          const rawG = clamp(predMag / origMag, 0.316, 1.78);
+          const gain = 1.0 + (rawG - 1.0) * strength;
+          const outMag = origMag * gain;
+          const ur = rk / origMag;
+          const ui = ik / origMag;
+          let dirR = ur;
+          let dirI = ui;
+          if (predCMag > 1e-5) {
+            const pr = pcr / predCMag;
+            const pi = pci / predCMag;
+            // Phase-safe refinement: only rotate phase when aligned (positive dot product) to avoid cancellation clicks
+            if (ur * pr + ui * pi > 0.25) {
+              const br = ur * (1 - phaseBlend) + pr * phaseBlend;
+              const bi = ui * (1 - phaseBlend) + pi * phaseBlend;
+              const bn = Math.hypot(br, bi) + 1e-12;
+              dirR = br / bn;
+              dirI = bi / bn;
+            }
+          }
+          nr = dirR * outMag;
+          ni = dirI * outMag;
+          if (!isSide && k >= 10) {
+            sumAbsDeltaDb += Math.abs(20 * Math.log10(Math.max(1e-4, gain)));
+            deltaCount++;
+          }
+        }
+
+        re[k] = nr;
+        im[k] = ni;
+        re[STFT_N - k] = nr;
+        im[STFT_N - k] = -ni;
+      }
+
+      fftInPlace(re, im, true);
+      const start = f * STFT_HOP;
+      for (let i = 0; i < STFT_N; i++) {
+        const dst = start + i;
+        if (dst < paddedLen) outBuf[dst] += re[i] * HANN[i] * synScale;
+      }
+    }
+
+    const out = new Float32Array(N);
+    for (let i = 0; i < N; i++) out[i] = outBuf[i + pad];
+    return { out, sumAbsDeltaDb, deltaCount, bweBinsActive };
+  }
+
   /** Forward STFT for a single Float32Array signal */
   _forwardStft(ch, totalFrames, pad, re, im) {
     const N = ch.length;
@@ -302,7 +455,7 @@ export class NeuralInferenceAdapter {
    * legacy per-channel for v1) with optional D02a Neural SBR Bandwidth Extension.
    */
   async processChunked(channels, sr, options = {}) {
-    const modelId = options.modelId || 'ms-restorer-specnet-v2';
+    const modelId = options.modelId || 'ms-restorer-specnet-v3';
     const strength = clamp(options.strength ?? 0.65, 0, 1);
     const enableBwe = options.enableBwe !== false;
     const cutoffHz = options.cutoffHz || null;
@@ -340,6 +493,7 @@ export class NeuralInferenceAdapter {
 
     const re = new Float64Array(STFT_N);
     const im = new Float64Array(STFT_N);
+    const isComplex4Ch = this.loadedModel.channelsMode === 'complex_ms_4ch';
     const isMidSide2Ch = this.loadedModel.channelsMode === 'mid_side_2ch';
 
     let outChannels = [];
@@ -348,7 +502,109 @@ export class NeuralInferenceAdapter {
     let deltaCount = 0;
     let bweBinsActive = 0;
 
-    if (isMidSide2Ch) {
+    if (isComplex4Ch) {
+      // --- PHASE C Native 4ch Complex Mid/Side Path ([1, 4, 513, 64]) ---
+      const midIn = new Float32Array(N);
+      const sideIn = new Float32Array(N);
+      if (nc >= 2) {
+        const L = channels[0], R = channels[1];
+        for (let i = 0; i < N; i++) {
+          midIn[i] = 0.5 * (L[i] + R[i]);
+          sideIn[i] = 0.5 * (L[i] - R[i]);
+        }
+      } else {
+        midIn.set(channels[0]);
+      }
+
+      const stM = this._forwardComplexStft(midIn, totalFrames, pad, re, im);
+      const stS = this._forwardComplexStft(sideIn, totalFrames, pad, re, im);
+
+      const accMRe = new Float32Array(totalFrames * HALF_BINS);
+      const accMIm = new Float32Array(totalFrames * HALF_BINS);
+      const accSRe = new Float32Array(totalFrames * HALF_BINS);
+      const accSIm = new Float32Array(totalFrames * HALF_BINS);
+      const accW = new Float32Array(totalFrames);
+      const planeSize = HALF_BINS * PATCH_T;
+      const patchInput = new Float32Array(4 * planeSize);
+      totalPatches = patchStarts.length;
+
+      for (let p = 0; p < patchStarts.length; p++) {
+        const fStart = patchStarts[p];
+        for (let k = 0; k < HALF_BINS; k++) {
+          const rowOff = k * PATCH_T;
+          for (let t = 0; t < PATCH_T; t++) {
+            const fIdx = fStart + t;
+            if (fIdx < totalFrames) {
+              const idx = fIdx * HALF_BINS + k;
+              patchInput[rowOff + t] = stM.cRe[idx];
+              patchInput[planeSize + rowOff + t] = stM.cIm[idx];
+              patchInput[2 * planeSize + rowOff + t] = stS.cRe[idx];
+              patchInput[3 * planeSize + rowOff + t] = stS.cIm[idx];
+            } else {
+              patchInput[rowOff + t] = 0;
+              patchInput[planeSize + rowOff + t] = 0;
+              patchInput[2 * planeSize + rowOff + t] = 0;
+              patchInput[3 * planeSize + rowOff + t] = 0;
+            }
+          }
+        }
+
+        const tensor = new ort.Tensor('float32', patchInput, [1, 4, HALF_BINS, PATCH_T]);
+        const res = await this.session.run({ spec_in: tensor });
+        const outData = res.spec_out.data;
+
+        for (let t = 0; t < PATCH_T; t++) {
+          const fIdx = fStart + t;
+          if (fIdx >= totalFrames) break;
+          const w = (p === 0 && t < 16) || (p === patchStarts.length - 1 && fIdx >= totalFrames - 16)
+            ? 1.0
+            : PATCH_WEIGHT[t];
+          accW[fIdx] += w;
+          const fOff = fIdx * HALF_BINS;
+          for (let k = 0; k < HALF_BINS; k++) {
+            const rowOff = k * PATCH_T + t;
+            accMRe[fOff + k] += outData[rowOff] * w;
+            accMIm[fOff + k] += outData[planeSize + rowOff] * w;
+            accSRe[fOff + k] += outData[2 * planeSize + rowOff] * w;
+            accSIm[fOff + k] += outData[3 * planeSize + rowOff] * w;
+          }
+        }
+
+        if (onProgress && ((p + 1) % 3 === 0 || p === patchStarts.length - 1)) {
+          onProgress({
+            stage: `N01_V3_cIRM_${this.activeProvider.toUpperCase()}`,
+            pct: Math.round(25 + ((p + 1) / Math.max(1, patchStarts.length)) * 60),
+          });
+        }
+      }
+
+      const recM = this._inverseComplexStft(stM.specRe, stM.specIm, accMRe, accMIm, accW, totalFrames, N, sr, pad, re, im, {
+        strength, enableBwe, cutoffHz, bweStrength, isSide: false,
+      });
+      sumAbsDeltaDb = recM.sumAbsDeltaDb;
+      deltaCount = recM.deltaCount;
+      bweBinsActive += recM.bweBinsActive;
+
+      if (nc >= 2) {
+        const recS = this._inverseComplexStft(stS.specRe, stS.specIm, accSRe, accSIm, accW, totalFrames, N, sr, pad, re, im, {
+          strength: options.lockWidth ? strength * 0.35 : strength,
+          enableBwe,
+          cutoffHz,
+          bweStrength: bweStrength * 0.75,
+          isSide: true,
+        });
+        bweBinsActive += recS.bweBinsActive;
+        const outL = new Float32Array(N);
+        const outR = new Float32Array(N);
+        for (let i = 0; i < N; i++) {
+          outL[i] = recM.out[i] + recS.out[i];
+          outR[i] = recM.out[i] - recS.out[i];
+        }
+        outChannels = [outL, outR];
+      } else {
+        outChannels = [recM.out];
+      }
+    } else if (isMidSide2Ch) {
       // --- V0.4 Native Stereo Mid/Side Single-Pass Path ([1, 2, 513, 64]) ---
       const midIn = new Float32Array(N);
       const sideIn = new Float32Array(N);
@@ -535,7 +791,7 @@ export class NeuralInferenceAdapter {
    * Guarantees untouched instrumental components (drums, cymbals, bass, wide guitars) stay bit-exact!
    */
   async processVocalStemRestoration(channels, sr, options = {}) {
-    const modelId = options.modelId || 'ms-vocalsep-mini-v1';
+    const modelId = options.modelId || 'ms-vocalsep-cirm-v2';
     const strength = clamp(options.strength ?? 0.60, 0, 1);
     const onProgress = typeof options.onProgress === 'function' ? options.onProgress : null;
     if (strength <= 0.01) {
@@ -553,6 +809,7 @@ export class NeuralInferenceAdapter {
     const paddedLen = N + 2 * pad;
     const totalFrames = Math.ceil((paddedLen - STFT_N) / STFT_HOP) + 1;
     const binHz = sr / STFT_N;
+    const isCirm4Ch = this.loadedModel.channelsMode === 'complex_ms_4ch_cirm';
 
     const midIn = new Float32Array(N);
     const sideIn = new Float32Array(N);
@@ -568,8 +825,8 @@ export class NeuralInferenceAdapter {
 
     const re = new Float64Array(STFT_N);
     const im = new Float64Array(STFT_N);
-    const stM = this._forwardStft(midIn, totalFrames, pad, re, im);
-    const stS = this._forwardStft(sideIn, totalFrames, pad, re, im);
+    const stM = isCirm4Ch ? this._forwardComplexStft(midIn, totalFrames, pad, re, im) : this._forwardStft(midIn, totalFrames, pad, re, im);
+    const stS = isCirm4Ch ? this._forwardComplexStft(sideIn, totalFrames, pad, re, im) : this._forwardStft(sideIn, totalFrames, pad, re, im);
 
     const patchStarts = [];
     for (let s = 0; s < totalFrames; s += STRIDE_T) {
@@ -578,45 +835,85 @@ export class NeuralInferenceAdapter {
     }
 
     const accMaskM = new Float32Array(totalFrames * HALF_BINS);
+    const accMaskMIm = isCirm4Ch ? new Float32Array(totalFrames * HALF_BINS) : null;
     const accMaskS = new Float32Array(totalFrames * HALF_BINS);
+    const accMaskSIm = isCirm4Ch ? new Float32Array(totalFrames * HALF_BINS) : null;
     const accW = new Float32Array(totalFrames);
-    const patchInput = new Float32Array(2 * HALF_BINS * PATCH_T);
     const planeSize = HALF_BINS * PATCH_T;
+    const patchInput = new Float32Array((isCirm4Ch ? 4 : 2) * planeSize);
 
     for (let p = 0; p < patchStarts.length; p++) {
       const fStart = patchStarts[p];
-      for (let k = 0; k < HALF_BINS; k++) {
-        const rowOff = k * PATCH_T;
+      if (isCirm4Ch) {
+        for (let k = 0; k < HALF_BINS; k++) {
+          const rowOff = k * PATCH_T;
+          for (let t = 0; t < PATCH_T; t++) {
+            const fIdx = fStart + t;
+            if (fIdx < totalFrames) {
+              const idx = fIdx * HALF_BINS + k;
+              patchInput[rowOff + t] = stM.cRe[idx];
+              patchInput[planeSize + rowOff + t] = stM.cIm[idx];
+              patchInput[2 * planeSize + rowOff + t] = stS.cRe[idx];
+              patchInput[3 * planeSize + rowOff + t] = stS.cIm[idx];
+            } else {
+              patchInput[rowOff + t] = 0;
+              patchInput[planeSize + rowOff + t] = 0;
+              patchInput[2 * planeSize + rowOff + t] = 0;
+              patchInput[3 * planeSize + rowOff + t] = 0;
+            }
+          }
+        }
+        const tensor = new ort.Tensor('float32', patchInput, [1, 4, HALF_BINS, PATCH_T]);
+        const res = await this.session.run({ spec_in: tensor });
+        const maskData = res.cirm_mask.data;
         for (let t = 0; t < PATCH_T; t++) {
           const fIdx = fStart + t;
-          if (fIdx < totalFrames) {
-            const idx = fIdx * HALF_BINS + k;
-            patchInput[rowOff + t] = stM.logMag[idx];
-            patchInput[planeSize + rowOff + t] = stS.logMag[idx];
-          } else {
-            patchInput[rowOff + t] = 0;
-            patchInput[planeSize + rowOff + t] = 0;
+          if (fIdx >= totalFrames) break;
+          const w = (p === 0 && t < 16) || (p === patchStarts.length - 1 && fIdx >= totalFrames - 16) ? 1.0 : PATCH_WEIGHT[t];
+          accW[fIdx] += w;
+          const fOff = fIdx * HALF_BINS;
+          for (let k = 0; k < HALF_BINS; k++) {
+            const rowOff = k * PATCH_T + t;
+            accMaskM[fOff + k] += maskData[rowOff] * w;
+            accMaskMIm[fOff + k] += maskData[planeSize + rowOff] * w;
+            accMaskS[fOff + k] += maskData[2 * planeSize + rowOff] * w;
+            accMaskSIm[fOff + k] += maskData[3 * planeSize + rowOff] * w;
+          }
+        }
+      } else {
+        for (let k = 0; k < HALF_BINS; k++) {
+          const rowOff = k * PATCH_T;
+          for (let t = 0; t < PATCH_T; t++) {
+            const fIdx = fStart + t;
+            if (fIdx < totalFrames) {
+              const idx = fIdx * HALF_BINS + k;
+              patchInput[rowOff + t] = stM.logMag[idx];
+              patchInput[planeSize + rowOff + t] = stS.logMag[idx];
+            } else {
+              patchInput[rowOff + t] = 0;
+              patchInput[planeSize + rowOff + t] = 0;
+            }
+          }
+        }
+        const tensor = new ort.Tensor('float32', patchInput, [1, 2, HALF_BINS, PATCH_T]);
+        const res = await this.session.run({ mag_in: tensor });
+        const maskData = res.vocal_mask.data;
+
+        for (let t = 0; t < PATCH_T; t++) {
+          const fIdx = fStart + t;
+          if (fIdx >= totalFrames) break;
+          const w = (p === 0 && t < 16) || (p === patchStarts.length - 1 && fIdx >= totalFrames - 16) ? 1.0 : PATCH_WEIGHT[t];
+          accW[fIdx] += w;
+          const fOff = fIdx * HALF_BINS;
+          for (let k = 0; k < HALF_BINS; k++) {
+            const rowOff = k * PATCH_T + t;
+            accMaskM[fOff + k] += maskData[rowOff] * w;
+            accMaskS[fOff + k] += maskData[planeSize + rowOff] * w;
           }
         }
       }
-      const tensor = new ort.Tensor('float32', patchInput, [1, 2, HALF_BINS, PATCH_T]);
-      const res = await this.session.run({ mag_in: tensor });
-      const maskData = res.vocal_mask.data;
-
-      for (let t = 0; t < PATCH_T; t++) {
-        const fIdx = fStart + t;
-        if (fIdx >= totalFrames) break;
-        const w = (p === 0 && t < 16) || (p === patchStarts.length - 1 && fIdx >= totalFrames - 16) ? 1.0 : PATCH_WEIGHT[t];
-        accW[fIdx] += w;
-        const fOff = fIdx * HALF_BINS;
-        for (let k = 0; k < HALF_BINS; k++) {
-          const rowOff = k * PATCH_T + t;
-          accMaskM[fOff + k] += maskData[rowOff] * w;
-          accMaskS[fOff + k] += maskData[planeSize + rowOff] * w;
-        }
-      }
       if (onProgress && ((p + 1) % 3 === 0 || p === patchStarts.length - 1)) {
-        onProgress({ stage: `N02_VOCAL_${this.activeProvider.toUpperCase()}`, pct: Math.round(25 + ((p + 1) / patchStarts.length) * 60) });
+        onProgress({ stage: `N02_${isCirm4Ch ? 'cIRM_' : 'VOCAL_'}${this.activeProvider.toUpperCase()}`, pct: Math.round(25 + ((p + 1) / patchStarts.length) * 60) });
       }
     }
 
@@ -630,7 +927,7 @@ export class NeuralInferenceAdapter {
     const kSibLo = clamp(Math.round(5500 / binHz), 6, HALF_BINS - 3);
     const kSibHi = clamp(Math.round(Math.min(9800, sr * 0.44) / binHz), kSibLo + 1, HALF_BINS - 2);
 
-    const synthVocalChannel = (specRe, specIm, accMask, isSide) => {
+    const synthVocalChannel = (specRe, specIm, accMask, accMaskIm, isSide) => {
       const outBuf = new Float64Array(paddedLen);
       const synScale = 1.0 / 1.5;
       let maskSum = 0, maskCnt = 0, deEssFrames = 0, mudFrames = 0;
@@ -641,17 +938,20 @@ export class NeuralInferenceAdapter {
         const fOff = f * HALF_BINS;
         const invW = accW[f] > 1e-6 ? 1.0 / accW[f] : 1.0;
 
-        // Estimate vocal-only energy in mud, body, harsh, and sibilant bands
+        // Estimate vocal-only energy in mud, body, harsh, and sibilant bands (complex cIRM when available!)
         let eMud = 0, eBody = 0, eHarsh = 0, eSib = 0;
         for (let k = kMudLo; k <= kSibHi; k++) {
-          const m = clamp(accMask[fOff + k] * invW, 0, 1);
-          const mag = Math.hypot(specRe[fOff + k], specIm[fOff + k]) * m;
-          const p = mag * mag;
+          const mr = clamp(accMask[fOff + k] * invW, 0, 1.12);
+          const mi = accMaskIm ? clamp(accMaskIm[fOff + k] * invW, -0.42, 0.42) : 0;
+          const rk = specRe[fOff + k], ik = specIm[fOff + k];
+          const vr = mr * rk - mi * ik;
+          const vi = mr * ik + mi * rk;
+          const p = vr * vr + vi * vi;
           if (k >= kMudLo && k <= kMudHi) eMud += p;
           if (k >= kBodyLo && k <= kBodyHi) eBody += p;
           if (k >= kHarshLo && k <= kHarshHi) eHarsh += p;
           if (k >= kSibLo && k <= kSibHi) eSib += p;
-          if (!isSide && k >= kBodyLo && k <= kBodyHi) { maskSum += m; maskCnt++; }
+          if (!isSide && k >= kBodyLo && k <= kBodyHi) { maskSum += Math.min(1, Math.hypot(mr, mi)); maskCnt++; }
         }
 
         // Dynamic Vocal De-Essing (strictly on sibilant bursts where vocal 5.5-9.8 kHz surges vs vocal body)
@@ -676,8 +976,8 @@ export class NeuralInferenceAdapter {
           : 1.0;
         if (!isSide && mudG < 0.97) mudFrames++;
 
-        // Exact Residual Conservation in complex STFT domain:
-        // Out(k) = Mix(k) + Vocal(k) * (g_vocal(k) - 1) = Mix(k) * (1 + mask(k) * (g_vocal(k) - 1))
+        // Exact Complex Residual Conservation in STFT domain:
+        // Out(k) = Mix(k) + Vocal_cIRM(k) * (g_vocal(k) - 1)
         re[0] = specRe[fOff]; im[0] = 0;
         re[STFT_N >> 1] = specRe[fOff + HALF_BINS - 1]; im[STFT_N >> 1] = 0;
 
@@ -687,14 +987,19 @@ export class NeuralInferenceAdapter {
           else if (k >= kHarshLo && k <= kHarshHi) vg = harshG;
           else if (k >= kMudLo && k <= kMudHi) vg = mudG;
 
-          let effG = 1.0;
+          const rk = specRe[fOff + k];
+          const ik = specIm[fOff + k];
+          let nr = rk;
+          let ni = ik;
           if (vg < 0.999) {
-            const m = clamp(accMask[fOff + k] * invW, 0, 1);
-            // Only apply vocal correction proportional to vocal mask probability (instruments stay bit-exact!)
-            effG = 1.0 + m * (vg - 1.0);
+            const mr = clamp(accMask[fOff + k] * invW, 0, 1.12);
+            const mi = accMaskIm ? clamp(accMaskIm[fOff + k] * invW, -0.42, 0.42) : 0;
+            const vr = mr * rk - mi * ik;
+            const vi = mr * ik + mi * rk;
+            const dg = vg - 1.0;
+            nr = rk + vr * dg;
+            ni = ik + vi * dg;
           }
-          const nr = specRe[fOff + k] * effG;
-          const ni = specIm[fOff + k] * effG;
           re[k] = nr; im[k] = ni;
           re[STFT_N - k] = nr; im[STFT_N - k] = -ni;
         }
@@ -711,10 +1016,10 @@ export class NeuralInferenceAdapter {
       return { out, meanVocalMask: maskCnt > 0 ? +(maskSum / maskCnt).toFixed(3) : 0, deEssFrames, mudFrames };
     };
 
-    const recM = synthVocalChannel(stM.specRe, stM.specIm, accMaskM, false);
+    const recM = synthVocalChannel(stM.specRe, stM.specIm, accMaskM, accMaskMIm, false);
     let outChannels;
     if (nc >= 2) {
-      const recS = synthVocalChannel(stS.specRe, stS.specIm, accMaskS, true);
+      const recS = synthVocalChannel(stS.specRe, stS.specIm, accMaskS, accMaskSIm, true);
       const outL = new Float32Array(N);
       const outR = new Float32Array(N);
       for (let i = 0; i < N; i++) {
@@ -736,7 +1041,8 @@ export class NeuralInferenceAdapter {
       effectiveStrength: strength,
       stats: {
         modelId: this.loadedModel.id,
-        modelVersion: this.modelCard?.version || '0.5.0-proto1',
+        modelVersion: this.modelCard?.version || (isCirm4Ch ? '2.0.0-phase-c' : '0.5.0-proto1'),
+        channelsMode: this.loadedModel.channelsMode || 'mid_side_2ch_mask',
         provider: this.activeProvider,
         patchesProcessed: patchStarts.length,
         inferMs,
@@ -749,8 +1055,182 @@ export class NeuralInferenceAdapter {
         truePeakAfterDbtp: crestGuard.truePeakAfterDbtp,
       },
       warnings: [
-        'N02 uses self-owned MS-VocalSep-Mini-v1 prototype mask with Exact Residual Conservation (Out = Mix + ΔVocal); non-vocal instruments stay untouched.',
+        isCirm4Ch
+          ? 'N02 uses self-owned MS-VocalSep-cIRM-v2 (4ch Complex Ratio Mask) with Exact Residual Conservation (Out = Mix + ΔVocal); non-vocal instruments stay untouched.'
+          : 'N02 uses self-owned MS-VocalSep-Mini-v1 prototype mask with Exact Residual Conservation (Out = Mix + ΔVocal); non-vocal instruments stay untouched.',
       ],
+    };
+  }
+
+  /**
+   * PHASE F: Estimate 4ch Complex Vocal Ratio Mask (cIRM) guide from MS-VocalSep-cIRM-v2
+   * to directly power S01-STEM v3 (Hybrid Neural-DSP 3-Stem Separation, Vocal WPE, & Solo Monitor).
+   */
+  async estimateVocalCirmGuide(channels, sr, options = {}) {
+    const modelId = options.modelId || 'ms-vocalsep-cirm-v2';
+    const onProgress = typeof options.onProgress === 'function' ? options.onProgress : null;
+    const loaded = await this.loadModel(modelId);
+    if (!loaded.ok) throw new Error(loaded.error);
+
+    const t0 = performance.now();
+    const ort = this.ort;
+    const N = channels[0].length;
+    const nc = channels.length;
+    const pad = STFT_N;
+    const paddedLen = N + 2 * pad;
+    const totalFrames = Math.ceil((paddedLen - STFT_N) / STFT_HOP) + 1;
+    const isCirm4Ch = this.loadedModel.channelsMode === 'complex_ms_4ch_cirm';
+
+    const midIn = new Float32Array(N);
+    const sideIn = new Float32Array(N);
+    if (nc >= 2) {
+      const L = channels[0], R = channels[1];
+      for (let i = 0; i < N; i++) {
+        midIn[i] = 0.5 * (L[i] + R[i]);
+        sideIn[i] = 0.5 * (L[i] - R[i]);
+      }
+    } else {
+      midIn.set(channels[0]);
+    }
+
+    const re = new Float64Array(STFT_N);
+    const im = new Float64Array(STFT_N);
+    const stM = isCirm4Ch ? this._forwardComplexStft(midIn, totalFrames, pad, re, im) : this._forwardStft(midIn, totalFrames, pad, re, im);
+    const stS = isCirm4Ch ? this._forwardComplexStft(sideIn, totalFrames, pad, re, im) : this._forwardStft(sideIn, totalFrames, pad, re, im);
+
+    const patchStarts = [];
+    for (let s = 0; s < totalFrames; s += STRIDE_T) {
+      patchStarts.push(s);
+      if (s + PATCH_T >= totalFrames) break;
+    }
+
+    const totalBins = totalFrames * HALF_BINS;
+    const accMRe = new Float32Array(totalBins);
+    const accMIm = isCirm4Ch ? new Float32Array(totalBins) : null;
+    const accSRe = new Float32Array(totalBins);
+    const accSIm = isCirm4Ch ? new Float32Array(totalBins) : null;
+    const accW = new Float32Array(totalFrames);
+    const planeSize = HALF_BINS * PATCH_T;
+    const patchInput = new Float32Array((isCirm4Ch ? 4 : 2) * planeSize);
+
+    for (let p = 0; p < patchStarts.length; p++) {
+      const fStart = patchStarts[p];
+      if (isCirm4Ch) {
+        for (let k = 0; k < HALF_BINS; k++) {
+          const rowOff = k * PATCH_T;
+          for (let t = 0; t < PATCH_T; t++) {
+            const fIdx = fStart + t;
+            if (fIdx < totalFrames) {
+              const idx = fIdx * HALF_BINS + k;
+              patchInput[rowOff + t] = stM.cRe[idx];
+              patchInput[planeSize + rowOff + t] = stM.cIm[idx];
+              patchInput[2 * planeSize + rowOff + t] = stS.cRe[idx];
+              patchInput[3 * planeSize + rowOff + t] = stS.cIm[idx];
+            } else {
+              patchInput[rowOff + t] = 0;
+              patchInput[planeSize + rowOff + t] = 0;
+              patchInput[2 * planeSize + rowOff + t] = 0;
+              patchInput[3 * planeSize + rowOff + t] = 0;
+            }
+          }
+        }
+        const tensor = new ort.Tensor('float32', patchInput, [1, 4, HALF_BINS, PATCH_T]);
+        const res = await this.session.run({ spec_in: tensor });
+        const maskData = res.cirm_mask.data;
+        for (let t = 0; t < PATCH_T; t++) {
+          const fIdx = fStart + t;
+          if (fIdx >= totalFrames) break;
+          const w = (p === 0 && t < 16) || (p === patchStarts.length - 1 && fIdx >= totalFrames - 16) ? 1.0 : PATCH_WEIGHT[t];
+          accW[fIdx] += w;
+          const fOff = fIdx * HALF_BINS;
+          for (let k = 0; k < HALF_BINS; k++) {
+            const rowOff = k * PATCH_T + t;
+            accMRe[fOff + k] += maskData[rowOff] * w;
+            accMIm[fOff + k] += maskData[planeSize + rowOff] * w;
+            accSRe[fOff + k] += maskData[2 * planeSize + rowOff] * w;
+            accSIm[fOff + k] += maskData[3 * planeSize + rowOff] * w;
+          }
+        }
+      } else {
+        for (let k = 0; k < HALF_BINS; k++) {
+          const rowOff = k * PATCH_T;
+          for (let t = 0; t < PATCH_T; t++) {
+            const fIdx = fStart + t;
+            if (fIdx < totalFrames) {
+              const idx = fIdx * HALF_BINS + k;
+              patchInput[rowOff + t] = stM.logMag[idx];
+              patchInput[planeSize + rowOff + t] = stS.logMag[idx];
+            } else {
+              patchInput[rowOff + t] = 0;
+              patchInput[planeSize + rowOff + t] = 0;
+            }
+          }
+        }
+        const tensor = new ort.Tensor('float32', patchInput, [1, 2, HALF_BINS, PATCH_T]);
+        const res = await this.session.run({ mag_in: tensor });
+        const maskData = res.vocal_mask.data;
+        for (let t = 0; t < PATCH_T; t++) {
+          const fIdx = fStart + t;
+          if (fIdx >= totalFrames) break;
+          const w = (p === 0 && t < 16) || (p === patchStarts.length - 1 && fIdx >= totalFrames - 16) ? 1.0 : PATCH_WEIGHT[t];
+          accW[fIdx] += w;
+          const fOff = fIdx * HALF_BINS;
+          for (let k = 0; k < HALF_BINS; k++) {
+            const rowOff = k * PATCH_T + t;
+            accMRe[fOff + k] += maskData[rowOff] * w;
+            accSRe[fOff + k] += maskData[planeSize + rowOff] * w;
+          }
+        }
+      }
+      if (onProgress && ((p + 1) % 3 === 0 || p === patchStarts.length - 1)) {
+        onProgress({ stage: `S01_cIRM_${this.activeProvider.toUpperCase()}`, pct: Math.round(38 + ((p + 1) / Math.max(1, patchStarts.length)) * 16) });
+      }
+    }
+
+    const maskM = new Float32Array(totalBins);
+    const maskS = new Float32Array(totalBins);
+    const binHz = sr / STFT_N;
+    const kLo = clamp(Math.round(200 / binHz), 2, HALF_BINS - 8);
+    const kHi = clamp(Math.round(4000 / binHz), kLo + 2, HALF_BINS - 2);
+    let sumM = 0;
+    let cntM = 0;
+
+    for (let f = 0; f < totalFrames; f++) {
+      const invW = accW[f] > 1e-6 ? 1.0 / accW[f] : 1.0;
+      const fOff = f * HALF_BINS;
+      for (let k = 0; k < HALF_BINS; k++) {
+        const mr = clamp(accMRe[fOff + k] * invW, 0, 1.12);
+        const mi = accMIm ? clamp(accMIm[fOff + k] * invW, -0.42, 0.42) : 0;
+        const srR = clamp(accSRe[fOff + k] * invW, 0, 1.12);
+        const siR = accSIm ? clamp(accSIm[fOff + k] * invW, -0.42, 0.42) : 0;
+        const mMag = clamp(Math.hypot(mr, mi), 0, 1);
+        const sMag = clamp(Math.hypot(srR, siR), 0, 1);
+        maskM[fOff + k] = mMag;
+        maskS[fOff + k] = sMag;
+        if (k >= kLo && k <= kHi) {
+          sumM += mMag;
+          cntM++;
+        }
+      }
+    }
+
+    const inferMs = +(performance.now() - t0).toFixed(1);
+    const audioSec = N / sr;
+    return {
+      ok: true,
+      modelId: this.loadedModel.id,
+      channelsMode: this.loadedModel.channelsMode || 'complex_ms_4ch_cirm',
+      provider: this.activeProvider,
+      nFft: STFT_N,
+      hop: STFT_HOP,
+      halfBins: HALF_BINS,
+      totalFrames,
+      pad,
+      maskM,
+      maskS,
+      meanVocalMask: cntM > 0 ? +(sumM / cntM).toFixed(3) : 0,
+      inferMs,
+      realtimeFactor: +(audioSec / Math.max(0.001, inferMs / 1000)).toFixed(2),
     };
   }
 

@@ -1,0 +1,38 @@
+{
+  "id": "ms-restorer-specnet-v3",
+  "name": "MS-Restorer-SpecNet-v3 (Complex Mid/Side Full-Band ONNX)",
+  "version": "1.0.0-phase-c",
+  "architecture": "4-Scale Complex U-Net (16->48->112->240) + Full-Band Frequency Context + SE",
+  "channelsMode": "complex_ms_4ch",
+  "inputShape": [
+    1,
+    4,
+    513,
+    64
+  ],
+  "outputShape": [
+    1,
+    4,
+    513,
+    64
+  ],
+  "params": 1504264,
+  "sizeBytes": 6111405,
+  "sizeMb": 5.83,
+  "opset": 17,
+  "onnxMaxParityErr": 7.9e-06,
+  "ortCpuPatchMs": 28.46,
+  "validation": {
+    "baselineDegradedComplexL1": 0.3719,
+    "finalDegradedComplexL1": 0.2444,
+    "complexL1ReductionPct": 34.3,
+    "baselineDegradedMagL1": 0.387,
+    "finalDegradedMagL1": 0.2144,
+    "magL1ReductionPct": 44.6,
+    "baselineCutoffMagL1": 0.4155,
+    "finalCutoffMagL1": 0.3076,
+    "cleanIdentityDriftL1": 0.0123
+  },
+  "trainSec": 287.7,
+  "license": "MASTER STUDIO Self-Owned Proprietary (100% procedural synthetic stereo pairs; zero copyrighted audio)"
+}

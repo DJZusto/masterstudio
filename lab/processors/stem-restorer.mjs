@@ -73,6 +73,7 @@ export function processStemSeparatedRestoration(channels, sr, {
   strength = 1.0,
   sampleOffset = 0,
   returnStems = false,
+  neuralGuide = null,
 } = {}) {
   if (!Number.isFinite(sr) || sr < 32000 || sr > 192000 || ![1, 2].includes(channels.length) ||
       !channels[0].length || channels.some(x => x.length !== channels[0].length)) {
@@ -83,11 +84,18 @@ export function processStemSeparatedRestoration(channels, sr, {
   const prof = FOCUS_PROFILES[focusKey];
   const tierScale = tier === 'conservative' ? 0 : tier === 'active' ? 1.0 : 0.74;
   const wet = clamp(strength, 0, 1) * tierScale;
+  const useNeural = Boolean(neuralGuide && neuralGuide.ok && neuralGuide.maskM && neuralGuide.halfBins > 16);
 
   const stats = {
-    processor: 'S01_STEM_V2',
+    processor: useNeural ? 'S01_STEM_V3_HYBRID' : 'S01_STEM_V2',
     tier,
     focus: focusKey,
+    hybridNeural: useNeural,
+    neuralModelId: useNeural ? (neuralGuide.modelId || 'ms-vocalsep-cirm-v2') : null,
+    neuralProvider: useNeural ? (neuralGuide.provider || 'wasm') : null,
+    neuralInferMs: useNeural ? (neuralGuide.inferMs || 0) : 0,
+    neuralMeanMask: useNeural ? (neuralGuide.meanVocalMask || 0) : 0,
+    bleedRejectBins: 0,
     frames: 0,
     vocalActiveFrames: 0,
     meanVocalMaskPct: 0,
@@ -245,7 +253,22 @@ export function processStemSeparatedRestoration(channels, sr, {
     for (let k = kVocLo; k <= kWorkMax; k++) framePow += p[k];
     const floor = Math.max(n * n * 1e-11, framePow * 1e-6);
 
-    // 1. 3-Stem Separation: Vocal Mask + Percussive Mask + Harmonic Residual
+    // Precompute exact time-aligned neural guide row indices for this center frame (zero alloc in loop!)
+    let ngF0 = 0, ngF1 = 0, ngFt = 0, ngBinScale = 0.5;
+    if (useNeural) {
+      const centerSample = start + (n >> 1);
+      const nfFloat = clamp(
+        (centerSample + neuralGuide.pad - (neuralGuide.nFft >> 1)) / neuralGuide.hop,
+        0,
+        neuralGuide.totalFrames - 1
+      );
+      ngF0 = Math.floor(nfFloat);
+      ngF1 = Math.min(neuralGuide.totalFrames - 1, ngF0 + 1);
+      ngFt = nfFloat - ngF0;
+      ngBinScale = neuralGuide.nFft / n;
+    }
+
+    // 1. 3-Stem Separation: Hybrid Neural-DSP Vocal Mask + Percussive Mask + Harmonic Residual
     for (let k = 1; k <= kWorkMax; k++) {
       let tLen = 0;
       for (let dt = -HPSS_HALF_T; dt <= HPSS_HALF_T; dt++) {
@@ -283,17 +306,51 @@ export function processStemSeparatedRestoration(channels, sr, {
       }
       const corrGate = clamp((lrCorr - 0.52) / 0.42, 0, 1);
 
+      let nMask = -1;
+      if (useNeural && k >= kVocLo && k <= kVocSibHi) {
+        const nkFloat = clamp(k * ngBinScale, 0, neuralGuide.halfBins - 1);
+        const nk0 = Math.floor(nkFloat);
+        const nk1 = Math.min(neuralGuide.halfBins - 1, nk0 + 1);
+        const nkt = nkFloat - nk0;
+        const off0 = ngF0 * neuralGuide.halfBins;
+        const off1 = ngF1 * neuralGuide.halfBins;
+        const m00 = neuralGuide.maskM[off0 + nk0];
+        const m01 = neuralGuide.maskM[off0 + nk1];
+        const m10 = neuralGuide.maskM[off1 + nk0];
+        const m11 = neuralGuide.maskM[off1 + nk1];
+        const nMid = (m00 + nkt * (m01 - m00)) * (1 - ngFt) + (m10 + nkt * (m11 - m10)) * ngFt;
+        const s00 = neuralGuide.maskS[off0 + nk0];
+        const s01 = neuralGuide.maskS[off0 + nk1];
+        const s10 = neuralGuide.maskS[off1 + nk0];
+        const s11 = neuralGuide.maskS[off1 + nk1];
+        const nSide = (s00 + nkt * (s01 - s00)) * (1 - ngFt) + (s10 + nkt * (s11 - s10)) * ngFt;
+        nMask = clamp(0.84 * nMid + 0.16 * nSide, 0, 1);
+      }
+
       if (k >= kVocLo && k <= kVocCoreHi) {
         let loTaper = 1.0;
         if (k - kVocLo < 6) loTaper = (k - kVocLo + 1) / 7;
-        const m = loTaper * Math.pow(centerScore, 0.75) * corrGate * clamp((harmWeight - 0.28) / 0.50, 0, 1);
-        vocMaskRaw[k] = clamp(m * 0.92, 0, 0.92);
+        const dspM = loTaper * Math.pow(centerScore, 0.75) * corrGate * clamp((harmWeight - 0.28) / 0.50, 0, 1);
+        if (nMask >= 0) {
+          // PHASE F Hybrid Fusion: Neural cIRM suppresses centered snare/piano bleed while DSP protects percussive attacks
+          const percGuard = clamp((harmWeight - 0.16) / 0.48, 0.12, 1.0);
+          const hyb = loTaper * (0.68 * nMask + 0.32 * dspM) * Math.pow(clamp(nMask + 0.20, 0, 1), 0.58) * percGuard;
+          if (dspM > 0.42 && nMask < 0.22) stats.bleedRejectBins++;
+          vocMaskRaw[k] = clamp(hyb * 0.96, 0, 0.96);
+        } else {
+          vocMaskRaw[k] = clamp(dspM * 0.92, 0, 0.92);
+        }
       } else if (k > kVocCoreHi && k <= kVocSibHi) {
         let hiTaper = 1.0;
         if (kVocSibHi - k < 10) hiTaper = (kVocSibHi - k + 1) / 11;
         const sibCenter = clamp((centerScore - 0.42) / 0.48, 0, 1);
-        const m = hiTaper * sibCenter * clamp((lrCorr - 0.68) / 0.28, 0, 1);
-        vocMaskRaw[k] = clamp(m * 0.85, 0, 0.85);
+        const dspSib = hiTaper * sibCenter * clamp((lrCorr - 0.68) / 0.28, 0, 1);
+        if (nMask >= 0) {
+          const hybSib = hiTaper * (0.62 * nMask + 0.38 * dspSib) * clamp((lrCorr - 0.48) / 0.42, 0.16, 1.0);
+          vocMaskRaw[k] = clamp(hybSib * 0.90, 0, 0.90);
+        } else {
+          vocMaskRaw[k] = clamp(dspSib * 0.85, 0, 0.85);
+        }
       }
     }
 

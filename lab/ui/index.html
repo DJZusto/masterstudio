@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MASTER STUDIO® RESTORATION LAB · BETA V0.6</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0e14'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='18' fill='%23e8b856'%3ES%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="./lab.css?v=068">
+<link rel="stylesheet" href="./lab.css?v=070">
 </head>
 <body>
 
@@ -160,17 +160,21 @@
             <button type="button" data-tier="active" aria-pressed="false">적극 복원+AI</button>
           </div>
 
-          <!-- PHASE D-2 3-Stem Restoration Toggle + 4 Purpose Focus Presets -->
+          <!-- PHASE F Hybrid Neural-DSP 3-Stem Restoration Toggle + 4 Purpose Focus Presets -->
           <label class="rl-stem-tog" for="chkStemMode">
             <input type="checkbox" id="chkStemMode" checked>
-            <span class="rl-stem-txt"><b>3-스템 분리 + 보컬 WPE 잔향 제거</b><small>보컬·드럼·반주 독립 복원 (잔차 100% 보존)</small></span>
-            <span class="rl-cta-badge">PHASE D-2</span>
+            <span class="rl-stem-txt"><b>cIRM 하이브리드 3-스템 + 보컬 WPE · BWE2</b><small>5.3MB 보컬 신경망 · 수중 고역 정리 · 잔차 100% 보존</small></span>
+            <span class="rl-cta-badge">PHASE F+G</span>
           </label>
           <div class="rl-focus-grid" role="group" aria-label="복원 목적 선택" id="focusSeg">
             <button type="button" data-focus="balanced" aria-pressed="true">균형 복원</button>
             <button type="button" data-focus="vocal_clean" aria-pressed="false">보컬 쇳소리·치찰</button>
             <button type="button" data-focus="dereverb" aria-pressed="false">플라스틱 잔향 제거</button>
             <button type="button" data-focus="punch_clear" aria-pressed="false">먹먹함·타격 살리기</button>
+          </div>
+          <div class="rl-rec-box" id="autoRecBox" hidden>
+            <span class="rl-rec-txt" id="autoRecTxt"></span>
+            <button type="button" class="lab-btn teal sm" id="btnApplyRec">추천 적용</button>
           </div>
 
           <!-- Clear Primary Action Stack + 5s Fast Highlight Preview -->
@@ -217,8 +221,8 @@
                 <div class="lab-mod" data-proc="R01"><label><input type="checkbox" checked><b>R01</b> 적응형 스펙트럼 보정</label><input type="range" min="0" max="100" value="45"><output>45%</output></div>
                 <div class="lab-mod" data-proc="R02"><label><input type="checkbox" checked><b>R02</b> 트랜지언트 보존·보강</label><input type="range" min="0" max="100" value="40"><output>40%</output></div>
                 <div class="lab-mod exp" data-proc="R06"><label><input type="checkbox"><b>R06</b> 다이내믹 확장 <em>EXP</em></label><input type="range" min="0" max="100" value="30"><output>30%</output></div>
-                <div class="lab-mod neural" data-proc="N01"><label><input type="checkbox" id="chkN01"><b>N01</b> SpecNet-v2 M/S <em>ONNX</em></label><input type="range" id="rngN01" min="0" max="100" value="65"><output>65%</output></div>
-                <div class="lab-mod neural" data-proc="N02"><label><input type="checkbox" id="chkN02"><b>N02</b> VocalSep 보컬 <em>ONNX</em></label><input type="range" id="rngN02" min="0" max="100" value="60"><output>60%</output></div>
+                <div class="lab-mod neural" data-proc="N01"><label><input type="checkbox" id="chkN01"><b>N01</b> SpecNet-v3 cIRM <em>ONNX</em></label><input type="range" id="rngN01" min="0" max="100" value="65"><output>65%</output></div>
+                <div class="lab-mod neural" data-proc="N02"><label><input type="checkbox" id="chkN02"><b>N02</b> VocalSep-v2 cIRM <em>ONNX</em></label><input type="range" id="rngN02" min="0" max="100" value="60"><output>60%</output></div>
               </div>
 
               <div class="lab-director" aria-label="AI 복원 디렉터 자연어 요청">
@@ -249,12 +253,17 @@
         <section class="lab-card" aria-labelledby="hExport">
           <div class="lab-ch"><h2 id="hExport"><span class="rl-step-tag">STEP 3</span>저장 · 마스터링 연동</h2></div>
           <div class="lab-export-row">
-            <select id="wavFmt" aria-label="WAV 출력 비트 심도">
+            <select id="wavFmt" aria-label="무손실 출력 포맷">
               <option value="pcm24">WAV 24-bit (추천)</option>
+              <option value="flac24">FLAC 24-bit (무손실)</option>
               <option value="f32">WAV 32-bit Float</option>
               <option value="pcm16">WAV 16-bit PCM</option>
             </select>
-            <button type="button" class="lab-btn pri" id="btnExportWav" disabled>복원 WAV 저장</button>
+            <button type="button" class="lab-btn pri" id="btnExportWav" disabled>복원 저장</button>
+          </div>
+          <div class="rl-export-sub" style="margin-top:6px">
+            <button type="button" class="lab-btn ghost sm" id="btnExportVocWav" disabled>🎤 보컬 스템 WAV</button>
+            <button type="button" class="lab-btn ghost sm" id="btnExportInstWav" disabled>🎸 반주 스템 WAV</button>
           </div>
           <div class="rl-handoff-box">
             <span class="rl-handoff-lbl">복원 완료 음원 → 바로 마스터링 (24-bit 무손실 전송)</span>
@@ -461,6 +470,6 @@
     </footer>
   </div>
 </div>
-<script type="module" src="./lab.js?v=068"></script>
+<script type="module" src="./lab.js?v=070"></script>
 </body>
 </html>

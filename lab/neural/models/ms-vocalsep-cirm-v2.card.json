@@ -1,0 +1,35 @@
+{
+  "id": "ms-vocalsep-cirm-v2",
+  "name": "MS-VocalSep-cIRM-v2.1 (5.3 MB Center-Bleed Hardened cIRM ONNX)",
+  "version": "2.1.0-phase-h",
+  "architecture": "4-Scale Complex U-Net (16->48->112->224) + Full-Band Frequency Context + cIRM Head",
+  "channelsMode": "complex_ms_4ch_cirm",
+  "inputShape": [
+    1,
+    4,
+    513,
+    64
+  ],
+  "outputShape": [
+    1,
+    4,
+    513,
+    64
+  ],
+  "params": 1372866,
+  "sizeBytes": 5587912,
+  "sizeMb": 5.33,
+  "opset": 17,
+  "onnxMaxParityErr": 2.3e-06,
+  "ortCpuPatchMs": 31.32,
+  "validation": {
+    "dataset": "PHASE H realistic studio-tilt (center piano, center snare, vowel formant transitions, vocal doubles & plate reverb)",
+    "baselineMixVocalSdrDb": -8.16,
+    "finalVocalSdrDb": 4.37,
+    "vocalSdrGainDb": 12.54,
+    "finalInstSdrDb": 12.54,
+    "vocalSilentMeanLeak": 0.00146
+  },
+  "trainSec": 241.1,
+  "license": "MASTER STUDIO Self-Owned Proprietary (100% procedural synthetic stereo; zero MUSDB18-HQ)"
+}

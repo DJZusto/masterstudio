@@ -223,3 +223,96 @@ export function planRestorationDirective(promptText, analysisResult, detectionRe
     summary,
   };
 }
+
+/**
+ * PHASE I: Evidence-Grounded Auto-Preset Recommendation based strictly on measured telemetry
+ * (D01–D12, RL-07 precision cues, 31-band HF roll-off slope, and crest factor). Never guesses!
+ */
+export function recommendRestorationPreset(analysisResult, detectionResult, precisionScan = null) {
+  const findings = detectionResult?.findings || [];
+  const byId = Object.fromEntries(findings.map(f => [f.defectId, f]));
+  const an = analysisResult?.analysis || {};
+  const bands31 = an.spectral?.bands31Db || [];
+  const cues = precisionScan?.cues || [];
+  const hasCue = (k) => cues.some(c => c.kind === k);
+
+  // Measure harmonic upper-band air deficit from 31-band spectrum:
+  // indices 24..26 (~5k-8kHz) vs 28..30 (~12.5k-20kHz)
+  const avgBand = (lo, hi) => {
+    let s = 0, c = 0;
+    for (let i = lo; i <= hi; i++) {
+      if (bands31[i] != null && Number.isFinite(bands31[i])) { s += bands31[i]; c++; }
+    }
+    return c > 0 ? s / c : -60;
+  };
+  const midHiDb = avgBand(24, 26);
+  const airDb = avgBand(28, 30);
+  const airDropDb = midHiDb - airDb;
+  const lowMidDb = avgBand(10, 13); // ~200-400 Hz mud region
+  const bodyDb = avgBand(15, 20);   // ~630-2000 Hz body
+  const mudExcessDb = lowMidDb - bodyDb;
+
+  const cutoffDetected = Boolean(an.spectral?.bandwidthCutoff?.detected);
+  const harshScore =
+    (byId.D02?.detected && byId.D02.recommendedProcessor !== 'BWE' ? (byId.D02.severity || 0.4) * 1.4 : 0) +
+    (byId.D11?.detected ? (byId.D11.severity || 0.4) * 1.3 : 0) +
+    (hasCue('metallic-am') || hasCue('metallic-comb') ? 0.85 : 0) +
+    (hasCue('upper-harmonics') || hasCue('mono-upper-harmonics') ? 0.55 : 0);
+
+  const reverbScore =
+    (byId.D01?.detected ? (byId.D01.severity || 0.4) * 1.25 : 0) +
+    (hasCue('reverb-metallic-tail') ? 0.95 : 0) +
+    (hasCue('reverb-pre-echo') ? 0.70 : 0);
+
+  const punchMuffleScore =
+    (cutoffDetected ? 1.05 : 0) +
+    (airDropDb > 16.0 ? clamp((airDropDb - 16.0) / 10, 0, 0.85) : 0) +
+    (mudExcessDb > 9.0 ? clamp((mudExcessDb - 9.0) / 7, 0, 0.65) : 0) +
+    (byId.D06?.detected ? (byId.D06.severity || 0.3) * 0.85 : 0) +
+    (byId.D03?.detected || byId.D05?.detected ? 0.45 : 0);
+
+  const detectedCount = detectionResult?.summary?.detectedCount || 0;
+  const autoEligibleCount = detectionResult?.summary?.autoEligibleCount || 0;
+
+  // Clean track with 0 auto-eligible defects & 0 precision cues & no steep cutoff -> honestly recommend Conservative!
+  if (autoEligibleCount === 0 && cues.length === 0 && !cutoffDetected) {
+    return {
+      tier: 'conservative',
+      focus: 'balanced',
+      tierLabel: '원음 보존',
+      focusLabel: '균형 복원',
+      reason: '뚜렷한 음향 결함이 관측되지 않았어요. 원음 보존(무변형) 또는 가벼운 균형 복원을 권장해요.',
+    };
+  }
+
+  let focus = 'balanced';
+  let focusLabel = '균형 복원';
+  let reason = '복합적인 AI 잔여 성분이 관측돼 균형 복원(cIRM 3-스템 + WPE + 고역 정리)을 추천해요.';
+
+  const maxScore = Math.max(harshScore, reverbScore, punchMuffleScore);
+  const spread = [harshScore, reverbScore, punchMuffleScore].filter(s => s >= maxScore * 0.72 && s >= 0.45).length;
+
+  if (spread >= 2 || maxScore < 0.42) {
+    focus = 'balanced';
+    focusLabel = '균형 복원';
+    reason = `여러 대역(검출 ${detectedCount}건·정밀 ${cues.length}건)이 함께 관측돼 균형 복원을 추천해요.`;
+  } else if (reverbScore === maxScore) {
+    focus = 'dereverb';
+    focusLabel = '플라스틱 잔향 제거';
+    reason = '보컬 뒤 번짐·인공 잔향 꼬리 신호가 우세해 보컬 전용 WPE 잔향 제거를 추천해요.';
+  } else if (harshScore === maxScore) {
+    focus = 'vocal_clean';
+    focusLabel = '보컬 쇳소리·치찰';
+    reason = '고역 금속성 변조·치찰·거친 배음 비중이 높아 보컬 쇳소리·치찰 집중 정리를 추천해요.';
+  } else {
+    focus = 'punch_clear';
+    focusLabel = '먹먹함·타격 살리기';
+    reason = cutoffDetected
+      ? `고역 컷오프(${an.spectral.bandwidthCutoff.cutoffHz} Hz) 및 답답함이 관측돼 먹먹함·타격 살리기(BWE v2)를 추천해요.`
+      : '고역 롤오프 또는 저중역 먹먹함이 관측돼 먹먹함·타격 살리기를 추천해요.';
+  }
+
+  const tier = (cutoffDetected || maxScore >= 0.95) ? 'active' : 'standard';
+  const tierLabel = tier === 'active' ? '적극 복원+AI' : '표준 AI 정리';
+  return { tier, focus, tierLabel, focusLabel, reason };
+}

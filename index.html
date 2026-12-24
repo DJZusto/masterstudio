@@ -15361,7 +15361,7 @@ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>.mod[id] 
 <div id="appView">
 <header class="top">
  <div class="pwr"><button type="button" class="rocker" id="pwr" aria-pressed="true" aria-label="메인 전원 끄기" title="메인 전원"><span>I</span><span>O</span></button><span class="pwtag" aria-hidden="true">POWER</span></div>
- <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.5.2</span>
+ <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.5.3</span>
  <nav class="vtabs" aria-label="작업 화면"><a href="#intro" data-v="intro">소개</a><a href="#quick" data-v="quick" aria-current="page">퀵 마스터</a><a href="#master" data-v="master">프로 마스터링</a><a href="./lab/" data-v="lab" title="RESTORATION LAB · 음원 복원 연구실 (BETA)">음원 복원<span class="beta-tag">BETA</span></a><a href="#daw" data-v="daw">KRONIX DAW<span class="beta-tag">BETA</span></a><a href="#stems" data-v="stems">MIXBOX</a><a href="#analyze" data-v="analyze">곡 분석</a><a href="#tools" data-v="tools">오디오 도구</a><a href="#lyric" data-v="lyric">리릭비디오</a></nav>
  <div class="file" id="fileBox" hidden><b id="fname"></b><span id="finfo"></span><button type="button" class="fdel" id="fDel" aria-label="지금 곡 지우기" title="지금 곡 지우기">✕</button><span class="fdelq" id="fDelQ" hidden role="alertdialog" aria-label="곡 지우기 확인"><span>이 곡을 지울까요? 버전과 설정도 함께 사라져요.</span><button type="button" class="fdy" id="fDelY">지우기</button><button type="button" class="fdn" id="fDelN">취소</button></span></div>
  <div class="sp"></div>
@@ -15944,7 +15944,7 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
 <footer class="i8-foot"><div class="i8-wrap">
  <img data-ms-logo alt="" width="58" height="22">
  <span class="i8-fl"><a href="#board" class="board-link"><span class="i7k">소식·문의</span><span class="i7e" translate="no">Board</span></a><a href="#intro-devices"><span class="i7k">장비</span><span class="i7e" translate="no">Gear</span></a><a href="#help"><span class="i7k">도움말</span><span class="i7e" translate="no">Help</span></a><a href="#help-privacy"><span class="i7k">개인정보와 데이터</span><span class="i7e" translate="no">Privacy &amp; Data</span></a><a href="#help-licenses"><span class="i7k">라이선스</span><span class="i7e" translate="no">Licenses</span></a></span>
- <span class="i8-by">Master Studio · By Zusto</span><span class="i8-ver" translate="no">v8.5.2</span>
+ <span class="i8-by">Master Studio · By Zusto</span><span class="i8-ver" translate="no">v8.5.3</span>
 </div></footer>
 </section>
 <div class="ms-ph" data-for="pgQuick"><h1>퀵 마스터</h1><span class="ms-ph-m">MS-9000 MINI</span><p>곡을 넣고 목적을 고르면 마스터링까지 한 번에 끝납니다.</p></div>
@@ -17086,7 +17086,7 @@ keys.forEach((b,i)=>b.onclick=()=>keys.forEach((k,j)=>{k.setAttribute('aria-pres
  <div class="devfoot"><span>MODEL MV-1 · SERIAL Nº 0401</span><span>CINEVA · VISUAL LYRIC ENGINE</span></div>
 </div>
 
-<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.5.2</span></footer>
+<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.5.3</span></footer>
 </div>
 <div id="helpView" hidden>
  <header class="top">
@@ -42459,6 +42459,39 @@ albumTone:'Aligns each track’s tonal balance toward the album average so the r
 })();
 
 
+function studioRelease853(en){
+ return {id:'release-853',kind:'update',created:'2026-12-24T04:55:00Z',
+ title:en?'v8.5.3 · Restoration Lab V1.0 Hybrid Neural-DSP Engine & 24-bit FLAC':'v8.5.3 · 음원 복원실(RL-05 MK II) V1.0 하이브리드 복원 엔진 · 24-bit FLAC 업데이트',
+ body:en?`01 · cIRM Hybrid 3-Stem Engine & Vocal-Only WPE Dereverb (PHASE C + F + H)
+Restoration Lab now pairs two local self-owned complex-spectrum ONNX models (MS-VocalSep-cIRM-v2.1 5.3 MB and MS-Restorer-SpecNet-v3 5.8 MB, WebGPU accelerated with WASM fallback) directly with exact-residual 3-stem separation (Vocal / Percussive / Harmonic).
+- Vocal-only 6-tap complex WPE-lite dereverb reduces plastic/room vocal haze while preserving stereo instruments.
+- Hybrid cIRM vocal guidance rejects centered piano/snare bleed while keeping Vocal + Inst bit-exact to the output.
+- One-click purpose focus presets (Balanced, Vocal Harsh/De-Ess, Plastic Dereverb, Punch & Clarity) and instant Vocal/Inst solo audition in the A/B monitor.
+
+02 · HF Birdie Suppression, Phase-Locked BWE v2 & RL-08D Lock-In AM (PHASE B + G)
+- Transient-guarded MDCT birdie suppressor cleans isolated 4.2-14.5 kHz watery HF artifacts without dulling cymbals.
+- Phase-locked 2nd-harmonic BWE v2 gently opens muffled roll-off air (0 bins on pure noise and already-bright masters; estimated upper-band synthesis).
+- Upgraded RL-08D synchronous quadrature Lock-In AM demodulator preserves vocal formants and attacks on real songs, and RL-07E+ improves low-band busy-mix distortion detection.
+
+03 · Auto-Recommended Presets, 24-bit Lossless FLAC & 1-Click Mastering Handoff (PHASE E + I)
+- After analysis, Step 2 highlights a measured recommendation with one-click apply (recommending Conservative when no defects are detected).
+- Export 24-bit WAV, 32-bit Float WAV, 24-bit lossless FLAC, or separated 24-bit Vocal/Instrumental stem WAVs.
+- Fixed Δ difference monitoring sync, added Spacebar play/pause, and added lossless 24-bit 1-click handoff straight into Quick Master or Pro Mastering. All processing stays 100% on your device.`:`01 · cIRM 하이브리드 3-스템 엔진 · 보컬 전용 WPE 잔향 제거 (PHASE C + F + H)
+음원 복원실(RL-05 MK II)에 자체 학습한 5MB급 로컬 복소 신경망 2종(MS-VocalSep-cIRM-v2.1 · MS-Restorer-SpecNet-v3, WebGPU 우선 · WASM 자동 전환)을 탑재하고, 3-스템(보컬·드럼·반주) 잔차 100% 보존 분리 엔진에 직접 융합했어요.
+- 보컬 스템에만 6-탭 복소 WPE-lite 잔향 제거를 적용해 스테레오 피아노·패드 공간감은 유지하면서 AI 보컬 특유의 플라스틱 잔향만 정리해요.
+- 센터에 겹친 피아노·스네어 블리드를 신경망 마스크로 차단하고, 원클릭 목적 프리셋 4종(균형 복원 · 보컬 쇳소리·치찰 · 플라스틱 잔향 제거 · 먹먹함·타격 살리기)을 제공해요.
+- A/B 모니터에서 A 원본 · B 복원본 · Δ 차이만 · 보컬만 · 반주만을 샘플 동기화로 즉시 비교하고 Space 키로 재생·정지할 수 있어요.
+
+02 · AI 수중 고역(Birdies) 정리 · 위상 잠금 BWE v2 · RL-08D 실곡 AM 복조 (PHASE B + G)
+- 4.2–14.5 kHz 구간에서 순간적으로 점멸하는 수중·물거품 고역 아티팩트만 골라 억제하며 심벌·하이햇 어택은 보호해요.
+- 완만하게 막힌 고역 롤오프를 자동 감지해 2차 위상 정합 배음 에어를 추정 합성해요 (이미 밝은 곡과 순수 노이즈에는 자동 우회).
+- 국소 복원(RL-08D)을 동기 직교 Lock-In AM 복조기로 개선해 실곡 보컬 포먼트와 타격감을 지키며 금속성 떨림을 정리해요.
+
+03 · 분석 기반 원클릭 추천 처방 · 24-bit 무손실 FLAC · 마스터링 바로 연동 (PHASE E + I)
+- 음원을 분석하면 실측 수치를 바탕으로 STEP 2에 추천 프리셋 배지와 ‘추천 적용’ 버튼을 띄워요 (결함이 없으면 원음 보존을 권장해요).
+- 복원 결과를 WAV 24/32-bit, 순수 로컬 24-bit 무손실 FLAC, 보컬·반주 개별 스템 WAV로 저장할 수 있어요.
+- 복원 완료 음원을 클릭 한 번으로 24-bit 무손실 상태로 퀵 마스터 또는 프로 마스터링으로 바로 넘길 수 있어요. 모든 처리는 서버 전송 없이 기기 안에서 실행돼요.`};
+}
 function studioRelease852(en){
  return {id:'release-852',kind:'update',created:'2026-12-23T15:30:00Z',
  title:en?'v8.5.2 · Quick Master upgrade and Restoration Lab BETA':'v8.5.2 · 퀵 마스터 고도화와 음원 복원실(RL-05 MK II) BETA 오픈',
@@ -43037,15 +43070,15 @@ footer a:hover{color:var(--bd-gold-hi)}
    if(targetIndex>=0)listBox?.querySelector('details[open]')?.scrollIntoView({block:'start'})
    pending=null
   };
-  const release=studioRelease852(en)
+  const release=studioRelease853(en)
   const load=async()=>{
    if(!offset&&pending===release.id){
     allRows=[release];box.innerHTML='<div id="newsList"></div>';renderRows()
    }
    const result=await api('list',{offset});
    if(!box.isConnected)return
-   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v8\.(?:[34]|5(?:\.[12])?)(?:\s|$)/i.test(row.title)))
-   if(!offset)allRows.unshift(release,studioRelease851(en),studioRelease85(en),studioRelease84(en),studioRelease83(en))
+   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v8\.(?:[34]|5(?:\.[123])?)(?:\s|$)/i.test(row.title)))
+   if(!offset)allRows.unshift(release,studioRelease852(en),studioRelease851(en),studioRelease85(en),studioRelease84(en),studioRelease83(en))
    box.innerHTML=`<div class="comm-head" style="margin-bottom:10px"><input type="search" id="boardSearch" aria-label="${t('공개 공지 검색','Search public announcements')}" placeholder="${t('공개 공지·업데이트 검색 (로컬 필터)','Search public news (local filter)')}" value="${esc(query)}" style="flex:1;max-width:340px"></div><div id="newsList"></div>`;
    const sEl=q('#boardSearch');if(sEl)sEl.oninput=()=>{query=sEl.value;renderRows()};
    renderRows();
@@ -43474,7 +43507,7 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
 
 
 ;(()=>{
- const key='ms.news.opened.v852',quiet='ms.news.until'
+ const key='ms.news.opened.v853',quiet='ms.news.until'
  const intro=()=>['','#intro'].includes(location.hash)&&!document.querySelector('#pgIntro').hidden
  async function start(){
   if(!intro()||!window.HTMLDialogElement?.prototype.showModal)return
@@ -43485,12 +43518,12 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   dlg.id='msNews';dlg.setAttribute('aria-labelledby','msNewsTitle');dlg.setAttribute('translate','no')
   dlg.innerHTML=`<header><small>MASTER STUDIO　 /　 NEWS</small><button type="button" aria-label="${t('닫기','Close')}" autofocus></button></header>
   <h2 id="msNewsTitle">${t('공지와 업데이트','News & updates')}</h2>
-  <section><small>v8.5.2　 /　 QUICK · RL-05 BETA</small>
-   <h3>${t('퀵 마스터 고도화와 음원 복원실 BETA를 열었어요','Upgraded Quick Master and Restoration Lab BETA')}</h3>
+  <section><small>v8.5.3　 /　 RL-05 MK II ENGINE V1.0</small>
+   <h3>${t('음원 복원실(RL-05 MK II) V1.0 하이브리드 복원 엔진으로 업그레이드했어요','Restoration Lab (RL-05 MK II) upgraded to V1.0 Hybrid Engine')}</h3>
    <ul>
-    <li>${t('퀵 마스터에 30초 사용법, 원클릭 스타일 4종, 보컬 음색 유지 잠금과 TAKE 비교를 추가했어요.','Quick Master now includes a 30-second guide, 4 one-click styles, vocal tone lock, and Take compare.')}</li>
-    <li>${t('상단 메뉴에 음원 복원(RL-05 MK II BETA)을 신설해 정밀 구간 청취와 국소 안전 복원(자동 롤백)을 지원해요.','Restoration Lab (RL-05 MK II BETA) is live in the top bar with loop audition and auto-rollback local repair.')}</li>
-    <li>${t('퀵·프로 마스터 검수 패널과 360°/8D 구간 라우터 디자인도 함께 정비했어요.','Refined the Quick/Pro master inspection panels and the 360°/8D section router.')}</li>
+    <li>${t('로컬 복소 신경망(cIRM)과 3-스템 분리·보컬 전용 WPE 잔향 제거를 융합해 반주 공간감은 살리고 보컬 잔향·쇳소리만 정밀하게 정리해요 (WebGPU 자동 가속).','Fused local complex neural masks (cIRM) with 3-stem separation and vocal-only WPE dereverb (WebGPU accelerated).')}</li>
+    <li>${t('수중 고역 잡음(Birdies) 억제, 2차 위상 정합 고역 확장(BWE v2), 실곡 포먼트 보호 Lock-In AM 복조기를 추가하고 분석 기반 원클릭 추천 처방을 지원해요.','Added watery HF artifact suppression, phase-locked BWE v2, formant-safe Lock-In AM demodulation, and auto-recommended presets.')}</li>
+    <li>${t('A/B 모니터에서 보컬만·반주만 솔로 비교, Space 재생/정지, 24-bit 무손실 FLAC·스템 WAV 저장과 퀵·프로 마스터링 무손실 원클릭 연동을 바로 쓸 수 있어요.','Audition Vocal/Inst solo in the A/B monitor with Space play/pause, export 24-bit lossless FLAC or stem WAVs, and send straight to Quick/Pro Mastering.')}</li>
    </ul>
   </section><nav></nav>
   <a href="#board">${t('게시판에서 자세히 보기','Read the full update')}　→</a>
