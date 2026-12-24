@@ -48,7 +48,8 @@ export async function detectRuntimeCapabilities() {
   if (isBrowserLike && 'gpu' in navigator && navigator.gpu) {
     cap.webgpu.supported = true;
     try {
-      const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+      const adapter = (await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }))
+        || (await navigator.gpu.requestAdapter());
       if (adapter) {
         cap.webgpu.adapterAvailable = true;
         cap.webgpu.shaderF16 = Boolean(adapter.features && adapter.features.has('shader-f16'));

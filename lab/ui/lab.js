@@ -97,7 +97,7 @@ function setBusy(on) {
 
 function ensureWorker() {
   if (state.worker) return state.worker;
-  const url = new URL('../workers/restoration-worker.mjs?v=106', import.meta.url);
+  const url = new URL('../workers/restoration-worker.mjs?v=107', import.meta.url);
   state.worker = new Worker(url, { type: 'module' });
   return state.worker;
 }
@@ -126,9 +126,13 @@ function runWorkerJob(cmd, payload) {
     };
     w.addEventListener('message', onMsg);
     w.addEventListener('error', onErr);
-    // Clone channels for Transferable zero-copy handoff so UI keeps its read-only copy
-    const chCopies = payload.channels.map(c => c.slice());
-    w.postMessage({ id, cmd, ...payload, channels: chCopies }, chCopies.map(c => c.buffer));
+    // Clone channels for Transferable zero-copy handoff only when audio channels are present
+    if (Array.isArray(payload?.channels)) {
+      const chCopies = payload.channels.map(c => c.slice());
+      w.postMessage({ id, cmd, ...payload, channels: chCopies }, chCopies.map(c => c.buffer));
+    } else {
+      w.postMessage({ id, cmd, ...(payload || {}) });
+    }
   });
 }
 
@@ -1892,7 +1896,8 @@ async function refreshWebgpu4Status() {
   try {
     const res = await runWorkerJob('webgpu_4stem_status', {});
     applyWebgpu4Status(res.status);
-  } catch (_) {
+  } catch (err) {
+    console.warn('[WebGPU 4-Stem status]', err);
     applyWebgpu4Status(null);
   }
 }
