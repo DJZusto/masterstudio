@@ -97,7 +97,7 @@ function setBusy(on) {
 
 function ensureWorker() {
   if (state.worker) return state.worker;
-  const url = new URL('../workers/restoration-worker.mjs?v=108', import.meta.url);
+  const url = new URL('../workers/restoration-worker.mjs?v=109', import.meta.url);
   state.worker = new Worker(url, { type: 'module' });
   return state.worker;
 }
@@ -1322,6 +1322,7 @@ async function runRestore() {
     state.bassChannels = out.bassChannels || null;
     state.otherChannels = out.otherChannels || null;
     if (out.usedWebgpu4Stem) refreshWebgpu4Status();
+labStatEvent('view', 1);
     state.isPreviewOnly = false;
     state.slotLufs.A = out.initialAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
     state.slotLufs.B = out.finalAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
@@ -1403,6 +1404,33 @@ function downloadBlob(filename, data, mime) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
+const LAB_STATS_BASE = (() => {
+  try { return (window.MS_AI_URL || localStorage.getItem('masterroom.aiUrl') || 'https://masterstudio-ai.shinil5858.workers.dev').replace(/\/$/, ''); }
+  catch (_) { return 'https://masterstudio-ai.shinil5858.workers.dev'; }
+})();
+function labStatEvent(ev, count = 1) {
+  try {
+    if (!/^https?:/.test(location.protocol)) return;
+    fetch(`${LAB_STATS_BASE}/stats/event`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ev, page: 'lab', count }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch (_) {}
+}
+function labStatDownload(fmt = 'wav') {
+  try {
+    if (!/^https?:/.test(location.protocol)) return;
+    fetch(`${LAB_STATS_BASE}/stats/hit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'lab_export', format: fmt, source: 'lab' }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch (_) {}
+}
+
 // --- Event Wiring ---
 const dropZone = $('#dropZone');
 dropZone.addEventListener('click', () => $('#fileInput').click());
@@ -1413,6 +1441,7 @@ dropZone.addEventListener('drop', async e => {
   e.preventDefault(); dropZone.classList.remove('drag');
   const f = e.dataTransfer?.files?.[0];
   if (!f) return;
+  labStatEvent('upload', 1);
   try {
     const dec = await decodeUploadedFile(f);
     loadTrack(dec.channels, dec.sr, dec.label);
@@ -1421,6 +1450,7 @@ dropZone.addEventListener('drop', async e => {
 $('#fileInput').addEventListener('change', async e => {
   const f = e.target.files?.[0];
   if (!f) return;
+  labStatEvent('upload', 1);
   try {
     const dec = await decodeUploadedFile(f);
     loadTrack(dec.channels, dec.sr, dec.label);
@@ -1684,10 +1714,12 @@ $('#btnExportWav').addEventListener('click', () => {
   if (fmt === 'flac24') {
     const flac = encodeFlac24(state.restChannels, state.sr);
     downloadBlob(`${state.label || 'restored'}_24bit.flac`, flac, 'audio/flac');
+    labStatDownload('flac');
     setStatus(`복원 FLAC 24-bit 무손실 파일을 저장했어요 (${(flac.byteLength / 1048576).toFixed(2)} MB).`);
   } else {
     const wav = encodeWav(state.restChannels, state.sr, fmt);
     downloadBlob(`${state.label || 'restored'}_${fmt}.wav`, wav, 'audio/wav');
+    labStatDownload('wav');
     setStatus(`복원 WAV(${fmt})를 저장했어요 (${(wav.byteLength / 1048576).toFixed(2)} MB).`);
   }
 });
@@ -1695,12 +1727,14 @@ $('#btnExportVocWav')?.addEventListener('click', () => {
   if (!state.vocalChannels || state.isPreviewOnly) return;
   const wav = encodeWav(state.vocalChannels, state.sr, 'pcm24');
   downloadBlob(`${state.label || 'restored'}_vocal_24bit.wav`, wav, 'audio/wav');
+  labStatDownload('wav');
   setStatus(`분리된 보컬 스템 WAV(24-bit)를 저장했어요 (${(wav.byteLength / 1048576).toFixed(2)} MB).`);
 });
 $('#btnExportInstWav')?.addEventListener('click', () => {
   if (!state.instChannels || state.isPreviewOnly) return;
   const wav = encodeWav(state.instChannels, state.sr, 'pcm24');
   downloadBlob(`${state.label || 'restored'}_inst_24bit.wav`, wav, 'audio/wav');
+  labStatDownload('wav');
   setStatus(`분리된 반주 스템 WAV(24-bit)를 저장했어요 (${(wav.byteLength / 1048576).toFixed(2)} MB).`);
 });
 $('#btnExportJson').addEventListener('click', () => {
@@ -1936,6 +1970,7 @@ new NeuralInferenceAdapter().probe().then(renderRuntimeReadiness).catch(err => {
   $('#runtimeCaps').textContent = String(err);
 });
 refreshWebgpu4Status();
+labStatEvent('view', 1);
 
 window.RESTORATION_LAB = { state, runAnalyze, runRestore, runQuickPreview, runNeuralHybridRestore, runPrecisionRepairUi, planWithDirector, runWithDirector, encodeWav, sniffAudioSampleRate, jumpToDefectRange, jumpToPrecisionCue, runLocalComputeBenchmark, refreshWebgpu4Status };
 
