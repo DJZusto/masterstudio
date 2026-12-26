@@ -95,79 +95,142 @@
     }
 
     // -----------------------------------------------------------------------
-    // 2. 3-PASS AUTONOMOUS ITERATIVE SELF-VERIFYING AI MIX LOOP
+    // 2. PHASE 03-B/C: ORIGINAL-PRESERVING AUTONOMOUS ITERATIVE AI MIX LOOP
+    //    - Health Gate: skips unnecessary edits on clean, dynamic mixes
+    //    - Source-First Surgical Pass 1 (fixes offending tracks, protects vocals/punch)
+    //    - Transient Punch + Equal-Loudness (LUFS-Matched) + Full-Song Rollback Guard
     // -----------------------------------------------------------------------
+    _makeSnapSummary(label, m, actions, rolledBack) {
+      return {
+        label,
+        actions: actions || [],
+        rolledBack: !!rolledBack,
+        lufs: m.integrated_lufs,
+        tp: m.true_peak_dbtp !== undefined ? m.true_peak_dbtp : m.truePeakDbtp,
+        phase: m.phase_correlation,
+        lowPhase: m.low_end_phase_correlation,
+        crest: m.crest_factor_db,
+        punch: m.transient_punch_db !== undefined ? m.transient_punch_db : 0,
+        mud: m.band_energy_7band?.mud?.dbfs ?? -120,
+        sib: m.band_energy_7band?.sibilance?.dbfs ?? -120,
+        air: m.band_energy_7band?.air?.dbfs ?? -120,
+        lra: m.lra_lu,
+        clip: m.clipping_count !== undefined ? m.clipping_count : (m.clippingSamples || 0),
+      };
+    }
+
+    _hasPassRegressed(beforeM, afterM, checkCeiling) {
+      if (afterM.clipping_count > beforeM.clipping_count) return true;
+      if (checkCeiling && (afterM.clipping_count > 0 || (afterM.true_peak_dbtp > -0.95 && afterM.true_peak_dbtp > beforeM.true_peak_dbtp + 0.2))) return true;
+      if (beforeM.low_end_phase_correlation > 0.5 && afterM.low_end_phase_correlation < beforeM.low_end_phase_correlation - 0.18) return true;
+      const bPunch = beforeM.transient_punch_db || 0;
+      const aPunch = afterM.transient_punch_db || 0;
+      if (bPunch >= 1.5 && (aPunch - bPunch) < -1.8) return true;
+      return false;
+    }
+
+    _runSourceSurgicalPass1(m0, safetyAudit) {
+      const p1Actions = [];
+      const diag = this.baseAi.diagnose();
+      const sourceFindings = (diag.findings || []).filter((f) => f.targetTrackId && f.targetTrackId !== 'master');
+      for (const f of sourceFindings.slice(0, 5)) {
+        const rep = this.baseAi.applyAndVerify(f.targetTrackId, f.pluginName, f.patch, 'v2_p1_' + f.ruleId, { saveSnapshot: false });
+        if (!rep.rolledBack) {
+          p1Actions.push(`[${f.targetLabel}] ${f.pluginName.replace(/^MS\s+/i, '')}`);
+        }
+      }
+      // Run Audio Doctor ONLY for unresolved objective source defects (DC, Hum, Shimmer, residual Low Phase)
+      const doc = this.baseAi.runAudioDoctor();
+      for (const iss of doc.issues) {
+        if (iss.status === 'ok') continue;
+        if (iss.id === 'doc_clip' && sourceFindings.some((f) => f.category === 'overload')) continue;
+        if (iss.id === 'doc_phase' && sourceFindings.some((f) => f.category === 'phase')) continue;
+        const rep = this.baseAi.applyAndVerify('master', iss.fixPlugin, iss.fixPatch, 'v2_p1_' + iss.id, { saveSnapshot: false });
+        if (!rep.rolledBack) p1Actions.push(iss.fixPlugin);
+      }
+      // AI pre-baked source: trim excess synthetic reverb send gently without coloring dry audio
+      if (m0.ai_prebaked_detected) {
+        for (const t of this.audio.tracks) {
+          if (t.role === 'vocal' && t.auxReverb > 0.1) {
+            t.auxReverb = 0.08;
+            p1Actions.push('AI 소스 잔향 중복 방지');
+          }
+        }
+      }
+      return p1Actions;
+    }
+
     runAutonomousIterativeMix(opts) {
       const o = opts || {};
+      const CORE = root.MS_METRICS_CORE;
       const targetLufs = o.targetLufs !== undefined ? o.targetLufs : -14.0;
       const tStart = typeof performance !== 'undefined' ? performance.now() : Date.now();
       this.audio.saveSnapshot('자율 3단계 AI 믹스 직전 백업');
       const preSnapId = this.audio.snapshots[0].id;
       const passes = [];
 
-      const snapSummary = (label, m, actions, rolledBack) => ({
-        label,
-        actions: actions || [],
-        rolledBack: !!rolledBack,
-        lufs: m.integrated_lufs,
-        tp: m.true_peak_dbtp,
-        phase: m.phase_correlation,
-        lowPhase: m.low_end_phase_correlation,
-        mud: m.band_energy_7band.mud.dbfs,
-        sib: m.band_energy_7band.sibilance.dbfs,
-        air: m.band_energy_7band.air.dbfs,
-        lra: m.lra_lu,
-        clip: m.clipping_count,
-      });
-
-      // PASS 0: Baseline Ear Scan
+      // PASS 0: Baseline Ear Scan + Original Preservation Health Gate
       const m0 = this.baseAi.extractTelemetry();
       const isAiPreBaked = !!m0.ai_prebaked_detected;
-      passes.push(snapSummary('Pass 0 · 원본 실측', m0, [isAiPreBaked ? 'AI 사전처리 소스 감지(과개입 방지)' : '표준 멀티트랙 스캔']));
+      const health0 = typeof this.baseAi.assessMixHealth === 'function'
+        ? this.baseAi.assessMixHealth(m0, this.baseAi.isSafetyAuditFresh() ? this.baseAi.lastSafetyAudit : null)
+        : { keepOriginalRecommended: false };
+      passes.push(this._makeSnapSummary('Pass 0 · 원본 실측', m0, [isAiPreBaked ? 'AI 사전처리 소스 감지(과개입 방지)' : '전 트랙 정밀 스캔']));
 
-      // PASS 1: Structural Cleanup, Per-Track Anti-Phase Rescue at Source, Role HPF, Panning & Masking
+      if (health0.keepOriginalRecommended && !o.forceProcess) {
+        passes.push(this._makeSnapSummary('원음 보존 완료', m0, ['밸런스·타격감·위상·출력 안전 — 불필요한 보정 생략']));
+        const matchedComparison = CORE && typeof CORE.compareBeforeAfterMatched === 'function'
+          ? CORE.compareBeforeAfterMatched(m0, m0, { ceilingDbtp: this.audio.master.ceilingDbtp })
+          : null;
+        const elapsedSec = (((typeof performance !== 'undefined' ? performance.now() : Date.now()) - tStart) / 1000).toFixed(2);
+        const trace = {
+          timestamp: new Date().toLocaleTimeString('ko-KR', { hour12: false }),
+          targetLufs,
+          elapsedSec,
+          preSnapId,
+          preservedOriginal: true,
+          health: health0,
+          aiPreBakedProtected: isAiPreBaked,
+          sections: this.detectSections(),
+          passes,
+          matchedComparison,
+          verificationScope: 'representative_fast',
+          verified: true,
+        };
+        this.lastIterativeTrace = trace;
+        this.baseAi.lastReport = {
+          timestamp: trace.timestamp,
+          target: 'autonomous_v3',
+          targetLabel: 'ALL',
+          pluginName: `원음 보존 유지 (${elapsedSec}초 · 불필요 보정 0건)`,
+          preSnapId,
+          elapsedSec,
+          preservedOriginal: true,
+          lufsMatchedAbTrimDb: 0,
+          verificationScope: 'representative_fast',
+          matchedComparison,
+          before: passes[0],
+          after: passes[passes.length - 1],
+          passes,
+          verified: true,
+        };
+        return trace;
+      }
+
+      // PASS 1: Source-First Surgical Cleanup (only tracks with measured defects)
       const snapBeforeP1 = this.audio.serializeParams();
-      const p1Actions = [];
-      for (const t of this.audio.tracks) {
-        if (t.role === 'bass') {
-          t.pan = 0;
-          const tb = this.audio.renderMixBuffers({ maxSec: 4.0, onlyTrackId: t.id, bypassAi: false });
-          const tm = root.MS_METRICS_CORE.analyzeStereoBuffer(tb.L, tb.R, tb.sr);
-          const inv = tm.low_end_phase_correlation < 0;
-          this.audio.addInsert(t.id, 'MS V2 Bass Phase & Center', { monoBelowHz: 140, invertLowR: inv, eq: [{ type: 'peaking', freq: 115, q: 1.6, gainDb: -1.4 }] }, 'v2_p1_bass');
-          p1Actions.push(inv ? 'Bass 역위상 원천 복원 + 140Hz 모노' : 'Bass 140Hz 모노 정렬');
-        } else if (t.role === 'keys') {
-          t.hpfHz = Math.max(t.hpfHz, 95);
-          if (Math.abs(t.pan) < 0.1) t.pan = -0.34;
-          this.audio.addInsert(t.id, 'MS V2 Keys Pocket', { eq: [{ type: 'peaking', freq: 285, q: 1.4, gainDb: -2.2 }, { type: 'peaking', freq: 2400, q: 1.5, gainDb: -1.3 }] }, 'v2_p1_keys');
-          p1Actions.push('Keys 머드/보컬포켓 정리');
-        } else if (t.role === 'synth') {
-          t.hpfHz = Math.max(t.hpfHz, 110);
-          if (Math.abs(t.pan) < 0.1) t.pan = 0.36;
-        } else if (t.role === 'vocal') {
-          t.hpfHz = Math.max(t.hpfHz, 90);
-          t.pan = 0;
-          if (isAiPreBaked) t.auxReverb = Math.min(t.auxReverb, 0.08);
-        }
-      }
-      // Run Master Audio Doctor AFTER source-level bass phase cleanup so we never double-invert
-      const doc = this.baseAi.runAudioDoctor();
-      for (const iss of doc.issues) {
-        if (iss.status !== 'ok') {
-          this.audio.addInsert('master', iss.fixPlugin, this.baseAi.applyMsGuardrails(iss.fixPatch).patch, 'v2_p1_' + iss.id);
-          p1Actions.push(iss.fixPlugin);
-        }
-      }
+      const p1Actions = this._runSourceSurgicalPass1(m0, null);
       let m1 = this.baseAi.extractTelemetry();
       let p1Rollback = false;
-      if (m1.clipping_count > m0.clipping_count || (m0.low_end_phase_correlation > 0.5 && m1.low_end_phase_correlation < m0.low_end_phase_correlation - 0.18)) {
+      if (this._hasPassRegressed(m0, m1, false)) {
         this.audio.restoreParams(snapBeforeP1);
         m1 = this.baseAi.extractTelemetry();
         p1Rollback = true;
+        p1Actions.push('원음·타격감 보호 가드: Pass 1 자동 롤백');
       }
-      passes.push(snapSummary('Pass 1 · 복원 · 역할 분리', m1, p1Actions.length ? p1Actions : ['기초 밸런스 양호'], p1Rollback));
+      passes.push(this._makeSnapSummary('Pass 1 · 원인 트랙 정밀 정리', m1, p1Actions.length ? p1Actions : ['트랙별 결함 없음'], p1Rollback));
 
-      // PASS 2: Closed-Loop Residual Spectral & Loudness Convergence
+      // PASS 2: Conservative Residual Spectral & Safe Headroom Convergence
       const snapBeforeP2 = this.audio.serializeParams();
       const p2Actions = [];
       const p2Eq = [];
@@ -175,89 +238,105 @@
       const sibGap = m1.band_energy_7band.sibilance.dbfs - m1.band_energy_7band.presence.dbfs;
       const airGap = m1.band_energy_7band.air.dbfs - m1.band_energy_7band.presence.dbfs;
 
-      if (mudGap > 6.0) {
-        const cut = Number(Math.max(-3.2, -(mudGap - 5.2) * 0.45).toFixed(2));
-        p2Eq.push({ type: 'peaking', freq: 290, q: 1.35, gainDb: cut });
+      if (mudGap > 6.8) {
+        const cut = Number(Math.max(-2.6, -(mudGap - 5.8) * 0.42).toFixed(2));
+        p2Eq.push({ type: 'peaking', freq: 290, q: 1.4, gainDb: cut });
         p2Actions.push(`잔여 머드 290Hz ${cut}dB 수렴`);
       }
-      if (sibGap > 3.2) {
-        const cut = Number(Math.max(-3.5, -(sibGap - 2.6) * 0.5).toFixed(2));
-        p2Eq.push({ type: 'peaking', freq: 6600, q: 2.3, gainDb: cut });
+      if (sibGap > 3.8) {
+        const cut = Number(Math.max(-2.8, -(sibGap - 3.0) * 0.45).toFixed(2));
+        p2Eq.push({ type: 'peaking', freq: 6600, q: 2.4, gainDb: cut });
         p2Actions.push(`치찰음 6.6kHz ${cut}dB 제어`);
       }
-      if (airGap < -10.5 && !isAiPreBaked) {
-        const boost = Number(Math.min(2.0, (-10.5 - airGap) * 0.25 + 0.6).toFixed(2));
+      if (airGap < -13.0 && !isAiPreBaked) {
+        const boost = Number(Math.min(1.5, (-13.0 - airGap) * 0.22 + 0.5).toFixed(2));
         p2Eq.push({ type: 'highshelf', freq: 11500, q: 0.7, gainDb: boost });
         p2Actions.push(`에어감 11.5kHz +${boost}dB 개방`);
       }
 
-      // Loudness convergence toward targetLufs (guarded within safe trim & headroom)
-      const lufsErr = m1.integrated_lufs <= -69 ? 0 : targetLufs - m1.integrated_lufs;
-      const safeTrimDelta = Math.abs(lufsErr) > 0.6
-        ? Number(Math.max(-4.5, Math.min(4.5, lufsErr * 0.72)).toFixed(2))
+      const lufsErr = m1.integrated_lufs <= -68 ? 0 : targetLufs - m1.integrated_lufs;
+      const needsLoudnessMove = o.matchTargetLufs || m1.integrated_lufs < -24.0 || m1.true_peak_dbtp > -0.95;
+      const safeTrimDelta = (needsLoudnessMove && Math.abs(lufsErr) > 1.0)
+        ? Number(Math.max(-4.0, Math.min(3.5, lufsErr * 0.68)).toFixed(2))
         : 0;
-      if (Math.abs(safeTrimDelta) >= 0.3) {
+      if (Math.abs(safeTrimDelta) >= 0.4) {
         this.audio.master.trimDb = Number(Math.max(-12, Math.min(12, this.audio.master.trimDb + safeTrimDelta)).toFixed(2));
-        p2Actions.push(`목표 음량(${targetLufs} LUFS) 보정 ${safeTrimDelta >= 0 ? '+' : ''}${safeTrimDelta}dB`);
+        p2Actions.push(`헤드룸·음량 보정 ${safeTrimDelta >= 0 ? '+' : ''}${safeTrimDelta}dB`);
       }
       if (p2Eq.length) {
         const guarded = this.baseAi.applyMsGuardrails({ eq: p2Eq, ceilingDbtp: -1.0 });
-        this.audio.addInsert('master', 'MS V2 Residual EQ', guarded.patch, 'v2_p2_eq');
+        this.audio.addInsert('master', 'MS V3 Residual EQ', guarded.patch, 'v2_p2_eq');
       }
 
       let m2 = this.baseAi.extractTelemetry();
       let p2Rollback = false;
-      if (m2.clipping_count > 0 || m2.true_peak_dbtp > -0.95) {
+      if (this._hasPassRegressed(m1, m2, true)) {
         this.audio.restoreParams(snapBeforeP2);
         m2 = this.baseAi.extractTelemetry();
         p2Rollback = true;
-        p2Actions.push('안전 가드 발동: 과개입 자동 롤백');
+        p2Actions.push('원음·타격감 보호 가드: Pass 2 자동 롤백');
       }
-      passes.push(snapSummary('Pass 2 · 스펙트럼 · LUFS 수렴', m2, p2Actions.length ? p2Actions : ['목표 대역 이미 수렴'], p2Rollback));
+      passes.push(this._makeSnapSummary('Pass 2 · 잔여 톤 · 헤드룸 수렴', m2, p2Actions.length ? p2Actions : ['목표 밸런스 수렴 완료'], p2Rollback));
 
-      // PASS 3: Section Segmentation + Auto Chorus Gain Automation + True-Peak & LUFS A/B Lock
+      // PASS 3: Conditional Safety Ceiling (only if needed) & LUFS-Matched A/B Lock
       const snapBeforeP3 = this.audio.serializeParams();
       const p3Actions = [];
       const secs = this.detectSections();
-      if (secs.some((s) => s.label === 'CHORUS') && m2.lra_lu < 6.0) {
-        const aut = this.applySectionAutomation(null, 1.1, -0.25);
-        if (aut) p3Actions.push(`코러스 자동 오토메이션 (+${aut.chorusLiftDb}dB · ${aut.points}노드)`);
-      }
+      const needsSafetyGuard = m2.true_peak_dbtp > -1.05 || m2.clipping_count > 0 || m2.low_end_phase_correlation < 0.65 || m2.dc_offset > 0.005;
       this.audio.master.ceilingDbtp = -1.0;
-      this.audio.addInsert('master', 'MS V2 True-Peak Guard', { hpfHz: 26, monoBelowHz: 120, ceilingDbtp: -1.0 }, 'v2_p3_guard');
-      p3Actions.push('True Peak -1.0 dBTP · LUFS A/B 잠금');
+      this.audio.master.lufsMatchEnabled = true;
+      if (needsSafetyGuard) {
+        const gPatch = { ceilingDbtp: -1.0 };
+        if (m2.dc_offset > 0.005) { gPatch.dcRemove = true; gPatch.hpfHz = 24; }
+        if (m2.low_end_phase_correlation < 0.65) { gPatch.monoBelowHz = 120; gPatch.invertLowR = m2.low_end_phase_correlation < -0.15; }
+        this.audio.addInsert('master', 'MS V3 Safety Guard', gPatch, 'v2_p3_guard');
+        p3Actions.push('출력 안전 가드 (-1.0 dBTP) · 동음량 A/B 잠금');
+      } else {
+        this.audio.recomputeLufsAbTrim();
+        p3Actions.push('투명 마스터 유지 · 동음량 A/B 잠금');
+      }
 
       let m3 = this.baseAi.extractTelemetry();
       let p3Rollback = false;
-      if (m3.clipping_count > 0 || m3.true_peak_dbtp > -0.95) {
+      if (this._hasPassRegressed(m2, m3, true)) {
         this.audio.restoreParams(snapBeforeP3);
         m3 = this.baseAi.extractTelemetry();
         p3Rollback = true;
         p3Actions.push('안전 가드 발동: Pass 3 자동 롤백');
       }
-      passes.push(snapSummary('Pass 3 · 구간 오토 · 최종 검증', m3, p3Actions, p3Rollback));
+      passes.push(this._makeSnapSummary('Pass 3 · 동음량 · 안전 검증', m3, p3Actions, p3Rollback));
 
+      const matchedComparison = CORE && typeof CORE.compareBeforeAfterMatched === 'function'
+        ? CORE.compareBeforeAfterMatched(m0, m3, { ceilingDbtp: this.audio.master.ceilingDbtp })
+        : null;
       const elapsedSec = (((typeof performance !== 'undefined' ? performance.now() : Date.now()) - tStart) / 1000).toFixed(2);
       const trace = {
         timestamp: new Date().toLocaleTimeString('ko-KR', { hour12: false }),
         targetLufs,
         elapsedSec,
         preSnapId,
+        preservedOriginal: false,
+        health: health0,
         aiPreBakedProtected: isAiPreBaked,
         sections: secs,
         passes,
-        verified: m3.clipping_count === 0 && m3.true_peak_dbtp <= -0.95,
+        matchedComparison,
+        verificationScope: 'representative_fast',
+        verified: m3.clipping_count === 0 && m3.true_peak_dbtp <= -0.95 && (!matchedComparison || !matchedComparison.regressed),
       };
       this.lastIterativeTrace = trace;
 
-      // Sync to Cmd+R Verification Report
       this.baseAi.lastReport = {
         timestamp: trace.timestamp,
-        target: 'autonomous_v2',
-        pluginName: `AI 자율 3단계 수렴 믹스 (${elapsedSec}초 · 목표 ${targetLufs} LUFS)`,
+        target: 'autonomous_v3',
+        targetLabel: 'ALL',
+        pluginName: `AI 정밀 3단계 수렴 (${elapsedSec}초 · 원음·타격감 보호)`,
         preSnapId,
         elapsedSec,
+        preservedOriginal: false,
         lufsMatchedAbTrimDb: this.audio.master.abTrimDb,
+        verificationScope: 'representative_fast',
+        matchedComparison,
         before: passes[0],
         after: passes[passes.length - 1],
         passes,
@@ -266,107 +345,119 @@
       return trace;
     }
 
-    // Async frame-yielding 3-Pass Autonomous AI Mix with real-time progress callbacks
+    // Async frame-yielding 3-Pass Autonomous AI Mix + PHASE 03-C Full-Song printMix() Verification
     async runAutonomousIterativeMixAsync(opts, onProgress) {
       const o = opts || {};
+      const CORE = root.MS_METRICS_CORE;
       const emit = (pct, stage, step, detail, passObj) => {
         if (typeof onProgress === 'function') {
           onProgress({ pct, stage, step, detail, pass: passObj || null });
         }
       };
       const yieldFrame = () => new Promise((resolve) => {
+        let done = false;
+        const finish = () => { if (!done) { done = true; resolve(); } };
+        const fallback = setTimeout(finish, 48);
         if (typeof requestAnimationFrame === 'function') {
-          requestAnimationFrame(() => setTimeout(resolve, 16));
-        } else {
-          setTimeout(resolve, 0);
+          requestAnimationFrame(() => setTimeout(() => { clearTimeout(fallback); finish(); }, 16));
         }
       });
 
       const targetLufs = o.targetLufs !== undefined ? o.targetLufs : -14.0;
       const tStart = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      const canFullSong = typeof OfflineAudioContext !== 'undefined' && typeof this.baseAi.runFullSongSafetyAudit === 'function';
 
-      emit(5, '스냅샷 백업 · 원본 스캔 준비', '1/7', '롤백 가드 스냅샷 저장 중...');
+      emit(5, '스냅샷 백업 · 원본 정밀 스캔 준비', '1/7', '롤백 가드 스냅샷 저장 중...');
       this.audio.saveSnapshot('자율 3단계 AI 믹스 직전 백업');
       const preSnapId = this.audio.snapshots[0].id;
+      const snapBeforeAll = this.audio.serializeParams();
       const passes = [];
       await yieldFrame();
 
-      const snapSummary = (label, m, actions, rolledBack) => ({
-        label,
-        actions: actions || [],
-        rolledBack: !!rolledBack,
-        lufs: m.integrated_lufs,
-        tp: m.true_peak_dbtp,
-        phase: m.phase_correlation,
-        lowPhase: m.low_end_phase_correlation,
-        mud: m.band_energy_7band.mud.dbfs,
-        sib: m.band_energy_7band.sibilance.dbfs,
-        air: m.band_energy_7band.air.dbfs,
-        lra: m.lra_lu,
-        clip: m.clipping_count,
-      });
-
-      // PASS 0: Baseline Ear Scan
-      emit(14, 'Pass 0 · 원본 오디오 실측 중', '2/7', 'LUFS · True Peak · 7대역 FFT · 위상 추출');
+      // PASS 0: Baseline Ear Scan + Full-Song Pre-Audit (when available) + Mix Health Gate
+      emit(14, 'Pass 0 · 전 트랙·전곡 원본 실측 중', '2/7', 'LUFS · True Peak · 타격감 · 위상 · 7대역 FFT 추출');
       await yieldFrame();
+      const beforeAudit = canFullSong
+        ? (this.baseAi.isSafetyAuditFresh() ? this.baseAi.lastSafetyAudit : await this.baseAi.runFullSongSafetyAudit({ includeTail: !!o.includeTail }))
+        : null;
       const m0 = this.baseAi.extractTelemetry();
       const isAiPreBaked = !!m0.ai_prebaked_detected;
-      const p0 = snapSummary('Pass 0 · 원본 실측', m0, [isAiPreBaked ? 'AI 사전처리 소스 감지(과개입 방지)' : '표준 멀티트랙 스캔']);
+      const health0 = typeof this.baseAi.assessMixHealth === 'function'
+        ? this.baseAi.assessMixHealth(m0, beforeAudit)
+        : { keepOriginalRecommended: false };
+      const p0 = this._makeSnapSummary('Pass 0 · 원본 실측', beforeAudit || m0, [isAiPreBaked ? 'AI 사전처리 소스 감지(과개입 방지)' : '전 트랙 정밀 스캔']);
       passes.push(p0);
-      emit(24, 'Pass 0 완료 · 역할 분리 시작', '2/7', `원본 ${m0.integrated_lufs} LUFS · TP ${m0.true_peak_dbtp} dBTP`, p0);
+      emit(24, 'Pass 0 완료 · 믹스 건강도 평가', '2/7', `원본 ${p0.lufs} LUFS · TP ${p0.tp} dBTP · Punch ${p0.punch} dB`, p0);
       await yieldFrame();
 
-      // PASS 1: Structural Cleanup, Per-Track Anti-Phase Rescue, Role HPF, Panning & Masking
-      emit(34, 'Pass 1 · 트랙 역할 분리 · 위상 복원', '3/7', `${this.audio.tracks.length}개 트랙 HPF · 패닝 · 저역 위상 점검`);
+      // ORIGINAL PRESERVATION GATE: Clean, balanced, dynamic mix -> zero unnecessary edits!
+      if (health0.keepOriginalRecommended && !o.forceProcess) {
+        const pKeep = this._makeSnapSummary('원음 보존 완료', beforeAudit || m0, ['원곡 음색·배음·타격감·출력 안전 — 불필요 보정 생략']);
+        passes.push(pKeep);
+        const cmpRef = beforeAudit || m0;
+        const matchedComparison = CORE && typeof CORE.compareBeforeAfterMatched === 'function'
+          ? CORE.compareBeforeAfterMatched(cmpRef, cmpRef, { ceilingDbtp: this.audio.master.ceilingDbtp })
+          : null;
+        const elapsedSec = (((typeof performance !== 'undefined' ? performance.now() : Date.now()) - tStart) / 1000).toFixed(2);
+        const trace = {
+          timestamp: new Date().toLocaleTimeString('ko-KR', { hour12: false }),
+          targetLufs,
+          elapsedSec,
+          preSnapId,
+          preservedOriginal: true,
+          health: health0,
+          aiPreBakedProtected: isAiPreBaked,
+          sections: this.detectSections(),
+          passes,
+          fullSongAuditBefore: beforeAudit,
+          fullSongAuditAfter: beforeAudit,
+          matchedComparison,
+          verificationScope: beforeAudit ? 'full_song_printMix' : 'representative_fast',
+          verified: true,
+        };
+        this.lastIterativeTrace = trace;
+        this.baseAi.lastReport = {
+          timestamp: trace.timestamp,
+          target: 'autonomous_v3',
+          targetLabel: 'ALL',
+          pluginName: `원음 보존 유지 (${elapsedSec}초 · 불필요 보정 0건)`,
+          preSnapId,
+          elapsedSec,
+          preservedOriginal: true,
+          lufsMatchedAbTrimDb: 0,
+          verificationScope: trace.verificationScope,
+          fullSongAuditBefore: beforeAudit,
+          fullSongAuditAfter: beforeAudit,
+          matchedComparison,
+          before: p0,
+          after: pKeep,
+          passes,
+          verified: true,
+        };
+        emit(100, `원음 유지 권장 (${elapsedSec}s)`, '7/7', '이미 균형이 좋아 불필요한 자동 보정을 생략했어요', pKeep);
+        return trace;
+      }
+
+      // PASS 1: Source-First Surgical Fixes (offending tracks only, protecting vocals & transients)
+      emit(36, 'Pass 1 · 원인 트랙 정밀 보정', '3/7', `${this.audio.tracks.length}개 트랙 중 결함 트랙만 선별 정리`);
       await yieldFrame();
       const snapBeforeP1 = this.audio.serializeParams();
-      const p1Actions = [];
-      for (const t of this.audio.tracks) {
-        if (t.role === 'bass') {
-          t.pan = 0;
-          const tb = this.audio.renderMixBuffers({ maxSec: 2.0, onlyTrackId: t.id, bypassAi: false });
-          const tm = root.MS_METRICS_CORE.analyzeStereoBuffer(tb.L, tb.R, tb.sr);
-          const inv = tm.low_end_phase_correlation < 0;
-          this.audio.addInsert(t.id, 'MS V2 Bass Phase & Center', { monoBelowHz: 140, invertLowR: inv, eq: [{ type: 'peaking', freq: 115, q: 1.6, gainDb: -1.4 }] }, 'v2_p1_bass');
-          p1Actions.push(inv ? 'Bass 역위상 원천 복원 + 140Hz 모노' : 'Bass 140Hz 모노 정렬');
-        } else if (t.role === 'keys') {
-          t.hpfHz = Math.max(t.hpfHz, 95);
-          if (Math.abs(t.pan) < 0.1) t.pan = -0.34;
-          this.audio.addInsert(t.id, 'MS V2 Keys Pocket', { eq: [{ type: 'peaking', freq: 285, q: 1.4, gainDb: -2.2 }, { type: 'peaking', freq: 2400, q: 1.5, gainDb: -1.3 }] }, 'v2_p1_keys');
-          p1Actions.push('Keys 머드/보컬포켓 정리');
-        } else if (t.role === 'synth') {
-          t.hpfHz = Math.max(t.hpfHz, 110);
-          if (Math.abs(t.pan) < 0.1) t.pan = 0.36;
-        } else if (t.role === 'vocal') {
-          t.hpfHz = Math.max(t.hpfHz, 90);
-          t.pan = 0;
-          if (isAiPreBaked) t.auxReverb = Math.min(t.auxReverb, 0.08);
-        }
-      }
-
-      emit(46, 'Pass 1 · 오디오 닥터 결함 진단', '4/7', '험 · DC · 쉬머 · 클리핑 복원 및 안전 검증');
-      await yieldFrame();
-      const doc = this.baseAi.runAudioDoctor();
-      for (const iss of doc.issues) {
-        if (iss.status !== 'ok') {
-          this.audio.addInsert('master', iss.fixPlugin, this.baseAi.applyMsGuardrails(iss.fixPatch).patch, 'v2_p1_' + iss.id);
-          p1Actions.push(iss.fixPlugin);
-        }
-      }
+      const p1Actions = this._runSourceSurgicalPass1(m0, beforeAudit);
       let m1 = this.baseAi.extractTelemetry();
       let p1Rollback = false;
-      if (m1.clipping_count > m0.clipping_count || (m0.low_end_phase_correlation > 0.5 && m1.low_end_phase_correlation < m0.low_end_phase_correlation - 0.18)) {
+      if (this._hasPassRegressed(m0, m1, false)) {
         this.audio.restoreParams(snapBeforeP1);
         m1 = this.baseAi.extractTelemetry();
         p1Rollback = true;
+        p1Actions.push('원음·타격감 보호 가드: Pass 1 자동 롤백');
       }
-      const p1 = snapSummary('Pass 1 · 복원 · 역할 분리', m1, p1Actions.length ? p1Actions : ['기초 밸런스 양호'], p1Rollback);
+      const p1 = this._makeSnapSummary('Pass 1 · 원인 트랙 정밀 정리', m1, p1Actions.length ? p1Actions : ['트랙별 결함 없음'], p1Rollback);
       passes.push(p1);
-      emit(56, 'Pass 1 완료 · 스펙트럼 수렴 진입', '4/7', `LUFS ${m1.integrated_lufs} · Low Phase ${m1.low_end_phase_correlation}`, p1);
+      emit(54, 'Pass 1 완료 · 잔여 스펙트럼 점검', '4/7', `LUFS ${m1.integrated_lufs} · Punch ${m1.transient_punch_db} dB · Low Phase ${m1.low_end_phase_correlation}`, p1);
       await yieldFrame();
 
-      // PASS 2: Closed-Loop Residual Spectral & Loudness Convergence
-      emit(66, 'Pass 2 · 7대역 스펙트럼 · LUFS 수렴', '5/7', `머드/치찰음/에어 보정 및 목표 ${targetLufs} LUFS 정렬`);
+      // PASS 2: Conservative Residual Spectral & Safe Headroom Convergence
+      emit(66, 'Pass 2 · 잔여 7대역 스펙트럼 · 헤드룸 수렴', '5/7', '과잉 대역만 최소 개입으로 정리 중...');
       await yieldFrame();
       const snapBeforeP2 = this.audio.serializeParams();
       const p2Actions = [];
@@ -375,71 +466,118 @@
       const sibGap = m1.band_energy_7band.sibilance.dbfs - m1.band_energy_7band.presence.dbfs;
       const airGap = m1.band_energy_7band.air.dbfs - m1.band_energy_7band.presence.dbfs;
 
-      if (mudGap > 6.0) {
-        const cut = Number(Math.max(-3.2, -(mudGap - 5.2) * 0.45).toFixed(2));
-        p2Eq.push({ type: 'peaking', freq: 290, q: 1.35, gainDb: cut });
+      if (mudGap > 6.8) {
+        const cut = Number(Math.max(-2.6, -(mudGap - 5.8) * 0.42).toFixed(2));
+        p2Eq.push({ type: 'peaking', freq: 290, q: 1.4, gainDb: cut });
         p2Actions.push(`잔여 머드 290Hz ${cut}dB 수렴`);
       }
-      if (sibGap > 3.2) {
-        const cut = Number(Math.max(-3.5, -(sibGap - 2.6) * 0.5).toFixed(2));
-        p2Eq.push({ type: 'peaking', freq: 6600, q: 2.3, gainDb: cut });
+      if (sibGap > 3.8) {
+        const cut = Number(Math.max(-2.8, -(sibGap - 3.0) * 0.45).toFixed(2));
+        p2Eq.push({ type: 'peaking', freq: 6600, q: 2.4, gainDb: cut });
         p2Actions.push(`치찰음 6.6kHz ${cut}dB 제어`);
       }
-      if (airGap < -10.5 && !isAiPreBaked) {
-        const boost = Number(Math.min(2.0, (-10.5 - airGap) * 0.25 + 0.6).toFixed(2));
+      if (airGap < -13.0 && !isAiPreBaked) {
+        const boost = Number(Math.min(1.5, (-13.0 - airGap) * 0.22 + 0.5).toFixed(2));
         p2Eq.push({ type: 'highshelf', freq: 11500, q: 0.7, gainDb: boost });
         p2Actions.push(`에어감 11.5kHz +${boost}dB 개방`);
       }
 
-      const lufsErr = m1.integrated_lufs <= -69 ? 0 : targetLufs - m1.integrated_lufs;
-      const safeTrimDelta = Math.abs(lufsErr) > 0.6
-        ? Number(Math.max(-4.5, Math.min(4.5, lufsErr * 0.72)).toFixed(2))
+      const lufsErr = m1.integrated_lufs <= -68 ? 0 : targetLufs - m1.integrated_lufs;
+      const needsLoudnessMove = o.matchTargetLufs || m1.integrated_lufs < -24.0 || m1.true_peak_dbtp > -0.95;
+      const safeTrimDelta = (needsLoudnessMove && Math.abs(lufsErr) > 1.0)
+        ? Number(Math.max(-4.0, Math.min(3.5, lufsErr * 0.68)).toFixed(2))
         : 0;
-      if (Math.abs(safeTrimDelta) >= 0.3) {
+      if (Math.abs(safeTrimDelta) >= 0.4) {
         this.audio.master.trimDb = Number(Math.max(-12, Math.min(12, this.audio.master.trimDb + safeTrimDelta)).toFixed(2));
-        p2Actions.push(`목표 음량(${targetLufs} LUFS) 보정 ${safeTrimDelta >= 0 ? '+' : ''}${safeTrimDelta}dB`);
+        p2Actions.push(`헤드룸·음량 보정 ${safeTrimDelta >= 0 ? '+' : ''}${safeTrimDelta}dB`);
       }
       if (p2Eq.length) {
         const guarded = this.baseAi.applyMsGuardrails({ eq: p2Eq, ceilingDbtp: -1.0 });
-        this.audio.addInsert('master', 'MS V2 Residual EQ', guarded.patch, 'v2_p2_eq');
+        this.audio.addInsert('master', 'MS V3 Residual EQ', guarded.patch, 'v2_p2_eq');
       }
 
       let m2 = this.baseAi.extractTelemetry();
       let p2Rollback = false;
-      if (m2.clipping_count > 0 || m2.true_peak_dbtp > -0.95) {
+      if (this._hasPassRegressed(m1, m2, true)) {
         this.audio.restoreParams(snapBeforeP2);
         m2 = this.baseAi.extractTelemetry();
         p2Rollback = true;
-        p2Actions.push('안전 가드 발동: 과개입 자동 롤백');
+        p2Actions.push('원음·타격감 보호 가드: Pass 2 자동 롤백');
       }
-      const p2 = snapSummary('Pass 2 · 스펙트럼 · LUFS 수렴', m2, p2Actions.length ? p2Actions : ['목표 대역 이미 수렴'], p2Rollback);
+      const p2 = this._makeSnapSummary('Pass 2 · 잔여 톤 · 헤드룸 수렴', m2, p2Actions.length ? p2Actions : ['목표 밸런스 수렴 완료'], p2Rollback);
       passes.push(p2);
-      emit(78, 'Pass 2 완료 · 곡 구간 분석 중', '6/7', `LUFS ${m2.integrated_lufs} · TP ${m2.true_peak_dbtp} dBTP`, p2);
+      emit(78, 'Pass 2 완료 · 전곡 출력 안전 재검증 진입', '6/7', `LUFS ${m2.integrated_lufs} · TP ${m2.true_peak_dbtp} dBTP · Punch ${m2.transient_punch_db} dB`, p2);
       await yieldFrame();
 
-      // PASS 3: Section Segmentation + Auto Chorus Gain Automation + True-Peak & LUFS A/B Lock
-      emit(86, 'Pass 3 · 구간 오토메이션 · 최종 검증', '7/7', 'INTRO/VERSE/CHORUS 감지 & True Peak -1.0 dBTP 잠금');
+      // PASS 3: Conditional Safety Guard + PHASE 03-C Full-Song printMix() Re-Verification & LUFS A/B Lock
+      emit(88, 'Pass 3 · 전곡 출력 자동 재검증 · 동음량 매칭', '7/7', 'printMix 전곡 피크·타격감·동음량 A/B 검증 중...');
       await yieldFrame();
-      const snapBeforeP3 = this.audio.serializeParams();
-      const p3Actions = [];
       const secs = this.detectSections();
-      if (secs.some((s) => s.label === 'CHORUS') && m2.lra_lu < 6.0) {
-        const aut = this.applySectionAutomation(null, 1.1, -0.25);
-        if (aut) p3Actions.push(`코러스 자동 오토메이션 (+${aut.chorusLiftDb}dB · ${aut.points}노드)`);
-      }
+      const p3Actions = [];
+      const needsSafetyGuard = m2.true_peak_dbtp > -1.05 || m2.clipping_count > 0 || m2.low_end_phase_correlation < 0.65 || m2.dc_offset > 0.005 || (beforeAudit && beforeAudit.verdict === 'OVERLOAD');
       this.audio.master.ceilingDbtp = -1.0;
-      this.audio.addInsert('master', 'MS V2 True-Peak Guard', { hpfHz: 26, monoBelowHz: 120, ceilingDbtp: -1.0 }, 'v2_p3_guard');
-      p3Actions.push('True Peak -1.0 dBTP · LUFS A/B 잠금');
-
-      let m3 = this.baseAi.extractTelemetry();
-      let p3Rollback = false;
-      if (m3.clipping_count > 0 || m3.true_peak_dbtp > -0.95) {
-        this.audio.restoreParams(snapBeforeP3);
-        m3 = this.baseAi.extractTelemetry();
-        p3Rollback = true;
-        p3Actions.push('안전 가드 발동: Pass 3 자동 롤백');
+      this.audio.master.lufsMatchEnabled = true;
+      if (needsSafetyGuard) {
+        const gPatch = { ceilingDbtp: -1.0 };
+        if (m2.dc_offset > 0.005) { gPatch.dcRemove = true; gPatch.hpfHz = 24; }
+        if (m2.low_end_phase_correlation < 0.65) { gPatch.monoBelowHz = 120; gPatch.invertLowR = m2.low_end_phase_correlation < -0.15; }
+        this.audio.addInsert('master', 'MS V3 Safety Guard', gPatch, 'v2_p3_guard');
+        p3Actions.push('출력 안전 가드 (-1.0 dBTP)');
       }
-      const p3 = snapSummary('Pass 3 · 구간 오토 · 최종 검증', m3, p3Actions, p3Rollback);
+
+      let afterAudit = canFullSong ? await this.baseAi.runFullSongSafetyAudit({ includeTail: !!o.includeTail }) : null;
+      let m3 = this.baseAi.extractTelemetry();
+
+      // If full-song printMix() still shows residual overload (e.g. multi-track burst hitting
+      // Web Audio DynamicsCompressorNode), compute true pre-limiter excess from full-song envelope
+      // and converge cleanly to SAFE (<= -1.0 dBTP, 0 clips) in at most 2 exact steps!
+      let headroomAccDb = 0;
+      for (let hTry = 0; hTry < 2 && afterAudit && (afterAudit.verdict === 'OVERLOAD' || afterAudit.truePeakDbtp > this.audio.master.ceilingDbtp + 0.05); hTry++) {
+        const envNow = this.audio.scanTimelineEnvelope();
+        const envPeakDbfs = 20 * Math.log10(Math.max(1e-12, envNow.envelopePeakLin || 1e-12));
+        const targetCeil = (this.audio.master.ceilingDbtp || -1.0) - 0.45;
+        const stepTrim = hTry === 0
+          ? -Math.min(8.0, Math.max(1.5, Math.max(afterAudit.truePeakDbtp, envPeakDbfs) - targetCeil))
+          : -Math.min(4.0, Math.max(1.0, afterAudit.truePeakDbtp - targetCeil + 0.6));
+        headroomAccDb = Number((headroomAccDb + stepTrim).toFixed(2));
+        this.audio.addInsert('master', 'MS V3 Peak Headroom', { trimDb: headroomAccDb, ceilingDbtp: -1.0 }, 'v2_p3_headroom');
+        afterAudit = await this.baseAi.runFullSongSafetyAudit({ includeTail: !!o.includeTail });
+        m3 = this.baseAi.extractTelemetry();
+      }
+      if (headroomAccDb < 0) {
+        p3Actions.push(`전곡 피크 정밀 헤드룸 보정 (${headroomAccDb} dB)`);
+      }
+
+      // Compute exact full-song LUFS-matched A/B trim
+      if (beforeAudit && afterAudit && beforeAudit.integrated_lufs > -68 && afterAudit.integrated_lufs > -68) {
+        const fullDelta = beforeAudit.integrated_lufs - afterAudit.integrated_lufs;
+        this.audio.master.abTrimDb = Number(Math.max(-9, Math.min(9, fullDelta)).toFixed(2));
+        this.audio.syncLiveParams();
+        p3Actions.push(`전곡 동음량 A/B 잠금 (${this.audio.master.abTrimDb >= 0 ? '+' : ''}${this.audio.master.abTrimDb} dB)`);
+      } else {
+        this.audio.recomputeLufsAbTrim();
+        p3Actions.push(`동음량 A/B 잠금 (${this.audio.master.abTrimDb >= 0 ? '+' : ''}${this.audio.master.abTrimDb} dB)`);
+      }
+
+      const cmpBefore = beforeAudit || m0;
+      const cmpAfter = afterAudit || m3;
+      const matchedComparison = CORE && typeof CORE.compareBeforeAfterMatched === 'function'
+        ? CORE.compareBeforeAfterMatched(cmpBefore, cmpAfter, { ceilingDbtp: this.audio.master.ceilingDbtp })
+        : null;
+
+      let fullRolledBack = false;
+      if (matchedComparison && matchedComparison.regressed) {
+        this.audio.restoreParams(snapBeforeAll);
+        if (beforeAudit) {
+          this.baseAi.lastSafetyAudit = beforeAudit;
+          this.baseAi.lastSafetyParamSig = this.audio.serializeParams();
+        }
+        fullRolledBack = true;
+        p3Actions.push('전곡 검증 롤백 가드 발동: ' + matchedComparison.regressionReasonsKo.join(', '));
+      }
+
+      const finalMetric = fullRolledBack ? cmpBefore : cmpAfter;
+      const p3 = this._makeSnapSummary('Pass 3 · 전곡 안전 · 동음량 검증', finalMetric, p3Actions, fullRolledBack);
       passes.push(p3);
 
       const elapsedSec = (((typeof performance !== 'undefined' ? performance.now() : Date.now()) - tStart) / 1000).toFixed(2);
@@ -448,26 +586,43 @@
         targetLufs,
         elapsedSec,
         preSnapId,
+        preservedOriginal: fullRolledBack,
+        fullSongRolledBack: fullRolledBack,
+        health: health0,
         aiPreBakedProtected: isAiPreBaked,
         sections: secs,
         passes,
-        verified: m3.clipping_count === 0 && m3.true_peak_dbtp <= -0.95,
+        fullSongAuditBefore: beforeAudit,
+        fullSongAuditAfter: fullRolledBack ? beforeAudit : afterAudit,
+        matchedComparison,
+        verificationScope: afterAudit ? 'full_song_printMix' : 'representative_fast',
+        verified: !fullRolledBack && (matchedComparison ? matchedComparison.safetyPassed : (p3.clip === 0 && p3.tp <= -0.95)),
       };
       this.lastIterativeTrace = trace;
 
       this.baseAi.lastReport = {
         timestamp: trace.timestamp,
-        target: 'autonomous_v2',
-        pluginName: `AI 자율 3단계 수렴 믹스 (${elapsedSec}초 · 목표 ${targetLufs} LUFS)`,
+        target: 'autonomous_v3',
+        targetLabel: 'ALL',
+        pluginName: fullRolledBack
+          ? `전곡 검증 롤백 보호 (${elapsedSec}초 · 원본 복구)`
+          : `AI 정밀 3단계 수렴 (${elapsedSec}초 · ${afterAudit ? '전곡 검증' : '대표 검증'})`,
         preSnapId,
         elapsedSec,
+        preservedOriginal: fullRolledBack,
+        rolledBack: fullRolledBack,
+        rollbackReasonKo: fullRolledBack && matchedComparison ? matchedComparison.regressionReasonsKo.join(' / ') : '',
         lufsMatchedAbTrimDb: this.audio.master.abTrimDb,
-        before: passes[0],
-        after: passes[passes.length - 1],
+        verificationScope: trace.verificationScope,
+        fullSongAuditBefore: beforeAudit,
+        fullSongAuditAfter: trace.fullSongAuditAfter,
+        matchedComparison,
+        before: p0,
+        after: p3,
         passes,
         verified: trace.verified,
       };
-      emit(100, `자율 3단계 수렴 완료 (${elapsedSec}s)`, '7/7', `LUFS ${m3.integrated_lufs} · TP ${m3.true_peak_dbtp} dBTP · Clip ${m3.clipping_count}`, p3);
+      emit(100, fullRolledBack ? '품질 저하 감지로 원본 자동 복구' : `AI 정밀 수렴 · 검증 완료 (${elapsedSec}s)`, '7/7', `LUFS ${p3.lufs} · TP ${p3.tp} dBTP · Punch ${p3.punch} dB · Clip ${p3.clip}`, p3);
       return trace;
     }
 
@@ -534,10 +689,11 @@
         if (typeof onProgress === 'function') onProgress({ pct, stage, step, detail });
       };
       const yieldFrame = () => new Promise((resolve) => {
+        let done = false;
+        const finish = () => { if (!done) { done = true; resolve(); } };
+        const fallback = setTimeout(finish, 48);
         if (typeof requestAnimationFrame === 'function') {
-          requestAnimationFrame(() => setTimeout(resolve, 16));
-        } else {
-          setTimeout(resolve, 0);
+          requestAnimationFrame(() => setTimeout(() => { clearTimeout(fallback); finish(); }, 16));
         }
       });
 

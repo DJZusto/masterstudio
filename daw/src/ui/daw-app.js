@@ -63,7 +63,7 @@
   // Bilingual Dictionary (Korean Default + 1-Click English)
   const I18N = {
     ko: {
-      mode_simple: '심플', mode_guide: '가이드', mode_pro: window.KRONIX_DESKTOP ? '프로' : '믹서',
+      mode_simple: '심플', mode_guide: '가이드', mode_pro: window.KRONIX_DESKTOP ? '프로' : '믹서', mode_console: '콘솔',
       btn_fader_reset: '0dB', btn_fader_fold: '→게인',
       btn_snap: '스냅샷 저장', btn_report: '리포트', btn_add_audio: '+ 음원',
       btn_ai_demo: 'AI구원 데모', btn_lite: '🪶 가벼운 화면',
@@ -75,7 +75,7 @@
       btab_guide: '가이드',
     },
     en: {
-      mode_simple: 'Simple', mode_guide: 'Guide', mode_pro: window.KRONIX_DESKTOP ? 'Pro' : 'Mixer',
+      mode_simple: 'Simple', mode_guide: 'Guide', mode_pro: window.KRONIX_DESKTOP ? 'Pro' : 'Mixer', mode_console: 'Console',
       btn_fader_reset: 'Reset Faders 0dB', btn_fader_fold: 'Fold Fader → Gain',
       btn_snap: 'Snapshot', btn_report: 'Report', btn_add_audio: '+ Audio',
       btn_ai_demo: 'AI Rescue Demo', btn_lite: '🪶 Lite View',
@@ -868,16 +868,38 @@
       fxRack.appendChild(row);
     }
 
-    // 3. Sends
+    // 3. Output Bus Route & AUX Send
     const sndLbl = document.createElement('div');
     sndLbl.className = 'insp-sec-lbl';
-    sndLbl.innerHTML = '<span>SENDS</span><span>BUS</span>';
+    sndLbl.innerHTML = '<span>OUTPUT</span><span>BUS</span>';
     const sndBus = document.createElement('div');
     sndBus.className = 'send-bar-row';
-    sndBus.innerHTML = '<div class="send-bar-fill" style="width:72%;"></div><span>MixBus 1</span><span class="num">0.0</span>';
+    sndBus.style.padding = '0 4px';
+    const busSel = document.createElement('select');
+    busSel.id = 'selInspBus';
+    busSel.className = 'tb-select';
+    busSel.style.cssText = 'width:100%;height:18px;line-height:18px;padding:0 3px;font-size:9.5px;border:none;background:transparent;';
+    busSel.setAttribute('aria-label', '트랙 출력 버스');
+    const busOpts = [
+      ['Master', 'MAIN (Master)'],
+      ['MixBus 1', 'MixBus 1'],
+      ['Drums Bus', 'Drums Bus'],
+      ['Bass Bus', 'Bass Bus'],
+      ['Vocal Bus', 'Vocal Bus'],
+      ['Inst Bus', 'Inst Bus'],
+    ];
+    busSel.innerHTML = busOpts.map(([val, lbl]) => `<option value="${val}"${t.bus === val ? ' selected' : ''}>${lbl}</option>`).join('');
+    busSel.onchange = () => {
+      t.bus = busSel.value;
+      if (engine.playing) engine.restartPlayback();
+      engine.pushHistory(`Bus Route ${t.name} -> ${t.bus}`);
+      renderMixer(); renderInspector();
+      showToast(`${t.name} 출력 버스 → ${t.bus}`);
+    };
+    sndBus.appendChild(busSel);
     const sndAux = document.createElement('div');
     sndAux.className = 'send-bar-row';
-    const auxPct = Math.round(Math.max(8, Math.min(95, ((t.sendAux || 0.22) * 100))));
+    const auxPct = Math.round(Math.max(0, Math.min(100, ((t.auxReverb || 0) * 100))));
     sndAux.innerHTML = `<div class="send-bar-fill" style="width:${auxPct}%;"></div><span>AUX Space</span><span class="num">${auxPct}%</span>`;
 
     // 4. Quick Pan/Gain Row
@@ -935,6 +957,9 @@
   }
 
   function renderMixer() {
+    if (window.MS_KX_CONSOLE && window.MS_KX_CONSOLE.isActive()) {
+      window.MS_KX_CONSOLE.render();
+    }
     const rack = $('mixerRack');
     if (!rack) return;
     rack.innerHTML = '';
@@ -1071,6 +1096,50 @@
       rack.appendChild(strip);
     }
 
+    // 1B. Active Multi-Group Sub-Bus Strips (Drums / Bass / Vocal / Inst)
+    const activeGrpIds = engine.getActiveGroupBusIds ? engine.getActiveGroupBusIds() : [];
+    for (const gid of activeGrpIds) {
+      const gb = engine.groupBuses && engine.groupBuses[gid];
+      if (!gb) continue;
+      const gStrip = document.createElement('div');
+      gStrip.className = 'ch-strip bus-strip grp-bus-strip';
+      gStrip.dataset.groupBus = gid;
+      const gDb = document.createElement('div');
+      gDb.className = 'v-fader-db';
+      gDb.textContent = formatDb(gb.faderDb || 0);
+      const gFader = createVerticalFader(gb.faderDb || 0, (db) => {
+        gb.faderDb = db; gDb.textContent = formatDb(db); engine.syncLiveParams();
+      }, () => { engine.pushHistory(`${gid} Fader`); refreshAllDiagnostics(); });
+      const gLedCol = document.createElement('div'); gLedCol.className = 'led-meter-col';
+      const gLedC = document.createElement('canvas'); gLedC.width = 14; gLedC.height = 96;
+      gLedCol.appendChild(gLedC);
+      ui.vuCanvases.set('GRP:' + gid, gLedC);
+      const gFM = document.createElement('div'); gFM.className = 'ch-fader-meter-row';
+      gFM.append(gFader, gLedCol);
+      gStrip.innerHTML = `<div style="font-size:9px;color:${gb.color};text-align:center;font-weight:700;letter-spacing:0.04em;">${gb.short} BUS</div>
+        <div class="ch-slots">
+          <div class="fx-slot${gb.compOn ? ' active' : ''}" data-grp-act="glue" style="cursor:pointer;"><span class="fx-led"></span><span class="fx-nm">Glue</span></div>
+          <div class="fx-slot${gb.satOn ? ' active' : ''}" data-grp-act="sat" style="cursor:pointer;"><span class="fx-led"></span><span class="fx-nm">SAT</span></div>
+        </div>
+        <div class="ch-actions-row">
+          <button type="button" class="mini-btn m${gb.mute ? ' on' : ''}" data-grp-act="mute">M</button>
+          <button type="button" class="mini-btn sat${gb.compOn ? ' on' : ''}" data-grp-act="glue">GL</button>
+          <button type="button" class="mini-btn ai${gb.satOn ? ' on' : ''}" data-grp-act="sat">SAT</button>
+        </div>`;
+      gStrip.querySelectorAll('[data-grp-act]').forEach((el) => {
+        el.onclick = () => {
+          const act = el.dataset.grpAct;
+          if (act === 'mute') { gb.mute = !gb.mute; engine.syncLiveParams(); }
+          else if (act === 'glue') { gb.compOn = !gb.compOn; if (engine.playing) engine.restartPlayback(); }
+          else if (act === 'sat') { gb.satOn = !gb.satOn; if (engine.playing) engine.restartPlayback(); }
+          engine.pushHistory(`${gid} ${act}`);
+          renderMixer(); refreshAllDiagnostics();
+        };
+      });
+      gStrip.append(gFM, gDb, Object.assign(document.createElement('div'), { className: 'ch-label', style: `border-bottom:2.5px solid ${gb.color};`, textContent: gb.name }));
+      rack.appendChild(gStrip);
+    }
+
     // 2. MixBus 1 Strip
     const busStrip = document.createElement('div');
     busStrip.className = 'ch-strip bus-strip';
@@ -1087,8 +1156,33 @@
     const busFM = document.createElement('div'); busFM.className = 'ch-fader-meter-row';
     busFM.append(busFader, busLedCol);
     busStrip.innerHTML = `<div style="font-size:9.5px;color:#7dd3fc;text-align:center;font-weight:700;letter-spacing:0.04em;">MIXBUS 1</div>
-      <div class="ch-slots"><div class="fx-slot active"><span class="fx-led"></span><span class="fx-nm">Bus Glue</span></div><div class="fx-slot"><span class="fx-led"></span><span class="fx-nm">—</span></div></div>
-      <div class="ch-actions-row"><button type="button" class="mini-btn sat on" id="btnBusGlue">GLUE</button></div>`;
+      <div class="ch-slots">
+        <div class="fx-slot${engine.mixBus.compOn ? ' active' : ''}" id="slotBusGlue" style="cursor:pointer;" title="MixBus VCA 글루 컴프레서 (0샘플 PDC)"><span class="fx-led"></span><span class="fx-nm">Bus Glue</span></div>
+        <div class="fx-slot${engine.mixBus.satOn ? ' active' : ''}" id="slotBusSat" style="cursor:pointer;" title="MixBus 4× 아날로그 새츄레이션"><span class="fx-led"></span><span class="fx-nm">Bus SAT</span></div>
+      </div>
+      <div class="ch-actions-row">
+        <button type="button" class="mini-btn sat${engine.mixBus.compOn ? ' on' : ''}" id="btnBusGlue">GLUE</button>
+        <button type="button" class="mini-btn ai${engine.mixBus.satOn ? ' on' : ''}" id="btnBusSat">SAT</button>
+      </div>`;
+    const toggleBusGlue = () => {
+      engine.mixBus.compOn = !engine.mixBus.compOn;
+      if (engine.playing) engine.restartPlayback();
+      engine.pushHistory('MixBus GLUE');
+      renderMixer(); refreshAllDiagnostics();
+      showToast(`MixBus 1 VCA 글루 컴프레서 ${engine.mixBus.compOn ? 'ON (-10dB · 2:1)' : 'OFF'}`);
+    };
+    const toggleBusSat = () => {
+      engine.mixBus.satOn = !engine.mixBus.satOn;
+      if (engine.mixBus.satOn && (engine.mixBus.sat || 0) < 0.05) engine.mixBus.sat = 0.16;
+      if (engine.playing) engine.restartPlayback();
+      engine.pushHistory('MixBus SAT');
+      renderMixer(); refreshAllDiagnostics();
+      showToast(`MixBus 1 4× 테이프 새츄레이션 ${engine.mixBus.satOn ? 'ON' : 'OFF'}`);
+    };
+    busStrip.querySelector('#btnBusGlue').onclick = toggleBusGlue;
+    busStrip.querySelector('#slotBusGlue').onclick = toggleBusGlue;
+    busStrip.querySelector('#btnBusSat').onclick = toggleBusSat;
+    busStrip.querySelector('#slotBusSat').onclick = toggleBusSat;
     busStrip.append(busFM, busDb, Object.assign(document.createElement('div'), { className: 'ch-label', style: 'border-bottom:2.5px solid #38bdf8;', textContent: 'MixBus 1' }));
     rack.appendChild(busStrip);
 
@@ -1269,10 +1363,15 @@
     const target = (act.tab === 'song_tone' || act.tab === 'cleanup') ? 'master' : engine.selectedTrackId;
     const report = ai.applyAndVerify(target, act.plugin_name, p, act.id);
     if (engine.playing) engine.restartPlayback();
+    syncAbButtonLabel();
     renderTrackHeaders();
     renderInserts();
     refreshAllDiagnostics();
-    showToast(`${act.label_ko} 적용 완료 · TP ${report.after.tp} dBTP (LUFS A/B ${report.lufsMatchedAbTrimDb >= 0 ? '+' : ''}${report.lufsMatchedAbTrimDb} dB)`);
+    if (report.rolledBack) {
+      showToast(`안전/타격감 보호로 '${act.label_ko}' 적용을 자동 취소했어요 (${report.rollbackReasonKo})`);
+    } else {
+      showToast(`${act.label_ko} 적용 완료 · TP ${report.after.tp} dBTP (LUFS A/B ${report.lufsMatchedAbTrimDb >= 0 ? '+' : ''}${report.lufsMatchedAbTrimDb} dB)`);
+    }
   }
 
   function renderInserts() {
@@ -1465,6 +1564,8 @@
       setTxt('mPlr', '--'); setTxt('mCrest', '--'); setTxt('mMonoLoss', '--');
       setTxt('mixerMasterReadout', 'LUFS -- | TP --');
       setTxt('consoleRtaPeak', 'READY');
+      setTxt('aiScopeTag', '대표 분석');
+      renderFullSafetyStrip(null);
       setTxt('simpleMetricsLine', '음원을 불러오면 실시간 LUFS · True Peak · 위상을 실측합니다.');
       if ($('aiFindingsList')) {
         $('aiFindingsList').innerHTML = '<div class="dsp-row"><span class="dsp-row-led" style="background:var(--accent-hi);"></span><div class="dsp-row-info"><span class="dsp-row-title">음원 대기 중</span><span class="dsp-row-sub">음원이나 가상악기를 추가하면 17대 도메인 AI가 자동 진단합니다</span></div></div>';
@@ -1472,7 +1573,10 @@
       if ($('sectionPills')) $('sectionPills').innerHTML = '<span style="font-size:9.5px;color:var(--tx-3);">음원 로드 시 구간 자동 감지</span>';
       return;
     }
-    const { telemetry: m, findings } = ai.diagnose();
+    const { telemetry: m, health, findings } = ai.diagnose();
+    setTxt('aiScopeTag', `대표 · ${m.analyzed_track_count}/${m.active_track_count}트랙`);
+    renderFullSafetyStrip(ai.lastSafetyAudit);
+    syncAbButtonLabel();
 
     // Update top/right real telemetry tiles
     setTxt('rtLufs', m.integrated_lufs.toFixed(1) + ' LU');
@@ -1505,38 +1609,65 @@
         barRow('다이내믹', mm.master.dynamics, 'var(--gold)');
     }
 
-    // AI Copilot Findings List — Compact 1-Line Hardware DSP Rows (Zero Bloated Web Cards!)
+    // AI Copilot Findings List — PHASE 03-B/C Source-First Hardware DSP Rows + Keep-Original Guard
     const fList = $('aiFindingsList');
     if (fList) {
       fList.innerHTML = '';
       if (!findings.length) {
-        fList.innerHTML = '<div class="dsp-row"><span class="dsp-row-led" style="background:var(--ok);"></span><div class="dsp-row-info"><span class="dsp-row-title">17대 도메인 점검 통과</span><span class="dsp-row-sub">LUFS · 위상 · True Peak 안전 범위</span></div></div>';
+        const keepRow = document.createElement('div');
+        keepRow.className = 'dsp-row';
+        keepRow.title = health ? health.keepOriginalReasonKo : '현재 밸런스·타격감·위상이 안정적입니다.';
+        const keepSub = `Punch ${m.transient_punch_db ?? 0} dB · TP ${m.true_peak_dbtp} dBTP · 위상 ${m.low_end_phase_correlation >= 0 ? '+' : ''}${m.low_end_phase_correlation}`;
+        keepRow.innerHTML = `<span class="dsp-row-led" style="background:var(--ok);"></span><div class="dsp-row-info"><span class="dsp-row-title">원음 유지 권장 · 불필요 보정 없음</span><span class="dsp-row-sub">${keepSub}</span></div>`;
+        fList.appendChild(keepRow);
       } else {
         for (const f of findings.slice(0, 4)) {
           const row = document.createElement('div');
           row.className = 'dsp-row ' + (f.severity === 'critical' ? 'critical' : '');
-          row.title = `${f.symptomKo}\n${f.rationaleKo}${f.guardrailNotes.length ? '\n가드레일: ' + f.guardrailNotes[0] : ''}`;
+          const tgtLbl = f.targetLabel || 'MASTER';
+          const isSrc = !!(f.targetTrackId && f.targetTrackId !== 'master');
+          row.title = `[대상: ${tgtLbl}] ${f.symptomKo}\n${f.rationaleKo}${f.preserveNoteKo ? '\n원음 보호: ' + f.preserveNoteKo : ''}${f.guardrailNotes && f.guardrailNotes.length ? '\n가드레일: ' + f.guardrailNotes[0] : ''}`;
           const led = document.createElement('span');
           led.className = 'dsp-row-led';
           const info = document.createElement('div');
           info.className = 'dsp-row-info';
-          info.innerHTML = `<span class="dsp-row-title">${f.pluginName.replace(/^MS\s+/i, '')}</span><span class="dsp-row-sub">${f.symptomKo}</span>`;
+          const titleLine = document.createElement('span');
+          titleLine.className = 'dsp-row-title';
+          const chip = document.createElement('span');
+          chip.className = 'dsp-target-chip' + (isSrc ? ' src' : '');
+          chip.textContent = tgtLbl;
+          const titleTxt = document.createTextNode(f.pluginName.replace(/^MS\s+/i, ''));
+          titleLine.append(chip, titleTxt);
+          const subLine = document.createElement('span');
+          subLine.className = 'dsp-row-sub';
+          subLine.textContent = f.symptomKo;
+          info.append(titleLine, subLine);
           const acts = document.createElement('div');
           acts.className = 'dsp-row-acts';
           const bFix = document.createElement('button');
           bFix.type = 'button'; bFix.className = 'mini-btn ai'; bFix.textContent = '적용';
           bFix.onclick = async () => {
-            const doApply = () => {
-              const rep = ai.applyAndVerify('master', f.pluginName, f.patch, 'diag_' + f.ruleId);
+            const targetId = f.targetTrackId || 'master';
+            const doApply = async () => {
+              const rep = typeof ai.applyAndVerifyFull === 'function'
+                ? await ai.applyAndVerifyFull(targetId, f.pluginName, f.patch, 'diag_' + f.ruleId, { includeTail: !!engine.includeBounceTail })
+                : ai.applyAndVerify(targetId, f.pluginName, f.patch, 'diag_' + f.ruleId);
               if (engine.playing) engine.restartPlayback();
-              renderInserts(); renderInspector(); renderMixer(); refreshAllDiagnostics(true);
-              showToast(`적용 및 재검증 완료 (TP ${rep.after.tp} dBTP · 클리핑 ${rep.after.clip})`);
-              return `TP ${rep.after.tp} dBTP · Clip ${rep.after.clip}`;
+              syncAbButtonLabel();
+              renderTrackHeaders(); renderInserts(); renderInspector(); renderMixer(); refreshAllDiagnostics(true);
+              if (rep.rolledBack) {
+                showToast(`품질 저하 감지로 원본 자동 복구: ${rep.rollbackReasonKo}`);
+                return `롤백 보호 · ${rep.rollbackReasonKo}`;
+              }
+              const trimTxt = `${rep.lufsMatchedAbTrimDb >= 0 ? '+' : ''}${rep.lufsMatchedAbTrimDb} dB`;
+              const punchDelta = rep.matchedComparison ? rep.matchedComparison.transientPunchDeltaDb : 0;
+              showToast(`[${tgtLbl}] 적용 · 전곡 재검증 완료 (TP ${rep.after.tp} dBTP · Punch ${punchDelta >= 0 ? '+' : ''}${punchDelta}dB · A/B ${trimTxt})`);
+              return `TP ${rep.after.tp} dBTP · Punch ${punchDelta >= 0 ? '+' : ''}${punchDelta}dB · Clip ${rep.after.clip}`;
             };
             if (window.MS_DAW_QA && window.MS_DAW_QA.aiProgress) {
-              await window.MS_DAW_QA.aiProgress.runTask(f.pluginName.replace(/^MS\s+/i, ''), f.symptomKo, doApply);
+              await window.MS_DAW_QA.aiProgress.runTask(`[${tgtLbl}] ${f.pluginName.replace(/^MS\s+/i, '')}`, '적용 후 전곡 안전·동음량 재검증 중...', doApply);
             } else {
-              doApply();
+              await doApply();
             }
           };
           const bRej = document.createElement('button');
@@ -1625,26 +1756,105 @@
     showToast(msg);
   }
 
+  function syncAbButtonLabel() {
+    const btn = $('btnAbLufs');
+    if (!btn) return;
+    btn.classList.toggle('active', !engine.master.abBypass);
+    const hasAi = (engine.master.inserts && engine.master.inserts.length > 0) || engine.tracks.some((t) => t.inserts && t.inserts.length > 0);
+    if (engine.master.abBypass) {
+      btn.textContent = 'A/B (A · 원본)';
+    } else if (hasAi && Math.abs(engine.master.abTrimDb || 0) >= 0.05) {
+      btn.textContent = `A/B (${engine.master.abTrimDb >= 0 ? '+' : ''}${engine.master.abTrimDb}dB)`;
+    } else {
+      btn.textContent = 'A/B';
+    }
+  }
+
   function toggleAbMode() {
     engine.master.abBypass = !engine.master.abBypass;
     if (engine.playing) engine.restartPlayback();
-    const btn = $('btnAbLufs');
-    if (btn) {
-      btn.classList.toggle('active', !engine.master.abBypass);
-      btn.textContent = engine.master.abBypass
-        ? 'A/B (A · 원본 바이패스)'
-        : `A/B (B · LUFS 매칭 ${engine.master.abTrimDb >= 0 ? '+' : ''}${engine.master.abTrimDb}dB)`;
+    syncAbButtonLabel();
+    showToast(engine.master.abBypass
+      ? 'A 모드: 원본 바이패스 청취 (처리 전)'
+      : `B 모드: LUFS 동일 음량 매칭 청취 (${engine.master.abTrimDb >= 0 ? '+' : ''}${engine.master.abTrimDb} dB)`);
+  }
+
+  function renderFullSafetyStrip(audit) {
+    const box = $('fullSafetyStrip');
+    if (!box) return;
+    if (!engine.tracks.length || !audit) {
+      box.innerHTML = '<span class="safety-badge idle">미실시</span><span class="safety-msg">자동 조언과 분리된 출력 안전 판정 · 바운스 전 전곡 피크·클리핑을 확인해요.</span>';
+      return;
     }
-    showToast(engine.master.abBypass ? 'A 모드: 원본 바이패스 청취' : 'B 모드: LUFS 동일 음량 매칭 청취');
+    const fresh = typeof ai.isSafetyAuditFresh === 'function' ? ai.isSafetyAuditFresh() : true;
+    const cls = audit.verdict === 'OVERLOAD' ? 'crit' : (audit.verdict === 'HEADROOM_WARN' ? 'warn' : 'ok');
+    const lbl = audit.verdict === 'OVERLOAD' ? '과부하' : (audit.verdict === 'HEADROOM_WARN' ? '주의' : '안전');
+    const staleTag = fresh ? '' : ' <span class="safety-badge idle" style="margin-left:auto;">편집됨·재검사</span>';
+    const meta = `전곡 ${audit.durationSec.toFixed(1)}s · ${audit.analyzedTracks}/${audit.activeTracks}트랙 · Peak ${audit.samplePeakDbfs.toFixed(2)} dBFS (${audit.samplePeakSec.toFixed(2)}s) · TP ${audit.truePeakDbtp.toFixed(2)} dBTP · Clip ${audit.clippingSamples}`;
+    box.innerHTML = `<div class="safety-top"><span class="safety-badge ${cls}">${lbl}</span><span class="safety-msg num">${meta}</span>${staleTag}</div>`;
+    if (audit.overloadEvents && audit.overloadEvents.length) {
+      const pills = document.createElement('div');
+      pills.className = 'safety-pills';
+      for (const ev of audit.overloadEvents.slice(0, 5)) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'overload-pill';
+        const topContrib = ev.contributors && ev.contributors[0] ? ` · ${ev.contributors[0].name}` : '';
+        b.textContent = `${ev.kind === 'CLIP' ? 'CLIP' : 'TP'} ${ev.peakSec.toFixed(2)}s (${ev.samplePeakDbfs >= 0 ? '+' : ''}${ev.samplePeakDbfs.toFixed(2)}dB)`;
+        b.title = `클릭하여 ${ev.peakSec.toFixed(2)}초 위치로 이동 (${ev.channel}ch · TP ${ev.truePeakDbtp} dBTP${topContrib})`;
+        b.onclick = () => {
+          engine.seek(Math.max(0, ev.peakSec - 0.15));
+          showToast(`과부하 지점 ${ev.peakSec.toFixed(2)}초로 이동했어요 (자동 변경 없음).`);
+        };
+        pills.appendChild(b);
+      }
+      box.appendChild(pills);
+    } else if (audit.low_phase_dips && audit.low_phase_dips.length) {
+      const d0 = audit.low_phase_dips[0];
+      const pills = document.createElement('div');
+      pills.className = 'safety-pills';
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'overload-pill warn';
+      b.textContent = `저역 위상 ${d0.startSec.toFixed(1)}s (${d0.lowPhase})`;
+      b.onclick = () => { engine.seek(d0.startSec); showToast(`저역 위상 저하 구간(${d0.startSec}s)으로 이동했어요.`); };
+      pills.appendChild(b);
+      box.appendChild(pills);
+    }
+  }
+
+  async function executeFullSongSafetyAudit(updateBounceBox) {
+    if (!engine.tracks.length) { showToast('먼저 음원이나 가상악기를 불러와 주세요.'); return null; }
+    const btn = $('btnFullSafetyAudit');
+    const bBtn = $('btnBounceSafetyCheck');
+    if (btn) { btn.disabled = true; btn.textContent = '검사 중...'; }
+    if (bBtn) { bBtn.disabled = true; bBtn.textContent = '검사 중...'; }
+    try {
+      const audit = await ai.runFullSongSafetyAudit({ includeTail: !!engine.includeBounceTail });
+      renderFullSafetyStrip(audit);
+      if (updateBounceBox && $('bouncePreviewMetrics')) {
+        const tag = audit.verdict === 'OVERLOAD' ? '⚠ 과부하 검출' : (audit.verdict === 'HEADROOM_WARN' ? '△ 헤드룸/위상 주의' : '✓ 전곡 출력 안전');
+        $('bouncePreviewMetrics').textContent = `${tag} · ${audit.analyzedTracks}/${audit.activeTracks}트랙 · Peak ${audit.samplePeakDbfs.toFixed(2)} dBFS (${audit.samplePeakSec.toFixed(2)}s) · TP ${audit.truePeakDbtp.toFixed(2)} dBTP · Clip ${audit.clippingSamples}`;
+      }
+      showToast(audit.summaryKo);
+      return audit;
+    } catch (err) {
+      showToast('전곡 안전 검사 중 오류: ' + (err && err.message || err));
+      return null;
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '전곡 검사'; }
+      if (bBtn) { bBtn.disabled = false; bBtn.textContent = '전곡 안전 검사'; }
+    }
   }
 
   function openReportModal() {
     const body = $('reportModalBody');
     const m = ai.lastTelemetry || ai.extractTelemetry();
     const rep = ai.lastReport;
+    const sa = ai.lastSafetyAudit;
     let html = `
       <div class="studio-card">
-        <strong style="color:var(--gold);">현재 마스터 실측 요약 (ITU-R BS.1770-4 · 4× True Peak)</strong>
+        <strong style="color:var(--gold);">현재 마스터 실측 요약 — ${m.analysis_scope || '대표 구간'} (${m.analyzed_track_count || 0}/${m.active_track_count || 0} 활성 트랙 분석)</strong>
         <div class="num" style="font-size:11.5px;color:var(--teal);margin-top:4px;">
           Integrated LUFS: ${m.integrated_lufs} LUFS | Short-Term Max: ${m.short_term_lufs} LUFS | LRA: ${m.lra_lu} LU<br>
           True Peak: ${m.true_peak_dbtp} dBTP | Crest: ${m.crest_factor_db} dB | PLR: ${m.plr_db} dB<br>
@@ -1653,21 +1863,53 @@
         </div>
       </div>
     `;
-    if (rep) {
+    if (sa) {
+      const freshTxt = ai.isSafetyAuditFresh() ? '최신' : '이후 편집됨';
       html += `
-        <div class="studio-card ${rep.verified ? 'ok' : 'warn'}">
-          <strong style="color:var(--ok);">최근 AI 적용 전/후 사후 재분석 검증 — ${rep.pluginName} (${rep.timestamp})</strong>
+        <div class="studio-card ${sa.verdict === 'SAFE' ? 'ok' : 'warn'}">
+          <strong style="color:${sa.verdict === 'OVERLOAD' ? 'var(--coral)' : (sa.verdict === 'SAFE' ? 'var(--ok)' : 'var(--gold)')};">전곡 출력 안전 검사 (${sa.verdict} · ${freshTxt} · ${sa.auditedAt})</strong>
+          <div class="num" style="font-size:11px;color:var(--tx-1);margin-top:4px;">
+            범위: ${sa.scope} · ${sa.durationSec}s · ${sa.analyzedTracks}/${sa.activeTracks} 트랙 점검<br>
+            최대 샘플 피크: ${sa.samplePeakDbfs} dBFS (${sa.samplePeakSec}s · ${sa.samplePeakChannel}ch) | 4× True Peak: ${sa.truePeakDbtp} dBTP (${sa.truePeakSec}s)<br>
+            클리핑: ${sa.clippingSamples}샘플 | 과부하 지점: ${sa.overloadEvents.length}곳 | 전곡 LUFS: ${sa.integrated_lufs} LUFS | 최저 저역위상: ${sa.worst_low_phase} (${sa.worst_low_phase_sec}s)
+          </div>
+        </div>
+      `;
+    }
+    if (rep) {
+      const mc = rep.matchedComparison || null;
+      const scopeTag = rep.verificationScope === 'full_song_printMix' ? '전곡 printMix 100% 재검증' : '대표 구간 재검증';
+      const punchBefore = rep.before.punch !== undefined ? rep.before.punch : (mc ? mc.beforePunch : '--');
+      const punchAfter = rep.after.punch !== undefined ? rep.after.punch : (mc ? mc.afterPunch : '--');
+      const punchDelta = mc ? `${mc.transientPunchDeltaDb >= 0 ? '+' : ''}${mc.transientPunchDeltaDb} dB (${mc.preservedPunch ? '보존 PASS' : '저하 주의'})` : 'OK';
+      const toneShiftTxt = mc ? `최대 ${mc.maxToneShiftDb} dB (${mc.preservedTone ? '원음 보존' : '변화 큼'})` : '--';
+      const statusColor = rep.rolledBack ? 'var(--warn)' : (rep.verified ? 'var(--ok)' : 'var(--coral)');
+      const statusHead = rep.rolledBack
+        ? `품질 저하 감지로 원본 자동 복구 — ${rep.pluginName} (${rep.timestamp})`
+        : `최근 AI 적용 전/후 동음량 재검증 — ${rep.pluginName} (${rep.timestamp} · ${scopeTag})`;
+      html += `
+        <div class="studio-card ${rep.rolledBack ? 'warn' : (rep.verified ? 'ok' : 'warn')}">
+          <strong style="color:${statusColor};">${statusHead}</strong>
+          ${rep.rolledBack ? `<div style="font-size:10.5px;color:#fde047;margin-top:3px;">롤백 사유: ${rep.rollbackReasonKo}</div>` : ''}
+          ${mc ? `<div style="font-size:10.5px;color:var(--tx-2);margin-top:2px;">판정: ${mc.verdictKo} · 대상: ${rep.targetLabel || rep.target || 'MASTER'}</div>` : ''}
           <table class="data-tbl num" style="margin-top:4px;">
-            <thead><tr><th>항목</th><th>적용 전 (Before)</th><th>적용 후 (After)</th><th>검증</th></tr></thead>
+            <thead><tr><th>항목</th><th>적용 전 (Before)</th><th>적용 후 (After)</th><th>동음량 · 보존 검증</th></tr></thead>
             <tbody>
-              <tr><td>Integrated LUFS</td><td>${rep.before.lufs}</td><td>${rep.after.lufs}</td><td>A/B Trim ${rep.lufsMatchedAbTrimDb >= 0 ? '+' : ''}${rep.lufsMatchedAbTrimDb} dB</td></tr>
+              <tr><td>Integrated LUFS</td><td>${rep.before.lufs}</td><td>${rep.after.lufs}</td><td>동음량 보정 ${rep.lufsMatchedAbTrimDb >= 0 ? '+' : ''}${rep.lufsMatchedAbTrimDb} dB</td></tr>
               <tr><td>True Peak (dBTP)</td><td>${rep.before.tp}</td><td>${rep.after.tp}</td><td>${rep.after.tp <= -0.95 ? 'PASS (≤ -1.0)' : 'CHECK'}</td></tr>
-              <tr><td>Low Phase (&lt;120Hz)</td><td>${rep.before.lowPhase}</td><td>${rep.after.lowPhase}</td><td>${rep.after.lowPhase >= rep.before.lowPhase ? 'OK' : 'SHIFT'}</td></tr>
+              <tr><td>타격감 (Punch dB)</td><td>${punchBefore}</td><td>${punchAfter}</td><td>${punchDelta}</td></tr>
+              <tr><td>Crest Factor (dB)</td><td>${rep.before.crest ?? '--'}</td><td>${rep.after.crest ?? '--'}</td><td>${mc ? `${mc.crestDeltaDb >= 0 ? '+' : ''}${mc.crestDeltaDb} dB` : '--'}</td></tr>
+              <tr><td>Low Phase (&lt;120Hz)</td><td>${rep.before.lowPhase}</td><td>${rep.after.lowPhase}</td><td>${rep.after.lowPhase >= rep.before.lowPhase - 0.02 ? 'OK' : 'SHIFT'}</td></tr>
+              <tr><td>동음량 7대역 음색 변화</td><td>기준</td><td>보정 후</td><td>${toneShiftTxt}</td></tr>
               <tr><td>Mud (200-400Hz)</td><td>${rep.before.mud} dBFS</td><td>${rep.after.mud} dBFS</td><td>${(rep.after.mud - rep.before.mud).toFixed(2)} dB</td></tr>
               <tr><td>Sibilance (3-8kHz)</td><td>${rep.before.sib} dBFS</td><td>${rep.after.sib} dBFS</td><td>${(rep.after.sib - rep.before.sib).toFixed(2)} dB</td></tr>
               <tr><td>Clipping Samples</td><td>${rep.before.clip}</td><td>${rep.after.clip}</td><td>${rep.after.clip === 0 ? 'PASS (0)' : 'CLIP'}</td></tr>
             </tbody>
           </table>
+          <div class="report-actions-row">
+            <button type="button" class="btn" id="btnReportAbToggle">A/B 동일 음량 비교 전환</button>
+            ${rep.preSnapId && !rep.rolledBack ? '<button type="button" class="btn" id="btnReportRevertPre">↩ 적용 직전 원본 복구</button>' : ''}
+          </div>
         </div>
       `;
     }
@@ -1680,6 +1922,20 @@
       </div>
     `;
     body.innerHTML = html;
+    if ($('btnReportAbToggle')) {
+      $('btnReportAbToggle').onclick = () => { toggleAbMode(); };
+    }
+    if ($('btnReportRevertPre') && rep && rep.preSnapId) {
+      $('btnReportRevertPre').onclick = () => {
+        if (engine.loadSnapshot(rep.preSnapId)) {
+          if (engine.playing) engine.restartPlayback();
+          syncAbButtonLabel();
+          renderTrackHeaders(); renderMixer(); renderInserts(); renderInspector(); refreshAllDiagnostics(true);
+          $('reportModal').classList.remove('open');
+          showToast('AI 적용 직전 원본 상태로 100% 복구했어요.');
+        }
+      };
+    }
     $('reportModal').classList.add('open');
   }
 
@@ -2026,6 +2282,10 @@
       if (t.id === engine.selectedTrackId && ui.inspLedCanvas && ui.inspectorOpen) {
         drawStereoLedMeter(ui.inspLedCanvas, lvlL, lvlR);
       }
+      if (t.id === engine.selectedTrackId && ui.bottomOpen && ui.activeBTab === 'plugins' && $('scGrReadout')) {
+        const gr = typeof t.scGrDb === 'number' ? t.scGrDb : 0;
+        $('scGrReadout').textContent = (gr <= -0.05 ? gr.toFixed(1) : '-0.0') + ' dB';
+      }
       const miniC = ui.miniVuCanvases.get(t.id);
       if (miniC) {
         const ctx = miniC.getContext('2d');
@@ -2038,6 +2298,15 @@
       }
     }
     if (ui.bottomOpen && ui.activeBTab === 'mixer') {
+      const grpIds = engine.getActiveGroupBusIds ? engine.getActiveGroupBusIds() : [];
+      for (const gid of grpIds) {
+        const gb = engine.groupBuses && engine.groupBuses[gid];
+        let gSum = 0;
+        if (gb && !gb.mute) {
+          for (const tr of engine.tracks) if (tr.bus === gid && !tr.mute) gSum = Math.max(gSum, tr.vuLevel || 0);
+        }
+        drawStereoLedMeter(ui.vuCanvases.get('GRP:' + gid), gSum, gSum * 0.96);
+      }
       drawStereoLedMeter(ui.vuCanvases.get('MIXBUS'), masterSum * 0.86, masterSum * 0.84);
       drawStereoLedMeter(ui.vuCanvases.get('AUX'), masterSum * 0.42, masterSum * 0.46);
       drawStereoLedMeter(ui.vuCanvases.get('MASTER'), masterSum, masterSum * 0.96);
@@ -2318,11 +2587,22 @@
   }
 
   function setMode(m) {
+    const prev = ui.mode;
     ui.mode = m;
     document.body.dataset.mode = m;
     document.querySelectorAll('[data-set-mode]').forEach((b) => {
       b.classList.toggle('active', b.dataset.setMode === m);
     });
+    if (m === 'console') {
+      if (window.MS_KX_CONSOLE) window.MS_KX_CONSOLE.activate();
+    } else {
+      if (window.MS_KX_CONSOLE) window.MS_KX_CONSOLE.deactivate();
+      if (prev === 'console') {
+        renderTrackHeaders();
+        renderMixer();
+        renderInspector();
+      }
+    }
     if (m === 'simple') renderSimpleDials();
     updateGuideStrip();
   }
@@ -2347,7 +2627,7 @@
   }
 
   let bouncing=false;
-  async function bounceFile(trackId,bus,name,bits=24) {
+  async function bounceFile(trackId,bus,name,bits=24,tailFrames=engine.includeBounceTail?engine.bounceTailFrames():0,opts={}) {
     if (bouncing || !engine.tracks.length) {
       showToast(bouncing?'이미 출력하고 있어요.':'먼저 트랙을 추가해 주세요.');
       return false;
@@ -2355,19 +2635,34 @@
     bouncing=true;
     try {
       showToast('믹스를 렌더링하고 있어요.');
-      const blob=await engine.exportWavBlob(trackId,bus,bits);
+      const { blob, metrics } = engine.exportWavWithMetrics
+        ? await engine.exportWavWithMetrics(trackId, bus, bits, tailFrames, opts)
+        : { blob: await engine.exportWavBlob(trackId, bus, bits, tailFrames, opts), metrics: null };
+      if (metrics && $('bouncePreviewMetrics')) {
+        const fmt = metrics.bits === 32 ? '32-bit Float' : `${metrics.bits}-bit PCM${metrics.dither ? ' (TPDF)' : ''}`;
+        const mb = (metrics.bytes / (1024 * 1024)).toFixed(2);
+        const lufsTag = metrics.targetLufs != null ? ` · 타깃 ${metrics.targetLufs} LUFS` : '';
+        $('bouncePreviewMetrics').textContent = `출력 실측: ${metrics.integratedLufs.toFixed(1)} LUFS · TP ${metrics.truePeakDbtp.toFixed(2)} dBTP · 클립 ${metrics.clipCount} · ${fmt} · ${mb} MB${lufsTag}`;
+      }
       const saved=await downloadBlob(blob,name.replace(/[\\/:*?"<>|]/g,'_'));
       if (saved===false) {showToast('저장을 취소했어요.');return false;}
-      showToast(window.KRONIX_PRO?'WAV 파일을 저장했어요.':'WAV 다운로드를 요청했어요.');
+      const mInfo = metrics ? ` (${metrics.integratedLufs.toFixed(1)} LUFS · ${metrics.truePeakDbtp.toFixed(2)} dBTP)` : '';
+      showToast((window.KRONIX_PRO?'WAV 파일을 저장했어요.':'WAV 다운로드를 요청했어요.') + mInfo);
       return true;
     } catch (err) { showToast('출력하지 못했어요. '+err.message);return false; }
     finally { bouncing=false; }
   }
 
   function bindControls() {
-    // Mode Switching (Zero Data Loss)
+    // Mode Switching (Zero Data Loss) + F3 Console Toggle
     document.querySelectorAll('[data-set-mode]').forEach((b) => {
       b.addEventListener('click', () => setMode(b.dataset.setMode));
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'F3' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        setMode(ui.mode === 'console' ? 'pro' : 'console');
+      }
     });
 
     // Transport (SVG Icon Preservation)
@@ -2420,6 +2715,8 @@
       engine.saveSnapshot(); showToast(`스냅샷 저장 완료 (총 ${engine.snapshots.length}개)`);
     };
     $('btnReport').onclick = openReportModal;
+    if ($('btnFullSafetyAudit')) $('btnFullSafetyAudit').onclick = () => executeFullSongSafetyAudit(false);
+    if ($('btnBounceSafetyCheck')) $('btnBounceSafetyCheck').onclick = () => executeFullSongSafetyAudit(true);
     $('btnCloseReport').onclick = () => $('reportModal').classList.remove('open');
     if ($('btnOpenDesktopDl')) {
       $('btnOpenDesktopDl').onclick = () => {
@@ -2436,6 +2733,8 @@
       ui.importing=true;
       try {
         if (typeof ai.resetDismissed === 'function') ai.resetDismissed();
+        ai.lastSafetyAudit = null;
+        ai.lastSafetyParamSig = '';
         await engine.loadAudioFiles(files, (idx, tot, name) => {
           showToast(`오디오 디코딩 중 (${idx}/${tot}) · ${name.slice(0, 20)}`);
         });
@@ -2722,6 +3021,15 @@
       engine.syncLiveParams(); renderMixer(); refreshAllDiagnostics();
     };
 
+    if ($('btnAutoGroupBus')) {
+      $('btnAutoGroupBus').onclick = () => {
+        if (!engine.tracks.length) return showToast('먼저 트랙을 추가해 주세요.');
+        engine.autoRouteGroupBuses();
+        renderTrackHeaders(); renderInspector(); renderMixer();
+        showToast('역할별 멀티 그룹 버스(Drums/Bass/Vocal/Inst) 라우팅을 완료했어요.');
+      };
+    }
+
     // Audio Doctor Fix All
     $('btnRunDoctor').onclick = () => { renderDoctor(); showToast('오디오 닥터 재진단 완료'); };
     $('btnDoctorFixAll').onclick = async () => {
@@ -2745,14 +3053,22 @@
       showToast(`오디오 닥터: ${fixable.length}건 자동 복원 및 사후 검증 완료!`);
     };
 
-    // Auto Sidechain Ducking
+    // Auto Sidechain Ducking (PHASE 05: Real Audio-Driven Envelope Follower!)
     $('btnAutoSidechain').onclick = () => {
       const bass = engine.tracks.find((t) => t.role === 'bass') || engine.getTrack(engine.selectedTrackId);
-      if (bass) {
-        ai.applyAndVerify(bass.id, 'MS Auto Sidechain Duck', { eq: [{ type: 'peaking', freq: 105, q: 1.8, gainDb: -2.4 }], sidechainDuckDb: -2.8 }, 'auto_sc');
-        if (engine.playing) engine.restartPlayback();
-        renderTrackHeaders(); renderInserts(); refreshAllDiagnostics();
-        showToast(`${bass.name}에 킥 포켓 다이내믹 덕킹을 적용했어요.`);
+      const trigger = engine.tracks.find((t) => t.id !== bass?.id && t.role === 'drums')
+        || engine.tracks.find((t) => t.id !== bass?.id && t.role === 'vocal')
+        || engine.tracks.find((t) => t.id !== bass?.id);
+      if (bass && trigger) {
+        engine.setTrackSidechain(bass.id, {
+          enabled: true, sourceTrackId: trigger.id, thresholdDb: -22, depthDb: 5.5, attackMs: 6, releaseMs: 130, hpfHz: 60,
+        });
+        renderTrackHeaders(); renderInserts(); renderMixer();
+        if (window.MS_PRO_UI) window.MS_PRO_UI.onTrackSelected();
+        refreshAllDiagnostics();
+        showToast(`${trigger.name} → ${bass.name} 실시간 오디오 사이드체인 덕킹(-5.5 dB)을 활성화했어요.`);
+      } else {
+        showToast('사이드체인 덕킹을 적용하려면 2개 이상의 트랙이 필요해요.');
       }
     };
 
@@ -2882,6 +3198,8 @@
     downloadBlob, bounceFile,
     createKnob,
     openReportModal,
+    runFullSongSafetyAudit: executeFullSongSafetyAudit,
+    renderFullSafetyStrip,
   };
 
   // Boot

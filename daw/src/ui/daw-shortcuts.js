@@ -115,6 +115,8 @@
       eq: (t.eq || []).map((b) => ({ ...b })),
       comp: t.comp ? { ...t.comp } : { on: false, topology: 'VCA', thresholdDb: -16, ratio: 2.5, attackMs: 18, releaseMs: 100 },
       inserts: (t.inserts || []).map((ins) => ({ ...ins, id: 'ins_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) })),
+      automation: JSON.parse(JSON.stringify(t.automation || { volume: [], pan: [], auxReverb: [], auxDelay: [] })),
+      sidechain: JSON.parse(JSON.stringify(t.sidechain || { enabled: false, sourceTrackId: null, thresholdDb: -24, depthDb: 6, attackMs: 8, releaseMs: 140, hpfHz: 60 })),
       buffers: [new Float32Array(t.buffers[0]), new Float32Array(t.buffers[1])],
       clips: (t.clips || []).map((c, idx) => ({ ...c, id: 'c_' + Date.now() + '_' + idx, gainPoints: (c.gainPoints || []).map((p) => ({ ...p })) })),
       frozen: false,
@@ -247,6 +249,11 @@
     { id: 'toggle_insp', cat: '화면 · 줌 · 패널', label: '좌측 채널 인스펙터 열기/닫기', key: 'I', run: () => QA.toggleInspector() },
     { id: 'toggle_mixer', cat: '화면 · 줌 · 패널', label: '하단 믹서 콘솔 열기/닫기', key: 'X', alt: 'F3', run: () => QA.toggleBottom() },
     { id: 'toggle_ai', cat: '화면 · 줌 · 패널', label: '우측 AI 코파일럿 열기/닫기', key: 'A', run: () => QA.toggleRight() },
+    { id: 'cycle_auto_lane', cat: '화면 · 줌 · 패널', label: '트랙 오토메이션 레인 순환 (OFF/볼륨/팬/센드)', key: 'Alt+A', run: () => {
+      const sel = $('selAutoLane'); if (!sel) return;
+      sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length;
+      sel.dispatchEvent(new Event('change'));
+    } },
     { id: 'open_micro', cat: '화면 · 줌 · 패널', label: '정밀 파형 에디터 열기', key: 'E', run: () => openBottomTab('microedit') },
     { id: 'open_eq', cat: '화면 · 줌 · 패널', label: '8-Band EQ / 컴프레서 열기', key: 'Shift+E', run: () => openBottomTab('plugins') },
     { id: 'open_synth', cat: '화면 · 줌 · 패널', label: '내장 가상악기(MIDI) 열기', key: 'F4', run: () => openBottomTab('synth') },

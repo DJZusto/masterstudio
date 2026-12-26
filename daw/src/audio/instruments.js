@@ -659,6 +659,94 @@
     src.start();
   }
 
+  // PHASE 06: Quantize, Humanize, and Standard MIDI File (SMF Type-0 .mid) Export
+  function quantizeMidiNotes(notes, gridBeats = 0.5) {
+    const g = Math.max(0.125, Math.min(4, Number(gridBeats) || 0.5));
+    return (notes || []).map((n) => ({
+      ...n,
+      startBeat: Number((Math.max(0, Math.round(n.startBeat / g) * g)).toFixed(4)),
+      durBeat: Number(Math.max(g, Math.round((n.durBeat || g) / g) * g).toFixed(4)),
+    }));
+  }
+
+  function humanizeMidiNotes(notes, seed = 0x517cc1b7) {
+    let rng = (seed >>> 0) || 1;
+    const nextSigned = () => {
+      rng ^= rng << 13; rng ^= rng >>> 17; rng ^= rng << 5;
+      return ((rng >>> 0) / 2147483648) - 1; // [-1, +1]
+    };
+    return (notes || []).map((n) => {
+      const dt = nextSigned() * 0.035; // subtle ±17ms @ 120 BPM musical groove
+      const dv = nextSigned() * 0.09;  // ±9% natural velocity variation
+      return {
+        ...n,
+        startBeat: Number(Math.max(0, Math.min(15.75, (n.startBeat || 0) + dt)).toFixed(4)),
+        vel: Number(Math.max(0.18, Math.min(1.0, (n.vel ?? 0.85) + dv)).toFixed(3)),
+      };
+    });
+  }
+
+  function writeVlq(out, val) {
+    let v = Math.max(0, Math.round(val));
+    const stack = [v & 0x7f];
+    v >>>= 7;
+    while (v > 0) {
+      stack.push((v & 0x7f) | 0x80);
+      v >>>= 7;
+    }
+    for (let i = stack.length - 1; i >= 0; i--) out.push(stack[i]);
+  }
+
+  function exportMidiFileBytes(notes, bpm = 120) {
+    const tpqn = 480;
+    const usPerBeat = Math.max(100000, Math.min(2000000, Math.round(60000000 / Math.max(30, Math.min(300, bpm || 120)))));
+    const events = [];
+    for (const n of (notes || [])) {
+      const pitch = Math.max(0, Math.min(127, Math.round(n.pitch)));
+      const vel = Math.max(1, Math.min(127, Math.round((n.vel ?? 0.85) * 127)));
+      const tOn = Math.max(0, Math.round((n.startBeat || 0) * tpqn));
+      const tOff = Math.max(tOn + 24, Math.round(((n.startBeat || 0) + (n.durBeat || 0.5)) * tpqn));
+      events.push({ tick: tOn, order: 1, bytes: [0x90, pitch, vel] });
+      events.push({ tick: tOff, order: 0, bytes: [0x80, pitch, 0x00] });
+    }
+    events.sort((a, b) => (a.tick - b.tick) || (a.order - b.order));
+
+    const trk = [];
+    // Tempo Meta Event at tick 0: FF 51 03 tt tt tt
+    trk.push(0x00, 0xff, 0x51, 0x03, (usPerBeat >>> 16) & 0xff, (usPerBeat >>> 8) & 0xff, usPerBeat & 0xff);
+    // Track Name Meta Event
+    const nameStr = 'KRONIX DAW MIDI';
+    trk.push(0x00, 0xff, 0x03, nameStr.length);
+    for (let i = 0; i < nameStr.length; i++) trk.push(nameStr.charCodeAt(i));
+
+    let prevTick = 0;
+    for (const ev of events) {
+      writeVlq(trk, ev.tick - prevTick);
+      prevTick = ev.tick;
+      for (const b of ev.bytes) trk.push(b);
+    }
+    // End of Track Meta Event: FF 2F 00
+    trk.push(0x00, 0xff, 0x2f, 0x00);
+
+    const out = new Uint8Array(14 + 8 + trk.length);
+    const dv = new DataView(out.buffer);
+    // MThd
+    out.set([0x4d, 0x54, 0x68, 0x64], 0);
+    dv.setUint32(4, 6, false);
+    dv.setUint16(8, 0, false);    // Format 0
+    dv.setUint16(10, 1, false);   // 1 track
+    dv.setUint16(12, tpqn, false);
+    // MTrk
+    out.set([0x4d, 0x54, 0x72, 0x6b], 14);
+    dv.setUint32(18, trk.length, false);
+    out.set(trk, 22);
+    return out;
+  }
+
+  function exportMidiFileBlob(notes, bpm = 120) {
+    return new Blob([exportMidiFileBytes(notes, bpm)], { type: 'audio/midi' });
+  }
+
   root.MS_SYNTH = {
     INSTRUMENTS,
     DRUM_PADS,
@@ -674,5 +762,9 @@
     renderDrumPattern,
     playLiveNote,
     playLiveDrumPad,
+    quantizeMidiNotes,
+    humanizeMidiNotes,
+    exportMidiFileBytes,
+    exportMidiFileBlob,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

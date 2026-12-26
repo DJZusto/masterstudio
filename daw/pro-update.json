@@ -2,16 +2,16 @@
   "schema": 1,
   "channel": "stable",
   "appVersion": "1.0.1",
-  "webVersion": 19,
-  "releasedAt": "2026-12-26T20:01:07+09:00",
-  "notes": "인앱 800KB 자동 업데이트 엔진 탑재 · 진단 카드 적용/건너뛰기 즉시 소멸",
+  "webVersion": 21,
+  "releasedAt": "2026-12-26T23:29:59+09:00",
+  "notes": "KRONIX DAW V21 — AI V3 전곡 안전 검사 · KX-16 프로 콘솔 · MixBus GLUE/SAT · 트랙 오토메이션 · 사이드체인 · 멀티버스 · WSOLA · 표현형 피아노롤",
   "minNativeVersion": "1.0.0",
   "baseUrl": "https://masterstudio.work/daw/",
   "files": [
     {
       "path": "index.html",
-      "sha256": "ba6f1ad13dcd815f37bc2c12c09c661e47a13d724dd69f0e7337ca6f72d505c2",
-      "bytes": 68806
+      "sha256": "55953b5beec31c3b1ff28774e4b982cac1fd1ef5a1ae33d544da8d5289239bb1",
+      "bytes": 76768
     },
     {
       "path": "manifest.webmanifest",
@@ -20,33 +20,33 @@
     },
     {
       "path": "src/ai/ai-engine-v2.js",
-      "sha256": "ae5b91e59c67f8b6427f9723c28b51f3a7a072fd2b97376c0c7712bc10a70a57",
-      "bytes": 36287
+      "sha256": "6b0e1fdb14dacbe95a8860d6dd6653a4c9ecc0d4810a9ad329a8ac5384f10d7e",
+      "bytes": 45142
     },
     {
       "path": "src/ai/inference-engine.js",
-      "sha256": "e9b406c68868191fd111d694e780f643121f1e6a7d25115147fa3c727b514122",
-      "bytes": 35378
+      "sha256": "8dfc665235c8080dcb6ce17a235bb34eb266e15650e86121e96683f937520977",
+      "bytes": 65400
     },
     {
       "path": "src/audio/dsp-engine.js",
-      "sha256": "77aa78ba50a4879ed5787ca69d34b75135102c9d2c165e9ad85aa74cbb8aa733",
-      "bytes": 77476
+      "sha256": "c70ca7fabba32bddb3ce1e4f9a949fffc01bcb0f9527d5042a8b9455e0262528",
+      "bytes": 139460
     },
     {
       "path": "src/audio/input-recorder.js",
-      "sha256": "ebe0c7d58a822041390388d023b74a98ad3c7f15a3ab281d71875a0371d3c9f6",
-      "bytes": 11988
+      "sha256": "bbe0e51db4489707c2fc060f62c2b9a10a737485bd58d3ba1a7d4b0aff0d548a",
+      "bytes": 19117
     },
     {
       "path": "src/audio/instruments.js",
-      "sha256": "fbc120c79b50c727e83eba300c9c4faf437d6eefcfb9e9ccb8cd02c5fbbb03cf",
-      "bytes": 30721
+      "sha256": "d5d2591fdf4650ce739045a643e1bf325887d7984b744af4afb098e837348ed6",
+      "bytes": 34199
     },
     {
       "path": "src/audio/metrics-core.js",
-      "sha256": "1fdc1e02e8f0941f5056057142da47e0d51e9c1d998ef3fa6d6b038a2eeed1b2",
-      "bytes": 27199
+      "sha256": "10c110ecb540a1d72e91bb029cf33c0baa8fef9406bb23c8156d18f8d13caa9f",
+      "bytes": 50072
     },
     {
       "path": "src/audio/pitch-lyric-engine.js",
@@ -60,13 +60,13 @@
     },
     {
       "path": "src/ui/daw-ai-v2-ui.js",
-      "sha256": "c875c1d747c530ab48f8a7c47a0009b093f66a553ff8845aebd9baee5ada7f71",
-      "bytes": 18239
+      "sha256": "898c764e2d66246b34269ac37c290f1336f7ea949697c961b91f271bf08543aa",
+      "bytes": 19284
     },
     {
       "path": "src/ui/daw-app.js",
-      "sha256": "e7c2b04e248d22bbd14a287b2a3999efb2305ebfd769ab07ce71fcde8602f34a",
-      "bytes": 131910
+      "sha256": "4f54fea4f4bf12eccfb9172deecfd707e3fdd1b8c75333220e68b6305ffac1be",
+      "bytes": 151956
     },
     {
       "path": "src/ui/daw-mars-pet.js",
@@ -75,23 +75,33 @@
     },
     {
       "path": "src/ui/daw-micro-edit.js",
-      "sha256": "6ca86ce1ec0b4de41873728b8fc162f144a8a66700f801b2f1585cb4a049b2c7",
-      "bytes": 58132
+      "sha256": "dedf59a6e9fa5b26917b3487626dab6454fec42cccfaef67b1128c831892f7c5",
+      "bytes": 68424
     },
     {
       "path": "src/ui/daw-pro-modules.js",
-      "sha256": "e47242acac5b5a080fa4dba9b19c2d0a627e6f4738207d368669b82c1190e7e5",
-      "bytes": 41793
+      "sha256": "cad1b22cef092bbb050650fb2b261e62511f5257c576feb72c5b56187171a630",
+      "bytes": 55854
     },
     {
       "path": "src/ui/daw-shortcuts.js",
-      "sha256": "6f0787e4d5a80ea21c458c79c429b3c3611703581175dfb2999c829d6abd585b",
-      "bytes": 38898
+      "sha256": "32863609f3f0873a5850c71376abb6ed52550979aa28f0e0c56c7c43b10d5857",
+      "bytes": 39525
     },
     {
       "path": "src/ui/daw.css",
-      "sha256": "187365b7983110516081b3d4fceddb0411067bea102871f169f21967000d2dbd",
-      "bytes": 70871
+      "sha256": "7a708530dba5cfcc6b451413a69b9923b9713ed97ce82fddcfce63dc6153e470",
+      "bytes": 73993
+    },
+    {
+      "path": "src/ui/kronix-console.css",
+      "sha256": "5e8f67bce0b056d29fbe939dd1bb605493fde781f23ecb45f2723ad685bc0ff7",
+      "bytes": 22883
+    },
+    {
+      "path": "src/ui/kronix-console.js",
+      "sha256": "3a915a5bd6144ed8fecfc4b287c70e307b3f5773a67157c03732bec2b40bf6a9",
+      "bytes": 46559
     },
     {
       "path": "knowledge/01_base_domains/01_gain_staging.json",

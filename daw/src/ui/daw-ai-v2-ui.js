@@ -24,7 +24,12 @@
   let aiHideTimer = 0;
 
   const yieldUiFrame = () => new Promise((resolve) => {
-    requestAnimationFrame(() => setTimeout(resolve, 16));
+    let done = false;
+    const finish = () => { if (!done) { done = true; resolve(); } };
+    const fallback = setTimeout(finish, 48);
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => setTimeout(() => { clearTimeout(fallback); finish(); }, 16));
+    }
   });
 
   // -------------------------------------------------------------------------
@@ -142,10 +147,11 @@
   // 2. 3-Pass Autonomous Iterative AI Mix Loop + Convergence Trace
   // -------------------------------------------------------------------------
   function passRowHtml(p) {
+    const punchTxt = p.punch !== undefined ? ` | Pn${p.punch}` : '';
     return `
       <div class="v2-pass-row ${p.rolledBack ? 'rb' : 'ok'}">
         <span>${p.label}</span>
-        <span>${p.lufs}LU | ${p.tp}TP | P${p.lowPhase}</span>
+        <span>${p.lufs}LU | ${p.tp}TP${punchTxt}</span>
       </div>
     `;
   }
@@ -185,8 +191,16 @@
         QA.renderInserts();
         QA.refreshAllDiagnostics(true);
         const fin = trace.passes[trace.passes.length - 1];
-        aiProgress.finish(`자율 3단계 수렴 완료 (${trace.elapsedSec}초)`, `LUFS ${fin.lufs} · TP ${fin.tp} dBTP · Clip ${fin.clip}`, false);
-        QA.showToast(`✦ 자율 3단계 수렴 완료 (${trace.elapsedSec}초) · LUFS ${fin.lufs} · TP ${fin.tp} dBTP · Clip ${fin.clip}`);
+        if (trace.preservedOriginal && !trace.fullSongRolledBack) {
+          aiProgress.finish(`원음 유지 권장 (${trace.elapsedSec}초)`, '밸런스·타격감·출력 안전 — 불필요 보정 0건', false);
+          QA.showToast('원곡 밸런스·타격감이 이미 안정적이어서 불필요한 자동 보정을 생략했어요.');
+        } else if (trace.fullSongRolledBack) {
+          aiProgress.finish('전곡 검증 롤백 보호 완료', '품질 저하가 감지되어 직전 원본을 유지했어요', false);
+          QA.showToast('전곡 출력/타격감 저하가 감지되어 원본으로 자동 복구했어요.');
+        } else {
+          aiProgress.finish(`AI 정밀 수렴 · 검증 완료 (${trace.elapsedSec}초)`, `LUFS ${fin.lufs} · TP ${fin.tp} dBTP · Punch ${fin.punch ?? 0} dB · Clip ${fin.clip}`, false);
+          QA.showToast(`✦ AI 정밀 수렴 완료 (${trace.elapsedSec}초) · LUFS ${fin.lufs} · TP ${fin.tp} dBTP · Clip ${fin.clip}`);
+        }
       } catch (err) {
         aiProgress.finish('자율 3단계 실행 오류', err && err.message ? err.message : '알 수 없는 오류', true);
       }
@@ -381,11 +395,11 @@
         const tbl = document.createElement('div');
         tbl.className = 'studio-card ok';
         tbl.innerHTML = `
-          <strong style="color:var(--gold);">AI ENGINE V2 — 3단계 자율 수렴 이력 (Pass-by-Pass Trace)</strong>
+          <strong style="color:var(--gold);">AI ENGINEER V3 — 단계별 수렴 · 원음 보호 이력</strong>
           <table class="data-tbl num" style="margin-top:4px;">
-            <thead><tr><th>단계</th><th>LUFS</th><th>TP (dBTP)</th><th>Low Phase</th><th>Clip</th><th>상태</th></tr></thead>
+            <thead><tr><th>단계</th><th>LUFS</th><th>TP (dBTP)</th><th>Punch (dB)</th><th>Low Phase</th><th>Clip</th><th>상태</th></tr></thead>
             <tbody>
-              ${rep.passes.map((p) => `<tr><td>${p.label}</td><td>${p.lufs}</td><td>${p.tp}</td><td>${p.lowPhase}</td><td>${p.clip}</td><td>${p.rolledBack ? '롤백 보호' : 'PASS'}</td></tr>`).join('')}
+              ${rep.passes.map((p) => `<tr><td>${p.label}</td><td>${p.lufs}</td><td>${p.tp}</td><td>${p.punch ?? '--'}</td><td>${p.lowPhase}</td><td>${p.clip}</td><td>${p.rolledBack ? '롤백 보호' : 'PASS'}</td></tr>`).join('')}
             </tbody>
           </table>
         `;

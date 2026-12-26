@@ -318,6 +318,7 @@
       lCross += lowL[i] * lowR[i];
     }
     const lowPhaseCorr = lCross / Math.max(EPS, Math.sqrt(lSqL * lSqR));
+    const lowEndRmsDbfs = toDb(Math.sqrt((lSqL + lSqR) / Math.max(1, 2 * n)));
 
     const k1 = designKWeightStage1(sampleRate);
     const k2 = designKWeightStage2(sampleRate);
@@ -396,6 +397,7 @@
     const plrDb = truePeakDbtp - integratedLufs;
     const psrDb = truePeakDbtp - shortTermMax;
     const spec = computeSpectralProfile(L, R, sampleRate);
+    const transientPunchDb = measureTransientPunchDb(L, R, sampleRate);
 
     return {
       sample_rate: sampleRate,
@@ -407,10 +409,12 @@
       true_peak_dbtp: Number(truePeakDbtp.toFixed(2)),
       sample_peak_dbfs: Number(samplePeakDbfs.toFixed(2)),
       crest_factor_db: Number(crestFactorDb.toFixed(2)),
+      transient_punch_db: transientPunchDb,
       plr_db: Number(plrDb.toFixed(2)),
       psr_db: Number(psrDb.toFixed(2)),
       phase_correlation: Number(phaseCorr.toFixed(3)),
       low_end_phase_correlation: Number(lowPhaseCorr.toFixed(3)),
+      low_end_rms_dbfs: Number(lowEndRmsDbfs.toFixed(2)),
       stereo_width: Number(stereoWidth.toFixed(3)),
       mono_sum_loss_db: Number(monoLossDb.toFixed(2)),
       dc_offset: Number(Math.max(Math.abs(dcL), Math.abs(dcR)).toFixed(5)),
@@ -697,6 +701,530 @@
     return { all_pass: allPass, scenarios: results };
   }
 
+  // -------------------------------------------------------------------------
+  // 4b. PHASE 03-A: Sample-Accurate Full-Song Output Safety Scanner
+  // Scans 100% of samples (never skips short bursts or intersample peaks),
+  // records exact overload timestamps, low-end phase dips, and loudness peaks.
+  // -------------------------------------------------------------------------
+  function measureTruePeakDetailed(L, R, sr, ceilingLin) {
+    const sampleRate = sr || 48000;
+    const n = L.length;
+    const hasR = R && R.length === n;
+    let samplePeakLin = 0, samplePeakSample = 0, samplePeakChannel = 'L';
+    let clipSamples = 0;
+
+    // Pass 1: exact 100% sample peak + clip count
+    for (let i = 0; i < n; i++) {
+      const al = Math.abs(L[i]);
+      const ar = hasR ? Math.abs(R[i]) : al;
+      if (al > samplePeakLin) { samplePeakLin = al; samplePeakSample = i; samplePeakChannel = 'L'; }
+      if (ar > samplePeakLin) { samplePeakLin = ar; samplePeakSample = i; samplePeakChannel = 'R'; }
+      if (al >= 0.9999) clipSamples++;
+      if (hasR && ar >= 0.9999) clipSamples++;
+    }
+
+    // Pass 2: exact 4x polyphase True Peak + overload event localization
+    // Threshold guarantees exact 4x True Peak (max oversample gain of 12-tap windowed sinc is <= 1.65x)
+    const ceil = ceilingLin || fromDb(-0.95);
+    const tpGate = n <= 480000
+      ? 0
+      : Math.min(ceil * 0.55, Math.max(0.05, samplePeakLin * 0.55));
+    let truePeakLin = samplePeakLin, truePeakSample = samplePeakSample, truePeakChannel = samplePeakChannel;
+
+    const mergeGap = Math.max(1, Math.round(sampleRate * 0.12)); // merge hits within 120ms
+    const events = [];
+    let curEv = null;
+    const h1 = TP_PHASES[1], h2 = TP_PHASES[2], h3 = TP_PHASES[3];
+
+    for (let i = 0; i < n; i++) {
+      const al = Math.abs(L[i]);
+      const ar = hasR ? Math.abs(R[i]) : al;
+      let maxAtI = al >= ar ? al : ar;
+      let chAtI = al >= ar ? 'L' : 'R';
+      let isClip = (al >= 0.999) || (hasR && ar >= 0.999);
+      let tpAtI = maxAtI;
+
+      if (i >= 6 && i + 6 < n && (maxAtI >= tpGate || isClip)) {
+        // Check L channel 3 fractional phases
+        if (al >= tpGate || al >= 0.999) {
+          let a1 = 0, a2 = 0, a3 = 0;
+          for (let k = 0; k < 12; k++) {
+            const v = L[i - 5 + k];
+            a1 += v * h1[k]; a2 += v * h2[k]; a3 += v * h3[k];
+          }
+          const mL = Math.max(Math.abs(a1), Math.abs(a2), Math.abs(a3));
+          if (mL > tpAtI) { tpAtI = mL; chAtI = 'L'; }
+        }
+        // Check R channel 3 fractional phases
+        if (hasR && (ar >= tpGate || ar >= 0.999)) {
+          let a1 = 0, a2 = 0, a3 = 0;
+          for (let k = 0; k < 12; k++) {
+            const v = R[i - 5 + k];
+            a1 += v * h1[k]; a2 += v * h2[k]; a3 += v * h3[k];
+          }
+          const mR = Math.max(Math.abs(a1), Math.abs(a2), Math.abs(a3));
+          if (mR > tpAtI) { tpAtI = mR; chAtI = 'R'; }
+        }
+      }
+
+      if (tpAtI > truePeakLin) {
+        truePeakLin = tpAtI;
+        truePeakSample = i;
+        truePeakChannel = chAtI;
+      }
+
+      const isOverload = isClip || tpAtI > ceil;
+      if (isOverload) {
+        if (curEv && i - curEv.endSample <= mergeGap) {
+          curEv.endSample = i;
+          if (isClip) curEv.clipSamples++;
+          if (tpAtI > curEv.truePeakLin) {
+            curEv.truePeakLin = tpAtI;
+            curEv.peakSample = i;
+            curEv.channel = chAtI;
+          }
+          if (maxAtI > curEv.samplePeakLin) curEv.samplePeakLin = maxAtI;
+          if (isClip) curEv.kind = 'CLIP';
+        } else {
+          if (curEv) events.push(curEv);
+          curEv = {
+            startSample: i,
+            endSample: i,
+            peakSample: i,
+            samplePeakLin: maxAtI,
+            truePeakLin: tpAtI,
+            channel: chAtI,
+            clipSamples: isClip ? 1 : 0,
+            kind: isClip ? 'CLIP' : 'TRUE_PEAK',
+          };
+        }
+      }
+    }
+    if (curEv) events.push(curEv);
+
+    const overloadEvents = events
+      .sort((a, b) => b.truePeakLin - a.truePeakLin)
+      .slice(0, 32)
+      .map((ev) => ({
+        startSec: Number((ev.startSample / sampleRate).toFixed(3)),
+        endSec: Number((ev.endSample / sampleRate).toFixed(3)),
+        peakSec: Number((ev.peakSample / sampleRate).toFixed(3)),
+        samplePeakLin: Number(ev.samplePeakLin.toFixed(6)),
+        samplePeakDbfs: Number(toDb(ev.samplePeakLin).toFixed(2)),
+        truePeakLin: Number(ev.truePeakLin.toFixed(6)),
+        truePeakDbtp: Number(toDb(ev.truePeakLin).toFixed(2)),
+        channel: ev.channel,
+        clipSamples: ev.clipSamples,
+        kind: ev.kind,
+      }));
+
+    return {
+      samplePeakLin: Number(samplePeakLin.toFixed(6)),
+      samplePeakDbfs: Number(toDb(samplePeakLin).toFixed(2)),
+      samplePeakSample,
+      samplePeakSec: Number((samplePeakSample / sampleRate).toFixed(3)),
+      samplePeakChannel,
+      truePeakLin: Number(truePeakLin.toFixed(6)),
+      truePeakDbtp: Number(toDb(truePeakLin).toFixed(2)),
+      truePeakSample,
+      truePeakSec: Number((truePeakSample / sampleRate).toFixed(3)),
+      truePeakChannel,
+      clippingSamples: clipSamples,
+      overloadEvents,
+    };
+  }
+
+  function computeFullSpectralSampled(L, R, sr) {
+    const N = 4096;
+    const total = L.length;
+    if (total < N) return computeSpectralProfile(L, R, sr);
+    const maxFrames = 64;
+    const rawFrames = Math.floor((total - N) / 2048) + 1;
+    const hop = rawFrames <= maxFrames ? 2048 : Math.max(2048, Math.floor((total - N) / maxFrames));
+    const win = new Float64Array(N);
+    let winNorm = 0;
+    for (let i = 0; i < N; i++) {
+      win[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (N - 1)));
+      winNorm += win[i] * win[i];
+    }
+    const psd = new Float64Array(N / 2 + 1);
+    const re = new Float64Array(N);
+    const im = new Float64Array(N);
+    let frames = 0;
+    for (let start = 0; start + N <= total; start += hop) {
+      let e = 0;
+      for (let i = 0; i < N; i += 16) {
+        const m = 0.5 * (L[start + i] + R[start + i]);
+        e += m * m;
+      }
+      if (e < 1e-10) continue; // skip dead silent frames so spectral balance reflects active music
+      for (let i = 0; i < N; i++) {
+        re[i] = 0.5 * (L[start + i] + R[start + i]) * win[i];
+        im[i] = 0;
+      }
+      fftInPlace(re, im);
+      for (let k = 0; k <= N / 2; k++) {
+        const mag2 = (re[k] * re[k] + im[k] * im[k]) / (N * winNorm);
+        psd[k] += k === 0 || k === N / 2 ? mag2 : 2 * mag2;
+      }
+      frames++;
+    }
+    if (frames === 0) return computeSpectralProfile(L.subarray(0, Math.min(total, N * 2)), R.subarray(0, Math.min(total, N * 2)), sr);
+    for (let k = 0; k <= N / 2; k++) psd[k] /= frames;
+
+    const binHz = sr / N;
+    const bands = {};
+    let totalPow = EPS;
+    for (let i = 0; i < SEVEN_BANDS.length; i++) {
+      const b = SEVEN_BANDS[i];
+      const k0 = Math.max(1, Math.floor(b.lo / binHz));
+      const k1 = Math.min(N / 2, Math.ceil(b.hi / binHz));
+      let sum = 0;
+      for (let k = k0; k <= k1; k++) sum += psd[k];
+      bands[b.id] = { dbfs: Number((10 * Math.log10(Math.max(EPS, sum))).toFixed(2)), power: sum };
+      totalPow += sum;
+    }
+    for (let i = 0; i < SEVEN_BANDS.length; i++) {
+      const b = SEVEN_BANDS[i];
+      bands[b.id].share_pct = Number(((bands[b.id].power / totalPow) * 100).toFixed(1));
+      delete bands[b.id].power;
+    }
+    return { bands };
+  }
+
+  function scanFullOutputSafety(L, R, sr, opts) {
+    const o = opts || {};
+    const sampleRate = sr || 48000;
+    const n = L.length;
+    const rCh = R && R.length === n ? R : L;
+    const ceilingDbtp = o.ceilingDbtp !== undefined ? o.ceilingDbtp : -1.0;
+    const ceilingLin = fromDb(ceilingDbtp + 0.05);
+
+    const tp = measureTruePeakDetailed(L, rCh, sampleRate, ceilingLin);
+
+    // Full-song RMS, DC, stereo width, mono loss & global correlation
+    let sumL = 0, sumR = 0, sqL = 0, sqR = 0, cross = 0, sqM = 0, sqS = 0;
+    for (let i = 0; i < n; i++) {
+      const l = L[i], r = rCh[i];
+      sumL += l; sumR += r;
+      sqL += l * l; sqR += r * r;
+      cross += l * r;
+      const m = 0.5 * (l + r), s = 0.5 * (l - r);
+      sqM += m * m; sqS += s * s;
+    }
+    const dcOffset = Math.max(Math.abs(sumL / Math.max(1, n)), Math.abs(sumR / Math.max(1, n)));
+    const rmsStereo = Math.sqrt((sqL + sqR) / Math.max(1, 2 * n));
+    const rmsMono = Math.sqrt(sqM / Math.max(1, n));
+    const rmsSide = Math.sqrt(sqS / Math.max(1, n));
+    const phaseCorr = (sqL > 1e-12 && sqR > 1e-12) ? cross / Math.sqrt(sqL * sqR) : 1.0;
+    const stereoWidth = rmsSide / Math.max(EPS, rmsMono + rmsSide);
+    const monoLossDb = toDb(rmsMono / Math.max(EPS, rmsStereo));
+
+    // Low-end (<120Hz) global & windowed (500ms) phase dip scan
+    const lp120 = designRBJ('lowpass', 120, sampleRate, 0.7071);
+    const lowL = applyBiquad(L, lp120);
+    const lowR = applyBiquad(rCh, lp120);
+    let lSqL = 0, lSqR = 0, lCross = 0;
+    const pWin = Math.max(256, Math.round(sampleRate * 0.5));
+    let worstLowPhase = 1.0, worstLowPhaseSec = 0;
+    const lowPhaseDips = [];
+    for (let s0 = 0; s0 < n; s0 += pWin) {
+      const s1 = Math.min(n, s0 + pWin);
+      let wL = 0, wR = 0, wC = 0;
+      for (let i = s0; i < s1; i++) {
+        const a = lowL[i], b = lowR[i];
+        wL += a * a; wR += b * b; wC += a * b;
+      }
+      lSqL += wL; lSqR += wR; lCross += wC;
+      const wRms = Math.sqrt((wL + wR) / Math.max(1, 2 * (s1 - s0)));
+      if (wRms > 0.005 && wL > 1e-10 && wR > 1e-10) {
+        const corr = wC / Math.sqrt(wL * wR);
+        if (corr < worstLowPhase) {
+          worstLowPhase = corr;
+          worstLowPhaseSec = Number((s0 / sampleRate).toFixed(2));
+        }
+        if (corr < 0.35 && lowPhaseDips.length < 12) {
+          lowPhaseDips.push({
+            startSec: Number((s0 / sampleRate).toFixed(2)),
+            endSec: Number((s1 / sampleRate).toFixed(2)),
+            lowPhase: Number(corr.toFixed(3)),
+          });
+        }
+      }
+    }
+    const lowPhaseCorr = (lSqL > 1e-12 && lSqR > 1e-12) ? lCross / Math.sqrt(lSqL * lSqR) : 1.0;
+
+    // Full-song ITU-R BS.1770-4 Integrated LUFS + Max Momentary/Short-Term timestamps + LRA
+    const k1 = designKWeightStage1(sampleRate);
+    const k2 = designKWeightStage2(sampleRate);
+    const kL = applyBiquad(applyBiquad(L, k1), k2);
+    const kR = applyBiquad(applyBiquad(rCh, k1), k2);
+
+    const block100 = Math.max(1, Math.round(sampleRate * 0.1));
+    const n100 = Math.floor(n / block100);
+    const e100 = new Float64Array(n100);
+    for (let b = 0; b < n100; b++) {
+      const s0 = b * block100;
+      let sum = 0;
+      for (let i = s0; i < s0 + block100; i++) sum += kL[i] * kL[i] + kR[i] * kR[i];
+      e100[b] = sum / block100;
+    }
+
+    const absThresh = Math.pow(10, (-70 + 0.691) / 10);
+    const mEnergies = [];
+    let momentaryMax = -70, momentaryMaxSec = 0;
+    for (let b = 0; b + 4 <= n100; b++) {
+      const z = 0.25 * (e100[b] + e100[b + 1] + e100[b + 2] + e100[b + 3]);
+      mEnergies.push(z);
+      const lu = -0.691 + 10 * Math.log10(Math.max(EPS, z));
+      if (lu > momentaryMax) { momentaryMax = lu; momentaryMaxSec = Number((b * 0.1).toFixed(2)); }
+    }
+    const gated1 = mEnergies.filter((z) => z > absThresh);
+    let integratedLufs = -70;
+    if (gated1.length > 0) {
+      let s1 = 0; for (let i = 0; i < gated1.length; i++) s1 += gated1[i];
+      const mean1 = s1 / gated1.length;
+      const relThresh = mean1 * 0.1;
+      const gated2 = gated1.filter((z) => z > relThresh);
+      let mean2 = mean1;
+      if (gated2.length > 0) {
+        let s2 = 0; for (let i = 0; i < gated2.length; i++) s2 += gated2[i];
+        mean2 = s2 / gated2.length;
+      }
+      integratedLufs = -0.691 + 10 * Math.log10(Math.max(EPS, mean2));
+    }
+
+    const stLufs = [];
+    let shortTermMax = integratedLufs, shortTermMaxSec = 0;
+    if (n100 >= 30) {
+      let winSum = 0;
+      for (let b = 0; b < 30; b++) winSum += e100[b];
+      for (let b = 0; b + 30 <= n100; b++) {
+        if (b > 0) winSum += e100[b + 29] - e100[b - 1];
+        const lu = -0.691 + 10 * Math.log10(Math.max(EPS, winSum / 30));
+        if (lu > -70) {
+          stLufs.push(lu);
+          if (lu > shortTermMax) { shortTermMax = lu; shortTermMaxSec = Number((b * 0.1).toFixed(2)); }
+        }
+      }
+    }
+    let lra = 0;
+    if (stLufs.length >= 2) {
+      let stSum = 0; for (let i = 0; i < stLufs.length; i++) stSum += stLufs[i];
+      const stMean = stSum / stLufs.length;
+      const relSt = stLufs.filter((v) => v >= stMean - 20).sort((a, b) => a - b);
+      if (relSt.length >= 2) {
+        lra = Math.max(0, relSt[Math.floor(relSt.length * 0.95)] - relSt[Math.floor(relSt.length * 0.1)]);
+      }
+    }
+
+    const spec = computeFullSpectralSampled(L, rCh, sampleRate);
+    const transientPunchDb = measureTransientPunchDb(L, rCh, sampleRate);
+    const crestFactorDb = tp.samplePeakDbfs - toDb(rmsStereo);
+    const plrDb = tp.truePeakDbtp - integratedLufs;
+
+    // Objective safety verdict (strictly separated from artistic mixing advice)
+    const reasonsKo = [];
+    let verdict = 'SAFE';
+    const hasClipOverload = tp.clippingSamples > 0 || tp.samplePeakLin >= 0.999 || tp.truePeakDbtp > -0.1;
+    if (hasClipOverload) {
+      verdict = 'OVERLOAD';
+      reasonsKo.push(`전곡 출력 과부하 검출: 최대 피크 ${tp.samplePeakDbfs.toFixed(2)} dBFS (${tp.samplePeakSec.toFixed(2)}s · ${tp.samplePeakChannel}) / True Peak ${tp.truePeakDbtp.toFixed(2)} dBTP (${tp.truePeakSec.toFixed(2)}s) · 클리핑 ${tp.clippingSamples}샘플`);
+    } else if (tp.truePeakDbtp > ceilingDbtp + 0.05) {
+      verdict = 'HEADROOM_WARN';
+      reasonsKo.push(`True Peak 천장(${ceilingDbtp.toFixed(1)} dBTP) 초과: ${tp.truePeakDbtp.toFixed(2)} dBTP (${tp.truePeakSec.toFixed(2)}s · ${tp.truePeakChannel})`);
+    }
+    if (lowPhaseCorr < 0.35 || worstLowPhase < 0.0) {
+      if (verdict === 'SAFE') verdict = 'HEADROOM_WARN';
+      reasonsKo.push(`저역(<120Hz) 위상 저하 구간 감지: 최저 ${worstLowPhase.toFixed(2)} (${worstLowPhaseSec.toFixed(2)}s)`);
+    }
+    if (dcOffset > 0.005) {
+      if (verdict === 'SAFE') verdict = 'HEADROOM_WARN';
+      reasonsKo.push(`DC 오프셋 편향 감지 (${dcOffset.toFixed(4)})`);
+    }
+    if (!reasonsKo.length) {
+      reasonsKo.push(`전곡 ${(n / sampleRate).toFixed(1)}초 출력 안전: 최대 피크 ${tp.samplePeakDbfs.toFixed(2)} dBFS / TP ${tp.truePeakDbtp.toFixed(2)} dBTP · 클리핑 0샘플`);
+    }
+
+    return {
+      durationSec: Number((n / sampleRate).toFixed(3)),
+      sampleRate,
+      verdict,
+      ceilingDbtp,
+      samplePeakLin: tp.samplePeakLin,
+      samplePeakDbfs: tp.samplePeakDbfs,
+      samplePeakSec: tp.samplePeakSec,
+      samplePeakChannel: tp.samplePeakChannel,
+      truePeakLin: tp.truePeakLin,
+      truePeakDbtp: tp.truePeakDbtp,
+      truePeakSec: tp.truePeakSec,
+      truePeakChannel: tp.truePeakChannel,
+      clippingSamples: tp.clippingSamples,
+      overloadEvents: tp.overloadEvents,
+      integrated_lufs: Number(integratedLufs.toFixed(2)),
+      short_term_max_lufs: Number(shortTermMax.toFixed(2)),
+      short_term_max_sec: shortTermMaxSec,
+      momentary_max_lufs: Number(momentaryMax.toFixed(2)),
+      momentary_max_sec: momentaryMaxSec,
+      lra_lu: Number(lra.toFixed(2)),
+      plr_db: Number(plrDb.toFixed(2)),
+      crest_factor_db: Number(crestFactorDb.toFixed(2)),
+      transient_punch_db: transientPunchDb,
+      dc_offset: Number(dcOffset.toFixed(5)),
+      phase_correlation: Number(phaseCorr.toFixed(3)),
+      low_end_phase_correlation: Number(lowPhaseCorr.toFixed(3)),
+      worst_low_phase: Number(worstLowPhase.toFixed(3)),
+      worst_low_phase_sec: worstLowPhaseSec,
+      low_phase_dips: lowPhaseDips,
+      stereo_width: Number(stereoWidth.toFixed(3)),
+      mono_sum_loss_db: Number(monoLossDb.toFixed(2)),
+      band_energy_7band: spec.bands,
+      summaryKo: reasonsKo[0],
+      reasonsKo,
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // 4c. PHASE 03-B/C: Transient Punch & Equal-Loudness (LUFS-Matched) Comparison
+  // Measures percussive attack preservation (10ms attack vs 100ms sustain) and
+  // objectively evaluates before/after timbre, punch, phase, and output safety
+  // without volume bias.
+  // -------------------------------------------------------------------------
+  function measureTransientPunchDb(L, R, sr) {
+    const sampleRate = sr || 48000;
+    const n = L.length;
+    const rCh = R && R.length === n ? R : L;
+    const b10 = Math.max(32, Math.round(sampleRate * 0.01));
+    const b100 = b10 * 10;
+    if (n < b100) return 0;
+    const ratios = [];
+    for (let s0 = 0; s0 + b100 <= n; s0 += b100) {
+      let sum100 = 0;
+      let maxSubSq = 0;
+      for (let sub = 0; sub < 10; sub++) {
+        const subStart = s0 + sub * b10;
+        let subSum = 0;
+        for (let i = subStart; i < subStart + b10; i++) {
+          const m = 0.5 * (L[i] + rCh[i]);
+          subSum += m * m;
+        }
+        sum100 += subSum;
+        const subMean = subSum / b10;
+        if (subMean > maxSubSq) maxSubSq = subMean;
+      }
+      const sustainMean = sum100 / b100;
+      if (sustainMean > 4e-6) { // active frame (> -54 dBFS RMS)
+        const ratioDb = 10 * Math.log10(Math.max(EPS, maxSubSq) / Math.max(EPS, sustainMean));
+        ratios.push(Math.max(0, ratioDb));
+      }
+    }
+    if (!ratios.length) return 0;
+    ratios.sort((a, b) => a - b);
+    const p80 = ratios[Math.min(ratios.length - 1, Math.floor(ratios.length * 0.8))];
+    return Number(p80.toFixed(2));
+  }
+
+  function compareBeforeAfterMatched(beforeM, afterM, opts) {
+    const o = opts || {};
+    const ceiling = o.ceilingDbtp !== undefined ? o.ceilingDbtp : -1.0;
+    const bLufs = Number(beforeM?.integrated_lufs ?? -70);
+    const aLufs = Number(afterM?.integrated_lufs ?? -70);
+    const lufsDeltaDb = (bLufs > -68 && aLufs > -68) ? Number((aLufs - bLufs).toFixed(2)) : 0;
+    const matchGainDb = Number(Math.max(-12, Math.min(12, -lufsDeltaDb)).toFixed(2));
+
+    const bTp = Number(beforeM?.true_peak_dbtp ?? beforeM?.truePeakDbtp ?? -99);
+    const aTp = Number(afterM?.true_peak_dbtp ?? afterM?.truePeakDbtp ?? -99);
+    const bClip = Number(beforeM?.clipping_count ?? beforeM?.clippingSamples ?? 0);
+    const aClip = Number(afterM?.clipping_count ?? afterM?.clippingSamples ?? 0);
+    const bPunch = Number(beforeM?.transient_punch_db ?? 0);
+    const aPunch = Number(afterM?.transient_punch_db ?? 0);
+    const punchDelta = Number((aPunch - bPunch).toFixed(2));
+    const bCrest = Number(beforeM?.crest_factor_db ?? 0);
+    const aCrest = Number(afterM?.crest_factor_db ?? 0);
+    const crestDelta = Number((aCrest - bCrest).toFixed(2));
+    const bLowPhase = Number(beforeM?.low_end_phase_correlation ?? 1);
+    const aLowPhase = Number(afterM?.low_end_phase_correlation ?? 1);
+    const lowPhaseDelta = Number((aLowPhase - bLowPhase).toFixed(3));
+    const bPhase = Number(beforeM?.phase_correlation ?? 1);
+    const aPhase = Number(afterM?.phase_correlation ?? 1);
+
+    // Loudness-normalized 7-band tonal shift (separates real EQ coloration from pure level change)
+    const bBands = beforeM?.band_energy_7band || {};
+    const aBands = afterM?.band_energy_7band || {};
+    const bandDeltas7 = {};
+    let maxToneShiftDb = 0;
+    for (let i = 0; i < SEVEN_BANDS.length; i++) {
+      const k = SEVEN_BANDS[i].id;
+      const bv = Number(bBands[k]?.dbfs ?? -120);
+      const av = Number(aBands[k]?.dbfs ?? -120);
+      const rawDelta = Number((av - bv).toFixed(2));
+      const matchedDelta = Number((av + matchGainDb - bv).toFixed(2));
+      bandDeltas7[k] = { before: bv, after: av, rawDeltaDb: rawDelta, matchedDeltaDb: matchedDelta };
+      if (bv > -52 && av > -52 && Math.abs(matchedDelta) > maxToneShiftDb) {
+        maxToneShiftDb = Number(Math.abs(matchedDelta).toFixed(2));
+      }
+    }
+
+    const preservedPunch = bPunch < 1.2 || punchDelta >= -1.8;
+    const preservedDynamics = bCrest < 3.0 || crestDelta >= -2.8;
+    const preservedTone = maxToneShiftDb <= 4.5;
+    const lowPhaseOk = !(bLowPhase > 0.45 && lowPhaseDelta < -0.18);
+    const afterVerdict = afterM?.verdict || (aClip > 0 || aTp > -0.1 ? 'OVERLOAD' : (aTp > ceiling + 0.05 ? 'HEADROOM_WARN' : 'SAFE'));
+    const beforeVerdict = beforeM?.verdict || (bClip > 0 || bTp > -0.1 ? 'OVERLOAD' : (bTp > ceiling + 0.05 ? 'HEADROOM_WARN' : 'SAFE'));
+    const safetyPassed = aClip === 0 && aTp <= ceiling + 0.05 && afterVerdict !== 'OVERLOAD';
+
+    const regressionReasonsKo = [];
+    if (aClip > bClip) regressionReasonsKo.push(`클리핑 증가 (${bClip} → ${aClip}샘플)`);
+    if (afterVerdict === 'OVERLOAD' && beforeVerdict !== 'OVERLOAD') regressionReasonsKo.push(`전곡 과부하 신규 발생 (TP ${aTp} dBTP)`);
+    if (aTp > ceiling + 0.05 && aTp > bTp + 0.25) regressionReasonsKo.push(`True Peak 상승 (${bTp} → ${aTp} dBTP)`);
+    if (!preservedPunch) regressionReasonsKo.push(`타격감(트랜지언트 펀치) 저하 (${punchDelta} dB)`);
+    if (!preservedDynamics) regressionReasonsKo.push(`다이내믹스(Crest) 과도 손실 (${crestDelta} dB)`);
+    if (!lowPhaseOk) regressionReasonsKo.push(`저역 위상 악화 (${bLowPhase} → ${aLowPhase})`);
+    const regressed = regressionReasonsKo.length > 0;
+
+    let verdictKo = '동음량 기준 원음·타격감·출력 안전 검증 통과';
+    if (regressed) {
+      verdictKo = '품질 저하 감지 — ' + regressionReasonsKo.join(', ');
+    } else if (!safetyPassed) {
+      verdictKo = `출력 헤드룸 확인 필요 (TP ${aTp} dBTP · Clip ${aClip})`;
+    } else if (maxToneShiftDb <= 0.4 && Math.abs(punchDelta) <= 0.4) {
+      verdictKo = '원곡 음색·타격감 거의 무손실 유지';
+    }
+
+    return {
+      beforeLufs: bLufs,
+      afterLufs: aLufs,
+      lufsDeltaDb,
+      matchGainDb,
+      beforeTp: bTp,
+      afterTp: aTp,
+      tpDeltaDb: Number((aTp - bTp).toFixed(2)),
+      beforeClip: bClip,
+      afterClip: aClip,
+      beforePunch: bPunch,
+      afterPunch: aPunch,
+      transientPunchDeltaDb: punchDelta,
+      beforeCrest: bCrest,
+      afterCrest: aCrest,
+      crestDeltaDb: crestDelta,
+      beforePhase: bPhase,
+      afterPhase: aPhase,
+      beforeLowPhase: bLowPhase,
+      afterLowPhase: aLowPhase,
+      lowPhaseDelta,
+      maxToneShiftDb,
+      bandDeltas7,
+      preservedPunch,
+      preservedDynamics,
+      preservedTone,
+      lowPhaseOk,
+      safetyPassed,
+      regressed,
+      regressionReasonsKo,
+      verdictKo,
+    };
+  }
+
   root.MS_METRICS_CORE = {
     SEVEN_BANDS,
     designKWeightStage1,
@@ -705,6 +1233,10 @@
     applyBiquad,
     analyzeStereoBuffer,
     measureTruePeakLinear,
+    measureTruePeakDetailed,
+    measureTransientPunchDb,
+    compareBeforeAfterMatched,
+    scanFullOutputSafety,
     applyDspPatch,
     synthMix,
     runVerificationSuite,

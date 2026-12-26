@@ -33,6 +33,8 @@
 
   const rec = {
     recording: false,
+    countingIn: false,
+    countInTimer: 0,
     stream: null,
     srcNode: null,
     capNode: null,
@@ -43,12 +45,119 @@
     chunksR: [],
     totalFrames: 0,
     startSec: 0,
+    captureStartCtxTime: 0,
     deviceId: '',
     monitorOn: false,
     latencyMs: 32,
+    countInBars: 0,
     inputLevel: 0,
     takeCount: 0,
   };
+
+  // PHASE 04-B2: Pure deterministic recording alignment & loopback calibration helpers
+  function estimateContextLatencyMs(ctx) {
+    if (!ctx) return 32;
+    const sr = ctx.sampleRate || 48000;
+    const base = Number.isFinite(ctx.baseLatency) ? ctx.baseLatency : 0.012;
+    const out = Number.isFinite(ctx.outputLatency) ? ctx.outputLatency : 0.015;
+    const quantum = 128 / sr;
+    return Number(Math.max(0, Math.min(250, (base + out + quantum) * 1000)).toFixed(1));
+  }
+
+  function calibrateLoopbackOffset(recordedMono, referencePulseSample, sr) {
+    const sampleRate = sr || 48000;
+    if (!recordedMono || !recordedMono.length) {
+      return { ok: false, offsetSamples: 0, offsetMs: 0, detectedSample: -1, confidence: 0 };
+    }
+    const n = recordedMono.length;
+    const startSearch = Math.max(0, Math.floor(referencePulseSample || 0));
+    let sq = 0;
+    for (let i = 0; i < n; i++) sq += recordedMono[i] * recordedMono[i];
+    const rms = Math.sqrt(sq / Math.max(1, n));
+    let bestIdx = startSearch, bestVal = 0;
+    for (let i = startSearch; i < n; i++) {
+      const a = Math.abs(recordedMono[i]);
+      if (a > bestVal) { bestVal = a; bestIdx = i; }
+    }
+    const snr = bestVal / Math.max(1e-9, rms);
+    if (bestVal < 0.01 || snr < 4.0) {
+      return { ok: false, offsetSamples: 0, offsetMs: 0, detectedSample: -1, confidence: Number(snr.toFixed(2)) };
+    }
+    const offsetSamples = Math.max(0, bestIdx - startSearch);
+    const offsetMs = Number(((offsetSamples / sampleRate) * 1000).toFixed(2));
+    return {
+      ok: true,
+      offsetSamples,
+      offsetMs,
+      detectedSample: bestIdx,
+      confidence: Number(snr.toFixed(2)),
+    };
+  }
+
+  function alignRecordedTake(chunksL, chunksR, sr, compMs) {
+    const sampleRate = sr || 48000;
+    let total = 0;
+    for (let i = 0; i < chunksL.length; i++) total += chunksL[i].length;
+    if (total <= 0) return { outL: new Float32Array(0), outR: new Float32Array(0), trimmedFrames: 0, compMs: 0 };
+
+    const rawShift = Math.round(((compMs || 0) / 1000) * sampleRate);
+    // Positive latency -> trim leading latency frames; Negative advance -> prepend exact silence
+    if (rawShift < 0) {
+      const pad = Math.min(Math.round(sampleRate * 0.25), -rawShift);
+      const outL = new Float32Array(total + pad);
+      const outR = new Float32Array(total + pad);
+      let wp = pad;
+      for (let ci = 0; ci < chunksL.length; ci++) {
+        const cL = chunksL[ci], cR = chunksR[ci] || cL;
+        outL.set(cL, wp);
+        outR.set(cR, wp);
+        wp += cL.length;
+      }
+      return { outL, outR, trimmedFrames: -pad, compMs: Number(((-pad / sampleRate) * 1000).toFixed(2)) };
+    }
+
+    const compFrames = Math.min(Math.max(0, total - 256), rawShift);
+    const outLen = Math.max(1, total - compFrames);
+    const outL = new Float32Array(outLen);
+    const outR = new Float32Array(outLen);
+    let readPos = 0, writePos = 0;
+    for (let ci = 0; ci < chunksL.length; ci++) {
+      const cL = chunksL[ci], cR = chunksR[ci] || cL;
+      const len = cL.length;
+      if (readPos + len <= compFrames) {
+        readPos += len;
+        continue;
+      }
+      const startInChunk = Math.max(0, compFrames - readPos);
+      const avail = Math.min(len - startInChunk, outLen - writePos);
+      if (avail > 0) {
+        outL.set(cL.subarray(startInChunk, startInChunk + avail), writePos);
+        outR.set(cR.subarray(startInChunk, startInChunk + avail), writePos);
+        writePos += avail;
+      }
+      readPos += len;
+      if (writePos >= outLen) break;
+    }
+    return { outL, outR, trimmedFrames: compFrames, compMs: Number(((compFrames / sampleRate) * 1000).toFixed(2)) };
+  }
+
+  function scheduleCountInClicks(ctx, bars, bpm) {
+    const beatSec = 60 / Math.max(30, Math.min(260, bpm || 120));
+    const totalBeats = Math.max(0, Math.round(bars * 4));
+    const startCtx = ctx.currentTime + 0.04;
+    for (let b = 0; b < totalBeats; b++) {
+      const t = startCtx + b * beatSec;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.frequency.value = (b % 4 === 0) ? 1280 : 880;
+      g.gain.setValueAtTime(0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.05);
+    }
+    return { startCtx, endCtx: startCtx + totalBeats * beatSec, beatSec, totalBeats };
+  }
 
   async function populateInputDevices() {
     const sel = $('selRecDevice');
@@ -115,7 +224,7 @@
   }
 
   async function startRecording() {
-    if (rec.recording) return;
+    if (rec.recording || rec.countingIn) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       QA.showToast('이 환경에서는 마이크 녹음 API를 사용할 수 없어요.');
       return;
@@ -139,6 +248,37 @@
     }
 
     await populateInputDevices();
+
+    // Sample-accurate hardware Web Audio metronome count-in before arming capture
+    if (rec.countInBars > 0) {
+      rec.countingIn = true;
+      const plan = scheduleCountInClicks(ctx, rec.countInBars, engine.bpm);
+      const st = $('recStatusText');
+      let beatLeft = plan.totalBeats;
+      if (st) st.textContent = `예비박 ${beatLeft}...`;
+      QA.showToast(`메트로놈 예비박 ${rec.countInBars}마디 (${plan.totalBeats}박) 후 녹음을 시작해요.`);
+      await new Promise((resolve) => {
+        const tick = () => {
+          if (!rec.countingIn) { resolve(); return; }
+          const rem = plan.endCtx - ctx.currentTime;
+          if (rem <= 0.008) { resolve(); return; }
+          const curBeat = Math.max(1, Math.ceil(rem / plan.beatSec));
+          if (curBeat !== beatLeft) {
+            beatLeft = curBeat;
+            if (st) st.textContent = `예비박 ${beatLeft}...`;
+          }
+          rec.countInTimer = setTimeout(tick, Math.min(40, Math.max(4, rem * 500)));
+        };
+        tick();
+      });
+      if (!rec.countingIn) {
+        stream.getTracks().forEach((tr) => { try { tr.stop(); } catch (_) {} });
+        updateRecUi();
+        return;
+      }
+      rec.countingIn = false;
+    }
+
     rec.stream = stream;
     rec.chunksL = [];
     rec.chunksR = [];
@@ -191,67 +331,34 @@
     rec.capNode = cap;
     rec.monGain = mon;
     rec.silentSink = sink;
+    rec.captureStartCtxTime = ctx.currentTime;
     rec.recording = true;
     engine.recording = true;
 
     // Overdub: start backing tracks from playhead if any tracks exist
     if (engine.tracks.length && !engine.playing) {
-      engine.play();
+      await engine.play();
     }
     updateRecUi();
     QA.showToast('● 실시간 무손실 PCM 녹음 시작! (정지: ● 버튼 또는 Space)');
   }
 
-  async function stopRecording() {
-    if (!rec.recording) return;
-    rec.recording = false;
-    engine.recording = false;
-    cleanupAudioNodes();
-    if (engine.playing) {
-      engine.pause();
-      engine.onTransportEnd?.();
+  async function commitTakeBuffers(chunksL, chunksR, opts) {
+    const o = opts || {};
+    const sr = o.sampleRate || engine.sampleRate || 48000;
+    const compMs = o.compMs !== undefined ? o.compMs : rec.latencyMs;
+    const startSec = o.startSec !== undefined ? o.startSec : rec.startSec;
+    const aligned = alignRecordedTake(chunksL, chunksR, sr, compMs);
+    if (aligned.outL.length < Math.floor(sr * 0.15)) {
+      return null;
     }
-    updateRecUi();
-
-    const sr = engine.sampleRate || 48000;
-    const total = rec.totalFrames;
-    if (total < Math.floor(sr * 0.15)) {
-      QA.showToast('녹음 길이가 너무 짧아 저장하지 않았어요.');
-      return;
-    }
-
-    // Trim latency compensation frames from start so vocal aligns tightly to backing beat
-    const compFrames = Math.min(Math.floor(total * 0.25), Math.max(0, Math.round((rec.latencyMs / 1000) * sr)));
-    const outLen = Math.max(256, total - compFrames);
-    const outL = new Float32Array(outLen);
-    const outR = new Float32Array(outLen);
-
-    let readPos = 0, writePos = 0;
-    for (let ci = 0; ci < rec.chunksL.length; ci++) {
-      const cL = rec.chunksL[ci], cR = rec.chunksR[ci];
-      const len = cL.length;
-      if (readPos + len <= compFrames) {
-        readPos += len;
-        continue;
-      }
-      const startInChunk = Math.max(0, compFrames - readPos);
-      const avail = Math.min(len - startInChunk, outLen - writePos);
-      if (avail > 0) {
-        outL.set(cL.subarray(startInChunk, startInChunk + avail), writePos);
-        outR.set(cR.subarray(startInChunk, startInChunk + avail), writePos);
-        writePos += avail;
-      }
-      readPos += len;
-      if (writePos >= outLen) break;
-    }
-
     rec.takeCount++;
-    const recDur = outLen / sr;
+    const recDur = aligned.outL.length / sr;
     const armed = engine.tracks.find((t) => t.arm);
-    const name = armed ? `${armed.name} Take ${rec.takeCount}` : `Audio Rec ${rec.takeCount}`;
+    const name = o.name || (armed ? `${armed.name} Take ${rec.takeCount}` : `Audio Rec ${rec.takeCount}`);
     const id = 'rec_' + Date.now();
     if (engine.historyIdx < 0) engine.pushHistory('Empty');
-    engine.tracks.push({
+    const trk = {
       id,
       name: name.slice(0, 22),
       role: armed ? armed.role : 'vocal',
@@ -278,12 +385,12 @@
       auxDelay: 0.0,
       bus: 'Master',
       inserts: [],
-      buffers: [outL, outR],
+      buffers: [aligned.outL, aligned.outR],
       frozen: false,
       frozenBuffers: null,
       clips: [{
         id: 'clp_' + id,
-        start: Number(rec.startSec.toFixed(3)),
+        start: Number(startSec.toFixed(3)),
         offset: 0,
         duration: recDur,
         fadeIn: 0.008,
@@ -296,16 +403,50 @@
       }],
       vuLevel: 0,
       vuPeak: 0,
-    });
+    };
+    engine.tracks.push(trk);
     engine.selectedTrackId = id;
-    engine.duration = Math.max(engine.duration || 0, rec.startSec + recDur);
+    engine.duration = Math.max(engine.duration || 0, startSec + recDur);
     engine.pushHistory('Audio Recording: ' + name);
-    await QA.prepareWaveCache();
-    QA.renderTrackHeaders();
-    QA.renderMixer();
-    QA.renderInspector();
-    QA.refreshAllDiagnostics();
-    QA.showToast(`● 녹음 완료: '${name}' (${recDur.toFixed(1)}초 · 레이턴시 ${rec.latencyMs}ms 보정)`);
+    if (!o.silentUi) {
+      await QA.prepareWaveCache();
+      QA.renderTrackHeaders();
+      QA.renderMixer();
+      QA.renderInspector();
+      QA.refreshAllDiagnostics();
+    }
+    return { track: trk, recDur, aligned };
+  }
+
+  async function stopRecording() {
+    if (rec.countingIn) {
+      rec.countingIn = false;
+      clearTimeout(rec.countInTimer);
+      updateRecUi();
+      QA.showToast('예비박 녹음을 취소했어요.');
+      return;
+    }
+    if (!rec.recording) return;
+    rec.recording = false;
+    engine.recording = false;
+    // Account for PDC scheduling lead between captureStartCtxTime and actual downbeat playStartCtxTime
+    const leadDeltaMs = (engine.playing && engine.playStartCtxTime > rec.captureStartCtxTime)
+      ? Math.min(120, Math.max(0, (engine.playStartCtxTime - rec.captureStartCtxTime) * 1000))
+      : 0;
+    const effectiveCompMs = Number((rec.latencyMs + leadDeltaMs).toFixed(2));
+    cleanupAudioNodes();
+    if (engine.playing) {
+      engine.pause();
+      engine.onTransportEnd?.();
+    }
+    updateRecUi();
+
+    const committed = await commitTakeBuffers(rec.chunksL, rec.chunksR, { compMs: effectiveCompMs, startSec: rec.startSec });
+    if (!committed) {
+      QA.showToast('녹음 길이가 너무 짧아 저장하지 않았어요.');
+      return;
+    }
+    QA.showToast(`● 녹음 완료: '${committed.track.name}' (${committed.recDur.toFixed(1)}초 · 총 ${effectiveCompMs}ms 지연 보정)`);
   }
 
   // Bind Transport Record Button & Input Popover Controls
@@ -342,7 +483,21 @@
   }
   if ($('numRecLatency')) {
     $('numRecLatency').onchange = (e) => {
-      rec.latencyMs = Math.max(0, Math.min(250, parseInt(e.target.value, 10) || 0));
+      rec.latencyMs = Math.max(-150, Math.min(250, parseFloat(e.target.value) || 0));
+    };
+  }
+  if ($('selRecCountIn')) {
+    $('selRecCountIn').onchange = (e) => {
+      rec.countInBars = Math.max(0, Math.min(2, parseInt(e.target.value, 10) || 0));
+    };
+  }
+  if ($('btnRecAutoLatency')) {
+    $('btnRecAutoLatency').onclick = () => {
+      const ctx = engine.ensureContext();
+      const est = estimateContextLatencyMs(ctx);
+      rec.latencyMs = est;
+      if ($('numRecLatency')) $('numRecLatency').value = String(est);
+      QA.showToast(`오디오 장치 왕복 지연 자동 추정: ${est} ms 적용`);
     };
   }
 
@@ -350,14 +505,25 @@
   const origStop = $('btnStop')?.onclick;
   if ($('btnStop')) {
     $('btnStop').addEventListener('click', () => {
-      if (rec.recording) stopRecording();
+      if (rec.recording || rec.countingIn) stopRecording();
     });
   }
 
   window.MS_RECORDER = {
     start: startRecording,
     stop: stopRecording,
-    isRecording: () => rec.recording,
+    isRecording: () => rec.recording || rec.countingIn,
     populateInputDevices,
+    estimateContextLatencyMs,
+    calibrateLoopbackOffset,
+    alignRecordedTake,
+    commitTakeBuffers,
+    getConfig: () => ({ latencyMs: rec.latencyMs, countInBars: rec.countInBars, monitorOn: rec.monitorOn, deviceId: rec.deviceId }),
+    setConfig: (c) => {
+      if (!c) return;
+      if (c.latencyMs !== undefined) rec.latencyMs = Math.max(-150, Math.min(250, Number(c.latencyMs) || 0));
+      if (c.countInBars !== undefined) rec.countInBars = Math.max(0, Math.min(2, Number(c.countInBars) || 0));
+      if (c.monitorOn !== undefined) rec.monitorOn = !!c.monitorOn;
+    },
   };
 })();

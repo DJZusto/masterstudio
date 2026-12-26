@@ -18,8 +18,16 @@
   const { engine, ui } = QA;
   const $ = (id) => document.getElementById(id);
 
+  const AUTO_META = {
+    volume: { label: '볼륨', color: '#38d9c8', min: -48, max: 6, fmt: (v) => (v >= 0 ? '+' : '') + v.toFixed(1) + 'dB' },
+    pan: { label: '패닝', color: '#c48bff', min: -1, max: 1, fmt: (v) => Math.abs(v) < 0.02 ? 'C' : (v < 0 ? 'L' + Math.round(-v * 100) : 'R' + Math.round(v * 100)) },
+    auxReverb: { label: '리버브', color: '#60a5fa', min: 0, max: 1, fmt: (v) => Math.round(v * 100) + '%' },
+    auxDelay: { label: '딜레이', color: '#f59e0b', min: 0, max: 1, fmt: (v) => Math.round(v * 100) + '%' },
+  };
+
   const me = {
     tool: 'select',      // select | range | razor | gain
+    autoLane: 'off',     // off | volume | pan | auxReverb | auxDelay
     zeroCross: true,
     waveAmp: 1.0,        // 1, 1.5, 2, 3, 4 visual vertical zoom
     waveView: 'stereo',  // stereo (Auto L/R) | spectral (3-band frequency tint) | mono (Combined full-height)
@@ -31,6 +39,30 @@
     microScrollSec: 0,
     drag: null,
   };
+
+  function autoValToY(lane, val, trackY, th) {
+    const m = AUTO_META[lane];
+    if (!m) return trackY + th * 0.5;
+    const norm = Math.max(0, Math.min(1, (val - m.min) / (m.max - m.min)));
+    return trackY + th - 7 - norm * Math.max(10, th - 26);
+  }
+
+  function yToAutoVal(lane, y, trackY, th) {
+    const m = AUTO_META[lane];
+    if (!m) return 0;
+    const norm = 1 - Math.max(0, Math.min(1, (y - (trackY + 19)) / Math.max(10, th - 26)));
+    return m.min + norm * (m.max - m.min);
+  }
+
+  function setAutoLane(lane) {
+    me.autoLane = AUTO_META[lane] ? lane : 'off';
+    const sel = $('selAutoLane');
+    if (sel) {
+      sel.value = me.autoLane;
+      sel.classList.toggle('active', me.autoLane !== 'off');
+    }
+    updateHud();
+  }
 
   function getSnapStepSec() {
     const val = $('selSnapGrid') ? $('selSnapGrid').value : '8';
@@ -65,8 +97,15 @@
     const rngTxt = me.selRange
       ? ` · 선택 Δ${((me.selRange.end - me.selRange.start) * 1000).toFixed(1)}ms`
       : '';
+    const autoTxt = me.autoLane !== 'off' && AUTO_META[me.autoLane]
+      ? ` · 오토[${AUTO_META[me.autoLane].label}]`
+      : '';
     if (hud) {
-      hud.textContent = `도구: ${names[me.tool]} · ${me.hoverSec.toFixed(3)}s${rngTxt} · ZC ${me.zeroCross ? 'ON' : 'OFF'}`;
+      hud.textContent = `도구: ${names[me.tool]} · ${me.hoverSec.toFixed(3)}s${rngTxt}${autoTxt} · ZC ${me.zeroCross ? 'ON' : 'OFF'}`;
+    }
+    const selTrk = engine.getTrack(engine.selectedTrackId);
+    if ($('btnAutoClear')) {
+      $('btnAutoClear').disabled = !(me.autoLane !== 'off' && selTrk && engine.hasTrackAutomation(selTrk, me.autoLane));
     }
     const hasRng = !!(me.selRange && me.selRange.end - me.selRange.start > 0.005);
     if ($('btnRangeSilence')) $('btnRangeSilence').disabled = !hasRng;
@@ -90,6 +129,12 @@
       if ($('btnMicroPhase')) $('btnMicroPhase').classList.toggle('active', !!c.invertPhase);
       if ($('btnMicroReverse')) $('btnMicroReverse').classList.toggle('active', !!c.reversed);
       if ($('btnMiFadeCurve')) $('btnMiFadeCurve').textContent = '커브: ' + (c.fadeCurve === 'lin' ? 'Linear' : 'S-Curve');
+      const pSt = Number(c.pitchSemitones || 0);
+      const tSt = Number(c.timeStretch || 1.0);
+      if ($('rngClipPitch') && document.activeElement !== $('rngClipPitch')) $('rngClipPitch').value = String(pSt);
+      if ($('valClipPitch')) $('valClipPitch').textContent = (pSt > 0 ? '+' : '') + pSt.toFixed(1) + ' st';
+      if ($('rngClipStretch') && document.activeElement !== $('rngClipStretch')) $('rngClipStretch').value = String(tSt);
+      if ($('valClipStretch')) $('valClipStretch').textContent = tSt.toFixed(2) + '×';
     }
   }
 
@@ -561,7 +606,9 @@
         // Crisp White Title inside Colored Region Header
         ctx.fillStyle = '#ffffff';
         ctx.font = `600 ${(10 * uiScale).toFixed(1)}px -apple-system, BlinkMacSystemFont, sans-serif`;
-        const tags = (c.invertPhase ? ' Ø' : '') + (c.reversed ? ' ⇄' : '') + (c.gainDb ? ` ${(c.gainDb > 0 ? '+' : '') + c.gainDb}dB` : '');
+        const pTag = Math.abs(c.pitchSemitones || 0) > 0.05 ? ` ${(c.pitchSemitones > 0 ? '+' : '') + Number(c.pitchSemitones).toFixed(1)}st` : '';
+        const sTag = Math.abs((c.timeStretch || 1) - 1) > 0.01 ? ` ${Number(c.timeStretch).toFixed(2)}×` : '';
+        const tags = (c.invertPhase ? ' Ø' : '') + (c.reversed ? ' ⇄' : '') + (c.gainDb ? ` ${(c.gainDb > 0 ? '+' : '') + c.gainDb}dB` : '') + pTag + sTag;
         ctx.fillText(t.name + tags, cx + 7, ry + hdrH * 0.72);
 
         // High-Res Adaptive Waveform
@@ -636,6 +683,64 @@
         ctx.font = 'bold 9px monospace';
         ctx.fillText(`XF ${Math.round(xf.dur * 1000)}ms`, x0 + 3, y + 27);
       }
+
+      // PHASE 05: Track Automation Lane Overlay (Volume / Pan / AUX Reverb / AUX Delay)
+      if (me.autoLane !== 'off' && AUTO_META[me.autoLane]) {
+        const lane = me.autoLane;
+        const meta = AUTO_META[lane];
+        const pts = (t.automation && Array.isArray(t.automation[lane])) ? t.automation[lane] : [];
+        const isSel = t.id === engine.selectedTrackId;
+        ctx.save();
+        ctx.fillStyle = isSel ? 'rgba(9, 13, 20, 0.42)' : 'rgba(9, 13, 20, 0.24)';
+        ctx.fillRect(0, y + 17, w, th - 19);
+        // Reference baseline (0 dB / Center / 0%)
+        const refVal = lane === 'volume' ? 0 : (lane === 'pan' ? 0 : 0.25);
+        const refY = autoValToY(lane, refVal, y, th);
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, refY); ctx.lineTo(w, refY); ctx.stroke();
+        ctx.setLineDash([]);
+
+        const baseVal = engine.evalTrackAutomation(t, lane, 0);
+        const endVal = engine.evalTrackAutomation(t, lane, Math.max(0.1, engine.duration));
+        ctx.strokeStyle = meta.color;
+        ctx.globalAlpha = isSel ? 0.96 : 0.52;
+        ctx.lineWidth = isSel ? 2.0 : 1.3;
+        ctx.beginPath();
+        if (pts.length === 0) {
+          const ly = autoValToY(lane, baseVal, y, th);
+          ctx.moveTo(0, ly); ctx.lineTo(w, ly);
+        } else {
+          ctx.moveTo(0, autoValToY(lane, baseVal, y, th));
+          for (const p of pts) {
+            ctx.lineTo((p.time - startSec) * ui.pxPerSec, autoValToY(lane, p.value, y, th));
+          }
+          ctx.lineTo(w, autoValToY(lane, endVal, y, th));
+        }
+        ctx.stroke();
+
+        // Breakpoint handles
+        for (const p of pts) {
+          const nx = (p.time - startSec) * ui.pxPerSec;
+          if (nx < -12 || nx > w + 12) continue;
+          const ny = autoValToY(lane, p.value, y, th);
+          ctx.fillStyle = meta.color;
+          ctx.beginPath(); ctx.arc(nx, ny, isSel ? 4.4 : 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#0c0f14'; ctx.lineWidth = 1.2; ctx.stroke();
+          if (isSel) {
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '600 9px ui-monospace, monospace';
+            ctx.fillText(meta.fmt(p.value), nx + 6, Math.max(y + 26, ny - 5));
+          }
+        }
+        if (isSel) {
+          ctx.fillStyle = meta.color;
+          ctx.font = '700 9px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.fillText(`AUTO · ${meta.label} (${pts.length})`, 8, y + th - 6);
+        }
+        ctx.restore();
+      }
     }
 
     // End Track Lanes Clip Mask & Offscreen Static Layer
@@ -665,14 +770,16 @@
     let trkSig = `${ui.waveMipmaps ? ui.waveMipmaps.size : 0}|`;
     for (let i = 0; i < engine.tracks.length; i++) {
       const tr = engine.tracks[i];
-      trkSig += `${tr.id}:${tr.name}:${tr.mute ? 1 : 0}:${tr.color}:${tr.clips.length}`;
+      const ap = (me.autoLane !== 'off' && tr.automation && Array.isArray(tr.automation[me.autoLane])) ? tr.automation[me.autoLane] : null;
+      const autoSig = ap ? ap.map((p) => `${p.time}:${p.value}`).join(',') : '';
+      trkSig += `${tr.id}:${tr.name}:${tr.mute ? 1 : 0}:${tr.color}:${tr.clips.length}:A[${autoSig}]`;
       for (let j = 0; j < tr.clips.length; j++) {
         const cl = tr.clips[j];
-        trkSig += `[${cl.start.toFixed(2)},${cl.duration.toFixed(2)},${cl.gainDb || 0},${(cl.fadeIn || 0).toFixed(2)},${(cl.fadeOut || 0).toFixed(2)},${cl.invertPhase ? 1 : 0},${cl.reversed ? 1 : 0},${cl.gainPoints ? cl.gainPoints.length : 0}]`;
+        trkSig += `[${cl.start.toFixed(2)},${cl.duration.toFixed(2)},${cl.gainDb || 0},${(cl.fadeIn || 0).toFixed(2)},${(cl.fadeOut || 0).toFixed(2)},${cl.invertPhase ? 1 : 0},${cl.reversed ? 1 : 0},${cl.pitchSemitones || 0},${cl.timeStretch || 1},${cl.gainPoints ? cl.gainPoints.length : 0}]`;
       }
       trkSig += ';';
     }
-    const staticKey = `${w}|${h}|${dpr}|${startSec.toFixed(3)}|${scrollY}|${ui.pxPerSec.toFixed(2)}|${ui.trackHeight}|${engine.selectedTrackId}|${me.waveAmp}|${me.waveView}|${engine.loop ? 1 : 0}|${engine.bpm}|${engine.duration.toFixed(2)}|${me.tool === 'gain' ? 1 : 0}|${trkSig}`;
+    const staticKey = `${w}|${h}|${dpr}|${startSec.toFixed(3)}|${scrollY}|${ui.pxPerSec.toFixed(2)}|${ui.trackHeight}|${engine.selectedTrackId}|${me.waveAmp}|${me.waveView}|${me.autoLane}|${engine.loop ? 1 : 0}|${engine.bpm}|${engine.duration.toFixed(2)}|${me.tool === 'gain' ? 1 : 0}|${trkSig}`;
     const rangeKey = me.selRange ? `${me.selRange.start.toFixed(3)}:${me.selRange.end.toFixed(3)}` : '';
     const hoverKey = me.tool === 'razor' ? Math.round(me.hoverX) : -1;
     const frameKey = `${staticKey}|${cur.toFixed(2)}|${rangeKey}|${hoverKey}|${engine.playing ? 1 : 0}`;
@@ -889,6 +996,17 @@
     const track = engine.tracks[idx];
     if (!track) return { kind: 'empty', sec };
     const trackY = rulerH + idx * ui.trackHeight - scrollY;
+    if (me.autoLane !== 'off' && AUTO_META[me.autoLane]) {
+      const pts = (track.automation && Array.isArray(track.automation[me.autoLane])) ? track.automation[me.autoLane] : [];
+      for (let pi = 0; pi < pts.length; pi++) {
+        const nx = (pts[pi].time - ui.scrollSec) * ui.pxPerSec;
+        const ny = autoValToY(me.autoLane, pts[pi].value, trackY, ui.trackHeight);
+        if (Math.hypot(x - nx, y - ny) < 11) {
+          return { kind: 'auto_node', track, lane: me.autoLane, ptIdx: pi, trackY, sec };
+        }
+      }
+      if (y >= trackY + 16) return { kind: 'auto_lane', track, lane: me.autoLane, trackY, sec };
+    }
     for (let ci = track.clips.length - 1; ci >= 0; ci--) {
       const c = track.clips[ci];
       const cx = (c.start - ui.scrollSec) * ui.pxPerSec;
@@ -936,6 +1054,24 @@
 
       if (hit.kind === 'ruler') {
         engine.seek(snapSec(hit.sec));
+        return;
+      }
+
+      // TRACK AUTOMATION LANE EDITING (Click add / Drag breakpoint / DblClick delete)
+      if (hit.kind === 'auto_node' || hit.kind === 'auto_lane') {
+        const lane = hit.lane;
+        const t = hit.track;
+        let ptIdx = hit.ptIdx;
+        if (ptIdx === undefined) {
+          const val = yToAutoVal(lane, y, hit.trackY, ui.trackHeight);
+          const tSec = snapSec(hit.sec);
+          const pts = engine.setTrackAutomationPoint(t.id, lane, tSec, val, true);
+          ptIdx = pts ? pts.findIndex((p) => Math.abs(p.time - tSec) < 0.03) : -1;
+        }
+        if (ptIdx >= 0 && t.automation && t.automation[lane] && t.automation[lane][ptIdx]) {
+          me.drag = { type: 'auto_node', track: t, lane, pt: t.automation[lane][ptIdx], trackY: hit.trackY };
+          updateHud();
+        }
         return;
       }
 
@@ -994,6 +1130,13 @@
     canvas.addEventListener('dblclick', (e) => {
       const rect = canvas.getBoundingClientRect();
       const hit = hitTestTimeline(e.clientX - rect.left, e.clientY - rect.top);
+      if (hit.kind === 'auto_node') {
+        engine.removeTrackAutomationPoint(hit.track.id, hit.lane, hit.ptIdx);
+        updateHud();
+        QA.refreshAllDiagnostics();
+        QA.showToast('트랙 오토메이션 포인트를 삭제했어요.');
+        return;
+      }
       if (hit.kind === 'gain_node') {
         hit.clip.gainPoints.splice(hit.ptIdx, 1);
         engine.pushHistory('Delete Gain Point');
@@ -1046,6 +1189,14 @@
         d.clip.fadeIn = Math.max(0.002, Math.min(d.clip.duration * 0.45, curSec - d.clip.start));
       } else if (d.type === 'fade_out') {
         d.clip.fadeOut = Math.max(0.002, Math.min(d.clip.duration * 0.45, (d.clip.start + d.clip.duration) - curSec));
+      } else if (d.type === 'auto_node' && d.pt) {
+        const meta = AUTO_META[d.lane];
+        const tSec = Math.max(0, Math.min(Math.max(0.1, engine.duration), e.shiftKey ? curSec : snapSec(curSec)));
+        const rawV = yToAutoVal(d.lane, y, d.trackY, ui.trackHeight);
+        d.pt.time = Number(tSec.toFixed(3));
+        d.pt.value = Number(Math.max(meta.min, Math.min(meta.max, rawV)).toFixed(d.lane === 'volume' ? 2 : 3));
+        d.track.automation[d.lane].sort((a, b) => a.time - b.time);
+        updateHud();
       } else if (d.type === 'gain_node' && d.pt) {
         d.pt.t = Number(Math.max(0.01, Math.min(d.clip.duration - 0.01, curSec - d.clip.start)).toFixed(3));
         const norm = 1 - Math.max(0, Math.min(1, (y - (d.trackY + 20)) / Math.max(1, ui.trackHeight - 26)));
@@ -1064,6 +1215,11 @@
         if (engine.playing) engine.restartPlayback();
         QA.refreshAllDiagnostics();
         if (xfs.length) QA.showToast(`자동 동일파워 크로스페이드 활성화 (${Math.round(xfs[0].dur * 1000)}ms)`);
+      } else if (d.type === 'auto_node') {
+        engine.pushHistory(`Auto ${d.lane} (${d.track.name})`);
+        if (engine.playing) engine.restartPlayback();
+        updateHud();
+        QA.refreshAllDiagnostics();
       } else if (['trim_l', 'trim_r', 'fade_in', 'fade_out', 'gain_node'].includes(d.type)) {
         engine.pushHistory('Micro Edit: ' + d.type);
         if (engine.playing) engine.restartPlayback();
@@ -1264,6 +1420,44 @@
       QA.showToast('페이드 커브: ' + (t.clips[0].fadeCurve === 'lin' ? 'Linear' : 'Equal-Power S-Curve'));
     }
   };
+  if ($('rngClipPitch')) {
+    $('rngClipPitch').oninput = () => {
+      const v = Number($('rngClipPitch').value);
+      if ($('valClipPitch')) $('valClipPitch').textContent = (v > 0 ? '+' : '') + v.toFixed(1) + ' st';
+    };
+    $('rngClipPitch').onchange = () => {
+      const t = engine.getTrack(engine.selectedTrackId);
+      if (!t || !t.clips.length) return;
+      const v = Number($('rngClipPitch').value);
+      engine.setClipPitchStretch(t.id, t.clips[0].id, v, t.clips[0].timeStretch ?? 1.0);
+      QA.refreshAllDiagnostics();
+      QA.showToast(`${t.name} 클립 피치: ${(v > 0 ? '+' : '') + v.toFixed(1)} 반음 (WSOLA)`);
+    };
+  }
+  if ($('rngClipStretch')) {
+    $('rngClipStretch').oninput = () => {
+      const v = Number($('rngClipStretch').value);
+      if ($('valClipStretch')) $('valClipStretch').textContent = v.toFixed(2) + '×';
+    };
+    $('rngClipStretch').onchange = () => {
+      const t = engine.getTrack(engine.selectedTrackId);
+      if (!t || !t.clips.length) return;
+      const v = Number($('rngClipStretch').value);
+      engine.setClipPitchStretch(t.id, t.clips[0].id, t.clips[0].pitchSemitones ?? 0, v);
+      QA.refreshAllDiagnostics();
+      QA.showToast(`${t.name} 타임 스트레치: ${v.toFixed(2)}× (음정 유지 WSOLA)`);
+    };
+  }
+  if ($('btnClipPtReset')) {
+    $('btnClipPtReset').onclick = () => {
+      const t = engine.getTrack(engine.selectedTrackId);
+      if (!t || !t.clips.length) return;
+      engine.setClipPitchStretch(t.id, t.clips[0].id, 0, 1.0);
+      updateMicroInspector();
+      QA.refreshAllDiagnostics();
+      QA.showToast(`${t.name} 피치·타임 스트레치를 원본으로 복원했어요.`);
+    };
+  }
   if ($('btnClearGainEnv')) $('btnClearGainEnv').onclick = () => {
     const t = engine.getTrack(engine.selectedTrackId);
     if (t) {
@@ -1274,9 +1468,29 @@
     }
   };
 
+  if ($('selAutoLane')) {
+    $('selAutoLane').onchange = (e) => {
+      setAutoLane(e.target.value);
+      if (me.autoLane !== 'off') {
+        QA.showToast(`트랙 오토메이션 [${AUTO_META[me.autoLane].label}] 편집 모드 — 클릭 추가 · 드래그 조절 · 더블클릭 삭제`);
+      }
+    };
+  }
+  if ($('btnAutoClear')) {
+    $('btnAutoClear').onclick = () => {
+      const t = engine.getTrack(engine.selectedTrackId);
+      if (!t || me.autoLane === 'off') return;
+      engine.clearTrackAutomation(t.id, me.autoLane);
+      updateHud();
+      QA.refreshAllDiagnostics();
+      QA.showToast(`${t.name} ${AUTO_META[me.autoLane].label} 오토메이션을 초기화했어요.`);
+    };
+  }
+
   window.MS_MICRO_EDIT = {
     state: me,
     setTool,
+    setAutoLane,
     hitTest: hitTestTimeline,
     drawFrame: drawTimelineFrame,
     drawMicroScope,

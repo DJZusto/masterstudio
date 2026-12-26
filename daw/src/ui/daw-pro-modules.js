@@ -69,16 +69,22 @@
   $('btnCancelBounce').onclick=$('btnCloseBounce').onclick;
   $('btnRunBounce').onclick=async () => {
     const scope=$('selBounceScope').value, bits=Number($('selBounceBits').value);
+    const lufsRaw=$('selBounceLufs') ? $('selBounceLufs').value : 'none';
+    const targetLufs=lufsRaw && lufsRaw !== 'none' ? Number(lufsRaw) : null;
+    const dither=$('chkBounceDither') ? !!$('chkBounceDither').checked : (bits === 16);
+    const bounceOpts={ targetLufs, dither };
     const sel=engine.getTrack(engine.selectedTrackId);
     let jobs=[[null,null,'KRONIX_MIX.wav']];
     if (scope==='mixbus') jobs=[[null,'MixBus 1','KRONIX_BUS.wav']];
+    if (['Drums Bus','Bass Bus','Vocal Bus','Inst Bus'].includes(scope)) jobs=[[null,scope,'KRONIX_'+scope.replace(/\s+/g,'_')+'.wav']];
     if (scope==='selected_stem') jobs=sel?[[sel.id,null,'STEM_'+sel.name+'.wav']]:[];
     if (scope==='all_stems') jobs=engine.tracks.map((t,i)=>[t.id,null,'STEM_'+(i+1)+'_'+t.name+'.wav']);
     if (!jobs.length) return QA.showToast('먼저 트랙을 선택해 주세요.');
+    const tailFrames=engine.includeBounceTail?engine.bounceTailFrames():0;
     $('btnRunBounce').disabled=true;
     try {
       for (const job of jobs) {
-        if (!$('bounceModal').classList.contains('open') || !await QA.bounceFile(...job,bits)) return;
+        if (!$('bounceModal').classList.contains('open') || !await QA.bounceFile(...job,bits,tailFrames,bounceOpts)) return;
       }
       $('btnCloseBounce').click();
     } finally { $('btnRunBounce').disabled=false; }
@@ -239,9 +245,10 @@
         document.querySelector('[data-btab="guide"]')?.click();
         QA.toggleBottom(true);
       } else if (act === 'freeze') {
-        const frozen = engine.toggleTrackFreeze(id);
-        QA.renderTrackHeaders(); QA.refreshAllDiagnostics();
-        QA.showToast(frozen ? '❄ 트랙 프리즈 완료 (인서트 굽기 · CPU 절감)' : '트랙 프리즈 해제 (실시간 편집 복원)');
+        Promise.resolve(engine.toggleTrackFreezeAsync ? engine.toggleTrackFreezeAsync(id) : engine.toggleTrackFreeze(id)).then((frozen) => {
+          QA.renderTrackHeaders(); QA.renderMixer(); QA.refreshAllDiagnostics();
+          QA.showToast(frozen ? '❄ 트랙 프리즈 완료 (EQ·컴프·4×SAT 완전 정합 · CPU 절감)' : '트랙 프리즈 해제 (실시간 편집 복원)');
+        });
       } else if (act === 'link') {
         engine.toggleTrackLink(id); QA.renderTrackHeaders();
       } else if (act === 'dup') {
@@ -370,10 +377,35 @@
     });
   })();
 
+  function renderSidechainPanel() {
+    const t = engine.getTrack(engine.selectedTrackId);
+    const sel = $('selTrackScSource');
+    const btn = $('btnTrackScToggle');
+    if (!t || !sel || !btn) return;
+    const sc = t.sidechain || { enabled: false, sourceTrackId: null, thresholdDb: -24, depthDb: 6, attackMs: 8, releaseMs: 140, hpfHz: 60 };
+    const candidates = engine.tracks.filter((x) => x.id !== t.id);
+    sel.innerHTML = `<option value="">— 트리거 선택 —</option>` + candidates.map((x) =>
+      `<option value="${x.id}"${x.id === sc.sourceTrackId ? ' selected' : ''}>${x.name}</option>`
+    ).join('');
+    btn.textContent = sc.enabled ? '사이드체인: ON' : '사이드체인: OFF';
+    btn.classList.toggle('active', !!sc.enabled);
+    if ($('rngScDepth')) $('rngScDepth').value = String(sc.depthDb ?? 6);
+    if ($('valScDepth')) $('valScDepth').textContent = Number(sc.depthDb ?? 6).toFixed(1) + ' dB';
+    if ($('rngScThr')) $('rngScThr').value = String(sc.thresholdDb ?? -24);
+    if ($('valScThr')) $('valScThr').textContent = Math.round(sc.thresholdDb ?? -24) + ' dB';
+    if ($('rngScRel')) $('rngScRel').value = String(sc.releaseMs ?? 140);
+    if ($('valScRel')) $('valScRel').textContent = Math.round(sc.releaseMs ?? 140) + ' ms';
+    if ($('scGrReadout')) {
+      const gr = typeof t.scGrDb === 'number' ? t.scGrDb : 0;
+      $('scGrReadout').textContent = (gr <= -0.05 ? gr.toFixed(1) : '-0.0') + ' dB';
+    }
+  }
+
   function renderPluginRackKnobs() {
-    const box = $('pluginRackKnobs');
+    const box = $('pluginRackKnobs') || $('dynKnobsHost');
     const t = engine.getTrack(engine.selectedTrackId);
     if (!box || !t) return;
+    if ($('eqTrackTitle')) $('eqTrackTitle').textContent = `8-Band Parametric EQ · ${t.name}${t.frozen ? ' [❄]' : ''}`;
     box.innerHTML = '';
     const knobs = [
       { id: 'plg_hpf', label: 'HPF', min: 20, max: 300, value: t.hpfHz, def: 28, step: 2, unit: 'Hz', fmt: (v) => Math.round(v) + 'Hz', set: (v) => { t.hpfHz = Math.round(v); } },
@@ -381,7 +413,6 @@
       { id: 'plg_rat', label: 'RATIO', min: 1, max: 12, value: t.comp.ratio, def: 2.5, step: 0.1, unit: ':1', fmt: (v) => v.toFixed(1) + ':1', set: (v) => { t.comp.ratio = v; t.comp.on = true; } },
       { id: 'plg_atk', label: 'ATK', min: 1, max: 80, value: t.comp.attackMs, def: 18, step: 1, unit: 'ms', fmt: (v) => Math.round(v) + 'ms', set: (v) => { t.comp.attackMs = v; } },
       { id: 'plg_sat', label: 'SAT', min: 0, max: 100, value: Math.round(t.sat * 100), def: 15, step: 1, unit: '%', fmt: (v) => Math.round(v) + '%', set: (v) => { t.sat = v / 100; t.satOn = v > 1; } },
-      { id: 'plg_cg', label: 'CLIP G', min: -24, max: 24, value: (t.clips[0] && t.clips[0].gainDb) || 0, def: 0, step: 0.5, unit: 'dB', fmt: (v) => (v >= 0 ? '+' : '') + v.toFixed(1), set: (v) => { engine.setSelectedClipGain(v); if ($('clipGainReadout')) $('clipGainReadout').textContent = (v >= 0 ? '+' : '') + v.toFixed(1) + ' dB'; } },
     ];
     for (const k of knobs) {
       box.appendChild(QA.createKnob({
@@ -395,15 +426,17 @@
       $('btnTrackCompToggle').classList.toggle('active', !!t.comp.on);
     }
     if ($('btnTrackFreeze')) {
-      $('btnTrackFreeze').textContent = t.frozen ? '❄ 프리즈 해제' : '❄ 트랙 프리즈';
+      $('btnTrackFreeze').textContent = t.frozen ? '❄ 프리즈 해제' : '❄ 프리즈';
       $('btnTrackFreeze').classList.toggle('active', !!t.frozen);
     }
-    document.querySelectorAll('#compTopoBtns button').forEach((b) => {
+    document.querySelectorAll('#compTopoBtns button, #compTopoSeg button').forEach((b) => {
       b.classList.toggle('on', b.dataset.topo === (t.comp.topology || 'VCA'));
+      b.classList.toggle('active', b.dataset.topo === (t.comp.topology || 'VCA'));
     });
+    renderSidechainPanel();
   }
 
-  document.querySelectorAll('#compTopoBtns button').forEach((b) => {
+  document.querySelectorAll('#compTopoBtns button, #compTopoSeg button').forEach((b) => {
     b.onclick = () => {
       const t = engine.getTrack(engine.selectedTrackId);
       if (!t) return;
@@ -418,6 +451,56 @@
       QA.showToast(`${t.name} 컴프레서 토폴로지: ${b.dataset.topo}`);
     };
   });
+  if ($('btnTrackScToggle')) $('btnTrackScToggle').onclick = () => {
+    const t = engine.getTrack(engine.selectedTrackId);
+    if (!t) return;
+    const sc = t.sidechain || {};
+    let srcId = ($('selTrackScSource') && $('selTrackScSource').value) || sc.sourceTrackId;
+    if (!srcId) {
+      const def = engine.tracks.find((x) => x.id !== t.id && x.role === 'drums') || engine.tracks.find((x) => x.id !== t.id);
+      srcId = def ? def.id : null;
+    }
+    if (!srcId) return QA.showToast('사이드체인 트리거로 사용할 다른 트랙이 필요해요.');
+    const nextOn = !sc.enabled;
+    engine.setTrackSidechain(t.id, { enabled: nextOn, sourceTrackId: srcId });
+    renderSidechainPanel();
+    QA.refreshAllDiagnostics();
+    const srcName = engine.getTrack(srcId)?.name || '트랙';
+    QA.showToast(nextOn ? `${srcName} → ${t.name} 사이드체인 덕킹 ON` : `${t.name} 사이드체인 덕킹 OFF`);
+  };
+  if ($('selTrackScSource')) $('selTrackScSource').onchange = (e) => {
+    const t = engine.getTrack(engine.selectedTrackId);
+    if (!t) return;
+    const srcId = e.target.value || null;
+    engine.setTrackSidechain(t.id, { sourceTrackId: srcId, enabled: !!srcId });
+    renderSidechainPanel();
+    QA.refreshAllDiagnostics();
+  };
+  const bindScRange = (id, valId, key, fmt) => {
+    const el = $(id);
+    if (!el) return;
+    el.oninput = () => {
+      const t = engine.getTrack(engine.selectedTrackId);
+      if (!t) return;
+      const v = Number(el.value);
+      if ($(valId)) $(valId).textContent = fmt(v);
+      engine.setTrackSidechain(t.id, { [key]: v }, true);
+    };
+    el.onchange = () => {
+      const t = engine.getTrack(engine.selectedTrackId);
+      if (!t) return;
+      engine.setTrackSidechain(t.id, { [key]: Number(el.value) }, false);
+      QA.refreshAllDiagnostics();
+    };
+  };
+  bindScRange('rngScDepth', 'valScDepth', 'depthDb', (v) => v.toFixed(1) + ' dB');
+  bindScRange('rngScThr', 'valScThr', 'thresholdDb', (v) => Math.round(v) + ' dB');
+  bindScRange('rngScRel', 'valScRel', 'releaseMs', (v) => Math.round(v) + ' ms');
+  if ($('btnApplyTrackRack')) $('btnApplyTrackRack').onclick = () => {
+    if (engine.playing) engine.restartPlayback();
+    QA.renderMixer(); QA.refreshAllDiagnostics(true);
+    QA.showToast('트랙 EQ·컴프·사이드체인 랙을 반영하고 재검증했어요.');
+  };
   if ($('btnEqFlat')) $('btnEqFlat').onclick = () => {
     const t = engine.getTrack(engine.selectedTrackId);
     if (t) { t.eq.forEach((b) => { b.gainDb = 0; }); renderEq8Canvas(); if (engine.playing) engine.restartPlayback(); QA.refreshAllDiagnostics(); }
@@ -426,9 +509,13 @@
     const t = engine.getTrack(engine.selectedTrackId);
     if (t) { t.comp.on = !t.comp.on; renderPluginRackKnobs(); if (engine.playing) engine.restartPlayback(); }
   };
-  if ($('btnTrackFreeze')) $('btnTrackFreeze').onclick = () => {
+  if ($('btnTrackFreeze')) $('btnTrackFreeze').onclick = async () => {
     const t = engine.getTrack(engine.selectedTrackId);
-    if (t) { engine.toggleTrackFreeze(t.id); QA.renderTrackHeaders(); renderPluginRackKnobs(); renderEq8Canvas(); }
+    if (t) {
+      const frozen = engine.toggleTrackFreezeAsync ? await engine.toggleTrackFreezeAsync(t.id) : engine.toggleTrackFreeze(t.id);
+      QA.renderTrackHeaders(); QA.renderMixer(); renderPluginRackKnobs(); renderEq8Canvas(); QA.refreshAllDiagnostics();
+      QA.showToast(frozen ? '❄ 트랙 프리즈 완료 (EQ·컴프·4×SAT 완전 정합)' : '트랙 프리즈 해제');
+    }
   };
   if ($('btnTrackWatchAi')) $('btnTrackWatchAi').onclick = () => runTrackWatchMode(engine.selectedTrackId);
 
@@ -477,22 +564,62 @@
     $('btnViModeRoll')?.classList.toggle('active', v === 'piano');
     $('btnViModeDrum')?.classList.toggle('active', v === 'drum');
     if ($('pianoRollCanvas')) $('pianoRollCanvas').style.display = v === 'piano' ? 'block' : 'none';
+    if ($('pianoVelCanvas')) $('pianoVelCanvas').style.display = v === 'piano' ? 'block' : 'none';
     $('drumGridWrap')?.classList.toggle('active', v === 'drum');
     if ($('viQuickChords')) $('viQuickChords').hidden = v !== 'piano';
     if ($('viDrumPresets')) $('viDrumPresets').hidden = v !== 'drum';
-    if (v === 'piano') drawPianoRoll();
+    if (v === 'piano') { drawPianoRoll(); drawVelocityLane(); }
     else renderDrumGrid();
   }
   if ($('btnViModeRoll')) $('btnViModeRoll').onclick = () => setViView('piano');
   if ($('btnViModeDrum')) $('btnViModeDrum').onclick = () => setViView('drum');
 
-  // Piano Roll Canvas (2 Octaves C3=48 .. B4=71 x 16 Beats)
+  // Expressive Piano Roll Canvas (C3=48 .. C5=72 x 16 Beats + Drag Move + Right-Edge Resize + Velocity Lane)
   const PR_MIN = 48, PR_MAX = 72, PR_BEATS = 16;
+  pro.viGrid = 0.5;
+  pro.viTone = 1.0;
+  pro.viRel = 1.0;
+  let prDrag = null;
+
+  function drawVelocityLane() {
+    const canvas = $('pianoVelCanvas');
+    if (!canvas || pro.viView !== 'piano') return;
+    const w = canvas.clientWidth || 540, h = canvas.clientHeight || 42;
+    if (w < 20 || h < 12) return;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#0b0d12';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#14171f';
+    ctx.fillRect(0, 0, 32, h);
+    ctx.fillStyle = '#7e899c';
+    ctx.font = 'bold 8px ui-monospace, monospace';
+    ctx.fillText('VEL', 5, h * 0.58);
+    const colW = (w - 32) / PR_BEATS;
+    for (let b = 0; b <= PR_BEATS; b++) {
+      const x = 32 + b * colW;
+      ctx.strokeStyle = b % 4 === 0 ? 'rgba(232,184,86,0.22)' : 'rgba(255,255,255,0.04)';
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    const { eng } = getActiveVi();
+    for (const nt of pro.midiNotes) {
+      const vel = Math.max(0.15, Math.min(1.0, nt.vel ?? 0.85));
+      const x = 32 + nt.startBeat * colW + 4;
+      const barH = Math.max(4, vel * (h - 8));
+      const y = h - barH - 2;
+      ctx.fillStyle = eng.color;
+      ctx.globalAlpha = 0.45 + vel * 0.55;
+      ctx.fillRect(x - 2, y, 5, barH);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.arc(x + 0.5, y, 2.6, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
   function drawPianoRoll() {
     const canvas = $('pianoRollCanvas');
     if (!canvas || pro.viView !== 'piano') return;
-    const box = canvas.parentElement;
-    const w = box.clientWidth || 540, h = box.clientHeight || 150;
+    const w = canvas.clientWidth || 540, h = canvas.clientHeight || 120;
     if (w < 20 || h < 20) return;
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     const ctx = canvas.getContext('2d');
@@ -516,47 +643,196 @@
         ctx.fillText('C' + (Math.floor(p / 12) - 1), 4, y + rowH - 1);
       }
     }
-    // Vertical Beat Grid
-    for (let b = 0; b <= PR_BEATS; b++) {
+    // Vertical Beat & Sub-Grid Lines
+    const step = Math.max(0.25, pro.viGrid || 0.5);
+    for (let b = 0; b <= PR_BEATS; b += step) {
       const x = 32 + b * colW;
-      ctx.strokeStyle = b % 4 === 0 ? 'rgba(232,184,86,0.28)' : 'rgba(255,255,255,0.06)';
+      const isBar = Math.abs(b % 4) < 1e-4;
+      const isBeat = Math.abs(b % 1) < 1e-4;
+      ctx.strokeStyle = isBar ? 'rgba(232,184,86,0.32)' : (isBeat ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.03)');
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
     }
-    // Notes
+    // Expressive Velocity-Shaded Notes with Right-Edge Resize Grip
     const { eng } = getActiveVi();
     for (const nt of pro.midiNotes) {
       if (nt.pitch < PR_MIN || nt.pitch > PR_MAX) continue;
       const x = 32 + nt.startBeat * colW;
       const y = (PR_MAX - nt.pitch) * rowH + 0.5;
       const nw = Math.max(8, nt.durBeat * colW - 2);
+      const nh = Math.max(4, rowH - 1.5);
+      const vel = Math.max(0.15, Math.min(1.0, nt.vel ?? 0.85));
       ctx.fillStyle = eng.color;
-      ctx.fillRect(x + 1, y, nw, Math.max(4, rowH - 1.5));
-      ctx.strokeStyle = '#090b10'; ctx.strokeRect(x + 1, y, nw, Math.max(4, rowH - 1.5));
+      ctx.globalAlpha = 0.42 + vel * 0.58;
+      ctx.fillRect(x + 1, y, nw, nh);
+      ctx.globalAlpha = 1;
+      // Right-edge resize handle tick
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.fillRect(x + nw - 2, y + 1, 2, Math.max(2, nh - 2));
+      ctx.strokeStyle = '#090b10'; ctx.strokeRect(x + 1, y, nw, nh);
     }
+    drawVelocityLane();
   }
 
-  $('pianoRollCanvas')?.addEventListener('click', (e) => {
+  function hitTestPianoNote(x, y, rect) {
+    const rows = PR_MAX - PR_MIN + 1;
+    const rowH = rect.height / rows;
+    const colW = Math.max(1, rect.width - 32) / PR_BEATS;
+    for (let i = pro.midiNotes.length - 1; i >= 0; i--) {
+      const nt = pro.midiNotes[i];
+      const nx = 32 + nt.startBeat * colW;
+      const ny = (PR_MAX - nt.pitch) * rowH;
+      const nw = Math.max(8, nt.durBeat * colW - 2);
+      if (x >= nx && x <= nx + nw + 3 && y >= ny && y <= ny + rowH) {
+        return { idx: i, note: nt, mode: (x >= nx + nw - 7) ? 'resize' : 'move' };
+      }
+    }
+    return null;
+  }
+
+  const snapViBeat = (b) => Math.max(0, Math.min(PR_BEATS - 0.25, Math.round(b / (pro.viGrid || 0.5)) * (pro.viGrid || 0.5)));
+
+  $('pianoRollCanvas')?.addEventListener('pointerdown', (e) => {
     const canvas = $('pianoRollCanvas');
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left, y = e.clientY - rect.top;
     const rows = PR_MAX - PR_MIN + 1;
-    const pitch = PR_MAX - Math.floor((y / rect.height) * rows);
+    const pitch = Math.max(PR_MIN, Math.min(PR_MAX, PR_MAX - Math.floor((y / rect.height) * rows)));
     if (x < 32) {
       const { eng, preset } = getActiveVi();
       SYNTH.playLiveNote(engine.ensureContext(), eng.id, preset, pitch, 0.4, 0.85);
       return;
     }
-    const beat = Math.floor(((x - 32) / Math.max(1, rect.width - 32)) * PR_BEATS);
-    const existingIdx = pro.midiNotes.findIndex((n) => n.pitch === pitch && beat >= n.startBeat && beat < n.startBeat + n.durBeat);
-    if (existingIdx >= 0) {
-      pro.midiNotes.splice(existingIdx, 1);
-    } else {
-      pro.midiNotes.push({ id: 'n_' + Date.now(), pitch, startBeat: beat, durBeat: 1.0, vel: 0.85 });
-      const { eng, preset } = getActiveVi();
-      SYNTH.playLiveNote(engine.ensureContext(), eng.id, preset, pitch, 0.45, 0.85);
+    const hit = hitTestPianoNote(x, y, rect);
+    const colW = Math.max(1, rect.width - 32) / PR_BEATS;
+    const beatRaw = (x - 32) / colW;
+    if (hit) {
+      prDrag = {
+        mode: hit.mode,
+        note: hit.note,
+        origStart: hit.note.startBeat,
+        origDur: hit.note.durBeat,
+        origPitch: hit.note.pitch,
+        anchorBeat: beatRaw,
+        moved: false,
+      };
+      return;
     }
+    const startBeat = snapViBeat(Math.floor(beatRaw / (pro.viGrid || 0.5)) * (pro.viGrid || 0.5));
+    const nt = { id: 'n_' + Date.now(), pitch, startBeat, durBeat: Math.max(0.25, pro.viGrid || 0.5), vel: 0.85 };
+    pro.midiNotes.push(nt);
+    const { eng, preset } = getActiveVi();
+    SYNTH.playLiveNote(engine.ensureContext(), eng.id, preset, pitch, 0.45, 0.85);
+    prDrag = { mode: 'resize', note: nt, origStart: nt.startBeat, origDur: nt.durBeat, origPitch: nt.pitch, anchorBeat: startBeat + nt.durBeat, moved: false };
     drawPianoRoll();
   });
+
+  $('pianoRollCanvas')?.addEventListener('dblclick', (e) => {
+    const canvas = $('pianoRollCanvas');
+    const rect = canvas.getBoundingClientRect();
+    const hit = hitTestPianoNote(e.clientX - rect.left, e.clientY - rect.top, rect);
+    if (hit) {
+      pro.midiNotes.splice(hit.idx, 1);
+      drawPianoRoll();
+    }
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    const canvas = $('pianoRollCanvas');
+    if (canvas && !prDrag) {
+      const rect = canvas.getBoundingClientRect();
+      if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+        const hit = hitTestPianoNote(e.clientX - rect.left, e.clientY - rect.top, rect);
+        canvas.style.cursor = hit ? (hit.mode === 'resize' ? 'ew-resize' : 'grab') : 'crosshair';
+      }
+    }
+    if (!prDrag || !canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+    const colW = Math.max(1, rect.width - 32) / PR_BEATS;
+    const beatRaw = (x - 32) / colW;
+    if (prDrag.mode === 'resize') {
+      const grid = Math.max(0.25, pro.viGrid || 0.5);
+      const nextDur = Math.max(grid, Math.min(PR_BEATS - prDrag.note.startBeat, Math.round((beatRaw - prDrag.note.startBeat) / grid) * grid));
+      if (nextDur !== prDrag.note.durBeat) { prDrag.note.durBeat = nextDur; prDrag.moved = true; drawPianoRoll(); }
+    } else if (prDrag.mode === 'move') {
+      const rows = PR_MAX - PR_MIN + 1;
+      const nextPitch = Math.max(PR_MIN, Math.min(PR_MAX, PR_MAX - Math.floor((y / rect.height) * rows)));
+      const nextStart = snapViBeat(prDrag.origStart + (beatRaw - prDrag.anchorBeat));
+      if (nextPitch !== prDrag.note.pitch || nextStart !== prDrag.note.startBeat) {
+        if (nextPitch !== prDrag.note.pitch) {
+          const { eng, preset } = getActiveVi();
+          SYNTH.playLiveNote(engine.ensureContext(), eng.id, preset, nextPitch, 0.25, prDrag.note.vel ?? 0.85);
+        }
+        prDrag.note.pitch = nextPitch;
+        prDrag.note.startBeat = nextStart;
+        prDrag.moved = true;
+        drawPianoRoll();
+      }
+    }
+  });
+  window.addEventListener('pointerup', () => { prDrag = null; });
+
+  // Interactive Velocity Lane Drag Sculpting (#pianoVelCanvas)
+  (function bindVelocityLane() {
+    const canvas = $('pianoVelCanvas');
+    if (!canvas) return;
+    let draggingVel = false;
+    function sculpt(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left, y = clientY - rect.top;
+      if (x < 32) return;
+      const colW = Math.max(1, rect.width - 32) / PR_BEATS;
+      const beat = (x - 32) / colW;
+      const vel = Number(Math.max(0.15, Math.min(1.0, 1 - (y / Math.max(1, rect.height - 4)))).toFixed(2));
+      let touched = false;
+      for (const nt of pro.midiNotes) {
+        if (Math.abs(nt.startBeat - beat) <= 0.45) {
+          nt.vel = vel;
+          touched = true;
+        }
+      }
+      if (touched) drawPianoRoll();
+    }
+    canvas.addEventListener('pointerdown', (e) => { draggingVel = true; sculpt(e.clientX, e.clientY); });
+    window.addEventListener('pointermove', (e) => { if (draggingVel) sculpt(e.clientX, e.clientY); });
+    window.addEventListener('pointerup', () => { draggingVel = false; });
+  })();
+
+  if ($('selViGrid')) $('selViGrid').onchange = (e) => { pro.viGrid = parseFloat(e.target.value) || 0.5; drawPianoRoll(); };
+  if ($('btnViQuantize')) $('btnViQuantize').onclick = () => {
+    pro.midiNotes = SYNTH.quantizeMidiNotes(pro.midiNotes, pro.viGrid || 0.5);
+    drawPianoRoll();
+    QA.showToast(`MIDI 퀀타이즈 완료 (그리드 1/${Math.round(4 / (pro.viGrid || 0.5))}박)`);
+  };
+  if ($('btnViHumanize')) $('btnViHumanize').onclick = () => {
+    pro.midiNotes = SYNTH.humanizeMidiNotes(pro.midiNotes, Date.now() & 0xfffffff);
+    drawPianoRoll();
+    QA.showToast('MIDI 휴머나이즈 완료 (미세 타이밍·벨로시티 자연화)');
+  };
+  if ($('btnViExportMidi')) $('btnViExportMidi').onclick = () => {
+    if (!pro.midiNotes.length) return QA.showToast('내보낼 MIDI 음표가 없어요.');
+    const blob = SYNTH.exportMidiFileBlob(pro.midiNotes, engine.bpm || 120);
+    QA.downloadBlob(blob, `KRONIX_${pro.viEngineId}_${Math.round(engine.bpm || 120)}BPM.mid`);
+    QA.showToast(`표준 MIDI(.mid) 저장 요청 완료 (${pro.midiNotes.length}음표 · ${Math.round(engine.bpm || 120)} BPM)`);
+  };
+
+  function renderViKnobs() {
+    const host = $('viKnobsHost');
+    if (!host) return;
+    host.innerHTML = '';
+    const defs = [
+      { id: 'vi_swing', label: 'SWING', min: 0, max: 35, value: pro.drumSwing || 0, def: 12, step: 1, fmt: (v) => Math.round(v) + '%', set: (v) => { pro.drumSwing = Math.round(v); } },
+      { id: 'vi_tone', label: 'TONE', min: 0.4, max: 1.6, value: pro.viTone || 1.0, def: 1.0, step: 0.05, fmt: (v) => Math.round(v * 100) + '%', set: (v) => { pro.viTone = v; } },
+      { id: 'vi_rel', label: 'REL', min: 0.4, max: 2.0, value: pro.viRel || 1.0, def: 1.0, step: 0.05, fmt: (v) => v.toFixed(2) + '×', set: (v) => { pro.viRel = v; } },
+    ];
+    for (const k of defs) {
+      host.appendChild(QA.createKnob({
+        id: k.id, label: k.label, min: k.min, max: k.max, value: k.value, defaultValue: k.def, step: k.step, format: k.fmt,
+        onChange: (v) => k.set(v),
+      }));
+    }
+  }
+  renderViKnobs();
 
   // Quick Chord Generators
   document.querySelectorAll('#viQuickChords button').forEach((b) => {
@@ -649,6 +925,17 @@
     }
   }
 
+  function getShapedPreset(preset) {
+    const p = Object.assign({}, preset);
+    const tone = pro.viTone || 1.0;
+    const rel = pro.viRel || 1.0;
+    if (typeof p.cutoff === 'number') p.cutoff = Math.max(250, Math.min(14000, Math.round(p.cutoff * tone)));
+    if (typeof p.bright === 'number') p.bright = Math.max(0.15, Math.min(1.0, p.bright * tone));
+    if (typeof p.tone === 'number') p.tone = Math.max(0.4, Math.min(1.8, p.tone * tone));
+    if (typeof p.rel === 'number') p.rel = Math.max(0.05, Math.min(2.4, p.rel * rel));
+    return p;
+  }
+
   // Wire Sidebar VI Preview / Clear / Quick Pattern Presets (Zero Dead Buttons!)
   let viPreviewSrc = null;
   if ($('btnViPreview')) {
@@ -661,10 +948,11 @@
       }
       const ctx = engine.ensureContext();
       const { eng, preset } = getActiveVi();
+      const shaped = getShapedPreset(preset);
       const prevSec = Math.min(8.0, (60 / (engine.bpm || 120)) * 8); // 2 bars live audition
       const bufs = (pro.viView === 'drum' || eng.id === 'drum_kit')
-        ? SYNTH.renderDrumPattern(pro.drumPattern, preset, engine.bpm, pro.drumSwing, prevSec, ctx.sampleRate)
-        : SYNTH.renderMidiSequence(eng.id, preset, pro.midiNotes, engine.bpm, prevSec, ctx.sampleRate);
+        ? SYNTH.renderDrumPattern(pro.drumPattern, shaped, engine.bpm, pro.drumSwing, prevSec, ctx.sampleRate)
+        : SYNTH.renderMidiSequence(eng.id, shaped, pro.midiNotes, engine.bpm, prevSec, ctx.sampleRate);
       const ab = ctx.createBuffer(2, bufs[0].length, ctx.sampleRate);
       ab.getChannelData(0).set(bufs[0]); ab.getChannelData(1).set(bufs[1]);
       const src = ctx.createBufferSource();
@@ -744,16 +1032,17 @@
   if ($('btnViRenderTrack')) {
     $('btnViRenderTrack').onclick = async () => {
       const { eng, preset } = getActiveVi();
+      const shaped = getShapedPreset(preset);
       if (typeof SYNTH.ensureInstrumentReady === 'function') {
-        await SYNTH.ensureInstrumentReady(eng.id, preset, engine.ensureContext()).catch(() => {});
+        await SYNTH.ensureInstrumentReady(eng.id, shaped, engine.ensureContext()).catch(() => {});
       }
       let bufs, role, label;
       if (pro.viView === 'drum' || eng.id === 'drum_kit') {
-        bufs = SYNTH.renderDrumPattern(pro.drumPattern, preset, engine.bpm, pro.drumSwing, engine.duration, engine.sampleRate);
+        bufs = SYNTH.renderDrumPattern(pro.drumPattern, shaped, engine.bpm, pro.drumSwing, engine.duration, engine.sampleRate);
         role = 'drums';
         label = 'KX Drum Kit';
       } else {
-        bufs = SYNTH.renderMidiSequence(eng.id, preset, pro.midiNotes, engine.bpm, engine.duration, engine.sampleRate);
+        bufs = SYNTH.renderMidiSequence(eng.id, shaped, pro.midiNotes, engine.bpm, engine.duration, engine.sampleRate);
         role = eng.id === 'bass_pro' ? 'bass' : (eng.id === 'keys_ep' ? 'keys' : 'synth');
         label = preset.name.slice(0, 18);
       }

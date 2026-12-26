@@ -78,7 +78,10 @@
       this.taste = this.loadTaste();
       this.byok = { provider: 'openai_compat', endpoint: '', apiKey: '', model: '' };
       this.lastTelemetry = null;
+      this.lastHealth = null;
       this.lastDiagnostics = [];
+      this.lastSafetyAudit = null;
+      this.lastSafetyParamSig = '';
       this.dismissedRules = new Set();
       this.lastReport = null;
       this.chatLog = [];
@@ -115,7 +118,9 @@
     }
 
     // -----------------------------------------------------------------------
-    // STAGE 1: EAR — Extract Real Master + Per-Track Telemetry & Masking Matrix
+    // STAGE 1: EAR — Extract Fast Representative Master + ALL-Track Telemetry
+    // (PHASE 03-A: zero 6-track truncation; each track analyzed on its own active
+    // window + full-song envelope peak; separated cleanly from full-song safety audit)
     // -----------------------------------------------------------------------
     extractTelemetry() {
       const CORE = root.MS_METRICS_CORE;
@@ -123,7 +128,10 @@
         ? this.audio.renderRepresentativeBuffers({ bypassAi: false })
         : this.audio.renderMixBuffers({ maxSec: 3.0, bypassAi: false });
       const m = CORE.analyzeStereoBuffer(mix.L, mix.R, mix.sr);
+      m.analysis_mode = 'representative_fast';
       m.analysis_scope = mix.scope || '대표 구간 실측';
+      m.envelope_peak_lin = mix.envelopePeakLin !== undefined ? mix.envelopePeakLin : 0;
+      m.envelope_peak_sec = mix.envelopePeakSec !== undefined ? mix.envelopePeakSec : 0;
 
       // Derived spectral differences for rule evaluation
       const b = m.band_energy_7band;
@@ -136,15 +144,43 @@
       m.band_diff_bass_vs_presence = Number((b.bass.dbfs - b.presence.dbfs).toFixed(2));
       m.hum_max_prom_db = Math.max(m.hum_50hz_prom_db, m.hum_60hz_prom_db);
 
-      // Per-track spectral analysis at the song's loudest representative section (max 6 active tracks)
+      // ALL active tracks analyzed (respecting Solo & MixBus mute — zero 6-track cap!)
+      const anySolo = this.audio.tracks.some((t) => t.solo);
+      const activeTracks = this.audio.tracks.filter((t) => {
+        if (this.audio.mixBus && this.audio.mixBus.mute && t.bus === 'MixBus 1') return false;
+        return !t.mute && (!anySolo || t.solo);
+      });
+      const trackStats = mix.trackStats || null;
+      const trackWinSec = activeTracks.length > 24 ? 0.5 : (activeTracks.length > 10 ? 0.9 : 1.5);
       const trackSpecs = [];
-      const activeTracks = this.audio.tracks.filter((t) => !t.mute).slice(0, 6);
-      const trackStart = mix.bestStartSec || 0;
       for (const t of activeTracks) {
-        const tb = this.audio.renderMixBuffers({ startSec: trackStart, maxSec: 1.5, onlyTrackId: t.id, bypassAi: false });
+        const st = trackStats && trackStats.get(t.id);
+        const startSec = st ? st.activeWindowSec : (mix.bestStartSec || 0);
+        const tb = this.audio.renderMixBuffers({ startSec, maxSec: trackWinSec, onlyTrackId: t.id, bypassAi: false });
         const tm = CORE.analyzeStereoBuffer(tb.L, tb.R, tb.sr);
-        trackSpecs.push({ id: t.id, name: t.name, role: t.role, pan: t.pan, depth: t.depth, color: t.color, metrics: tm });
+        trackSpecs.push({
+          id: t.id,
+          name: t.name,
+          role: t.role,
+          pan: t.pan,
+          depth: t.depth,
+          color: t.color,
+          activeWindowSec: startSec,
+          fullPeakLin: st ? st.fullPeakLin : Number(Math.pow(10, tm.sample_peak_dbfs / 20).toFixed(6)),
+          fullPeakDbfs: st ? st.fullPeakDbfs : tm.sample_peak_dbfs,
+          fullPeakSec: st ? st.fullPeakSec : startSec,
+          fullRmsDbfs: st ? st.fullRmsDbfs : tm.integrated_lufs,
+          clipSamples: st ? st.clipSamples : tm.clipping_count,
+          activeDurationSec: st ? st.activeDurationSec : tb.L.length / tb.sr,
+          isSilent: st ? st.isSilent : tm.sample_peak_dbfs < -90,
+          metrics: tm,
+        });
       }
+
+      m.total_track_count = this.audio.tracks.length;
+      m.active_track_count = activeTracks.length;
+      m.analyzed_track_count = trackSpecs.length;
+      m.safety_audit_fresh = !!(this.lastSafetyAudit && this.lastSafetyParamSig === this.audio.serializeParams());
 
       const maskingConflicts = [];
       const stageClashes = [];
@@ -152,17 +188,23 @@
       for (let i = 0; i < trackSpecs.length; i++) {
         for (let j = i + 1; j < trackSpecs.length; j++) {
           const a = trackSpecs[i], c = trackSpecs[j];
-          let worstBand = null, worstScore = 0;
+          let worstBand = null, worstJoint = -999;
           for (const bk of bandKeys) {
             const eA = a.metrics.band_energy_7band[bk].dbfs;
             const eC = c.metrics.band_energy_7band[bk].dbfs;
-            // Both tracks carry strong energy in the same frequency band
-            const joint = Math.min(eA, eC);
-            if (joint > -34) {
-              const score = Math.min(1, (joint + 34) / 22);
-              if (score > worstScore) { worstScore = score; worstBand = bk; }
+            // Both tracks carry strong energy in the same frequency band;
+            // weight masker dominance (0.65*min + 0.35*max) per Zwicker psychoacoustic masking
+            const minE = Math.min(eA, eC);
+            const maxE = Math.max(eA, eC);
+            if (minE > -34) {
+              const effJoint = 0.65 * minE + 0.35 * maxE;
+              if (effJoint > worstJoint) {
+                worstJoint = effJoint;
+                worstBand = bk;
+              }
             }
           }
+          const worstScore = worstBand ? Math.min(1, (worstJoint + 34) / 22) : 0;
           if (worstBand && worstScore > 0.35) {
             const spatialDist = Math.hypot(a.pan - c.pan, a.depth - c.depth);
             const item = {
@@ -190,32 +232,45 @@
     }
 
     // -----------------------------------------------------------------------
-    // STAGE 2: BRAIN — Evaluate 17 Base Domains + MS Signature Override
+    // STAGE 2: BRAIN — PHASE 03-B Real Mixing Engineer Diagnosis & Guardrails
+    // Preserves original timbre, natural harmonics, transient punch & dynamics.
+    // Prevents unnecessary auto-corrections on healthy, well-balanced mixes.
     // -----------------------------------------------------------------------
     applyMsGuardrails(patch) {
       const p = JSON.parse(JSON.stringify(patch || {}));
       const notes = [];
-      const guard = this.knowledge.ms_signature?.ear_fatigue_guardrails || { harsh_band_hz: [4000, 8000], max_boost_in_harsh_band_db: 1.2, air_open_start_hz: 10500 };
+      const guard = this.knowledge.ms_signature?.ear_fatigue_guardrails || { harsh_band_hz: [4000, 8000], max_boost_in_harsh_band_db: 1.0, air_open_start_hz: 10500 };
+      const maxHarshBoost = Math.min(1.0, guard.max_boost_in_harsh_band_db || 1.0);
+      const isAiPreBaked = !!(this.lastTelemetry && this.lastTelemetry.ai_prebaked_detected);
 
       if (Array.isArray(p.eq)) {
         const extraAir = [];
         for (const b of p.eq) {
           // Ear fatigue guardrail: block harsh 4-8 kHz over-boost, redirect to smooth 11.5 kHz air
-          if (b.freq >= guard.harsh_band_hz[0] && b.freq <= guard.harsh_band_hz[1] && b.gainDb > guard.max_boost_in_harsh_band_db) {
-            const overflow = b.gainDb - guard.max_boost_in_harsh_band_db;
-            b.gainDb = guard.max_boost_in_harsh_band_db;
-            extraAir.push({ type: 'highshelf', freq: 11500, q: 0.7, gainDb: Number(Math.min(2.0, overflow).toFixed(2)) });
+          if (b.freq >= guard.harsh_band_hz[0] && b.freq <= guard.harsh_band_hz[1] && b.gainDb > maxHarshBoost) {
+            const overflow = b.gainDb - maxHarshBoost;
+            b.gainDb = maxHarshBoost;
+            extraAir.push({ type: 'highshelf', freq: 11500, q: 0.7, gainDb: Number(Math.min(1.6, overflow).toFixed(2)) });
             notes.push('MS 귀 피로도 가드레일: 4-8kHz 과부스트 차단 → 11.5kHz 에어 개방으로 전환');
           }
-          // Original preservation max single boost/cut
-          if (b.gainDb > 3.5) { b.gainDb = 3.5; notes.push('MS 원본 보존: 단일 부스트 +3.5 dB 상한 적용'); }
-          if (b.gainDb < -6.0 && b.type !== 'notch') { b.gainDb = -6.0; }
+          // Original timbre preservation max single boost/cut
+          if (b.gainDb > 2.8) { b.gainDb = 2.8; notes.push('MS 원음 보존: 단일 부스트 +2.8 dB 상한 적용'); }
+          if (b.gainDb < -4.5 && b.type !== 'notch') { b.gainDb = -4.5; notes.push('MS 원음 보존: 단일 감쇄 -4.5 dB 하한 적용'); }
           // Apply subtle user taste personalization
           if (b.freq >= 9000 && b.gainDb > 0) {
-            b.gainDb = Number(Math.max(0.4, b.gainDb * (1 + this.taste.brightness_bias * 0.25)).toFixed(2));
+            b.gainDb = Number(Math.max(0.4, Math.min(2.2, b.gainDb * (1 + this.taste.brightness_bias * 0.2))).toFixed(2));
           }
         }
         p.eq.push(...extraAir);
+      }
+      // Protect natural harmonics from over-saturation (especially on dense / pre-baked sources)
+      if (p.satDrive !== undefined && p.satDrive > 0.18) {
+        p.satDrive = isAiPreBaked ? 0.08 : 0.18;
+        notes.push('MS 배음 보존: 과도한 새츄레이션 상한 제한');
+      }
+      if (p.drive !== undefined && p.drive > 0.18) {
+        p.drive = isAiPreBaked ? 0.08 : 0.18;
+        notes.push('MS 배음 보존: 과도한 드라이브 상한 제한');
       }
       if (p.ceilingDbtp !== undefined && p.ceilingDbtp > -1.0) {
         p.ceilingDbtp = -1.0;
@@ -233,8 +288,321 @@
       return false;
     }
 
+    // PHASE 03-B: Objective Mix Health Assessment — distinguishes clean, well-balanced mixes
+    // (where original timbre & dynamics should be kept untouched) from genuine engineering problems.
+    assessMixHealth(m, safetyAudit) {
+      const tele = m || this.lastTelemetry || this.extractTelemetry();
+      const sa = safetyAudit || (this.isSafetyAuditFresh() ? this.lastSafetyAudit : null);
+      const reasons = [];
+      let criticalCount = 0;
+      let issueCount = 0;
+
+      const anyTrackClip = (tele.track_specs || []).some((ts) => !ts.isSilent && (ts.clipSamples > 0 || ts.fullPeakDbfs > -0.25));
+      if (tele.clipping_count > 0 || tele.true_peak_dbtp > -0.95 || (sa && sa.verdict === 'OVERLOAD') || anyTrackClip) {
+        criticalCount++;
+        reasons.push('출력 피크/클리핑 헤드룸 문제 감지');
+      }
+      const anyTrackLowPhaseBad = (tele.track_specs || []).some((ts) =>
+        !ts.isSilent &&
+        ((ts.metrics.low_end_rms_dbfs !== undefined ? ts.metrics.low_end_rms_dbfs > -36 : ts.fullPeakDbfs > -30)) &&
+        ts.metrics.low_end_phase_correlation < 0.35
+      );
+      if (tele.low_end_phase_correlation < 0.55 || tele.phase_correlation < 0.2 || (sa && sa.worst_low_phase < 0.0) || anyTrackLowPhaseBad) {
+        criticalCount++;
+        reasons.push('저역/전체 위상 상쇄 위험 감지');
+      }
+      const hfLevelDbfs = Math.max(tele.band_energy_7band.sibilance.dbfs, tele.band_energy_7band.air.dbfs);
+      if (tele.dc_offset > 0.005) { issueCount++; reasons.push('DC 오프셋 편향'); }
+      if (tele.hum_max_prom_db > 9.0) { issueCount++; reasons.push('50/60 Hz 전원 험'); }
+      if (tele.hf_shimmer_crest_db > 14.0 && hfLevelDbfs > -26.0) { issueCount++; reasons.push('고역 금속성 쉬머 아티팩트'); }
+      if (tele.band_diff_mud_vs_presence > 7.5) { issueCount++; reasons.push('200-400 Hz 머드 과잉'); }
+      if (tele.band_diff_box_vs_presence > 6.5) { issueCount++; reasons.push('400-800 Hz 박스 공명 과잉'); }
+      if (tele.band_diff_sibilance_vs_presence > 4.2) { issueCount++; reasons.push('3-8 kHz 치찰음/자극 과다'); }
+      if (tele.band_diff_sub_vs_bass > 4.5) { issueCount++; reasons.push('20-60 Hz 초저역 럼블 과다'); }
+      if (tele.band_diff_bass_vs_presence > 11.5) { issueCount++; reasons.push('60-200 Hz 저역 과밀'); }
+      if (tele.band_diff_air_vs_presence < -14.0) { issueCount++; reasons.push('초고역 에어 대역 부족'); }
+      if (tele.crest_factor_db < 6.0 || tele.plr_db < 6.0) { issueCount++; reasons.push('과압축/펀치 손실 위험'); }
+      if (tele.integrated_lufs < -26.0 && tele.integrated_lufs > -68.0) { issueCount++; reasons.push('평균 레벨 지나치게 낮음'); }
+
+      // Non-bass track sub-rumble check
+      const nonBassRumble = (tele.track_specs || []).some((ts) => {
+        if (ts.isSilent || ts.role === 'bass' || ts.role === 'drums') return false;
+        const t = this.audio.getTrack(ts.id);
+        const sub = ts.metrics.band_energy_7band.sub.dbfs;
+        const bass = ts.metrics.band_energy_7band.bass.dbfs;
+        return sub > -28 && sub > bass - 6 && (!t || (t.hpfHz || 0) < 75);
+      });
+      if (nonBassRumble) { issueCount++; reasons.push('비저역 트랙 초저역 럼블 감지'); }
+
+      // Vocal-specific sibilance check
+      const vocalSib = (tele.track_specs || []).some((ts) => {
+        if (ts.isSilent || ts.role !== 'vocal') return false;
+        const b = ts.metrics.band_energy_7band;
+        return b.sibilance.dbfs > -26 && (b.sibilance.dbfs - b.presence.dbfs) > 4.0;
+      });
+      if (vocalSib) { issueCount++; reasons.push('보컬 트랙 치찰음 돌출'); }
+
+      // Severe inter-track frequency masking check
+      const severeMask = (tele.masking_conflicts || []).some((c) => {
+        if (c.severity < 0.48) return false;
+        const a = (tele.track_specs || []).find((x) => x.id === c.trackAId);
+        const b = (tele.track_specs || []).find((x) => x.id === c.trackBId);
+        if (!a || !b || a.isSilent || b.isSilent) return false;
+        if ((a.role === 'drums' && b.role === 'bass') || (a.role === 'bass' && b.role === 'drums')) {
+          return c.severity >= 0.72 && (c.band === 'bass' || c.band === 'sub');
+        }
+        const eA = a.metrics.band_energy_7band[c.band]?.dbfs ?? -120;
+        const eB = b.metrics.band_energy_7band[c.band]?.dbfs ?? -120;
+        return Math.min(eA, eB) > -28;
+      });
+      if (severeMask) { issueCount++; reasons.push('트랙 간 심각한 주파수 마스킹 충돌'); }
+
+      const score = Math.max(15, Math.min(100, Math.round(100 - criticalCount * 28 - issueCount * 11)));
+      const keepOriginalRecommended = criticalCount === 0 && issueCount === 0;
+      const punch = tele.transient_punch_db !== undefined ? tele.transient_punch_db : 0;
+      const keepOriginalReasonKo = keepOriginalRecommended
+        ? `현재 믹스는 원곡 음색·자연 배음·타격감(Punch ${punch} dB)·위상(${tele.low_end_phase_correlation >= 0 ? '+' : ''}${tele.low_end_phase_correlation})·출력 헤드룸이 모두 안정적이에요. 불필요한 자동 보정 없이 원음을 유지하는 것을 권장해요.`
+        : `${criticalCount > 0 ? `긴급 ${criticalCount}건` : ''}${criticalCount > 0 && issueCount > 0 ? ' · ' : ''}${issueCount > 0 ? `조율 권장 ${issueCount}건` : ''} (${reasons.slice(0, 3).join(', ')})`;
+
+      return {
+        keepOriginalRecommended,
+        healthScore: score,
+        criticalCount,
+        issueCount,
+        reasonsKo: reasons,
+        keepOriginalReasonKo,
+      };
+    }
+
+    // PHASE 03-B: Source-First Per-Track Mixing Engineer Diagnosis
+    // Fixes issues on the exact offending track rather than smearing the whole Master Bus.
+    buildSourceFindings(m, activeDiagRules, safetyAudit) {
+      const findings = [];
+      const covered = { overload: false, masking: false, phase: false, sibilance: false };
+      const specs = m.track_specs || [];
+      if (!specs.length) return { findings, covered };
+
+      const ROLE_PRIORITY = { vocal: 5, drums: 4, bass: 4, lead: 3, guitar: 2, keys: 2, synth: 1, pad: 1, other: 1 };
+      const BAND_FREQ = { sub: 48, bass: 115, mud: 290, box: 560, presence: 2200, sibilance: 5600, air: 11500 };
+      const BAND_LABEL = { sub: '20-60Hz', bass: '60-200Hz', mud: '200-400Hz', box: '400-800Hz', presence: '0.8-3kHz', sibilance: '3-8kHz', air: '8-20kHz' };
+
+      // 1. Source Overload Attribution (from Full-Song Safety Audit OR per-track full-song peak scan)
+      let hotTrack = null;
+      let hotPeakDbfs = -99;
+      let hotSec = 0;
+      if (safetyAudit && safetyAudit.verdict === 'OVERLOAD' && safetyAudit.overloadEvents && safetyAudit.overloadEvents.length) {
+        const topEv = safetyAudit.overloadEvents[0];
+        if (topEv.contributors && topEv.contributors.length) {
+          const c0 = topEv.contributors[0];
+          hotTrack = specs.find((s) => s.id === c0.id) || null;
+          hotPeakDbfs = topEv.samplePeakDbfs;
+          hotSec = topEv.peakSec;
+        }
+      }
+      if (!hotTrack) {
+        for (const ts of specs) {
+          if (!ts.isSilent && (ts.clipSamples > 0 || ts.fullPeakDbfs > -0.25) && ts.fullPeakDbfs > hotPeakDbfs) {
+            hotTrack = ts;
+            hotPeakDbfs = ts.fullPeakDbfs;
+            hotSec = ts.fullPeakSec;
+          }
+        }
+      }
+      if (hotTrack) {
+        const ruleId = `SRC_OVERLOAD_TRIM_${hotTrack.id}`;
+        if (!this.dismissedRules.has(ruleId) && !activeDiagRules.has(ruleId)) {
+          const overshoot = Math.max(0.8, hotPeakDbfs + 1.5);
+          const trimDb = Number((-Math.min(4.5, Math.max(2.0, overshoot))).toFixed(1));
+          findings.push({
+            ruleId,
+            domainId: '01_gain_staging',
+            domainTitleKo: '원인 트랙 게인 스테이징',
+            standardRef: 'AES17 / EBU R68 Source Headroom',
+            severity: 'critical',
+            category: 'overload',
+            targetTrackId: hotTrack.id,
+            targetLabel: hotTrack.name,
+            metric: 'fullPeakDbfs',
+            measuredValue: hotPeakDbfs,
+            symptomKo: `[${hotTrack.name}] ${hotSec.toFixed(2)}s 구간 출력 과부하 (${hotPeakDbfs >= 0 ? '+' : ''}${hotPeakDbfs.toFixed(1)} dBFS)`,
+            causeKo: '특정 트랙의 순간 피크가 버스 헤드룸을 초과해 마스터 리미터 왜곡·클리핑을 유발하고 있습니다.',
+            rationaleKo: `마스터 리미터로 전체 타격감을 누르지 않고 원인 트랙(${hotTrack.name}) 입력 게인만 ${trimDb} dB 정리해 안전 헤드룸을 확보해요.`,
+            preserveNoteKo: '마스터 다이내믹과 타격감을 유지한 채 원인 트랙만 정밀 감쇄해요.',
+            pluginName: `MS Source Trim (${hotTrack.name})`,
+            patch: { gainDb: trimDb },
+            guardrailNotes: [],
+          });
+          covered.overload = true;
+        }
+      }
+
+      // 2. Role-Aware Surgical Masking Carve (NEVER carve Lead Vocal or Kick when colliding with backing!)
+      const maskCandidates = (m.masking_conflicts || [])
+        .filter((c) => c.severity >= 0.48)
+        .sort((a, b) => b.severity - a.severity);
+      let maskAdded = 0;
+      for (const c of maskCandidates) {
+        if (maskAdded >= 2) break;
+        const a = specs.find((s) => s.id === c.trackAId);
+        const b = specs.find((s) => s.id === c.trackBId);
+        if (!a || !b || a.isSilent || b.isSilent) continue;
+        const eA = a.metrics.band_energy_7band[c.band]?.dbfs ?? -120;
+        const eB = b.metrics.band_energy_7band[c.band]?.dbfs ?? -120;
+        if (Math.min(eA, eB) <= -28) continue;
+        // Skip natural drums+bass blend unless extreme bass overlap
+        if ((a.role === 'drums' && b.role === 'bass') || (a.role === 'bass' && b.role === 'drums')) {
+          if (c.severity < 0.72 || (c.band !== 'bass' && c.band !== 'sub')) continue;
+        }
+        const prioA = ROLE_PRIORITY[a.role] || 1;
+        const prioB = ROLE_PRIORITY[b.role] || 1;
+        // Pick the lower-priority (supporting) track to carve; if tied, pick the one slightly louder in that band
+        let victim = prioA < prioB ? a : (prioB < prioA ? b : (eA >= eB ? a : b));
+        let hero = victim === a ? b : a;
+        // Double protection: if victim is vocal and hero is not vocal, swap so we never hollow out Lead Vocal
+        if (victim.role === 'vocal' && hero.role !== 'vocal') {
+          const tmp = victim; victim = hero; hero = tmp;
+        }
+        const ruleId = `SRC_MASK_${victim.id}_${c.band}`;
+        if (this.dismissedRules.has(ruleId) || activeDiagRules.has(ruleId)) continue;
+
+        const freq = BAND_FREQ[c.band] || 290;
+        const cutDb = Number((-Math.min(2.6, Math.max(1.8, 1.5 + c.severity * 1.1))).toFixed(1));
+        const guarded = this.applyMsGuardrails({
+          eq: [{ type: 'peaking', freq, q: 1.6, gainDb: cutDb }],
+        });
+        findings.push({
+          ruleId,
+          domainId: '03_eq_masking',
+          domainTitleKo: '트랙 간 마스킹 정리',
+          standardRef: 'Zwicker Critical Band Surgical Carving',
+          severity: c.severity >= 0.65 ? 'high' : 'medium',
+          category: 'masking',
+          targetTrackId: victim.id,
+          targetLabel: victim.name,
+          metric: 'masking_severity',
+          measuredValue: c.severity,
+          symptomKo: `[${victim.name}] ↔ ${hero.name} ${BAND_LABEL[c.band] || c.band} 대역 마스킹 충돌`,
+          causeKo: `${victim.name}의 ${BAND_LABEL[c.band] || c.band} 에너지가 ${hero.name}의 핵심 대역과 겹쳐 선명도를 가리고 있습니다.`,
+          rationaleKo: `${hero.name} 원음은 건드리지 않고 ${victim.name}의 ${freq} Hz만 ${cutDb} dB(Q 1.6) 좁게 비워 주연 악기 자리를 열어요.`,
+          preserveNoteKo: `${hero.name} 원음과 전체 마스터 톤을 그대로 지키며 충돌 트랙만 최소 정리해요.`,
+          pluginName: `MS Mask Carve (${victim.name})`,
+          patch: guarded.patch,
+          guardrailNotes: guarded.guardrailNotes,
+        });
+        covered.masking = true;
+        maskAdded++;
+      }
+
+      // 3. Per-Track Low-End Phase Rescue (only on the offending track! Uses stereo low_end_rms_dbfs
+      // so even completely inverted anti-phase bass that cancels in mono L+R is caught 100%!)
+      for (const ts of specs) {
+        if (ts.isSilent) continue;
+        const lowActive = ts.metrics.low_end_rms_dbfs !== undefined
+          ? ts.metrics.low_end_rms_dbfs > -36
+          : (ts.fullPeakDbfs > -30);
+        if (lowActive && ts.metrics.low_end_phase_correlation < 0.35) {
+          const ruleId = `SRC_LOW_PHASE_${ts.id}`;
+          if (this.dismissedRules.has(ruleId) || activeDiagRules.has(ruleId)) continue;
+          const invertLowR = ts.metrics.low_end_phase_correlation < -0.15;
+          findings.push({
+            ruleId,
+            domainId: '06_phase_mono_compat',
+            domainTitleKo: '트랙 저역 위상 정렬',
+            standardRef: 'AES TD1008 Low-End Mono Compatibility',
+            severity: 'critical',
+            category: 'phase',
+            targetTrackId: ts.id,
+            targetLabel: ts.name,
+            metric: 'low_end_phase_correlation',
+            measuredValue: ts.metrics.low_end_phase_correlation,
+            symptomKo: `[${ts.name}] 저역(<120Hz) 위상 상쇄 (${ts.metrics.low_end_phase_correlation.toFixed(2)})`,
+            causeKo: `${ts.name} 트랙의 좌우 저역 위상이 어긋나 모노 재생 시 저역 펀치가 사라집니다.`,
+            rationaleKo: `다른 트랙의 스테레오 공간감은 유지하고 ${ts.name}의 120 Hz 이하만 중앙 정렬해 단단한 저역을 복원해요.`,
+            preserveNoteKo: '전곡 스테레오 폭은 보존하고 위상 문제 트랙의 저역만 교정해요.',
+            pluginName: `MS Low Phase (${ts.name})`,
+            patch: { monoBelowHz: 120, invertLowR },
+            guardrailNotes: [],
+          });
+          covered.phase = true;
+        }
+      }
+
+      // 4. Non-Bass/Non-Drum Track Sub-Rumble HPF Cleanup
+      for (const ts of specs) {
+        if (ts.isSilent || ts.role === 'bass' || ts.role === 'drums') continue;
+        const trk = this.audio.getTrack(ts.id);
+        const curHpf = trk ? (trk.hpfHz || 0) : 0;
+        const sub = ts.metrics.band_energy_7band.sub.dbfs;
+        const bass = ts.metrics.band_energy_7band.bass.dbfs;
+        if (curHpf < 75 && sub > -28 && sub > bass - 6) {
+          const ruleId = `SRC_SUB_HPF_${ts.id}`;
+          if (this.dismissedRules.has(ruleId) || activeDiagRules.has(ruleId)) continue;
+          findings.push({
+            ruleId,
+            domainId: '03_eq_masking',
+            domainTitleKo: '비저역 트랙 럼블 정리',
+            standardRef: 'Surgical High-Pass Filtering',
+            severity: 'medium',
+            category: 'cleanup',
+            targetTrackId: ts.id,
+            targetLabel: ts.name,
+            metric: 'sub_dbfs',
+            measuredValue: sub,
+            symptomKo: `[${ts.name}] 불필요한 초저역 럼블 (${sub.toFixed(1)} dBFS)`,
+            causeKo: '비저역 악기에 혼입된 60 Hz 이하 저역이 킥·베이스 헤드룸을 잠식하고 있습니다.',
+            rationaleKo: `킥·베이스는 건드리지 않고 ${ts.name}에만 85 Hz HPF를 적용해 저역 투명도를 높여요.`,
+            preserveNoteKo: '악기의 배음·중고역 음색은 그대로 두고 불필요한 초저역만 덜어내요.',
+            pluginName: `MS Clean HPF (${ts.name})`,
+            patch: { hpfHz: 85 },
+            guardrailNotes: [],
+          });
+        }
+      }
+
+      // 5. Vocal-Only Surgical Sibilance De-Essing (protects cymbals/overheads/master air)
+      for (const ts of specs) {
+        if (ts.isSilent || ts.role !== 'vocal') continue;
+        const b = ts.metrics.band_energy_7band;
+        const sibDiff = Number((b.sibilance.dbfs - b.presence.dbfs).toFixed(2));
+        if (b.sibilance.dbfs > -26 && sibDiff > 4.0) {
+          const ruleId = `SRC_VOX_SIB_${ts.id}`;
+          if (this.dismissedRules.has(ruleId) || activeDiagRules.has(ruleId)) continue;
+          const cutDb = Number((-Math.min(3.2, Math.max(2.2, (sibDiff - 2.5) * 0.65))).toFixed(1));
+          const guarded = this.applyMsGuardrails({
+            eq: [{ type: 'peaking', freq: 6600, q: 2.5, gainDb: cutDb }],
+          });
+          findings.push({
+            ruleId,
+            domainId: '10_vocal_deesser',
+            domainTitleKo: '보컬 치찰음 정밀 완화',
+            standardRef: 'ANSI S3.5 / Narrow-Band Vocal De-Essing',
+            severity: 'high',
+            category: 'balance',
+            targetTrackId: ts.id,
+            targetLabel: ts.name,
+            metric: 'vocal_sibilance_diff',
+            measuredValue: sibDiff,
+            symptomKo: `[${ts.name}] 치찰음(3-8kHz) 돌출 (+${sibDiff.toFixed(1)} dB)`,
+            causeKo: '보컬의 6-7 kHz 자음 에너지가 돌출되어 귀 피로를 유발할 수 있습니다.',
+            rationaleKo: `마스터 고역이나 심벌을 깎지 않고 ${ts.name}의 6.6 kHz만 Q 2.5로 ${cutDb} dB 좁게 다듬어요.`,
+            preserveNoteKo: '심벌·전체 에어감은 그대로 유지하고 보컬 치찰음만 좁게 완화해요.',
+            pluginName: `MS Vocal De-Esser (${ts.name})`,
+            patch: guarded.patch,
+            guardrailNotes: guarded.guardrailNotes,
+          });
+          covered.sibilance = true;
+        }
+      }
+
+      return { findings, covered };
+    }
+
     diagnose() {
       const m = this.extractTelemetry();
+      const freshSafety = this.isSafetyAuditFresh() ? this.lastSafetyAudit : null;
+      const health = this.assessMixHealth(m, freshSafety);
+      this.lastHealth = health;
+
       // Collect active (non-bypassed) diagnostic rule IDs currently applied on master or tracks
       const activeDiagRules = new Set();
       const collectInserts = (list) => {
@@ -247,40 +615,105 @@
       collectInserts(this.audio.master && this.audio.master.inserts);
       for (const t of (this.audio.tracks || [])) collectInserts(t.inserts);
 
-      const findings = [];
+      // Clean, balanced, dynamic mix -> keep original untouched (zero unnecessary auto-correction!)
+      if (health.keepOriginalRecommended) {
+        this.lastDiagnostics = [];
+        return { telemetry: m, health, findings: [] };
+      }
+
+      // 1. Source-first per-track engineer findings
+      const src = this.buildSourceFindings(m, activeDiagRules, freshSafety);
+      const findings = src.findings.slice();
+
+      // 2. Restrained Master-Level rules (suppress cosmetic nagging & avoid duplicating source fixes)
+      const COSMETIC_RULES = new Set([
+        'SAT_01_STERILE_DIGITAL', // Never nag to saturate clean dynamic acoustic/natural mixes
+        'BUS_01_GLUE_READY',      // Never treat healthy -16 LUFS dynamic mixes as a defect
+        'AUT_01_FLAT_LRA',        // Avoid unsolicited section automation nagging
+        'PAN_01_NARROW_STAGE',    // Avoid unsolicited stereo widening on intimate/mono-intended mixes
+        'REV_01_AUX_CLEAN',       // Redundant with SB_01_MUD_EXCESS
+      ]);
+      let masterPhaseAdded = src.covered.phase;
+      let masterSibAdded = src.covered.sibilance;
+
       for (const dom of this.knowledge.base_domains) {
         for (const r of dom.rules) {
           if (this.dismissedRules.has(r.id) || activeDiagRules.has(r.id)) continue;
+          if (COSMETIC_RULES.has(r.id)) continue;
+          // Preserve natural dynamic acoustic mixes (only flag extreme spike > 18 dB crest)
+          if (r.id === 'CMP_01_EXCESS_CREST' && m.crest_factor_db <= 18.0) continue;
           // Streaming-safe limiter output (<= -1.00 dBTP, 0 clips) should not falsely loop GS_01_HOT_BUS
-          if (r.id === 'GS_01_HOT_BUS' && m.true_peak_dbtp <= -1.0 && m.clipping_count === 0) continue;
+          if (r.id === 'GS_01_HOT_BUS' && ((m.true_peak_dbtp <= -1.0 && m.clipping_count === 0) || src.covered.overload)) continue;
+          if (r.id === 'GS_02_CLIPPING_DETECTED' && src.covered.overload) continue;
+          if (r.id === 'EQ_02_MASKING_PAIR' && src.covered.masking) continue;
+          // Only flag metallic AI shimmer when 6-15kHz actually has audible energy (> -26 dBFS)
+          if (r.id === 'AI_01_SHIMMER_DETECTED' && Math.max(m.band_energy_7band.sibilance.dbfs, m.band_energy_7band.air.dbfs) <= -26.0) continue;
+          if ((r.id === 'PH_01_LOW_PHASE_COLLAPSE' || r.id === 'AI_02_PHASE_RESCUE') && masterPhaseAdded) continue;
+          if ((r.id === 'VOX_01_SIBILANCE_HIGH' || r.id === 'DEQ_01_HARSH_PEAK') && masterSibAdded) continue;
+
           if (this.evaluateCondition(m[r.metric], r.condition)) {
             const rawParams = Object.assign({}, r.prescription.params);
             if (rawParams.monoBelowHz && m.low_end_phase_correlation < 0) {
               rawParams.invertLowR = true;
             }
             const guarded = this.applyMsGuardrails(rawParams);
+            const cat = /GS_|MST_/.test(r.id) ? 'overload'
+              : (/PH_|AI_02/.test(r.id) ? 'phase'
+              : (/RST_|EQ_01|AI_01/.test(r.id) ? 'cleanup'
+              : (/EQ_02/.test(r.id) ? 'masking' : 'balance')));
             findings.push({
               ruleId: r.id,
               domainId: dom.domain_id,
               domainTitleKo: dom.title_ko,
               standardRef: dom.standard_ref,
               severity: r.severity,
+              category: cat,
+              targetTrackId: 'master',
+              targetLabel: 'MASTER',
               metric: r.metric,
               measuredValue: m[r.metric],
               symptomKo: r.symptom_ko,
               causeKo: r.cause_ko,
               rationaleKo: r.rationale_ko,
+              preserveNoteKo: '원곡 음색·타격감 손실을 막기 위해 MS 최소 개입 상한과 동음량 검증을 적용해요.',
               pluginName: r.prescription.plugin,
               patch: guarded.patch,
               guardrailNotes: guarded.guardrailNotes,
             });
+            if (r.id === 'PH_01_LOW_PHASE_COLLAPSE' || r.id === 'AI_02_PHASE_RESCUE') masterPhaseAdded = true;
+            if (r.id === 'VOX_01_SIBILANCE_HIGH' || r.id === 'DEQ_01_HARSH_PEAK') masterSibAdded = true;
           }
         }
       }
       const order = { critical: 0, high: 1, medium: 2, low: 3 };
-      findings.sort((a, b) => (order[a.severity] ?? 9) - (order[b.severity] ?? 9));
+      findings.sort((a, b) => {
+        const sevDiff = (order[a.severity] ?? 9) - (order[b.severity] ?? 9);
+        if (sevDiff !== 0) return sevDiff;
+        // Source-track surgical fixes rank ahead of global Master Bus fixes at equal severity
+        const aSrc = a.targetTrackId && a.targetTrackId !== 'master' ? 0 : 1;
+        const bSrc = b.targetTrackId && b.targetTrackId !== 'master' ? 0 : 1;
+        return aSrc - bSrc;
+      });
       this.lastDiagnostics = findings;
-      return { telemetry: m, findings };
+      return { telemetry: m, health, findings };
+    }
+
+    // PHASE 03-A: Dedicated Full-Song Output Safety Inspection (separated from fast AI advice!)
+    // Measures 100% of the actual printMix() output with ZERO parameter mutations.
+    async runFullSongSafetyAudit(opts) {
+      if (typeof this.audio.inspectFullSongOutput !== 'function') {
+        throw new Error('Full-song safety inspector unavailable');
+      }
+      const sig = this.audio.serializeParams();
+      const audit = await this.audio.inspectFullSongOutput(opts);
+      audit.paramSig = sig;
+      this.lastSafetyAudit = audit;
+      this.lastSafetyParamSig = sig;
+      return audit;
+    }
+
+    isSafetyAuditFresh() {
+      return !!(this.lastSafetyAudit && this.lastSafetyParamSig === this.audio.serializeParams());
     }
 
     // Audio Doctor Checklist (Original Source + AI-Generated Deep Cleaner)
@@ -314,7 +747,7 @@
         },
         {
           id: 'doc_shimmer', label_ko: 'AI 음원 고역 쉬머 아티팩트', measured: m.hf_shimmer_crest_db.toFixed(1) + ' dB crest',
-          status: m.hf_shimmer_crest_db > 13.5 ? 'warn' : 'ok',
+          status: (m.hf_shimmer_crest_db > 13.5 && Math.max(m.band_energy_7band.sibilance.dbfs, m.band_energy_7band.air.dbfs) > -26.0) ? 'warn' : 'ok',
           fixPlugin: 'MS AI Shimmer Cleaner', fixPatch: { eq: [{ type: 'peaking', freq: 6800, q: 2.3, gainDb: -3.2 }, { type: 'peaking', freq: 12400, q: 2.0, gainDb: -2.6 }] },
         },
       ];
@@ -415,81 +848,68 @@
       };
     }
 
-    // «✦ 믹스 다 해줘» — 1-Click Full-Song AI Mix with Elapsed Time & 1-Click Pre-Mix Restore
+    // «✦ 믹스 다 해줘» — Conservative Source-First AI Mix with Original Preservation Gate
     runFullAutoMix() {
-      const t0 = performance.now();
+      const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
       this.audio.saveSnapshot('AI 믹스 직전 원본 (자동 백업)');
       const preSnapId = this.audio.snapshots[0].id;
-      const before = this.extractTelemetry();
+      const { telemetry: before, health, findings } = this.diagnose();
       const isAiPreBaked = !!before.ai_prebaked_detected;
       let applied = 0;
 
-      // 1. Audio Doctor Rescue (DC, Hum, Low-End Phase, AI Shimmer)
-      const doc = this.runAudioDoctor();
-      for (const iss of doc.issues) {
-        if (iss.status !== 'ok') {
-          this.audio.addInsert('master', iss.fixPlugin, this.applyMsGuardrails(iss.fixPatch).patch, iss.id);
-          applied++;
-        }
+      // Original Preservation Gate: do NOT blindly apply EQ/limiting to already balanced mixes!
+      if (health && health.keepOriginalRecommended) {
+        const elapsedSec = (((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0) / 1000).toFixed(2);
+        const CORE = root.MS_METRICS_CORE;
+        const matchedComparison = CORE && typeof CORE.compareBeforeAfterMatched === 'function'
+          ? CORE.compareBeforeAfterMatched(before, before, { ceilingDbtp: this.audio.master.ceilingDbtp })
+          : null;
+        const report = {
+          timestamp: new Date().toLocaleTimeString('ko-KR', { hour12: false }),
+          target: 'full_mix',
+          targetLabel: 'ALL',
+          pluginName: `원음 보존 유지 (${elapsedSec}초 · 불필요한 보정 0건)`,
+          preSnapId,
+          elapsedSec,
+          appliedCount: 0,
+          preservedOriginal: true,
+          aiPreBakedProtected: isAiPreBaked,
+          lufsMatchedAbTrimDb: 0,
+          matchedComparison,
+          before: this._buildCompactMetricView(before),
+          after: this._buildCompactMetricView(before),
+          verified: true,
+        };
+        this.lastReport = report;
+        return report;
       }
 
-      // 2. Per-Track Intelligent Role Staging (HPF, Anti-Mud, Panning Separation, AI-Aware Reverb Trim)
-      for (const t of this.audio.tracks) {
-        if (t.role === 'keys') {
-          t.hpfHz = Math.max(t.hpfHz, 95);
-          t.pan = t.pan === 0 ? -0.35 : t.pan;
-          this.audio.addInsert(t.id, 'MS Auto Keys Carve', { eq: [{ type: 'peaking', freq: 285, q: 1.4, gainDb: -2.4 }, { type: 'peaking', freq: 2400, q: 1.5, gainDb: -1.4 }] }, 'automix_keys');
-          applied++;
-        } else if (t.role === 'synth') {
-          t.hpfHz = Math.max(t.hpfHz, 110);
-          t.pan = t.pan === 0 ? 0.38 : t.pan;
-          applied++;
-        } else if (t.role === 'vocal') {
-          t.hpfHz = Math.max(t.hpfHz, 90);
-          t.pan = 0;
-          if (isAiPreBaked) t.auxReverb = Math.min(t.auxReverb, 0.08); // Avoid doubling pre-baked reverb
-          this.audio.addInsert(t.id, 'MS Auto Vocal Polish', this.applyMsGuardrails({ eq: [{ type: 'peaking', freq: 270, q: 1.4, gainDb: -1.6 }, { type: 'peaking', freq: 2900, q: 1.5, gainDb: 1.5 }, { type: 'highshelf', freq: 11500, q: 0.7, gainDb: 1.4 }] }).patch, 'automix_vox');
-          applied++;
-        } else if (t.role === 'bass') {
-          t.pan = 0;
-          this.audio.addInsert(t.id, 'MS Auto Bass Pocket', { monoBelowHz: 120, eq: [{ type: 'peaking', freq: 115, q: 1.7, gainDb: -1.6 }] }, 'automix_bass');
-          applied++;
-        }
+      // Apply only genuinely diagnosed source-first / critical fixes (with regression guard)
+      for (const f of findings.slice(0, 6)) {
+        const rep = this.applyAndVerify(f.targetTrackId || 'master', f.pluginName, f.patch, 'diag_' + f.ruleId, { saveSnapshot: false });
+        if (!rep.rolledBack) applied++;
       }
-
-      // 3. Master Safety Ceiling (-1.0 dBTP) + MS Signature Polish + LUFS-Matched A/B
-      this.audio.addInsert('master', 'MS Auto Master Glue', this.applyMsGuardrails({
-        hpfHz: 28,
-        monoBelowHz: 120,
-        eq: [
-          { type: 'peaking', freq: 295, q: 1.3, gainDb: -1.4 },
-          { type: 'highshelf', freq: 11500, q: 0.7, gainDb: isAiPreBaked ? 0.8 : 1.4 },
-        ],
-        ceilingDbtp: -1.0,
-      }).patch, 'automix_master');
-      applied++;
 
       const after = this.extractTelemetry();
-      const elapsedSec = ((performance.now() - t0) / 1000).toFixed(2);
+      const CORE = root.MS_METRICS_CORE;
+      const matchedComparison = CORE && typeof CORE.compareBeforeAfterMatched === 'function'
+        ? CORE.compareBeforeAfterMatched(before, after, { ceilingDbtp: this.audio.master.ceilingDbtp })
+        : null;
+      const elapsedSec = (((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0) / 1000).toFixed(2);
       const report = {
         timestamp: new Date().toLocaleTimeString('ko-KR', { hour12: false }),
         target: 'full_mix',
-        pluginName: `AI 자동 믹스 (${applied}단계 · ${elapsedSec}초${isAiPreBaked ? ' · AI소스 감쇄 보호' : ''})`,
+        targetLabel: 'ALL',
+        pluginName: `AI 정밀 믹스 (${applied}단계 · ${elapsedSec}초${isAiPreBaked ? ' · AI소스 감쇄 보호' : ''})`,
         preSnapId,
         elapsedSec,
         appliedCount: applied,
+        preservedOriginal: applied === 0,
         aiPreBakedProtected: isAiPreBaked,
         lufsMatchedAbTrimDb: this.audio.master.abTrimDb,
-        before: {
-          lufs: before.integrated_lufs, tp: before.true_peak_dbtp, phase: before.phase_correlation,
-          lowPhase: before.low_end_phase_correlation, crest: before.crest_factor_db, clip: before.clipping_count,
-          mud: before.band_energy_7band.mud.dbfs, sib: before.band_energy_7band.sibilance.dbfs, air: before.band_energy_7band.air.dbfs,
-        },
-        after: {
-          lufs: after.integrated_lufs, tp: after.true_peak_dbtp, phase: after.phase_correlation,
-          lowPhase: after.low_end_phase_correlation, crest: after.crest_factor_db, clip: after.clipping_count,
-          mud: after.band_energy_7band.mud.dbfs, sib: after.band_energy_7band.sibilance.dbfs, air: after.band_energy_7band.air.dbfs,
-        },
+        matchedComparison,
+        before: this._buildCompactMetricView(before),
+        after: this._buildCompactMetricView(after),
         verified: after.clipping_count === 0 && after.true_peak_dbtp <= -0.95,
       };
       this.lastReport = report;
@@ -520,43 +940,149 @@
       ];
     }
     // -----------------------------------------------------------------------
-    applyAndVerify(target, pluginName, rawPatch, domainId) {
-      const before = this.extractTelemetry();
-      const guarded = this.applyMsGuardrails(rawPatch);
-      const ins = this.audio.addInsert(target, pluginName, guarded.patch, domainId);
-      const after = this.extractTelemetry();
-      this.recordTasteFeedback(true, guarded.patch);
+    // STAGE 3: HAND — PHASE 03-C Verified Apply with Equal-Loudness Comparison
+    // & Automatic Regression Rollback Guard (Sync Fast Path + Async Full-Song Path)
+    // -----------------------------------------------------------------------
+    _buildCompactMetricView(m) {
+      return {
+        lufs: m.integrated_lufs,
+        tp: m.true_peak_dbtp !== undefined ? m.true_peak_dbtp : m.truePeakDbtp,
+        phase: m.phase_correlation,
+        lowPhase: m.low_end_phase_correlation,
+        crest: m.crest_factor_db,
+        punch: m.transient_punch_db !== undefined ? m.transient_punch_db : 0,
+        clip: m.clipping_count !== undefined ? m.clipping_count : (m.clippingSamples || 0),
+        mud: m.band_energy_7band?.mud?.dbfs ?? -120,
+        sib: m.band_energy_7band?.sibilance?.dbfs ?? -120,
+        air: m.band_energy_7band?.air?.dbfs ?? -120,
+      };
+    }
 
+    applyAndVerify(target, pluginName, rawPatch, domainId, opts) {
+      const o = opts || {};
+      const CORE = root.MS_METRICS_CORE;
+      const before = this.extractTelemetry();
+      const snapBefore = this.audio.serializeParams();
+      if (o.saveSnapshot !== false) {
+        this.audio.saveSnapshot(`AI 적용 직전: ${pluginName}`);
+      }
+      const preSnapId = this.audio.snapshots && this.audio.snapshots[0] ? this.audio.snapshots[0].id : null;
+      const guarded = o.skipGuardrails ? { patch: JSON.parse(JSON.stringify(rawPatch || {})), guardrailNotes: [] } : this.applyMsGuardrails(rawPatch);
+      const ins = this.audio.addInsert(target, pluginName, guarded.patch, domainId);
+      this.audio.master.lufsMatchEnabled = true;
+      this.audio.recomputeLufsAbTrim();
+      const after = this.extractTelemetry();
+
+      const matchedComparison = CORE && typeof CORE.compareBeforeAfterMatched === 'function'
+        ? CORE.compareBeforeAfterMatched(before, after, { ceilingDbtp: this.audio.master.ceilingDbtp })
+        : null;
+
+      let rolledBack = false;
+      let rollbackReasonKo = '';
+      if (!o.allowRegression && matchedComparison && matchedComparison.regressed) {
+        this.audio.restoreParams(snapBefore);
+        rolledBack = true;
+        rollbackReasonKo = matchedComparison.regressionReasonsKo.join(' / ');
+      } else {
+        this.recordTasteFeedback(true, guarded.patch);
+      }
+
+      const finalAfter = rolledBack ? before : after;
+      const targetTrk = target && target !== 'master' ? this.audio.getTrack(target) : null;
       const report = {
         timestamp: new Date().toLocaleTimeString('ko-KR', { hour12: false }),
-        target,
+        target: target || 'master',
+        targetLabel: targetTrk ? targetTrk.name : 'MASTER',
         pluginName,
-        insertId: ins.id,
+        insertId: rolledBack ? null : ins.id,
+        preSnapId,
         guardrailNotes: guarded.guardrailNotes,
         lufsMatchedAbTrimDb: this.audio.master.abTrimDb,
-        before: {
-          lufs: before.integrated_lufs,
-          tp: before.true_peak_dbtp,
-          phase: before.phase_correlation,
-          lowPhase: before.low_end_phase_correlation,
-          crest: before.crest_factor_db,
-          clip: before.clipping_count,
-          mud: before.band_energy_7band.mud.dbfs,
-          sib: before.band_energy_7band.sibilance.dbfs,
-          air: before.band_energy_7band.air.dbfs,
-        },
-        after: {
-          lufs: after.integrated_lufs,
-          tp: after.true_peak_dbtp,
-          phase: after.phase_correlation,
-          lowPhase: after.low_end_phase_correlation,
-          crest: after.crest_factor_db,
-          clip: after.clipping_count,
-          mud: after.band_energy_7band.mud.dbfs,
-          sib: after.band_energy_7band.sibilance.dbfs,
-          air: after.band_energy_7band.air.dbfs,
-        },
-        verified: after.clipping_count === 0 && after.true_peak_dbtp <= -0.95,
+        verificationScope: 'representative_fast',
+        rolledBack,
+        rollbackReasonKo,
+        matchedComparison,
+        before: this._buildCompactMetricView(before),
+        after: this._buildCompactMetricView(finalAfter),
+        verified: !rolledBack && (matchedComparison ? matchedComparison.safetyPassed : (finalAfter.clipping_count === 0 && finalAfter.true_peak_dbtp <= -0.95)),
+      };
+      this.lastReport = report;
+      return report;
+    }
+
+    // PHASE 03-C: Full-Song Verified Apply
+    // Measures actual full-song printMix() output before & after, sets exact full-song
+    // LUFS-matched A/B trim, and automatically rolls back if full-song safety/punch/phase regresses.
+    async applyAndVerifyFull(target, pluginName, rawPatch, domainId, opts) {
+      const o = opts || {};
+      const CORE = root.MS_METRICS_CORE;
+      const canFull = typeof this.audio.inspectFullSongOutput === 'function';
+      const beforeFast = this.extractTelemetry();
+      const prevSafetyCache = this.lastSafetyAudit;
+      const prevSafetySig = this.lastSafetyParamSig;
+      const beforeAudit = canFull
+        ? (this.isSafetyAuditFresh() ? this.lastSafetyAudit : await this.runFullSongSafetyAudit({ includeTail: !!o.includeTail }))
+        : null;
+
+      const snapBefore = this.audio.serializeParams();
+      if (o.saveSnapshot !== false) {
+        this.audio.saveSnapshot(`AI 적용 직전: ${pluginName}`);
+      }
+      const preSnapId = this.audio.snapshots && this.audio.snapshots[0] ? this.audio.snapshots[0].id : null;
+      const guarded = o.skipGuardrails ? { patch: JSON.parse(JSON.stringify(rawPatch || {})), guardrailNotes: [] } : this.applyMsGuardrails(rawPatch);
+      const ins = this.audio.addInsert(target, pluginName, guarded.patch, domainId);
+      this.audio.master.lufsMatchEnabled = true;
+
+      const afterFast = this.extractTelemetry();
+      const afterAudit = canFull ? await this.runFullSongSafetyAudit({ includeTail: !!o.includeTail }) : null;
+
+      // Use exact full-song BS.1770 LUFS delta for equal-loudness A/B audition when available
+      if (beforeAudit && afterAudit && beforeAudit.integrated_lufs > -68 && afterAudit.integrated_lufs > -68) {
+        const fullDelta = beforeAudit.integrated_lufs - afterAudit.integrated_lufs;
+        this.audio.master.abTrimDb = Number(Math.max(-9, Math.min(9, fullDelta)).toFixed(2));
+        this.audio.syncLiveParams();
+      } else {
+        this.audio.recomputeLufsAbTrim();
+      }
+
+      const cmpBefore = beforeAudit || beforeFast;
+      const cmpAfter = afterAudit || afterFast;
+      const matchedComparison = CORE && typeof CORE.compareBeforeAfterMatched === 'function'
+        ? CORE.compareBeforeAfterMatched(cmpBefore, cmpAfter, { ceilingDbtp: this.audio.master.ceilingDbtp })
+        : null;
+
+      let rolledBack = false;
+      let rollbackReasonKo = '';
+      if (!o.allowRegression && matchedComparison && matchedComparison.regressed) {
+        this.audio.restoreParams(snapBefore);
+        this.lastSafetyAudit = prevSafetyCache || beforeAudit;
+        this.lastSafetyParamSig = prevSafetySig || this.audio.serializeParams();
+        rolledBack = true;
+        rollbackReasonKo = matchedComparison.regressionReasonsKo.join(' / ');
+      } else {
+        this.recordTasteFeedback(true, guarded.patch);
+      }
+
+      const finalAfter = rolledBack ? cmpBefore : cmpAfter;
+      const targetTrk = target && target !== 'master' ? this.audio.getTrack(target) : null;
+      const report = {
+        timestamp: new Date().toLocaleTimeString('ko-KR', { hour12: false }),
+        target: target || 'master',
+        targetLabel: targetTrk ? targetTrk.name : 'MASTER',
+        pluginName,
+        insertId: rolledBack ? null : ins.id,
+        preSnapId,
+        guardrailNotes: guarded.guardrailNotes,
+        lufsMatchedAbTrimDb: this.audio.master.abTrimDb,
+        verificationScope: afterAudit ? 'full_song_printMix' : 'representative_fast',
+        fullSongAuditBefore: beforeAudit,
+        fullSongAuditAfter: rolledBack ? beforeAudit : afterAudit,
+        rolledBack,
+        rollbackReasonKo,
+        matchedComparison,
+        before: this._buildCompactMetricView(cmpBefore),
+        after: this._buildCompactMetricView(finalAfter),
+        verified: !rolledBack && (matchedComparison ? matchedComparison.safetyPassed : true),
       };
       this.lastReport = report;
       return report;
@@ -565,34 +1091,41 @@
     // Local Unlimited Free 17-Domain Chat + Optional BYOK Deep Chat
     async askCopilot(userMessage) {
       const msg = (userMessage || '').trim();
-      const { telemetry, findings } = this.diagnose();
+      const { telemetry, health, findings } = this.diagnose();
       let replyKo = '';
       let suggestedAction = null;
 
       if (/믹싱해줘|믹스 다|자동 믹스|auto mix/i.test(msg)) {
         const rep = this.runFullAutoMix();
-        replyKo = `«AI 믹스를 마쳤습니다 (${rep.elapsedSec}초 · ${rep.appliedCount}단계 적용)»\n실측 결과: LUFS ${rep.before.lufs} → ${rep.after.lufs}, True Peak ${rep.after.tp} dBTP, 저역 위상 ${rep.before.lowPhase} → ${rep.after.lowPhase}, 클리핑 ${rep.after.clip}건. 마음에 들지 않으면 '믹스 전 원복' 버튼으로 한 번에 돌아갈 수 있어요.`;
+        replyKo = rep.preservedOriginal
+          ? `«원음 유지 권장»\n${health.keepOriginalReasonKo}`
+          : `«AI 정밀 믹스를 마쳤습니다 (${rep.elapsedSec}초 · ${rep.appliedCount}단계 적용)»\n실측 결과: LUFS ${rep.before.lufs} → ${rep.after.lufs}, True Peak ${rep.after.tp} dBTP, 타격감(Punch) ${rep.before.punch} → ${rep.after.punch} dB, 저역 위상 ${rep.before.lowPhase} → ${rep.after.lowPhase}, 클리핑 ${rep.after.clip}건. 마음에 들지 않으면 '믹스 전 원복' 버튼으로 한 번에 돌아갈 수 있어요.`;
       } else if (/킥이 물러|킥 펀치|드럼 약해|kick/i.test(msg)) {
-        replyKo = `드럼·킥 펀치감(60-200 Hz: ${telemetry.band_energy_7band.bass.dbfs} dBFS, Crest ${telemetry.crest_factor_db} dB)을 살리기 위해 85 Hz +2.0 dB 펀치 부스트와 120 Hz 모노 정리 + 22ms 어택 테이프 펀치를 추천해요.`;
-        suggestedAction = { label: '킥·드럼 펀치 적용', target: this.audio.tracks.find((t) => t.role === 'drums')?.id || 'master', plugin: 'MS Kick Punch', patch: { eq: [{ type: 'peaking', freq: 85, q: 1.3, gainDb: 2.0 }, { type: 'peaking', freq: 340, q: 1.5, gainDb: -1.8 }], satMode: 'tape', satDrive: 0.24 } };
+        replyKo = `드럼·킥 펀치감(60-200 Hz: ${telemetry.band_energy_7band.bass.dbfs} dBFS, Punch ${telemetry.transient_punch_db} dB)을 살리기 위해 85 Hz +1.8 dB 펀치 보강과 340 Hz -1.6 dB 정리를 추천해요.`;
+        suggestedAction = { label: '킥·드럼 펀치 적용', target: this.audio.tracks.find((t) => t.role === 'drums')?.id || 'master', plugin: 'MS Kick Punch', patch: { eq: [{ type: 'peaking', freq: 85, q: 1.3, gainDb: 1.8 }, { type: 'peaking', freq: 340, q: 1.5, gainDb: -1.6 }], satMode: 'tape', satDrive: 0.16 } };
       } else if (/붕붕|머드|답답|탁해|mud/i.test(msg)) {
-        replyKo = `실측 결과 200-400 Hz 머드 대역이 ${telemetry.band_energy_7band.mud.dbfs} dBFS로 측정됐어요. 290 Hz 완만한 감쇄(-2.8 dB)로 안개 낀 탁함만 걷어내고 LUFS 동일 음량으로 비교해 볼까요?`;
-        suggestedAction = { label: '머드 정리 적용 (MS Sculpt EQ)', target: 'master', plugin: 'MS Sculpt EQ', patch: { eq: [{ type: 'peaking', freq: 290, q: 1.3, gainDb: -2.8 }] } };
+        const mudSrc = findings.find((f) => f.category === 'masking' && f.targetTrackId !== 'master');
+        const tgt = mudSrc ? mudSrc.targetTrackId : 'master';
+        const tgtLbl = mudSrc ? mudSrc.targetLabel : 'MASTER';
+        replyKo = `실측 결과 200-400 Hz 머드 대역이 ${telemetry.band_energy_7band.mud.dbfs} dBFS로 측정됐어요. ${tgtLbl}에서 290 Hz 완만한 감쇄(-2.4 dB)로 탁함만 걷어내고 동음량(LUFS 매칭)으로 비교해 볼까요?`;
+        suggestedAction = { label: `머드 정리 적용 (${tgtLbl})`, target: tgt, plugin: 'MS Sculpt EQ', patch: { eq: [{ type: 'peaking', freq: 290, q: 1.35, gainDb: -2.4 }] } };
       } else if (/치찰|날카|따가|귀|피로|sib|harsh/i.test(msg)) {
-        replyKo = `3-8 kHz 대역이 ${telemetry.band_energy_7band.sibilance.dbfs} dBFS입니다. MS 귀 피로도 가드레일 기준으로 6.6 kHz 협대역 디에싱(-3.5 dB)을 추천해요.`;
-        suggestedAction = { label: '치찰음 완화 적용 (MS De-Esser)', target: 'master', plugin: 'MS Precision De-Esser', patch: { eq: [{ type: 'peaking', freq: 6600, q: 2.4, gainDb: -3.5 }] } };
+        const vox = this.audio.tracks.find((t) => t.role === 'vocal');
+        const tgt = vox ? vox.id : 'master';
+        replyKo = `3-8 kHz 대역이 ${telemetry.band_energy_7band.sibilance.dbfs} dBFS입니다. 심벌·에어감을 보존하면서 ${vox ? vox.name : '마스터'}의 6.6 kHz만 협대역 디에싱(-2.8 dB)하는 것을 추천해요.`;
+        suggestedAction = { label: `치찰음 완화 적용 (${vox ? vox.name : 'MASTER'})`, target: tgt, plugin: 'MS Precision De-Esser', patch: { eq: [{ type: 'peaking', freq: 6600, q: 2.5, gainDb: -2.8 }] } };
       } else if (/위상|모노|ai|쉬머|phase|shimmer/i.test(msg)) {
         replyKo = `현재 저역 위상 상관계수 ${telemetry.low_end_phase_correlation}, 고역 쉬머 지수 ${telemetry.hf_shimmer_crest_db} dB입니다. 125 Hz 이하 모노 정렬 + 고역 쉬머 클리닝으로 즉시 복원할 수 있어요.`;
-        suggestedAction = { label: 'AI 음원 종합 구원 적용', target: 'master', plugin: 'MS AI Deep Cleaner', patch: { monoBelowHz: 125, invertLowR: telemetry.low_end_phase_correlation < 0, eq: [{ type: 'peaking', freq: 6800, q: 2.2, gainDb: -3.2 }, { type: 'peaking', freq: 12400, q: 2.0, gainDb: -2.6 }], ceilingDbtp: -1.0 } };
+        suggestedAction = { label: 'AI 음원 종합 구원 적용', target: 'master', plugin: 'MS AI Deep Cleaner', patch: { monoBelowHz: 125, invertLowR: telemetry.low_end_phase_correlation < 0, eq: [{ type: 'peaking', freq: 6800, q: 2.2, gainDb: -3.0 }, { type: 'peaking', freq: 12400, q: 2.0, gainDb: -2.4 }], ceilingDbtp: -1.0 } };
       } else if (/보컬|목소리|vocal/i.test(msg)) {
-        replyKo = `보컬 존재감(0.8-3 kHz: ${telemetry.band_energy_7band.presence.dbfs} dBFS)을 살리면서 반주 충돌을 피하려면 2.8 kHz +1.6 dB와 11.5 kHz 에어 +1.4 dB 조합이 안전해요.`;
-        suggestedAction = { label: '보컬 앞으로 적용', target: this.audio.selectedTrackId, plugin: 'MS Vocal Presence', patch: { eq: [{ type: 'peaking', freq: 2800, q: 1.4, gainDb: 1.6 }, { type: 'highshelf', freq: 11500, q: 0.7, gainDb: 1.4 }] } };
+        replyKo = `보컬 존재감(0.8-3 kHz: ${telemetry.band_energy_7band.presence.dbfs} dBFS)을 살리면서 반주 충돌을 피하려면 2.8 kHz +1.4 dB와 11.5 kHz 에어 +1.2 dB 조합이 안전해요.`;
+        suggestedAction = { label: '보컬 앞으로 적용', target: this.audio.tracks.find((t) => t.role === 'vocal')?.id || this.audio.selectedTrackId, plugin: 'MS Vocal Presence', patch: { eq: [{ type: 'peaking', freq: 2800, q: 1.4, gainDb: 1.4 }, { type: 'highshelf', freq: 11500, q: 0.7, gainDb: 1.2 }] } };
       } else if (findings.length > 0) {
         const top = findings[0];
-        replyKo = `[17대 도메인 실측 진단] 현재 최우선 과제는 '${top.symptomKo}'입니다. ${top.rationaleKo} (현재 LUFS ${telemetry.integrated_lufs}, TP ${telemetry.true_peak_dbtp} dBTP, 저역 위상 ${telemetry.low_end_phase_correlation})`;
-        suggestedAction = { label: top.pluginName + ' 바로 맞추기', target: 'master', plugin: top.pluginName, patch: top.patch };
+        replyKo = `[엔지니어 실측 진단 · 대상: ${top.targetLabel || 'MASTER'}] 최우선 과제는 '${top.symptomKo}'입니다. ${top.rationaleKo} (현재 LUFS ${telemetry.integrated_lufs}, TP ${telemetry.true_peak_dbtp} dBTP, Punch ${telemetry.transient_punch_db} dB, 저역 위상 ${telemetry.low_end_phase_correlation})`;
+        suggestedAction = { label: `${top.pluginName} 바로 맞추기`, target: top.targetTrackId || 'master', plugin: top.pluginName, patch: top.patch };
       } else {
-        replyKo = `현재 믹스 밸런스가 매우 안정적이에요! (LUFS ${telemetry.integrated_lufs}, True Peak ${telemetry.true_peak_dbtp} dBTP, 위상 ${telemetry.phase_correlation}, 클리핑 0건). 원하시는 장르 스타일이나 세부 톤 방향을 말씀해 주세요.`;
+        replyKo = `${health ? health.keepOriginalReasonKo : ''} (LUFS ${telemetry.integrated_lufs}, True Peak ${telemetry.true_peak_dbtp} dBTP, Punch ${telemetry.transient_punch_db} dB, 위상 ${telemetry.phase_correlation}, 클리핑 0건). 원하시는 장르 스타일이나 세부 톤 방향만 알려 주세요.`;
       }
 
       // Optional BYOK external LLM enhancement if user provided their own API key
