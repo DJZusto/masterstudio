@@ -3,15 +3,15 @@
   "channel": "stable",
   "appVersion": "1.0.1",
   "webVersion": 19,
-  "releasedAt": "2026-12-26T19:57:59+09:00",
-  "notes": "인앱 1MB 경량 자동 업데이트 엔진 추가 · 진단 카드 적용/건너뛰기 즉시 반영",
+  "releasedAt": "2026-12-26T20:01:07+09:00",
+  "notes": "인앱 800KB 자동 업데이트 엔진 탑재 · 진단 카드 적용/건너뛰기 즉시 소멸",
   "minNativeVersion": "1.0.0",
   "baseUrl": "https://masterstudio.work/daw/",
   "files": [
     {
       "path": "index.html",
-      "sha256": "3ca8c30b3b9544584896e0906b2381923e93394274cf5533e87bebabb36092ea",
-      "bytes": 68802
+      "sha256": "ba6f1ad13dcd815f37bc2c12c09c661e47a13d724dd69f0e7337ca6f72d505c2",
+      "bytes": 68806
     },
     {
       "path": "manifest.webmanifest",
