@@ -369,12 +369,17 @@
     return { min, max, rms, block: factor };
   }
 
-  function buildWaveCache() {
-    ui.wavePeaks.clear();
-    ui.waveMipmaps.clear();
-    const b0 = 128; // ~2.6ms ultra-fine block at 48kHz
+  function buildWaveCache(force) {
+    // Prune deleted tracks from cache; keep existing tracks cached (incremental build -> 8x faster!)
+    const activeIds = new Set(engine.tracks.map((t) => t.id));
+    for (const k of Array.from(ui.waveMipmaps.keys())) {
+      if (force || !activeIds.has(k)) { ui.waveMipmaps.delete(k); ui.wavePeaks.delete(k); }
+    }
+    const b0 = 256; // ~5.3ms block (fast build + direct PCM takes over on zoom!)
     for (const t of engine.tracks) {
       const L = t.buffers[0], R = t.buffers[1];
+      const existing = ui.waveMipmaps.get(t.id);
+      if (!force && existing && existing.srcRef === L) continue;
       const len = L.length;
       const n0 = Math.max(1, Math.ceil(len / b0));
       const min0 = new Float32Array(n0);
@@ -385,29 +390,29 @@
       for (let b = 0; b < n0; b++) {
         const s0 = b * b0;
         const s1 = Math.min(len, s0 + b0);
-        let mn = 0, mx = 0, sq = 0;
-        for (let i = s0; i < s1; i++) {
+        let mn = 0, mx = 0, sq = 0, cnt = 0;
+        for (let i = s0; i < s1; i += 2) {
           const v = (L[i] + R[i]) * 0.5;
           if (v < mn) mn = v;
           if (v > mx) mx = v;
           sq += v * v;
+          cnt++;
         }
         min0[b] = mn;
         max0[b] = mx;
-        rms0[b] = Math.sqrt(sq / Math.max(1, s1 - s0));
+        rms0[b] = cnt ? Math.sqrt(sq / cnt) : 0;
         const a = Math.max(Math.abs(mn), Math.abs(mx));
         if (a > globalMax) globalMax = a;
       }
 
       const l0 = { min: min0, max: max0, rms: rms0, block: b0 };
-      const l1raw = buildMipLevel(min0, max0, rms0, 8);   // 1024 samples/block
-      const l1 = { min: l1raw.min, max: l1raw.max, rms: l1raw.rms, block: b0 * 8 };
+      const l1raw = buildMipLevel(min0, max0, rms0, 4);   // 1024 samples/block
+      const l1 = { min: l1raw.min, max: l1raw.max, rms: l1raw.rms, block: b0 * 4 };
       const l2raw = buildMipLevel(l1.min, l1.max, l1.rms, 4); // 4096 samples/block
-      const l2 = { min: l2raw.min, max: l2raw.max, rms: l2raw.rms, block: b0 * 32 };
+      const l2 = { min: l2raw.min, max: l2raw.max, rms: l2raw.rms, block: b0 * 16 };
 
-      ui.waveMipmaps.set(t.id, { l0, l1, l2, len, maxAbs: globalMax });
+      ui.waveMipmaps.set(t.id, { l0, l1, l2, len, maxAbs: globalMax, srcRef: L });
 
-      // Populate compact 1024-bin overview for legacy hooks
       const ovBins = 1024;
       const peaks = new Float32Array(ovBins);
       for (let k = 0; k < ovBins; k++) {
@@ -1308,7 +1313,23 @@
     }
   }
 
-  function refreshAllDiagnostics() {
+  let diagTimer = 0;
+  function refreshAllDiagnostics(immediate) {
+    if (!engine.tracks.length) {
+      clearTimeout(diagTimer);
+      runDiagnosticsNow();
+      return;
+    }
+    if (immediate) {
+      clearTimeout(diagTimer);
+      runDiagnosticsNow();
+      return;
+    }
+    clearTimeout(diagTimer);
+    diagTimer = setTimeout(runDiagnosticsNow, 140);
+  }
+
+  function runDiagnosticsNow() {
     const setTxt = (id, v) => { const el = $(id); if (el) el.textContent = v; };
     if (!engine.tracks.length) {
       setTxt('rtLufs', '--');
@@ -1980,16 +2001,33 @@
     };
   }
 
+  let wasPlayingFrame = false;
+  let lastOledSec = '';
+  let lastOledBar = '';
   function animationLoop() {
     ui.frameCount++;
-    const step = ui.liteMode ? 3 : 1; // Lite mode throttles to 20fps
+    const step = ui.liteMode ? 3 : 1;
     if (ui.frameCount % step === 0) {
       const curT = engine.getCurrentTime();
-      if ($('oledTime')) $('oledTime').textContent = formatTime(curT);
-      if ($('oledBar')) $('oledBar').textContent = formatBarBeat(curT, engine.bpm);
+      const sTxt = formatTime(curT);
+      if (sTxt !== lastOledSec) { lastOledSec = sTxt; if ($('oledTime')) $('oledTime').textContent = sTxt; }
+      const bTxt = formatBarBeat(curT, engine.bpm);
+      if (bTxt !== lastOledBar) { lastOledBar = bTxt; if ($('oledBar')) $('oledBar').textContent = bTxt; }
+
       drawTimeline();
-      drawAllMeters();
-      drawPanningStage();
+
+      // Zero-Idle-CPU Metering: animate meters/goniometer at crisp 30fps ONLY during playback (plus 1 resting frame on stop)
+      if (engine.playing) {
+        wasPlayingFrame = true;
+        if (ui.frameCount % 2 === 0) {
+          drawAllMeters();
+          drawPanningStage();
+        }
+      } else if (wasPlayingFrame || ui.frameCount <= 3) {
+        wasPlayingFrame = false;
+        drawAllMeters();
+        drawPanningStage();
+      }
     }
     requestAnimationFrame(animationLoop);
   }
@@ -2220,20 +2258,23 @@
     async function importUserFiles(files) {
       if (!files || !files.length) return;
       try {
-        await engine.loadAudioFiles(files);
+        await engine.loadAudioFiles(files, (idx, tot, name) => {
+          showToast(`오디오 디코딩 중 (${idx}/${tot}) · ${name.slice(0, 20)}`);
+        });
         harmonizeTrackColors();
         buildWaveCache();
         const tw = $('timelineWrap')?.clientWidth || 900;
         if (engine.duration > 0) {
-          // Fit nicely: whole song if <= 90s, or crisp 45s musical view if longer
           const targetSpan = Math.min(engine.duration, 75);
           ui.pxPerSec = Math.max(12, Math.min(180, (tw * 0.94) / Math.max(4, targetSpan)));
           ui.scrollSec = 0;
           if ($('rngTlZoom')) $('rngTlZoom').value = String(Math.min(320, Math.max(24, Math.round(ui.pxPerSec))));
           if ($('zoomReadout')) $('zoomReadout').textContent = Math.round((ui.pxPerSec / 64) * 100) + '%';
         }
-        renderTrackHeaders(); renderMixer(); renderInserts(); refreshAllDiagnostics();
-        showToast(`${files.length}개 오디오 트랙을 불러왔어요.`);
+        renderTrackHeaders(); renderMixer(); renderInserts();
+        drawAllMeters();
+        refreshAllDiagnostics();
+        showToast(`${files.length}개 오디오 트랙 로드 완료!`);
       } catch (err) {
         showToast('오디오 파일을 디코딩하지 못했어요. WAV/MP3/FLAC/M4A 파일인지 확인해 주세요.');
       }

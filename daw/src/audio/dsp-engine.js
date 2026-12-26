@@ -295,17 +295,22 @@
       this.pushHistory('Init Demo Project (' + (mode || 'studio') + ')');
     }
 
-    async loadAudioFiles(fileList) {
+    async loadAudioFiles(fileList, onProgress) {
       const ctx = this.ensureContext();
+      this.sampleRate = ctx.sampleRate;
       const palette = ['#3c6ea3', '#2f7a62', '#61579c', '#996a3a', '#9b4863', '#4c7591'];
       const wasEmpty = this.tracks.length === 0;
       let maxDur = wasEmpty ? 0 : this.duration;
       for (let i = 0; i < fileList.length; i++) {
         const file = fileList[i];
+        if (onProgress) onProgress(i + 1, fileList.length, file.name);
+        // Yield a tick between files to keep UI responsive while decoding big stems
+        await new Promise((r) => setTimeout(r, 0));
         const ab = await file.arrayBuffer();
         const decoded = await ctx.decodeAudioData(ab);
-        const L = new Float32Array(decoded.getChannelData(0));
-        const R = decoded.numberOfChannels > 1 ? new Float32Array(decoded.getChannelData(1)) : new Float32Array(L);
+        // Zero-copy channel views directly from decoded AudioBuffer (cuts RAM in half!)
+        const L = decoded.getChannelData(0);
+        const R = decoded.numberOfChannels > 1 ? decoded.getChannelData(1) : L;
         const id = 'trk_' + Date.now() + '_' + i;
         const cleanName = file.name.replace(/\.[^.]+$/, '').slice(0, 22);
         const role = this.guessRole(cleanName);
@@ -345,6 +350,8 @@
           frozenBuffers: null,
           synthMeta: null,
           buffers: [L, R],
+          _audioBuf: decoded,
+          _audioBufSrc: L,
           clips: [{ id: id + '_c1', start: 0, offset: 0, duration: decoded.duration, fadeIn: 0.005, fadeOut: 0.04, fadeCurve: 'exp', gainDb: 0, gainPoints: [], invertPhase: false, reversed: false }],
           vuLevel: 0,
           vuPeak: 0,
@@ -1091,9 +1098,9 @@
     }
 
     recomputeLufsAbTrim() {
-      if (!root.MS_METRICS_CORE) return;
-      const raw = this.renderMixBuffers({ maxSec: 6.0, bypassAi: true });
-      const proc = this.renderMixBuffers({ maxSec: 6.0, bypassAi: false });
+      if (!root.MS_METRICS_CORE || !this.tracks.length) { this.master.abTrimDb = 0; return; }
+      const raw = this.renderMixBuffers({ maxSec: 3.0, bypassAi: true });
+      const proc = this.renderMixBuffers({ maxSec: 3.0, bypassAi: false });
       const mRaw = root.MS_METRICS_CORE.analyzeStereoBuffer(raw.L, raw.R, raw.sr);
       const mProc = root.MS_METRICS_CORE.analyzeStereoBuffer(proc.L, proc.R, proc.sr);
       const diff = mRaw.integrated_lufs - mProc.integrated_lufs;
@@ -1129,11 +1136,15 @@
       const masterIn = ctx.createGain();
       masterIn.gain.value = dbToLin(this.master.trimDb);
 
-      // AUX Reverb & Delay
+      // AUX Reverb & Delay (Cache IR once per AudioContext — zero rebuild lag on Play!)
       const revSend = ctx.createGain();
       const revHpf = ctx.createBiquadFilter(); revHpf.type = 'highpass'; revHpf.frequency.value = 320;
       const revLpf = ctx.createBiquadFilter(); revLpf.type = 'lowpass'; revLpf.frequency.value = 7500;
-      const conv = ctx.createConvolver(); conv.buffer = buildImpulseResponse(ctx, 1.8, 2.4);
+      const conv = ctx.createConvolver();
+      if (!this._reverbIr || this._reverbIr.sampleRate !== ctx.sampleRate) {
+        this._reverbIr = buildImpulseResponse(ctx, 1.8, 2.4);
+      }
+      conv.buffer = this._reverbIr;
       const revRet = ctx.createGain(); revRet.gain.value = this.aux.mute ? 0 : dbToLin(this.aux.reverbDb);
       revSend.connect(revHpf).connect(revLpf).connect(conv).connect(revRet).connect(masterIn);
 
@@ -1208,9 +1219,17 @@
         const useFrozen = t.frozen && t.frozenBuffers && !this.master.abBypass;
         const srcBufL = useFrozen ? t.frozenBuffers[0] : t.buffers[0];
         const srcBufR = useFrozen ? t.frozenBuffers[1] : t.buffers[1];
-        const audioBuf = ctx.createBuffer(2, srcBufL.length, this.sampleRate);
-        audioBuf.getChannelData(0).set(srcBufL);
-        audioBuf.getChannelData(1).set(srcBufR);
+        // Reuse cached AudioBuffer (ZERO ~100MB/track copy allocation on every Play/Seek!)
+        let audioBuf = (t._audioBuf && t._audioBufSrc === srcBufL && t._audioBuf.sampleRate === ctx.sampleRate)
+          ? t._audioBuf
+          : null;
+        if (!audioBuf) {
+          audioBuf = ctx.createBuffer(2, srcBufL.length, ctx.sampleRate);
+          audioBuf.getChannelData(0).set(srcBufL);
+          audioBuf.getChannelData(1).set(srcBufR);
+          t._audioBuf = audioBuf;
+          t._audioBufSrc = srcBufL;
+        }
 
         const trimNode = ctx.createGain();
         trimNode.gain.value = dbToLin(t.trimDb);
