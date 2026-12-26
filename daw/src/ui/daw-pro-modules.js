@@ -66,31 +66,22 @@
   const openBounce = () => $('bounceModal')?.classList.add('open');
   if ($('btnOpenBounce')) $('btnOpenBounce').onclick = openBounce;
   if ($('btnCloseBounce')) $('btnCloseBounce').onclick = () => $('bounceModal').classList.remove('open');
-  if ($('btnBounceFull')) $('btnBounceFull').onclick = () => {
-    QA.downloadBlob(engine.exportWavBlob(null, null), 'MASTER_STUDIO_FULL_MIX.wav');
-    $('bounceModal').classList.remove('open');
-    QA.showToast('전체 마스터 믹스 WAV 바운스 완료 (메트로놈 제외)');
-  };
-  if ($('btnBounceMixBus')) $('btnBounceMixBus').onclick = () => {
-    QA.downloadBlob(engine.exportWavBlob(null, 'MixBus 1'), 'MASTER_STUDIO_MIXBUS1_STEM.wav');
-    $('bounceModal').classList.remove('open');
-    QA.showToast('MixBus 1 반주 버스 스템 WAV 바운스 완료');
-  };
-  if ($('btnBounceSelTrack')) $('btnBounceSelTrack').onclick = () => {
-    const sel = engine.getTrack(engine.selectedTrackId);
-    if (sel) {
-      QA.downloadBlob(engine.exportWavBlob(sel.id, null), `STEM_${sel.name.replace(/\s+/g, '_')}.wav`);
-      $('bounceModal').classList.remove('open');
-      QA.showToast(`${sel.name} 스템 WAV 바운스 완료`);
-    }
-  };
-  if ($('btnBounceAllTracks')) $('btnBounceAllTracks').onclick = () => {
-    const active = engine.tracks.filter((t) => !t.mute);
-    active.forEach((t, idx) => {
-      setTimeout(() => QA.downloadBlob(engine.exportWavBlob(t.id, null), `STEM_${idx + 1}_${t.name.replace(/\s+/g, '_')}.wav`), idx * 250);
-    });
-    $('bounceModal').classList.remove('open');
-    QA.showToast(`${active.length}개 활성 트랙 개별 스템 일괄 내보내기 시작!`);
+  $('btnCancelBounce').onclick=$('btnCloseBounce').onclick;
+  $('btnRunBounce').onclick=async () => {
+    const scope=$('selBounceScope').value, bits=Number($('selBounceBits').value);
+    const sel=engine.getTrack(engine.selectedTrackId);
+    let jobs=[[null,null,'KRONIX_MIX.wav']];
+    if (scope==='mixbus') jobs=[[null,'MixBus 1','KRONIX_BUS.wav']];
+    if (scope==='selected_stem') jobs=sel?[[sel.id,null,'STEM_'+sel.name+'.wav']]:[];
+    if (scope==='all_stems') jobs=engine.tracks.map((t,i)=>[t.id,null,'STEM_'+(i+1)+'_'+t.name+'.wav']);
+    if (!jobs.length) return QA.showToast('먼저 트랙을 선택해 주세요.');
+    $('btnRunBounce').disabled=true;
+    try {
+      for (const job of jobs) {
+        if (!$('bounceModal').classList.contains('open') || !await QA.bounceFile(...job,bits)) return;
+      }
+      $('btnCloseBounce').click();
+    } finally { $('btnRunBounce').disabled=false; }
   };
 
   // =========================================================================
@@ -453,21 +444,23 @@
   function populateViSelectors() {
     const sEng = $('selViEngine');
     const sPre = $('selViPreset');
-    if (!sEng || !sPre) return;
+    if (!sEng) return;
     if (sEng.options.length === 0) {
       for (const inst of SYNTH.INSTRUMENTS) {
         const o = document.createElement('option');
         o.value = inst.id; o.textContent = inst.name_ko;
         sEng.appendChild(o);
       }
-      sEng.onchange = () => {
+    }
+    sEng.value=pro.viEngineId;
+    sEng.onchange = () => {
         pro.viEngineId = sEng.value;
         pro.viPresetIdx = 0;
         if (pro.viEngineId === 'drum_kit') setViView('drum');
         else setViView('piano');
         populateViSelectors();
-      };
-    }
+    };
+    if (!sPre) return;
     const { eng } = getActiveVi();
     sPre.innerHTML = '';
     eng.presets.forEach((p, idx) => {
@@ -481,8 +474,8 @@
 
   function setViView(v) {
     pro.viView = v;
-    $('btnViPianoRoll')?.classList.toggle('active', v === 'piano');
-    $('btnViDrumGrid')?.classList.toggle('active', v === 'drum');
+    $('btnViModeRoll')?.classList.toggle('active', v === 'piano');
+    $('btnViModeDrum')?.classList.toggle('active', v === 'drum');
     if ($('pianoRollCanvas')) $('pianoRollCanvas').style.display = v === 'piano' ? 'block' : 'none';
     $('drumGridWrap')?.classList.toggle('active', v === 'drum');
     if ($('viQuickChords')) $('viQuickChords').hidden = v !== 'piano';
@@ -490,8 +483,8 @@
     if (v === 'piano') drawPianoRoll();
     else renderDrumGrid();
   }
-  if ($('btnViPianoRoll')) $('btnViPianoRoll').onclick = () => setViView('piano');
-  if ($('btnViDrumGrid')) $('btnViDrumGrid').onclick = () => setViView('drum');
+  if ($('btnViModeRoll')) $('btnViModeRoll').onclick = () => setViView('piano');
+  if ($('btnViModeDrum')) $('btnViModeDrum').onclick = () => setViView('drum');
 
   // Piano Roll Canvas (2 Octaves C3=48 .. B4=71 x 16 Beats)
   const PR_MIN = 48, PR_MAX = 72, PR_BEATS = 16;
@@ -795,6 +788,14 @@
   });
 
   window.MS_PRO_UI = {
+    projectState() {
+      const {viEngineId,viPresetIdx,viView,midiNotes,drumPattern,drumSwing,snapDiv}=pro;
+      return {viEngineId,viPresetIdx,viView,midiNotes,drumPattern,drumSwing,snapDiv};
+    },
+    loadProjectState(state) {
+      for (const k of Object.keys(this.projectState())) if (Object.hasOwn(state,k)) pro[k]=state[k];
+      populateViSelectors(); setViView(pro.viView); renderLyricChips();
+    },
     openTrackContextMenu,
     runTrackWatchMode,
     renderEq8Canvas,

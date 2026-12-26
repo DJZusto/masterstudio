@@ -130,7 +130,7 @@
       if (aiBusy) return;
       await aiProgress.runTask('코러스 자동 오토메이션', '곡 에너지 구간 분석 및 다점 게인 곡선 생성', async () => {
         const res = aiV2.applySectionAutomation(null, 1.2, -0.25);
-        if (!res) return '감지된 코러스 구간이 없습니다.';
+        if (!res) return '기존 편집을 유지했어요. 추가로 보정할 구간이 없어요.';
         QA.refreshAllDiagnostics();
         QA.showToast(`✦ ${res.trackName} 코러스 +1.2 dB 다점 오토메이션 적용 (${res.points}노드)`);
         return `${res.trackName} · +1.2 dB (${res.points}노드 적용)`;
@@ -241,7 +241,10 @@
     if (log) {
       const b = document.createElement('div');
       b.className = 'chat-bubble ai';
-      b.innerHTML = `<div style="color:var(--tx-3);font-size:10px;margin-bottom:2px;">Q: ${entry.user}</div><div style="white-space:pre-line;">${entry.reply}</div>`;
+      const question=document.createElement('div'),answer=document.createElement('div');
+      question.style.cssText='color:var(--tx-3);font-size:10px;margin-bottom:2px';
+      question.textContent=entry.user; answer.style.whiteSpace='pre-line';answer.textContent=entry.reply;
+      b.append(question,answer);
       if (entry.preSnapId) {
         const undoBtn = document.createElement('button');
         undoBtn.type = 'button'; undoBtn.className = 'btn'; undoBtn.style.marginTop = '5px';

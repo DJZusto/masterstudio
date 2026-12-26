@@ -186,6 +186,7 @@
     }
     state.bubbleOpen = true;
     bubble.classList.add('open');
+    clampDockToHost();
   }
 
   function closeBubble() {
@@ -270,7 +271,22 @@
     }
   }
 
-  // Smooth Drag Positioning + Click Distinction
+  // Smooth Drag Positioning + Real-Bounds Clamping (Zero Overflow w/ Open Bubble!)
+  function clampDockToHost() {
+    if (state.posX === null || state.posY === null) return;
+    const parentRect = host.getBoundingClientRect();
+    const dw = dock.offsetWidth || 68;
+    const dh = dock.offsetHeight || 72;
+    const maxX = Math.max(8, parentRect.width - dw - 8);
+    const maxY = Math.max(46, parentRect.height - dh - 8);
+    state.posX = Math.max(8, Math.min(maxX, state.posX));
+    state.posY = Math.max(46, Math.min(maxY, state.posY));
+    dock.style.left = state.posX + 'px';
+    dock.style.top = state.posY + 'px';
+    dock.style.right = 'auto';
+    dock.style.bottom = 'auto';
+  }
+
   let dragOffX = 0, dragOffY = 0;
   avatarBtn.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
@@ -284,8 +300,12 @@
   avatarBtn.addEventListener('pointermove', (e) => {
     if (!state.dragging) return;
     const parentRect = host.getBoundingClientRect();
-    const nx = Math.max(8, Math.min(parentRect.width - 78, e.clientX - parentRect.left - dragOffX));
-    const ny = Math.max(46, Math.min(parentRect.height - 82, e.clientY - parentRect.top - dragOffY));
+    const dw = dock.offsetWidth || 68;
+    const dh = dock.offsetHeight || 72;
+    const maxX = Math.max(8, parentRect.width - dw - 8);
+    const maxY = Math.max(46, parentRect.height - dh - 8);
+    const nx = Math.max(8, Math.min(maxX, e.clientX - parentRect.left - dragOffX));
+    const ny = Math.max(46, Math.min(maxY, e.clientY - parentRect.top - dragOffY));
     if (Math.abs(nx - (state.posX ?? nx)) > 2 || Math.abs(ny - (state.posY ?? ny)) > 2) {
       state.moved = true;
     }
@@ -296,15 +316,18 @@
     dock.style.right = 'auto';
     dock.style.bottom = 'auto';
   });
-  avatarBtn.addEventListener('pointerup', (e) => {
+  const endDrag = (e, cancelled) => {
     if (!state.dragging) return;
     state.dragging = false;
     try { avatarBtn.releasePointerCapture(e.pointerId); } catch (_) {}
-    if (!state.moved) {
+    if (!cancelled && !state.moved) {
       if (state.bubbleOpen) closeBubble();
       else openSmartCoachMenu();
     }
-  });
+  };
+  avatarBtn.addEventListener('pointerup', (e) => endDrag(e, false));
+  avatarBtn.addEventListener('pointercancel', (e) => endDrag(e, true));
+  window.addEventListener('resize', clampDockToHost);
 
   // Hook into AI Copilot Progress Controller so MARS reacts in real time (thinking -> verified/alert)
   function hookAiProgress() {

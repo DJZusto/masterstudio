@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#232428">
   <title>MASTER STUDIO — KRONIX AI DAW</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="src/ui/daw.css?v=15">
+  <link rel="stylesheet" href="src/ui/daw.css?v=16">
 </head>
 <body data-mode="pro" data-scale="100" data-lang="ko" data-theme="obsidian">
   <div id="dawRoot">
@@ -33,7 +33,7 @@
         <div class="mode-seg" role="tablist" aria-label="UI 모드 전환">
           <button type="button" data-set-mode="simple" data-i18n="mode_simple">심플</button>
           <button type="button" data-set-mode="guide" data-i18n="mode_guide">가이드</button>
-          <button type="button" data-set-mode="pro" class="active" data-i18n="mode_pro">프로</button>
+          <button type="button" data-set-mode="pro" class="active" data-i18n="mode_pro">믹서</button>
         </div>
         <button type="button" class="btn" id="btnLoadAudio" data-i18n="btn_add_audio">+ 음원</button>
         <button type="button" class="btn" id="btnOpenBounce" title="믹스·트랙별·버스별 스템 바운스 (Cmd/Ctrl+B)">바운스</button>
@@ -96,7 +96,7 @@
       <a href="../#tools" role="menuitem"><span>오디오 도구</span><small>TE-4</small></a>
       <a href="../#lyric" role="menuitem"><span>리릭비디오</span><small>MV-1</small></a>
       <div class="nav-sec-hdr" style="margin-top:4px;border-top:1px solid var(--line-1);padding-top:6px;">DESKTOP APP &amp; SUPPORT</div>
-      <a href="downloads/KRONIX-DAW-macOS-arm64.dmg" download class="web-only-dl" role="menuitem"><span>⬇ macOS 데스크톱 앱 (.dmg)</span><small class="nav-tag on">ARM64</small></a>
+      <a href="downloads/KRONIX-PRO-0.1.0-macOS-arm64.dmg" download class="web-only-dl" role="menuitem"><span>⬇ KRONIX PRO · macOS 개발판</span><small class="nav-tag on">ARM64</small></a>
       <a href="../#board-community" role="menuitem"><span>커뮤니티 · 소식</span><small>BOARD</small></a>
       <a href="../#board-supporters" role="menuitem"><span>★ 후원자 명판</span><small class="nav-tag gold">8명</small></a>
       <a href="../#help" role="menuitem"><span>도움말</span><small>HELP</small></a>
@@ -187,7 +187,7 @@
 
           <div style="display:flex;align-items:center;justify-content:space-between;padding-top:6px;border-top:1px solid var(--line-1);">
             <span class="num" id="simpleMetricsLine" style="color:var(--accent-hi);font-size:11.5px;">LUFS -- | TP -- dBTP | Phase --</span>
-            <button type="button" class="btn" data-set-mode="pro">프로 믹서에서 세부 조절하기 →</button>
+            <button type="button" class="btn" data-set-mode="pro">믹서에서 세부 조절하기 →</button>
           </div>
         </div>
       </section>
@@ -817,12 +817,12 @@
       </div>
       <div class="modal-body">
         <div class="studio-card ok" style="font-size:11px;">
-          <strong>100% 위상 일치 버스+마스터 통과 스템:</strong> 모든 스템을 다시 합쳤을 때 마스터 풀 믹스와 동일한 음색·공간감·다이나믹스를 유지합니다.
+          <strong>처리된 스템</strong>은 트랙마다 버스와 마스터 효과를 적용해요. 다시 합치면 전체 믹스와 다르게 들릴 수 있어요.
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <label style="font-size:11px;color:var(--tx-2);">내보내기 범위
             <select class="tb-select" id="selBounceScope" style="width:100%;height:28px;margin-top:4px;">
-              <option value="master" selected>마스터 풀 믹스 (24-bit WAV)</option>
+              <option value="master" selected>마스터 풀 믹스</option>
               <option value="selected_stem">선택 트랙 1개 (버스+마스터 통과)</option>
               <option value="all_stems">전체 트랙 개별 스템 일괄 다운로드</option>
               <option value="mixbus">MixBus 1 그룹 버스만</option>
@@ -836,7 +836,7 @@
           </label>
         </div>
         <div class="num" id="bouncePreviewMetrics" style="font-size:11px;color:var(--accent-hi);background:#16171a;padding:7px 9px;border-radius:4px;">
-          예상 출력: LUFS -- | True Peak -- dBTP | Clip 0
+          프로젝트 길이로 저장해요. 여운이 끝날 공간을 남겨 주세요.
         </div>
         <div style="display:flex;gap:6px;justify-content:flex-end;">
           <button type="button" class="btn" id="btnCancelBounce">취소</button>
@@ -887,18 +887,18 @@
   <div class="toast" id="toast"></div>
 
   <!-- SCRIPTS (Strict Layer Separation: Audio/Metrics -> Instruments -> Pitch -> Knowledge -> AI -> UI) -->
-  <script src="src/audio/metrics-core.js?v=15"></script>
-  <script src="src/audio/dsp-engine.js?v=15"></script>
-  <script src="src/audio/instruments.js?v=15"></script>
-  <script src="src/audio/pitch-lyric-engine.js?v=15"></script>
-  <script src="knowledge/knowledge-bundle.js?v=15"></script>
-  <script src="src/ai/inference-engine.js?v=15"></script>
-  <script src="src/ai/ai-engine-v2.js?v=15"></script>
-  <script src="src/ui/daw-app.js?v=15"></script>
-  <script src="src/ui/daw-pro-modules.js?v=15"></script>
-  <script src="src/ui/daw-micro-edit.js?v=15"></script>
-  <script src="src/ui/daw-ai-v2-ui.js?v=15"></script>
-  <script src="src/ui/daw-mars-pet.js?v=15"></script>
-  <script src="src/ui/daw-shortcuts.js?v=15"></script>
+  <script src="src/audio/metrics-core.js?v=16"></script>
+  <script src="src/audio/dsp-engine.js?v=16"></script>
+  <script src="src/audio/instruments.js?v=16"></script>
+  <script src="src/audio/pitch-lyric-engine.js?v=16"></script>
+  <script src="knowledge/knowledge-bundle.js?v=16"></script>
+  <script src="src/ai/inference-engine.js?v=16"></script>
+  <script src="src/ai/ai-engine-v2.js?v=16"></script>
+  <script src="src/ui/daw-app.js?v=16"></script>
+  <script src="src/ui/daw-pro-modules.js?v=16"></script>
+  <script src="src/ui/daw-micro-edit.js?v=16"></script>
+  <script src="src/ui/daw-ai-v2-ui.js?v=16"></script>
+  <script src="src/ui/daw-mars-pet.js?v=16"></script>
+  <script src="src/ui/daw-shortcuts.js?v=16"></script>
 </body>
 </html>

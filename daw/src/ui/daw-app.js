@@ -63,7 +63,7 @@
   // Bilingual Dictionary (Korean Default + 1-Click English)
   const I18N = {
     ko: {
-      mode_simple: '심플', mode_guide: '가이드', mode_pro: '프로',
+      mode_simple: '심플', mode_guide: '가이드', mode_pro: window.KRONIX_DESKTOP ? '프로' : '믹서',
       btn_fader_reset: '0dB', btn_fader_fold: '→게인',
       btn_snap: '스냅샷 저장', btn_report: '리포트', btn_add_audio: '+ 음원',
       btn_ai_demo: 'AI구원 데모', btn_lite: '🪶 가벼운 화면',
@@ -75,7 +75,7 @@
       btab_guide: '가이드',
     },
     en: {
-      mode_simple: 'Simple', mode_guide: 'Guide', mode_pro: 'Pro',
+      mode_simple: 'Simple', mode_guide: 'Guide', mode_pro: window.KRONIX_DESKTOP ? 'Pro' : 'Mixer',
       btn_fader_reset: 'Reset Faders 0dB', btn_fader_fold: 'Fold Fader → Gain',
       btn_snap: 'Snapshot', btn_report: 'Report', btn_add_audio: '+ Audio',
       btn_ai_demo: 'AI Rescue Demo', btn_lite: '🪶 Lite View',
@@ -434,7 +434,39 @@
     return { l0, l1, l2, l3, maxAbs: globalMax, p99Peak };
   }
 
-  function buildWaveCache(force) {
+  // One analysis job at a time. Transfer a copy, never detach the playback view.
+  async function prepareWaveCache() {
+    if (!window.Worker || !engine.tracks.some(t=>t.buffers[0].length>=480000)) {
+      buildWaveCache();return;
+    }
+    let worker,url;
+    try {
+      const source=buildMipLevel.toString()+'\n'+buildChannelPyramid.toString()+
+        '\nonmessage=({data})=>{const p=buildChannelPyramid(data,64);'+
+        'const transfer=[];for(const k of ["l0","l1","l2","l3"])for(const a of ["min","max","rms","zcr"])transfer.push(p[k][a].buffer);postMessage(p,transfer)}';
+      url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+      worker=new Worker(url);
+      function channel(input){
+        return new Promise((resolve,reject)=>{
+          const timeout=setTimeout(()=>reject(Error('wave timeout')),30000);
+          worker.onmessage=event=>{clearTimeout(timeout);resolve(event.data);};
+          worker.onerror=event=>{event.preventDefault();clearTimeout(timeout);reject(Error('wave'));};
+          const copy=input.slice();worker.postMessage(copy,[copy.buffer]);
+        });
+      }
+      for(const t of [...engine.tracks]){
+        const [L,R]=t.buffers;
+        if(ui.waveMipmaps.get(t.id)?.srcRef===L) continue;
+        const a=await channel(L),b=L===R?a:await channel(R);
+        if(engine.tracks.includes(t)&&t.buffers[0]===L) buildWaveCache(false,{t,a,b});
+      }
+      ui.waveBackend='worker';
+    } catch(err) {ui.waveBackend='local';}
+    finally {worker?.terminate();if(url)URL.revokeObjectURL(url);}
+    buildWaveCache();
+  }
+
+  function buildWaveCache(force,prepared) {
     // Prune deleted tracks from cache; keep existing tracks cached (incremental build!)
     const activeIds = new Set(engine.tracks.map((t) => t.id));
     for (const k of Array.from(ui.waveMipmaps.keys())) {
@@ -442,6 +474,7 @@
     }
     const b0 = 64; // 1.45ms ultra-fine base resolution!
     for (const t of engine.tracks) {
+      if(prepared && prepared.t!==t)continue;
       const L = t.buffers[0], R = t.buffers[1] || L;
       const existing = ui.waveMipmaps.get(t.id);
       if (!force && existing && existing.srcRef === L && existing.srcRefR === R) continue;
@@ -459,8 +492,8 @@
         isStereo = maxDiff > 0.002;
       }
 
-      const chL = buildChannelPyramid(L, b0);
-      const chR = isStereo ? buildChannelPyramid(R, b0) : chL;
+      const chL = prepared?.a || buildChannelPyramid(L, b0);
+      const chR = isStereo ? (prepared?.b || buildChannelPyramid(R, b0)) : chL;
       const maxAbs = Math.max(chL.maxAbs, chR.maxAbs);
       const p99Peak = Math.max(chL.p99Peak, chR.p99Peak);
 
@@ -2278,6 +2311,7 @@
   }
 
   function downloadBlob(blob, filename) {
+    if (window.KRONIX_PRO) return window.KRONIX_PRO.writeWav(blob, filename);
     if (window.KRONIX_DESKTOP && typeof window.KRONIX_DESKTOP.saveBlob === 'function') {
       const reader = new FileReader();
       reader.onloadend = () => {
@@ -2293,6 +2327,24 @@
     a.href = url; a.download = filename;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  let bouncing=false;
+  async function bounceFile(trackId,bus,name,bits=24) {
+    if (bouncing || !engine.tracks.length) {
+      showToast(bouncing?'이미 출력하고 있어요.':'먼저 트랙을 추가해 주세요.');
+      return false;
+    }
+    bouncing=true;
+    try {
+      showToast('믹스를 렌더링하고 있어요.');
+      const blob=await engine.exportWavBlob(trackId,bus,bits);
+      const saved=await downloadBlob(blob,name.replace(/[\\/:*?"<>|]/g,'_'));
+      if (saved===false) {showToast('저장을 취소했어요.');return false;}
+      showToast(window.KRONIX_PRO?'WAV 파일을 저장했어요.':'WAV 다운로드를 요청했어요.');
+      return true;
+    } catch (err) { showToast('출력하지 못했어요. '+err.message);return false; }
+    finally { bouncing=false; }
   }
 
   function bindControls() {
@@ -2338,10 +2390,10 @@
     // LUFS A/B, Undo/Redo, Snapshot, Report
     $('btnAbLufs').onclick = toggleAbMode;
     $('btnUndo').onclick = () => {
-      if (engine.undo()) { renderTrackHeaders(); renderMixer(); renderInserts(); refreshAllDiagnostics(); showToast('실행 취소됨'); }
+      if (engine.undo()) { buildWaveCache(); renderInspector(); renderTrackHeaders(); renderMixer(); renderInserts(); refreshAllDiagnostics(); showToast('실행 취소됨'); }
     };
     $('btnRedo').onclick = () => {
-      if (engine.redo()) { renderTrackHeaders(); renderMixer(); renderInserts(); refreshAllDiagnostics(); showToast('다시 실행됨'); }
+      if (engine.redo()) { buildWaveCache(); renderInspector(); renderTrackHeaders(); renderMixer(); renderInserts(); refreshAllDiagnostics(); showToast('다시 실행됨'); }
     };
     $('btnSnap').onclick = () => {
       engine.saveSnapshot(); showToast(`스냅샷 저장 완료 (총 ${engine.snapshots.length}개)`);
@@ -2351,13 +2403,14 @@
 
     // Audio Load & Drag-and-Drop Import
     async function importUserFiles(files) {
-      if (!files || !files.length) return;
+      if (!files || !files.length || ui.importing) return;
+      ui.importing=true;
       try {
         await engine.loadAudioFiles(files, (idx, tot, name) => {
           showToast(`오디오 디코딩 중 (${idx}/${tot}) · ${name.slice(0, 20)}`);
         });
         harmonizeTrackColors();
-        buildWaveCache();
+        await prepareWaveCache();
         const tw = $('timelineWrap')?.clientWidth || 900;
         if (engine.duration > 0) {
           const targetSpan = Math.min(engine.duration, 75);
@@ -2372,7 +2425,7 @@
         showToast(`${files.length}개 오디오 트랙 로드 완료!`);
       } catch (err) {
         showToast('오디오 파일을 디코딩하지 못했어요. WAV/MP3/FLAC/M4A 파일인지 확인해 주세요.');
-      }
+      } finally { ui.importing=false; }
     }
     $('btnLoadAudio').onclick = () => $('audioFileInput').click();
     if ($('btnEmptyLoadAudio')) $('btnEmptyLoadAudio').onclick = () => $('audioFileInput').click();
@@ -2384,8 +2437,8 @@
       await importUserFiles(e.target.files);
       e.target.value = '';
     };
-    const tlWrap = $('timelineWrap');
-    if (tlWrap) {
+    for (const tlWrap of [$('simpleView'),$('timelineWrap')]) {
+      if (!tlWrap)continue;
       ['dragenter', 'dragover'].forEach((ev) => tlWrap.addEventListener(ev, (e) => {
         e.preventDefault(); tlWrap.classList.add('drag-over');
       }));
@@ -2435,13 +2488,16 @@
       }
       showToast('현재 DAW 믹스를 마스터링 콘솔로 전송 중...');
       try {
-        const blob = engine.exportWavBlob(null);
+        if (window.KRONIX_PRO) {
+          await bounceFile(null,null,'KRONIX_Mix.wav',24);
+          return;
+        }
+        const blob = await engine.exportWavBlob(null);
         const baseName = (engine.tracks[0]?.name || 'KRONIX_DAW_Mix').replace(/[^\w가-힣-]+/g, '_');
         await putMasteringHandoff(baseName + '_DAW_Mix.wav', blob);
         location.href = '../#' + targetHash;
       } catch (err) {
-        showToast('전송 중 오류가 발생해 마스터링 페이지로 바로 이동합니다.');
-        location.href = '../#' + targetHash;
+        showToast('전송에 실패했어요. 현재 작업 화면을 유지해요.');
       }
     }
     if ($('btnGoMastering') && $('masterHandoffPopover')) {
@@ -2744,17 +2800,12 @@
         showToast('실시간 모니터/코덱 시뮬: ' + b.textContent);
       };
     });
-    $('btnExportMix').onclick = () => {
-      downloadBlob(engine.exportWavBlob(null), 'MASTER_STUDIO_MIX.wav');
-      showToast('마스터 믹스 WAV 내보내기 완료!');
-    };
+    engine.onTransportEnd=()=>{ $('btnPlay').innerHTML=PLAY_SVG; $('btnPlay').classList.remove('playing'); };
+    $('btnExportMix').onclick = () => bounceFile(null,null,'MASTER_STUDIO_MIX.wav');
     $('btnSimpleExport').onclick = $('btnExportMix').onclick;
     $('btnExportStems').onclick = () => {
-      const sel = engine.getTrack(engine.selectedTrackId);
-      if (sel) {
-        downloadBlob(engine.exportWavBlob(sel.id), `STEM_${sel.name.replace(/\s+/g, '_')}_BUS_MASTER.wav`);
-        showToast(`${sel.name} (버스+마스터 통과) 스템 WAV 내보내기 완료!`);
-      }
+      const t=engine.getTrack(engine.selectedTrackId);
+      if (t) return bounceFile(t.id,null,'STEM_'+t.name+'.wav');
     };
     $('btnSimpleAutoSetup').onclick = () => {
       const { findings } = ai.diagnose();
@@ -2776,7 +2827,7 @@
     toggleBottom,
     toggleRight,
     refreshAllDiagnostics,
-    buildWaveCache,
+    buildWaveCache, prepareWaveCache,
     renderTrackHeaders,
     renderInspector,
     renderMixer,
@@ -2785,7 +2836,7 @@
     analyzeSingleTrack,
     sendMixToMastering: (h) => window.MS_DAW_SEND_MASTER && window.MS_DAW_SEND_MASTER(h),
     showToast,
-    downloadBlob,
+    downloadBlob, bounceFile,
     createKnob,
     openReportModal,
   };
@@ -2804,6 +2855,7 @@
   bindTimelineInteractions();
   bindStageDrag();
   bindControls();
+  if (!window.KRONIX_DESKTOP) setMode('simple');
   refreshAllDiagnostics();
   requestAnimationFrame(animationLoop);
 })();

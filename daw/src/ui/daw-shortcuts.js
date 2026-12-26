@@ -28,7 +28,9 @@
     if (e.shiftKey) parts.push('Shift');
 
     let k = e.key;
-    if (e.code === 'Space') k = 'Space';
+    if (e.code === 'Comma') k=',';
+    else if (e.code === 'Period') k='.';
+    else if (e.code === 'Space') k = 'Space';
     else if (k === ' ') k = 'Space';
     else if (k === '?') {
       // Shift+/ produces '?'
@@ -289,6 +291,7 @@
   let capturingActionId = null;
 
   window.addEventListener('keydown', (e) => {
+    if(document.body.inert)return;
     // Rebind Capture Mode inside Shortcuts Modal
     if (capturingActionId) {
       e.preventDefault();
@@ -315,6 +318,12 @@
       return;
     }
 
+    const modal=document.querySelector('.modal-backdrop.open');
+    if (modal && modal.id!=='shortcutsModal') {
+      if (e.key==='Escape' && modal.id==='bounceModal') $('btnCloseBounce').click();
+      return;
+    }
+    if (e.isComposing || document.activeElement?.isContentEditable) return;
     if (e.key === 'Escape') {
       closeContextMenu();
       $('shortcutsModal')?.classList.remove('open');
@@ -496,7 +505,7 @@
       { label: t.satOn ? 'SAT 새츄레이션 끄기' : 'SAT 새츄레이션 켜기', actionId: 'toggle_sat', onClick: () => { t.satOn = !t.satOn; if (t.satOn && t.sat < 0.1) t.sat = 0.22; engine.restartPlayback(); QA.renderTrackHeaders(); QA.renderMixer(); } },
       { label: '8-Band EQ / 컴프레서 열기', actionId: 'open_eq', onClick: () => openBottomTab('plugins') },
       { label: '채널 AI 단일 분석 실행', onClick: () => QA.analyzeSingleTrack && QA.analyzeSingleTrack(t) },
-      { label: '이 트랙만 WAV 스템 내보내기', onClick: () => { QA.downloadBlob(engine.exportWavBlob(t.id), `STEM_${t.name.replace(/\s+/g, '_')}.wav`); QA.showToast(`${t.name} 스템 WAV 저장 완료`); } },
+      { label: '이 트랙만 WAV 스템 내보내기', onClick: () => QA.bounceFile(t.id,null,'STEM_'+t.name+'.wav') },
       { sep: true },
       { label: '트랙 삭제', danger: true, onClick: () => deleteTrack(t.id) },
     ];

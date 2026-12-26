@@ -224,6 +224,7 @@
       this.duration = 16.0;
       this.selectedTrackId = null;
       this.master.inserts = [];
+      this.snapshots = [];
       this.master.abBypass = false;
       this.master.abTrimDb = 0;
       this.linkedTrackIds.clear();
@@ -289,6 +290,7 @@
       this.duration = 16.0;
       this.selectedTrackId = this.tracks[4].id; // Lead Vocal default selected
       this.master.inserts = [];
+      this.snapshots = [];
       this.master.abBypass = false;
       this.master.abTrimDb = 0;
       this.linkedTrackIds.clear();
@@ -299,6 +301,7 @@
       const ctx = this.ensureContext();
       this.sampleRate = ctx.sampleRate;
       const palette = ['#3c6ea3', '#2f7a62', '#61579c', '#996a3a', '#9b4863', '#4c7591'];
+      const staged = [];
       const wasEmpty = this.tracks.length === 0;
       let maxDur = wasEmpty ? 0 : this.duration;
       for (let i = 0; i < fileList.length; i++) {
@@ -314,11 +317,11 @@
         const id = 'trk_' + Date.now() + '_' + i;
         const cleanName = file.name.replace(/\.[^.]+$/, '').slice(0, 22);
         const role = this.guessRole(cleanName);
-        this.tracks.push({
+        staged.push({
           id,
           name: cleanName,
           role,
-          color: palette[this.tracks.length % palette.length],
+          color: palette[(this.tracks.length + i) % palette.length],
           pan: 0,
           depth: role === 'vocal' ? 0.15 : 0.4,
           faderDb: 0,
@@ -357,9 +360,12 @@
           vuPeak: 0,
         });
         if (decoded.duration > maxDur) maxDur = decoded.duration;
-        this.selectedTrackId = id;
       }
-      this.duration = Math.max(4.0, maxDur);
+      if (!staged.length) return;
+      if (this.historyIdx < 0) this.pushHistory('Empty');
+      this.tracks.push(...staged);
+      this.selectedTrackId = staged[staged.length - 1].id;
+      this.duration = maxDur;
       this.pushHistory('Load Audio Files');
     }
 
@@ -400,7 +406,8 @@
     // -----------------------------------------------------------------------
     serializeParams() {
       return JSON.stringify({
-        bpm: this.bpm,
+        bpm: this.bpm, duration: this.duration, lyrics: this.lyrics,
+        selectedTrackId: this.selectedTrackId, linked: [...this.linkedTrackIds],
         mixBus: this.mixBus,
         aux: this.aux,
         master: this.master,
@@ -411,14 +418,32 @@
           sat: t.sat, satOn: t.satOn, satMode: t.satMode,
           hpfHz: t.hpfHz, lpfHz: t.lpfHz, eq: t.eq, comp: t.comp,
           auxReverb: t.auxReverb, auxDelay: t.auxDelay, bus: t.bus,
-          inserts: t.inserts, clips: t.clips,
+          inserts: t.inserts, clips: t.clips, synthMeta: t.synthMeta,
         })),
       });
     }
 
-    restoreParams(jsonStr) {
+    // History is copy-on-write. Edits replace channel arrays, snapshots share immutable PCM.
+    mediaState() {
+      return this.tracks.map(t => ({id:t.id, buffers:t.buffers, frozen:!!t.frozen,
+        frozenBuffers:t.frozenBuffers || null}));
+    }
+
+    restoreParams(jsonStr, media) {
       const st = JSON.parse(jsonStr);
       this.bpm = st.bpm;
+      this.duration = st.duration ?? this.duration;
+      this.selectedTrackId = st.selectedTrackId ?? null;
+      this.linkedTrackIds = new Set(st.linked || []);
+      this.lyrics = st.lyrics || [];
+      if (media) {
+        const old = new Map(this.tracks.map(t => [t.id,t]));
+        this.tracks = media.map(m => {
+          const prior = old.get(m.id);
+          const cache = prior && prior.buffers === m.buffers ? prior : {};
+          return {...cache, ...m, vuLevel:0, vuPeak:0};
+        });
+      }
       this.mixBus = Object.assign({}, st.mixBus);
       this.aux = Object.assign({}, st.aux);
       this.master = Object.assign({}, st.master);
@@ -431,7 +456,7 @@
     }
 
     pushHistory(label) {
-      const snap = { label: label || 'Edit', data: this.serializeParams(), ts: Date.now() };
+      const snap = { label: label || 'Edit', media: this.mediaState(), data: this.serializeParams(), ts: Date.now() };
       if (this.historyIdx < this.history.length - 1) {
         this.history = this.history.slice(0, this.historyIdx + 1);
       }
@@ -443,20 +468,22 @@
     undo() {
       if (this.historyIdx <= 0) return false;
       this.historyIdx--;
-      this.restoreParams(this.history[this.historyIdx].data);
+      this.restoreParams(this.history[this.historyIdx].data, this.history[this.historyIdx].media);
+      if (this.playing) this.restartPlayback();
       return true;
     }
 
     redo() {
       if (this.historyIdx >= this.history.length - 1) return false;
       this.historyIdx++;
-      this.restoreParams(this.history[this.historyIdx].data);
+      this.restoreParams(this.history[this.historyIdx].data, this.history[this.historyIdx].media);
+      if (this.playing) this.restartPlayback();
       return true;
     }
 
     saveSnapshot(name) {
       this.snapshots.unshift({
-        id: 'snap_' + Date.now(),
+        id: 'snap_' + Date.now(), media:this.mediaState(),
         name: name || ('스냅샷 #' + (this.snapshots.length + 1)),
         data: this.serializeParams(),
         ts: new Date().toLocaleTimeString('ko-KR', { hour12: false }),
@@ -467,7 +494,8 @@
     loadSnapshot(id) {
       const s = this.snapshots.find((x) => x.id === id);
       if (!s) return false;
-      this.restoreParams(s.data);
+      this.restoreParams(s.data, s.media);
+      if (this.playing) this.restartPlayback();
       this.pushHistory('Load Snapshot: ' + s.name);
       return true;
     }
@@ -899,20 +927,47 @@
     // -----------------------------------------------------------------------
     // Reversible Named AI Insert Management
     // -----------------------------------------------------------------------
+    _revertInsertTrackState(t, ins) {
+      if (!t || !ins || !ins.prevTrackState || !ins.patch) return;
+      const p = ins.patch, prev = ins.prevTrackState;
+      if (p.auxReverb !== undefined) t.auxReverb = prev.auxReverb;
+      if (p.auxDelay !== undefined) t.auxDelay = prev.auxDelay;
+      if (p.satDrive !== undefined) { t.sat = prev.sat; t.satOn = prev.satOn; }
+      if (p.satMode) t.satMode = prev.satMode;
+      if (p.hpfHz) t.hpfHz = prev.hpfHz;
+      if (p.gainDb) t.trimDb = prev.trimDb;
+    }
+
     addInsert(target, pluginName, patch, domainId) {
+      const domId = domainId || 'ms_ai';
+      const replaceByDomain = /^(v2_|style_|ref_|nl_)/.test(domId);
       const ins = {
         id: 'ins_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
         name: pluginName,
-        domainId: domainId || 'ms_ai',
+        domainId: domId,
         bypass: false,
         patch: JSON.parse(JSON.stringify(patch || {})),
         createdAt: new Date().toLocaleTimeString('ko-KR', { hour12: false }),
       };
       if (target === 'master') {
+        if (replaceByDomain) {
+          this.master.inserts = this.master.inserts.filter((x) => x.domainId !== domId);
+        }
         this.master.inserts.push(ins);
       } else {
         const t = this.getTrack(target || this.selectedTrackId);
         if (t) {
+          if (replaceByDomain) {
+            for (const old of t.inserts.filter((x) => x.domainId === domId)) {
+              this._revertInsertTrackState(t, old);
+            }
+            t.inserts = t.inserts.filter((x) => x.domainId !== domId);
+          }
+          ins.prevTrackState = {
+            auxReverb: t.auxReverb, auxDelay: t.auxDelay,
+            sat: t.sat, satOn: t.satOn, satMode: t.satMode,
+            hpfHz: t.hpfHz, trimDb: t.trimDb,
+          };
           t.inserts.push(ins);
           if (patch && patch.auxReverb !== undefined) t.auxReverb = patch.auxReverb;
           if (patch && patch.auxDelay !== undefined) t.auxDelay = patch.auxDelay;
@@ -933,7 +988,11 @@
         this.master.inserts = this.master.inserts.filter((x) => x.id !== insId);
       } else {
         const t = this.getTrack(target);
-        if (t) t.inserts = t.inserts.filter((x) => x.id !== insId);
+        if (t) {
+          const dead = t.inserts.find((x) => x.id === insId);
+          if (dead) this._revertInsertTrackState(t, dead);
+          t.inserts = t.inserts.filter((x) => x.id !== insId);
+        }
       }
       this.recomputeLufsAbTrim();
       this.syncLiveParams();
@@ -956,8 +1015,11 @@
     renderMixBuffers(opts) {
       const o = opts || {};
       const sr = this.sampleRate;
-      const maxDur = Math.min(o.maxSec || this.duration, this.duration);
+      const startSec = Math.max(0, Math.min(Math.max(0, this.duration - 0.1), o.startSec || 0));
+      const availDur = Math.max(0.1, this.duration - startSec);
+      const maxDur = Math.min(o.maxSec || availDur, availDur);
       const n = Math.max(4096, Math.floor(sr * maxDur));
+      const winStartSample = Math.floor(startSec * sr);
       const mixL = new Float32Array(n);
       const mixR = new Float32Array(n);
       const anySolo = this.tracks.some((t) => t.solo);
@@ -966,6 +1028,7 @@
       for (const t of this.tracks) {
         if (o.onlyTrackId && t.id !== o.onlyTrackId) continue;
         if (o.onlyBus && t.bus !== o.onlyBus) continue;
+        if (this.mixBus.mute && t.bus === 'MixBus 1') continue;
         if (t.mute || (anySolo && !t.solo)) continue;
         const tL = new Float32Array(n);
         const tR = new Float32Array(n);
@@ -974,17 +1037,18 @@
         const srcR = useFrozen ? t.frozenBuffers[1] : t.buffers[1];
         const xfs = this.getTrackCrossfades(t);
         for (const c of t.clips) {
-          const s0 = Math.floor(c.start * sr);
+          const s0 = Math.floor(c.start * sr) - winStartSample;
           const off0 = Math.floor(c.offset * sr);
           const len = Math.floor(c.duration * sr);
-          const fi = Math.max(1, Math.floor((c.fadeIn || 0) * sr));
+          if (s0 + len <= 0 || s0 >= n) continue;
+          const fi = Math.max(0, Math.floor((c.fadeIn || 0) * sr));
           const fo = Math.max(1, Math.floor((c.fadeOut || 0) * sr));
           const pol = c.invertPhase ? -1 : 1;
           const hasPts = Array.isArray(c.gainPoints) && c.gainPoints.length > 0;
           const baseLin = dbToLin(c.gainDb || 0);
           const xfOut = xfs.filter((x) => x.outClipId === c.id);
           const xfIn = xfs.filter((x) => x.inClipId === c.id);
-          for (let i = 0; i < len; i++) {
+          for (let i = Math.max(0, -s0), end = Math.min(len, n - s0); i < end; i++) {
             const dst = s0 + i;
             const srcIdx = c.reversed ? (off0 + len - 1 - i) : (off0 + i);
             if (dst < 0 || dst >= n || srcIdx < 0 || srcIdx >= srcL.length) continue;
@@ -1042,13 +1106,12 @@
         }
 
         // Constant-power pan + Trim + Fader + MixBus fader
-        const panAng = ((t.pan + 1) * Math.PI) / 4;
+        const theta = Math.abs(t.pan) * Math.PI * 0.5;
         const gBase = dbToLin(t.trimDb) * dbToLin(t.faderDb) * (t.bus === 'MixBus 1' ? dbToLin(this.mixBus.faderDb) : 1);
-        const gL = gBase * Math.cos(panAng) * 1.4142;
-        const gR = gBase * Math.sin(panAng) * 1.4142;
+        const cross = Math.sin(theta), direct = Math.cos(theta);
         for (let i = 0; i < n; i++) {
-          mixL[i] += procL[i] * gL;
-          mixR[i] += procR[i] * gR;
+          mixL[i] += gBase * (t.pan < 0 ? procL[i] + cross*procR[i] : direct*procL[i]);
+          mixR[i] += gBase * (t.pan > 0 ? procR[i] + cross*procL[i] : direct*procR[i]);
         }
       }
 
@@ -1097,10 +1160,52 @@
       return { L: outL, R: outR, sr };
     }
 
+    // Full-song representative render: renders entire song when <= 9s, or 5 evenly distributed
+    // windows across intro/verse/chorus/bridge/outro when > 9s (fixes silent-intro & front-3s bias!).
+    renderRepresentativeBuffers(opts) {
+      const o = opts || {};
+      const dur = Math.max(0.1, this.duration || 0);
+      if (dur <= 9.0) {
+        const res = this.renderMixBuffers(Object.assign({}, o, { startSec: 0, maxSec: dur }));
+        return { L: res.L, R: res.R, sr: res.sr, scope: '전곡 실측', bestStartSec: 0 };
+      }
+      const winDur = 1.8;
+      const fracs = [0.06, 0.26, 0.48, 0.68, 0.86];
+      const maxStart = Math.max(0, dur - winDur);
+      const chunks = [];
+      let totalLen = 0, bestEnergy = -1, bestStartSec = 0, sr = this.sampleRate;
+      for (let wi = 0; wi < fracs.length; wi++) {
+        const st = Number((fracs[wi] * maxStart).toFixed(3));
+        const r = this.renderMixBuffers(Object.assign({}, o, { startSec: st, maxSec: winDur }));
+        sr = r.sr;
+        let sq = 0;
+        for (let i = 0; i < r.L.length; i += 8) sq += r.L[i] * r.L[i] + r.R[i] * r.R[i];
+        if (sq > bestEnergy) { bestEnergy = sq; bestStartSec = st; }
+        chunks.push(r);
+        totalLen += r.L.length;
+      }
+      const outL = new Float32Array(totalLen);
+      const outR = new Float32Array(totalLen);
+      const fadeN = Math.min(256, Math.floor(sr * 0.008));
+      let off = 0;
+      for (const ch of chunks) {
+        const len = ch.L.length;
+        for (let i = 0; i < len; i++) {
+          let w = 1;
+          if (i < fadeN) w = i / fadeN;
+          else if (i >= len - fadeN) w = (len - 1 - i) / fadeN;
+          outL[off + i] = ch.L[i] * w;
+          outR[off + i] = ch.R[i] * w;
+        }
+        off += len;
+      }
+      return { L: outL, R: outR, sr, scope: '전곡 5구간 대표 실측 (9.0s)', bestStartSec };
+    }
+
     recomputeLufsAbTrim() {
       if (!root.MS_METRICS_CORE || !this.tracks.length) { this.master.abTrimDb = 0; return; }
-      const raw = this.renderMixBuffers({ maxSec: 3.0, bypassAi: true });
-      const proc = this.renderMixBuffers({ maxSec: 3.0, bypassAi: false });
+      const raw = this.renderRepresentativeBuffers({ bypassAi: true });
+      const proc = this.renderRepresentativeBuffers({ bypassAi: false });
       const mRaw = root.MS_METRICS_CORE.analyzeStereoBuffer(raw.L, raw.R, raw.sr);
       const mProc = root.MS_METRICS_CORE.analyzeStereoBuffer(proc.L, proc.R, proc.sr);
       const diff = mRaw.integrated_lufs - mProc.integrated_lufs;
@@ -1112,7 +1217,7 @@
     // -----------------------------------------------------------------------
     getCurrentTime() {
       if (!this.playing || !this.ctx) return this.playOffsetSec;
-      const elapsed = this.ctx.currentTime - this.playStartCtxTime;
+      const elapsed = Math.max(0,this.ctx.currentTime - this.playStartCtxTime);
       const t = this.playOffsetSec + elapsed;
       if (this.loop && this.duration > 0) return t % this.duration;
       return Math.min(this.duration, t);
@@ -1120,14 +1225,16 @@
 
     seek(sec) {
       this.playOffsetSec = Math.max(0, Math.min(this.duration, sec));
-      if (this.playing) this.restartPlayback();
+      if (this.playing) this.play();
     }
 
     play() {
       const ctx = this.ensureContext();
       this.stopNodesOnly();
-      const now = ctx.currentTime + 0.03;
+      const now = ctx.currentTime + (this.printing ? 0 : 0.03);
+      if (this.playOffsetSec>=this.duration) this.playOffsetSec=0;
       const offset = this.playOffsetSec;
+      const schedulers=[];
 
       // Master Chain
       const mixBusGain = ctx.createGain();
@@ -1177,6 +1284,18 @@
         }
       }
 
+      if (!this.master.abBypass) {
+        let rescue=false, width = this.master.stereoWidth ?? 1, bass = this.master.monoBelowHz || 0, hp = 0;
+        for (const ins of this.master.inserts) {
+          if (ins.bypass || !ins.patch) continue;
+          rescue ||= !!ins.patch.invertLowR;
+          width *= ins.patch.stereoWidth ?? 1;
+          bass = Math.max(bass, ins.patch.monoBelowHz || 0);
+          hp = Math.max(hp, ins.patch.hpfHz || (ins.patch.dcRemove ? 20 : 0));
+        }
+        if (hp) mHead = highpass(ctx,mHead,hp);
+        mHead = stereoMatrix(ctx,mHead,width,bass,false,rescue);
+      }
       const masterFader = ctx.createGain();
       const abTrim = (!this.master.abBypass && this.master.lufsMatchEnabled) ? dbToLin(this.master.abTrimDb) : 1.0;
       masterFader.gain.value = dbToLin(this.master.faderDb) * abTrim;
@@ -1205,8 +1324,9 @@
         monFilter.connect(monoG).connect(splitter);
         monoG.connect(ctx.destination);
       } else {
-        monFilter.connect(splitter);
-        monFilter.connect(ctx.destination);
+        const monitor = this.master.monitorMode === 'side' ? stereoMatrix(ctx,monFilter,1,0,true) : monFilter;
+        monitor.connect(splitter);
+        monitor.connect(ctx.destination);
       }
       splitter.connect(anaL, 0);
       splitter.connect(anaR, 1);
@@ -1257,7 +1377,9 @@
               head.connect(cmp); head = cmp;
             }
             for (const ins of t.inserts) {
-              if (ins.bypass || !ins.patch || !Array.isArray(ins.patch.eq)) continue;
+              if (ins.bypass || !ins.patch) continue;
+              head = stereoMatrix(ctx, head, ins.patch.stereoWidth ?? 1, ins.patch.monoBelowHz || 0, false,ins.patch.invertLowR);
+              if (!Array.isArray(ins.patch.eq)) continue;
               for (const b of ins.patch.eq) {
                 const f = ctx.createBiquadFilter();
                 f.type = b.type || 'peaking'; f.frequency.value = b.freq; f.Q.value = b.q || 1.2; f.gain.value = b.gainDb || 0;
@@ -1285,53 +1407,74 @@
 
         const sRev = ctx.createGain(); sRev.gain.value = t.auxReverb || 0;
         const sDly = ctx.createGain(); sDly.gain.value = t.auxDelay || 0;
-        faderNode.connect(sRev).connect(revSend);
-        faderNode.connect(sDly).connect(dlySend);
+        const sendGate = ctx.createGain();
+        sendGate.gain.value = this.mixBus.mute && t.bus === 'MixBus 1' ? 0 : 1;
+        faderNode.connect(sendGate);
+        sendGate.connect(sRev).connect(revSend);
+        sendGate.connect(sDly).connect(dlySend);
 
-        trackHandles.set(t.id, { trimNode, faderNode, panNode, sRev, sDly, analyser: tAna, timeBuf: new Float32Array(256) });
+        trackHandles.set(t.id, { sendGate, trimNode, faderNode, panNode, sRev, sDly, analyser: tAna, timeBuf: new Float32Array(256) });
 
-        // Schedule clips with real-time Gain Envelope & Equal-Power Fade automation
+        const xf = this.getTrackCrossfades(t);
         for (const c of t.clips) {
-          const clipEnd = c.start + c.duration;
-          if (clipEnd <= offset) continue;
-          const src = ctx.createBufferSource();
-          src.buffer = audioBuf;
-          const clipGainNode = ctx.createGain();
-          const when = now + Math.max(0, c.start - offset);
-          const startInClip = Math.max(0, offset - c.start);
-          const startInBuf = c.offset + startInClip;
-          const playDur = Math.max(0.01, clipEnd - Math.max(offset, c.start));
-          const pol = c.invertPhase ? -1 : 1;
-
-          // Apply multi-point gain envelope automation in real time!
-          const initG = dbToLin(this.evalClipGainDb(c, startInClip)) * pol;
-          clipGainNode.gain.setValueAtTime(initG, when);
-          if (Array.isArray(c.gainPoints) && c.gainPoints.length > 0) {
-            for (const pt of c.gainPoints) {
-              if (pt.t > startInClip && pt.t <= c.duration) {
-                const ptTime = when + (pt.t - startInClip);
-                clipGainNode.gain.linearRampToValueAtTime(dbToLin((c.gainDb || 0) + pt.db) * pol, ptTime);
-              }
+          let rev;
+          const schedule=(origin,from)=>{
+          const shift = Math.max(0,from - c.start);
+          const dur = c.duration - shift;
+          if (dur <= 0) return;
+          const src = ctx.createBufferSource(), gain = ctx.createGain();
+          const when = origin + Math.max(0,c.start-from);
+          let start = c.offset + shift;
+          if (c.reversed) {
+            const count = Math.max(1, Math.round(c.duration*ctx.sampleRate));
+            if (!rev) {
+            rev = ctx.createBuffer(2,count,ctx.sampleRate);
+            const last = Math.floor(c.offset*ctx.sampleRate) + count - 1;
+            for (let k=0;k<2;k++) {
+              const input = k ? srcBufR : srcBufL, dst = rev.getChannelData(k);
+              for (let i=0;i<count;i++) dst[i]=input[last-i] || 0;
             }
-          }
-
-          if (this.loop && t.clips.length === 1 && c.start === 0 && !(c.gainPoints && c.gainPoints.length)) {
-            src.loop = true;
-            src.loopStart = c.offset;
-            src.loopEnd = Math.min(audioBuf.duration, c.offset + c.duration);
-            src.start(now, (c.offset + offset) % audioBuf.duration);
-          } else {
-            src.start(when, startInBuf, playDur);
-          }
-          src.connect(clipGainNode).connect(trimNode);
+            }
+            src.buffer = rev;
+            start = shift;
+          } else src.buffer = audioBuf;
+          scheduleGain(this,c,xf,gain.gain,when,shift,dur);
+          src.connect(gain).connect(trimNode);
+          src.start(when,start,dur);
           sources.push(src);
+          src.onended=()=>{
+            const index=sources.indexOf(src);
+            if(index>=0)sources.splice(index,1);
+            src.disconnect();gain.disconnect();
+          };
+          };
+          schedulers.push(schedule);
+          schedule(now,offset);
         }
       }
 
       this.activeNodes = { sources, trackHandles, mixBusGain, masterIn, masterFader, monFilter, revRet, dlyRet };
       this.playStartCtxTime = now;
       this.playing = true;
-      this.startMetronomeLoop();
+      if (!this.printing) {
+        this.startMetronomeLoop();
+        // Schedule against the audio clock, not the timer firing time.
+        const span=this.duration;
+        let next=now+span-offset;
+        const queue=()=>{
+          if(!this.playing)return;
+          if(!this.loop){
+            if(ctx.currentTime>=next){this.stop();this.onTransportEnd?.();return;}
+          } else if(span>0 && next<=ctx.currentTime+0.5) {
+            const late=Math.max(0,ctx.currentTime-next);
+            next+=span*Math.floor(late/span);
+            for(const fn of schedulers)fn(Math.max(next,ctx.currentTime),Math.max(0,ctx.currentTime-next));
+            next+=span;
+          }
+          this.cycleTimer=setTimeout(queue,Math.max(5,Math.min(250,1000*(next-ctx.currentTime-(this.loop?0.4:0)))));
+        };
+        if(span>0)queue();
+      }
     }
 
     applyMonitorModeToFilter(filter, mode) {
@@ -1343,7 +1486,7 @@
       else if (mode === 'sim_phone') { filter.type = 'bandpass'; filter.frequency.value = 1400; filter.Q.value = 0.9; }
       else if (mode === 'sim_aac128') { filter.type = 'lowpass'; filter.frequency.value = 15200; filter.Q.value = 1.4; }
       else if (mode === 'sim_ogg160') { filter.type = 'lowpass'; filter.frequency.value = 16500; filter.Q.value = 1.1; }
-      else { filter.type = 'allpass'; filter.frequency.value = 1000; }
+      else { filter.type = 'peaking'; filter.frequency.value = 1000; filter.gain.value = 0; }
     }
 
     startMetronomeLoop() {
@@ -1369,6 +1512,7 @@
       for (const t of this.tracks) {
         const h = this.activeNodes.trackHandles.get(t.id);
         if (!h) continue;
+        h.sendGate.gain.setTargetAtTime(this.mixBus.mute && t.bus === 'MixBus 1' ? 0 : 1, now, 0.015);
         h.trimNode.gain.setTargetAtTime(dbToLin(t.trimDb), now, 0.015);
         h.panNode.pan.setTargetAtTime(t.pan, now, 0.015);
         const muted = t.mute || (anySolo && !t.solo);
@@ -1377,6 +1521,9 @@
         h.sDly.gain.setTargetAtTime(t.auxDelay || 0, now, 0.02);
       }
       this.activeNodes.mixBusGain.gain.setTargetAtTime(this.mixBus.mute ? 0 : dbToLin(this.mixBus.faderDb), now, 0.015);
+      if (this.activeNodes.masterIn) this.activeNodes.masterIn.gain.setTargetAtTime(dbToLin(this.master.trimDb), now, 0.015);
+      if (this.activeNodes.revRet) this.activeNodes.revRet.gain.setTargetAtTime(this.aux.mute ? 0 : dbToLin(this.aux.reverbDb), now, 0.02);
+      if (this.activeNodes.dlyRet) this.activeNodes.dlyRet.gain.setTargetAtTime(this.aux.mute ? 0 : dbToLin(this.aux.delayDb), now, 0.02);
       const abTrim = (!this.master.abBypass && this.master.lufsMatchEnabled) ? dbToLin(this.master.abTrimDb) : 1.0;
       this.activeNodes.masterFader.gain.setTargetAtTime(dbToLin(this.master.faderDb) * abTrim, now, 0.015);
       this.applyMonitorModeToFilter(this.activeNodes.monFilter, this.master.monitorMode);
@@ -1402,6 +1549,7 @@
     }
 
     stopNodesOnly() {
+      clearTimeout(this.cycleTimer);
       if (this.metroTimer) { clearInterval(this.metroTimer); this.metroTimer = null; }
       if (this.activeNodes) {
         for (const s of this.activeNodes.sources) {
@@ -1453,29 +1601,136 @@
       }
     }
 
-    // Encode Stereo Float32 buffers to 16-bit WAV Blob (Full Mix, Track Stem, or Bus Stem — Metronome excluded)
-    exportWavBlob(onlyTrackId, onlyBus) {
-      const { L, R, sr } = this.renderMixBuffers({ onlyTrackId, onlyBus });
-      const n = L.length;
-      const bytesPerSample = 2;
-      const dataSize = n * 2 * bytesPerSample;
-      const buf = new ArrayBuffer(44 + dataSize);
-      const view = new DataView(buf);
-      const str = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
-      str(0, 'RIFF'); view.setUint32(4, 36 + dataSize, true); str(8, 'WAVE');
-      str(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
-      view.setUint16(22, 2, true); view.setUint32(24, sr, true);
-      view.setUint32(28, sr * 4, true); view.setUint16(32, 4, true); view.setUint16(34, 16, true);
-      str(36, 'data'); view.setUint32(40, dataSize, true);
-      let off = 44;
-      for (let i = 0; i < n; i++) {
-        const l = Math.max(-1, Math.min(1, L[i]));
-        const r = Math.max(-1, Math.min(1, R[i]));
-        view.setInt16(off, l < 0 ? l * 0x8000 : l * 0x7fff, true); off += 2;
-        view.setInt16(off, r < 0 ? r * 0x8000 : r * 0x7fff, true); off += 2;
+    // The final file follows the playback graph. The synchronous preview
+    // renderer is for analysis only. Monitor simulation and audition trim stay local.
+    async printMix(onlyTrackId,onlyBus) {
+      const sr=this.sampleRate, n=Math.max(1,Math.round(this.duration*sr));
+      if (!this.tracks.length || n>0x7ffffff0) throw Error('출력 범위를 확인해 주세요.');
+      const print=new MSAudioEngine({empty:true});
+      print.restoreParams(this.serializeParams(),this.mediaState());
+      print.sampleRate=sr;
+      print.tracks=print.tracks.filter(t=>(!onlyTrackId || t.id===onlyTrackId)&&(!onlyBus || t.bus===onlyBus));
+      if (!print.tracks.length) throw Error('출력할 트랙이 없어요.');
+      if (onlyTrackId) { print.tracks[0].mute=false; print.mixBus.mute=false; }
+      Object.assign(print.master,{monitorMode:'full',abBypass:false,lufsMatchEnabled:false});
+      const latency=await compressorLatency(sr);
+      const ctx=new OfflineAudioContext(2,n+latency,sr);
+      print.ctx=ctx; print.ensureContext=()=>ctx; print.printing=true; print.loop=false;
+      for (const t of print.tracks) {
+        const src=this.getTrack(t.id);
+        t._audioBuf=src._audioBuf; t._audioBufSrc=src._audioBufSrc;
       }
-      return new Blob([buf], { type: 'audio/wav' });
+      print.play();
+      const audio=await ctx.startRendering();
+      return {L:audio.getChannelData(0).subarray(latency),R:audio.getChannelData(1).subarray(latency),sr};
     }
+
+    async exportWavBlob(onlyTrackId,onlyBus,bits=24) {
+      const ceiling=this.master.ceilingDbtp;
+      const {L,R,sr}=await this.printMix(onlyTrackId,onlyBus);
+      const pk=Math.max(root.MS_METRICS_CORE.measureTruePeakLinear(L),root.MS_METRICS_CORE.measureTruePeakLinear(R));
+      return encodeWav(L,R,sr,bits,Math.min(1,dbToLin(ceiling-0.02)/Math.max(pk,1e-10)));
+    }
+  }
+
+  function highpass(ctx,input,freq) {
+    const f=ctx.createBiquadFilter();
+    f.type='highpass'; f.frequency.value=freq; f.Q.value=-3.0103;
+    return input.connect(f);
+  }
+
+  function stereoMatrix(ctx,input,width,bass,sideOnly=false,rescue=false) {
+    if (!sideOnly && width===1 && !bass) return input;
+    const stereo=ctx.createGain(), split=ctx.createChannelSplitter(2), join=ctx.createChannelMerger(2);
+    stereo.channelCountMode='explicit'; stereo.channelCount=2;
+    input.connect(stereo).connect(split);
+    const mid=ctx.createGain(), side=ctx.createGain();
+    for (let ch=0;ch<2;ch++) {
+      const g=ctx.createGain(); g.gain.value=ch ? -0.5 : 0.5;
+      split.connect(g,ch); g.connect(side);
+      if (!sideOnly) split.connect(mid,ch);
+    }
+    mid.gain.value=0.5;
+    let high=bass ? highpass(ctx,side,bass) : side;
+    if (bass && rescue) {
+      const low=ctx.createBiquadFilter(); low.type='lowpass'; low.frequency.value=bass; low.Q.value=-3.0103;
+      const double=ctx.createGain();double.gain.value=2;
+      side.connect(low).connect(double).connect(mid);
+      high=highpass(ctx,high,bass);
+    }
+    for (let ch=0;ch<2;ch++) {
+      const g=ctx.createGain(); g.gain.value=ch ? -width : width;
+      high.connect(g); g.connect(join,0,ch);
+      if (!sideOnly) mid.connect(join,0,ch);
+    }
+    return join;
+  }
+
+  // Piecewise envelopes keep long flat regions at constant cost.
+  function scheduleGain(engine,c,xf,param,when,start,dur) {
+    const fades=xf.filter(x=>x.inClipId===c.id || x.outClipId===c.id);
+    const knots=[start,start+dur,c.fadeIn,c.duration-c.fadeOut];
+    for(const point of c.gainPoints||[]) knots.push(point.t);
+    for(const f of fades) knots.push(f.start-c.start,f.end-c.start);
+    const points=[...new Set(knots.filter(t=>t>=start&&t<=start+dur))].sort((a,b)=>a-b);
+    const curve=x=>c.fadeCurve==='lin'?x:Math.sin(Math.PI*x/2);
+    function at(t) {
+      let v=(c.invertPhase?-1:1)*dbToLin(engine.evalClipGainDb(c,t));
+      if(t<c.fadeIn)v*=curve(t/c.fadeIn);
+      if(t>c.duration-c.fadeOut)v*=curve(Math.max(0,c.duration-t)/c.fadeOut);
+      for(const f of fades){
+        const u=(t+c.start-f.start)/f.dur;
+        if(u>=-1e-9&&u<=1+1e-9)v*=f.inClipId===c.id?Math.sin(u*Math.PI/2):Math.cos(u*Math.PI/2);
+      }
+      return v;
+    }
+    param.setValueAtTime(at(start),when);
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i],v=at(b);
+      const steps=(at(a)===v && at((a+b)/2)===v)?1:Math.min(96,Math.ceil((b-a)*engine.sampleRate));
+      for(let k=1;k<=steps;k++){
+        const t=a+(b-a)*k/steps;
+        param.linearRampToValueAtTime(at(t),when+t-start);
+      }
+    }
+  }
+
+  const latencies=new Map();
+  async function compressorLatency(sr) {
+    if (!latencies.has(sr)) {
+      const ctx=new OfflineAudioContext(1,4096,sr), src=ctx.createBufferSource();
+      src.buffer=ctx.createBuffer(1,4096,sr);
+      src.buffer.getChannelData(0)[0]=0.01;
+      src.connect(ctx.createDynamicsCompressor()).connect(ctx.destination); src.start();
+      const lag=(await ctx.startRendering()).getChannelData(0).findIndex(x=>Math.abs(x)>1e-6);
+      latencies.set(sr,Math.max(0,lag));
+    }
+    return latencies.get(sr);
+  }
+
+  function encodeWav(L,R,sr,bits,gain) {
+    if (![16,24].includes(bits)) throw Error('WAV 비트 설정을 확인해 주세요.');
+    const stride=bits/4,size=L.length*stride,scale=2**(bits-1);
+    if(size>0xffffffff-36)throw Error('WAV 크기 한도를 초과했어요.');
+    const header=new DataView(new ArrayBuffer(44));
+    const tag=(pos,s)=>{for(let i=0;i<s.length;i++)header.setUint8(pos+i,s.charCodeAt(i));};
+    tag(0,'RIFF');tag(8,'WAVEfmt ');tag(36,'data');
+    for(const [p,v] of [[4,size+36],[16,16],[24,sr],[28,sr*stride],[40,size]]) header.setUint32(p,v,true);
+    for(const [p,v] of [[20,1],[22,2],[32,stride],[34,bits]]) header.setUint16(p,v,true);
+    const parts=[header];
+    for(let pos=0;pos<L.length;pos+=65536) {
+      const end=Math.min(L.length,pos+65536), block=new Uint8Array((end-pos)*stride);
+      let off=0;
+      for(let i=pos;i<end;i++)for(let c=0;c<2;c++){
+        const x=(c?R[i]:L[i])*gain;
+        if(!Number.isFinite(x))throw Error('출력 신호를 확인해 주세요.');
+        const q=Math.max(-scale,Math.min(scale-1,Math.round(x*scale)));
+        block[off++]=q;block[off++]=q>>8;
+        if(bits===24)block[off++]=q>>16;
+      }
+      parts.push(block);
+    }
+    return new Blob(parts,{type:'audio/wav'});
   }
 
   root.MS_AUDIO = {

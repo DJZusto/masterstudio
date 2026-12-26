@@ -439,16 +439,17 @@
     }
 
     if (p.monoBelowHz && p.monoBelowHz > 20) {
-      const lp = designRBJ('lowpass', p.monoBelowHz, sr, 0.7071);
-      const hp = designRBJ('highpass', p.monoBelowHz, sr, 0.7071);
-      const lowL = applyBiquad(outL, lp);
-      const lowR = applyBiquad(outR, lp);
-      const hiL = applyBiquad(outL, hp);
-      const hiR = applyBiquad(outR, hp);
-      for (let i = 0; i < outL.length; i++) {
-        const lowM = p.invertLowR ? 0.5 * (lowL[i] - lowR[i]) : 0.5 * (lowL[i] + lowR[i]);
-        outL[i] = lowM + hiL[i];
-        outR[i] = lowM + hiR[i];
+      // Preserve Mid exactly. High-pass only Side, so a centred source
+      // cannot cancel at the crossover. Never infer polarity from level alone.
+      const side = new Float32Array(outL.length);
+      for (let i = 0; i < side.length; i++) side[i] = (outL[i] - outR[i]) * 0.5;
+      let filtered = applyBiquad(side, designRBJ('highpass', p.monoBelowHz, sr, 0.7071));
+      const rescue = p.invertLowR ? applyBiquad(side, designRBJ('lowpass', p.monoBelowHz, sr, 0.7071)) : null;
+      if (rescue) filtered = applyBiquad(filtered, designRBJ('highpass', p.monoBelowHz, sr, 0.7071));
+      for (let i = 0; i < side.length; i++) {
+        const mid = (outL[i] + outR[i]) * 0.5 + (rescue ? rescue[i] : 0);
+        outL[i] = mid + filtered[i];
+        outR[i] = mid - filtered[i];
       }
     }
 
@@ -703,6 +704,7 @@
     designRBJ,
     applyBiquad,
     analyzeStereoBuffer,
+    measureTruePeakLinear,
     applyDspPatch,
     synthMix,
     runVerificationSuite,

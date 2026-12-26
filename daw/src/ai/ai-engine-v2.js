@@ -67,7 +67,9 @@
         : (this.audio.tracks.find((x) => x.role === 'vocal') || this.audio.getTrack(this.audio.selectedTrackId));
       if (!t || !t.clips.length || !this.sections.length) return null;
 
-      const c = t.clips[0];
+      let points=0;
+      for(const c of t.clips) {
+      if (c.gainPoints?.length) continue;
       const pts = [];
       for (const seg of this.sections) {
         const db = seg.label === 'CHORUS' ? lift : (seg.label === 'VERSE' ? vTrim : 0);
@@ -81,10 +83,15 @@
         pts.push({ t: Number(t1.toFixed(3)), db: 0 });
       }
       pts.sort((a, b) => a.t - b.t);
-      c.gainPoints = pts;
+      if (pts.length && pts.some(p=>p.db!==0)) {
+        c.gainPoints = pts;
+        points+=pts.length;
+      }
+      }
+      if (!points) return null;
       this.audio.pushHistory(`Section Automation (${t.name}: Chorus ${lift >= 0 ? '+' : ''}${lift} dB)`);
       if (this.audio.playing) this.audio.restartPlayback();
-      return { trackName: t.name, points: pts.length, chorusLiftDb: lift, sections: this.sections };
+      return { trackName: t.name, points, chorusLiftDb: lift, sections: this.sections };
     }
 
     // -----------------------------------------------------------------------
@@ -185,7 +192,7 @@
       }
 
       // Loudness convergence toward targetLufs (guarded within safe trim & headroom)
-      const lufsErr = targetLufs - m1.integrated_lufs;
+      const lufsErr = m1.integrated_lufs <= -69 ? 0 : targetLufs - m1.integrated_lufs;
       const safeTrimDelta = Math.abs(lufsErr) > 0.6
         ? Number(Math.max(-4.5, Math.min(4.5, lufsErr * 0.72)).toFixed(2))
         : 0;
@@ -209,6 +216,7 @@
       passes.push(snapSummary('Pass 2 · 스펙트럼 · LUFS 수렴', m2, p2Actions.length ? p2Actions : ['목표 대역 이미 수렴'], p2Rollback));
 
       // PASS 3: Section Segmentation + Auto Chorus Gain Automation + True-Peak & LUFS A/B Lock
+      const snapBeforeP3 = this.audio.serializeParams();
       const p3Actions = [];
       const secs = this.detectSections();
       if (secs.some((s) => s.label === 'CHORUS') && m2.lra_lu < 6.0) {
@@ -219,8 +227,15 @@
       this.audio.addInsert('master', 'MS V2 True-Peak Guard', { hpfHz: 26, monoBelowHz: 120, ceilingDbtp: -1.0 }, 'v2_p3_guard');
       p3Actions.push('True Peak -1.0 dBTP · LUFS A/B 잠금');
 
-      const m3 = this.baseAi.extractTelemetry();
-      passes.push(snapSummary('Pass 3 · 구간 오토 · 최종 검증', m3, p3Actions, false));
+      let m3 = this.baseAi.extractTelemetry();
+      let p3Rollback = false;
+      if (m3.clipping_count > 0 || m3.true_peak_dbtp > -0.95) {
+        this.audio.restoreParams(snapBeforeP3);
+        m3 = this.baseAi.extractTelemetry();
+        p3Rollback = true;
+        p3Actions.push('안전 가드 발동: Pass 3 자동 롤백');
+      }
+      passes.push(snapSummary('Pass 3 · 구간 오토 · 최종 검증', m3, p3Actions, p3Rollback));
 
       const elapsedSec = (((typeof performance !== 'undefined' ? performance.now() : Date.now()) - tStart) / 1000).toFixed(2);
       const trace = {
@@ -376,7 +391,7 @@
         p2Actions.push(`에어감 11.5kHz +${boost}dB 개방`);
       }
 
-      const lufsErr = targetLufs - m1.integrated_lufs;
+      const lufsErr = m1.integrated_lufs <= -69 ? 0 : targetLufs - m1.integrated_lufs;
       const safeTrimDelta = Math.abs(lufsErr) > 0.6
         ? Number(Math.max(-4.5, Math.min(4.5, lufsErr * 0.72)).toFixed(2))
         : 0;
@@ -405,6 +420,7 @@
       // PASS 3: Section Segmentation + Auto Chorus Gain Automation + True-Peak & LUFS A/B Lock
       emit(86, 'Pass 3 · 구간 오토메이션 · 최종 검증', '7/7', 'INTRO/VERSE/CHORUS 감지 & True Peak -1.0 dBTP 잠금');
       await yieldFrame();
+      const snapBeforeP3 = this.audio.serializeParams();
       const p3Actions = [];
       const secs = this.detectSections();
       if (secs.some((s) => s.label === 'CHORUS') && m2.lra_lu < 6.0) {
@@ -415,8 +431,15 @@
       this.audio.addInsert('master', 'MS V2 True-Peak Guard', { hpfHz: 26, monoBelowHz: 120, ceilingDbtp: -1.0 }, 'v2_p3_guard');
       p3Actions.push('True Peak -1.0 dBTP · LUFS A/B 잠금');
 
-      const m3 = this.baseAi.extractTelemetry();
-      const p3 = snapSummary('Pass 3 · 구간 오토 · 최종 검증', m3, p3Actions, false);
+      let m3 = this.baseAi.extractTelemetry();
+      let p3Rollback = false;
+      if (m3.clipping_count > 0 || m3.true_peak_dbtp > -0.95) {
+        this.audio.restoreParams(snapBeforeP3);
+        m3 = this.baseAi.extractTelemetry();
+        p3Rollback = true;
+        p3Actions.push('안전 가드 발동: Pass 3 자동 롤백');
+      }
+      const p3 = snapSummary('Pass 3 · 구간 오토 · 최종 검증', m3, p3Actions, p3Rollback);
       passes.push(p3);
 
       const elapsedSec = (((typeof performance !== 'undefined' ? performance.now() : Date.now()) - tStart) / 1000).toFixed(2);
@@ -451,8 +474,14 @@
     // -----------------------------------------------------------------------
     // 3. COMPOUND MULTI-INTENT NATURAL-LANGUAGE COMMAND COMPILER
     // -----------------------------------------------------------------------
+    protectRequest(text) {
+      return /하지\s*마|지\s*말|지\s*마|그대로|유지|건드리|빼고|제외|않[게아고]|금지|\b(?:don't|do not|keep|without|except)\b/i.test(text)
+          || /(?:^|[^\d.])0(?:\.0+)?\s*db\b/i.test(text);
+    }
+
     parseCompoundIntents(rawText) {
       const text = (rawText || '').trim();
+      if (this.protectRequest(text)) return [];
       const clauses = text
         .split(/(?:고\s+|다음\s+|후에\s+|그리고\s+|및\s+|,|\/|\band\b|\bthen\b)/i)
         .map((s) => s.trim())
@@ -471,7 +500,7 @@
         } else if (lufsMatch) {
           intents.push({ type: 'target_lufs', targetLufs: parseFloat(lufsMatch[1]), raw: cl });
         } else if (/코러스|후렴/i.test(cl)) {
-          const lift = dbNum !== null ? dbNum : (/줄|낮/i.test(cl) ? -1.0 : 1.5);
+          const lift = /줄|낮|내려|내리|감소|lower/i.test(cl) ? -Math.abs(dbNum ?? 1) : (dbNum ?? 1.5);
           intents.push({ type: 'chorus_auto', liftDb: lift, raw: cl });
         } else if (hzNum && /줄|깎|정리|덜|붕붕|컷|cut|reduce/i.test(cl)) {
           intents.push({ type: 'eq_custom', freq: hzNum, gainDb: -(Math.abs(dbNum || 2.8)), raw: cl });
@@ -514,6 +543,9 @@
 
       emit(8, '자연어 명령 구문 분석 중', '', userText);
       await yieldFrame();
+      if(this.protectRequest(userText)) {
+        return {user:userText,reply:'유지하거나 제외할 조건이 있어 자동 적용을 멈췄어요. 바꿀 트랙과 수치만 알려 주세요.'};
+      }
       const intents = this.parseCompoundIntents(userText);
       if (!intents.length) {
         emit(45, 'AI 코파일럿 진단 응답 생성 중', '1/2', '17대 도메인 실측 데이터 참조');
@@ -541,14 +573,14 @@
           const tr = await this.runAutonomousIterativeMixAsync({ targetLufs: it.targetLufs }, onProgress);
           executedLog.push(`자율 3단계 믹스 완료 (${tr.elapsedSec}초, 목표 ${it.targetLufs} LUFS)`);
         } else if (it.type === 'chorus_auto') {
-          const r = this.applySectionAutomation(null, it.liftDb, -0.2);
+          const r = this.applySectionAutomation(null, it.liftDb, 0);
           executedLog.push(`코러스 구간 보컬 ${it.liftDb >= 0 ? '+' : ''}${it.liftDb} dB 다점 오토메이션 (${r ? r.points : 0}노드)`);
         } else if (it.type === 'eq_custom') {
           const g = this.baseAi.applyMsGuardrails({ eq: [{ type: 'peaking', freq: it.freq, q: 1.5, gainDb: it.gainDb }] });
           this.audio.addInsert('master', `MS NL EQ ${Math.round(it.freq)}Hz`, g.patch, 'nl_eq');
           executedLog.push(`${Math.round(it.freq)} Hz ${it.gainDb >= 0 ? '+' : ''}${it.gainDb} dB EQ 적용` + (g.guardrailNotes.length ? ` (${g.guardrailNotes[0]})` : ''));
         } else if (it.type === 'vocal_boost') {
-          const vox = this.audio.tracks.find((t) => t.role === 'vocal') || this.audio.getTrack(this.audio.selectedTrackId);
+          const vox = this.audio.tracks.find((t) => t.role === 'vocal');
           if (vox) {
             this.audio.addInsert(vox.id, 'MS NL Vocal Lift', this.baseAi.applyMsGuardrails({ gainDb: it.gainDb, eq: [{ type: 'peaking', freq: 2800, q: 1.4, gainDb: 1.2 }] }).patch, 'nl_vox');
             executedLog.push(`${vox.name} +${it.gainDb} dB 존재감 보강`);
@@ -581,7 +613,7 @@
           this.audio.addInsert('master', 'MS AI Deep Cleaner', { monoBelowHz: 125, invertLowR: curM.low_end_phase_correlation < 0, eq: [{ type: 'peaking', freq: 6800, q: 2.2, gainDb: -3.2 }, { type: 'peaking', freq: 12400, q: 2.0, gainDb: -2.6 }], ceilingDbtp: -1.0 }, 'nl_ai_rescue');
           executedLog.push('AI 음원 위상·쉬머 딥 클리닝 적용');
         } else if (it.type === 'pitch_fix') {
-          const pRes = this.runVocalPitchAction(it.apply);
+          const pRes = this.runVocalPitchAction(false);
           executedLog.push(pRes.summary);
         } else if (it.type === 'target_lufs') {
           const cur = this.baseAi.extractTelemetry();
@@ -621,7 +653,7 @@
     // -----------------------------------------------------------------------
     runVocalPitchAction(applyFix, rootKey, scaleType) {
       const PL = root.MS_PITCH_LYRIC;
-      const vox = this.audio.tracks.find((t) => t.role === 'vocal') || this.audio.getTrack(this.audio.selectedTrackId);
+      const vox = this.audio.tracks.find((t) => t.role === 'vocal');
       if (!PL || !vox) return { summary: '보컬 트랙을 찾을 수 없습니다.', report: null };
       const rk = rootKey !== undefined ? rootKey : 0; // C
       const sc = scaleType || 'major';

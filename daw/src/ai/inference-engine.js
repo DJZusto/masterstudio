@@ -109,8 +109,11 @@
     // -----------------------------------------------------------------------
     extractTelemetry() {
       const CORE = root.MS_METRICS_CORE;
-      const mix = this.audio.renderMixBuffers({ maxSec: 3.0, bypassAi: false });
+      const mix = typeof this.audio.renderRepresentativeBuffers === 'function'
+        ? this.audio.renderRepresentativeBuffers({ bypassAi: false })
+        : this.audio.renderMixBuffers({ maxSec: 3.0, bypassAi: false });
       const m = CORE.analyzeStereoBuffer(mix.L, mix.R, mix.sr);
+      m.analysis_scope = mix.scope || '대표 구간 실측';
 
       // Derived spectral differences for rule evaluation
       const b = m.band_energy_7band;
@@ -123,11 +126,12 @@
       m.band_diff_bass_vs_presence = Number((b.bass.dbfs - b.presence.dbfs).toFixed(2));
       m.hum_max_prom_db = Math.max(m.hum_50hz_prom_db, m.hum_60hz_prom_db);
 
-      // Lightweight per-track spectral analysis (1.2s window, max 6 active tracks -> 8x faster on 9+ stem songs!)
+      // Per-track spectral analysis at the song's loudest representative section (max 6 active tracks)
       const trackSpecs = [];
       const activeTracks = this.audio.tracks.filter((t) => !t.mute).slice(0, 6);
+      const trackStart = mix.bestStartSec || 0;
       for (const t of activeTracks) {
-        const tb = this.audio.renderMixBuffers({ maxSec: 1.2, onlyTrackId: t.id, bypassAi: false });
+        const tb = this.audio.renderMixBuffers({ startSec: trackStart, maxSec: 1.5, onlyTrackId: t.id, bypassAi: false });
         const tm = CORE.analyzeStereoBuffer(tb.L, tb.R, tb.sr);
         trackSpecs.push({ id: t.id, name: t.name, role: t.role, pan: t.pan, depth: t.depth, color: t.color, metrics: tm });
       }

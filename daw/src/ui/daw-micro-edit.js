@@ -87,8 +87,8 @@
       const g = c.gainDb || 0;
       if ($('miClipGain')) $('miClipGain').textContent = (g >= 0 ? '+' : '') + g.toFixed(1) + ' dB';
       if ($('miFadeMs')) $('miFadeMs').textContent = `${Math.round((c.fadeIn || 0) * 1000)} / ${Math.round((c.fadeOut || 0) * 1000)} ms`;
-      if ($('btnMiPhaseInv')) $('btnMiPhaseInv').classList.toggle('active', !!c.invertPhase);
-      if ($('btnMiReverse')) $('btnMiReverse').classList.toggle('active', !!c.reversed);
+      if ($('btnMicroPhase')) $('btnMicroPhase').classList.toggle('active', !!c.invertPhase);
+      if ($('btnMicroReverse')) $('btnMicroReverse').classList.toggle('active', !!c.reversed);
       if ($('btnMiFadeCurve')) $('btnMiFadeCurve').textContent = '커브: ' + (c.fadeCurve === 'lin' ? 'Linear' : 'S-Curve');
     }
   }
@@ -1235,12 +1235,12 @@
       QA.showToast('◫ 선택 구간을 독립 클립으로 분리 추출했어요.');
     }
   };
-  if ($('btnMiNormalize')) $('btnMiNormalize').onclick = () => {
+  if ($('btnMicroNormalize')) $('btnMicroNormalize').onclick = () => {
     const db = engine.normalizeSelectedClip(-1.0);
     QA.refreshAllDiagnostics();
     QA.showToast(`📈 클립 피크 노멀라이즈 완료 (${db >= 0 ? '+' : ''}${db} dB → -1.0 dBFS)`);
   };
-  if ($('btnMiPhaseInv')) $('btnMiPhaseInv').onclick = () => {
+  if ($('btnMicroPhase')) $('btnMicroPhase').onclick = () => {
     const t = engine.getTrack(engine.selectedTrackId);
     if (t && t.clips[0]) {
       t.clips[0].invertPhase = !t.clips[0].invertPhase;
@@ -1249,7 +1249,7 @@
       QA.showToast(t.clips[0].invertPhase ? 'Ø 클립 위상 반전 ON' : 'Ø 클립 위상 정상 복귀');
     }
   };
-  if ($('btnMiReverse')) $('btnMiReverse').onclick = () => {
+  if ($('btnMicroReverse')) $('btnMicroReverse').onclick = () => {
     const t = engine.getTrack(engine.selectedTrackId);
     if (t && t.clips[0]) {
       t.clips[0].reversed = !t.clips[0].reversed;
@@ -1264,7 +1264,7 @@
       QA.showToast('페이드 커브: ' + (t.clips[0].fadeCurve === 'lin' ? 'Linear' : 'Equal-Power S-Curve'));
     }
   };
-  if ($('btnMiClearEnv')) $('btnMiClearEnv').onclick = () => {
+  if ($('btnClearGainEnv')) $('btnClearGainEnv').onclick = () => {
     const t = engine.getTrack(engine.selectedTrackId);
     if (t) {
       t.clips.forEach((c) => { c.gainPoints = []; c.gainDb = 0; });
