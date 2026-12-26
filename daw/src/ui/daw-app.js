@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const engine = new window.MS_AUDIO.MSAudioEngine();
+  const engine = new window.MS_AUDIO.MSAudioEngine({ empty: true });
   const ai = new window.MS_AI.MSInferenceEngine(engine);
 
   // UI State
@@ -570,11 +570,21 @@
     }
 
     const sel = engine.getTrack(engine.selectedTrackId);
-    if ($('selTrackIndicator') && sel) {
-      $('selTrackIndicator').textContent = (ui.lang === 'ko' ? '선택: ' : 'Selected: ') + sel.name;
+    if ($('selTrackIndicator')) {
+      $('selTrackIndicator').textContent = sel ? ((ui.lang === 'ko' ? '선택: ' : 'Selected: ') + sel.name) : (ui.lang === 'ko' ? '트랙 없음' : 'No Track');
     }
     if ($('leftTrackCount')) {
       $('leftTrackCount').textContent = `${engine.tracks.length} CHANNELS`;
+    }
+    if ($('emptyDropOverlay')) {
+      $('emptyDropOverlay').classList.toggle('hidden', engine.tracks.length > 0);
+    }
+    if (!engine.tracks.length) {
+      list.innerHTML = `<div style="padding:14px 10px;text-align:center;color:var(--tx-3);font-size:10.5px;display:flex;flex-direction:column;gap:8px;align-items:center;">
+        <span>로드된 트랙이 없어요</span>
+        <button type="button" class="btn primary" id="btnLeftAddAudio" style="width:100%;">+ 음원 추가</button>
+      </div>`;
+      if ($('btnLeftAddAudio')) $('btnLeftAddAudio').onclick = () => $('audioFileInput').click();
     }
     renderInspector();
   }
@@ -646,7 +656,14 @@
     const root = $('inspectorSlotRoot');
     if (!root) return;
     const t = engine.getTrack(engine.selectedTrackId) || engine.tracks[0];
-    if (!t) return;
+    if (!t) {
+      ui.inspLedCanvas = null;
+      root.innerHTML = `<div style="padding:16px 10px;color:var(--tx-3);font-size:10px;line-height:1.5;text-align:center;">
+        <div style="color:var(--tx-2);font-weight:600;margin-bottom:4px;">NO TRACK</div>
+        음원이나 가상악기를 추가하면 채널 EQ, FX 슬롯, 페이더가 활성화됩니다.
+      </div>`;
+      return;
+    }
     root.innerHTML = '';
 
     const banner = document.createElement('div');
@@ -1244,10 +1261,25 @@
   }
 
   function refreshAllDiagnostics() {
+    const setTxt = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+    if (!engine.tracks.length) {
+      setTxt('rtLufs', '--');
+      setTxt('rtTp', '--');
+      setTxt('rtLowPhase', '--');
+      setTxt('mLufsI', '--'); setTxt('mLufsS', '--'); setTxt('mLra', '--');
+      setTxt('mPlr', '--'); setTxt('mCrest', '--'); setTxt('mMonoLoss', '--');
+      setTxt('mixerMasterReadout', 'LUFS -- | TP --');
+      setTxt('consoleRtaPeak', 'READY');
+      setTxt('simpleMetricsLine', '음원을 불러오면 실시간 LUFS · True Peak · 위상을 실측합니다.');
+      if ($('aiFindingsList')) {
+        $('aiFindingsList').innerHTML = '<div class="dsp-row"><span class="dsp-row-led" style="background:var(--accent-hi);"></span><div class="dsp-row-info"><span class="dsp-row-title">음원 대기 중</span><span class="dsp-row-sub">음원이나 가상악기를 추가하면 17대 도메인 AI가 자동 진단합니다</span></div></div>';
+      }
+      if ($('sectionPills')) $('sectionPills').innerHTML = '<span style="font-size:9.5px;color:var(--tx-3);">음원 로드 시 구간 자동 감지</span>';
+      return;
+    }
     const { telemetry: m, findings } = ai.diagnose();
 
     // Update top/right real telemetry tiles
-    const setTxt = (id, v) => { const el = $(id); if (el) el.textContent = v; };
     setTxt('rtLufs', m.integrated_lufs.toFixed(1) + ' LU');
     setTxt('rtTp', m.true_peak_dbtp.toFixed(2) + ' dBTP');
     setTxt('rtLowPhase', (m.low_end_phase_correlation >= 0 ? '+' : '') + m.low_end_phase_correlation.toFixed(2));
@@ -2090,6 +2122,10 @@
 
     // Transport (SVG Icon Preservation)
     $('btnPlay').onclick = () => {
+      if (!engine.tracks.length) {
+        showToast('먼저 음원 파일을 끌어다 놓거나 [+ 음원]을 눌러 주세요.');
+        return;
+      }
       if (engine.playing) { engine.pause(); $('btnPlay').innerHTML = PLAY_SVG; $('btnPlay').classList.remove('playing'); }
       else { engine.play(); $('btnPlay').innerHTML = PAUSE_SVG; $('btnPlay').classList.add('playing'); }
     };
@@ -2132,21 +2168,100 @@
     $('btnReport').onclick = openReportModal;
     $('btnCloseReport').onclick = () => $('reportModal').classList.remove('open');
 
-    // Audio Load & AI Rescue Demo
-    $('btnLoadAudio').onclick = () => $('audioFileInput').click();
-    $('audioFileInput').onchange = async (e) => {
-      if (e.target.files.length) {
-        await engine.loadAudioFiles(e.target.files);
-        buildWaveCache(); renderTrackHeaders(); renderMixer(); refreshAllDiagnostics();
-        showToast(`${e.target.files.length}개 오디오 트랙을 불러왔어요.`);
+    // Audio Load & Drag-and-Drop Import
+    async function importUserFiles(files) {
+      if (!files || !files.length) return;
+      try {
+        await engine.loadAudioFiles(files);
+        harmonizeTrackColors();
+        buildWaveCache(); renderTrackHeaders(); renderMixer(); renderInserts(); refreshAllDiagnostics();
+        showToast(`${files.length}개 오디오 트랙을 불러왔어요.`);
+      } catch (err) {
+        showToast('오디오 파일을 디코딩하지 못했어요. WAV/MP3/FLAC/M4A 파일인지 확인해 주세요.');
       }
+    }
+    $('btnLoadAudio').onclick = () => $('audioFileInput').click();
+    if ($('btnEmptyLoadAudio')) $('btnEmptyLoadAudio').onclick = () => $('audioFileInput').click();
+    if ($('btnEmptyOpenSynth')) $('btnEmptyOpenSynth').onclick = () => {
+      toggleBottom(true);
+      document.querySelector('[data-btab="synth"]')?.click();
     };
-    $('btnLoadAiDemo').onclick = () => {
-      engine.initDemoProject('ai_rescue');
-      harmonizeTrackColors();
-      buildWaveCache(); renderTrackHeaders(); renderMixer(); renderInserts(); refreshAllDiagnostics();
-      showToast('AI 생성 음원 구원 데모 로드 — 저역 위상 붕괴 & 고역 쉬머가 검출되었어요!');
+    $('audioFileInput').onchange = async (e) => {
+      await importUserFiles(e.target.files);
+      e.target.value = '';
     };
+    const tlWrap = $('timelineWrap');
+    if (tlWrap) {
+      ['dragenter', 'dragover'].forEach((ev) => tlWrap.addEventListener(ev, (e) => {
+        e.preventDefault(); tlWrap.classList.add('drag-over');
+      }));
+      ['dragleave', 'drop'].forEach((ev) => tlWrap.addEventListener(ev, (e) => {
+        e.preventDefault(); tlWrap.classList.remove('drag-over');
+      }));
+      tlWrap.addEventListener('drop', (e) => {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+          importUserFiles(e.dataTransfer.files);
+        }
+      });
+    }
+    if ($('btnLoadAiDemo')) {
+      $('btnLoadAiDemo').onclick = () => {
+        engine.initDemoProject('ai_rescue');
+        harmonizeTrackColors();
+        buildWaveCache(); renderTrackHeaders(); renderMixer(); renderInserts(); refreshAllDiagnostics();
+        showToast('AI 생성 음원 구원 데모 로드 완료');
+      };
+    }
+
+    // 1-Click DAW -> MASTER STUDIO Mastering Handoff (IndexedDB zero-download transfer)
+    function putMasteringHandoff(name, blob) {
+      return new Promise((resolve, reject) => {
+        try {
+          const req = indexedDB.open('masterroom', 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains('kv')) req.result.createObjectStore('kv');
+          };
+          req.onsuccess = () => {
+            const db = req.result;
+            const tx = db.transaction('kv', 'readwrite');
+            tx.objectStore('kv').put({ name, blob, at: Date.now() }, 'daw_handoff');
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => reject(tx.error);
+          };
+          req.onerror = () => reject(req.error);
+        } catch (e) { reject(e); }
+      });
+    }
+    async function sendMixToMastering(targetHash) {
+      $('masterHandoffPopover')?.classList.remove('open');
+      $('btnGoMastering')?.setAttribute('aria-expanded', 'false');
+      if (!engine.tracks.length) {
+        location.href = '../#' + targetHash;
+        return;
+      }
+      showToast('현재 DAW 믹스를 마스터링 콘솔로 전송 중...');
+      try {
+        const blob = engine.exportWavBlob(null);
+        const baseName = (engine.tracks[0]?.name || 'KRONIX_DAW_Mix').replace(/[^\w가-힣-]+/g, '_');
+        await putMasteringHandoff(baseName + '_DAW_Mix.wav', blob);
+        location.href = '../#' + targetHash;
+      } catch (err) {
+        showToast('전송 중 오류가 발생해 마스터링 페이지로 바로 이동합니다.');
+        location.href = '../#' + targetHash;
+      }
+    }
+    if ($('btnGoMastering') && $('masterHandoffPopover')) {
+      $('btnGoMastering').onclick = (e) => {
+        e.stopPropagation();
+        $('studioNavPopover')?.classList.remove('open');
+        $('studioPrefsPopover')?.classList.remove('open');
+        const open = $('masterHandoffPopover').classList.toggle('open');
+        $('btnGoMastering').setAttribute('aria-expanded', String(open));
+      };
+      $('masterHandoffPopover').onclick = (e) => e.stopPropagation();
+    }
+    if ($('btnSendProMaster')) $('btnSendProMaster').onclick = () => sendMixToMastering('master');
+    if ($('btnSendQuickMaster')) $('btnSendQuickMaster').onclick = () => sendMixToMastering('quick');
 
     // Scale, Lite Mode, Language, Docking Toggles
     $('selScale').onchange = (e) => { ui.scale = e.target.value; document.body.dataset.scale = ui.scale; };
@@ -2186,13 +2301,17 @@
     window.addEventListener('click', () => {
       $('studioPrefsPopover')?.classList.remove('open');
       $('studioNavPopover')?.classList.remove('open');
+      $('masterHandoffPopover')?.classList.remove('open');
       $('btnStudioNav')?.setAttribute('aria-expanded', 'false');
+      $('btnGoMastering')?.setAttribute('aria-expanded', 'false');
     });
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         $('studioPrefsPopover')?.classList.remove('open');
         $('studioNavPopover')?.classList.remove('open');
+        $('masterHandoffPopover')?.classList.remove('open');
         $('btnStudioNav')?.setAttribute('aria-expanded', 'false');
+        $('btnGoMastering')?.setAttribute('aria-expanded', 'false');
       }
     });
     if ($('btnTrkHPlus')) $('btnTrkHPlus').onclick = () => { ui.manualTrackHeight = true; ui.trackHeight = Math.min(168, ui.trackHeight + 10); renderTrackHeaders(); };

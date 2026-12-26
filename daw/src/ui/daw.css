@@ -225,6 +225,78 @@ svg.ico.solid { fill: currentColor; stroke: none; }
 }
 .studio-nav-popover a small.nav-tag.on { background: var(--accent); color: #ffffff; }
 .studio-nav-popover a small.nav-tag.gold { background: rgba(234, 179, 8, 0.18); color: #facc15; }
+
+/* 1-Click Mastering Handoff Popover */
+.master-handoff-popover {
+  position: fixed;
+  top: calc(var(--topbar-h) + 4px);
+  right: 42px;
+  width: 268px;
+  background: #25272c;
+  border: 1px solid #454954;
+  border-radius: 7px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.78);
+  padding: 6px;
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 85;
+}
+.master-handoff-popover.open { display: flex; }
+.master-handoff-popover .nav-sec-hdr {
+  font-size: 9px; font-weight: 700; letter-spacing: 0.08em; color: #777f8e; padding: 3px 8px 4px;
+}
+.master-handoff-popover button {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; text-align: left;
+  padding: 8px 9px; border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: #2c2f36; color: #eef1f6; cursor: pointer;
+}
+.master-handoff-popover button:hover { background: #353c4a; border-color: rgba(109, 163, 232, 0.5); }
+.master-handoff-popover button div { display: flex; flex-direction: column; gap: 2px; }
+.master-handoff-popover button strong { font-size: 11.5px; font-weight: 600; }
+.master-handoff-popover button small { font-size: 9.5px; color: #8c94a3; }
+.master-handoff-popover .nav-tag {
+  font-family: var(--font-mono); font-size: 9px; font-weight: 700;
+  padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.08); color: #cbd5e1;
+}
+.master-handoff-popover .nav-tag.on { background: var(--accent); color: #ffffff; }
+
+/* Clean Empty Project Drop-Audio Overlay inside Arrange Canvas */
+.empty-drop-overlay {
+  position: absolute;
+  inset: var(--ruler-h) 0 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  pointer-events: auto;
+  z-index: 8;
+}
+.empty-drop-overlay.hidden { display: none; }
+.empty-drop-card {
+  max-width: 480px;
+  width: 100%;
+  padding: 26px 28px;
+  border-radius: 8px;
+  background: rgba(31, 33, 38, 0.92);
+  border: 1px dashed rgba(109, 163, 232, 0.36);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 9px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+.timeline-wrap.drag-over .empty-drop-card {
+  border-color: var(--accent-hi);
+  background: rgba(41, 56, 78, 0.94);
+}
+.empty-drop-card strong { font-size: 13.5px; font-weight: 600; color: #eef1f6; }
+.empty-drop-card p { font-size: 11px; color: #8c94a3; line-height: 1.45; }
+.empty-drop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
+.empty-drop-actions a { text-decoration: none; }
 .ms-brand .dot {
   width: 6px; height: 6px; border-radius: 50%;
   background: var(--accent-hi);
@@ -1577,11 +1649,12 @@ body.lite-mode * { transition: none !important; animation: none !important; box-
 /* Responsive Tightening for 1280px Laptops */
 @media (max-width: 1360px) {
   :root { --insp-w: 146px; --left-w: 184px; --right-w: 264px; }
-  .ms-topbar { padding: 0 7px; gap: 5px; }
-  .tb-grp { gap: 3.5px; }
-  .btn { padding: 0 6.5px; font-size: 10.5px; }
-  .mode-seg button { padding: 0 6px; font-size: 10px; }
-  .oled-clock { gap: 7px; padding: 0 8px; }
+  .ms-topbar { display: flex; justify-content: space-between; padding: 0 7px; gap: 5px; }
+  .tb-grp { gap: 3px; }
+  .btn { padding: 0 6px; font-size: 10.5px; }
+  .mode-seg button { padding: 0 5.5px; font-size: 10px; }
+  .oled-clock { gap: 6px; padding: 0 7px; }
+  .oled-sig, .lcd-div:last-of-type { display: none; }
   .ch-strip { width: 88px; min-width: 84px; }
   .ch-strip.bus-strip { width: 82px; min-width: 78px; }
   .ch-strip.master-strip { width: 162px; min-width: 156px; }

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#232428">
   <title>MASTER STUDIO — KRONIX AI DAW</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="src/ui/daw.css?v=7">
+  <link rel="stylesheet" href="src/ui/daw.css?v=8">
 </head>
 <body data-mode="pro" data-scale="100" data-lang="ko" data-theme="obsidian">
   <div id="dawRoot">
@@ -76,7 +76,8 @@
           <svg class="ico" viewBox="0 0 16 16"><path d="M11 6h2.5V3.5"/><path d="M13 6a5.2 5.2 0 1 0-.8 6.4"/></svg>
         </button>
         <button type="button" class="btn" id="btnReport" title="AI 적용 전/후 실측 리포트 (Cmd/Ctrl+R)" data-i18n="btn_report">리포트</button>
-        <button type="button" class="btn icon" id="btnStudioPrefs" title="스튜디오 테마 · 배율 · 언어 · 스냅샷 · AI 데모">
+        <button type="button" class="btn primary" id="btnGoMastering" aria-haspopup="menu" aria-expanded="false" title="현재 믹스를 마스터링 콘솔(MS-9000 / 퀵 마스터)로 바로 전송">마스터링 ↗</button>
+        <button type="button" class="btn icon" id="btnStudioPrefs" title="스튜디오 테마 · 배율 · 언어 · 스냅샷">
           <svg class="ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.3"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/></svg>
         </button>
       </div>
@@ -99,6 +100,19 @@
       <a href="../#board-supporters" role="menuitem"><span>★ 후원자 명판</span><small class="nav-tag gold">8명</small></a>
       <a href="../#help" role="menuitem"><span>도움말</span><small>HELP</small></a>
     </nav>
+
+    <!-- 1-Click Mastering Handoff Popover (Transfers DAW mix directly to MS-9000 / Quick Master) -->
+    <div class="master-handoff-popover" id="masterHandoffPopover" role="menu" aria-label="마스터링으로 바로 보내기">
+      <div class="nav-sec-hdr">SEND TO MASTERING</div>
+      <button type="button" id="btnSendProMaster" role="menuitem">
+        <div><strong>프로 마스터링으로 보내기</strong><small>MS-9000 · 현재 믹스를 자동 로드</small></div>
+        <span class="nav-tag on">PRO ↗</span>
+      </button>
+      <button type="button" id="btnSendQuickMaster" role="menuitem">
+        <div><strong>퀵 마스터로 보내기</strong><small>MS-9000 MINI · 원클릭 자동 마스터</small></div>
+        <span class="nav-tag">MINI ↗</span>
+      </button>
+    </div>
 
     <!-- Studio Preferences Popover -->
     <div class="settings-popover" id="studioPrefsPopover" role="dialog" aria-label="스튜디오 환경 설정">
@@ -133,7 +147,6 @@
       <hr style="border:none;border-top:1px solid var(--line-1);">
       <div style="display:flex;gap:5px;">
         <button type="button" class="btn" id="btnSnap" style="flex:1;" data-i18n="btn_snap">스냅샷 저장</button>
-        <button type="button" class="btn teal" id="btnLoadAiDemo" style="flex:1;" data-i18n="btn_ai_demo">AI구원 데모</button>
       </div>
       <hr style="border:none;border-top:1px solid var(--line-1);">
       <a href="../#board-supporters" style="display:flex;align-items:center;justify-content:space-between;text-decoration:none;color:var(--tx-2);font-size:10.5px;padding:2px 2px;">
@@ -275,6 +288,18 @@
               </div>
               <div class="timeline-wrap" id="timelineWrap">
                 <canvas id="timelineCanvas"></canvas>
+                <div class="empty-drop-overlay" id="emptyDropOverlay">
+                  <div class="empty-drop-card">
+                    <svg class="ico" viewBox="0 0 24 24" style="width:28px;height:28px;color:var(--accent-hi);"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                    <strong>음원 파일을 이곳에 끌어다 놓으세요</strong>
+                    <p>WAV · MP3 · FLAC · M4A 멀티트랙 스템 지원 · 모든 오디오는 이 기기 안에서만 처리됩니다</p>
+                    <div class="empty-drop-actions">
+                      <button type="button" class="btn primary" id="btnEmptyLoadAudio">+ 음원 파일 불러오기</button>
+                      <button type="button" class="btn" id="btnEmptyOpenSynth">가상악기(MIDI)로 시작</button>
+                      <a href="../#master" class="btn">프로 마스터링 이동 ↗</a>
+                    </div>
+                  </div>
+                </div>
                 <div class="micro-hud" id="microHud">이동(V) · 0.000s · ZC ON</div>
               </div>
               <div class="lyrics-ribbon" id="lyricsRibbon">
@@ -829,16 +854,16 @@
   <div class="toast" id="toast"></div>
 
   <!-- SCRIPTS (Strict Layer Separation: Audio/Metrics -> Instruments -> Pitch -> Knowledge -> AI -> UI) -->
-  <script src="src/audio/metrics-core.js?v=7"></script>
-  <script src="src/audio/dsp-engine.js?v=7"></script>
-  <script src="src/audio/instruments.js?v=7"></script>
-  <script src="src/audio/pitch-lyric-engine.js?v=7"></script>
-  <script src="knowledge/knowledge-bundle.js?v=7"></script>
-  <script src="src/ai/inference-engine.js?v=7"></script>
-  <script src="src/ai/ai-engine-v2.js?v=7"></script>
-  <script src="src/ui/daw-app.js?v=7"></script>
-  <script src="src/ui/daw-pro-modules.js?v=7"></script>
-  <script src="src/ui/daw-micro-edit.js?v=7"></script>
-  <script src="src/ui/daw-ai-v2-ui.js?v=7"></script>
+  <script src="src/audio/metrics-core.js?v=8"></script>
+  <script src="src/audio/dsp-engine.js?v=8"></script>
+  <script src="src/audio/instruments.js?v=8"></script>
+  <script src="src/audio/pitch-lyric-engine.js?v=8"></script>
+  <script src="knowledge/knowledge-bundle.js?v=8"></script>
+  <script src="src/ai/inference-engine.js?v=8"></script>
+  <script src="src/ai/ai-engine-v2.js?v=8"></script>
+  <script src="src/ui/daw-app.js?v=8"></script>
+  <script src="src/ui/daw-pro-modules.js?v=8"></script>
+  <script src="src/ui/daw-micro-edit.js?v=8"></script>
+  <script src="src/ui/daw-ai-v2-ui.js?v=8"></script>
 </body>
 </html>

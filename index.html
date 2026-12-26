@@ -23814,6 +23814,17 @@ async function persist(){
  }catch(e){$('#savedAt').hidden=false;$('#savedAt').textContent='자동 저장 못 함 (브라우저 저장 공간 부족)'}
  pBusy=false;if(pAgain){pAgain=false;persistSoon()}}
 async function checkResume(){
+ try{
+  const ho=await DB.get('daw_handoff');
+  if(ho&&ho.blob&&(Date.now()-Number(ho.at||0)<300000)){
+   await DB.del('daw_handoff');
+   if(typeof PWR!=='undefined'&&!PWR.on&&typeof power==='function')power(true);
+   const f=new File([ho.blob],ho.name||'KRONIX_DAW_Mix.wav',{type:'audio/wav'});
+   await openFiles([f]);
+   prog(100,'KRONIX DAW 믹스다운을 바로 불러왔어요. 바로 마스터링을 시작해 보세요.');
+   return;
+  }
+ }catch(e){}
  try{const m=await DB.get('meta');if(!m||!m.tracks||!m.tracks.length||S.orig)return;const d=new Date(m.at),nv=m.tracks.reduce((a,t)=>a+t.vers.length,0);
   const info=`${m.tracks[0].name}${m.tracks.length>1?` 외 ${m.tracks.length-1}곡`:''}${nv?`, 결과 ${nv}개`:''}${m.ref?', 레퍼런스 포함':''}. ${d.getMonth()+1}월 ${d.getDate()}일 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} 저장`;
   const del=async()=>{try{for(const k of await DB.keys())if(!(typeof k==='string'&&(k.startsWith('mx:')||k.startsWith('kx:'))))await DB.del(k)}catch(e){}$('#resume').hidden=true;if($('#qmResume'))$('#qmResume').hidden=true};

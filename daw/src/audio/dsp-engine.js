@@ -162,7 +162,7 @@
   }
 
   class MSAudioEngine {
-    constructor() {
+    constructor(opts) {
       this.ctx = null;
       this.sampleRate = 48000;
       this.bpm = 120;
@@ -199,12 +199,7 @@
       this.clipboardClip = null;
       this.referenceMetrics = null;
       this.referenceName = null;
-      this.lyrics = [
-        { id: 'l1', start: 0.5, end: 3.8, text: '아날로그의 깊이 위로 흐르는 밤의 멜로디' },
-        { id: 'l2', start: 4.2, end: 7.6, text: 'AI의 정교함으로 선명해진 우리의 사운드' },
-        { id: 'l3', start: 8.2, end: 11.8, text: '숨결 하나까지 지켜내는 스튜디오의 공간' },
-        { id: 'l4', start: 12.2, end: 15.6, text: '당신만의 사운드, 지금 여기서 완성해요' },
-      ];
+      this.lyrics = [];
 
       // Runtime Web Audio graph handles
       this.activeNodes = null;
@@ -218,7 +213,22 @@
       this.livePhaseCorr = 1.0;
       this.liveTimeBufL = new Float32Array(1024);
       this.liveTimeBufR = new Float32Array(1024);
-      this.initDemoProject('studio');
+      if (opts && opts.empty) this.initEmptyProject();
+      else this.initDemoProject('studio');
+    }
+
+    initEmptyProject() {
+      this.stop();
+      this.tracks = [];
+      this.lyrics = [];
+      this.duration = 16.0;
+      this.selectedTrackId = null;
+      this.master.inserts = [];
+      this.master.abBypass = false;
+      this.master.abTrimDb = 0;
+      this.linkedTrackIds.clear();
+      this.history = [];
+      this.historyIdx = -1;
     }
 
     ensureContext() {
@@ -287,8 +297,9 @@
 
     async loadAudioFiles(fileList) {
       const ctx = this.ensureContext();
-      const palette = ['#e8b856', '#38d9c8', '#7ea6ff', '#c48bff', '#f27999', '#68d391', '#f6ad55'];
-      let maxDur = this.duration;
+      const palette = ['#3c6ea3', '#2f7a62', '#61579c', '#996a3a', '#9b4863', '#4c7591'];
+      const wasEmpty = this.tracks.length === 0;
+      let maxDur = wasEmpty ? 0 : this.duration;
       for (let i = 0; i < fileList.length; i++) {
         const file = fileList[i];
         const ab = await file.arrayBuffer();
@@ -316,25 +327,32 @@
           hpfHz: role === 'bass' || role === 'drums' ? 28 : 80,
           lpfHz: 20000,
           eq: [
-            { freq: 100, q: 1.0, gainDb: 0, type: 'lowshelf' },
-            { freq: 290, q: 1.3, gainDb: 0, type: 'peaking' },
-            { freq: 2800, q: 1.4, gainDb: 0, type: 'peaking' },
+            { freq: 45, q: 0.7, gainDb: 0, type: 'lowshelf' },
+            { freq: 110, q: 1.2, gainDb: 0, type: 'peaking' },
+            { freq: 280, q: 1.3, gainDb: 0, type: 'peaking' },
+            { freq: 560, q: 1.5, gainDb: 0, type: 'peaking' },
+            { freq: 1800, q: 1.2, gainDb: 0, type: 'peaking' },
+            { freq: 3200, q: 1.4, gainDb: 0, type: 'peaking' },
+            { freq: 6600, q: 2.2, gainDb: 0, type: 'peaking' },
             { freq: 11500, q: 0.7, gainDb: 0, type: 'highshelf' },
           ],
-          comp: { on: false, thresholdDb: -16, ratio: 2.5, attackMs: 18, releaseMs: 100 },
+          comp: { on: false, topology: 'VCA', thresholdDb: -16, ratio: 2.5, attackMs: 18, releaseMs: 100 },
           auxReverb: 0.08,
           auxDelay: 0,
           bus: role === 'vocal' ? 'Master' : 'MixBus 1',
           inserts: [],
+          frozen: false,
+          frozenBuffers: null,
+          synthMeta: null,
           buffers: [L, R],
-          clips: [{ id: id + '_c1', start: 0, offset: 0, duration: decoded.duration, fadeIn: 0.01, fadeOut: 0.05, gainDb: 0 }],
+          clips: [{ id: id + '_c1', start: 0, offset: 0, duration: decoded.duration, fadeIn: 0.005, fadeOut: 0.04, fadeCurve: 'exp', gainDb: 0, gainPoints: [], invertPhase: false, reversed: false }],
           vuLevel: 0,
           vuPeak: 0,
         });
         if (decoded.duration > maxDur) maxDur = decoded.duration;
         this.selectedTrackId = id;
       }
-      this.duration = maxDur;
+      this.duration = Math.max(4.0, maxDur);
       this.pushHistory('Load Audio Files');
     }
 

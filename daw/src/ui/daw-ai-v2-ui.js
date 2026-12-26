@@ -27,6 +27,10 @@
   function renderSectionPills() {
     const box = $('sectionPills');
     if (!box) return;
+    if (!engine.tracks.length) {
+      box.innerHTML = '<span style="font-size:9.5px;color:var(--tx-3);">음원 로드 시 구간 자동 감지</span>';
+      return;
+    }
     const secs = aiV2.detectSections();
     box.innerHTML = '';
     for (const s of secs) {
