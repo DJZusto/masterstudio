@@ -2,7 +2,7 @@
  * MASTER STUDIO Next-Gen AI DAW — Precision Waveform Zoom & Micro-Editing Engine
  * Capabilities:
  *   - Adaptive Multi-Resolution Waveform Zoom: 20 px/sec -> 8,000 px/sec (12,500% sample-level)
- *   - Direct PCM Stereo L/R Rendering (> 300 px/sec) & Connected Sample Dots (> 2,800 px/sec)
+ *   - Direct PCM Stereo L/R Rendering (> 300 px/sec) & Connected Sample Dots (≥ 5 px/sample)
  *   - Waveform Vertical Amplitude Zoom (x1 / x2 / x4 without altering audio)
  *   - Interactive Overview Minimap Scrollbar
  *   - 4 Direct Manipulation Tools: Move/Trim/Fade (V), Range Select (R), Razor Split (C), Gain Pen (P)
@@ -18,6 +18,20 @@
   const { engine, ui } = QA;
   const $ = (id) => document.getElementById(id);
 
+  function syncScopeLabels() {
+    const en = document.body.dataset.lang === 'en';
+    const key = $('bandKey');
+    key.querySelector('b').textContent = en ? 'LO' : '저';
+    key.childNodes[1].textContent = en ? ' MID ' : ' 중 ';
+    key.querySelector('i').textContent = en ? 'HI' : '고';
+    key.title = en ? 'Dominant band, split near 250 Hz and 4 kHz' : '약 250 Hz와 4 kHz 기준으로 가장 강한 대역을 표시해요';
+    $('btnMicroZoomIn').textContent = en ? 'Zoom in' : '확대';
+    $('btnMicroZoomOut').textContent = en ? 'Zoom out' : '축소';
+    $('btnMicroSample').title = en ? 'Toggle sample view at playhead' : '재생 위치에서 개별 샘플을 확인해요';
+  }
+  syncScopeLabels();
+  new MutationObserver(syncScopeLabels).observe(document.body,{attributes:true,attributeFilter:['data-lang']});
+
   const AUTO_META = {
     volume: { label: '볼륨', color: '#38d9c8', min: -48, max: 6, fmt: (v) => (v >= 0 ? '+' : '') + v.toFixed(1) + 'dB' },
     pan: { label: '패닝', color: '#c48bff', min: -1, max: 1, fmt: (v) => Math.abs(v) < 0.02 ? 'C' : (v < 0 ? 'L' + Math.round(-v * 100) : 'R' + Math.round(v * 100)) },
@@ -30,12 +44,12 @@
     autoLane: 'off',     // off | volume | pan | auxReverb | auxDelay
     zeroCross: true,
     waveAmp: 1.0,        // 1, 1.5, 2, 3, 4 visual vertical zoom
-    waveView: 'stereo',  // stereo (Auto L/R) | spectral (3-band frequency tint) | mono (Combined full-height)
+    waveView: 'spectral',  // stereo (Auto L/R) | spectral (3-band frequency tint) | mono (Combined full-height)
     selRange: null,      // { trackId, start, end }
     hoverX: -1,
     hoverY: -1,
     hoverSec: 0,
-    microPxPerSec: 256,  // Magnified bottom scope zoom (up to 12,000 px/sec!)
+    microPxPerSec: 256,  // Magnified bottom scope zoom (up to 18 px/sample)
     microScrollSec: 0,
     drag: null,
   };
@@ -86,7 +100,7 @@
     });
     const c = $('timelineCanvas');
     if (c) {
-      c.style.cursor = t === 'razor' ? 'col-resize' : (t === 'gain' ? 'ns-resize' : (t === 'range' ? 'text' : 'default'));
+      c.style.cursor = t === 'razor' ? 'crosshair' : (t === 'gain' ? 'ns-resize' : (t === 'range' ? 'text' : 'default'));
     }
     updateHud();
   }
@@ -119,6 +133,17 @@
     if (!t) return;
     const c = t.clips[0];
     const xfs = engine.getTrackCrossfades(t);
+    const pos=engine.getCurrentTime();
+    const en=document.body.dataset.lang==='en';
+    const focus=t.clips.find(v=>v.start<=pos&&pos<v.start+v.duration)||c;
+    $('microScopeInfo').textContent=t.name+'  ·  '+pos.toFixed(3)+' s';
+    $('clipTimingStats').textContent=focus ? (en?'Start ':'시작 ')+focus.start.toFixed(3)+(en?'s · Length ':'s · 길이 ')+focus.duration.toFixed(3)+(en?'s · Offset ':'s · 오프셋 ')+(focus.offset||0).toFixed(3)+'s' : '—';
+    if(focus){
+      $('microClipGainVal').textContent=(focus.gainDb||0).toFixed(1)+' dB';
+      for(const [key,val] of [['numFadeInMs',Math.round((focus.fadeIn||0)*1000)],['numFadeOutMs',Math.round((focus.fadeOut||0)*1000)],['rngMicroClipGain',focus.gainDb||0]]){
+        const el=$(key); if(document.activeElement!==el && Number(el.value)!==val)el.value=val;
+      }
+    }
     if ($('microTrackTitle')) $('microTrackTitle').textContent = t.name + (t.frozen ? ' [❄]' : '');
     if ($('microClipCount')) $('microClipCount').textContent = `${t.clips.length} 클립 · XF ${xfs.length}`;
     if ($('miCursorMs')) $('miCursorMs').textContent = (engine.getCurrentTime() * 1000).toFixed(1) + ' ms';
@@ -141,12 +166,41 @@
   // =========================================================================
   // 1. ULTRA-PRECISION PHYSICAL-PIXEL STEREO L/R & OSCILLOSCOPE WAVEFORM ENGINE
   // =========================================================================
+  function waveDensity(c){
+    if(ui.liteMode) return 1;
+    const rect=c.getBoundingClientRect(), scale=rect.width/Math.max(1,c.clientWidth);
+    // Bound canvas allocation on very large displays.
+    return Math.min((devicePixelRatio||1)*scale,8192/Math.max(c.clientWidth,c.clientHeight,1),
+      Math.sqrt(12582912/Math.max(1,c.clientWidth*c.clientHeight)));
+  }
+
+
+  // Display-only approximate band energy, memoized by PCM channel and sample rate.
+  const colors = new WeakMap();
+  function bands(buf,sr) {
+    let cache=colors.get(buf);
+    if(cache?.sr===sr)return cache;
+    const a=1-Math.exp(-2*Math.PI*250/sr), b=1-Math.exp(-2*Math.PI*4000/sr);
+    const bins=new Uint8Array(Math.ceil(buf.length/512));
+    cache={sr,at(i){
+      const k=Math.floor(i/512);
+      if(bins[k])return bins[k];
+      let low=0,wide=0,L=0,M=0,H=0;
+      const start=k*512,end=Math.min(buf.length,start+512);
+      for(let j=Math.max(0,start-128);j<end;j++){
+        const x=buf[j];low+=a*(x-low);wide+=b*(x-wide);
+        if(j>=start){L+=low*low;M+=(wide-low)**2;H+=(x-wide)**2}
+      }
+      return bins[k]=L>M&&L>H?1:H>M?3:2;
+    }};
+    colors.set(buf,cache);return cache;
+  }
   function drawClipWaveform(ctx, t, c, cx, cy, cw, ch, viewStartSec, pxPerSec, splitStereo) {
     const sr = engine.sampleRate;
     const srcL = t.buffers[0], srcR = t.buffers[1] || srcL;
     const mip = ui.waveMipmaps ? ui.waveMipmaps.get(t.id) : null;
     const scaleX = (typeof ctx.getTransform === 'function' ? ctx.getTransform().a : 1) || 1;
-    const dpr = Math.max(1, scaleX);
+    const dpr = scaleX;
     const viewW = ctx.canvas.width / dpr;
     const visX0 = Math.max(0, Math.floor(cx));
     const visX1 = Math.min(Math.ceil(viewW), Math.ceil(cx + cw));
@@ -217,24 +271,26 @@
       }
 
       // TIER 2: SMOOTH ANTIALIASED OSCILLOSCOPE + ZERO-CROSSING TICKS + PCM SAMPLE DOTS (Micro-Zoom!)
-      if (samplesPerCol < 3.2) {
+      if (!isSpectral && samplesPerCol < 3.2) {
         const buf = lane.buf;
         const bufR = lane.bufR || buf;
         const combineMono = lane.chIdx === -1 && buf !== bufR;
         const t0 = Math.max(c.start, viewStartSec);
         const t1 = Math.min(c.start + c.duration, viewStartSec + viewW / pxPerSec);
-        const s0 = Math.max(0, Math.floor((c.offset + (t0 - c.start)) * sr) - 1);
-        const s1 = Math.min(buf.length - 1, Math.ceil((c.offset + (t1 - c.start)) * sr) + 1);
-        if (s1 <= s0) continue;
+        const s0 = Math.max(0, Math.floor((t0-c.start)*sr));
+        const s1 = Math.min(Math.floor(c.duration*sr)-1,Math.ceil((t1-c.start)*sr));
+        if (s1 < s0) continue;
 
-        const step = Math.max(1, Math.floor((s1 - s0) / 2400));
+        const step = 1;
         const ptsX = [];
         const ptsY = [];
         const zcXs = [];
         let prevS = 0;
 
-        for (let s = s0; s <= s1; s += step) {
-          const localSec = s / sr - c.offset;
+        for (let j=s0; j<=s1; ++j) {
+          const localSec=j/sr;
+          const s=Math.floor(c.offset*sr)+(c.reversed?Math.floor(c.duration*sr)-1-j:j);
+          if(s<0||s>=buf.length)continue;
           const x = (c.start + localSec - viewStartSec) * pxPerSec;
           const raw = combineMono ? (buf[s] + bufR[s]) * 0.5 : buf[s];
           const g = (hasPts ? window.MS_AUDIO.dbToLin(engine.evalClipGainDb(c, localSec)) : baseLin) * ampScale * visScale * (c.invertPhase ? -1 : 1);
@@ -249,7 +305,7 @@
           ptsY.push(y);
         }
 
-        if (ptsX.length > 1) {
+        if (ptsX.length > 0) {
           // Soft area under oscilloscope curve
           ctx.beginPath();
           ctx.moveTo(ptsX[0], midY);
@@ -276,8 +332,8 @@
             }
           }
 
-          // Individual PCM sample nodes at ultra micro-zoom (> 5000 px/s)
-          if (pxPerSec >= 5000 && step === 1) {
+          // Individual PCM sample nodes at detail zoom
+          if (pxPerSec / sr >= 5 && step === 1) {
             ctx.fillStyle = '#ffffff';
             ctx.strokeStyle = '#111318';
             ctx.lineWidth = 0.8;
@@ -322,6 +378,7 @@
       const pSpecMidRms = isSpectral ? new Path2D() : null;
       const pSpecHiRms = isSpectral ? new Path2D() : null;
 
+      const tint=isSpectral?bands(buf,sr):null;
       const startPix = Math.floor(visX0 * dpr);
       const endPix = Math.ceil(visX1 * dpr);
       const tipH = colStep;
@@ -332,31 +389,27 @@
         const localSec = globalSec - c.start;
         if (localSec < 0 || localSec > c.duration) continue;
 
-        const srcSec = c.offset + (c.reversed ? (c.duration - localSec) : localSec);
+        const srcSec = c.offset + (c.reversed ? Math.max(0,c.duration-localSec-colStep/pxPerSec) : localSec);
         const sStart = Math.max(0, Math.floor(srcSec * sr));
         const sEnd = Math.min(bufLen - 1, Math.max(sStart, Math.floor((srcSec + colStep / pxPerSec) * sr)));
 
-        let mn = 0, mx = 0, rm = 0, zcrVal = 70;
+        let mn = 0, mx = 0, rm = 0;
         if (useDirect) {
-          let sq = 0, cnt = 0, zc = 0;
-          let prevP = buf[sStart] >= 0;
+          let sq = 0, cnt = 0;
+
           for (let s = sStart; s <= sEnd; s++) {
             const v = combineMono ? (buf[s] + bufR[s]) * 0.5 : buf[s];
             if (v < mn) mn = v;
             if (v > mx) mx = v;
             sq += v * v;
             cnt++;
-            if (isSpectral) {
-              const pos = v >= 0;
-              if (pos !== prevP) { zc++; prevP = pos; }
-            }
-          }
+                      }
           rm = cnt ? Math.sqrt(sq / cnt) : 0;
-          if (isSpectral && cnt > 1) zcrVal = Math.min(255, (zc / cnt) * 420);
+
         } else {
           const b0 = Math.max(0, Math.floor(sStart / lvl.block));
           const b1 = Math.min(lvl.max.length - 1, Math.max(b0, Math.floor(sEnd / lvl.block)));
-          let rSq = 0, zSum = 0, cnt = 0;
+          let rSq = 0, cnt = 0;
           for (let b = b0; b <= b1; b++) {
             let bMn = lvl.min[b], bMx = lvl.max[b], bRm = lvl.rms[b];
             if (lvlR) {
@@ -367,11 +420,11 @@
             if (bMn < mn) mn = bMn;
             if (bMx > mx) mx = bMx;
             rSq += bRm * bRm;
-            if (isSpectral && lvl.zcr) zSum += lvl.zcr[b];
+
             cnt++;
           }
           rm = cnt ? Math.sqrt(rSq / cnt) : 0;
-          if (isSpectral && cnt) zcrVal = zSum / cnt;
+
         }
 
         const rawPeak = Math.max(Math.abs(mn), Math.abs(mx));
@@ -392,10 +445,11 @@
         const rmsH = Math.max(0, rBotY - rTopY);
 
         if (isSpectral) {
-          if (zcrVal < 46) {
+          const band=tint.at((sStart+sEnd)>>>1);
+          if (band===1) {
             pSpecLow.rect(px, topY, colStep, peakH);
             if (rmsH >= colStep) pSpecLowRms.rect(px, rTopY, colStep, rmsH);
-          } else if (zcrVal > 125) {
+          } else if (band===3) {
             pSpecHi.rect(px, topY, colStep, peakH);
             if (rmsH >= colStep) pSpecHiRms.rect(px, rTopY, colStep, rmsH);
           } else {
@@ -429,9 +483,9 @@
         ctx.fillStyle = 'rgba(165, 243, 252, 0.92)'; ctx.fill(pSpecHiRms);
       } else {
         // Native Studio Dual-Tone Matte White/Ice Waveform (Subtle L/R tint distinction)
-        ctx.fillStyle = lane.chIdx === 1 ? 'rgba(186, 224, 255, 0.42)' : 'rgba(234, 243, 255, 0.44)';
+        ctx.fillStyle = splitStereo ? '#a0daf9a0' : t.color;
         ctx.fill(pPeak);
-        ctx.fillStyle = lane.chIdx === 1 ? 'rgba(224, 242, 254, 0.86)' : 'rgba(252, 253, 255, 0.90)';
+        ctx.fillStyle = lane.chIdx === 1 ? '#d7f6ffd9' : '#ffffffdc';
         ctx.fill(pRms);
       }
       ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
@@ -449,7 +503,7 @@
   let lastFrameKey = '';
 
   function buildStaticWaveLayer(w, h, dpr, startSec, endSec, rulerH, barRulerH, markerH, uiScale, scrollY) {
-    const pw = Math.floor(w * dpr), ph = Math.floor(h * dpr);
+    const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
     if (waveLayer.width !== pw || waveLayer.height !== ph) {
       waveLayer.width = pw; waveLayer.height = ph;
     }
@@ -508,7 +562,7 @@
       ctx.fillRect(mx0 + 0.5, barRulerH + 1, Math.max(1, mw - 1), markerH - 2);
       ctx.fillStyle = '#c8d0dc';
       ctx.font = `600 ${(8.5 * uiScale).toFixed(1)}px -apple-system, BlinkMacSystemFont, sans-serif`;
-      ctx.fillText(mk.label, mx0 + 6, barRulerH + markerH * 0.68);
+      if(Math.min(w,mx0+mw)-Math.max(0,mx0)>ctx.measureText(mk.label).width+10)ctx.fillText(mk.label, Math.max(mx0,0) + 6, barRulerH + markerH * 0.68);
     }
     ctx.fillStyle = '#111214';
     ctx.fillRect(0, rulerH - 1, w, 1);
@@ -517,7 +571,7 @@
     ctx.fillStyle = '#a5adb9';
 
     if (ui.pxPerSec >= 350) {
-      const stepSec = ui.pxPerSec >= 3200 ? 0.01 : (ui.pxPerSec >= 1200 ? 0.05 : 0.2);
+      const stepSec = [.001,.002,.005,.01,.02,.05,.1,.2,.5,1].find(v=>v*ui.pxPerSec>=70*uiScale)||1;
       const firstTick = Math.floor(startSec / stepSec) * stepSec;
       for (let t = firstTick; t <= endSec + stepSec; t += stepSec) {
         const x = (t - startSec) * ui.pxPerSec;
@@ -525,7 +579,7 @@
         ctx.beginPath(); ctx.moveTo(x, rulerH); ctx.lineTo(x, h); ctx.stroke();
         ctx.strokeStyle = 'rgba(255,255,255,0.22)';
         ctx.beginPath(); ctx.moveTo(x, barRulerH * 0.48); ctx.lineTo(x, barRulerH); ctx.stroke();
-        ctx.fillText(t < 10 ? (t * 1000).toFixed(0) + 'ms' : t.toFixed(2) + 's', x + 3, barRulerH - 4);
+        ctx.fillText(t < 10 ? (t * 1000).toFixed(0) + 'ms' : t.toFixed(stepSec<.01?3:2) + 's', x + 3, barRulerH - 4);
       }
     } else {
       const firstBar = Math.max(0, Math.floor(startSec / barSec));
@@ -535,7 +589,10 @@
         ctx.beginPath(); ctx.moveTo(x, rulerH); ctx.lineTo(x, h); ctx.stroke();
         ctx.strokeStyle = 'rgba(255,255,255,0.24)';
         ctx.beginPath(); ctx.moveTo(x, barRulerH * 0.42); ctx.lineTo(x, barRulerH); ctx.stroke();
-        ctx.fillText(String(bar + 1), x + 4, barRulerH - 4);
+        if(bar % Math.max(1,Math.ceil(35/(barSec*ui.pxPerSec)))===0){
+          ctx.fillStyle='#e3e9f2';ctx.fillText(String(bar+1).padStart(2,'0'),x+5,barRulerH-4);
+          if(barSec*ui.pxPerSec>112){ctx.fillStyle='#94a3b8';ctx.fillText((bar*barSec).toFixed(2)+' s',x+32,barRulerH-4)}
+        }
         for (let b = 1; b < 4; b++) {
           const bx = ((bar * barSec + b * beatSec) - startSec) * ui.pxPerSec;
           ctx.strokeStyle = 'rgba(255,255,255,0.026)';
@@ -589,31 +646,52 @@
         // Native Solid Richly-Tinted Audio Region Block (Zero Hollow Dark Neon Boxes!)
         ctx.save();
         roundRectPath(ctx, cx, ry, cw, rh, 5);
-        ctx.fillStyle = '#25272d';
+        ctx.fillStyle = '#10151c';
         ctx.fill();
         ctx.clip();
 
-        // Rich Tinted Region Body
+
+        const sel = t.id === engine.selectedTrackId;
         ctx.fillStyle = t.color;
-        ctx.globalAlpha = t.id === engine.selectedTrackId ? 0.56 : 0.40;
-        ctx.fillRect(cx, ry + hdrH, cw, rh - hdrH);
-
-        // Solid Matte Studio Header Strip
-        ctx.globalAlpha = t.id === engine.selectedTrackId ? 0.96 : 0.84;
-        ctx.fillRect(cx, ry, cw, hdrH);
+        ctx.globalAlpha = t.mute ? .045 : sel ? .19 : .105;
+        ctx.fillRect(cx, ry, cw, rh);
         ctx.globalAlpha = 1;
-
+        const shade = ctx.createLinearGradient(0,ry,0,ry+rh);
+        shade.addColorStop(0,'#ffffff12'); shade.addColorStop(.24,'#00000026'); shade.addColorStop(.65,'#00000000'); shade.addColorStop(1,'#00000034');
+        ctx.fillStyle=shade;ctx.fillRect(cx,ry,cw,rh);
+        const step=barSec*ui.pxPerSec;
+        if(step>8) for(let gx=-(startSec*ui.pxPerSec)%step;gx<w;gx+=step){
+          ctx.fillStyle='#ffffff18';ctx.fillRect(gx,ry+hdrH,1,rh-hdrH);
+          if(step>80)for(let k=1;k<4;k++){ctx.fillStyle='#ffffff09';ctx.fillRect(gx+k*step/4,ry+hdrH,.75,rh-hdrH)}
+        }
+        ctx.fillStyle=t.color;ctx.globalAlpha=sel?.94:.19;
+        ctx.fillRect(cx,ry,cw,hdrH);ctx.globalAlpha=1;
+        ctx.fillStyle='#ffffff28';ctx.fillRect(cx,ry,cw,1);
+        ctx.fillStyle='#00000080';ctx.fillRect(cx,ry+hdrH-1,cw,1);
+        ctx.fillStyle=t.color;ctx.fillRect(cx,ry,2,rh);
         // Crisp White Title inside Colored Region Header
         ctx.fillStyle = '#ffffff';
-        ctx.font = `600 ${(10 * uiScale).toFixed(1)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.font = `600 ${(11 * uiScale).toFixed(1)}px -apple-system, BlinkMacSystemFont, sans-serif`;
         const pTag = Math.abs(c.pitchSemitones || 0) > 0.05 ? ` ${(c.pitchSemitones > 0 ? '+' : '') + Number(c.pitchSemitones).toFixed(1)}st` : '';
         const sTag = Math.abs((c.timeStretch || 1) - 1) > 0.01 ? ` ${Number(c.timeStretch).toFixed(2)}×` : '';
         const tags = (c.invertPhase ? ' Ø' : '') + (c.reversed ? ' ⇄' : '') + (c.gainDb ? ` ${(c.gainDb > 0 ? '+' : '') + c.gainDb}dB` : '') + pTag + sTag;
-        ctx.fillText(t.name + tags, cx + 7, ry + hdrH * 0.72);
+
+        const left=Math.max(0,cx)+10, right=Math.min(w,cx+cw)-10;
+        const ink=sel?'#11151b':t.color;
+        ctx.fillStyle=ink;
+        const title=t.name+tags;
+        const meta=(t.buffers.length>1?'ST':'MONO')+'   '+c.duration.toFixed(2)+' s';
+        if(right-left>ctx.measureText(title).width+130){
+          ctx.save();ctx.textAlign='right';ctx.font='600 10px monospace';
+          ctx.fillText(meta,right,ry+hdrH*.72);ctx.restore();
+        }
+        if(right-left>15)ctx.fillText(title,left,ry+hdrH*.72);
+        ctx.save(); if(t.mute)ctx.globalAlpha=.35;
 
         // High-Res Adaptive Waveform
         drawClipWaveform(ctx, t, c, cx + 1, ry + hdrH + 1, Math.max(2, cw - 2), rh - hdrH - 3, startSec, ui.pxPerSec, false);
 
+        ctx.restore();
         // Subtle Clean Fade-In & Fade-Out Shading
         const fiPx = Math.min(cw * 0.45, Math.max(4, (c.fadeIn || 0.005) * ui.pxPerSec));
         const foPx = Math.min(cw * 0.45, Math.max(4, (c.fadeOut || 0.04) * ui.pxPerSec));
@@ -627,13 +705,19 @@
         ctx.quadraticCurveTo(cx + cw - foPx * 0.35, ry + hdrH, cx + cw, ry + rh);
         ctx.fill();
 
-        // Refined Fade Corner Handles (subtle white ticks)
-        ctx.fillStyle = 'rgba(255,255,255,0.65)';
-        ctx.fillRect(cx + fiPx - 2, ry + hdrH, 4, 4);
-        ctx.fillRect(cx + cw - foPx - 2, ry + hdrH, 4, 4);
 
+        if(cw>=18 && me.autoLane==='off'){
+          for(const [edge,dx] of [[cx,fiPx],[cx+cw,-foPx]]){
+            const top=ry+hdrH, x=edge+dx;
+            ctx.strokeStyle='#f4f7ffbb';ctx.lineWidth=1.15;ctx.beginPath();
+            ctx.moveTo(x,top);ctx.quadraticCurveTo(edge+dx*.35,top,edge,ry+rh);ctx.stroke();
+            ctx.fillStyle='#0c1117';ctx.fillRect(x-4,top-4,8,8);
+            ctx.fillStyle=sel?'#fff6dc':'#c4ccd9';ctx.fillRect(x-3,top-3,6,6);
+            ctx.fillStyle='#28313e';ctx.fillRect(x-1,top-1,2,2);
+          }
+        }
         // Multi-Point Gain Envelope Curve (subtle until Gain Pen active or nodes exist)
-        const dbToGy = (db) => ry + rh - 4 - ((Math.max(-24, Math.min(24, db)) + 24) / 48) * (rh - hdrH - 6);
+        const dbToGy = db=>gainY(db,y,th,hdrH);
         const pts = Array.isArray(c.gainPoints) && c.gainPoints.length ? c.gainPoints : [];
         if (pts.length > 0 || me.tool === 'gain') {
           ctx.strokeStyle = 'rgba(235, 193, 98, 0.85)';
@@ -647,13 +731,20 @@
             for (const p of pts) ctx.lineTo(cx + p.t * ui.pxPerSec, dbToGy((c.gainDb || 0) + p.db));
             ctx.lineTo(cx + cw - 2, dbToGy((c.gainDb || 0) + pts[pts.length - 1].db));
           }
-          ctx.stroke();
+          ctx.save();ctx.strokeStyle='#000c';ctx.lineWidth+=2;ctx.stroke();ctx.restore();ctx.stroke();
+          let prevLabel=-100;
           for (const p of pts) {
             const nx = cx + p.t * ui.pxPerSec;
             const ny = dbToGy((c.gainDb || 0) + p.db);
             ctx.fillStyle = '#f0c766';
             ctx.beginPath(); ctx.arc(nx, ny, 3.8, 0, Math.PI * 2); ctx.fill();
             ctx.strokeStyle = '#111316'; ctx.lineWidth = 1.1; ctx.stroke();
+            if(nx>prevLabel+62&&nx>=0&&nx+60<Math.min(cx+cw,w)&&th>65){
+              const ty=ny<ry+hdrH+19?ny+17:ny-8;
+              ctx.font='bold 10px monospace';ctx.fillStyle='#100f0ee8';ctx.fillRect(nx+5,ty-10,54,14);
+              ctx.fillStyle='#ffda86';ctx.fillText(((c.gainDb||0)+p.db).toFixed(1)+' dB',nx+8,ty);
+              prevLabel=nx;
+            }
           }
         }
         ctx.restore();
@@ -671,17 +762,21 @@
         const x0 = (xf.start - startSec) * ui.pxPerSec;
         const x1 = (xf.end - startSec) * ui.pxPerSec;
         if (x1 < 0 || x0 > w) continue;
-        ctx.fillStyle = 'rgba(56, 217, 200, 0.16)';
-        ctx.fillRect(x0, y + 17, x1 - x0, th - 21);
-        ctx.strokeStyle = '#38d9c8';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(x0, y + 17); ctx.lineTo(x1, y + th - 4);
-        ctx.moveTo(x0, y + th - 4); ctx.lineTo(x1, y + 17);
-        ctx.stroke();
-        ctx.fillStyle = '#38d9c8';
-        ctx.font = 'bold 9px monospace';
-        ctx.fillText(`XF ${Math.round(xf.dur * 1000)}ms`, x0 + 3, y + 27);
+        ctx.save();
+        const top=y+2+Math.round(16*uiScale),bottom=y+th-4,span=x1-x0;
+        ctx.fillStyle='#06141cd9';ctx.fillRect(x0,top,span,bottom-top);
+        for(const incoming of [true,false]){
+          ctx.beginPath();
+          for(let i=0;i<=64;i++){
+            const u=i/64, level=incoming?Math.sin(u*Math.PI/2):Math.cos(u*Math.PI/2);
+            ctx.lineTo(x0+span*u,bottom-(bottom-top-3)*level);
+          }
+          ctx.strokeStyle=incoming?'#64f6df':'#ffd48a';ctx.lineWidth=1.6;ctx.stroke();
+        }
+        const label='XF '+Math.round(xf.dur*1000)+' ms';
+        ctx.fillStyle='#dafffc';ctx.font='bold 10px monospace';ctx.textAlign='center';
+        if(span>ctx.measureText(label).width+6)ctx.fillText(label,(x0+x1)/2,bottom-6);
+        ctx.restore();
       }
 
       // PHASE 05: Track Automation Lane Overlay (Volume / Pan / AUX Reverb / AUX Delay)
@@ -691,7 +786,7 @@
         const pts = (t.automation && Array.isArray(t.automation[lane])) ? t.automation[lane] : [];
         const isSel = t.id === engine.selectedTrackId;
         ctx.save();
-        ctx.fillStyle = isSel ? 'rgba(9, 13, 20, 0.42)' : 'rgba(9, 13, 20, 0.24)';
+        ctx.fillStyle = isSel ? 'rgba(9, 13, 20, 0.63)' : 'rgba(9, 13, 20, 0.52)';
         ctx.fillRect(0, y + 17, w, th - 19);
         // Reference baseline (0 dB / Center / 0%)
         const refVal = lane === 'volume' ? 0 : (lane === 'pan' ? 0 : 0.25);
@@ -718,8 +813,8 @@
           }
           ctx.lineTo(w, autoValToY(lane, endVal, y, th));
         }
-        ctx.stroke();
-
+        ctx.save();ctx.strokeStyle='#05080e';ctx.lineWidth+=2.5;ctx.stroke();ctx.restore();ctx.stroke();
+        let labelEnd=-1;
         // Breakpoint handles
         for (const p of pts) {
           const nx = (p.time - startSec) * ui.pxPerSec;
@@ -731,7 +826,12 @@
           if (isSel) {
             ctx.fillStyle = '#f8fafc';
             ctx.font = '600 9px ui-monospace, monospace';
-            ctx.fillText(meta.fmt(p.value), nx + 6, Math.max(y + 26, ny - 5));
+            const text=meta.fmt(p.value), tw=ctx.measureText(text).width;
+            if(nx+6>labelEnd && nx+tw+12<w){
+              const ty=Math.max(y+30,ny-5);
+              ctx.fillStyle='#080b10ed';ctx.fillRect(nx+6,ty-10,tw+8,13);
+              ctx.fillStyle=meta.color;ctx.fillText(text,nx+10,ty);labelEnd=nx+tw+16;
+            }
           }
         }
         if (isSel) {
@@ -752,7 +852,7 @@
     const canvas = $('timelineCanvas');
     const wrap = $('timelineWrap');
     if (!canvas || !wrap || ui.mode === 'simple') return;
-    const dpr = Math.min(window.devicePixelRatio || 1, ui.liteMode ? 1 : 2);
+    const dpr = waveDensity(canvas);
     const w = wrap.clientWidth, h = wrap.clientHeight;
     if (w < 10 || h < 10) return;
 
@@ -775,26 +875,28 @@
       trkSig += `${tr.id}:${tr.name}:${tr.mute ? 1 : 0}:${tr.color}:${tr.clips.length}:A[${autoSig}]`;
       for (let j = 0; j < tr.clips.length; j++) {
         const cl = tr.clips[j];
-        trkSig += `[${cl.start.toFixed(2)},${cl.duration.toFixed(2)},${cl.gainDb || 0},${(cl.fadeIn || 0).toFixed(2)},${(cl.fadeOut || 0).toFixed(2)},${cl.invertPhase ? 1 : 0},${cl.reversed ? 1 : 0},${cl.pitchSemitones || 0},${cl.timeStretch || 1},${cl.gainPoints ? cl.gainPoints.length : 0}]`;
+        trkSig += `[${cl.start},${cl.duration},${cl.offset},${cl.gainDb || 0},${cl.fadeIn || 0},${cl.fadeOut || 0},${cl.invertPhase ? 1 : 0},${cl.reversed ? 1 : 0},${cl.pitchSemitones || 0},${cl.timeStretch || 1},${JSON.stringify(cl.gainPoints||[])}]`;
       }
       trkSig += ';';
     }
-    const staticKey = `${w}|${h}|${dpr}|${startSec.toFixed(3)}|${scrollY}|${ui.pxPerSec.toFixed(2)}|${ui.trackHeight}|${engine.selectedTrackId}|${me.waveAmp}|${me.waveView}|${me.autoLane}|${engine.loop ? 1 : 0}|${engine.bpm}|${engine.duration.toFixed(2)}|${me.tool === 'gain' ? 1 : 0}|${trkSig}`;
+    const staticKey = `${w}|${h}|${dpr}|${startSec}|${scrollY}|${ui.pxPerSec.toFixed(2)}|${ui.trackHeight}|${engine.selectedTrackId}|${me.waveAmp}|${me.waveView}|${me.autoLane}|${engine.loop ? 1 : 0}|${engine.bpm}|${engine.duration.toFixed(2)}|${me.tool === 'gain' ? 1 : 0}|${trkSig}`;
     const rangeKey = me.selRange ? `${me.selRange.start.toFixed(3)}:${me.selRange.end.toFixed(3)}` : '';
     const hoverKey = me.tool === 'razor' ? Math.round(me.hoverX) : -1;
-    const frameKey = `${staticKey}|${cur.toFixed(2)}|${rangeKey}|${hoverKey}|${engine.playing ? 1 : 0}`;
+    const scope=ui.bottomOpen&&ui.activeBTab==='microedit'?$('microWaveCanvas'):null;
+    const detail=scope?[scope.clientWidth,scope.clientHeight,me.microScrollSec,me.microPxPerSec].join(':'):'';
+    const frameKey = `${ui.lang}|${detail}|${staticKey}|${Math.round(cur*engine.sampleRate)}|${rangeKey}|${hoverKey}|${engine.playing ? 1 : 0}`;
 
     // ZERO CPU WHEN IDLE: skip all canvas work if nothing changed!
     if (frameKey === lastFrameKey && !me.drag) return;
     lastFrameKey = frameKey;
 
-    if (staticKey !== lastStaticKey || me.drag) {
+    if (staticKey !== lastStaticKey) {
       buildStaticWaveLayer(w, h, dpr, startSec, endSec, rulerH, barRulerH, markerH, uiScale, scrollY);
       lastStaticKey = staticKey;
       drawMinimap(w);
     }
 
-    const pw = Math.floor(w * dpr), ph = Math.floor(h * dpr);
+    const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
     if (canvas.width !== pw || canvas.height !== ph) {
       canvas.width = pw; canvas.height = ph;
     }
@@ -803,7 +905,7 @@
     ctx.scale(dpr, dpr);
 
     // 0.08ms GPU Blit of cached static waveforms + grid + ruler!
-    ctx.drawImage(waveLayer, 0, 0, w, h);
+    ctx.save();ctx.resetTransform();ctx.drawImage(waveLayer,0,0);ctx.restore();
 
     // Range Marquee Highlight
     if (me.selRange && me.selRange.end > me.selRange.start) {
@@ -829,7 +931,8 @@
     const px = (cur - startSec) * ui.pxPerSec;
     if (px >= 0 && px <= w) {
       ctx.strokeStyle = '#f8fafc';
-      ctx.lineWidth = 1.4;
+      ctx.fillStyle='#07090c88';ctx.fillRect(px-1.6,8,3.2,h);
+      ctx.lineWidth = 1.15;
       ctx.beginPath(); ctx.moveTo(px, 8); ctx.lineTo(px, h); ctx.stroke();
       ctx.fillStyle = '#f8fafc';
       ctx.beginPath();
@@ -861,10 +964,10 @@
     const canvas = $('minimapCanvas');
     const bar = $('minimapBar');
     if (!canvas || !bar) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, ui.liteMode ? 1 : 2);
+    const dpr = waveDensity(canvas);
     const w = bar.clientWidth, h = bar.clientHeight;
     if (w < 20 || h < 6) return;
-    const pw = Math.floor(w * dpr), ph = Math.floor(h * dpr);
+    const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
     if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
     const ctx = canvas.getContext('2d');
     ctx.save();
@@ -927,15 +1030,15 @@
     if (!ui.bottomOpen || ui.activeBTab !== 'microedit') return;
     const canvas = $('microWaveCanvas');
     if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, ui.liteMode ? 1 : 2);
+    const dpr = waveDensity(canvas);
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (w < 20 || h < 20) return;
-    const pw = Math.floor(w * dpr), ph = Math.floor(h * dpr);
+    const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
     if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
     const ctx = canvas.getContext('2d');
     ctx.save();
     ctx.scale(dpr, dpr);
-    ctx.fillStyle = '#080a0e';
+    ctx.fillStyle = '#09131a';
     ctx.fillRect(0, 0, w, h);
 
     const t = engine.getTrack(engine.selectedTrackId);
@@ -944,19 +1047,23 @@
     // L / R Channel Divider & Labels
     ctx.strokeStyle = 'rgba(255,255,255,0.1)';
     ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
-    ctx.fillStyle = '#38d9c8'; ctx.font = 'bold 10px monospace'; ctx.fillText('L', 6, 14);
-    ctx.fillStyle = '#e8b856'; ctx.fillText('R', 6, h / 2 + 14);
+
+
 
     // Millisecond Grid
     const startSec = me.microScrollSec;
     const endSec = startSec + w / me.microPxPerSec;
-    const step = me.microPxPerSec >= 3000 ? 0.01 : (me.microPxPerSec >= 800 ? 0.05 : 0.25);
-    ctx.fillStyle = '#6f7c91'; ctx.font = '9px monospace';
+
+    const samples=me.microPxPerSec>=5*engine.sampleRate;
+    const step=samples?Math.ceil(84*engine.sampleRate/me.microPxPerSec)/engine.sampleRate:
+      [.0001,.0002,.0005,.001,.002,.005,.01,.02,.05,.1,.2,.5,1,2,4].find(delta=>delta*me.microPxPerSec>=78)||4;
+    ctx.fillStyle='#acb9cb';ctx.font='10px monospace';
     for (let s = Math.floor(startSec / step) * step; s <= endSec + step; s += step) {
       const x = (s - startSec) * me.microPxPerSec;
       ctx.strokeStyle = 'rgba(255,255,255,0.06)';
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-      ctx.fillText((s * 1000).toFixed(0) + 'ms', x + 3, h - 4);
+      const label=samples?'#'+Math.round(s*engine.sampleRate):(s*1000).toFixed(step<.001?1:0)+'ms';
+      if(x>=0 && x+ctx.measureText(label).width+4<w)ctx.fillText(label,x+3,h-4);
     }
 
     for (const c of t.clips) {
@@ -966,6 +1073,10 @@
       drawClipWaveform(ctx, t, c, cx, 4, cw, h - 18, startSec, me.microPxPerSec, true);
     }
 
+    for(const [name,y] of [['L',6],['R',h/2+2]]){
+      ctx.fillStyle='#030b12dc';ctx.fillRect(4,y,18,16);ctx.fillStyle=name==='L'?'#f0f6ff':'#92ddff';
+      ctx.font='bold 11px monospace';ctx.fillText(name,10,y+12);
+    }
     // Selected Range Overlay
     if (me.selRange && me.selRange.end > me.selRange.start) {
       const rx0 = (me.selRange.start - startSec) * me.microPxPerSec;
@@ -987,6 +1098,13 @@
   // =========================================================================
   // 4. DIRECT MANIPULATION ON TIMELINE (MOVE, TRIM, FADE, CROSSFADE, GAIN PEN, RANGE, RAZOR)
   // =========================================================================
+  function gainY(db,y,h,header){
+    return y+h-6-(Math.max(-24,Math.min(24,db))+24)/48*(h-header-10);
+  }
+  function gainNorm(y,trackY){
+    const header=Math.round(16*(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ruler-h'))||40)/40);
+    return Math.max(0,Math.min(1,(trackY+ui.trackHeight-6-y)/Math.max(1,ui.trackHeight-header-10)));
+  }
   function hitTestTimeline(x, y) {
     const rulerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ruler-h')) || 40;
     const scrollY = $('trackHeaderList') ? $('trackHeaderList').scrollTop : 0;
@@ -1014,7 +1132,7 @@
       if (x >= cx - 7 && x <= cx + cw + 7) {
         // Check existing gain envelope node
         const pts = Array.isArray(c.gainPoints) ? c.gainPoints : [];
-        const dbToGy = (db) => trackY + ui.trackHeight - 6 - ((Math.max(-24, Math.min(24, db)) + 24) / 48) * (ui.trackHeight - 26);
+        const dbToGy = db=>gainY(db,trackY,ui.trackHeight,Math.round(16*rulerH/40));
         for (let pi = 0; pi < pts.length; pi++) {
           const nx = cx + pts[pi].t * ui.pxPerSec;
           const ny = dbToGy((c.gainDb || 0) + pts[pi].db);
@@ -1023,8 +1141,8 @@
         // Check corner fade handles
         const fiPx = Math.min(cw * 0.45, Math.max(4, (c.fadeIn || 0.005) * ui.pxPerSec));
         const foPx = Math.min(cw * 0.45, Math.max(4, (c.fadeOut || 0.04) * ui.pxPerSec));
-        if (Math.abs(x - (cx + fiPx)) < 9 && y >= trackY + 12 && y <= trackY + 26) return { kind: 'fade_in', track, clip: c, sec };
-        if (Math.abs(x - (cx + cw - foPx)) < 9 && y >= trackY + 12 && y <= trackY + 26) return { kind: 'fade_out', track, clip: c, sec };
+        if (Math.abs(x - (cx + fiPx)) < 9 && Math.abs(y-trackY-2-Math.round(16*rulerH/40)) <= 8) return { kind: 'fade_in', track, clip: c, sec };
+        if (Math.abs(x - (cx + cw - foPx)) < 9 && Math.abs(y-trackY-2-Math.round(16*rulerH/40)) <= 8) return { kind: 'fade_out', track, clip: c, sec };
         // Check left/right edge trim
         if (Math.abs(x - cx) <= 7) return { kind: 'trim_l', track, clip: c, sec };
         if (Math.abs(x - (cx + cw)) <= 7) return { kind: 'trim_r', track, clip: c, sec };
@@ -1041,7 +1159,7 @@
 
     canvas.addEventListener('pointerdown', (e) => {
       const rect = canvas.getBoundingClientRect();
-      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      const x = (e.clientX - rect.left)*canvas.clientWidth/rect.width, y = (e.clientY - rect.top)*canvas.clientHeight/rect.height;
       const hit = hitTestTimeline(x, y);
 
       if (hit.track) {
@@ -1100,7 +1218,7 @@
         let ptIdx = hit.ptIdx;
         if (ptIdx === undefined) {
           const localT = Math.max(0.01, Math.min(c.duration - 0.01, hit.sec - c.start));
-          const norm = 1 - Math.max(0, Math.min(1, (y - (hit.trackY + 20)) / Math.max(1, ui.trackHeight - 26)));
+          const norm = gainNorm(y,hit.trackY);
           const db = Number(((norm * 48 - 24) - (c.gainDb || 0)).toFixed(1));
           c.gainPoints.push({ t: Number(localT.toFixed(3)), db });
           c.gainPoints.sort((a, b) => a.t - b.t);
@@ -1129,7 +1247,7 @@
 
     canvas.addEventListener('dblclick', (e) => {
       const rect = canvas.getBoundingClientRect();
-      const hit = hitTestTimeline(e.clientX - rect.left, e.clientY - rect.top);
+      const hit = hitTestTimeline((e.clientX - rect.left)*canvas.clientWidth/rect.width, (e.clientY - rect.top)*canvas.clientHeight/rect.height);
       if (hit.kind === 'auto_node') {
         engine.removeTrackAutomationPoint(hit.track.id, hit.lane, hit.ptIdx);
         updateHud();
@@ -1147,10 +1265,11 @@
 
     window.addEventListener('pointermove', (e) => {
       const rect = canvas.getBoundingClientRect();
-      const x = e.clientX - rect.left, y = e.clientY - rect.top;
-      if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+      const x = (e.clientX - rect.left)*canvas.clientWidth/rect.width, y = (e.clientY - rect.top)*canvas.clientHeight/rect.height;
+      if (x >= 0 && x <= canvas.clientWidth && y >= 0 && y <= canvas.clientHeight) {
         me.hoverX = x; me.hoverY = y;
         me.hoverSec = Math.max(0, ui.scrollSec + x / ui.pxPerSec);
+        if(!me.drag && me.tool==='gain')canvas.style.cursor=hitTestTimeline(x,y).kind==='gain_node'?'ns-resize':'crosshair';
         if (!me.drag && me.tool === 'select') {
           const hit = hitTestTimeline(x, y);
           canvas.style.cursor = (hit.kind === 'trim_l' || hit.kind === 'trim_r') ? 'ew-resize'
@@ -1160,7 +1279,7 @@
         updateHud();
       }
       if (!me.drag) return;
-      const curSec = Math.max(0, ui.scrollSec + (e.clientX - rect.left) / ui.pxPerSec);
+      const curSec = Math.max(0, ui.scrollSec + ((e.clientX - rect.left)*canvas.clientWidth/rect.width) / ui.pxPerSec);
       const d = me.drag;
       if (d.type === 'range') {
         const s = snapSec(curSec);
@@ -1168,7 +1287,7 @@
         me.selRange.end = Math.max(d.anchorSec, s);
         updateHud();
       } else if (d.type === 'move_clip') {
-        const deltaSec = (e.clientX - d.startX) / ui.pxPerSec;
+        const deltaSec = (e.clientX - d.startX)*canvas.clientWidth/rect.width / ui.pxPerSec;
         if (Math.abs(e.clientX - d.startX) > 3) d.moved = true;
         if (d.moved) {
           d.clip.start = Math.max(0, snapSec(d.origStart + deltaSec));
@@ -1199,7 +1318,7 @@
         updateHud();
       } else if (d.type === 'gain_node' && d.pt) {
         d.pt.t = Number(Math.max(0.01, Math.min(d.clip.duration - 0.01, curSec - d.clip.start)).toFixed(3));
-        const norm = 1 - Math.max(0, Math.min(1, (y - (d.trackY + 20)) / Math.max(1, ui.trackHeight - 26)));
+        const norm = gainNorm(y,d.trackY);
         d.pt.db = Number(((norm * 48 - 24) - (d.clip.gainDb || 0)).toFixed(1));
         d.clip.gainPoints.sort((a, b) => a.t - b.t);
       }
@@ -1232,7 +1351,7 @@
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         const rect = canvas.getBoundingClientRect();
-        const cursorX = e.clientX - rect.left;
+        const cursorX = (e.clientX - rect.left)*canvas.clientWidth/rect.width;
         const anchorSec = ui.scrollSec + cursorX / ui.pxPerSec;
         const factor = e.deltaY < 0 ? 1.28 : 0.78;
         ui.pxPerSec = Math.max(20, Math.min(8000, ui.pxPerSec * factor));
@@ -1270,7 +1389,7 @@
   }
   if ($('btnWaveView')) {
     const viewOrder = ['stereo', 'spectral', 'mono'];
-    const viewLabels = { stereo: 'L/R', spectral: '스펙', mono: 'MONO' };
+    const viewLabels = { stereo: 'L/R', spectral: '3 BAND', mono: 'MONO' };
     const viewToasts = {
       stereo: '파형 모드: 스테레오 L/R 분리 (초정밀 피크+RMS)',
       spectral: '파형 모드: 3대역 주파수 스펙트럼 색상 (저역 주황 · 중역 백색 · 고역 시안)',
@@ -1279,6 +1398,7 @@
     $('btnWaveView').onclick = () => {
       const idx = viewOrder.indexOf(me.waveView);
       me.waveView = viewOrder[(idx + 1) % viewOrder.length];
+      $('bandKey').hidden=me.waveView!=='spectral';
       $('btnWaveView').textContent = viewLabels[me.waveView];
       $('btnWaveView').classList.toggle('on', me.waveView !== 'mono');
       QA.showToast(viewToasts[me.waveView]);
@@ -1345,35 +1465,32 @@
   };
 
   // Precision Stereo Scope Tab Controls
-  if ($('btnMicroScopeIn')) $('btnMicroScopeIn').onclick = () => {
-    me.microPxPerSec = Math.min(12000, me.microPxPerSec * 1.6);
-    $('microScopeZoom').textContent = Math.round((me.microPxPerSec / 64) * 100) + '%';
-  };
-  if ($('btnMicroScopeOut')) $('btnMicroScopeOut').onclick = () => {
-    me.microPxPerSec = Math.max(40, me.microPxPerSec * 0.65);
-    $('microScopeZoom').textContent = Math.round((me.microPxPerSec / 64) * 100) + '%';
-  };
-  if ($('btnMicroScopeSample')) $('btnMicroScopeSample').onclick = () => {
-    me.microPxPerSec = me.microPxPerSec >= 3000 ? 256 : 3200; // 5000% sample polyline zoom!
-    me.microScrollSec = Math.max(0, engine.getCurrentTime() - 0.05);
-    $('microScopeZoom').textContent = Math.round((me.microPxPerSec / 64) * 100) + '%';
-  };
+
+  const zoomMax=()=>engine.sampleRate*18;
+  function setScope(value,anchor=engine.getCurrentTime(),x=$('microWaveCanvas').clientWidth/2){
+    me.microPxPerSec=Math.max(40,Math.min(zoomMax(),value));
+    me.microScrollSec=Math.max(0,anchor-x/me.microPxPerSec);
+    const span=me.microPxPerSec/engine.sampleRate;
+    $('microScopeZoom').textContent=span>=1?span.toFixed(1)+' px/smp':Math.round(me.microPxPerSec/64*100)+'%';
+    $('btnMicroSample').setAttribute('aria-pressed',String(span>=5));
+  }
+  $('btnMicroZoomIn').onclick=()=>setScope(me.microPxPerSec*2);
+  $('btnMicroZoomOut').onclick=()=>setScope(me.microPxPerSec/2);
+  $('btnMicroSample').onclick=()=>setScope(me.microPxPerSec>=engine.sampleRate*5?1600:engine.sampleRate*9);
   $('microWaveCanvas')?.addEventListener('wheel', (e) => {
     e.preventDefault();
     if (e.ctrlKey || e.metaKey) {
       const rect = e.target.getBoundingClientRect();
-      const cx = e.clientX - rect.left;
+      const cx = (e.clientX - rect.left)*e.target.clientWidth/rect.width;
       const anchor = me.microScrollSec + cx / me.microPxPerSec;
-      me.microPxPerSec = Math.max(40, Math.min(12000, me.microPxPerSec * (e.deltaY < 0 ? 1.35 : 0.74)));
-      me.microScrollSec = Math.max(0, anchor - cx / me.microPxPerSec);
-      $('microScopeZoom').textContent = Math.round((me.microPxPerSec / 64) * 100) + '%';
+      setScope(me.microPxPerSec*(e.deltaY<0?1.35:0.74),anchor,cx);
     } else {
-      me.microScrollSec = Math.max(0, Math.min(Math.max(0, engine.duration - 0.05), me.microScrollSec + (e.deltaX || e.deltaY) / me.microPxPerSec));
+      me.microScrollSec = Math.max(0, Math.min(Math.max(0, engine.duration - $('microWaveCanvas').clientWidth/me.microPxPerSec), me.microScrollSec + (e.deltaX || e.deltaY) / me.microPxPerSec));
     }
   }, { passive: false });
   $('microWaveCanvas')?.addEventListener('click', (e) => {
     const rect = e.target.getBoundingClientRect();
-    const sec = Math.max(0, me.microScrollSec + (e.clientX - rect.left) / me.microPxPerSec);
+    const sec = Math.max(0, me.microScrollSec + ((e.clientX - rect.left)*e.target.clientWidth/rect.width) / me.microPxPerSec);
     if (me.tool === 'razor') {
       engine.splitAtTime(engine.selectedTrackId, sec, me.zeroCross);
       QA.showToast(`✂ 정밀 파형 분할 (${(sec * 1000).toFixed(1)}ms)`);

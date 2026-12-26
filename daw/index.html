@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#232428">
-  <title>MASTER STUDIO DAW · Web V22 — KRONIX Audio Engine</title>
+  <title>MASTER STUDIO DAW · Web V23 — KRONIX Audio Engine</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="src/ui/daw.css?v=22">
-  <link rel="stylesheet" href="src/ui/kronix-console.css?v=22">
+  <link rel="stylesheet" href="src/ui/daw.css?v=23">
+  <link rel="stylesheet" href="src/ui/kronix-console.css?v=23">
 </head>
 <body data-mode="pro" data-scale="100" data-lang="ko" data-theme="obsidian">
   <div id="dawRoot">
@@ -339,12 +339,12 @@
                     <option value="auxDelay">오토: 딜레이 센드</option>
                   </select>
                   <button type="button" class="mini-btn" id="btnAutoClear" title="현재 트랙 오토메이션 곡선 초기화" disabled>초기화</button>
-                  <span id="clipGainReadout" class="num" style="display:none;">0.0 dB</span>
+                  <div class="micro-hud" id="microHud">이동(V) · 0.000s · ZC ON</div><span id="clipGainReadout" class="num" style="display:none;">0.0 dB</span>
                 </div>
                 <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
                   <button type="button" class="mini-btn" id="btnRangeSilence" title="선택 구간 숨소리·잡음 부드럽게 무음 처리" disabled>무음</button>
                   <button type="button" class="mini-btn" id="btnRangeZoom" title="선택 구간 확대" disabled>구간줌</button>
-                  <button type="button" class="mini-btn on" id="btnWaveView" title="파형 표시 모드 전환: L/R 스테레오 · 스펙트럼 대역색 · MONO 합산">L/R</button>
+                  <span id="bandKey" title="약 250 Hz와 4 kHz 기준으로 가장 강한 대역을 표시해요"><b>저</b> 중 <i>고</i></span><button type="button" class="mini-btn on" id="btnWaveView" title="파형 표시 모드 전환: L/R 스테레오 · 스펙트럼 대역색 · MONO 합산">3 BAND</button>
                   <button type="button" class="mini-btn" id="btnWaveAmp" title="파형 세로 확대 (볼륨 불변)">×1</button>
                   <button type="button" class="mini-btn ai" id="btnMicroZoom" title="2000% 미세 파형 확대 토글">미세</button>
                   <button type="button" class="mini-btn" id="btnZoomOut" title="축소">−</button>
@@ -370,7 +370,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="micro-hud" id="microHud">이동(V) · 0.000s · ZC ON</div>
+
               </div>
               <div class="lyrics-ribbon" id="lyricsRibbon">
                 <span class="lyr-tag">LYRICS</span>
@@ -415,9 +415,9 @@
                     <div style="display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:#222428;border-bottom:1px solid var(--seam);gap:6px;">
                       <span class="num" id="microScopeInfo" style="color:var(--accent-hi);font-size:10.5px;">선택 클립 샘플 스코프 · 0.000s</span>
                       <div style="display:flex;gap:4px;align-items:center;">
-                        <span class="num" id="microScopeZoom" style="color:var(--accent-hi);font-size:10px;">1600%</span>
+                        <span class="num" id="microScopeZoom" style="color:var(--accent-hi);font-size:10px;">400%</span>
                         <button type="button" class="mini-btn" id="btnMicroZoomOut">축소</button>
-                        <button type="button" class="mini-btn ai" id="btnMicroZoomIn">샘플 확대</button>
+                        <button type="button" class="mini-btn" id="btnMicroZoomIn">확대</button><button type="button" class="mini-btn ai" id="btnMicroSample">SAMPLE</button>
                         <button type="button" class="mini-btn" id="btnMicroNormalize">정규화</button>
                         <button type="button" class="mini-btn" id="btnMicroPhase">위상반전 Ø</button>
                         <button type="button" class="mini-btn" id="btnMicroReverse">역재생 ⇄</button>
@@ -1170,22 +1170,22 @@
   <div class="toast" id="toast"></div>
 
   <!-- SCRIPTS (Strict Layer Separation: Audio/Metrics -> Studio IR -> Instruments -> Pitch -> Knowledge -> AI -> UI -> Recorder) -->
-  <script src="src/audio/metrics-core.js?v=22"></script>
-  <script src="src/audio/studio-ir-engine.js?v=22"></script>
-  <script src="src/audio/dsp-engine.js?v=22"></script>
-  <script src="src/audio/instruments.js?v=22"></script>
-  <script src="src/audio/pitch-lyric-engine.js?v=22"></script>
-  <script src="knowledge/knowledge-bundle.js?v=22"></script>
-  <script src="src/ai/inference-engine.js?v=22"></script>
-  <script src="src/ai/ai-engine-v2.js?v=22"></script>
-  <script src="src/ui/daw-app.js?v=22"></script>
-  <script src="src/ui/daw-pro-modules.js?v=22"></script>
-  <script src="src/ui/daw-micro-edit.js?v=22"></script>
-  <script src="src/ui/daw-ai-v2-ui.js?v=22"></script>
-  <script src="src/ui/daw-mars-pet.js?v=22"></script>
-  <script src="src/audio/input-recorder.js?v=22"></script>
-  <script src="src/ui/kronix-console.js?v=22"></script>
-  <script src="src/ui/daw-license.js?v=22"></script>
-  <script src="src/ui/daw-shortcuts.js?v=22"></script>
+  <script src="src/audio/metrics-core.js?v=23"></script>
+  <script src="src/audio/studio-ir-engine.js?v=23"></script>
+  <script src="src/audio/dsp-engine.js?v=23"></script>
+  <script src="src/audio/instruments.js?v=23"></script>
+  <script src="src/audio/pitch-lyric-engine.js?v=23"></script>
+  <script src="knowledge/knowledge-bundle.js?v=23"></script>
+  <script src="src/ai/inference-engine.js?v=23"></script>
+  <script src="src/ai/ai-engine-v2.js?v=23"></script>
+  <script src="src/ui/daw-app.js?v=23"></script>
+  <script src="src/ui/daw-pro-modules.js?v=23"></script>
+  <script src="src/ui/daw-micro-edit.js?v=23"></script>
+  <script src="src/ui/daw-ai-v2-ui.js?v=23"></script>
+  <script src="src/ui/daw-mars-pet.js?v=23"></script>
+  <script src="src/audio/input-recorder.js?v=23"></script>
+  <script src="src/ui/kronix-console.js?v=23"></script>
+  <script src="src/ui/daw-license.js?v=23"></script>
+  <script src="src/ui/daw-shortcuts.js?v=23"></script>
 </body>
 </html>
