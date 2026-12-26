@@ -98,9 +98,13 @@
   function drawClipWaveform(ctx, t, c, cx, cy, cw, ch, viewStartSec, pxPerSec, splitStereo) {
     const sr = engine.sampleRate;
     const srcL = t.buffers[0], srcR = t.buffers[1];
-    const peaks = ui.wavePeaks.get(t.id);
+    const mip = ui.waveMipmaps ? ui.waveMipmaps.get(t.id) : null;
+    const dpr = Math.min(window.devicePixelRatio || 1, ui.liteMode ? 1 : 3);
+    const viewW = ctx.canvas.width / dpr;
     const visX0 = Math.max(0, Math.floor(cx));
-    const visX1 = Math.min(ctx.canvas.width, Math.ceil(cx + cw));
+    const visX1 = Math.min(Math.ceil(viewW), Math.ceil(cx + cw));
+    if (visX1 <= visX0) return;
+
     const hasPts = Array.isArray(c.gainPoints) && c.gainPoints.length > 0;
     const baseLin = window.MS_AUDIO.dbToLin(c.gainDb || 0);
     const ampScale = me.waveAmp;
@@ -111,22 +115,26 @@
     ctx.clip();
 
     if (pxPerSec >= 2800) {
-      // ULTRA MICRO-ZOOM: Direct Connected Sample Polyline + Sample Dots!
+      // ULTRA MICRO-ZOOM: Direct Connected Sample Polyline + Sample Points
       const channels = splitStereo ? [srcL, srcR] : [srcL];
       const chH = ch / channels.length;
       for (let chIdx = 0; chIdx < channels.length; chIdx++) {
         const buf = channels[chIdx];
         const midY = cy + chH * (chIdx + 0.5);
         const halfH = chH * 0.44;
-        ctx.strokeStyle = chIdx === 0 ? t.color : '#e8b856';
-        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.moveTo(visX0, midY); ctx.lineTo(visX1, midY); ctx.stroke();
+
+        ctx.strokeStyle = chIdx === 0 ? '#f8fafc' : '#93c5fd';
+        ctx.lineWidth = 1.25;
         ctx.beginPath();
         let started = false;
         const t0 = Math.max(c.start, viewStartSec);
-        const t1 = Math.min(c.start + c.duration, viewStartSec + ctx.canvas.width / pxPerSec);
+        const t1 = Math.min(c.start + c.duration, viewStartSec + viewW / pxPerSec);
         const s0 = Math.max(0, Math.floor((c.offset + (t0 - c.start)) * sr));
         const s1 = Math.min(buf.length - 1, Math.ceil((c.offset + (t1 - c.start)) * sr));
-        const step = Math.max(1, Math.floor((s1 - s0) / 1400));
+        const step = Math.max(1, Math.floor((s1 - s0) / 1800));
         for (let s = s0; s <= s1; s += step) {
           const localSec = s / sr - c.offset;
           const x = (c.start + localSec - viewStartSec) * pxPerSec;
@@ -136,95 +144,164 @@
           if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
         }
         ctx.stroke();
-        // Zero-line hairline
-        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-        ctx.lineWidth = 0.8;
-        ctx.beginPath(); ctx.moveTo(cx, midY); ctx.lineTo(cx + cw, midY); ctx.stroke();
       }
-    } else if (pxPerSec >= 300 || splitStereo) {
-      // HIGH-RES DIRECT PCM MIN/MAX SCAN (Stereo L/R Split)
+    } else if (splitStereo) {
+      // HIGH-RES STEREO L/R SPLIT POLYGON WAVEFORM (Micro-Editor Scope)
       const channels = [srcL, srcR];
       const chH = ch / 2;
+      const pxStep = dpr >= 2 ? 0.5 : 1.0;
       for (let chIdx = 0; chIdx < 2; chIdx++) {
         const buf = channels[chIdx];
         const midY = cy + chH * (chIdx + 0.5);
         const halfH = chH * 0.45;
-        ctx.fillStyle = chIdx === 0 ? '#f8fafc' : (splitStereo ? '#93c5fd' : '#e2e8f0');
-        ctx.globalAlpha = t.mute ? 0.25 : (chIdx === 0 ? 0.90 : 0.72);
-        for (let px = visX0; px < visX1; px += 1) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = 0.75;
+        ctx.beginPath(); ctx.moveTo(visX0, midY); ctx.lineTo(visX1, midY); ctx.stroke();
+
+        const xs = [], tops = [], bots = [];
+        for (let px = visX0; px <= visX1; px += pxStep) {
           const globalSec = viewStartSec + px / pxPerSec;
           const localSec = globalSec - c.start;
           if (localSec < 0 || localSec > c.duration) continue;
-          const sStart = Math.max(0, Math.floor((c.offset + localSec) * sr));
-          const sEnd = Math.min(buf.length - 1, Math.max(sStart + 1, Math.floor((c.offset + localSec + 1 / pxPerSec) * sr)));
-          const stride = Math.max(1, Math.floor((sEnd - sStart) / 24));
+          const srcSec = c.offset + (c.reversed ? (c.duration - localSec) : localSec);
+          const sStart = Math.max(0, Math.floor(srcSec * sr));
+          const sEnd = Math.min(buf.length - 1, Math.max(sStart + 1, Math.ceil((srcSec + pxStep / pxPerSec) * sr)));
+          const stride = Math.max(1, Math.floor((sEnd - sStart) / 32));
           let mn = 0, mx = 0;
           for (let s = sStart; s <= sEnd; s += stride) {
             const v = buf[s];
             if (v < mn) mn = v;
             if (v > mx) mx = v;
           }
-          const g = (hasPts ? window.MS_AUDIO.dbToLin(engine.evalClipGainDb(c, localSec)) : baseLin) * ampScale;
-          const yTop = midY - Math.min(1, mx * g) * halfH;
-          const yBot = midY - Math.max(-1, mn * g) * halfH;
-          ctx.fillRect(px, yTop, 1, Math.max(1.2, yBot - yTop));
+          const g = (hasPts ? window.MS_AUDIO.dbToLin(engine.evalClipGainDb(c, localSec)) : baseLin) * ampScale * (c.invertPhase ? -1 : 1);
+          const hi = g >= 0 ? mx * g : mn * g;
+          const lo = g >= 0 ? mn * g : mx * g;
+          xs.push(px);
+          tops.push(midY - Math.min(1, Math.max(-1, hi)) * halfH);
+          bots.push(midY - Math.min(1, Math.max(-1, lo)) * halfH);
+        }
+        if (xs.length > 1) {
+          ctx.beginPath();
+          ctx.moveTo(xs[0], tops[0]);
+          for (let i = 1; i < xs.length; i++) ctx.lineTo(xs[i], tops[i]);
+          for (let i = xs.length - 1; i >= 0; i--) ctx.lineTo(xs[i], bots[i]);
+          ctx.closePath();
+          ctx.fillStyle = chIdx === 0 ? 'rgba(241, 246, 255, 0.72)' : 'rgba(147, 197, 253, 0.65)';
+          ctx.fill();
+          ctx.strokeStyle = chIdx === 0 ? 'rgba(255, 255, 255, 0.92)' : 'rgba(191, 219, 254, 0.90)';
+          ctx.lineWidth = 0.75;
+          ctx.stroke();
         }
       }
-      ctx.globalAlpha = 1;
-    } else if (peaks) {
-      // FAST OVERVIEW MIPMAP ENVELOPE (< 300 px/sec) — Dual-Layer Peak + RMS Studio Shading + Per-Track Visual Scaling
+    } else {
+      // PRO STUDIO SUB-PIXEL CONTINUOUS ANTIALIASED PEAK + TRUE RMS POLYGON WAVEFORM
+      // Zero blocky stairsteps at ANY zoom level (10% 5-min overview -> 2800px/s micro zoom!)
       const midY = cy + ch / 2;
-      const halfH = ch * 0.44;
-      const bufDur = srcL.length / sr;
-      let maxPk = 0.01;
-      for (let i = 0; i < peaks.length; i++) if (peaks[i] > maxPk) maxPk = peaks[i];
-      const visScale = Math.min(3.4, 0.78 / maxPk);
+      const halfH = ch * 0.45;
+      const pxStep = dpr >= 2 ? 0.5 : 1.0; // True physical Retina sub-pixel resolution!
+      const samplesPerStep = (sr / pxPerSec) * pxStep;
 
-      // Subtle Unity Zero-Line
+      // Subtle unity center line
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(cx, midY); ctx.lineTo(cx + cw, midY); ctx.stroke();
+      ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(visX0, midY); ctx.lineTo(visX1, midY); ctx.stroke();
 
-      const drawCols = Math.max(24, Math.min(Math.floor(cw), 720));
-      const colW = cw / drawCols;
+      // Gentle visual gain normalization only for ultra-quiet stems (keeps true relative dynamics intact)
+      const peakRef = mip ? mip.maxAbs : 0.8;
+      const visScale = peakRef < 0.25 ? Math.min(2.4, 0.55 / Math.max(0.02, peakRef)) : 1.0;
 
-      // Subtle MIDI Note Preview Bars for Synth/Keys Instrument Regions (Authentic Pro DAW Visual Cue)
-      if (t.role === 'keys' || t.role === 'synth') {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-        const noteCount = t.role === 'synth' ? 32 : 12;
-        const stepW = cw / noteCount;
-        for (let n = 0; n < noteCount; n++) {
-          const pitchRow = (t.role === 'synth')
-            ? ((n * 5 + (n >> 2) * 3) % 7)
-            : ((n * 2) % 4);
-          const ny = cy + 4 + (pitchRow / 7) * (ch - 12);
-          ctx.fillRect(cx + n * stepW + 1, ny, Math.max(3, stepW * 0.72), 3);
+      const xs = [];
+      const topY = [];
+      const botY = [];
+      const rmsTopY = [];
+      const rmsBotY = [];
+
+      const useDirect = !mip || samplesPerStep <= 384;
+      const lvl = mip ? (samplesPerStep <= 2048 ? mip.l0 : (samplesPerStep <= 10240 ? mip.l1 : mip.l2)) : null;
+      const bufLen = srcL.length;
+
+      for (let px = visX0; px <= visX1; px += pxStep) {
+        const globalSec = viewStartSec + px / pxPerSec;
+        const localSec = globalSec - c.start;
+        if (localSec < 0 || localSec > c.duration) continue;
+        const srcSec = c.offset + (c.reversed ? (c.duration - localSec) : localSec);
+        const sStart = Math.max(0, Math.floor(srcSec * sr));
+        const sEnd = Math.min(bufLen - 1, Math.max(sStart + 1, Math.ceil((srcSec + pxStep / pxPerSec) * sr)));
+
+        let mn = 0, mx = 0, rm = 0;
+        if (useDirect) {
+          const stride = Math.max(1, Math.floor((sEnd - sStart) / 36));
+          let sq = 0, cnt = 0;
+          for (let s = sStart; s <= sEnd; s += stride) {
+            const v = (srcL[s] + srcR[s]) * 0.5;
+            if (v < mn) mn = v;
+            if (v > mx) mx = v;
+            sq += v * v;
+            cnt++;
+          }
+          rm = cnt ? Math.sqrt(sq / cnt) : 0;
+        } else {
+          const b0 = Math.max(0, Math.floor(sStart / lvl.block));
+          const b1 = Math.min(lvl.max.length - 1, Math.max(b0, Math.floor(sEnd / lvl.block)));
+          let rSq = 0, cnt = 0;
+          for (let b = b0; b <= b1; b++) {
+            if (lvl.min[b] < mn) mn = lvl.min[b];
+            if (lvl.max[b] > mx) mx = lvl.max[b];
+            const rv = lvl.rms[b];
+            rSq += rv * rv;
+            cnt++;
+          }
+          rm = cnt ? Math.sqrt(rSq / cnt) : 0;
         }
+
+        const g = (hasPts ? window.MS_AUDIO.dbToLin(engine.evalClipGainDb(c, localSec)) : baseLin) * ampScale * visScale * (c.invertPhase ? -1 : 1);
+        const hi = Math.max(-1, Math.min(1, (g >= 0 ? mx * g : mn * g)));
+        const lo = Math.max(-1, Math.min(1, (g >= 0 ? mn * g : mx * g)));
+        const rClamp = Math.min(1, Math.abs(rm * g) * 1.15);
+
+        xs.push(px);
+        topY.push(midY - hi * halfH);
+        botY.push(midY - lo * halfH);
+        rmsTopY.push(midY - rClamp * halfH);
+        rmsBotY.push(midY + rClamp * halfH);
       }
 
-      // Layer 1: Outer Peak Silhouette (Soft Bright Translucent Fill)
-      ctx.fillStyle = 'rgba(241, 245, 249, 0.68)';
-      ctx.globalAlpha = t.mute ? 0.24 : 1;
-      for (let i = 0; i < drawCols; i++) {
-        const localSec = (i / drawCols) * c.duration;
-        const frac = (c.offset + localSec) / Math.max(0.01, bufDur);
-        const bi = Math.min(peaks.length - 1, Math.max(0, Math.floor(frac * peaks.length)));
-        const g = (hasPts ? window.MS_AUDIO.dbToLin(engine.evalClipGainDb(c, localSec)) : baseLin) * ampScale * visScale;
-        const v = Math.min(halfH, peaks[bi] * g * halfH);
-        ctx.fillRect(cx + i * colW, midY - v, Math.max(1, colW - 0.15), Math.max(1.2, v * 2));
-      }
+      if (xs.length > 1) {
+        ctx.globalAlpha = t.mute ? 0.24 : 1;
 
-      // Layer 2: Inner RMS Core (Crisp High-Contrast Center Core)
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-      for (let i = 0; i < drawCols; i++) {
-        const localSec = (i / drawCols) * c.duration;
-        const frac = (c.offset + localSec) / Math.max(0.01, bufDur);
-        const bi = Math.min(peaks.length - 1, Math.max(0, Math.floor(frac * peaks.length)));
-        const g = (hasPts ? window.MS_AUDIO.dbToLin(engine.evalClipGainDb(c, localSec)) : baseLin) * ampScale * visScale;
-        const v = Math.min(halfH * 0.58, peaks[bi] * g * halfH * 0.54);
-        ctx.fillRect(cx + i * colW, midY - v, Math.max(1, colW - 0.15), Math.max(1, v * 2));
+        // Layer 1: Outer Peak Silhouette (Soft translucent body capturing every fast transient)
+        ctx.beginPath();
+        ctx.moveTo(xs[0], topY[0]);
+        for (let i = 1; i < xs.length; i++) ctx.lineTo(xs[i], topY[i]);
+        for (let i = xs.length - 1; i >= 0; i--) ctx.lineTo(xs[i], botY[i]);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(236, 243, 255, 0.42)';
+        ctx.fill();
+
+        // Layer 2: True Acoustic RMS Core (Crisp brighter inner density showing real musical body)
+        ctx.beginPath();
+        ctx.moveTo(xs[0], rmsTopY[0]);
+        for (let i = 1; i < xs.length; i++) ctx.lineTo(xs[i], rmsTopY[i]);
+        for (let i = xs.length - 1; i >= 0; i--) ctx.lineTo(xs[i], rmsBotY[i]);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+        ctx.fill();
+
+        // Layer 3: Needle-Sharp 0.75px Peak Contour Outline (Top & Bottom edges)
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        ctx.moveTo(xs[0], topY[0]);
+        for (let i = 1; i < xs.length; i++) ctx.lineTo(xs[i], topY[i]);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(xs[0], botY[0]);
+        for (let i = 1; i < xs.length; i++) ctx.lineTo(xs[i], botY[i]);
+        ctx.stroke();
+
+        ctx.globalAlpha = 1;
       }
-      ctx.globalAlpha = 1;
     }
     ctx.restore();
   }
@@ -286,14 +363,15 @@
     ctx.fillStyle = '#111214';
     ctx.fillRect(0, barRulerH - 1, w, 1);
 
-    // 2) Global 16px Arrangement Marker Track (INTRO | VERSE 1 | CHORUS | VERSE 2)
+    // 2) Global Arrangement Marker Track (Scales dynamically to full song duration!)
     ctx.fillStyle = '#202226';
     ctx.fillRect(0, barRulerH, w, markerH);
+    const totalD = Math.max(8, engine.duration || 16);
     const markers = [
-      { label: 'INTRO', s: 0, e: 4, col: '#333842' },
-      { label: 'VERSE 1', s: 4, e: 8, col: '#2d3948' },
-      { label: 'CHORUS', s: 8, e: 12, col: '#38465e' },
-      { label: 'OUTRO', s: 12, e: 16, col: '#31353e' },
+      { label: 'INTRO', s: 0, e: totalD * 0.20, col: '#333842' },
+      { label: 'VERSE', s: totalD * 0.20, e: totalD * 0.50, col: '#2d3948' },
+      { label: 'CHORUS', s: totalD * 0.50, e: totalD * 0.80, col: '#38465e' },
+      { label: 'OUTRO', s: totalD * 0.80, e: totalD, col: '#31353e' },
     ];
     for (const mk of markers) {
       const mx0 = (mk.s - startSec) * ui.pxPerSec;
@@ -351,6 +429,12 @@
       c2d.arcTo(x, y, x + width, y, rr);
       c2d.closePath();
     }
+
+    // Clip all Track Lanes cleanly below the Bar Ruler & Arrangement Markers so scrolling never overlaps Ruler!
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, rulerH, w, Math.max(1, h - rulerH));
+    ctx.clip();
 
     const scrollY = $('trackHeaderList') ? $('trackHeaderList').scrollTop : 0;
     for (let idx = 0; idx < engine.tracks.length; idx++) {
@@ -472,6 +556,9 @@
         ctx.fillText(`XF ${Math.round(xf.dur * 1000)}ms`, x0 + 3, y + 27);
       }
     }
+
+    // End Track Lanes Clip Mask
+    ctx.restore();
 
     // Range Marquee Highlight
     if (me.selRange && me.selRange.end > me.selRange.start) {

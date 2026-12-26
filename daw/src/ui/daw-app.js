@@ -31,7 +31,8 @@
     trackHeight: (window.innerWidth >= 3200 ? 132 : (window.innerWidth >= 2200 ? 96 : 72)),
     manualTrackHeight: false,
     simpleDials: { vocal: 0, backing: 0, bright: 0, space: 16, magic: 0 },
-    wavePeaks: new Map(), // Cached waveform min/max mipmaps for 60fps zero-alloc rendering
+    wavePeaks: new Map(),   // Legacy compact overview
+    waveMipmaps: new Map(), // High-res 3-level asymmetric Min/Max/RMS mipmap pyramid (128/1024/4096)
     vuCanvases: new Map(),
     miniVuCanvases: new Map(),
     inspLedCanvas: null,
@@ -346,24 +347,72 @@
   }
 
   // =========================================================================
-  // 3. WAVEFORM MIPMAP CACHE (Fast 60fps Canvas Drawing)
+  // 3. HIGH-RES MULTI-LEVEL STEREO WAVEFORM MIPMAP PYRAMID (128 / 1024 / 4096)
   // =========================================================================
+  function buildMipLevel(srcMin, srcMax, srcRms, factor) {
+    const outLen = Math.max(1, Math.ceil(srcMax.length / factor));
+    const min = new Float32Array(outLen);
+    const max = new Float32Array(outLen);
+    const rms = new Float32Array(outLen);
+    for (let i = 0; i < outLen; i++) {
+      const s0 = i * factor;
+      const s1 = Math.min(srcMax.length, s0 + factor);
+      let mn = 1, mx = -1, rSum = 0;
+      for (let j = s0; j < s1; j++) {
+        if (srcMin[j] < mn) mn = srcMin[j];
+        if (srcMax[j] > mx) mx = srcMax[j];
+        rSum += srcRms[j] * srcRms[j];
+      }
+      min[i] = mn; max[i] = mx;
+      rms[i] = Math.sqrt(rSum / Math.max(1, s1 - s0));
+    }
+    return { min, max, rms, block: factor };
+  }
+
   function buildWaveCache() {
     ui.wavePeaks.clear();
-    const bins = 640;
+    ui.waveMipmaps.clear();
+    const b0 = 128; // ~2.6ms ultra-fine block at 48kHz
     for (const t of engine.tracks) {
       const L = t.buffers[0], R = t.buffers[1];
-      const step = Math.max(1, Math.floor(L.length / bins));
-      const peaks = new Float32Array(bins);
-      for (let b = 0; b < bins; b++) {
-        let mx = 0;
-        const s0 = b * step;
-        const s1 = Math.min(L.length, s0 + step);
-        for (let i = s0; i < s1; i += 4) {
-          const a = Math.max(Math.abs(L[i]), Math.abs(R[i]));
-          if (a > mx) mx = a;
+      const len = L.length;
+      const n0 = Math.max(1, Math.ceil(len / b0));
+      const min0 = new Float32Array(n0);
+      const max0 = new Float32Array(n0);
+      const rms0 = new Float32Array(n0);
+      let globalMax = 0.001;
+
+      for (let b = 0; b < n0; b++) {
+        const s0 = b * b0;
+        const s1 = Math.min(len, s0 + b0);
+        let mn = 0, mx = 0, sq = 0;
+        for (let i = s0; i < s1; i++) {
+          const v = (L[i] + R[i]) * 0.5;
+          if (v < mn) mn = v;
+          if (v > mx) mx = v;
+          sq += v * v;
         }
-        peaks[b] = mx;
+        min0[b] = mn;
+        max0[b] = mx;
+        rms0[b] = Math.sqrt(sq / Math.max(1, s1 - s0));
+        const a = Math.max(Math.abs(mn), Math.abs(mx));
+        if (a > globalMax) globalMax = a;
+      }
+
+      const l0 = { min: min0, max: max0, rms: rms0, block: b0 };
+      const l1raw = buildMipLevel(min0, max0, rms0, 8);   // 1024 samples/block
+      const l1 = { min: l1raw.min, max: l1raw.max, rms: l1raw.rms, block: b0 * 8 };
+      const l2raw = buildMipLevel(l1.min, l1.max, l1.rms, 4); // 4096 samples/block
+      const l2 = { min: l2raw.min, max: l2raw.max, rms: l2raw.rms, block: b0 * 32 };
+
+      ui.waveMipmaps.set(t.id, { l0, l1, l2, len, maxAbs: globalMax });
+
+      // Populate compact 1024-bin overview for legacy hooks
+      const ovBins = 1024;
+      const peaks = new Float32Array(ovBins);
+      for (let k = 0; k < ovBins; k++) {
+        const idx = Math.min(l2.max.length - 1, Math.floor((k / ovBins) * l2.max.length));
+        peaks[k] = Math.max(Math.abs(l2.min[idx]), Math.abs(l2.max[idx]));
       }
       ui.wavePeaks.set(t.id, peaks);
     }
@@ -569,6 +618,11 @@
     }
     if ($('leftTrackCount')) {
       $('leftTrackCount').textContent = `${engine.tracks.length} CHANNELS`;
+    }
+    if ($('leftArrDur')) {
+      const d = engine.duration || 0;
+      const mm = Math.floor(d / 60), ss = Math.floor(d % 60);
+      $('leftArrDur').textContent = d >= 60 ? `${mm}:${String(ss).padStart(2, '0')}` : `${d.toFixed(1)}s`;
     }
     if ($('emptyDropOverlay')) {
       $('emptyDropOverlay').classList.toggle('hidden', engine.tracks.length > 0);
@@ -2168,7 +2222,17 @@
       try {
         await engine.loadAudioFiles(files);
         harmonizeTrackColors();
-        buildWaveCache(); renderTrackHeaders(); renderMixer(); renderInserts(); refreshAllDiagnostics();
+        buildWaveCache();
+        const tw = $('timelineWrap')?.clientWidth || 900;
+        if (engine.duration > 0) {
+          // Fit nicely: whole song if <= 90s, or crisp 45s musical view if longer
+          const targetSpan = Math.min(engine.duration, 75);
+          ui.pxPerSec = Math.max(12, Math.min(180, (tw * 0.94) / Math.max(4, targetSpan)));
+          ui.scrollSec = 0;
+          if ($('rngTlZoom')) $('rngTlZoom').value = String(Math.min(320, Math.max(24, Math.round(ui.pxPerSec))));
+          if ($('zoomReadout')) $('zoomReadout').textContent = Math.round((ui.pxPerSec / 64) * 100) + '%';
+        }
+        renderTrackHeaders(); renderMixer(); renderInserts(); refreshAllDiagnostics();
         showToast(`${files.length}개 오디오 트랙을 불러왔어요.`);
       } catch (err) {
         showToast('오디오 파일을 디코딩하지 못했어요. WAV/MP3/FLAC/M4A 파일인지 확인해 주세요.');

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#232428">
   <title>MASTER STUDIO — KRONIX AI DAW</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="src/ui/daw.css?v=9">
+  <link rel="stylesheet" href="src/ui/daw.css?v=10">
 </head>
 <body data-mode="pro" data-scale="100" data-lang="ko" data-theme="obsidian">
   <div id="dawRoot">
@@ -234,7 +234,7 @@
                 </div>
                 <div style="display:flex;align-items:center;justify-content:space-between;font-size:8.5px;letter-spacing:0.06em;color:#6c7482;border-top:1px solid rgba(255,255,255,0.05);padding-top:3px;">
                   <span>ARRANGEMENT</span>
-                  <span class="num">16.0s</span>
+                  <span class="num" id="leftArrDur">0.0s</span>
                 </div>
               </div>
               <div class="track-list" id="trackHeaderList"></div>
@@ -871,17 +871,17 @@
   <div class="toast" id="toast"></div>
 
   <!-- SCRIPTS (Strict Layer Separation: Audio/Metrics -> Instruments -> Pitch -> Knowledge -> AI -> UI) -->
-  <script src="src/audio/metrics-core.js?v=9"></script>
-  <script src="src/audio/dsp-engine.js?v=9"></script>
-  <script src="src/audio/instruments.js?v=9"></script>
-  <script src="src/audio/pitch-lyric-engine.js?v=9"></script>
-  <script src="knowledge/knowledge-bundle.js?v=9"></script>
-  <script src="src/ai/inference-engine.js?v=9"></script>
-  <script src="src/ai/ai-engine-v2.js?v=9"></script>
-  <script src="src/ui/daw-app.js?v=9"></script>
-  <script src="src/ui/daw-pro-modules.js?v=9"></script>
-  <script src="src/ui/daw-micro-edit.js?v=9"></script>
-  <script src="src/ui/daw-ai-v2-ui.js?v=9"></script>
-  <script src="src/ui/daw-shortcuts.js?v=9"></script>
+  <script src="src/audio/metrics-core.js?v=10"></script>
+  <script src="src/audio/dsp-engine.js?v=10"></script>
+  <script src="src/audio/instruments.js?v=10"></script>
+  <script src="src/audio/pitch-lyric-engine.js?v=10"></script>
+  <script src="knowledge/knowledge-bundle.js?v=10"></script>
+  <script src="src/ai/inference-engine.js?v=10"></script>
+  <script src="src/ai/ai-engine-v2.js?v=10"></script>
+  <script src="src/ui/daw-app.js?v=10"></script>
+  <script src="src/ui/daw-pro-modules.js?v=10"></script>
+  <script src="src/ui/daw-micro-edit.js?v=10"></script>
+  <script src="src/ui/daw-ai-v2-ui.js?v=10"></script>
+  <script src="src/ui/daw-shortcuts.js?v=10"></script>
 </body>
 </html>
