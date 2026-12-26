@@ -1298,15 +1298,25 @@
         </div>
         <button type="button" class="mini-btn ai">매칭</button>
       `;
-      row.onclick = () => {
+      row.onclick = async () => {
+        if (!engine.tracks.length) { showToast('먼저 음원을 추가해 주세요.'); return; }
         ui.selectedProfileId = p.id;
-        const m = ai.matchMasterProfile(p.id);
-        if (m) {
-          ai.applyAndVerify('master', 'MS Style: ' + p.name_ko, m.patch, 'style_' + p.id);
-          if (engine.playing) engine.restartPlayback();
-          $('mixmapMaster').innerHTML = `${p.name_ko}<br>LUFS ${p.target_lufs} · Width ${(p.target_width * 100).toFixed(0)}%<br>Mud ${p.target_7band_dbfs.mud} / Air ${p.target_7band_dbfs.air}`;
-          renderMasterProfiles(); renderInserts(); refreshAllDiagnostics();
-          showToast(`거장 스타일 '${p.name_ko}' 매칭 적용 완료!`);
+        const runMatch = () => {
+          const m = ai.matchMasterProfile(p.id);
+          if (m) {
+            ai.applyAndVerify('master', 'MS Style: ' + p.name_ko, m.patch, 'style_' + p.id);
+            if (engine.playing) engine.restartPlayback();
+            $('mixmapMaster').innerHTML = `${p.name_ko}<br>LUFS ${p.target_lufs} · Width ${(p.target_width * 100).toFixed(0)}%<br>Mud ${p.target_7band_dbfs.mud} / Air ${p.target_7band_dbfs.air}`;
+            renderMasterProfiles(); renderInserts(); refreshAllDiagnostics(true);
+            showToast(`거장 스타일 '${p.name_ko}' 매칭 적용 완료!`);
+            return `타깃 ${p.target_lufs} LUFS · 폭 ${(p.target_width * 100).toFixed(0)}% 매칭 완료`;
+          }
+          return '매칭 완료';
+        };
+        if (window.MS_DAW_QA && window.MS_DAW_QA.aiProgress) {
+          await window.MS_DAW_QA.aiProgress.runTask(`거장 스타일: ${p.name_ko}`, '7대역 스펙트럼 비교 및 톤 매칭 중...', runMatch);
+        } else {
+          runMatch();
         }
       };
       list.appendChild(row);
@@ -1399,11 +1409,19 @@
           acts.className = 'dsp-row-acts';
           const bFix = document.createElement('button');
           bFix.type = 'button'; bFix.className = 'mini-btn ai'; bFix.textContent = '적용';
-          bFix.onclick = () => {
-            const rep = ai.applyAndVerify('master', f.pluginName, f.patch, f.domainId);
-            if (engine.playing) engine.restartPlayback();
-            renderInserts(); renderInspector(); renderMixer(); refreshAllDiagnostics();
-            showToast(`적용 및 재검증 완료 (TP ${rep.after.tp} dBTP · 클리핑 ${rep.after.clip})`);
+          bFix.onclick = async () => {
+            const doApply = () => {
+              const rep = ai.applyAndVerify('master', f.pluginName, f.patch, f.domainId);
+              if (engine.playing) engine.restartPlayback();
+              renderInserts(); renderInspector(); renderMixer(); refreshAllDiagnostics(true);
+              showToast(`적용 및 재검증 완료 (TP ${rep.after.tp} dBTP · 클리핑 ${rep.after.clip})`);
+              return `TP ${rep.after.tp} dBTP · Clip ${rep.after.clip}`;
+            };
+            if (window.MS_DAW_QA && window.MS_DAW_QA.aiProgress) {
+              await window.MS_DAW_QA.aiProgress.runTask(f.pluginName.replace(/^MS\s+/i, ''), f.symptomKo, doApply);
+            } else {
+              doApply();
+            }
           };
           const bRej = document.createElement('button');
           bRej.type = 'button'; bRej.className = 'mini-btn'; bRej.textContent = '×';
@@ -2543,15 +2561,24 @@
 
     // Audio Doctor Fix All
     $('btnRunDoctor').onclick = () => { renderDoctor(); showToast('오디오 닥터 재진단 완료'); };
-    $('btnDoctorFixAll').onclick = () => {
+    $('btnDoctorFixAll').onclick = async () => {
+      if (!engine.tracks.length) { showToast('먼저 음원을 추가해 주세요.'); return; }
+      const prog = window.MS_DAW_QA && window.MS_DAW_QA.aiProgress;
       const { issues } = ai.runAudioDoctor();
       const fixable = issues.filter((x) => x.status !== 'ok');
       if (!fixable.length) { showToast('모든 항목이 이미 정상 상태예요!'); return; }
-      for (const iss of fixable) {
+      if (prog) prog.start('오디오 닥터 일괄 복원', `0/${fixable.length}`, '결함 항목 순차 복원 중...');
+      for (let i = 0; i < fixable.length; i++) {
+        const iss = fixable[i];
+        if (prog) {
+          prog.update(Math.round(((i + 1) / (fixable.length + 1)) * 90), `복원 중: ${iss.label_ko}`, `${i + 1}/${fixable.length}`, iss.fixPlugin);
+          await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 16)));
+        }
         ai.applyAndVerify('master', iss.fixPlugin, iss.fixPatch, iss.id);
       }
       if (engine.playing) engine.restartPlayback();
-      renderInserts(); refreshAllDiagnostics();
+      renderInserts(); refreshAllDiagnostics(true);
+      if (prog) prog.finish(`오디오 닥터 ${fixable.length}건 복원 완료`, '사후 재검증 통과', false);
       showToast(`오디오 닥터: ${fixable.length}건 자동 복원 및 사후 검증 완료!`);
     };
 

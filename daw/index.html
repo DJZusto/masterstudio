@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#232428">
   <title>MASTER STUDIO — KRONIX AI DAW</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="src/ui/daw.css?v=12">
+  <link rel="stylesheet" href="src/ui/daw.css?v=13">
 </head>
 <body data-mode="pro" data-scale="100" data-lang="ko" data-theme="obsidian">
   <div id="dawRoot">
@@ -603,6 +603,19 @@
             <button type="button" class="mini-btn" id="btnCollapseRight" title="접기 (A)">✕</button>
           </div>
 
+          <div class="ai-progress-box" id="aiProgressWrap" role="status" aria-live="polite">
+            <div class="ai-prog-top">
+              <span class="ai-prog-led" id="aiProgLed"></span>
+              <span class="ai-prog-stage" id="aiProgStage">AI 분석 준비 중...</span>
+              <span class="ai-prog-step num" id="aiProgStep"></span>
+              <span class="ai-prog-pct num" id="aiProgPct">0%</span>
+            </div>
+            <div class="ai-prog-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="aiProgBarAria">
+              <div class="ai-prog-fill" id="aiProgFill" style="width:0%"></div>
+            </div>
+            <div class="ai-prog-detail num" id="aiProgDetail"></div>
+          </div>
+
           <div class="right-body">
             <!-- RIGHT TAB 1: FLAT AI COPILOT V2 -->
             <div class="right-pane-tab active" id="rtab-copilot">
@@ -871,17 +884,17 @@
   <div class="toast" id="toast"></div>
 
   <!-- SCRIPTS (Strict Layer Separation: Audio/Metrics -> Instruments -> Pitch -> Knowledge -> AI -> UI) -->
-  <script src="src/audio/metrics-core.js?v=12"></script>
-  <script src="src/audio/dsp-engine.js?v=12"></script>
-  <script src="src/audio/instruments.js?v=12"></script>
-  <script src="src/audio/pitch-lyric-engine.js?v=12"></script>
-  <script src="knowledge/knowledge-bundle.js?v=12"></script>
-  <script src="src/ai/inference-engine.js?v=12"></script>
-  <script src="src/ai/ai-engine-v2.js?v=12"></script>
-  <script src="src/ui/daw-app.js?v=12"></script>
-  <script src="src/ui/daw-pro-modules.js?v=12"></script>
-  <script src="src/ui/daw-micro-edit.js?v=12"></script>
-  <script src="src/ui/daw-ai-v2-ui.js?v=12"></script>
-  <script src="src/ui/daw-shortcuts.js?v=12"></script>
+  <script src="src/audio/metrics-core.js?v=13"></script>
+  <script src="src/audio/dsp-engine.js?v=13"></script>
+  <script src="src/audio/instruments.js?v=13"></script>
+  <script src="src/audio/pitch-lyric-engine.js?v=13"></script>
+  <script src="knowledge/knowledge-bundle.js?v=13"></script>
+  <script src="src/ai/inference-engine.js?v=13"></script>
+  <script src="src/ai/ai-engine-v2.js?v=13"></script>
+  <script src="src/ui/daw-app.js?v=13"></script>
+  <script src="src/ui/daw-pro-modules.js?v=13"></script>
+  <script src="src/ui/daw-micro-edit.js?v=13"></script>
+  <script src="src/ui/daw-ai-v2-ui.js?v=13"></script>
+  <script src="src/ui/daw-shortcuts.js?v=13"></script>
 </body>
 </html>

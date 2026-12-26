@@ -20,6 +20,83 @@
   const $ = (id) => document.getElementById(id);
 
   let lastV2SnapId = null;
+  let aiBusy = false;
+  let aiHideTimer = 0;
+
+  const yieldUiFrame = () => new Promise((resolve) => {
+    requestAnimationFrame(() => setTimeout(resolve, 16));
+  });
+
+  // -------------------------------------------------------------------------
+  // 0. Unified AI Copilot Progress Controller (Visible Across All AI Actions)
+  // -------------------------------------------------------------------------
+  const aiProgress = {
+    start(stage, step, detail) {
+      clearTimeout(aiHideTimer);
+      aiBusy = true;
+      this.update(4, stage || 'AI 코파일럿 실행 중...', step || '', detail || '');
+      if ($('btnAutonomousMix')) $('btnAutonomousMix').disabled = true;
+      if ($('btnAiSend')) $('btnAiSend').disabled = true;
+    },
+    update(pct, stage, step, detail) {
+      const wrap = $('aiProgressWrap');
+      if (!wrap) return;
+      const p = Math.max(0, Math.min(100, Math.round(pct || 0)));
+      wrap.classList.remove('done', 'error');
+      wrap.classList.add('active');
+      if ($('aiProgStage') && stage !== undefined) $('aiProgStage').textContent = stage;
+      if ($('aiProgStep') && step !== undefined) $('aiProgStep').textContent = step;
+      if ($('aiProgPct')) $('aiProgPct').textContent = `${p}%`;
+      if ($('aiProgFill')) $('aiProgFill').style.width = `${p}%`;
+      if ($('aiProgBarAria')) $('aiProgBarAria').setAttribute('aria-valuenow', String(p));
+      if ($('aiProgDetail') && detail !== undefined) $('aiProgDetail').textContent = detail;
+    },
+    finish(stage, detail, isError) {
+      aiBusy = false;
+      const wrap = $('aiProgressWrap');
+      if (wrap) {
+        wrap.classList.remove('active', 'done', 'error');
+        wrap.classList.add(isError ? 'error' : 'done');
+        if ($('aiProgStage')) $('aiProgStage').textContent = stage || (isError ? '실행 중 오류 발생' : 'AI 적용 및 검증 완료');
+        if ($('aiProgPct')) $('aiProgPct').textContent = isError ? 'ERR' : '100%';
+        if ($('aiProgFill')) $('aiProgFill').style.width = '100%';
+        if ($('aiProgBarAria')) $('aiProgBarAria').setAttribute('aria-valuenow', '100');
+        if ($('aiProgDetail') && detail !== undefined) $('aiProgDetail').textContent = detail;
+      }
+      if ($('btnAutonomousMix')) {
+        $('btnAutonomousMix').disabled = false;
+        $('btnAutonomousMix').textContent = '3단계 자율 수렴 실행';
+      }
+      if ($('btnAiSend')) {
+        $('btnAiSend').disabled = false;
+        $('btnAiSend').textContent = '실행';
+      }
+      clearTimeout(aiHideTimer);
+      aiHideTimer = setTimeout(() => {
+        if (!aiBusy && $('aiProgressWrap')) {
+          $('aiProgressWrap').classList.remove('active', 'done', 'error');
+        }
+      }, 5000);
+    },
+    async runTask(title, detail, workFn) {
+      if (aiBusy) return null;
+      this.start(title, '1/2', detail || '오디오 실측 및 DSP 처방 준비 중...');
+      await yieldUiFrame();
+      try {
+        this.update(45, title, '1/2', 'DSP 파라미터 적용 · LUFS/위상 사후 검증 중...');
+        await yieldUiFrame();
+        const res = await workFn();
+        if ($('aiProgStep')) $('aiProgStep').textContent = '2/2';
+        this.finish(`${title} 완료`, typeof res === 'string' ? res : '사후 실측 검증 통과', false);
+        return res;
+      } catch (err) {
+        this.finish(`${title} 실패`, err && err.message ? err.message : '오류가 발생했습니다.', true);
+        throw err;
+      }
+    },
+    isBusy() { return aiBusy; },
+  };
+  QA.aiProgress = aiProgress;
 
   // -------------------------------------------------------------------------
   // 1. Song Section Detection & Pills + Auto Chorus Automation
@@ -48,44 +125,71 @@
   }
 
   if ($('btnChorusAuto')) {
-    $('btnChorusAuto').onclick = () => {
-      const res = aiV2.applySectionAutomation(null, 1.2, -0.25);
-      if (res) {
+    $('btnChorusAuto').onclick = async () => {
+      if (!engine.tracks.length) { QA.showToast('먼저 음원(+ 음원)이나 가상악기를 추가해 주세요.'); return; }
+      if (aiBusy) return;
+      await aiProgress.runTask('코러스 자동 오토메이션', '곡 에너지 구간 분석 및 다점 게인 곡선 생성', async () => {
+        const res = aiV2.applySectionAutomation(null, 1.2, -0.25);
+        if (!res) return '감지된 코러스 구간이 없습니다.';
         QA.refreshAllDiagnostics();
         QA.showToast(`✦ ${res.trackName} 코러스 +1.2 dB 다점 오토메이션 적용 (${res.points}노드)`);
-      }
+        return `${res.trackName} · +1.2 dB (${res.points}노드 적용)`;
+      });
     };
   }
 
   // -------------------------------------------------------------------------
   // 2. 3-Pass Autonomous Iterative AI Mix Loop + Convergence Trace
   // -------------------------------------------------------------------------
-  function renderTraceLog(trace) {
-    const el = $('v2TraceLog');
-    if (!el || !trace) return;
-    el.innerHTML = trace.passes.map((p) => `
+  function passRowHtml(p) {
+    return `
       <div class="v2-pass-row ${p.rolledBack ? 'rb' : 'ok'}">
         <span>${p.label}</span>
         <span>${p.lufs}LU | ${p.tp}TP | P${p.lowPhase}</span>
       </div>
-    `).join('');
+    `;
+  }
+
+  function renderTraceLog(trace) {
+    const el = $('v2TraceLog');
+    if (!el || !trace) return;
+    el.innerHTML = trace.passes.map(passRowHtml).join('');
   }
 
   if ($('btnAutonomousMix')) {
-    $('btnAutonomousMix').onclick = () => {
+    $('btnAutonomousMix').onclick = async () => {
+      if (!engine.tracks.length) { QA.showToast('먼저 음원(+ 음원)이나 가상악기를 추가해 주세요.'); return; }
+      if (aiBusy) return;
+      const btn = $('btnAutonomousMix');
+      const traceEl = $('v2TraceLog');
+      if (traceEl) traceEl.innerHTML = '';
       const tgt = parseFloat($('selAiTargetLufs')?.value || '-14');
-      const trace = aiV2.runAutonomousIterativeMix({ targetLufs: tgt });
-      lastV2SnapId = trace.preSnapId;
-      if ($('btnRevertV2Mix')) $('btnRevertV2Mix').disabled = false;
-      renderTraceLog(trace);
-      renderSectionPills();
-      if (engine.playing) engine.restartPlayback();
-      QA.renderTrackHeaders();
-      QA.renderMixer();
-      QA.renderInserts();
-      QA.refreshAllDiagnostics();
-      const fin = trace.passes[trace.passes.length - 1];
-      QA.showToast(`✦ 자율 3단계 수렴 완료 (${trace.elapsedSec}초) · LUFS ${fin.lufs} · TP ${fin.tp} dBTP · Clip ${fin.clip}`);
+
+      aiProgress.start('자율 3단계 AI 수렴 시작...', '1/7', `목표 ${tgt} LUFS · True Peak -1.0 dBTP`);
+      btn.textContent = '실행 중... 5%';
+      try {
+        const trace = await aiV2.runAutonomousIterativeMixAsync({ targetLufs: tgt }, (ev) => {
+          aiProgress.update(ev.pct, ev.stage, ev.step, ev.detail);
+          btn.textContent = `수렴 실행 중... ${Math.round(ev.pct)}%`;
+          if (ev.pass && traceEl) {
+            traceEl.insertAdjacentHTML('beforeend', passRowHtml(ev.pass));
+          }
+        });
+        lastV2SnapId = trace.preSnapId;
+        if ($('btnRevertV2Mix')) $('btnRevertV2Mix').disabled = false;
+        renderTraceLog(trace);
+        renderSectionPills();
+        if (engine.playing) engine.restartPlayback();
+        QA.renderTrackHeaders();
+        QA.renderMixer();
+        QA.renderInserts();
+        QA.refreshAllDiagnostics(true);
+        const fin = trace.passes[trace.passes.length - 1];
+        aiProgress.finish(`자율 3단계 수렴 완료 (${trace.elapsedSec}초)`, `LUFS ${fin.lufs} · TP ${fin.tp} dBTP · Clip ${fin.clip}`, false);
+        QA.showToast(`✦ 자율 3단계 수렴 완료 (${trace.elapsedSec}초) · LUFS ${fin.lufs} · TP ${fin.tp} dBTP · Clip ${fin.clip}`);
+      } catch (err) {
+        aiProgress.finish('자율 3단계 실행 오류', err && err.message ? err.message : '알 수 없는 오류', true);
+      }
     };
   }
 
@@ -106,16 +210,32 @@
   async function handleV2Chat(customPrompt) {
     const inp = $('aiChatInput');
     const txt = (customPrompt !== undefined ? customPrompt : (inp ? inp.value : '')).trim();
-    if (!txt) return;
+    if (!txt || aiBusy) return;
+    if (!engine.tracks.length) { QA.showToast('먼저 음원(+ 음원)이나 가상악기를 추가해 주세요.'); return; }
     if (inp && customPrompt === undefined) inp.value = '';
 
-    const entry = await aiV2.executeCompoundCommand(txt);
+    const sendBtn = $('btnAiSend');
+    aiProgress.start('AI 코파일럿 명령 실행 중...', '', txt);
+    if (sendBtn) sendBtn.textContent = '...';
+
+    let entry = null;
+    try {
+      entry = await aiV2.executeCompoundCommand(txt, (ev) => {
+        aiProgress.update(ev.pct, ev.stage, ev.step, ev.detail);
+        if (sendBtn) sendBtn.textContent = `${Math.round(ev.pct)}%`;
+      });
+    } catch (err) {
+      aiProgress.finish('AI 명령 실행 오류', err && err.message ? err.message : '오류 발생', true);
+      return;
+    }
+
     QA.renderTrackHeaders();
     QA.renderMixer();
     QA.renderInserts();
-    QA.refreshAllDiagnostics();
+    QA.refreshAllDiagnostics(true);
     renderSectionPills();
     drawPitchCurve();
+    aiProgress.finish('AI 명령 실행 · 검증 완료', entry && entry.after ? `LUFS ${entry.after.integrated_lufs} · TP ${entry.after.true_peak_dbtp} dBTP` : '응답 완료', false);
 
     const log = $('aiChatLog');
     if (log) {
@@ -276,6 +396,6 @@
     b.addEventListener('click', () => setTimeout(drawPitchCurve, 30));
   });
 
-  window.MS_AI_V2_UI = { aiV2, renderSectionPills, drawPitchCurve, handleV2Chat };
+  window.MS_AI_V2_UI = { aiV2, aiProgress, renderSectionPills, drawPitchCurve, handleV2Chat };
   renderSectionPills();
 })();
