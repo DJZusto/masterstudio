@@ -786,17 +786,6 @@
     requestAnimationFrame(draw3DOverlay);
   })();
 
-  // Global Additional Shortcuts: Cmd+B Bounce, Cmd+C/X/V/D Clip Edit
-  window.addEventListener('keydown', (e) => {
-    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
-    const mod = e.metaKey || e.ctrlKey;
-    if (mod && e.key.toLowerCase() === 'b') { e.preventDefault(); openBounce(); }
-    else if (mod && e.key.toLowerCase() === 'c') { if (engine.copySelectedClip()) QA.showToast('클립 복사됨 (⌘C)'); }
-    else if (mod && e.key.toLowerCase() === 'x') { if (engine.cutSelectedClip()) QA.showToast('클립 잘라내기 (⌘X)'); }
-    else if (mod && e.key.toLowerCase() === 'v') { if (engine.pasteClipAtPlayhead()) QA.showToast('클립 붙여넣기 (⌘V)'); }
-    else if (mod && e.key.toLowerCase() === 'd') { e.preventDefault(); if (engine.duplicateSelectedClip()) QA.showToast('바로 뒤 클립 복제 (⌘D)'); }
-  });
-
   // Refresh EQ/Piano Roll when switching bottom tabs
   document.querySelectorAll('[data-btab]').forEach((b) => {
     b.addEventListener('click', () => {

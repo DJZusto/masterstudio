@@ -1014,20 +1014,10 @@
     }
   };
 
-  // Tool Hotkeys: V (Move), R (Range), C (Razor), P (Gain Pen)
-  window.addEventListener('keydown', (e) => {
-    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const k = e.key.toLowerCase();
-    if (k === 'v') setTool('select');
-    else if (k === 'r') setTool('range');
-    else if (k === 'c') setTool('razor');
-    else if (k === 'p') setTool('gain');
-  });
-
   window.MS_MICRO_EDIT = {
     state: me,
     setTool,
+    hitTest: hitTestTimeline,
     drawFrame: drawTimelineFrame,
     drawMicroScope,
   };

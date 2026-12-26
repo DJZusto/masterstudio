@@ -1605,24 +1605,73 @@ body[data-mode="guide"] .guide-strip { display: flex; }
 
 .ctx-menu {
   position: fixed;
-  min-width: 196px;
-  background: #282a30;
-  border: 1px solid #454952;
+  min-width: 228px;
+  max-width: 280px;
+  background: #24262b;
+  border: 1px solid #484c57;
   border-radius: 6px;
   padding: 4px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
   display: none;
   flex-direction: column;
-  gap: 2px;
-  z-index: 100;
+  gap: 1px;
+  z-index: 110;
 }
 .ctx-menu.open { display: flex; }
+.ctx-menu .ctx-hdr {
+  font-size: 9px; font-weight: 700; letter-spacing: 0.08em;
+  color: #77808f; padding: 4px 8px 3px; text-transform: uppercase;
+}
+.ctx-menu .ctx-sep { height: 1px; background: rgba(255, 255, 255, 0.08); margin: 3px 4px; }
 .ctx-menu button {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
   text-align: left; border: none; background: transparent;
-  color: var(--tx-1); font-size: 11px; padding: 5px 8px;
+  color: #e4e8f0; font-size: 11px; padding: 5px 8px;
   border-radius: 4px; cursor: pointer;
 }
-.ctx-menu button:hover { background: var(--accent); color: #ffffff; }
+.ctx-menu button:hover:not(:disabled) { background: var(--accent); color: #ffffff; }
+.ctx-menu button:hover:not(:disabled) kbd { color: #e0ecff; border-color: rgba(255,255,255,0.28); }
+.ctx-menu button:disabled { opacity: 0.38; cursor: not-allowed; }
+.ctx-menu button.danger { color: #f87171; }
+.ctx-menu button.danger:hover { background: #dc2626; color: #ffffff; }
+.ctx-menu button kbd {
+  font-family: var(--font-mono); font-size: 9.5px; color: #8c95a6;
+  padding: 1px 4px; border-radius: 3px; background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.08); white-space: nowrap; flex-shrink: 0;
+}
+.ctx-swatches {
+  display: flex; align-items: center; gap: 6px; padding: 4px 8px;
+}
+.ctx-sw-dot {
+  width: 16px !important; height: 16px !important; padding: 0 !important;
+  border-radius: 50% !important; border: 1.5px solid rgba(0,0,0,0.6) !important;
+  flex-shrink: 0;
+}
+.ctx-sw-dot.on { box-shadow: 0 0 0 2px #ffffff; }
+
+/* Keyboard Shortcuts & Custom Keybinding Modal */
+.km-section { display: flex; flex-direction: column; gap: 6px; }
+.km-cat {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+  color: var(--accent-hi); text-transform: uppercase;
+  padding-bottom: 3px; border-bottom: 1px solid var(--line-1);
+}
+.km-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 12px; }
+.km-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 4px 7px; border-radius: 4px; background: #1e2025;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.km-row.capturing { border-color: var(--accent-hi); background: rgba(59, 118, 196, 0.18); }
+.km-lbl { font-size: 10.5px; color: #dce1ea; }
+.km-key-btn {
+  font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+  padding: 2px 7px; border-radius: 3.5px; min-width: 44px; text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #2b2e36; color: #e2e8f0; cursor: pointer; white-space: nowrap;
+}
+.km-key-btn:hover { border-color: var(--accent-hi); color: #ffffff; }
+.km-key-btn.custom { border-color: rgba(234, 179, 8, 0.6); color: #fde047; }
 
 .toast {
   position: fixed;

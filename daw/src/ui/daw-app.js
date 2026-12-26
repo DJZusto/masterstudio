@@ -469,12 +469,6 @@
         updateGuideStrip();
         if (window.MS_PRO_UI) window.MS_PRO_UI.onTrackSelected();
       });
-      row.addEventListener('contextmenu', (ev) => {
-        ev.preventDefault();
-        engine.selectedTrackId = t.id;
-        renderTrackHeaders();
-        if (window.MS_PRO_UI) window.MS_PRO_UI.openTrackContextMenu(t.id, ev.clientX, ev.clientY);
-      });
 
       const bar = document.createElement('div');
       bar.className = 'trk-color';
@@ -2260,6 +2254,8 @@
       };
       $('masterHandoffPopover').onclick = (e) => e.stopPropagation();
     }
+    // Expose sendMixToMastering for daw-shortcuts.js
+    window.MS_DAW_SEND_MASTER = sendMixToMastering;
     if ($('btnSendProMaster')) $('btnSendProMaster').onclick = () => sendMixToMastering('master');
     if ($('btnSendQuickMaster')) $('btnSendQuickMaster').onclick = () => sendMixToMastering('quick');
 
@@ -2559,29 +2555,6 @@
       renderSimpleDials(); renderInserts(); refreshAllDiagnostics();
       showToast('✦ 5단계 자동 세팅 및 LUFS 매칭 완료!');
     };
-
-    // Global Pro DAW Keyboard Shortcuts
-    window.addEventListener('keydown', (e) => {
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
-      const mod = e.metaKey || e.ctrlKey;
-      if (mod && e.key.toLowerCase() === 'r') { e.preventDefault(); openReportModal(); return; }
-      if (mod && e.key.toLowerCase() === 'z') {
-        e.preventDefault();
-        if (e.shiftKey) $('btnRedo').click();
-        else $('btnUndo').click();
-        return;
-      }
-      if (mod && e.key.toLowerCase() === 'l') { e.preventDefault(); $('btnLinkSel').click(); return; }
-      if (e.code === 'Space') { e.preventDefault(); $('btnPlay').click(); }
-      else if (e.key.toLowerCase() === 'i') toggleInspector();
-      else if (e.key.toLowerCase() === 'm') toggleBottom();
-      else if (e.key.toLowerCase() === 'a') toggleRight();
-      else if (e.key.toLowerCase() === 'l') $('btnLoop').click();
-      else if (e.key.toLowerCase() === 'k') $('btnMetro').click();
-      else if (e.key.toLowerCase() === 'g') { if ($('btnSnapGrid')) $('btnSnapGrid').click(); else if (window.MS_PRO_UI) window.MS_PRO_UI.cycleSnap(); }
-      else if (e.key.toLowerCase() === 's' || e.key.toLowerCase() === 'b') $('btnSplitClip').click();
-      else if (e.key.toLowerCase() === 'z' && !mod) { if ($('btnFitAll')) $('btnFitAll').click(); }
-    });
   }
 
   // Expose safe QA & Companion Module Hooks
@@ -2590,14 +2563,18 @@
     ai,
     ui,
     setMode,
+    toggleInspector,
     toggleBottom,
     toggleRight,
     refreshAllDiagnostics,
     buildWaveCache,
     renderTrackHeaders,
+    renderInspector,
     renderMixer,
     renderInserts,
     updateGuideStrip,
+    analyzeSingleTrack,
+    sendMixToMastering: (h) => window.MS_DAW_SEND_MASTER && window.MS_DAW_SEND_MASTER(h),
     showToast,
     downloadBlob,
     createKnob,
