@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#232428">
   <title>MASTER STUDIO — KRONIX AI DAW</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="src/ui/daw.css?v=6">
+  <link rel="stylesheet" href="src/ui/daw.css?v=7">
 </head>
 <body data-mode="pro" data-scale="100" data-lang="ko" data-theme="obsidian">
   <div id="dawRoot">
@@ -26,7 +26,10 @@
             <svg class="ico" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5"/><line x1="10.5" y1="2" x2="10.5" y2="14"/></svg>
           </button>
         </div>
-        <a href="../" class="ms-brand" title="MASTER STUDIO 메인 홈으로 돌아가기"><span class="dot"></span>KRONIX <em>DAW</em></a>
+        <button type="button" class="ms-brand" id="btnStudioNav" aria-haspopup="menu" aria-expanded="false" title="MASTER STUDIO 다른 스튜디오 페이지로 이동">
+          <span class="dot"></span>KRONIX <em>DAW</em>
+          <svg class="ico" viewBox="0 0 16 16" style="width:11px;height:11px;opacity:.72;margin-left:1px;"><path d="M4.5 6.5L8 10l3.5-3.5"/></svg>
+        </button>
         <div class="mode-seg" role="tablist" aria-label="UI 모드 전환">
           <button type="button" data-set-mode="simple" data-i18n="mode_simple">심플</button>
           <button type="button" data-set-mode="guide" data-i18n="mode_guide">가이드</button>
@@ -78,6 +81,24 @@
         </button>
       </div>
     </header>
+
+    <!-- Studio Page Switcher Menu (Navigate to all MASTER STUDIO rooms cleanly) -->
+    <nav class="studio-nav-popover" id="studioNavPopover" role="menu" aria-label="MASTER STUDIO 페이지 이동">
+      <div class="nav-sec-hdr">MASTER STUDIO · WORKROOMS</div>
+      <a href="../#intro" role="menuitem"><span>소개 (홈)</span><small>HOME</small></a>
+      <a href="../#quick" role="menuitem"><span>퀵 마스터</span><small>MS-9000 MINI</small></a>
+      <a href="../#master" role="menuitem"><span>프로 마스터링</span><small>MS-9000</small></a>
+      <a href="../lab/" role="menuitem"><span>음원 복원 연구실</span><small class="nav-tag">BETA</small></a>
+      <a href="./" role="menuitem" class="current" aria-current="page"><span>KRONIX AI DAW</span><small class="nav-tag on">현재</small></a>
+      <a href="../#stems" role="menuitem"><span>MIXBOX</span><small>XDJ-MX4</small></a>
+      <a href="../#analyze" role="menuitem"><span>곡 분석</span><small>SA-7</small></a>
+      <a href="../#tools" role="menuitem"><span>오디오 도구</span><small>TE-4</small></a>
+      <a href="../#lyric" role="menuitem"><span>리릭비디오</span><small>MV-1</small></a>
+      <div class="nav-sec-hdr" style="margin-top:4px;border-top:1px solid var(--line-1);padding-top:6px;">COMMUNITY &amp; SUPPORT</div>
+      <a href="../#board-community" role="menuitem"><span>커뮤니티 · 소식</span><small>BOARD</small></a>
+      <a href="../#board-supporters" role="menuitem"><span>★ 후원자 명판</span><small class="nav-tag gold">8명</small></a>
+      <a href="../#help" role="menuitem"><span>도움말</span><small>HELP</small></a>
+    </nav>
 
     <!-- Studio Preferences Popover -->
     <div class="settings-popover" id="studioPrefsPopover" role="dialog" aria-label="스튜디오 환경 설정">
@@ -808,16 +829,16 @@
   <div class="toast" id="toast"></div>
 
   <!-- SCRIPTS (Strict Layer Separation: Audio/Metrics -> Instruments -> Pitch -> Knowledge -> AI -> UI) -->
-  <script src="src/audio/metrics-core.js?v=6"></script>
-  <script src="src/audio/dsp-engine.js?v=6"></script>
-  <script src="src/audio/instruments.js?v=6"></script>
-  <script src="src/audio/pitch-lyric-engine.js?v=6"></script>
-  <script src="knowledge/knowledge-bundle.js?v=6"></script>
-  <script src="src/ai/inference-engine.js?v=6"></script>
-  <script src="src/ai/ai-engine-v2.js?v=6"></script>
-  <script src="src/ui/daw-app.js?v=6"></script>
-  <script src="src/ui/daw-pro-modules.js?v=6"></script>
-  <script src="src/ui/daw-micro-edit.js?v=6"></script>
-  <script src="src/ui/daw-ai-v2-ui.js?v=6"></script>
+  <script src="src/audio/metrics-core.js?v=7"></script>
+  <script src="src/audio/dsp-engine.js?v=7"></script>
+  <script src="src/audio/instruments.js?v=7"></script>
+  <script src="src/audio/pitch-lyric-engine.js?v=7"></script>
+  <script src="knowledge/knowledge-bundle.js?v=7"></script>
+  <script src="src/ai/inference-engine.js?v=7"></script>
+  <script src="src/ai/ai-engine-v2.js?v=7"></script>
+  <script src="src/ui/daw-app.js?v=7"></script>
+  <script src="src/ui/daw-pro-modules.js?v=7"></script>
+  <script src="src/ui/daw-micro-edit.js?v=7"></script>
+  <script src="src/ui/daw-ai-v2-ui.js?v=7"></script>
 </body>
 </html>

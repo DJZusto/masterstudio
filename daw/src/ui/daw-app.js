@@ -2164,15 +2164,37 @@
     $('btnToggleRight').onclick = () => toggleRight();
     $('btnCollapseRight').onclick = () => toggleRight(false);
 
-    // Studio Preferences Popover & Track Height Controls
+    // Studio Page Switcher Menu & Preferences Popover
+    if ($('btnStudioNav') && $('studioNavPopover')) {
+      $('btnStudioNav').onclick = (e) => {
+        e.stopPropagation();
+        $('studioPrefsPopover')?.classList.remove('open');
+        const open = $('studioNavPopover').classList.toggle('open');
+        $('btnStudioNav').setAttribute('aria-expanded', String(open));
+      };
+      $('studioNavPopover').onclick = (e) => e.stopPropagation();
+    }
     if ($('btnStudioPrefs') && $('studioPrefsPopover')) {
       $('btnStudioPrefs').onclick = (e) => {
         e.stopPropagation();
+        $('studioNavPopover')?.classList.remove('open');
+        $('btnStudioNav')?.setAttribute('aria-expanded', 'false');
         $('studioPrefsPopover').classList.toggle('open');
       };
       $('studioPrefsPopover').onclick = (e) => e.stopPropagation();
-      window.addEventListener('click', () => $('studioPrefsPopover')?.classList.remove('open'));
     }
+    window.addEventListener('click', () => {
+      $('studioPrefsPopover')?.classList.remove('open');
+      $('studioNavPopover')?.classList.remove('open');
+      $('btnStudioNav')?.setAttribute('aria-expanded', 'false');
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        $('studioPrefsPopover')?.classList.remove('open');
+        $('studioNavPopover')?.classList.remove('open');
+        $('btnStudioNav')?.setAttribute('aria-expanded', 'false');
+      }
+    });
     if ($('btnTrkHPlus')) $('btnTrkHPlus').onclick = () => { ui.manualTrackHeight = true; ui.trackHeight = Math.min(168, ui.trackHeight + 10); renderTrackHeaders(); };
     if ($('btnTrkHMinus')) $('btnTrkHMinus').onclick = () => { ui.manualTrackHeight = true; ui.trackHeight = Math.max(58, ui.trackHeight - 10); renderTrackHeaders(); };
 
