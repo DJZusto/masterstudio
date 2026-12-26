@@ -1,0 +1,9 @@
+{
+  "name": "MASTER STUDIO — KRONIX AI DAW",
+  "short_name": "MS AI DAW",
+  "description": "100dvh Pro Studio AI DAW with ITU-R BS.1770 Ear Telemetry, 17-Domain Knowledge Engine, and Reversible Mixing",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d0f13",
+  "theme_color": "#0d0f13"
+}

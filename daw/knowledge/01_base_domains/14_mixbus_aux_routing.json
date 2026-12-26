@@ -1,0 +1,33 @@
+{
+  "domain_id": "14_mixbus_aux_routing",
+  "title_ko": "MixBus · AUX 센드 라우팅 아키텍처",
+  "title_en": "MixBus Grouping, AUX Sends & Stem Integrity",
+  "standard_ref": "Parallel Bus Architecture & Null-Test Stem Parity",
+  "principles_ko": [
+    "드럼/베이스/보컬/반주를 그룹 버스(MixBus)로 묶고, 리버브/딜레이는 인서트가 아닌 AUX 센드로 공유해야 통일된 공간과 CPU 효율을 얻습니다.",
+    "스템 익스포트 시 버스+마스터 프로세싱을 반영한 일관된 게인 구조로 합산 100% 일치를 지향합니다."
+  ],
+  "rules": [
+    {
+      "id": "BUS_01_GLUE_READY",
+      "metric": "integrated_lufs",
+      "condition": {
+        "op": "<",
+        "value": -15.0
+      },
+      "severity": "low",
+      "symptom_ko": "MixBus 결속 및 마스터 헤드룸 최적화 여지",
+      "cause_ko": "버스 단위 가벼운 결속을 적용하면 개별 트랙이 한 공간에 자연스럽게 붙습니다.",
+      "prescription": {
+        "plugin": "MS MixBus Glue",
+        "params": {
+          "thresholdDb": -18,
+          "ratio": 1.8,
+          "attackMs": 30,
+          "releaseMs": 100
+        }
+      },
+      "rationale_ko": "30 ms 느린 어택과 1.8:1 약한 비율로 MixBus 전체의 응집력을 자연스럽게 높입니다."
+    }
+  ]
+}

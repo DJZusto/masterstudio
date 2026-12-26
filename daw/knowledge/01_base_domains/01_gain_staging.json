@@ -1,0 +1,68 @@
+{
+  "domain_id": "01_gain_staging",
+  "title_ko": "게인 스테이징 · 헤드룸 관리",
+  "title_en": "Gain Staging & Headroom Management",
+  "standard_ref": "AES17 / EBU R68 (-18 dBFS nominal alignment, -6 to -3 dBFS mix bus peak headroom)",
+  "principles_ko": [
+    "채널 페이더는 0 dB 부근의 최대 분해능 구간에서 운용하고, 레벨 편차는 입력 트림(Clip/Pre-Gain)으로 먼저 정리합니다.",
+    "마스터 버스 입력 피크는 -6 ~ -3 dBFS 헤드룸을 유지해야 리미터와 버스 컴프레서가 투명하게 작동합니다."
+  ],
+  "rules": [
+    {
+      "id": "GS_01_HOT_BUS",
+      "metric": "true_peak_dbtp",
+      "condition": {
+        "op": ">",
+        "value": -1.5
+      },
+      "severity": "high",
+      "symptom_ko": "마스터 버스 헤드룸 부족 (True Peak > -1.5 dBTP)",
+      "cause_ko": "개별 채널 합산 레벨이 너무 높아 마스터 출력단에 포화·클리핑 위험이 발생했습니다.",
+      "prescription": {
+        "plugin": "MS Trim & Safety",
+        "params": {
+          "trimDb": -3.0,
+          "ceilingDbtp": -1.0
+        }
+      },
+      "rationale_ko": "마스터 트림을 -3 dB 낮추고 -1.0 dBTP 천장을 걸어 동적 여유와 스트리밍 안전 마진을 확보합니다."
+    },
+    {
+      "id": "GS_02_CLIPPING_DETECTED",
+      "metric": "clipping_count",
+      "condition": {
+        "op": ">",
+        "value": 0
+      },
+      "severity": "critical",
+      "symptom_ko": "디지털 클리핑 샘플 검출",
+      "cause_ko": "0 dBFS를 초과한 파형 절단으로 비선형 거침과 고역 왜곡이 발생하고 있습니다.",
+      "prescription": {
+        "plugin": "MS Trim & Safety",
+        "params": {
+          "trimDb": -4.0,
+          "ceilingDbtp": -1.0
+        }
+      },
+      "rationale_ko": "즉시 입력 게인을 -4 dB 확보하고 4x 오버샘플 True Peak 리미터로 클리핑 0건을 복원합니다."
+    },
+    {
+      "id": "GS_03_LOW_NOMINAL",
+      "metric": "integrated_lufs",
+      "condition": {
+        "op": "<",
+        "value": -24.0
+      },
+      "severity": "medium",
+      "symptom_ko": "믹스 전체 평균 음량이 지나치게 낮음 (< -24 LUFS)",
+      "cause_ko": "트랙 입력 게인이 과도하게 낮아 노이즈 플로어 대비 S/N 여유가 줄고 다이내믹스 체감이 약합니다.",
+      "prescription": {
+        "plugin": "MS Trim & Safety",
+        "params": {
+          "trimDb": 4.0
+        }
+      },
+      "rationale_ko": "클립/입력 게인을 +4 dB 끌어올려 아날로그 새츄레이션과 컴프레서 임계값이 자연스럽게 동작하도록 맞춥니다."
+    }
+  ]
+}

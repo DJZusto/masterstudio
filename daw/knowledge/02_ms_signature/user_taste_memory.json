@@ -1,0 +1,20 @@
+{
+  "priority": 95,
+  "storage_key": "ms_daw_user_taste_v1",
+  "tracked_dimensions": [
+    "brightness_bias",
+    "low_end_weight",
+    "compression_density",
+    "stereo_width_pref",
+    "sat_warmth"
+  ],
+  "learning_rule": {
+    "accept_step": 0.12,
+    "reject_step": -0.18,
+    "clamp_range": [
+      -1.0,
+      1.0
+    ]
+  },
+  "description_ko": "사용자가 AI 제안을 수락하거나 거절한 패턴을 기기 로컬에만 안전하게 학습해 다음 처방의 밝기·저역·압축 강도를 개인화합니다."
+}

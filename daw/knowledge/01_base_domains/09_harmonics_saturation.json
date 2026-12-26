@@ -1,0 +1,32 @@
+{
+  "domain_id": "09_harmonics_saturation",
+  "title_ko": "배음 · 아날로그 새츄레이션",
+  "title_en": "Harmonic Excitation & Analog Saturation",
+  "standard_ref": "Even-Order (Tube/Class-A H2) vs Odd-Order (Tape/Transformer H3) Nonlinear Waveshaping & Oversampling",
+  "principles_ko": [
+    "짝수 배음(Tube)은 보컬·어쿠스틱에 따뜻한 풍성함을, 홀수 배음(Tape)은 드럼·마스터 버스에 단단한 응집력과 피크 라운딩을 더합니다.",
+    "저역(120 Hz 이하)에 강한 새츄레이션을 직접 걸면 상호변조 왜곡(IMD)이 생기므로 전단 HPF 보호 또는 저역 우회가 필수입니다."
+  ],
+  "rules": [
+    {
+      "id": "SAT_01_STERILE_DIGITAL",
+      "metric": "crest_factor_db",
+      "condition": {
+        "op": ">",
+        "value": 13.5
+      },
+      "severity": "low",
+      "symptom_ko": "디지털적으로 건조하고 피크가 딱딱한 질감",
+      "cause_ko": "배음 밀도가 부족해 작은 스피커에서 존재감과 따뜻함이 약하게 느껴집니다.",
+      "prescription": {
+        "plugin": "MS Analog SAT",
+        "params": {
+          "drive": 0.22,
+          "mode": "tape",
+          "mix": 0.35
+        }
+      },
+      "rationale_ko": "병렬 35% 테이프 새츄레이션으로 피크를 부드럽게 다듬고 자연스러운 아날로그 밀도를 보강합니다."
+    }
+  ]
+}

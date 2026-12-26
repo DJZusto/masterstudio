@@ -1,0 +1,62 @@
+{
+  "domain_id": "16_ai_audio_restoration",
+  "title_ko": "AI 생성 음원 전용 딥 클리너 · 복원",
+  "title_en": "AI-Generated Audio Artifact Diagnostics & Rescue",
+  "standard_ref": "Phase Decorrelation Detection, High-Frequency Metallic Shimmer Suppression & Dynamic Energy Recovery",
+  "principles_ko": [
+    "AI 생성 음원은 신경망 보코더 특성상 6~15 kHz 금속성 쉬머(Shimmer), 저역 위상 붕괴(Correlation < 0.2), 코러스 에너지 낙차 저하가 빈번히 발생합니다.",
+    "과도한 전역 EQ 대신 저역 모노 복원 + 6~14 kHz 협대역 쉬머 억제 + 2차 배음 온기 보강을 조합해 자연스러운 스튜디오 질감으로 구원합니다."
+  ],
+  "rules": [
+    {
+      "id": "AI_01_SHIMMER_DETECTED",
+      "metric": "hf_shimmer_crest_db",
+      "condition": {
+        "op": ">",
+        "value": 14.0
+      },
+      "severity": "high",
+      "symptom_ko": "AI 음원 특유의 고역 금속성 쉬머 아티팩트 감지 (HF Shimmer Crest > 14 dB)",
+      "cause_ko": "6-15 kHz 구간에 신경망 합성 특유의 날카로운 스펙트럼 피크와 지글거림이 존재합니다.",
+      "prescription": {
+        "plugin": "MS AI Deep Cleaner",
+        "params": {
+          "eq": [
+            {
+              "type": "peaking",
+              "freq": 6800,
+              "q": 2.4,
+              "gainDb": -3.2
+            },
+            {
+              "type": "peaking",
+              "freq": 12200,
+              "q": 2.2,
+              "gainDb": -2.8
+            }
+          ],
+          "warmSat": 0.18
+        }
+      },
+      "rationale_ko": "6.8 kHz 및 12.2 kHz 금속성 쉬머 피크를 정밀 감쇄하고 미세한 아날로그 온기를 더해 자연스러운 고역을 복원합니다."
+    },
+    {
+      "id": "AI_02_PHASE_RESCUE",
+      "metric": "low_end_phase_correlation",
+      "condition": {
+        "op": "<",
+        "value": 0.4
+      },
+      "severity": "critical",
+      "symptom_ko": "AI 음원 저역 위상 불안정 (< 0.4)",
+      "cause_ko": "스테레오 합성 과정에서 저역 좌우 위상이 어긋나 펀치가 빠지고 흐릿해졌습니다.",
+      "prescription": {
+        "plugin": "MS AI Deep Cleaner",
+        "params": {
+          "monoBelowHz": 125
+        }
+      },
+      "rationale_ko": "125 Hz 이하 저역 위상을 단일 중심으로 정렬해 킥과 베이스의 탄탄한 타격감을 되살립니다."
+    }
+  ]
+}

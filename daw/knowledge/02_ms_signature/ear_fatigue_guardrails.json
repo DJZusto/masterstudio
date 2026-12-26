@@ -1,0 +1,11 @@
+{
+  "priority": 100,
+  "harsh_band_hz": [
+    4000,
+    8000
+  ],
+  "max_boost_in_harsh_band_db": 1.2,
+  "air_open_start_hz": 10500,
+  "max_air_boost_db": 2.5,
+  "rule_ko": "귀 피로도가 높은 4~8 kHz 대역의 과도한 부스트(+1.2 dB 초과)를 자동 차단하고, 밝기가 필요할 때는 10.5 kHz 이상 에어 쉘프로 매끄럽게 개방합니다."
+}

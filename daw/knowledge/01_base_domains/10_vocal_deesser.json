@@ -1,0 +1,37 @@
+{
+  "domain_id": "10_vocal_deesser",
+  "title_ko": "보컬 프로세싱 · 디에서",
+  "title_en": "Lead Vocal Clarity, Body & De-Essing",
+  "standard_ref": "Speech Intelligibility Index (ANSI S3.5: 1.5-4 kHz) & Sibilance Band (5-9 kHz)",
+  "principles_ko": [
+    "보컬은 80~100 Hz HPF로 팝 노이즈를 제거하고, 200~350 Hz 탁함을 살짝 정리한 뒤 2.5~3.5 kHz 명료도와 10 kHz+ 에어감을 조화시킵니다.",
+    "디에서는 5.5~8.5 kHz 협대역만 조건부로 눌러 자음 명료도를 해치지 않아야 합니다."
+  ],
+  "rules": [
+    {
+      "id": "VOX_01_SIBILANCE_HIGH",
+      "metric": "band_diff_sibilance_vs_presence",
+      "condition": {
+        "op": ">",
+        "value": 3.5
+      },
+      "severity": "high",
+      "symptom_ko": "보컬 치찰음('ㅅ/ㅊ/ㅈ') 과다 자극",
+      "cause_ko": "5.5-8 kHz 대역이 보컬 중심 대역보다 과도하게 튀어 귀가 따갑습니다.",
+      "prescription": {
+        "plugin": "MS Precision De-Esser",
+        "params": {
+          "eq": [
+            {
+              "type": "peaking",
+              "freq": 6600,
+              "q": 2.4,
+              "gainDb": -3.5
+            }
+          ]
+        }
+      },
+      "rationale_ko": "6.6 kHz 협대역 디에싱으로 보컬 밝기는 유지하면서 따가운 치찰음만 정교하게 완화합니다."
+    }
+  ]
+}

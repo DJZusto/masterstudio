@@ -1,0 +1,49 @@
+{
+  "domain_id": "06_phase_mono_compat",
+  "title_ko": "위상 · 모노 호환성",
+  "title_en": "Phase Correlation & Mono Compatibility",
+  "standard_ref": "AES TD1008 / ITU-R BS.1770 Inter-Channel Correlation & Broadcast Mono Fold-Down",
+  "principles_ko": [
+    "전체 위상 상관계수 +0.3 이상, 저역(<120 Hz) 위상 상관계수 +0.85 이상을 유지해야 클럽·모바일 스피커에서 소리가 사라지지 않습니다.",
+    "모노 합산 손실이 -3 dB를 초과하면 사이드 에너지 과다 또는 좌우 역위상 점검이 필수입니다."
+  ],
+  "rules": [
+    {
+      "id": "PH_01_LOW_PHASE_COLLAPSE",
+      "metric": "low_end_phase_correlation",
+      "condition": {
+        "op": "<",
+        "value": 0.65
+      },
+      "severity": "critical",
+      "symptom_ko": "저역(<120 Hz) 위상 붕괴 위험 (Low Phase < +0.65)",
+      "cause_ko": "서브/베이스의 좌우 위상 차이로 모노 재생 시 저역이 크게 상쇄되고 펀치가 사라집니다.",
+      "prescription": {
+        "plugin": "MS Low-End Mono Maker",
+        "params": {
+          "monoBelowHz": 120
+        }
+      },
+      "rationale_ko": "120 Hz 이하 저역만 정밀 모노화해 클럽·폰 스피커에서도 단단한 저역 중심을 확보합니다."
+    },
+    {
+      "id": "PH_02_FULL_PHASE_NEG",
+      "metric": "phase_correlation",
+      "condition": {
+        "op": "<",
+        "value": 0.2
+      },
+      "severity": "critical",
+      "symptom_ko": "전대역 위상 상쇄 경고 (Phase Correlation < +0.2)",
+      "cause_ko": "과도한 스테레오 와이드너 또는 좌우 역위상 소스로 인해 모노 호환성이 무너졌습니다.",
+      "prescription": {
+        "plugin": "MS Stereo Field Safe",
+        "params": {
+          "monoBelowHz": 140,
+          "stereoWidth": 0.85
+        }
+      },
+      "rationale_ko": "저역 모노화(140 Hz)와 사이드 에너지 15% 정돈으로 공간감을 지키면서 위상 안정성을 회복합니다."
+    }
+  ]
+}

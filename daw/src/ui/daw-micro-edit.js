@@ -1,0 +1,900 @@
+/**
+ * MASTER STUDIO Next-Gen AI DAW — Precision Waveform Zoom & Micro-Editing Engine
+ * Capabilities:
+ *   - Adaptive Multi-Resolution Waveform Zoom: 20 px/sec -> 8,000 px/sec (12,500% sample-level)
+ *   - Direct PCM Stereo L/R Rendering (> 300 px/sec) & Connected Sample Dots (> 2,800 px/sec)
+ *   - Waveform Vertical Amplitude Zoom (x1 / x2 / x4 without altering audio)
+ *   - Interactive Overview Minimap Scrollbar
+ *   - 4 Direct Manipulation Tools: Move/Trim/Fade (V), Range Select (R), Razor Split (C), Gain Pen (P)
+ *   - Zero-Crossing Snap (ZC) + Auto 5ms De-Click Split + Auto Equal-Power Overlap Crossfade (X)
+ *   - Multi-Point Clip Gain Envelope Automation (±24 dB, real-time per-pixel waveform scaling)
+ *   - Dedicated Magnified Stereo L/R Precision Editor Tab (#btab-microedit)
+ */
+(function () {
+  'use strict';
+
+  const QA = window.MS_DAW_QA;
+  if (!QA) return;
+  const { engine, ui } = QA;
+  const $ = (id) => document.getElementById(id);
+
+  const me = {
+    tool: 'select',      // select | range | razor | gain
+    zeroCross: true,
+    waveAmp: 1.0,        // 1, 2, 4 visual vertical zoom
+    selRange: null,      // { trackId, start, end }
+    hoverX: -1,
+    hoverY: -1,
+    hoverSec: 0,
+    microPxPerSec: 256,  // Magnified bottom scope zoom (up to 12,000 px/sec!)
+    microScrollSec: 0,
+    drag: null,
+  };
+
+  function getSnapStepSec() {
+    const val = $('selSnapGrid') ? $('selSnapGrid').value : '8';
+    if (val === 'off') return 0;
+    if (val === '10ms') return 0.01;
+    const div = parseInt(val, 10) || 8;
+    const beatSec = 60 / engine.bpm;
+    return beatSec / (div / 4);
+  }
+
+  function snapSec(sec) {
+    const step = getSnapStepSec();
+    if (!step) return Math.max(0, sec);
+    return Math.max(0, Math.round(sec / step) * step);
+  }
+
+  function setTool(t) {
+    me.tool = t;
+    document.querySelectorAll('#tlToolSeg button').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tool === t);
+    });
+    const c = $('timelineCanvas');
+    if (c) {
+      c.style.cursor = t === 'razor' ? 'col-resize' : (t === 'gain' ? 'ns-resize' : (t === 'range' ? 'text' : 'default'));
+    }
+    updateHud();
+  }
+
+  function updateHud() {
+    const hud = $('microHud');
+    const names = { select: '이동(V)', range: '구간(R)', razor: '가위(C)', gain: '게인펜(P)' };
+    const rngTxt = me.selRange
+      ? ` · 선택 Δ${((me.selRange.end - me.selRange.start) * 1000).toFixed(1)}ms`
+      : '';
+    if (hud) {
+      hud.textContent = `도구: ${names[me.tool]} · ${me.hoverSec.toFixed(3)}s${rngTxt} · ZC ${me.zeroCross ? 'ON' : 'OFF'}`;
+    }
+    const hasRng = !!(me.selRange && me.selRange.end - me.selRange.start > 0.005);
+    if ($('btnRangeSilence')) $('btnRangeSilence').disabled = !hasRng;
+    if ($('btnRangeZoom')) $('btnRangeZoom').disabled = !hasRng;
+    if ($('btnMiSilence')) $('btnMiSilence').disabled = !hasRng;
+    if ($('btnMiIsolate')) $('btnMiIsolate').disabled = !hasRng;
+  }
+
+  function updateMicroInspector() {
+    const t = engine.getTrack(engine.selectedTrackId);
+    if (!t) return;
+    const c = t.clips[0];
+    const xfs = engine.getTrackCrossfades(t);
+    if ($('microTrackTitle')) $('microTrackTitle').textContent = t.name + (t.frozen ? ' [❄]' : '');
+    if ($('microClipCount')) $('microClipCount').textContent = `${t.clips.length} 클립 · XF ${xfs.length}`;
+    if ($('miCursorMs')) $('miCursorMs').textContent = (engine.getCurrentTime() * 1000).toFixed(1) + ' ms';
+    if (c) {
+      const g = c.gainDb || 0;
+      if ($('miClipGain')) $('miClipGain').textContent = (g >= 0 ? '+' : '') + g.toFixed(1) + ' dB';
+      if ($('miFadeMs')) $('miFadeMs').textContent = `${Math.round((c.fadeIn || 0) * 1000)} / ${Math.round((c.fadeOut || 0) * 1000)} ms`;
+      if ($('btnMiPhaseInv')) $('btnMiPhaseInv').classList.toggle('active', !!c.invertPhase);
+      if ($('btnMiReverse')) $('btnMiReverse').classList.toggle('active', !!c.reversed);
+      if ($('btnMiFadeCurve')) $('btnMiFadeCurve').textContent = '커브: ' + (c.fadeCurve === 'lin' ? 'Linear' : 'S-Curve');
+    }
+  }
+
+  // =========================================================================
+  // 1. ADAPTIVE MULTI-RESOLUTION STEREO WAVEFORM RENDERER (UP TO 8,000 px/s)
+  // =========================================================================
+  function drawClipWaveform(ctx, t, c, cx, cy, cw, ch, viewStartSec, pxPerSec, splitStereo) {
+    const sr = engine.sampleRate;
+    const srcL = t.buffers[0], srcR = t.buffers[1];
+    const peaks = ui.wavePeaks.get(t.id);
+    const visX0 = Math.max(0, Math.floor(cx));
+    const visX1 = Math.min(ctx.canvas.width, Math.ceil(cx + cw));
+    const hasPts = Array.isArray(c.gainPoints) && c.gainPoints.length > 0;
+    const baseLin = window.MS_AUDIO.dbToLin(c.gainDb || 0);
+    const ampScale = me.waveAmp;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(cx, cy, cw, ch);
+    ctx.clip();
+
+    if (pxPerSec >= 2800) {
+      // ULTRA MICRO-ZOOM: Direct Connected Sample Polyline + Sample Dots!
+      const channels = splitStereo ? [srcL, srcR] : [srcL];
+      const chH = ch / channels.length;
+      for (let chIdx = 0; chIdx < channels.length; chIdx++) {
+        const buf = channels[chIdx];
+        const midY = cy + chH * (chIdx + 0.5);
+        const halfH = chH * 0.44;
+        ctx.strokeStyle = chIdx === 0 ? t.color : '#e8b856';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        let started = false;
+        const t0 = Math.max(c.start, viewStartSec);
+        const t1 = Math.min(c.start + c.duration, viewStartSec + ctx.canvas.width / pxPerSec);
+        const s0 = Math.max(0, Math.floor((c.offset + (t0 - c.start)) * sr));
+        const s1 = Math.min(buf.length - 1, Math.ceil((c.offset + (t1 - c.start)) * sr));
+        const step = Math.max(1, Math.floor((s1 - s0) / 1400));
+        for (let s = s0; s <= s1; s += step) {
+          const localSec = s / sr - c.offset;
+          const x = (c.start + localSec - viewStartSec) * pxPerSec;
+          const g = hasPts ? window.MS_AUDIO.dbToLin(engine.evalClipGainDb(c, localSec)) : baseLin;
+          const val = Math.max(-1, Math.min(1, buf[s] * g * ampScale * (c.invertPhase ? -1 : 1)));
+          const y = midY - val * halfH;
+          if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        // Zero-line hairline
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.moveTo(cx, midY); ctx.lineTo(cx + cw, midY); ctx.stroke();
+      }
+    } else if (pxPerSec >= 300 || splitStereo) {
+      // HIGH-RES DIRECT PCM MIN/MAX SCAN (Stereo L/R Split)
+      const channels = [srcL, srcR];
+      const chH = ch / 2;
+      for (let chIdx = 0; chIdx < 2; chIdx++) {
+        const buf = channels[chIdx];
+        const midY = cy + chH * (chIdx + 0.5);
+        const halfH = chH * 0.45;
+        ctx.fillStyle = chIdx === 0 ? t.color : (splitStereo ? '#e8b856' : t.color);
+        ctx.globalAlpha = t.mute ? 0.25 : (chIdx === 0 ? 0.88 : 0.68);
+        for (let px = visX0; px < visX1; px += 1) {
+          const globalSec = viewStartSec + px / pxPerSec;
+          const localSec = globalSec - c.start;
+          if (localSec < 0 || localSec > c.duration) continue;
+          const sStart = Math.max(0, Math.floor((c.offset + localSec) * sr));
+          const sEnd = Math.min(buf.length - 1, Math.max(sStart + 1, Math.floor((c.offset + localSec + 1 / pxPerSec) * sr)));
+          const stride = Math.max(1, Math.floor((sEnd - sStart) / 24));
+          let mn = 0, mx = 0;
+          for (let s = sStart; s <= sEnd; s += stride) {
+            const v = buf[s];
+            if (v < mn) mn = v;
+            if (v > mx) mx = v;
+          }
+          const g = (hasPts ? window.MS_AUDIO.dbToLin(engine.evalClipGainDb(c, localSec)) : baseLin) * ampScale;
+          const yTop = midY - Math.min(1, mx * g) * halfH;
+          const yBot = midY - Math.max(-1, mn * g) * halfH;
+          ctx.fillRect(px, yTop, 1, Math.max(1.2, yBot - yTop));
+        }
+      }
+      ctx.globalAlpha = 1;
+    } else if (peaks) {
+      // FAST OVERVIEW MIPMAP ENVELOPE (< 300 px/sec)
+      const midY = cy + ch / 2;
+      const halfH = ch * 0.46;
+      const bufDur = srcL.length / sr;
+      ctx.fillStyle = t.color;
+      ctx.globalAlpha = t.mute ? 0.28 : 0.84;
+      const drawCols = Math.max(12, Math.min(Math.floor(cw), 720));
+      const colW = cw / drawCols;
+      for (let i = 0; i < drawCols; i++) {
+        const localSec = (i / drawCols) * c.duration;
+        const frac = (c.offset + localSec) / Math.max(0.01, bufDur);
+        const bi = Math.min(peaks.length - 1, Math.max(0, Math.floor(frac * peaks.length)));
+        const g = (hasPts ? window.MS_AUDIO.dbToLin(engine.evalClipGainDb(c, localSec)) : baseLin) * ampScale;
+        const v = Math.min(halfH, peaks[bi] * g * halfH);
+        ctx.fillRect(cx + i * colW, midY - v, Math.max(1, colW), Math.max(1.5, v * 2));
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  function drawTimelineFrame() {
+    const canvas = $('timelineCanvas');
+    const wrap = $('timelineWrap');
+    if (!canvas || !wrap || ui.mode === 'simple') return;
+    const dpr = Math.min(window.devicePixelRatio || 1, ui.liteMode ? 1 : 2);
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    if (w < 10 || h < 10) return;
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    ctx.fillStyle = '#0c0e13';
+    ctx.fillRect(0, 0, w, h);
+
+    const rulerH = 22;
+    ctx.fillStyle = '#141820';
+    ctx.fillRect(0, 0, w, rulerH);
+
+    // Adaptive Time Ruler (Bars -> 0.1s -> 20ms -> 5ms)
+    const startSec = ui.scrollSec;
+    const endSec = startSec + w / ui.pxPerSec;
+    ctx.font = '10px ui-monospace, Menlo, monospace';
+    ctx.fillStyle = '#8b96a9';
+
+    if (ui.pxPerSec >= 350) {
+      const stepSec = ui.pxPerSec >= 3200 ? 0.01 : (ui.pxPerSec >= 1200 ? 0.05 : 0.2);
+      const firstTick = Math.floor(startSec / stepSec) * stepSec;
+      for (let t = firstTick; t <= endSec + stepSec; t += stepSec) {
+        const x = (t - startSec) * ui.pxPerSec;
+        ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        ctx.fillText(t < 10 ? (t * 1000).toFixed(0) + 'ms' : t.toFixed(2) + 's', x + 3, 14);
+      }
+    } else {
+      const beatSec = 60 / engine.bpm;
+      const barSec = beatSec * 4;
+      const firstBar = Math.max(0, Math.floor(startSec / barSec));
+      for (let bar = firstBar; bar * barSec <= endSec + barSec; bar++) {
+        const x = (bar * barSec - startSec) * ui.pxPerSec;
+        ctx.strokeStyle = 'rgba(255,255,255,0.11)';
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        ctx.fillText(String(bar + 1) + '.1', x + 4, 14);
+        for (let b = 1; b < 4; b++) {
+          const bx = ((bar * barSec + b * beatSec) - startSec) * ui.pxPerSec;
+          ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+          ctx.beginPath(); ctx.moveTo(bx, rulerH); ctx.lineTo(bx, h); ctx.stroke();
+        }
+      }
+    }
+
+    const scrollY = $('trackHeaderList') ? $('trackHeaderList').scrollTop : 0;
+    for (let idx = 0; idx < engine.tracks.length; idx++) {
+      const t = engine.tracks[idx];
+      const y = rulerH + idx * ui.trackHeight - scrollY;
+      const th = ui.trackHeight;
+      if (y + th < rulerH || y > h) continue;
+
+      ctx.fillStyle = t.id === engine.selectedTrackId ? 'rgba(232,184,86,0.05)' : (idx % 2 ? 'rgba(255,255,255,0.015)' : 'transparent');
+      ctx.fillRect(0, y, w, th);
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.beginPath(); ctx.moveTo(0, y + th); ctx.lineTo(w, y + th); ctx.stroke();
+
+      for (const c of t.clips) {
+        const cx = (c.start - startSec) * ui.pxPerSec;
+        const cw = c.duration * ui.pxPerSec;
+        if (cx + cw < 0 || cx > w) continue;
+
+        ctx.fillStyle = 'rgba(24, 29, 39, 0.92)';
+        ctx.strokeStyle = t.color;
+        ctx.lineWidth = t.id === engine.selectedTrackId ? 1.5 : 1;
+        ctx.fillRect(cx, y + 3, cw, th - 6);
+        ctx.strokeRect(cx + 0.5, y + 3.5, cw - 1, th - 7);
+
+        // Clip Header
+        ctx.fillStyle = t.color;
+        ctx.globalAlpha = 0.22;
+        ctx.fillRect(cx, y + 3, cw, 14);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#eceff4';
+        ctx.font = '10px -apple-system, sans-serif';
+        const tags = (c.invertPhase ? ' Ø' : '') + (c.reversed ? ' ⇄' : '') + (c.gainDb ? ` ${(c.gainDb > 0 ? '+' : '') + c.gainDb}dB` : '');
+        ctx.fillText(t.name + tags, cx + 6, y + 13);
+
+        // High-Res Adaptive Waveform
+        drawClipWaveform(ctx, t, c, cx + 1, y + 18, Math.max(2, cw - 2), th - 23, startSec, ui.pxPerSec, false);
+
+        // Fade-In & Fade-Out Curves + Draggable Corner Handles
+        const fiPx = Math.min(cw * 0.45, Math.max(4, (c.fadeIn || 0.005) * ui.pxPerSec));
+        const foPx = Math.min(cw * 0.45, Math.max(4, (c.fadeOut || 0.04) * ui.pxPerSec));
+        ctx.fillStyle = 'rgba(232,184,86,0.22)';
+        ctx.beginPath();
+        ctx.moveTo(cx, y + 17); ctx.lineTo(cx + fiPx, y + 17);
+        ctx.quadraticCurveTo(cx + fiPx * 0.35, y + 17, cx, y + th - 4);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(cx + cw, y + 17); ctx.lineTo(cx + cw - foPx, y + 17);
+        ctx.quadraticCurveTo(cx + cw - foPx * 0.35, y + 17, cx + cw, y + th - 4);
+        ctx.fill();
+        // Corner handle squares
+        ctx.fillStyle = '#e8b856';
+        ctx.fillRect(cx + fiPx - 3, y + 16, 6, 6);
+        ctx.fillRect(cx + cw - foPx - 3, y + 16, 6, 6);
+
+        // Multi-Point Gain Envelope Curve (±24 dB)
+        const dbToGy = (db) => y + th - 6 - ((Math.max(-24, Math.min(24, db)) + 24) / 48) * (th - 26);
+        ctx.strokeStyle = 'rgba(232,184,86,0.85)';
+        ctx.lineWidth = me.tool === 'gain' ? 1.8 : 1.1;
+        ctx.beginPath();
+        const pts = Array.isArray(c.gainPoints) && c.gainPoints.length ? c.gainPoints : [];
+        if (pts.length === 0) {
+          const gy = dbToGy(c.gainDb || 0);
+          ctx.moveTo(cx + 2, gy); ctx.lineTo(cx + cw - 2, gy);
+        } else {
+          ctx.moveTo(cx + 2, dbToGy((c.gainDb || 0) + pts[0].db));
+          for (const p of pts) {
+            ctx.lineTo(cx + p.t * ui.pxPerSec, dbToGy((c.gainDb || 0) + p.db));
+          }
+          ctx.lineTo(cx + cw - 2, dbToGy((c.gainDb || 0) + pts[pts.length - 1].db));
+        }
+        ctx.stroke();
+        // Draw Gain Envelope Nodes
+        for (const p of pts) {
+          const nx = cx + p.t * ui.pxPerSec;
+          const ny = dbToGy((c.gainDb || 0) + p.db);
+          ctx.fillStyle = '#e8b856';
+          ctx.beginPath(); ctx.arc(nx, ny, 4.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#0c0e13'; ctx.lineWidth = 1.2; ctx.stroke();
+        }
+      }
+
+      // Automatic Equal-Power Overlap Crossfade (X) Overlays
+      const xfs = engine.getTrackCrossfades(t);
+      for (const xf of xfs) {
+        const x0 = (xf.start - startSec) * ui.pxPerSec;
+        const x1 = (xf.end - startSec) * ui.pxPerSec;
+        if (x1 < 0 || x0 > w) continue;
+        ctx.fillStyle = 'rgba(56, 217, 200, 0.16)';
+        ctx.fillRect(x0, y + 17, x1 - x0, th - 21);
+        ctx.strokeStyle = '#38d9c8';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x0, y + 17); ctx.lineTo(x1, y + th - 4);
+        ctx.moveTo(x0, y + th - 4); ctx.lineTo(x1, y + 17);
+        ctx.stroke();
+        ctx.fillStyle = '#38d9c8';
+        ctx.font = 'bold 9px monospace';
+        ctx.fillText(`XF ${Math.round(xf.dur * 1000)}ms`, x0 + 3, y + 27);
+      }
+    }
+
+    // Range Marquee Highlight
+    if (me.selRange && me.selRange.end > me.selRange.start) {
+      const rx0 = (me.selRange.start - startSec) * ui.pxPerSec;
+      const rx1 = (me.selRange.end - startSec) * ui.pxPerSec;
+      ctx.fillStyle = 'rgba(56, 217, 200, 0.16)';
+      ctx.fillRect(rx0, rulerH, rx1 - rx0, h - rulerH);
+      ctx.strokeStyle = '#38d9c8';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(rx0, rulerH, rx1 - rx0, h - rulerH);
+    }
+
+    // Razor Hover Hairline
+    if (me.tool === 'razor' && me.hoverX >= 0) {
+      ctx.strokeStyle = '#f06578';
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(me.hoverX, rulerH); ctx.lineTo(me.hoverX, h); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Playhead
+    const cur = engine.getCurrentTime();
+    const px = (cur - startSec) * ui.pxPerSec;
+    if (px >= 0 && px <= w) {
+      ctx.strokeStyle = '#f06578';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+      ctx.fillStyle = '#f06578';
+      ctx.beginPath(); ctx.moveTo(px - 5, 0); ctx.lineTo(px + 5, 0); ctx.lineTo(px, 8); ctx.fill();
+    }
+
+    ctx.restore();
+    drawMinimap(w);
+    drawMicroScope();
+    updateMicroInspector();
+
+    // Live Playback Real-Time Momentary LUFS & Phase Correlation update
+    if (engine.playing) {
+      if ($('rtLufs')) $('rtLufs').textContent = engine.liveMomentaryLufs.toFixed(1) + ' M';
+      if ($('rtLowPhase')) $('rtLowPhase').textContent = (engine.livePhaseCorr >= 0 ? '+' : '') + engine.livePhaseCorr.toFixed(2);
+    }
+  }
+
+  // =========================================================================
+  // 2. OVERVIEW MINIMAP BAR
+  // =========================================================================
+  function drawMinimap(timelineW) {
+    const canvas = $('minimapCanvas');
+    const bar = $('minimapBar');
+    if (!canvas || !bar) return;
+    const w = bar.clientWidth, h = bar.clientHeight;
+    if (w < 20 || h < 6) return;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#090b10';
+    ctx.fillRect(0, 0, w, h);
+
+    const dur = Math.max(1, engine.duration);
+    const sel = engine.getTrack(engine.selectedTrackId);
+    const peaks = sel ? ui.wavePeaks.get(sel.id) : null;
+    if (peaks) {
+      ctx.fillStyle = 'rgba(56,217,200,0.35)';
+      for (let i = 0; i < peaks.length; i += 2) {
+        const x = (i / peaks.length) * w;
+        const ph = peaks[i] * (h - 2);
+        ctx.fillRect(x, (h - ph) / 2, Math.max(1, (2 / peaks.length) * w), Math.max(1, ph));
+      }
+    }
+    // Gold viewport window bracket
+    const visDur = Math.min(dur, (timelineW || w) / ui.pxPerSec);
+    const vx0 = (ui.scrollSec / dur) * w;
+    const vw = Math.max(14, (visDur / dur) * w);
+    ctx.fillStyle = 'rgba(232,184,86,0.16)';
+    ctx.fillRect(vx0, 0, vw, h);
+    ctx.strokeStyle = '#e8b856';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(vx0 + 0.5, 0.5, vw - 1, h - 1);
+
+    // Playhead dot
+    const px = (engine.getCurrentTime() / dur) * w;
+    ctx.fillStyle = '#f06578';
+    ctx.fillRect(px, 0, 1.5, h);
+  }
+
+  (function bindMinimapDrag() {
+    const bar = $('minimapBar');
+    if (!bar) return;
+    let dragging = false;
+    function scrub(clientX) {
+      const rect = bar.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+      const wrap = $('timelineWrap');
+      const visDur = (wrap ? wrap.clientWidth : 800) / ui.pxPerSec;
+      ui.scrollSec = Math.max(0, Math.min(Math.max(0, engine.duration - visDur * 0.5), frac * engine.duration - visDur * 0.5));
+    }
+    bar.addEventListener('pointerdown', (e) => { dragging = true; scrub(e.clientX); });
+    window.addEventListener('pointermove', (e) => { if (dragging) scrub(e.clientX); });
+    window.addEventListener('pointerup', () => { dragging = false; });
+  })();
+
+  // =========================================================================
+  // 3. MAGNIFIED STEREO L/R PRECISION WAVEFORM EDITOR (#btab-microedit)
+  // =========================================================================
+  function drawMicroScope() {
+    if (!ui.bottomOpen || ui.activeBTab !== 'microedit') return;
+    const canvas = $('microWaveCanvas');
+    if (!canvas) return;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (w < 20 || h < 20) return;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#080a0e';
+    ctx.fillRect(0, 0, w, h);
+
+    const t = engine.getTrack(engine.selectedTrackId);
+    if (!t) return;
+
+    // L / R Channel Divider & Labels
+    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+    ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+    ctx.fillStyle = '#38d9c8'; ctx.font = 'bold 10px monospace'; ctx.fillText('L', 6, 14);
+    ctx.fillStyle = '#e8b856'; ctx.fillText('R', 6, h / 2 + 14);
+
+    // Millisecond Grid
+    const startSec = me.microScrollSec;
+    const endSec = startSec + w / me.microPxPerSec;
+    const step = me.microPxPerSec >= 3000 ? 0.01 : (me.microPxPerSec >= 800 ? 0.05 : 0.25);
+    ctx.fillStyle = '#6f7c91'; ctx.font = '9px monospace';
+    for (let s = Math.floor(startSec / step) * step; s <= endSec + step; s += step) {
+      const x = (s - startSec) * me.microPxPerSec;
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      ctx.fillText((s * 1000).toFixed(0) + 'ms', x + 3, h - 4);
+    }
+
+    for (const c of t.clips) {
+      const cx = (c.start - startSec) * me.microPxPerSec;
+      const cw = c.duration * me.microPxPerSec;
+      if (cx + cw < 0 || cx > w) continue;
+      drawClipWaveform(ctx, t, c, cx, 4, cw, h - 18, startSec, me.microPxPerSec, true);
+    }
+
+    // Selected Range Overlay
+    if (me.selRange && me.selRange.end > me.selRange.start) {
+      const rx0 = (me.selRange.start - startSec) * me.microPxPerSec;
+      const rx1 = (me.selRange.end - startSec) * me.microPxPerSec;
+      ctx.fillStyle = 'rgba(56,217,200,0.18)';
+      ctx.fillRect(rx0, 0, rx1 - rx0, h);
+      ctx.strokeStyle = '#38d9c8'; ctx.strokeRect(rx0, 0, rx1 - rx0, h);
+    }
+
+    // Playhead
+    const px = (engine.getCurrentTime() - startSec) * me.microPxPerSec;
+    if (px >= 0 && px <= w) {
+      ctx.strokeStyle = '#f06578'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+    }
+  }
+
+  // =========================================================================
+  // 4. DIRECT MANIPULATION ON TIMELINE (MOVE, TRIM, FADE, CROSSFADE, GAIN PEN, RANGE, RAZOR)
+  // =========================================================================
+  function hitTestTimeline(x, y) {
+    const rulerH = 22;
+    const scrollY = $('trackHeaderList') ? $('trackHeaderList').scrollTop : 0;
+    const sec = ui.scrollSec + x / ui.pxPerSec;
+    if (y <= rulerH) return { kind: 'ruler', sec };
+    const idx = Math.floor((y - rulerH + scrollY) / ui.trackHeight);
+    const track = engine.tracks[idx];
+    if (!track) return { kind: 'empty', sec };
+    const trackY = rulerH + idx * ui.trackHeight - scrollY;
+    for (let ci = track.clips.length - 1; ci >= 0; ci--) {
+      const c = track.clips[ci];
+      const cx = (c.start - ui.scrollSec) * ui.pxPerSec;
+      const cw = c.duration * ui.pxPerSec;
+      if (x >= cx - 7 && x <= cx + cw + 7) {
+        // Check existing gain envelope node
+        const pts = Array.isArray(c.gainPoints) ? c.gainPoints : [];
+        const dbToGy = (db) => trackY + ui.trackHeight - 6 - ((Math.max(-24, Math.min(24, db)) + 24) / 48) * (ui.trackHeight - 26);
+        for (let pi = 0; pi < pts.length; pi++) {
+          const nx = cx + pts[pi].t * ui.pxPerSec;
+          const ny = dbToGy((c.gainDb || 0) + pts[pi].db);
+          if (Math.hypot(x - nx, y - ny) < 10) return { kind: 'gain_node', track, clip: c, ptIdx: pi, trackY, sec };
+        }
+        // Check corner fade handles
+        const fiPx = Math.min(cw * 0.45, Math.max(4, (c.fadeIn || 0.005) * ui.pxPerSec));
+        const foPx = Math.min(cw * 0.45, Math.max(4, (c.fadeOut || 0.04) * ui.pxPerSec));
+        if (Math.abs(x - (cx + fiPx)) < 9 && y >= trackY + 12 && y <= trackY + 26) return { kind: 'fade_in', track, clip: c, sec };
+        if (Math.abs(x - (cx + cw - foPx)) < 9 && y >= trackY + 12 && y <= trackY + 26) return { kind: 'fade_out', track, clip: c, sec };
+        // Check left/right edge trim
+        if (Math.abs(x - cx) <= 7) return { kind: 'trim_l', track, clip: c, sec };
+        if (Math.abs(x - (cx + cw)) <= 7) return { kind: 'trim_r', track, clip: c, sec };
+        return { kind: 'clip', track, clip: c, trackY, sec };
+      }
+    }
+    return { kind: 'track_empty', track, sec };
+  }
+
+  (function bindMicroTimelineEvents() {
+    const canvas = $('timelineCanvas');
+    const wrap = $('timelineWrap');
+    if (!canvas || !wrap) return;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      const hit = hitTestTimeline(x, y);
+
+      if (hit.track) {
+        engine.selectedTrackId = hit.track.id;
+        QA.renderTrackHeaders();
+        QA.renderMixer();
+        QA.renderInserts();
+        if (window.MS_PRO_UI) window.MS_PRO_UI.onTrackSelected();
+      }
+
+      if (hit.kind === 'ruler') {
+        engine.seek(snapSec(hit.sec));
+        return;
+      }
+
+      // RAZOR TOOL (C): Instant Zero-Crossing 5ms Split
+      if (me.tool === 'razor' && hit.track) {
+        const splitPos = me.zeroCross ? hit.sec : snapSec(hit.sec);
+        if (engine.splitAtTime(hit.track.id, splitPos, me.zeroCross)) {
+          QA.showToast(`✂ 정밀 분할 완료 (${(splitPos * 1000).toFixed(1)}ms · 5ms 페이드${me.zeroCross ? ' · ZC' : ''})`);
+        }
+        return;
+      }
+
+      // RANGE TOOL (R) or Shift+Drag
+      if (me.tool === 'range' || e.shiftKey) {
+        const s0 = snapSec(hit.sec);
+        me.selRange = { trackId: hit.track?.id || engine.selectedTrackId, start: s0, end: s0 };
+        me.drag = { type: 'range', anchorSec: s0 };
+        updateHud();
+        return;
+      }
+
+      // GAIN PEN TOOL (P) or dragging existing Gain Envelope Node
+      if (hit.kind === 'gain_node' || (me.tool === 'gain' && hit.clip)) {
+        const c = hit.clip;
+        if (!Array.isArray(c.gainPoints)) c.gainPoints = [];
+        let ptIdx = hit.ptIdx;
+        if (ptIdx === undefined) {
+          const localT = Math.max(0.01, Math.min(c.duration - 0.01, hit.sec - c.start));
+          const norm = 1 - Math.max(0, Math.min(1, (y - (hit.trackY + 20)) / Math.max(1, ui.trackHeight - 26)));
+          const db = Number(((norm * 48 - 24) - (c.gainDb || 0)).toFixed(1));
+          c.gainPoints.push({ t: Number(localT.toFixed(3)), db });
+          c.gainPoints.sort((a, b) => a.t - b.t);
+          ptIdx = c.gainPoints.findIndex((p) => Math.abs(p.t - localT) < 0.002);
+        }
+        me.drag = { type: 'gain_node', clip: c, pt: c.gainPoints[ptIdx], trackY: hit.trackY };
+        return;
+      }
+
+      // SELECT/MOVE TOOL (V): Fade Handles, Edge Trim, Clip Drag Move (w/ Auto Crossfade!)
+      if (hit.kind === 'fade_in') {
+        me.drag = { type: 'fade_in', clip: hit.clip };
+      } else if (hit.kind === 'fade_out') {
+        me.drag = { type: 'fade_out', clip: hit.clip };
+      } else if (hit.kind === 'trim_l') {
+        me.drag = { type: 'trim_l', clip: hit.clip, origStart: hit.clip.start, origOff: hit.clip.offset, origDur: hit.clip.duration };
+      } else if (hit.kind === 'trim_r') {
+        me.drag = { type: 'trim_r', clip: hit.clip, origDur: hit.clip.duration };
+      } else if (hit.kind === 'clip') {
+        engine.seek(snapSec(hit.sec));
+        me.drag = { type: 'move_clip', track: hit.track, clip: hit.clip, startX: e.clientX, origStart: hit.clip.start, moved: false };
+      } else {
+        engine.seek(snapSec(hit.sec));
+      }
+    });
+
+    canvas.addEventListener('dblclick', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const hit = hitTestTimeline(e.clientX - rect.left, e.clientY - rect.top);
+      if (hit.kind === 'gain_node') {
+        hit.clip.gainPoints.splice(hit.ptIdx, 1);
+        engine.pushHistory('Delete Gain Point');
+        QA.refreshAllDiagnostics();
+        QA.showToast('게인 오토메이션 포인트를 삭제했어요.');
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+        me.hoverX = x; me.hoverY = y;
+        me.hoverSec = Math.max(0, ui.scrollSec + x / ui.pxPerSec);
+        if (!me.drag && me.tool === 'select') {
+          const hit = hitTestTimeline(x, y);
+          canvas.style.cursor = (hit.kind === 'trim_l' || hit.kind === 'trim_r') ? 'ew-resize'
+            : (hit.kind === 'fade_in' || hit.kind === 'fade_out') ? 'col-resize'
+            : (hit.kind === 'gain_node' ? 'ns-resize' : (hit.kind === 'clip' ? 'grab' : 'default'));
+        }
+        updateHud();
+      }
+      if (!me.drag) return;
+      const curSec = Math.max(0, ui.scrollSec + (e.clientX - rect.left) / ui.pxPerSec);
+      const d = me.drag;
+      if (d.type === 'range') {
+        const s = snapSec(curSec);
+        me.selRange.start = Math.min(d.anchorSec, s);
+        me.selRange.end = Math.max(d.anchorSec, s);
+        updateHud();
+      } else if (d.type === 'move_clip') {
+        const deltaSec = (e.clientX - d.startX) / ui.pxPerSec;
+        if (Math.abs(e.clientX - d.startX) > 3) d.moved = true;
+        if (d.moved) {
+          d.clip.start = Math.max(0, snapSec(d.origStart + deltaSec));
+          if (d.clip.start + d.clip.duration > engine.duration) engine.duration = d.clip.start + d.clip.duration;
+        }
+      } else if (d.type === 'trim_l') {
+        const newStart = Math.max(0, Math.min(d.origStart + d.origDur - 0.05, snapSec(curSec)));
+        const delta = newStart - d.origStart;
+        if (d.origOff + delta >= 0) {
+          d.clip.start = newStart;
+          d.clip.offset = d.origOff + delta;
+          d.clip.duration = d.origDur - delta;
+        }
+      } else if (d.type === 'trim_r') {
+        const maxDur = (engine.getTrack(engine.selectedTrackId)?.buffers[0].length / engine.sampleRate) - d.clip.offset;
+        d.clip.duration = Math.max(0.05, Math.min(maxDur, snapSec(curSec) - d.clip.start));
+      } else if (d.type === 'fade_in') {
+        d.clip.fadeIn = Math.max(0.002, Math.min(d.clip.duration * 0.45, curSec - d.clip.start));
+      } else if (d.type === 'fade_out') {
+        d.clip.fadeOut = Math.max(0.002, Math.min(d.clip.duration * 0.45, (d.clip.start + d.clip.duration) - curSec));
+      } else if (d.type === 'gain_node' && d.pt) {
+        d.pt.t = Number(Math.max(0.01, Math.min(d.clip.duration - 0.01, curSec - d.clip.start)).toFixed(3));
+        const norm = 1 - Math.max(0, Math.min(1, (y - (d.trackY + 20)) / Math.max(1, ui.trackHeight - 26)));
+        d.pt.db = Number(((norm * 48 - 24) - (d.clip.gainDb || 0)).toFixed(1));
+        d.clip.gainPoints.sort((a, b) => a.t - b.t);
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!me.drag) return;
+      const d = me.drag;
+      me.drag = null;
+      if (d.type === 'move_clip' && d.moved) {
+        const xfs = engine.getTrackCrossfades(d.track);
+        engine.pushHistory('Move Clip');
+        if (engine.playing) engine.restartPlayback();
+        QA.refreshAllDiagnostics();
+        if (xfs.length) QA.showToast(`자동 동일파워 크로스페이드 활성화 (${Math.round(xfs[0].dur * 1000)}ms)`);
+      } else if (['trim_l', 'trim_r', 'fade_in', 'fade_out', 'gain_node'].includes(d.type)) {
+        engine.pushHistory('Micro Edit: ' + d.type);
+        if (engine.playing) engine.restartPlayback();
+        QA.refreshAllDiagnostics();
+      }
+    });
+
+    // High-Range Cursor-Anchored Wheel Zoom (20 -> 8,000 px/sec = 12,500%!)
+    wrap.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const cursorX = e.clientX - rect.left;
+        const anchorSec = ui.scrollSec + cursorX / ui.pxPerSec;
+        const factor = e.deltaY < 0 ? 1.28 : 0.78;
+        ui.pxPerSec = Math.max(20, Math.min(8000, ui.pxPerSec * factor));
+        ui.scrollSec = Math.max(0, anchorSec - cursorX / ui.pxPerSec);
+        $('zoomReadout').textContent = Math.round((ui.pxPerSec / 64) * 100) + '%';
+      } else if (e.altKey) {
+        e.preventDefault();
+        ui.trackHeight = Math.max(54, Math.min(130, ui.trackHeight + (e.deltaY < 0 ? 8 : -8)));
+        QA.renderTrackHeaders();
+      } else if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        e.preventDefault();
+        const delta = e.shiftKey ? e.deltaY : e.deltaX;
+        ui.scrollSec = Math.max(0, Math.min(Math.max(0, engine.duration - 0.1), ui.scrollSec + delta / ui.pxPerSec));
+      }
+    }, { passive: false });
+  })();
+
+  // =========================================================================
+  // 5. BUTTON BINDINGS & SHORTCUTS (V / R / C / P + Micro Scope Controls)
+  // =========================================================================
+  document.querySelectorAll('#tlToolSeg button').forEach((b) => {
+    b.onclick = () => setTool(b.dataset.tool);
+  });
+  if ($('btnZeroCross')) {
+    $('btnZeroCross').onclick = () => {
+      me.zeroCross = !me.zeroCross;
+      $('btnZeroCross').classList.toggle('on', me.zeroCross);
+      updateHud();
+      QA.showToast(me.zeroCross ? 'ZC 제로크로싱 스냅 ON (무클릭 정밀 분할)' : 'ZC 제로크로싱 스냅 OFF');
+    };
+  }
+  if ($('btnWaveAmp')) {
+    $('btnWaveAmp').onclick = () => {
+      me.waveAmp = me.waveAmp === 1 ? 2 : (me.waveAmp === 2 ? 4 : 1);
+      $('btnWaveAmp').textContent = '파형×' + me.waveAmp;
+      QA.showToast(`파형 세로 확대 ×${me.waveAmp} (오디오 볼륨 불변)`);
+    };
+  }
+  if ($('btnMicroZoom')) {
+    $('btnMicroZoom').onclick = () => {
+      if (ui.pxPerSec < 1000) {
+        const cur = engine.getCurrentTime();
+        ui.pxPerSec = 1280; // 2000% micro-zoom!
+        ui.scrollSec = Math.max(0, cur - 0.15);
+      } else {
+        ui.pxPerSec = 64;
+        ui.scrollSec = 0;
+      }
+      $('zoomReadout').textContent = Math.round((ui.pxPerSec / 64) * 100) + '%';
+    };
+  }
+  // Override Zoom In/Out for full 8,000 px/sec micro-zoom range
+  if ($('btnZoomIn')) $('btnZoomIn').onclick = () => {
+    ui.pxPerSec = Math.min(8000, ui.pxPerSec * 1.45);
+    $('zoomReadout').textContent = Math.round((ui.pxPerSec / 64) * 100) + '%';
+  };
+  if ($('btnZoomOut')) $('btnZoomOut').onclick = () => {
+    ui.pxPerSec = Math.max(20, ui.pxPerSec * 0.7);
+    $('zoomReadout').textContent = Math.round((ui.pxPerSec / 64) * 100) + '%';
+  };
+  if ($('btnSplitClip')) $('btnSplitClip').onclick = () => {
+    if (engine.splitSelectedAtPlayhead(me.zeroCross)) {
+      QA.showToast('✂ 5ms 페이드 정밀 분할 완료' + (me.zeroCross ? ' (ZC)' : ''));
+    } else {
+      QA.showToast('클립 내부 위치로 플레이헤드를 이동한 뒤 분할해 주세요.');
+    }
+  };
+
+  // Range Actions
+  const doRangeSilence = () => {
+    if (!me.selRange || me.selRange.end <= me.selRange.start) return;
+    if (engine.silenceRangeOnTrack(me.selRange.trackId, me.selRange.start, me.selRange.end)) {
+      QA.buildWaveCache();
+      QA.refreshAllDiagnostics();
+      QA.showToast(`🔇 선택 구간 (${((me.selRange.end - me.selRange.start) * 1000).toFixed(0)}ms) 5ms 부드러운 무음 처리 완료!`);
+    }
+  };
+  if ($('btnRangeSilence')) $('btnRangeSilence').onclick = doRangeSilence;
+  if ($('btnMiSilence')) $('btnMiSilence').onclick = doRangeSilence;
+  if ($('btnRangeZoom')) $('btnRangeZoom').onclick = () => {
+    if (!me.selRange || me.selRange.end <= me.selRange.start + 0.005) return;
+    const wrap = $('timelineWrap');
+    const span = me.selRange.end - me.selRange.start;
+    ui.pxPerSec = Math.max(64, Math.min(8000, (wrap.clientWidth * 0.85) / span));
+    ui.scrollSec = Math.max(0, me.selRange.start - span * 0.08);
+    $('zoomReadout').textContent = Math.round((ui.pxPerSec / 64) * 100) + '%';
+  };
+
+  // Precision Stereo Scope Tab Controls
+  if ($('btnMicroScopeIn')) $('btnMicroScopeIn').onclick = () => {
+    me.microPxPerSec = Math.min(12000, me.microPxPerSec * 1.6);
+    $('microScopeZoom').textContent = Math.round((me.microPxPerSec / 64) * 100) + '%';
+  };
+  if ($('btnMicroScopeOut')) $('btnMicroScopeOut').onclick = () => {
+    me.microPxPerSec = Math.max(40, me.microPxPerSec * 0.65);
+    $('microScopeZoom').textContent = Math.round((me.microPxPerSec / 64) * 100) + '%';
+  };
+  if ($('btnMicroScopeSample')) $('btnMicroScopeSample').onclick = () => {
+    me.microPxPerSec = me.microPxPerSec >= 3000 ? 256 : 3200; // 5000% sample polyline zoom!
+    me.microScrollSec = Math.max(0, engine.getCurrentTime() - 0.05);
+    $('microScopeZoom').textContent = Math.round((me.microPxPerSec / 64) * 100) + '%';
+  };
+  $('microWaveCanvas')?.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (e.ctrlKey || e.metaKey) {
+      const rect = e.target.getBoundingClientRect();
+      const cx = e.clientX - rect.left;
+      const anchor = me.microScrollSec + cx / me.microPxPerSec;
+      me.microPxPerSec = Math.max(40, Math.min(12000, me.microPxPerSec * (e.deltaY < 0 ? 1.35 : 0.74)));
+      me.microScrollSec = Math.max(0, anchor - cx / me.microPxPerSec);
+      $('microScopeZoom').textContent = Math.round((me.microPxPerSec / 64) * 100) + '%';
+    } else {
+      me.microScrollSec = Math.max(0, Math.min(Math.max(0, engine.duration - 0.05), me.microScrollSec + (e.deltaX || e.deltaY) / me.microPxPerSec));
+    }
+  }, { passive: false });
+  $('microWaveCanvas')?.addEventListener('click', (e) => {
+    const rect = e.target.getBoundingClientRect();
+    const sec = Math.max(0, me.microScrollSec + (e.clientX - rect.left) / me.microPxPerSec);
+    if (me.tool === 'razor') {
+      engine.splitAtTime(engine.selectedTrackId, sec, me.zeroCross);
+      QA.showToast(`✂ 정밀 파형 분할 (${(sec * 1000).toFixed(1)}ms)`);
+    } else {
+      engine.seek(sec);
+    }
+  });
+
+  if ($('btnMiZcSplit')) $('btnMiZcSplit').onclick = () => {
+    if (engine.splitSelectedAtPlayhead(true)) QA.showToast('✂ 제로크로싱(ZC) 5ms 무클릭 분할 완료');
+    else QA.showToast('플레이헤드를 클립 안쪽으로 이동해 주세요.');
+  };
+  if ($('btnMiIsolate')) $('btnMiIsolate').onclick = () => {
+    if (me.selRange && engine.isolateRangeOnTrack(me.selRange.trackId, me.selRange.start, me.selRange.end, me.zeroCross)) {
+      QA.showToast('◫ 선택 구간을 독립 클립으로 분리 추출했어요.');
+    }
+  };
+  if ($('btnMiNormalize')) $('btnMiNormalize').onclick = () => {
+    const db = engine.normalizeSelectedClip(-1.0);
+    QA.refreshAllDiagnostics();
+    QA.showToast(`📈 클립 피크 노멀라이즈 완료 (${db >= 0 ? '+' : ''}${db} dB → -1.0 dBFS)`);
+  };
+  if ($('btnMiPhaseInv')) $('btnMiPhaseInv').onclick = () => {
+    const t = engine.getTrack(engine.selectedTrackId);
+    if (t && t.clips[0]) {
+      t.clips[0].invertPhase = !t.clips[0].invertPhase;
+      if (engine.playing) engine.restartPlayback();
+      QA.refreshAllDiagnostics();
+      QA.showToast(t.clips[0].invertPhase ? 'Ø 클립 위상 반전 ON' : 'Ø 클립 위상 정상 복귀');
+    }
+  };
+  if ($('btnMiReverse')) $('btnMiReverse').onclick = () => {
+    const t = engine.getTrack(engine.selectedTrackId);
+    if (t && t.clips[0]) {
+      t.clips[0].reversed = !t.clips[0].reversed;
+      QA.refreshAllDiagnostics();
+      QA.showToast(t.clips[0].reversed ? '⇄ 클립 역재생(Reverse) ON' : '⇄ 정방향 복귀');
+    }
+  };
+  if ($('btnMiFadeCurve')) $('btnMiFadeCurve').onclick = () => {
+    const t = engine.getTrack(engine.selectedTrackId);
+    if (t && t.clips[0]) {
+      t.clips[0].fadeCurve = t.clips[0].fadeCurve === 'lin' ? 'exp' : 'lin';
+      QA.showToast('페이드 커브: ' + (t.clips[0].fadeCurve === 'lin' ? 'Linear' : 'Equal-Power S-Curve'));
+    }
+  };
+  if ($('btnMiClearEnv')) $('btnMiClearEnv').onclick = () => {
+    const t = engine.getTrack(engine.selectedTrackId);
+    if (t) {
+      t.clips.forEach((c) => { c.gainPoints = []; c.gainDb = 0; });
+      if (engine.playing) engine.restartPlayback();
+      QA.refreshAllDiagnostics();
+      QA.showToast('클립 게인 및 다점 오토메이션 커브를 초기화했어요.');
+    }
+  };
+
+  // Tool Hotkeys: V (Move), R (Range), C (Razor), P (Gain Pen)
+  window.addEventListener('keydown', (e) => {
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'v') setTool('select');
+    else if (k === 'r') setTool('range');
+    else if (k === 'c') setTool('razor');
+    else if (k === 'p') setTool('gain');
+  });
+
+  window.MS_MICRO_EDIT = {
+    state: me,
+    setTool,
+    drawFrame: drawTimelineFrame,
+    drawMicroScope,
+  };
+})();

@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MASTER STUDIO — KRONIX 차세대 AI DAW</title>
+  <link rel="manifest" href="./manifest.webmanifest?v=1">
+  <link rel="stylesheet" href="./src/ui/daw.css?v=1">
+</head>
+<body data-mode="pro" data-scale="100" data-lang="ko" data-theme="obsidian">
+  <div id="dawRoot">
+    <input type="file" id="audioFileInput" hidden multiple accept="audio/*,.wav,.mp3,.flac,.m4a,.ogg">
+    <input type="file" id="refFileInput" hidden accept="audio/*,.wav,.mp3,.flac,.m4a,.ogg">
+
+    <!-- ===================================================================
+         1. 36px ULTRA-SLIM TOP TRANSPORT & GAIN-STAGING BAR
+         =================================================================== -->
+    <header class="ms-topbar" role="banner">
+      <div class="tb-grp">
+        <a href="../" class="ms-brand" style="text-decoration:none;" title="MASTER STUDIO 메인 홈으로 돌아가기 (마스터링 · 복원실 · MIXBOX)"><span class="dot"></span>MASTER STUDIO <em>AI DAW</em></a>
+        <div class="mode-seg" role="tablist" aria-label="UI 모드 전환">
+          <button type="button" data-set-mode="simple" data-i18n="mode_simple">심플</button>
+          <button type="button" data-set-mode="guide" data-i18n="mode_guide">가이드</button>
+          <button type="button" data-set-mode="pro" class="active" data-i18n="mode_pro">프로</button>
+        </div>
+        <span class="tb-sep"></span>
+        <button type="button" class="btn icon" id="btnPlay" title="재생 / 일시정지 (Space)">▶</button>
+        <button type="button" class="btn icon" id="btnStop" title="정지">■</button>
+        <button type="button" class="btn icon active" id="btnLoop" title="루프 (L)">↻</button>
+        <button type="button" class="btn icon" id="btnMetro" title="메트로놈 (K)">♩</button>
+        <div class="oled-clock" aria-label="타임코드 및 템포">
+          <span id="oledTime">00:00.00</span>
+          <span class="bpm-box" id="oledBpm" title="클릭하여 BPM 변경">120 BPM</span>
+        </div>
+      </div>
+
+      <div class="tb-grp">
+        <button type="button" class="btn" id="btnResetFaders" title="모든 페이더를 0.0 dB로 초기화" data-i18n="btn_fader_reset">페이더 0dB</button>
+        <button type="button" class="btn" id="btnFoldGain" title="현재 페이더 값을 입력 게인(Trim)으로 접고 페이더를 0 dB로 정렬" data-i18n="btn_fader_fold">페이더→게인</button>
+        <span class="tb-sep"></span>
+        <button type="button" class="btn" id="btnAbLufs" title="LUFS 자동 음량 매칭 A/B 비교">A/B LUFS</button>
+        <button type="button" class="btn icon" id="btnUndo" title="실행 취소 (Cmd/Ctrl+Z)">↩</button>
+        <button type="button" class="btn icon" id="btnRedo" title="다시 실행 (Cmd/Ctrl+Shift+Z)">↪</button>
+        <button type="button" class="btn" id="btnSnap" title="현재 믹스 상태 비파괴 스냅샷 저장" data-i18n="btn_snap">스냅샷</button>
+        <button type="button" class="btn gold" id="btnReport" title="AI 적용 전/후 실측 리포트 (Cmd/Ctrl+R)" data-i18n="btn_report">리포트</button>
+      </div>
+
+      <div class="tb-grp">
+        <button type="button" class="btn" id="btnLoadAudio" data-i18n="btn_add_audio">+ 음원</button>
+        <button type="button" class="btn teal" id="btnLoadAiDemo" title="위상 붕괴·고역 쉬머가 포함된 AI 음원 구원 데모 로드" data-i18n="btn_ai_demo">AI구원</button>
+        <button type="button" class="btn gold" id="btnOpenBounce" title="믹스·트랙별·버스별 스템 바운스 (Cmd/Ctrl+B)">바운스</button>
+        <span class="tb-sep"></span>
+        <select class="tb-select" id="selTheme" aria-label="색 테마 5종" title="색 테마 5종">
+          <option value="obsidian" selected>옵시디언</option>
+          <option value="midnight">미드나잇</option>
+          <option value="tape">테이프</option>
+          <option value="charcoal">차콜</option>
+          <option value="emerald">에메랄드</option>
+        </select>
+        <select class="tb-select" id="selScale" aria-label="화면 배율">
+          <option value="85">85%</option>
+          <option value="100" selected>100%</option>
+          <option value="115">115%</option>
+        </select>
+        <button type="button" class="btn" id="btnLiteMode" title="저사양 환경용 애니메이션·그래프 경량화" data-i18n="btn_lite">🪶 경량</button>
+        <button type="button" class="btn" id="btnLang">EN</button>
+        <button type="button" class="btn active" id="btnToggleBottom" title="하단 믹서/드로어 열기·닫기 (M)">M</button>
+        <button type="button" class="btn active" id="btnToggleRight" title="우측 AI 코파일럿·계측기 열기·닫기 (A)">A</button>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         2. WORKSPACE CONTAINER (SIMPLE MODE vs 4-PANE PRO/GUIDE MODE)
+         =================================================================== -->
+    <main class="ms-workspace">
+      <!-- SIMPLE MODE (5 Large Precision Hardware Dials) -->
+      <section id="simpleView" aria-label="심플 모드 5다이얼 마스터링">
+        <div class="simple-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <h1 style="font-size:16px;font-weight:700;color:var(--gold);" data-i18n="simple_title">심플 모드 · 5단계 자동 세팅 &amp; 5-다이얼 완성</h1>
+              <p style="color:var(--tx-2);font-size:11.5px;" data-i18n="simple_sub">곡을 드롭하면 게인·위상·머드·공간·True Peak를 자동 분석하고, 5개 다이얼로 손쉽게 완성해요. 프로 모드로 전환해도 모든 작업이 100% 유지됩니다.</p>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn gold" id="btnSimpleAutoSetup">✦ 5단계 자동 세팅 실행</button>
+              <button type="button" class="btn teal" id="btnSimpleExport">WAV 내보내기</button>
+            </div>
+          </div>
+
+          <div class="simple-steps" id="simpleSteps">
+            <div class="simple-step done"><span class="st-num">1</span><div><strong>트랙 로드</strong><div style="color:var(--tx-3);font-size:10px;">5 스템 준비</div></div></div>
+            <div class="simple-step done"><span class="st-num">2</span><div><strong>오디오 닥터</strong><div style="color:var(--tx-3);font-size:10px;">DC · 험 · 위상</div></div></div>
+            <div class="simple-step done"><span class="st-num">3</span><div><strong>밸런스 정렬</strong><div style="color:var(--tx-3);font-size:10px;">7대역 실측</div></div></div>
+            <div class="simple-step done"><span class="st-num">4</span><div><strong>마스 가드레일</strong><div style="color:var(--tx-3);font-size:10px;">귀 피로 차단</div></div></div>
+            <div class="simple-step done"><span class="st-num">5</span><div><strong>-1.0 dBTP 보호</strong><div style="color:var(--tx-3);font-size:10px;">LUFS 매칭 A/B</div></div></div>
+          </div>
+
+          <div class="simple-dials" id="simpleDials"></div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-top:6px;border-top:1px solid var(--line-1);">
+            <span class="num" id="simpleMetricsLine" style="color:var(--teal);font-size:11.5px;">LUFS -- | TP -- dBTP | Phase --</span>
+            <button type="button" class="btn" data-set-mode="pro">프로 믹서에서 세부 조절하기 →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRO / GUIDE 4-PANE RESIZABLE DOCKING WORKSPACE -->
+      <section id="proWorkspace" aria-label="4분할 프로 DAW 워크스페이스">
+        <div class="dock-main-col">
+          <!-- Contextual Guide Strip (Visible in Guide Mode) -->
+          <div class="guide-strip" id="guideStrip">
+            <span id="guideStripText">가이드 모드: 선택 트랙의 핵심 믹싱 요령을 표시합니다.</span>
+            <button type="button" class="btn gold" id="btnGuideQuickApply">내 트랙에 바로 시범 적용</button>
+          </div>
+          <!-- Step-by-Step Watch Mode Live Banner («체인 AI 조율 — 보면서») -->
+          <div class="watch-banner" id="watchBanner">
+            <span id="watchBannerText" style="color:var(--teal);font-weight:600;">보면서 모드 실행 중...</span>
+            <button type="button" class="mini-btn" id="btnStopWatch">닫기</button>
+          </div>
+
+          <!-- UPPER DOCK: LEFT TRACK HEADERS + CENTER TIMELINE -->
+          <div class="dock-upper">
+            <!-- PANE 1: LEFT TRACK HEADERS (220-280px) -->
+            <aside class="pane-left" id="paneLeft" aria-label="트랙 헤더">
+              <div class="pane-hdr">
+                <span data-i18n="hdr_tracks">트랙 헤더</span>
+                <div style="display:flex;gap:3px;">
+                  <button type="button" class="mini-btn" id="btnLinkSel" title="선택 트랙 링크 (Cmd/Ctrl+L)">LINK</button>
+                  <button type="button" class="mini-btn" id="btnStemLayer" title="5-Track 원본 유지 스템 레이어링 프리셋">5-LAY</button>
+                </div>
+              </div>
+              <div class="track-list" id="trackHeaderList"></div>
+            </aside>
+
+            <div class="splitter-v" id="splitLeft" title="드래그하여 트랙 헤더 폭 조절"></div>
+
+            <!-- PANE 2: CENTER ARRANGE / TIMELINE (>= 60%) -->
+            <section class="pane-center" id="paneCenter" aria-label="어레인지 타임라인">
+              <div class="timeline-toolbar">
+                <div style="display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;">
+                  <div class="tool-seg" id="tlToolSeg" role="radiogroup" aria-label="편집 도구">
+                    <button type="button" class="active" data-tool="select" title="선택 · 클립 드래그 이동 · 경계 트림 · 페이드 (V)">이동(V)</button>
+                    <button type="button" data-tool="range" title="구간 드래그 선택 · 무음 · 루프 · 확대 (R)">구간(R)</button>
+                    <button type="button" data-tool="razor" title="클릭 위치 정밀 자르기 · 5ms 자동 페이드 (C)">가위(C)</button>
+                    <button type="button" data-tool="gain" title="클립 내부 다점 게인 오토메이션 펜 (P)">게인(P)</button>
+                  </div>
+                  <button type="button" class="mini-btn ai on" id="btnZeroCross" title="제로크로싱(0점 교차) 스냅 분할로 클릭/딱 소리 완전 차단">ZC</button>
+                  <select class="tb-select" id="selSnapGrid" title="스냅 그리드 (G 토글)" style="height:22px;font-size:10px;">
+                    <option value="off">스냅 끄기</option>
+                    <option value="4">1/4</option>
+                    <option value="8" selected>1/8</option>
+                    <option value="16">1/16</option>
+                    <option value="10ms">10ms</option>
+                  </select>
+                  <button type="button" class="btn" id="btnSplitClip" title="플레이헤드 위치에서 5ms 자동 페이드 분할 (B/S)">분할</button>
+                  <button type="button" class="btn" id="btnDupClip" title="선택 클립 바로 뒤 복제 (Cmd+D)">복제</button>
+                  <button type="button" class="btn" id="btnFitAll" title="전체 곡 한 화면에 맞춤 (Z)">전체</button>
+                  <span id="clipGainReadout" class="num" style="display:none;">0.0 dB</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+                  <button type="button" class="mini-btn" id="btnRangeSilence" title="선택 구간 숨소리·잡음 부드럽게 무음 처리 (5ms 페이드)" disabled>구간무음</button>
+                  <button type="button" class="mini-btn" id="btnRangeZoom" title="선택 구간으로 정밀 확대" disabled>구간확대</button>
+                  <button type="button" class="mini-btn" id="btnWaveAmp" title="파형 세로 확대 (오디오 볼륨 불변, 작은 숨소리 확인용)">파형×1</button>
+                  <button type="button" class="mini-btn ai" id="btnMicroZoom" title="2000% 미세 파형 확대 토글 (ms 단위 샘플 편집)">🔍미세</button>
+                  <span class="num" id="zoomReadout" style="color:var(--gold);font-size:10.5px;">100%</span>
+                  <button type="button" class="mini-btn" id="btnZoomOut">−</button>
+                  <button type="button" class="mini-btn" id="btnZoomIn">+</button>
+                </div>
+              </div>
+              <div class="minimap-bar" id="minimapBar" title="전체 곡 미니맵 — 드래그하여 미세 확대 구간 빠르게 이동">
+                <canvas id="minimapCanvas"></canvas>
+              </div>
+              <div class="timeline-wrap" id="timelineWrap">
+                <canvas id="timelineCanvas"></canvas>
+                <div class="micro-hud" id="microHud">도구: 이동(V) · 0.000s · ZC ON</div>
+              </div>
+              <div class="lyrics-ribbon" id="lyricsRibbon">
+                <span class="lyr-tag">가사 띠</span>
+                <div class="lyr-chips" id="lyricChips"></div>
+                <button type="button" class="mini-btn ai" id="btnAddLyric" title="현재 플레이헤드 위치에 가사 구간 추가">+ 가사</button>
+              </div>
+            </section>
+          </div>
+
+          <div class="splitter-h" id="splitBottom" title="드래그하여 하단 드로어 높이 조절"></div>
+
+          <!-- PANE 3: BOTTOM COLLAPSIBLE DRAWER (M Key) -->
+          <section class="pane-bottom" id="paneBottom" aria-label="하단 믹서 및 도구 드로어">
+            <div class="tab-bar">
+              <div class="tab-list" role="tablist">
+                <button type="button" class="tab-btn active" data-btab="mixer" data-i18n="btab_mixer">믹서 콘솔</button>
+                <button type="button" class="tab-btn" data-btab="microedit" data-i18n="btab_microedit">정밀 파형</button>
+                <button type="button" class="tab-btn" data-btab="plugins" data-i18n="btab_plugins">EQ/컴프</button>
+                <button type="button" class="tab-btn" data-btab="synth" data-i18n="btab_synth">가상악기</button>
+                <button type="button" class="tab-btn" data-btab="quick60" data-i18n="btab_quick60">60+ 퀵액션</button>
+                <button type="button" class="tab-btn" data-btab="stage" data-i18n="btab_stage">3D 무대</button>
+                <button type="button" class="tab-btn" data-btab="doctor" data-i18n="btab_doctor">오디오 닥터</button>
+                <button type="button" class="tab-btn" data-btab="guide" data-i18n="btab_guide">가이드</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <span class="num" id="selTrackIndicator" style="color:var(--gold);font-size:10.5px;">선택: Lead Vocal</span>
+                <button type="button" class="mini-btn" id="btnCollapseBottom" title="접기 (M)">✕</button>
+              </div>
+            </div>
+
+            <div class="drawer-content">
+              <!-- TAB 1: MIXER CONSOLE -->
+              <div class="drawer-panel active" id="btab-mixer">
+                <div class="mixer-rack" id="mixerRack"></div>
+              </div>
+
+              <!-- TAB 1.5: PRECISION STEREO L/R MICRO WAVEFORM EDITOR -->
+              <div class="drawer-panel" id="btab-microedit">
+                <div class="micro-editor-layout">
+                  <div class="micro-scope-panel">
+                    <div class="pane-hdr">
+                      <span style="color:var(--gold);">정밀 스테레오(L/R) 파형 확대 에디터 · Ctrl+휠 12,500% 샘플 줌</span>
+                      <div style="display:flex;gap:4px;align-items:center;">
+                        <span class="num" id="microScopeZoom" style="color:var(--teal);">400%</span>
+                        <button type="button" class="mini-btn" id="btnMicroScopeOut">−</button>
+                        <button type="button" class="mini-btn" id="btnMicroScopeIn">+</button>
+                        <button type="button" class="mini-btn ai" id="btnMicroScopeSample">샘플 5000%</button>
+                      </div>
+                    </div>
+                    <canvas id="microWaveCanvas"></canvas>
+                  </div>
+                  <div class="micro-inspector">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                      <strong style="color:var(--gold);" id="microTrackTitle">Lead Vocal</strong>
+                      <span class="badge info" id="microClipCount">1 클립 · XF 0</span>
+                    </div>
+                    <div class="micro-kv">
+                      <div class="micro-kv-cell"><span>커서 (ms)</span><b id="miCursorMs">0.0 ms</b></div>
+                      <div class="micro-kv-cell"><span>클립 게인</span><b id="miClipGain">0.0 dB</b></div>
+                      <div class="micro-kv-cell"><span>페이드 In/Out</span><b id="miFadeMs">5 / 40 ms</b></div>
+                    </div>
+                    <div class="micro-btn-grid">
+                      <button type="button" class="btn gold" id="btnMiZcSplit">✂ 제로크로싱 분할</button>
+                      <button type="button" class="btn coral" id="btnMiSilence">🔇 선택구간 무음</button>
+                      <button type="button" class="btn teal" id="btnMiIsolate">◫ 구간 분리 추출</button>
+                      <button type="button" class="btn" id="btnMiNormalize">📈 노멀라이즈 -1dB</button>
+                      <button type="button" class="btn" id="btnMiPhaseInv">Ø 위상 반전</button>
+                      <button type="button" class="btn" id="btnMiReverse">⇄ 역재생 (Rev)</button>
+                      <button type="button" class="btn" id="btnMiFadeCurve">커브: S-Curve</button>
+                      <button type="button" class="btn" id="btnMiClearEnv">게인 커브 리셋</button>
+                    </div>
+                    <div style="font-size:10px;color:var(--tx-3);line-height:1.4;">
+                      • <b>이동(V)</b>: 클립 상단 드래그 이동(겹치면 자동 X 크로스페이드), 양 끝 드래그 트림, 모서리 페이드 조절<br>
+                      • <b>게인(P)</b>: 클립 안 클릭으로 다점 게인 노드 추가·드래그, 더블클릭 삭제
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 2: INTERACTIVE 8-BAND PARAMETRIC EQ + VCA/FET/OPTO/TUBE COMP + SAT -->
+              <div class="drawer-panel" id="btab-plugins">
+                <div class="plugin-rack-layout">
+                  <div class="eq-canvas-panel">
+                    <div class="pane-hdr">
+                      <span style="color:var(--gold);">8밴드 파라메트릭 EQ (포인트 직접 드래그 · 더블클릭 0dB)</span>
+                      <div style="display:flex;gap:4px;">
+                        <span class="num" id="eqTrackName" style="color:var(--teal);">Lead Vocal</span>
+                        <button type="button" class="mini-btn" id="btnEqFlat">플랫 초기화</button>
+                      </div>
+                    </div>
+                    <canvas id="eq8Canvas"></canvas>
+                  </div>
+                  <div class="dyn-sat-panel">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                      <strong style="color:var(--gold);">컴프레서 &amp; 4× 아날로그 SAT</strong>
+                      <div style="display:flex;gap:3px;" id="compTopoBtns">
+                        <button type="button" class="mini-btn on" data-topo="VCA">VCA</button>
+                        <button type="button" class="mini-btn" data-topo="FET">FET</button>
+                        <button type="button" class="mini-btn" data-topo="Opto">Opto</button>
+                        <button type="button" class="mini-btn" data-topo="Tube">Tube</button>
+                      </div>
+                    </div>
+                    <div id="pluginRackKnobs" style="display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 0;"></div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line-1);padding-top:6px;">
+                      <button type="button" class="btn" id="btnTrackCompToggle">컴프레서: OFF</button>
+                      <button type="button" class="btn teal" id="btnTrackFreeze">❄ 트랙 프리즈</button>
+                      <button type="button" class="btn gold" id="btnTrackWatchAi">✨ 보면서 AI 조율</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 3: PRO VIRTUAL INSTRUMENTS (6 ENGINES) + PIANO ROLL + 16-STEP DRUM MACHINE -->
+              <div class="drawer-panel" id="btab-synth">
+                <div class="vi-layout">
+                  <div class="vi-sidebar">
+                    <strong style="color:var(--gold);font-size:11.5px;">가상악기 엔진 (6종 프로 신스)</strong>
+                    <select class="tb-select" id="selViEngine" style="width:100%;"></select>
+                    <select class="tb-select" id="selViPreset" style="width:100%;"></select>
+                    <div style="display:flex;gap:4px;">
+                      <button type="button" class="btn active" id="btnViPianoRoll" style="flex:1;">피아노 롤</button>
+                      <button type="button" class="btn" id="btnViDrumGrid" style="flex:1;">16스텝 드럼</button>
+                    </div>
+                    <div style="display:flex;gap:3px;flex-wrap:wrap;" id="viQuickChords">
+                      <button type="button" class="mini-btn" data-chord="pop">팝 코드</button>
+                      <button type="button" class="mini-btn" data-chord="rnb">R&amp;B 7th</button>
+                      <button type="button" class="mini-btn" data-chord="arp">아르페지오</button>
+                      <button type="button" class="mini-btn" data-chord="clear">비우기</button>
+                    </div>
+                    <div style="display:flex;gap:3px;flex-wrap:wrap;" id="viDrumPresets" hidden>
+                      <button type="button" class="mini-btn" data-dpat="pop">팝 비트</button>
+                      <button type="button" class="mini-btn" data-dpat="hiphop">힙합 808</button>
+                      <button type="button" class="mini-btn" data-dpat="house">하우스</button>
+                      <button type="button" class="mini-btn" data-dpat="lofi">로파이</button>
+                    </div>
+                    <button type="button" class="btn gold" id="btnViRenderTrack" style="margin-top:auto;">🎹 트랙에 MIDI/오디오 반영</button>
+                  </div>
+                  <div class="vi-main">
+                    <div class="vi-editor-box">
+                      <canvas id="pianoRollCanvas"></canvas>
+                      <div class="drum-grid-wrap" id="drumGridWrap"></div>
+                    </div>
+                    <div class="piano-keys-bar" id="pianoKeysBar" aria-label="25건반 실시간 미리듣기"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 4: 60+ QUICK ACTIONS & «믹스 다 해줘» & REVERSIBLE INSERTS -->
+              <div class="drawer-panel" id="btab-quick60">
+                <div class="qa-layout">
+                  <div class="qa-board">
+                    <div class="qa-tabs" id="qaTabs"></div>
+                    <div class="qa-grid" id="qaGrid"></div>
+                  </div>
+                  <div class="ins-rack">
+                    <div class="automix-hero">
+                      <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <strong style="color:var(--gold);font-size:11.5px;">✦ 믹스 다 해줘 (무과금 로컬)</strong>
+                        <span class="num" id="autoMixTime" style="font-size:10px;color:var(--teal);">대기</span>
+                      </div>
+                      <div style="display:flex;gap:4px;">
+                        <button type="button" class="btn gold" id="btnFullAutoMix" style="flex:1;">곡 전체 AI 믹스 실행</button>
+                        <button type="button" class="btn" id="btnRevertAutoMix" disabled title="AI 믹스 직전 상태로 한 번에 복구">↩ 믹스 전</button>
+                      </div>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                      <strong style="color:var(--tx-2);font-size:11px;">되돌릴 수 있는 AI 인서트 체인</strong>
+                      <button type="button" class="mini-btn" id="btnClearAiInserts">전체 원복</button>
+                    </div>
+                    <div id="insertList" style="display:flex;flex-direction:column;gap:4px;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 3: VISUAL PANNING & 360 IMMERSIVE STAGE -->
+              <div class="drawer-panel" id="btab-stage">
+                <div class="stage-layout">
+                  <div class="stage-canvas-box">
+                    <canvas id="stageCanvas"></canvas>
+                  </div>
+                  <div class="stage-side">
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                      <button type="button" class="btn active" id="btnStage2D">일반 무대</button>
+                      <button type="button" class="btn teal" id="btnStage360">360° 이머시브</button>
+                      <button type="button" class="btn" id="btnStagePresetPop">팝 표준 배치</button>
+                      <button type="button" class="btn" id="btnStagePresetWide">와이드 시네마</button>
+                      <button type="button" class="btn" id="btnStageReset">원복</button>
+                    </div>
+                    <div class="studio-card" id="stageClashCard">
+                      <strong style="color:var(--teal);">3D 주파수 겹침 감시</strong>
+                      <div id="stageClashList" style="font-size:11px;color:var(--tx-2);">트랙 배치 및 주파수 충돌을 실시간 감시합니다.</div>
+                    </div>
+                    <div class="studio-card">
+                      <strong style="color:var(--gold);">하단 위상 안전 미터</strong>
+                      <div class="num" id="stagePhaseReadout" style="font-size:12px;color:var(--ok);">Phase: +0.00 | Low(&lt;120Hz): +0.00 | Mono Loss: 0.0 dB</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 4: AUDIO DOCTOR & AI AUDIO DEEP CLEANER -->
+              <div class="drawer-panel" id="btab-doctor">
+                <div style="display:flex;flex-direction:column;width:100%;height:100%;">
+                  <div style="padding:8px 8px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                    <div style="font-size:11.5px;color:var(--tx-2);">
+                      <strong style="color:var(--gold);">오디오 닥터 + AI 생성 음원 딥 클리너</strong> — 험·클리핑·DC·위상 붕괴·고역 쉬머를 실측 진단합니다.
+                    </div>
+                    <div style="display:flex;gap:5px;">
+                      <button type="button" class="btn" id="btnRunDoctor">다시 진단</button>
+                      <button type="button" class="btn gold" id="btnDoctorFixAll">고칠 수 있는 것 모두 고치기</button>
+                    </div>
+                  </div>
+                  <div class="cards-grid" id="doctorCards"></div>
+                </div>
+              </div>
+
+              <!-- TAB 5: INTERACTIVE INSTRUMENT GUIDES & LYRICS -->
+              <div class="drawer-panel" id="btab-guide">
+                <div class="cards-grid" id="guideCards"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="splitter-v right-split" id="splitRight" title="드래그하여 우측 AI 패널 폭 조절"></div>
+
+        <!-- PANE 4: RIGHT COLLAPSIBLE AI COPILOT & METERING DOCK (A Key) -->
+        <aside class="pane-right" id="paneRight" aria-label="실시간 AI 엔지니어 코파일럿 및 계측기">
+          <div class="tab-bar">
+            <div class="tab-list" role="tablist">
+              <button type="button" class="tab-btn active" data-rtab="copilot">AI 엔지니어</button>
+              <button type="button" class="tab-btn" data-rtab="meters">계측·마스킹</button>
+              <button type="button" class="tab-btn" data-rtab="styles">거장 30+</button>
+              <button type="button" class="tab-btn" data-rtab="platform">플랫폼·출력</button>
+            </div>
+            <button type="button" class="mini-btn" id="btnCollapseRight" title="접기 (A)">✕</button>
+          </div>
+
+          <div class="right-body">
+            <!-- RIGHT TAB 1: REAL-TIME AI COPILOT -->
+            <div class="right-pane-tab active" id="rtab-copilot">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;">
+                <span class="badge info">17대 도메인 로컬 무과금 + MS 가드레일</span>
+                <div style="display:flex;gap:4px;">
+                  <button type="button" class="mini-btn" id="btnWatchMode" title="재생하며 실시간 단계별 진단 표시">보면서</button>
+                  <button type="button" class="mini-btn" id="btnByokOpen" title="BYOK 사용자 API 키 설정">BYOK</button>
+                </div>
+              </div>
+
+              <div class="meter-grid">
+                <div class="meter-tile gold"><span class="m-lbl">LUFS-I</span><span class="m-val" id="rtLufs">--</span></div>
+                <div class="meter-tile"><span class="m-lbl">True Peak</span><span class="m-val" id="rtTp">--</span></div>
+                <div class="meter-tile"><span class="m-lbl">Low Phase</span><span class="m-val" id="rtLowPhase">--</span></div>
+              </div>
+
+              <div id="aiFindingsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+
+              <div class="ai-chat-box">
+                <input type="text" id="aiChatInput" placeholder="예: 붕붕거려 / 보컬 앞으로 / 치찰음 줄여줘">
+                <button type="button" class="btn icon" id="btnVoiceChat" title="음성 입력">🎤</button>
+                <button type="button" class="btn gold" id="btnAiSend">질문</button>
+              </div>
+              <div class="ai-chat-log" id="aiChatLog"></div>
+            </div>
+
+            <!-- RIGHT TAB 2: FULL METERING & DYNAMIC MASKING HEATMAP -->
+            <div class="right-pane-tab" id="rtab-meters">
+              <div class="meter-grid">
+                <div class="meter-tile gold"><span class="m-lbl">Int LUFS</span><span class="m-val" id="mLufsI">--</span></div>
+                <div class="meter-tile"><span class="m-lbl">Short-T</span><span class="m-val" id="mLufsS">--</span></div>
+                <div class="meter-tile"><span class="m-lbl">LRA (LU)</span><span class="m-val" id="mLra">--</span></div>
+                <div class="meter-tile"><span class="m-lbl">PLR / PSR</span><span class="m-val" id="mPlr">--</span></div>
+                <div class="meter-tile"><span class="m-lbl">Crest dB</span><span class="m-val" id="mCrest">--</span></div>
+                <div class="meter-tile"><span class="m-lbl">Mono Loss</span><span class="m-val" id="mMonoLoss">--</span></div>
+              </div>
+
+              <div class="spec-canvas-wrap">
+                <canvas id="spectrumCanvas"></canvas>
+              </div>
+
+              <div class="studio-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="color:var(--gold);">동적 마스킹 히트맵 &amp; 자동 사이드체인</strong>
+                  <button type="button" class="mini-btn ai" id="btnAutoSidechain">자동 덕킹</button>
+                </div>
+                <div id="maskingHeatmap" style="display:flex;flex-direction:column;gap:4px;font-size:11px;"></div>
+              </div>
+            </div>
+
+            <!-- RIGHT TAB 3: 30+ MASTER STYLES + MIX MAP 2-LAYER + REFERENCE MATCH -->
+            <div class="right-pane-tab" id="rtab-styles">
+              <div class="mixmap-2layer">
+                <div class="mixmap-layer">
+                  <strong style="color:var(--gold);">좌측 · 마스터 타깃</strong>
+                  <div id="mixmapMaster" class="num" style="margin-top:4px;color:var(--tx-2);">선택 없음</div>
+                </div>
+                <div class="mixmap-layer">
+                  <strong style="color:var(--teal);">우측 · 현재 믹스</strong>
+                  <div id="mixmapMix" class="num" style="margin-top:4px;color:var(--tx-2);">실측 대기</div>
+                </div>
+              </div>
+
+              <div class="studio-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="color:var(--teal);">레퍼런스 음원 직접 매칭</strong>
+                  <button type="button" class="mini-btn" id="btnLoadRef">음원 드롭/선택</button>
+                </div>
+                <div id="refMatchStatus" style="font-size:10.5px;color:var(--tx-2);">원하는 곡(WAV/MP3)을 불러오면 7대역 톤·다이내믹스를 실시간 비교합니다.</div>
+              </div>
+
+              <div style="display:flex;gap:4px;">
+                <select class="tb-select" id="selStyleCat" style="flex:1;"></select>
+                <span class="badge info" id="styleCountBadge">30종</span>
+              </div>
+              <div class="profile-list" id="masterProfileList"></div>
+            </div>
+
+            <!-- RIGHT TAB 4: PLATFORM FORECAST & CODEC SIM & STEM EXPORT -->
+            <div class="right-pane-tab" id="rtab-platform">
+              <div class="studio-card">
+                <strong style="color:var(--gold);">스트리밍 코덱 실시간 시뮬레이션 청취</strong>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;" id="codecSimBtns">
+                  <button type="button" class="btn active" data-mon="full">풀레인지</button>
+                  <button type="button" class="btn" data-mon="mono">MONO</button>
+                  <button type="button" class="btn" data-mon="side">SIDE</button>
+                  <button type="button" class="btn" data-mon="sim_aac128">AAC 128k</button>
+                  <button type="button" class="btn" data-mon="sim_ogg160">Ogg 160k</button>
+                  <button type="button" class="btn" data-mon="sim_phone">폰 스피커</button>
+                </div>
+              </div>
+
+              <div class="studio-card">
+                <strong style="color:var(--teal);">플랫폼별 음량 · True Peak 재생 예측표</strong>
+                <table class="data-tbl">
+                  <thead>
+                    <tr><th>규격</th><th>목표</th><th>보정</th><th>피크</th></tr>
+                  </thead>
+                  <tbody id="platformTblBody"></tbody>
+                </table>
+              </div>
+
+              <div class="studio-card">
+                <strong style="color:var(--gold);">마스터 &amp; 버스 통과 스템 익스포트</strong>
+                <p style="font-size:10.5px;color:var(--tx-2);">개별 트랙을 MixBus + 마스터 체인을 통과시켜 WAV로 내보냅니다.</p>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <button type="button" class="btn gold" id="btnExportMix">전체 믹스 WAV</button>
+                  <button type="button" class="btn teal" id="btnExportStems">선택 스템 WAV</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <!-- VERIFICATION REPORT (Cmd+R) & BYOK MODAL -->
+  <div class="ms-modal-backdrop" id="reportModal" role="dialog" aria-modal="true" aria-label="AI 검증 리포트">
+    <div class="ms-modal">
+      <div class="ms-modal-hdr">
+        <span style="color:var(--gold);">MASTER STUDIO AI 실측 검증 리포트 (ITU-R BS.1770)</span>
+        <button type="button" class="mini-btn" id="btnCloseReport">✕</button>
+      </div>
+      <div class="ms-modal-body" id="reportModalBody"></div>
+    </div>
+  </div>
+
+  <div class="ms-modal-backdrop" id="byokModal" role="dialog" aria-modal="true" aria-label="BYOK API 설정">
+    <div class="ms-modal" style="max-width:440px;">
+      <div class="ms-modal-hdr">
+        <span style="color:var(--teal);">BYOK 심층 대화 키 설정 (로컬 세션 전용)</span>
+        <button type="button" class="mini-btn" id="btnCloseByok">✕</button>
+      </div>
+      <div class="ms-modal-body">
+        <p style="font-size:11px;color:var(--tx-2);">로컬 17대 도메인 AI 엔진은 영구 무료 무제한입니다. 추가 심층 대화를 원할 때만 본인 API 키를 입력하세요. (서버에 저장되지 않습니다.)</p>
+        <label style="font-size:11px;">Endpoint URL <input type="text" id="byokEndpoint" style="width:100%;margin-top:3px;height:26px;background:#0a0c11;color:#fff;border:1px solid var(--line-2);border-radius:4px;padding:0 6px;" placeholder="https://api.openai.com/v1/chat/completions"></label>
+        <label style="font-size:11px;">Model <input type="text" id="byokModel" style="width:100%;margin-top:3px;height:26px;background:#0a0c11;color:#fff;border:1px solid var(--line-2);border-radius:4px;padding:0 6px;" placeholder="gpt-4o-mini"></label>
+        <label style="font-size:11px;">API Key <input type="password" id="byokKey" style="width:100%;margin-top:3px;height:26px;background:#0a0c11;color:#fff;border:1px solid var(--line-2);border-radius:4px;padding:0 6px;" placeholder="sk-..."></label>
+        <button type="button" class="btn gold" id="btnSaveByok">세션에 적용</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ms-toast" id="msToast" role="status" aria-live="polite"></div>
+
+  <!-- RIGHT-CLICK TRACK CONTEXT MENU -->
+  <div class="ctx-menu" id="trkCtxMenu" role="menu">
+    <button type="button" data-ctx="watch"><span>✨ 체인 AI 조율 — 보면서</span><small>3단계</small></button>
+    <button type="button" data-ctx="guide"><span>📖 이 악기 믹싱 요령</span><small>가이드</small></button>
+    <hr>
+    <button type="button" data-ctx="freeze"><span>❄ 트랙 프리즈 (인서트 굽기)</span><small>CPU 절감</small></button>
+    <button type="button" data-ctx="link"><span>🔗 트랙 링크 토글</span><small>⌘L</small></button>
+    <button type="button" data-ctx="dup"><span>📑 트랙 복제</span><small>복사</small></button>
+  </div>
+
+  <!-- BOUNCE / STEM EXPORT MODAL (Cmd+B) -->
+  <div class="ms-modal-backdrop" id="bounceModal" role="dialog" aria-modal="true" aria-label="바운스 및 스템 내보내기">
+    <div class="ms-modal" style="max-width:480px;">
+      <div class="ms-modal-hdr">
+        <span style="color:var(--gold);">바운스 · 스템 익스포트 (Cmd/Ctrl+B · 메트로놈 자동 제외)</span>
+        <button type="button" class="mini-btn" id="btnCloseBounce">✕</button>
+      </div>
+      <div class="ms-modal-body">
+        <p style="font-size:11px;color:var(--tx-2);">모든 스템은 MixBus + 마스터 체인을 통과해 합산 시 원본 믹스와 동일한 밸런스를 유지하며, 메트로놈(K)은 바운스에 절대 포함되지 않습니다.</p>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <button type="button" class="btn gold" id="btnBounceFull">전체 마스터 믹스 WAV 내보내기</button>
+          <button type="button" class="btn teal" id="btnBounceMixBus">MixBus 1 반주 버스 스템 WAV 내보내기</button>
+          <button type="button" class="btn" id="btnBounceSelTrack">선택 트랙(버스+마스터 통과) 스템 WAV 내보내기</button>
+          <button type="button" class="btn" id="btnBounceAllTracks">모든 활성 트랙 개별 스템 일괄 내보내기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Scripts (Protected Audio -> Instruments -> Knowledge -> AI Engine -> UI Controller) -->
+  <script src="./src/audio/metrics-core.js?v=1"></script>
+  <script src="./src/audio/instruments.js?v=1"></script>
+  <script src="./src/audio/dsp-engine.js?v=1"></script>
+  <script src="./knowledge/knowledge-bundle.js?v=1"></script>
+  <script src="./src/ai/inference-engine.js?v=1"></script>
+  <script src="./src/ui/daw-app.js?v=1"></script>
+  <script src="./src/ui/daw-pro-modules.js?v=1"></script>
+  <script src="./src/ui/daw-micro-edit.js?v=1"></script>
+</body>
+</html>
