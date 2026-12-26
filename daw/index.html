@@ -190,11 +190,12 @@
               <div class="tab-list" role="tablist">
                 <button type="button" class="tab-btn active" data-btab="mixer" data-i18n="btab_mixer">믹서 콘솔</button>
                 <button type="button" class="tab-btn" data-btab="microedit" data-i18n="btab_microedit">정밀 파형</button>
+                <button type="button" class="tab-btn" data-btab="vocalai" data-i18n="btab_vocalai">보컬 AI</button>
                 <button type="button" class="tab-btn" data-btab="plugins" data-i18n="btab_plugins">EQ/컴프</button>
                 <button type="button" class="tab-btn" data-btab="synth" data-i18n="btab_synth">가상악기</button>
-                <button type="button" class="tab-btn" data-btab="quick60" data-i18n="btab_quick60">60+ 퀵액션</button>
+                <button type="button" class="tab-btn" data-btab="quick60" data-i18n="btab_quick60">60+ 퀵</button>
                 <button type="button" class="tab-btn" data-btab="stage" data-i18n="btab_stage">3D 무대</button>
-                <button type="button" class="tab-btn" data-btab="doctor" data-i18n="btab_doctor">오디오 닥터</button>
+                <button type="button" class="tab-btn" data-btab="doctor" data-i18n="btab_doctor">닥터</button>
                 <button type="button" class="tab-btn" data-btab="guide" data-i18n="btab_guide">가이드</button>
               </div>
               <div style="display:flex;align-items:center;gap:5px;">
@@ -247,6 +248,45 @@
                     <div style="font-size:10px;color:var(--tx-3);line-height:1.4;">
                       • <b>이동(V)</b>: 클립 상단 드래그 이동(겹치면 자동 X 크로스페이드), 양 끝 드래그 트림, 모서리 페이드 조절<br>
                       • <b>게인(P)</b>: 클립 안 클릭으로 다점 게인 노드 추가·드래그, 더블클릭 삭제
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 1.8: VOCAL AI — YIN PITCH CURVE & ON-DEVICE LYRIC TRANSCRIPTION -->
+              <div class="drawer-panel" id="btab-vocalai">
+                <div class="micro-editor-layout">
+                  <div class="micro-scope-panel">
+                    <div class="pane-hdr">
+                      <span style="color:var(--gold);">보컬 YIN 피치(음정) 정밀 스코프 (±50 cents · 녹색 안전대역 ±18c)</span>
+                      <span class="num" id="pitchSummaryBadge" style="color:var(--teal);">분석 대기</span>
+                    </div>
+                    <canvas id="pitchCurveCanvas"></canvas>
+                  </div>
+                  <div class="micro-inspector">
+                    <div style="display:flex;gap:4px;align-items:center;">
+                      <select class="tb-select" id="selPitchKey" style="flex:1;">
+                        <option value="0" selected>Key: C</option><option value="1">C#</option><option value="2">D</option><option value="3">Eb</option>
+                        <option value="4">E</option><option value="5">F</option><option value="6">F#</option><option value="7">G</option>
+                        <option value="8">Ab</option><option value="9">A</option><option value="10">Bb</option><option value="11">B</option>
+                      </select>
+                      <select class="tb-select" id="selPitchScale" style="flex:1;">
+                        <option value="major" selected>Major</option>
+                        <option value="minor">Minor</option>
+                        <option value="chromatic">Chromatic</option>
+                      </select>
+                    </div>
+                    <div class="micro-btn-grid">
+                      <button type="button" class="btn teal" id="btnPitchScan">🎯 피치 진단 (YIN)</button>
+                      <button type="button" class="btn gold" id="btnPitchFix">✨ 스케일 피치 보정</button>
+                    </div>
+                    <div style="border-top:1px solid var(--line-1);padding-top:6px;display:flex;flex-direction:column;gap:4px;">
+                      <strong style="color:var(--gold);font-size:11px;">로컬 보컬 가사 띠 AI (서버 업로드 0)</strong>
+                      <div class="micro-btn-grid">
+                        <button type="button" class="btn" id="btnVocalSlice">🎤 보컬 구간 자동 분할</button>
+                        <button type="button" class="btn teal" id="btnLocalWhisper">🧠 로컬 Whisper 받아쓰기</button>
+                      </div>
+                      <div id="whisperStatus" style="font-size:10px;color:var(--tx-2);">보컬 구간 자동 분할은 즉시 무료 실행 · 로컬 Whisper는 최초 1회 기기 내 다운로드 후 영구 무료</div>
                     </div>
                   </div>
                 </div>
@@ -412,14 +452,40 @@
           </div>
 
           <div class="right-body">
-            <!-- RIGHT TAB 1: REAL-TIME AI COPILOT -->
+            <!-- RIGHT TAB 1: REAL-TIME AI COPILOT V2 (AUTONOMOUS 3-PASS + SECTIONS + COMPOUND NL) -->
             <div class="right-pane-tab active" id="rtab-copilot">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;">
-                <span class="badge info">17대 도메인 로컬 무과금 + MS 가드레일</span>
+                <span class="badge info">AI ENGINE V2 · 3단계 자율 수렴</span>
                 <div style="display:flex;gap:4px;">
                   <button type="button" class="mini-btn" id="btnWatchMode" title="재생하며 실시간 단계별 진단 표시">보면서</button>
                   <button type="button" class="mini-btn" id="btnByokOpen" title="BYOK 사용자 API 키 설정">BYOK</button>
                 </div>
+              </div>
+
+              <!-- V2 Autonomous 3-Pass Closed-Loop Mix Box -->
+              <div class="automix-hero">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                  <strong style="color:var(--gold);font-size:11px;">✦ 자율 3단계 AI 믹스 (롤백 가드)</strong>
+                  <select class="tb-select" id="selAiTargetLufs" style="height:20px;font-size:10px;">
+                    <option value="-14" selected>-14 LUFS 표준</option>
+                    <option value="-11">-11 LUFS 펀치</option>
+                    <option value="-16">-16 LUFS 하이파이</option>
+                  </select>
+                </div>
+                <div style="display:flex;gap:4px;">
+                  <button type="button" class="btn gold" id="btnAutonomousMix" style="flex:1;">✦ 3단계 자율 수렴 실행</button>
+                  <button type="button" class="btn" id="btnRevertV2Mix" disabled>↩ 원복</button>
+                </div>
+                <div id="v2TraceLog" class="v2-trace"></div>
+              </div>
+
+              <!-- Song Section Detection & Auto Chorus Automation -->
+              <div class="studio-card" style="padding:6px 8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                  <strong style="color:var(--teal);font-size:10.5px;">곡 구간 자동 감지 · 오토메이션</strong>
+                  <button type="button" class="mini-btn ai" id="btnChorusAuto">코러스 +1.2dB</button>
+                </div>
+                <div id="sectionPills" class="sec-pills"></div>
               </div>
 
               <div class="meter-grid">
@@ -431,9 +497,13 @@
               <div id="aiFindingsList" style="display:flex;flex-direction:column;gap:6px;"></div>
 
               <div class="ai-chat-box">
-                <input type="text" id="aiChatInput" placeholder="예: 붕붕거려 / 보컬 앞으로 / 치찰음 줄여줘">
+                <input type="text" id="aiChatInput" placeholder="복합 명령: 코러스 보컬 +1.5dB 띄우고 280Hz 줄이고 -14 LUFS 맞춰줘">
                 <button type="button" class="btn icon" id="btnVoiceChat" title="음성 입력">🎤</button>
-                <button type="button" class="btn gold" id="btnAiSend">질문</button>
+                <button type="button" class="btn gold" id="btnAiSend">실행</button>
+              </div>
+              <div class="nl-chips" id="nlExampleChips">
+                <button type="button" class="mini-btn" data-nl="코러스에서 보컬 1.5dB 띄우고 280Hz 붕붕거림 줄인 다음 -14 LUFS 맞춰줘">코러스+머드+-14LUFS</button>
+                <button type="button" class="mini-btn" data-nl="킥 펀치 올리고 치찰음 줄이고 보컬 피치 진단해줘">킥+치찰음+피치진단</button>
               </div>
               <div class="ai-chat-log" id="aiChatLog"></div>
             </div>
@@ -588,13 +658,16 @@
   </div>
 
   <!-- Core Scripts (Protected Audio -> Instruments -> Knowledge -> AI Engine -> UI Controller) -->
-  <script src="./src/audio/metrics-core.js?v=1"></script>
-  <script src="./src/audio/instruments.js?v=1"></script>
-  <script src="./src/audio/dsp-engine.js?v=1"></script>
-  <script src="./knowledge/knowledge-bundle.js?v=1"></script>
-  <script src="./src/ai/inference-engine.js?v=1"></script>
-  <script src="./src/ui/daw-app.js?v=1"></script>
-  <script src="./src/ui/daw-pro-modules.js?v=1"></script>
-  <script src="./src/ui/daw-micro-edit.js?v=1"></script>
+  <script src="./src/audio/metrics-core.js?v=2"></script>
+  <script src="./src/audio/instruments.js?v=2"></script>
+  <script src="./src/audio/pitch-lyric-engine.js?v=2"></script>
+  <script src="./src/audio/dsp-engine.js?v=2"></script>
+  <script src="./knowledge/knowledge-bundle.js?v=2"></script>
+  <script src="./src/ai/inference-engine.js?v=2"></script>
+  <script src="./src/ai/ai-engine-v2.js?v=2"></script>
+  <script src="./src/ui/daw-app.js?v=2"></script>
+  <script src="./src/ui/daw-pro-modules.js?v=2"></script>
+  <script src="./src/ui/daw-micro-edit.js?v=2"></script>
+  <script src="./src/ui/daw-ai-v2-ui.js?v=2"></script>
 </body>
 </html>

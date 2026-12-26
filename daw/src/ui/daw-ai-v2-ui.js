@@ -1,0 +1,277 @@
+/**
+ * MASTER STUDIO Next-Gen AI DAW — AI Engine V2 UI Controller
+ * Wires:
+ *   - 3-Pass Autonomous Self-Verifying AI Mix Loop + Pass-by-Pass Convergence Log + 1-Click Revert
+ *   - Song Section Pills (INTRO / VERSE / CHORUS / OUTRO) + Auto Chorus Multi-Point Gain Automation
+ *   - Compound Multi-Intent Korean/English Natural-Language Console Chat + 1-Click Command Undo
+ *   - Vocal AI Tab: Real YIN Pitch Deviation Curve Canvas (±50c) + Scale Pitch Correction + Vocal Phrase Slicer + Opt-In Local Whisper
+ *   - Enhanced Cmd+R Report with Pass-by-Pass Convergence Table
+ */
+(function () {
+  'use strict';
+
+  const QA = window.MS_DAW_QA;
+  const V2 = window.MS_AI_V2;
+  const PL = window.MS_PITCH_LYRIC;
+  if (!QA || !V2) return;
+
+  const { engine, ai } = QA;
+  const aiV2 = new V2.MSAIEngineV2(engine, ai);
+  const $ = (id) => document.getElementById(id);
+
+  let lastV2SnapId = null;
+
+  // -------------------------------------------------------------------------
+  // 1. Song Section Detection & Pills + Auto Chorus Automation
+  // -------------------------------------------------------------------------
+  function renderSectionPills() {
+    const box = $('sectionPills');
+    if (!box) return;
+    const secs = aiV2.detectSections();
+    box.innerHTML = '';
+    for (const s of secs) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sec-pill' + (s.label === 'CHORUS' ? ' chorus' : '');
+      b.textContent = `${s.label} ${s.start.toFixed(0)}-${s.end.toFixed(0)}s`;
+      b.title = `클릭하여 ${s.label} 구간(${s.start}s)으로 이동 · 평균 ${s.avgDb} dBFS`;
+      b.onclick = () => {
+        engine.seek(s.start);
+        QA.showToast(`${s.label} 구간 (${s.start}s)으로 이동했어요.`);
+      };
+      box.appendChild(b);
+    }
+  }
+
+  if ($('btnChorusAuto')) {
+    $('btnChorusAuto').onclick = () => {
+      const res = aiV2.applySectionAutomation(null, 1.2, -0.25);
+      if (res) {
+        QA.refreshAllDiagnostics();
+        QA.showToast(`✦ ${res.trackName} 코러스 +1.2 dB 다점 오토메이션 적용 (${res.points}노드)`);
+      }
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // 2. 3-Pass Autonomous Iterative AI Mix Loop + Convergence Trace
+  // -------------------------------------------------------------------------
+  function renderTraceLog(trace) {
+    const el = $('v2TraceLog');
+    if (!el || !trace) return;
+    el.innerHTML = trace.passes.map((p) => `
+      <div class="v2-pass-row ${p.rolledBack ? 'rb' : 'ok'}">
+        <span>${p.label}</span>
+        <span>${p.lufs}LU | ${p.tp}TP | P${p.lowPhase}</span>
+      </div>
+    `).join('');
+  }
+
+  if ($('btnAutonomousMix')) {
+    $('btnAutonomousMix').onclick = () => {
+      const tgt = parseFloat($('selAiTargetLufs')?.value || '-14');
+      const trace = aiV2.runAutonomousIterativeMix({ targetLufs: tgt });
+      lastV2SnapId = trace.preSnapId;
+      if ($('btnRevertV2Mix')) $('btnRevertV2Mix').disabled = false;
+      renderTraceLog(trace);
+      renderSectionPills();
+      if (engine.playing) engine.restartPlayback();
+      QA.renderTrackHeaders();
+      QA.renderMixer();
+      QA.renderInserts();
+      QA.refreshAllDiagnostics();
+      const fin = trace.passes[trace.passes.length - 1];
+      QA.showToast(`✦ 자율 3단계 수렴 완료 (${trace.elapsedSec}초) · LUFS ${fin.lufs} · TP ${fin.tp} dBTP · Clip ${fin.clip}`);
+    };
+  }
+
+  if ($('btnRevertV2Mix')) {
+    $('btnRevertV2Mix').onclick = () => {
+      if (lastV2SnapId && engine.loadSnapshot(lastV2SnapId)) {
+        if (engine.playing) engine.restartPlayback();
+        QA.renderTrackHeaders(); QA.renderMixer(); QA.renderInserts(); QA.refreshAllDiagnostics();
+        if ($('v2TraceLog')) $('v2TraceLog').innerHTML = '<div style="color:var(--teal);">직전 원본 상태로 100% 원복되었습니다.</div>';
+        QA.showToast('자율 AI 믹스 직전 상태로 복구했어요.');
+      }
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // 3. Compound Natural-Language Multi-Command Console Override
+  // -------------------------------------------------------------------------
+  async function handleV2Chat(customPrompt) {
+    const inp = $('aiChatInput');
+    const txt = (customPrompt !== undefined ? customPrompt : (inp ? inp.value : '')).trim();
+    if (!txt) return;
+    if (inp && customPrompt === undefined) inp.value = '';
+
+    const entry = await aiV2.executeCompoundCommand(txt);
+    QA.renderTrackHeaders();
+    QA.renderMixer();
+    QA.renderInserts();
+    QA.refreshAllDiagnostics();
+    renderSectionPills();
+    drawPitchCurve();
+
+    const log = $('aiChatLog');
+    if (log) {
+      const b = document.createElement('div');
+      b.className = 'chat-bubble ai';
+      b.innerHTML = `<div style="color:var(--tx-3);font-size:10px;margin-bottom:2px;">Q: ${entry.user}</div><div style="white-space:pre-line;">${entry.reply}</div>`;
+      if (entry.preSnapId) {
+        const undoBtn = document.createElement('button');
+        undoBtn.type = 'button'; undoBtn.className = 'btn'; undoBtn.style.marginTop = '5px';
+        undoBtn.textContent = '↩ 이 복합 명령 1클릭 원복';
+        undoBtn.onclick = () => {
+          if (engine.loadSnapshot(entry.preSnapId)) {
+            if (engine.playing) engine.restartPlayback();
+            QA.renderTrackHeaders(); QA.renderMixer(); QA.renderInserts(); QA.refreshAllDiagnostics();
+            QA.showToast('복합 명령 직전 상태로 복구했어요.');
+          }
+        };
+        b.appendChild(undoBtn);
+      }
+      log.prepend(b);
+    }
+  }
+
+  if ($('btnAiSend')) $('btnAiSend').onclick = () => handleV2Chat();
+  if ($('aiChatInput')) $('aiChatInput').onkeydown = (e) => { if (e.key === 'Enter') handleV2Chat(); };
+  document.querySelectorAll('#nlExampleChips button').forEach((b) => {
+    b.onclick = () => handleV2Chat(b.dataset.nl);
+  });
+
+  // -------------------------------------------------------------------------
+  // 4. Vocal AI Tab — YIN Pitch Curve Canvas & On-Device Lyric Pipeline
+  // -------------------------------------------------------------------------
+  function drawPitchCurve() {
+    const canvas = $('pitchCurveCanvas');
+    if (!canvas) return;
+    const w = canvas.clientWidth || 540, h = canvas.clientHeight || 165;
+    if (w < 20 || h < 20) return;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#080a0e';
+    ctx.fillRect(0, 0, w, h);
+
+    // Safe Zone (±18 cents green band)
+    const centsToY = (c) => h / 2 - (Math.max(-55, Math.min(55, c)) / 55) * (h * 0.44);
+    const yTopSafe = centsToY(18), yBotSafe = centsToY(-18);
+    ctx.fillStyle = 'rgba(92, 214, 141, 0.09)';
+    ctx.fillRect(0, yTopSafe, w, yBotSafe - yTopSafe);
+    ctx.strokeStyle = 'rgba(232, 184, 86, 0.35)';
+    ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+
+    ctx.fillStyle = '#6f7c91'; ctx.font = '9px monospace';
+    ctx.fillText('+50c', 4, 12);
+    ctx.fillText('0c', 4, h / 2 - 3);
+    ctx.fillText('-50c', 4, h - 5);
+
+    const rep = aiV2.lastPitchReport;
+    if (!rep || !rep.frames.length) {
+      ctx.fillStyle = '#8b96a9'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🎯 [피치 진단 (YIN)]을 눌러 보컬 음정 곡선을 실측하세요', w / 2, h / 2 + 4);
+      return;
+    }
+
+    const dur = Math.max(1, engine.duration);
+    for (const f of rep.frames) {
+      const x = 28 + (f.t / dur) * (w - 36);
+      const y = centsToY(f.cents);
+      ctx.fillStyle = f.isOff ? '#f06578' : '#38d9c8';
+      ctx.beginPath(); ctx.arc(x, y, f.isOff ? 3.2 : 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+    if ($('pitchSummaryBadge')) {
+      $('pitchSummaryBadge').textContent = `${rep.root_key} ${rep.scale} · 평균 ±${rep.avg_abs_cents}c · 이탈 ${rep.off_regions.length}곳`;
+    }
+  }
+
+  if ($('btnPitchScan')) {
+    $('btnPitchScan').onclick = () => {
+      const rk = parseInt($('selPitchKey')?.value || '0', 10);
+      const sc = $('selPitchScale')?.value || 'major';
+      const r = aiV2.runVocalPitchAction(false, rk, sc);
+      drawPitchCurve();
+      QA.showToast(r.summary);
+    };
+  }
+  if ($('btnPitchFix')) {
+    $('btnPitchFix').onclick = () => {
+      const rk = parseInt($('selPitchKey')?.value || '0', 10);
+      const sc = $('selPitchScale')?.value || 'major';
+      const r = aiV2.runVocalPitchAction(true, rk, sc);
+      QA.buildWaveCache();
+      QA.refreshAllDiagnostics();
+      drawPitchCurve();
+      QA.showToast(r.summary);
+    };
+  }
+
+  if ($('btnVocalSlice')) {
+    $('btnVocalSlice').onclick = () => {
+      const vox = engine.tracks.find((t) => t.role === 'vocal') || engine.getTrack(engine.selectedTrackId);
+      if (!PL || !vox) return;
+      const phrases = PL.sliceVocalPhrases(vox.buffers[0], vox.buffers[1], engine.sampleRate);
+      if (phrases.length) {
+        engine.lyrics = phrases;
+        if (window.MS_PRO_UI) window.MS_PRO_UI.renderLyricChips();
+        if ($('whisperStatus')) $('whisperStatus').textContent = `완료: ${vox.name}에서 보컬 발성 구간 ${phrases.length}개를 가사 띠에 자동 배치했어요. (더블클릭 편집)`;
+        QA.showToast(`🎤 보컬 구간 ${phrases.length}개 자동 분할 완료!`);
+      }
+    };
+  }
+
+  if ($('btnLocalWhisper')) {
+    $('btnLocalWhisper').onclick = async () => {
+      const vox = engine.tracks.find((t) => t.role === 'vocal') || engine.getTrack(engine.selectedTrackId);
+      if (!PL || !vox) return;
+      const st = $('whisperStatus');
+      try {
+        const res = await PL.runOnDemandLocalWhisper(vox.buffers[0], vox.buffers[1], engine.sampleRate, (msg) => {
+          if (st) st.textContent = msg;
+        });
+        if (res.length) {
+          engine.lyrics = res;
+          if (window.MS_PRO_UI) window.MS_PRO_UI.renderLyricChips();
+          if (st) st.textContent = `로컬 Whisper 완료: ${res.length}개 가사 구간 추출 (서버 전송 0건)`;
+          QA.showToast(`🧠 로컬 Whisper 가사 ${res.length}줄 추출 완료!`);
+        } else if (st) {
+          st.textContent = '음성 언어가 감지되지 않았습니다 (신스 데모 대신 실제 보컬 녹음을 불러와 보세요).';
+        }
+      } catch (err) {
+        if (st) st.textContent = '오프라인/모델 로드 제한으로 즉시 실행 가능한 [보컬 구간 자동 분할]을 사용해 주세요.';
+      }
+    };
+  }
+
+  // Upgrade Cmd+R Report button to include Pass-by-Pass V2 Convergence Table if available
+  const origReportClick = $('btnReport')?.onclick;
+  if ($('btnReport')) {
+    $('btnReport').onclick = () => {
+      if (origReportClick) origReportClick();
+      const rep = ai.lastReport;
+      if (rep && Array.isArray(rep.passes) && $('reportModalBody')) {
+        const tbl = document.createElement('div');
+        tbl.className = 'studio-card ok';
+        tbl.innerHTML = `
+          <strong style="color:var(--gold);">AI ENGINE V2 — 3단계 자율 수렴 이력 (Pass-by-Pass Trace)</strong>
+          <table class="data-tbl num" style="margin-top:4px;">
+            <thead><tr><th>단계</th><th>LUFS</th><th>TP (dBTP)</th><th>Low Phase</th><th>Clip</th><th>상태</th></tr></thead>
+            <tbody>
+              ${rep.passes.map((p) => `<tr><td>${p.label}</td><td>${p.lufs}</td><td>${p.tp}</td><td>${p.lowPhase}</td><td>${p.clip}</td><td>${p.rolledBack ? '롤백 보호' : 'PASS'}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        `;
+        $('reportModalBody').prepend(tbl);
+      }
+    };
+  }
+
+  // Redraw pitch canvas when Vocal AI tab opens
+  document.querySelectorAll('[data-btab="vocalai"]').forEach((b) => {
+    b.addEventListener('click', () => setTimeout(drawPitchCurve, 30));
+  });
+
+  window.MS_AI_V2_UI = { aiV2, renderSectionPills, drawPitchCurve, handleV2Chat };
+  renderSectionPills();
+})();

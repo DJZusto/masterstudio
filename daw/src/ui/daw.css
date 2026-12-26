@@ -1594,4 +1594,54 @@ body[data-mode="guide"] .guide-strip { display: flex; }
   gap: 4px;
 }
 
+/* AI Engine V2 UI Additions */
+.v2-trace {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--tx-2);
+}
+.v2-pass-row {
+  background: #0b0d12;
+  border: 1px solid var(--line-1);
+  border-radius: 4px;
+  padding: 3px 5px;
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+.v2-pass-row.ok { border-color: rgba(92,214,141,0.35); }
+.v2-pass-row.rb { border-color: rgba(240,101,120,0.5); color: var(--coral); }
+
+.sec-pills {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+}
+.sec-pill {
+  font-size: 9.5px;
+  font-family: var(--font-mono);
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid var(--line-2);
+  background: #0d1016;
+  color: var(--tx-2);
+  cursor: pointer;
+}
+.sec-pill.chorus { border-color: var(--line-gold); color: var(--gold); background: var(--gold-dim); }
+.nl-chips {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+#pitchCurveCanvas {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 
