@@ -16,6 +16,7 @@
     liteMode: false,
     bottomOpen: true,
     rightOpen: true,
+    inspectorOpen: true,
     activeBTab: 'mixer',
     activeRTab: 'copilot',
     activeQaTab: 'size_place',
@@ -25,24 +26,46 @@
     stage360: false,
     stageBackup: null,
     snapGrid: true,
-    pxPerSec: 64,         // Timeline horizontal zoom
+    pxPerSec: 64,         // Timeline horizontal zoom (auto-adapts for FHD/QHD/4K!)
     scrollSec: 0,         // Timeline horizontal scroll
-    trackHeight: 74,      // Vertical track height
+    trackHeight: (window.innerWidth >= 3200 ? 132 : (window.innerWidth >= 2200 ? 96 : 72)),
+    manualTrackHeight: false,
     simpleDials: { vocal: 0, backing: 0, bright: 0, space: 16, magic: 0 },
     wavePeaks: new Map(), // Cached waveform min/max mipmaps for 60fps zero-alloc rendering
     vuCanvases: new Map(),
     miniVuCanvases: new Map(),
+    inspLedCanvas: null,
     lastWatchTick: 0,
     frameCount: 0,
   };
+
+  // Curated Desaturated Studio Region Palette (Zero Neon Web Saturation)
+  const STUDIO_TRACK_COLORS = {
+    drums: '#3c6ea3',
+    bass: '#2f7a62',
+    keys: '#61579c',
+    synth: '#996a3a',
+    vocal: '#9b4863',
+    other: '#4c7591',
+  };
+  function harmonizeTrackColors() {
+    const fallback = ['#3c6ea3', '#2f7a62', '#61579c', '#996a3a', '#9b4863', '#4c7591'];
+    engine.tracks.forEach((t, i) => {
+      t.color = STUDIO_TRACK_COLORS[t.role] || fallback[i % fallback.length];
+    });
+  }
+  harmonizeTrackColors();
+
+  const PLAY_SVG = '<svg class="ico solid" viewBox="0 0 16 16"><polygon points="4.5,3 13,8 4.5,13"/></svg>';
+  const PAUSE_SVG = '<svg class="ico solid" viewBox="0 0 16 16"><rect x="3.5" y="3" width="3.2" height="10" rx="0.8"/><rect x="9.3" y="3" width="3.2" height="10" rx="0.8"/></svg>';
 
   // Bilingual Dictionary (Korean Default + 1-Click English)
   const I18N = {
     ko: {
       mode_simple: '심플', mode_guide: '가이드', mode_pro: '프로',
-      btn_fader_reset: '페이더 0dB', btn_fader_fold: '페이더→게인',
-      btn_snap: '스냅샷', btn_report: '리포트', btn_add_audio: '+ 음원',
-      btn_ai_demo: 'AI구원', btn_lite: '🪶 경량',
+      btn_fader_reset: '0dB', btn_fader_fold: '→게인',
+      btn_snap: '스냅샷 저장', btn_report: '리포트', btn_add_audio: '+ 음원',
+      btn_ai_demo: 'AI구원 데모', btn_lite: '🪶 가벼운 화면',
       simple_title: '심플 모드 · 5단계 자동 세팅 & 5-다이얼 완성',
       simple_sub: '곡을 드롭하면 게인·위상·머드·공간·True Peak를 자동 분석하고, 5개 다이얼로 손쉽게 완성해요. 프로 모드로 전환해도 모든 작업이 100% 유지됩니다.',
       hdr_tracks: '트랙 헤더', tl_hint: 'Ctrl+휠 줌 · Shift+휠 스크롤 · Alt+휠 높이',
@@ -82,6 +105,14 @@
     return String(m).padStart(2, '0') + ':' + rem.toFixed(2).padStart(5, '0');
   }
 
+  function formatBarBeat(sec, bpm) {
+    const beatSec = 60 / (bpm || 120);
+    const totalBeats = Math.max(0, sec) / beatSec;
+    const bar = Math.floor(totalBeats / 4) + 1;
+    const beat = Math.floor(totalBeats % 4) + 1;
+    const sub = Math.floor((totalBeats % 1) * 100);
+    return String(bar).padStart(3, '0') + '.' + beat + '.' + String(sub).padStart(2, '0');
+  }
   function formatDb(db) {
     if (db <= -59.5) return '-∞';
     return (db >= 0 ? '+' : '') + db.toFixed(1) + ' dB';
@@ -104,11 +135,42 @@
     wrap.setAttribute('aria-valuemin', String(opts.min));
     wrap.setAttribute('aria-valuemax', String(opts.max));
 
+    const shell = document.createElement('div');
+    shell.className = 'ms-knob-shell';
+
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'ms-knob-arc');
+    svg.setAttribute('viewBox', '0 0 36 36');
+    const bgArc = document.createElementNS(ns, 'path');
+    bgArc.setAttribute('fill', 'none');
+    bgArc.setAttribute('stroke', 'rgba(255,255,255,0.11)');
+    bgArc.setAttribute('stroke-width', '2');
+    bgArc.setAttribute('stroke-linecap', 'round');
+    const valArc = document.createElementNS(ns, 'path');
+    valArc.setAttribute('fill', 'none');
+    valArc.setAttribute('stroke', opts.magic ? '#6da3e8' : '#5894dc');
+    valArc.setAttribute('stroke-width', '2');
+    valArc.setAttribute('stroke-linecap', 'round');
+    svg.append(bgArc, valArc);
+
+    const polarArc = (a1Deg, a2Deg) => {
+      const r = 15.5, cx = 18, cy = 18;
+      const rad = (d) => ((d - 90) * Math.PI) / 180;
+      const x1 = cx + r * Math.cos(rad(a1Deg)), y1 = cy + r * Math.sin(rad(a1Deg));
+      const x2 = cx + r * Math.cos(rad(a2Deg)), y2 = cy + r * Math.sin(rad(a2Deg));
+      const sweep = a2Deg >= a1Deg ? 1 : 0;
+      const large = Math.abs(a2Deg - a1Deg) > 180 ? 1 : 0;
+      return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} ${sweep} ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+    };
+    bgArc.setAttribute('d', polarArc(-135, 135));
+
     const dial = document.createElement('div');
     dial.className = 'ms-knob-dial';
     const ptr = document.createElement('div');
     ptr.className = 'ms-knob-ptr';
     dial.appendChild(ptr);
+    shell.append(svg, dial);
 
     const lbl = document.createElement('span');
     lbl.className = 'ms-knob-lbl';
@@ -118,18 +180,25 @@
     valEl.className = 'ms-knob-val';
     valEl.title = '클릭하여 숫자 직접 입력 · 더블클릭 리셋 · Shift+수직드래그 미세조정';
 
-    wrap.appendChild(dial);
+    wrap.appendChild(shell);
     if (opts.label) wrap.appendChild(lbl);
     wrap.appendChild(valEl);
 
     let curVal = Number(opts.value);
     const step = opts.step || 0.1;
+    const isBipolar = opts.min < 0 && opts.max > 0;
 
     function renderVal(v) {
       curVal = Math.max(opts.min, Math.min(opts.max, Number(v)));
       const norm = (curVal - opts.min) / Math.max(1e-6, opts.max - opts.min);
       const deg = -135 + norm * 270;
       ptr.style.transform = `rotate(${deg.toFixed(1)}deg)`;
+      const startDeg = isBipolar ? 0 : -135;
+      if (Math.abs(deg - startDeg) < 2) {
+        valArc.setAttribute('d', '');
+      } else {
+        valArc.setAttribute('d', polarArc(startDeg, deg));
+      }
       wrap.dataset.value = String(Number(curVal.toFixed(2)));
       wrap.setAttribute('aria-valuenow', String(Number(curVal.toFixed(2))));
       valEl.textContent = opts.format ? opts.format(curVal) : (curVal.toFixed(1) + (opts.unit || ''));
@@ -385,7 +454,9 @@
     list.innerHTML = '';
     ui.miniVuCanvases.clear();
 
-    for (const t of engine.tracks) {
+    if ($('leftTrackCount')) $('leftTrackCount').textContent = `TRACKS · ${engine.tracks.length}`;
+    for (let idx = 0; idx < engine.tracks.length; idx++) {
+      const t = engine.tracks[idx];
       const row = document.createElement('div');
       row.className = 'trk-row' + (t.id === engine.selectedTrackId ? ' selected' : '');
       row.dataset.trackId = t.id;
@@ -414,12 +485,15 @@
 
       const top = document.createElement('div');
       top.className = 'trk-top';
+      const tNum = document.createElement('span');
+      tNum.className = 'trk-idx';
+      tNum.textContent = String(idx + 1).padStart(2, '0');
       const nm = document.createElement('span');
       nm.className = 'trk-name';
-      nm.innerHTML = `${t.name}${t.inserts.length ? ` <small style="color:var(--gold);">(${t.inserts.length})</small>` : ''}${t.frozen ? ' <span class="frozen-tag">❄</span>' : ''}`;
+      nm.innerHTML = `${t.name}${t.inserts.length ? ` <small style="color:var(--accent-hi);">(${t.inserts.length})</small>` : ''}${t.frozen ? ' <span class="frozen-tag">❄</span>' : ''}`;
 
       const msr = document.createElement('div');
-      msr.className = 'trk-msr';
+      msr.className = 'trk-btns';
 
       const bM = document.createElement('button');
       bM.className = 'mini-btn m' + (t.mute ? ' on' : ''); bM.textContent = 'M';
@@ -439,12 +513,12 @@
       bL.onclick = (e) => { e.stopPropagation(); engine.toggleTrackLink(t.id); renderTrackHeaders(); };
 
       msr.append(bM, bS, bR, bL);
-      top.append(nm, msr);
+      top.append(tNum, nm, msr);
 
       const mid = document.createElement('div');
       mid.className = 'trk-mid';
       const bAn = document.createElement('button');
-      bAn.className = 'mini-btn ai'; bAn.textContent = '✨분석';
+      bAn.className = 'mini-btn ai'; bAn.textContent = '분석';
       bAn.onclick = (e) => {
         e.stopPropagation();
         engine.selectedTrackId = t.id;
@@ -463,18 +537,25 @@
       const fdr = document.createElement('input');
       fdr.type = 'range'; fdr.className = 'trk-fader-mini';
       fdr.min = '-60'; fdr.max = '6'; fdr.step = '0.2'; fdr.value = String(t.faderDb);
+      const dbOut = document.createElement('span');
+      dbOut.className = 'trk-db-val';
+      dbOut.dataset.hdrDb = t.id;
+      dbOut.textContent = t.faderDb <= -59.5 ? '-∞' : (t.faderDb >= 0 ? '+' : '') + t.faderDb.toFixed(1);
       fdr.onclick = (e) => e.stopPropagation();
       fdr.oninput = (e) => {
-        engine.setTrackFader(t.id, parseFloat(e.target.value));
+        const v = parseFloat(e.target.value);
+        engine.setTrackFader(t.id, v);
+        dbOut.textContent = v <= -59.5 ? '-∞' : (v >= 0 ? '+' : '') + v.toFixed(1);
         syncMixerFaderDisplays();
       };
       fdr.ondblclick = (e) => {
         e.stopPropagation();
         engine.setTrackFader(t.id, 0);
         fdr.value = '0';
+        dbOut.textContent = '+0.0';
         syncMixerFaderDisplays();
       };
-      mid.append(bAn, bSat, fdr);
+      mid.append(bAn, bSat, fdr, dbOut);
 
       const vuWrap = document.createElement('div');
       vuWrap.className = 'trk-vu-bar';
@@ -492,6 +573,195 @@
     if ($('selTrackIndicator') && sel) {
       $('selTrackIndicator').textContent = (ui.lang === 'ko' ? '선택: ' : 'Selected: ') + sel.name;
     }
+    if ($('leftTrackCount')) {
+      $('leftTrackCount').textContent = `${engine.tracks.length} CHANNELS`;
+    }
+    renderInspector();
+  }
+
+  function drawMiniEqCurve(canvas, track) {
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    ctx.fillStyle = '#131519';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle frequency grid + 0dB center line
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    for (let i = 1; i < 4; i++) {
+      const gx = Math.round((w * i) / 4) + 0.5;
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+
+    // Compute smooth curve from track.eqBands (if present) or role profile
+    const bands = (track && Array.isArray(track.eqBands) && track.eqBands.length) ? track.eqBands : [];
+    const pts = [];
+    for (let x = 0; x <= w; x += 2) {
+      const logF = Math.log10(25) + (x / w) * (Math.log10(18000) - Math.log10(25));
+      const f = Math.pow(10, logF);
+      let db = 0;
+      for (const b of bands) {
+        if (!b || !b.gainDb) continue;
+        const dist = Math.abs(Math.log2(f / Math.max(20, b.freq || 1000)));
+        const width = 1.1 / Math.max(0.4, b.q || 1.0);
+        db += b.gainDb * Math.exp(-(dist * dist) / (width * width));
+      }
+      const y = h / 2 - (Math.max(-12, Math.min(12, db)) / 14) * (h * 0.44);
+      pts.push([x, y]);
+    }
+    ctx.beginPath();
+    ctx.moveTo(0, h / 2);
+    for (const [x, y] of pts) ctx.lineTo(x, y);
+    ctx.lineTo(w, h / 2);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(59, 130, 246, 0.24)';
+    ctx.fill();
+
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]);
+      else ctx.lineTo(pts[i][0], pts[i][1]);
+    }
+    ctx.strokeStyle = '#60a5fa';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
+
+  function buildTrackFxSlots(t, maxSlots) {
+    const slots = [];
+    slots.push({ name: 'Channel EQ', active: true, kind: 'eq' });
+    slots.push({ name: t.compTopo ? `${t.compTopo} Comp` : 'VCA Comp', active: true, kind: 'comp' });
+    if (t.satOn) slots.push({ name: 'Analog SAT', active: true, kind: 'sat' });
+    for (const ins of (t.inserts || [])) {
+      slots.push({ name: ins.name.replace(/^MS\s+/i, ''), active: !ins.bypass, bypassed: !!ins.bypass, kind: 'ins', insId: ins.id });
+    }
+    while (slots.length < maxSlots) slots.push({ name: '—', active: false, empty: true });
+    return slots.slice(0, maxSlots);
+  }
+
+  function renderInspector() {
+    const root = $('inspectorSlotRoot');
+    if (!root) return;
+    const t = engine.getTrack(engine.selectedTrackId) || engine.tracks[0];
+    if (!t) return;
+    root.innerHTML = '';
+
+    const banner = document.createElement('div');
+    banner.className = 'insp-track-banner';
+    banner.style.borderLeftColor = t.color;
+    banner.innerHTML = `<span class="insp-track-name">${t.name}</span><span class="insp-track-role">${(t.role || 'AUDIO').toUpperCase()}</span>`;
+
+    const body = document.createElement('div');
+    body.className = 'insp-body';
+
+    // 1. Live Mini EQ Thumbnail
+    const eqLbl = document.createElement('div');
+    eqLbl.className = 'insp-sec-lbl';
+    eqLbl.innerHTML = '<span>CHANNEL EQ</span><span>8-BAND</span>';
+    const eqBox = document.createElement('div');
+    eqBox.className = 'mini-eq-box';
+    eqBox.title = '클릭하여 8밴드 파라메트릭 EQ 열기';
+    const eqC = document.createElement('canvas');
+    eqC.width = 144; eqC.height = 36;
+    eqBox.appendChild(eqC);
+    drawMiniEqCurve(eqC, t);
+    eqBox.onclick = () => {
+      toggleBottom(true);
+      document.querySelector('[data-btab="plugins"]')?.click();
+    };
+
+    // 2. Audio FX Insert Slot Rack
+    const fxLbl = document.createElement('div');
+    fxLbl.className = 'insp-sec-lbl';
+    fxLbl.innerHTML = `<span>AUDIO FX</span><span>${t.inserts.length + (t.satOn ? 3 : 2)}</span>`;
+    const fxRack = document.createElement('div');
+    fxRack.className = 'fx-slot-rack';
+    for (const sl of buildTrackFxSlots(t, 4)) {
+      const row = document.createElement('div');
+      row.className = 'fx-slot' + (sl.active ? ' active' : '') + (sl.bypassed ? ' bypassed' : '');
+      row.innerHTML = `<span class="fx-led"></span><span class="fx-nm">${sl.name}</span>`;
+      row.onclick = () => {
+        if (sl.kind === 'ins') {
+          engine.toggleInsertBypass(t.id, sl.insId);
+          if (engine.playing) engine.restartPlayback();
+          renderInserts(); renderInspector(); renderMixer(); refreshAllDiagnostics();
+        } else if (sl.kind === 'sat') {
+          t.satOn = !t.satOn; engine.restartPlayback(); renderTrackHeaders(); renderMixer();
+        } else {
+          toggleBottom(true);
+          document.querySelector('[data-btab="plugins"]')?.click();
+        }
+      };
+      fxRack.appendChild(row);
+    }
+
+    // 3. Sends
+    const sndLbl = document.createElement('div');
+    sndLbl.className = 'insp-sec-lbl';
+    sndLbl.innerHTML = '<span>SENDS</span><span>BUS</span>';
+    const sndBus = document.createElement('div');
+    sndBus.className = 'send-bar-row';
+    sndBus.innerHTML = '<div class="send-bar-fill" style="width:72%;"></div><span>MixBus 1</span><span class="num">0.0</span>';
+    const sndAux = document.createElement('div');
+    sndAux.className = 'send-bar-row';
+    const auxPct = Math.round(Math.max(8, Math.min(95, ((t.sendAux || 0.22) * 100))));
+    sndAux.innerHTML = `<div class="send-bar-fill" style="width:${auxPct}%;"></div><span>AUX Space</span><span class="num">${auxPct}%</span>`;
+
+    // 4. Quick Pan/Gain Row
+    const kRow = document.createElement('div');
+    kRow.className = 'ch-knobs-row';
+    kRow.style.padding = '2px 0';
+    const kPan = createKnob({
+      id: 'insp_pan_' + t.id, label: 'PAN', min: -100, max: 100, value: Math.round(t.pan * 100), defaultValue: 0, step: 1,
+      format: (v) => (Math.abs(v) < 2 ? 'C' : (v < 0 ? 'L' + Math.round(-v) : 'R' + Math.round(v))),
+      onChange: (v) => { t.pan = v / 100; engine.syncLiveParams(); },
+      onCommit: () => { engine.pushHistory('Pan ' + t.name); renderMixer(); },
+    });
+    const kTrim = createKnob({
+      id: 'insp_trim_' + t.id, label: 'TRIM', min: -18, max: 18, value: t.trimDb, defaultValue: 0, step: 0.2, unit: 'dB',
+      format: (v) => (v >= 0 ? '+' : '') + v.toFixed(1),
+      onChange: (v) => { t.trimDb = v; engine.syncLiveParams(); },
+      onCommit: () => { engine.pushHistory('Trim ' + t.name); renderMixer(); refreshAllDiagnostics(); },
+    });
+    kRow.append(kPan, kTrim);
+
+    // 5. Fader + Tall Dual Stereo LED Meter Deck
+    const deck = document.createElement('div');
+    deck.className = 'insp-fader-deck';
+    const fader = createVerticalFader(t.faderDb, (db) => {
+      engine.setTrackFader(t.id, db);
+      syncMixerFaderDisplays();
+      if ($('inspDbReadout')) $('inspDbReadout').textContent = formatDb(db);
+    }, () => { engine.pushHistory('Fader ' + t.name); refreshAllDiagnostics(); });
+
+    const ledCol = document.createElement('div');
+    ledCol.className = 'led-meter-col';
+    ledCol.style.width = '18px';
+    const ledC = document.createElement('canvas');
+    ledC.width = 18; ledC.height = 120;
+    ledCol.appendChild(ledC);
+    ui.inspLedCanvas = ledC;
+    deck.append(fader, ledCol);
+
+    // 6. M/S + dB Footer
+    const foot = document.createElement('div');
+    foot.className = 'ch-bottom-meta';
+    const bM = document.createElement('button');
+    bM.className = 'mini-btn m' + (t.mute ? ' on' : ''); bM.textContent = 'M';
+    bM.onclick = () => { engine.toggleTrackMute(t.id); renderTrackHeaders(); renderMixer(); };
+    const bS = document.createElement('button');
+    bS.className = 'mini-btn s' + (t.solo ? ' on' : ''); bS.textContent = 'S';
+    bS.onclick = () => { engine.toggleTrackSolo(t.id); renderTrackHeaders(); renderMixer(); };
+    const dbBox = document.createElement('div');
+    dbBox.className = 'v-fader-db'; dbBox.id = 'inspDbReadout';
+    dbBox.textContent = formatDb(t.faderDb);
+    foot.append(bM, bS, dbBox);
+
+    body.append(eqLbl, eqBox, fxLbl, fxRack, sndLbl, sndBus, sndAux, kRow, deck, foot);
+    root.append(banner, body);
   }
 
   function renderMixer() {
@@ -500,7 +770,7 @@
     rack.innerHTML = '';
     ui.vuCanvases.clear();
 
-    // 1. Track Channel Strips
+    // 1. Track Channel Strips (Modern Native Flagship Console — Mini-EQ + Insert Slots + Vertical Stereo LED Meters)
     for (const t of engine.tracks) {
       const strip = document.createElement('div');
       strip.className = 'ch-strip' + (t.id === engine.selectedTrackId ? ' selected' : '');
@@ -513,19 +783,48 @@
         updateGuideStrip();
       });
 
-      // Top Analog VU Needle Canvas
-      const vuBox = document.createElement('div');
-      vuBox.className = 'ch-vu-box';
-      const vuC = document.createElement('canvas');
-      vuC.width = 104; vuC.height = 42;
-      vuBox.appendChild(vuC);
-      ui.vuCanvases.set(t.id, vuC);
+      // 1) Mini-EQ Curve Screen (Click to open full EQ)
+      const eqBox = document.createElement('div');
+      eqBox.className = 'ch-eq-mini';
+      eqBox.title = '클릭하여 8밴드 EQ 열기';
+      const eqC = document.createElement('canvas');
+      eqC.width = 86; eqC.height = 24;
+      eqBox.appendChild(eqC);
+      drawMiniEqCurve(eqC, t);
+      eqBox.onclick = (e) => {
+        e.stopPropagation();
+        engine.selectedTrackId = t.id;
+        renderTrackHeaders();
+        document.querySelector('[data-btab="plugins"]')?.click();
+      };
 
-      // [✨분석] + [SAT] 1-click buttons
+      // 2) Compact Insert FX Slot Rack (2 Slots in Lower Mixer; full 4 Slots in Left Inspector)
+      const slotWrap = document.createElement('div');
+      slotWrap.className = 'ch-slots';
+      for (const sl of buildTrackFxSlots(t, 2)) {
+        const sEl = document.createElement('div');
+        sEl.className = 'fx-slot' + (sl.active ? ' active' : '') + (sl.bypassed ? ' bypassed' : '');
+        sEl.innerHTML = `<span class="fx-led"></span><span class="fx-nm">${sl.name}</span>`;
+        sEl.onclick = (e) => {
+          e.stopPropagation();
+          if (sl.kind === 'ins') {
+            engine.toggleInsertBypass(t.id, sl.insId);
+            if (engine.playing) engine.restartPlayback();
+            renderInserts(); renderMixer(); renderInspector(); refreshAllDiagnostics();
+          } else {
+            engine.selectedTrackId = t.id;
+            renderTrackHeaders();
+            document.querySelector('[data-btab="plugins"]')?.click();
+          }
+        };
+        slotWrap.appendChild(sEl);
+      }
+
+      // 3) [분석] + [SAT] micro toggles
       const actRow = document.createElement('div');
       actRow.className = 'ch-actions-row';
       const bAn = document.createElement('button');
-      bAn.className = 'mini-btn ai'; bAn.textContent = '✨분석';
+      bAn.className = 'mini-btn ai'; bAn.textContent = '분석';
       bAn.onclick = (e) => { e.stopPropagation(); analyzeSingleTrack(t); };
       const bSat = document.createElement('button');
       bSat.className = 'mini-btn sat' + (t.satOn ? ' on' : ''); bSat.textContent = 'SAT';
@@ -538,31 +837,26 @@
       };
       actRow.append(bAn, bSat);
 
-      // Vertical-Drag Pan & Trim Knobs
+      // 4) Vertical-Drag Pan & Trim Knobs
       const knobRow = document.createElement('div');
       knobRow.className = 'ch-knobs-row';
       const kPan = createKnob({
         id: 'pan_' + t.id, label: 'PAN', min: -100, max: 100, value: Math.round(t.pan * 100), defaultValue: 0, step: 1,
         format: (v) => (Math.abs(v) < 2 ? 'C' : (v < 0 ? 'L' + Math.round(-v) : 'R' + Math.round(v))),
         onChange: (v) => { t.pan = v / 100; engine.syncLiveParams(); },
-        onCommit: () => { engine.pushHistory('Pan ' + t.name); },
+        onCommit: () => { engine.pushHistory('Pan ' + t.name); renderInspector(); },
       });
       const kTrim = createKnob({
         id: 'trim_' + t.id, label: 'GAIN', min: -18, max: 18, value: t.trimDb, defaultValue: 0, step: 0.2, unit: 'dB',
         format: (v) => (v >= 0 ? '+' : '') + v.toFixed(1),
         onChange: (v) => { t.trimDb = v; engine.syncLiveParams(); },
-        onCommit: () => { engine.pushHistory('Trim ' + t.name); refreshAllDiagnostics(); },
+        onCommit: () => { engine.pushHistory('Trim ' + t.name); renderInspector(); refreshAllDiagnostics(); },
       });
       knobRow.append(kPan, kTrim);
 
-      // Log-Scale Vertical dB Fader
-      const faderArea = document.createElement('div');
-      faderArea.className = 'ch-fader-area';
-      const dbLbl = document.createElement('div');
-      dbLbl.className = 'v-fader-db';
-      dbLbl.dataset.faderDb = t.id;
-      dbLbl.textContent = formatDb(t.faderDb);
-
+      // 5) Fader + Micro dB Scale + Tall Stereo Segmented LED Meter Side-by-Side
+      const faderMeterRow = document.createElement('div');
+      faderMeterRow.className = 'ch-fader-meter-row';
       const fader = createVerticalFader(
         t.faderDb,
         (db) => {
@@ -571,14 +865,39 @@
         },
         () => { engine.pushHistory('Fader ' + t.name); refreshAllDiagnostics(); }
       );
-      faderArea.appendChild(fader);
+      const scaleCol = document.createElement('div');
+      scaleCol.className = 'db-scale-col';
+      scaleCol.innerHTML = '<span>0</span><span>-6</span><span>-12</span><span>-24</span><span>-∞</span>';
+      const ledCol = document.createElement('div');
+      ledCol.className = 'led-meter-col';
+      const ledC = document.createElement('canvas');
+      ledC.width = 14; ledC.height = 96;
+      ledCol.appendChild(ledC);
+      ui.vuCanvases.set(t.id, ledC);
+      faderMeterRow.append(fader, scaleCol, ledCol);
+
+      // 6) M / S + dB Readout
+      const meta = document.createElement('div');
+      meta.className = 'ch-bottom-meta';
+      const bM = document.createElement('button');
+      bM.className = 'mini-btn m' + (t.mute ? ' on' : ''); bM.textContent = 'M';
+      bM.onclick = (e) => { e.stopPropagation(); engine.toggleTrackMute(t.id); renderTrackHeaders(); renderMixer(); };
+      const bS = document.createElement('button');
+      bS.className = 'mini-btn s' + (t.solo ? ' on' : ''); bS.textContent = 'S';
+      bS.onclick = (e) => { e.stopPropagation(); engine.toggleTrackSolo(t.id); renderTrackHeaders(); renderMixer(); };
+      const dbLbl = document.createElement('div');
+      dbLbl.className = 'v-fader-db';
+      dbLbl.dataset.faderDb = t.id;
+      dbLbl.textContent = formatDb(t.faderDb);
+      meta.append(bM, bS, dbLbl);
 
       const lbl = document.createElement('div');
       lbl.className = 'ch-label';
-      lbl.style.borderBottom = '2px solid ' + t.color;
+      lbl.style.background = `linear-gradient(180deg, ${t.color}36 0%, #1b1d21 100%)`;
+      lbl.style.borderTop = '2px solid ' + t.color;
       lbl.textContent = t.name;
 
-      strip.append(vuBox, actRow, knobRow, faderArea, dbLbl, lbl);
+      strip.append(eqBox, slotWrap, actRow, knobRow, faderMeterRow, meta, lbl);
       rack.appendChild(strip);
     }
 
@@ -591,10 +910,16 @@
     const busFader = createVerticalFader(engine.mixBus.faderDb, (db) => {
       engine.mixBus.faderDb = db; busDb.textContent = formatDb(db); engine.syncLiveParams();
     }, () => { engine.pushHistory('MixBus Fader'); refreshAllDiagnostics(); });
-    const busFWrap = document.createElement('div'); busFWrap.className = 'ch-fader-area'; busFWrap.appendChild(busFader);
-    busStrip.innerHTML = `<div style="font-size:10px;color:var(--teal);text-align:center;font-weight:700;">MIXBUS 1</div>
+    const busLedCol = document.createElement('div'); busLedCol.className = 'led-meter-col';
+    const busLedC = document.createElement('canvas'); busLedC.width = 14; busLedC.height = 96;
+    busLedCol.appendChild(busLedC);
+    ui.vuCanvases.set('MIXBUS', busLedC);
+    const busFM = document.createElement('div'); busFM.className = 'ch-fader-meter-row';
+    busFM.append(busFader, busLedCol);
+    busStrip.innerHTML = `<div style="font-size:9.5px;color:#7dd3fc;text-align:center;font-weight:700;letter-spacing:0.04em;">MIXBUS 1</div>
+      <div class="ch-slots"><div class="fx-slot active"><span class="fx-led"></span><span class="fx-nm">Bus Glue</span></div><div class="fx-slot"><span class="fx-led"></span><span class="fx-nm">—</span></div></div>
       <div class="ch-actions-row"><button type="button" class="mini-btn sat on" id="btnBusGlue">GLUE</button></div>`;
-    busStrip.append(busFWrap, busDb, Object.assign(document.createElement('div'), { className: 'ch-label', textContent: 'MixBus 1' }));
+    busStrip.append(busFM, busDb, Object.assign(document.createElement('div'), { className: 'ch-label', style: 'border-bottom:2.5px solid #38bdf8;', textContent: 'MixBus 1' }));
     rack.appendChild(busStrip);
 
     // 3. AUX Space Strip
@@ -606,33 +931,71 @@
     const auxFader = createVerticalFader(engine.aux.reverbDb, (db) => {
       engine.aux.reverbDb = db; auxDb.textContent = formatDb(db); engine.syncLiveParams();
     }, () => engine.pushHistory('AUX Return'));
-    const auxFWrap = document.createElement('div'); auxFWrap.className = 'ch-fader-area'; auxFWrap.appendChild(auxFader);
-    auxStrip.innerHTML = `<div style="font-size:10px;color:var(--teal);text-align:center;font-weight:700;">AUX SPACE</div>
-      <div style="font-size:9.5px;color:var(--tx-3);text-align:center;">320Hz-7.5kHz</div>`;
-    auxStrip.append(auxFWrap, auxDb, Object.assign(document.createElement('div'), { className: 'ch-label', textContent: 'AUX Rev/Dly' }));
+    const auxLedCol = document.createElement('div'); auxLedCol.className = 'led-meter-col';
+    const auxLedC = document.createElement('canvas'); auxLedC.width = 14; auxLedC.height = 96;
+    auxLedCol.appendChild(auxLedC);
+    ui.vuCanvases.set('AUX', auxLedC);
+    const auxFM = document.createElement('div'); auxFM.className = 'ch-fader-meter-row';
+    auxFM.append(auxFader, auxLedCol);
+    auxStrip.innerHTML = `<div style="font-size:9.5px;color:#7dd3fc;text-align:center;font-weight:700;letter-spacing:0.04em;">AUX SPACE</div>
+      <div class="ch-slots"><div class="fx-slot active"><span class="fx-led"></span><span class="fx-nm">Plate Verb</span></div><div class="fx-slot active"><span class="fx-led"></span><span class="fx-nm">HPF 320Hz</span></div></div>`;
+    auxStrip.append(auxFM, auxDb, Object.assign(document.createElement('div'), { className: 'ch-label', style: 'border-top:2px solid #7580c4;background:linear-gradient(180deg,rgba(117,128,196,0.22) 0%,#1b1d21 100%);', textContent: 'AUX Rev/Dly' }));
     rack.appendChild(auxStrip);
 
-    // 4. MASTER Strip
+    // 3B. Live Stereo Goniometer (Vectorscope) + Correlation Console Bridge
+    const gBridge = document.createElement('div');
+    gBridge.className = 'gonio-bridge';
+    gBridge.innerHTML = `
+      <div class="gonio-head"><span>STEREO FIELD</span><span class="num" id="gonioCorrVal">+0.94</span></div>
+      <div class="gonio-scope-box"><canvas id="gonioCanvas" width="180" height="140"></canvas></div>
+      <div class="corr-bar-wrap">
+        <span>-1</span>
+        <div class="corr-track"><div class="corr-mid"></div><div class="corr-fill" id="gonioCorrFill" style="left:50%;width:46%;"></div></div>
+        <span>+1</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:8.5px;color:#6c7482;font-family:var(--font-mono);">
+        <span>L · M · R</span><span>PHASE SAFE</span>
+      </div>`;
+    rack.appendChild(gBridge);
+
+    // 3C. Wide-Screen Mastering 32-Band RTA & Loudness Bridge (FHD 1920+ / QHD 2560 / 4K 3840)
+    const rtaBridge = document.createElement('div');
+    rtaBridge.className = 'rta-console-bridge';
+    rtaBridge.innerHTML = `
+      <div class="gonio-head"><span>MASTER RTA · 7-BAND SPECTRUM</span><span class="num" id="consoleRtaPeak">-15.6 LUFS</span></div>
+      <div class="gonio-scope-box"><canvas id="consoleRtaCanvas" width="360" height="140"></canvas></div>
+      <div style="display:flex;justify-content:space-between;font-size:8.5px;color:#6c7482;font-family:var(--font-mono);">
+        <span>40Hz</span><span>120Hz</span><span>300Hz</span><span>1kHz</span><span>4kHz</span><span>12kHz</span><span>20kHz</span>
+      </div>`;
+    rack.appendChild(rtaBridge);
+
+    // 4. MASTER OUT Strip (Wide Dual Stereo LED Meter + Crimson Master Fader)
     const mStrip = document.createElement('div');
     mStrip.className = 'ch-strip master-strip';
-    const mVuBox = document.createElement('div');
-    mVuBox.className = 'ch-vu-box';
-    const mVuC = document.createElement('canvas'); mVuC.width = 190; mVuC.height = 42;
-    mVuBox.appendChild(mVuC);
-    ui.vuCanvases.set('MASTER', mVuC);
 
     const mInfo = document.createElement('div');
     mInfo.className = 'num';
     mInfo.id = 'mixerMasterReadout';
-    mInfo.style.cssText = 'display:flex;justify-content:space-between;font-size:10.5px;color:var(--gold);background:#090b0f;padding:4px 6px;border-radius:4px;';
+    mInfo.style.cssText = 'display:flex;justify-content:center;font-size:10px;color:#7dd3fc;background:#131519;border:1px solid #0b0c0e;padding:4px 5px;border-radius:3px;font-weight:600;';
     mInfo.textContent = 'LUFS -- | TP --';
 
+    const mSlots = document.createElement('div');
+    mSlots.className = 'ch-slots';
+    mSlots.innerHTML = `<div class="fx-slot active"><span class="fx-led"></span><span class="fx-nm">Master EQ</span></div>
+      <div class="fx-slot active"><span class="fx-led"></span><span class="fx-nm">True-Peak Limiter (-1.0)</span></div>`;
+
     const mRow = document.createElement('div');
-    mRow.style.cssText = 'display:flex;align-items:stretch;flex:1;gap:8px;';
+    mRow.className = 'ch-fader-meter-row';
+    mRow.style.gap = '8px';
     const mDb = document.createElement('div'); mDb.className = 'v-fader-db'; mDb.textContent = formatDb(engine.master.faderDb);
     const mFader = createVerticalFader(engine.master.faderDb, (db) => {
       engine.master.faderDb = db; mDb.textContent = formatDb(db); engine.syncLiveParams();
     }, () => { engine.pushHistory('Master Fader'); refreshAllDiagnostics(); });
+
+    const mLedCol = document.createElement('div'); mLedCol.className = 'led-meter-col';
+    const mLedC = document.createElement('canvas'); mLedC.width = 22; mLedC.height = 104;
+    mLedCol.appendChild(mLedC);
+    ui.vuCanvases.set('MASTER', mLedC);
 
     const mKnobs = document.createElement('div');
     mKnobs.style.cssText = 'flex:1;display:flex;flex-direction:column;justify-content:space-around;align-items:center;';
@@ -649,9 +1012,9 @@
       onCommit: () => { engine.pushHistory('Master Width'); refreshAllDiagnostics(); },
     });
     mKnobs.append(kCeil, kWidth);
-    mRow.append(mFader, mKnobs);
+    mRow.append(mFader, mLedCol, mKnobs);
 
-    mStrip.append(mVuBox, mInfo, mRow, mDb, Object.assign(document.createElement('div'), { className: 'ch-label', textContent: 'MASTER OUT (-1.0 dBTP)' }));
+    mStrip.append(mInfo, mSlots, mRow, mDb, Object.assign(document.createElement('div'), { className: 'ch-label', style: 'border-bottom:2.5px solid #eab308;', textContent: 'STEREO OUT' }));
     rack.appendChild(mStrip);
   }
 
@@ -854,7 +1217,7 @@
     if (!list) return;
     list.innerHTML = '';
     const filtered = ui.activeStyleCat === 'ALL' ? profiles : profiles.filter((p) => p.category === ui.activeStyleCat);
-    $('styleCountBadge').textContent = filtered.length + '종';
+    if ($('styleCountBadge')) $('styleCountBadge').textContent = filtered.length + '종';
     for (const p of filtered) {
       const row = document.createElement('div');
       row.className = 'profile-row' + (p.id === ui.selectedProfileId ? ' active' : '');
@@ -915,46 +1278,57 @@
         barRow('다이내믹', mm.master.dynamics, 'var(--gold)');
     }
 
-    // AI Copilot Findings List (17 Domains + MS Guardrails)
+    // AI Copilot Findings List — Compact 1-Line Hardware DSP Rows (Zero Bloated Web Cards!)
     const fList = $('aiFindingsList');
     if (fList) {
       fList.innerHTML = '';
       if (!findings.length) {
-        fList.innerHTML = '<div class="studio-card ok"><strong style="color:var(--ok);">17대 도메인 점검 통과</strong><div style="font-size:11px;color:var(--tx-2);">현재 LUFS·위상·스펙트럼·True Peak가 안전 범위입니다.</div></div>';
+        fList.innerHTML = '<div class="dsp-row"><span class="dsp-row-led" style="background:var(--ok);"></span><div class="dsp-row-info"><span class="dsp-row-title">17대 도메인 점검 통과</span><span class="dsp-row-sub">LUFS · 위상 · True Peak 안전 범위</span></div></div>';
       } else {
         for (const f of findings.slice(0, 4)) {
-          const card = document.createElement('div');
-          card.className = 'studio-card ' + (f.severity === 'critical' ? 'critical' : (f.severity === 'high' ? 'warn' : ''));
-          card.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-              <strong style="font-size:11px;">${f.symptomKo}</strong>
-              <span class="badge ${f.severity === 'critical' ? 'critical' : 'warn'}">${f.domainTitleKo.split(' ')[0]}</span>
-            </div>
-            <div style="font-size:10.5px;color:var(--tx-2);">${f.rationaleKo}</div>
-            ${f.guardrailNotes.length ? `<div style="font-size:9.5px;color:var(--gold);">🛡 ${f.guardrailNotes[0]}</div>` : ''}
-          `;
-          const actRow = document.createElement('div');
-          actRow.style.cssText = 'display:flex;gap:5px;margin-top:2px;';
+          const row = document.createElement('div');
+          row.className = 'dsp-row ' + (f.severity === 'critical' ? 'critical' : '');
+          row.title = `${f.symptomKo}\n${f.rationaleKo}${f.guardrailNotes.length ? '\n가드레일: ' + f.guardrailNotes[0] : ''}`;
+          const led = document.createElement('span');
+          led.className = 'dsp-row-led';
+          const info = document.createElement('div');
+          info.className = 'dsp-row-info';
+          info.innerHTML = `<span class="dsp-row-title">${f.pluginName.replace(/^MS\s+/i, '')}</span><span class="dsp-row-sub">${f.symptomKo}</span>`;
+          const acts = document.createElement('div');
+          acts.className = 'dsp-row-acts';
           const bFix = document.createElement('button');
-          bFix.type = 'button'; bFix.className = 'btn gold'; bFix.style.flex = '1';
-          bFix.textContent = '맞추기 (' + f.pluginName + ')';
+          bFix.type = 'button'; bFix.className = 'mini-btn ai'; bFix.textContent = '적용';
           bFix.onclick = () => {
             const rep = ai.applyAndVerify('master', f.pluginName, f.patch, f.domainId);
             if (engine.playing) engine.restartPlayback();
-            renderInserts(); refreshAllDiagnostics();
+            renderInserts(); renderInspector(); renderMixer(); refreshAllDiagnostics();
             showToast(`적용 및 재검증 완료 (TP ${rep.after.tp} dBTP · 클리핑 ${rep.after.clip})`);
           };
           const bRej = document.createElement('button');
-          bRej.type = 'button'; bRej.className = 'btn'; bRej.textContent = '건너뛰기';
+          bRej.type = 'button'; bRej.className = 'mini-btn'; bRej.textContent = '×';
+          bRej.title = '건너뛰기';
           bRej.onclick = () => {
             ai.recordTasteFeedback(false, f.patch);
-            card.remove();
-            showToast('취향 메모리에 반영했어요 (로컬 학습)');
+            row.remove();
+            showToast('취향 메모리에 반영했어요.');
           };
-          actRow.append(bFix, bRej);
-          card.appendChild(actRow);
-          fList.appendChild(card);
+          acts.append(bFix, bRej);
+          row.append(led, info, acts);
+          fList.appendChild(row);
         }
+      }
+    }
+    drawMiniSpectrum(m);
+    drawConsoleRta(m);
+    if ($('consoleRtaPeak')) $('consoleRtaPeak').textContent = `${m.integrated_lufs.toFixed(1)} LUFS · ${m.true_peak_dbtp.toFixed(2)} dBTP`;
+    if ($('gonioCorrVal')) {
+      const pc = m.phase_correlation;
+      $('gonioCorrVal').textContent = (pc >= 0 ? '+' : '') + pc.toFixed(2);
+      const cf = $('gonioCorrFill');
+      if (cf) {
+        cf.style.left = pc >= 0 ? '50%' : `${Math.max(0, 50 + pc * 50)}%`;
+        cf.style.width = `${Math.min(50, Math.abs(pc) * 50)}%`;
+        cf.style.background = pc < 0.2 ? '#ef4444' : (pc < 0.5 ? '#eab308' : '#22c55e');
       }
     }
 
@@ -1215,61 +1589,223 @@
     ctx.restore();
   }
 
-  function drawAnalogVu(canvas, level) {
+  function drawStereoLedMeter(canvas, normL, normR) {
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
     const w = canvas.width, h = canvas.height;
-    ctx.fillStyle = '#ede1c8';
+    ctx.fillStyle = '#0c0d10';
     ctx.fillRect(0, 0, w, h);
 
-    // Scale Arc
-    const cx = w / 2, cy = h + 8, r = h - 2;
-    ctx.strokeStyle = '#3c3428';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI * 0.80, -Math.PI * 0.35); ctx.stroke();
-    ctx.strokeStyle = '#c83333';
-    ctx.lineWidth = 2.0;
-    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI * 0.35, -Math.PI * 0.20); ctx.stroke();
+    const segs = 28;
+    const gap = 1;
+    const segH = Math.max(1.5, (h - (segs + 1) * gap) / segs);
+    const colGap = 1.5;
+    const colW = Math.max(3, (w - colGap - 2) / 2);
 
-    // VU Text
-    ctx.fillStyle = '#4a3f31';
-    ctx.font = 'bold 8px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('VU', cx, h - 10);
+    const drawCol = (x, lvl) => {
+      const clamped = Math.max(0, Math.min(1, lvl));
+      const litCount = Math.round(clamped * segs);
+      for (let i = 0; i < segs; i++) {
+        const y = h - gap - (i + 1) * segH - i * gap;
+        const frac = (i + 1) / segs;
+        if (i < litCount) {
+          ctx.fillStyle = frac > 0.89 ? '#ef4444' : (frac > 0.74 ? '#f59e0b' : (frac > 0.55 ? '#84cc16' : '#10b981'));
+        } else {
+          ctx.fillStyle = frac > 0.89 ? '#26171a' : (frac > 0.74 ? '#242014' : '#16201c');
+        }
+        ctx.fillRect(x, y, colW, segH);
+      }
+    };
 
-    // Needle
-    const clamped = Math.max(0, Math.min(1, level));
-    const ang = -Math.PI * 0.80 + clamped * (Math.PI * 0.60);
-    ctx.strokeStyle = '#1b1611';
-    ctx.lineWidth = 1.6;
+    drawCol(1, normL);
+    drawCol(1 + colW + colGap, normR);
+  }
+
+  function drawGoniometer() {
+    const canvas = $('gonioCanvas');
+    if (!canvas || !ui.bottomOpen || ui.activeBTab !== 'mixer') return;
+    const w = canvas.clientWidth || 160, h = canvas.clientHeight || 120;
+    if (w < 20 || h < 20) return;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#101216';
+    ctx.fillRect(0, 0, w, h);
+
+    const cx = w / 2, cy = h / 2, rad = Math.min(w, h) * 0.44;
+    // Reference Diamond + 45° L/R Vectorscope Axes
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + Math.cos(ang) * (r + 3), cy + Math.sin(ang) * (r + 3));
+    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.arc(cx, cy, rad * 0.55, 0, Math.PI * 2);
+    ctx.moveTo(cx - rad, cy - rad); ctx.lineTo(cx + rad, cy + rad);
+    ctx.moveTo(cx + rad, cy - rad); ctx.lineTo(cx - rad, cy + rad);
+    ctx.moveTo(cx, cy - rad); ctx.lineTo(cx, cy + rad);
     ctx.stroke();
+
+    ctx.fillStyle = '#5c6472';
+    ctx.font = '8px monospace';
+    ctx.fillText('L', cx - rad + 2, cy - rad + 9);
+    ctx.fillText('R', cx + rad - 8, cy - rad + 9);
+    ctx.fillText('M', cx - 3, cy - rad + 7);
+
+    // Plot real stereo Lissajous trace from mixed buffers around current playhead
+    const t0 = engine.getCurrentTime();
+    const sr = engine.sampleRate;
+    const baseIdx = Math.floor((engine.playing ? t0 : 2.15) * sr);
+    const pts = 220;
+    ctx.strokeStyle = engine.playing ? 'rgba(96, 165, 250, 0.72)' : 'rgba(96, 165, 250, 0.42)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    for (let i = 0; i < pts; i++) {
+      let l = 0, r = 0;
+      const si = baseIdx + i * 3;
+      for (const tr of engine.tracks) {
+        if (tr.mute || !tr.buffers) continue;
+        const idx = si % tr.buffers[0].length;
+        const g = window.MS_AUDIO.dbToLin(tr.faderDb) * 0.45;
+        const panL = tr.pan > 0 ? (1 - tr.pan * 0.5) : 1;
+        const panR = tr.pan < 0 ? (1 + tr.pan * 0.5) : 1;
+        l += tr.buffers[0][idx] * g * panL;
+        r += tr.buffers[1][idx] * g * panR;
+      }
+      const mid = (l + r) * 0.707;
+      const side = (l - r) * 0.707;
+      const px = cx + Math.max(-1, Math.min(1, side * 1.9)) * rad;
+      const py = cy - Math.max(-1, Math.min(1, mid * 1.4)) * rad;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+
+  function drawConsoleRta(m) {
+    const canvas = $('consoleRtaCanvas');
+    if (!canvas) return;
+    const tele = m || ai.lastTelemetry;
+    if (!tele) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, ui.liteMode ? 1 : 2);
+    const w = canvas.clientWidth || 320, h = canvas.clientHeight || 120;
+    if (w < 30 || h < 20) return;
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.save(); ctx.scale(dpr, dpr);
+    ctx.fillStyle = '#101216'; ctx.fillRect(0, 0, w, h);
+
+    // Reference dB grid lines (-12 / -24 / -36 / -48 dBFS)
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1;
+    for (let r = 1; r <= 4; r++) {
+      const gy = Math.round((h * r) / 5) + 0.5;
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    }
+    for (let c = 1; c <= 6; c++) {
+      const gx = Math.round((w * c) / 7) + 0.5;
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+    }
+
+    const keys = ['sub', 'bass', 'mud', 'box', 'presence', 'sibilance', 'air'];
+    const raw = keys.map((k) => Math.max(0.06, Math.min(1, (tele.band_energy_7band[k].dbfs + 56) / 48)));
+    const bars = 28;
+    const bw = (w - 12) / bars;
+    for (let i = 0; i < bars; i++) {
+      const pos = (i / (bars - 1)) * (raw.length - 1);
+      const lo = Math.floor(pos), hi = Math.min(raw.length - 1, lo + 1), f = pos - lo;
+      const val = raw[lo] * (1 - f) + raw[hi] * f;
+      const bh = Math.max(3, val * (h - 14));
+      const x = 6 + i * bw;
+      const grad = ctx.createLinearGradient(0, h - bh, 0, h);
+      grad.addColorStop(0, val > 0.78 ? '#60a5fa' : '#3b82f6');
+      grad.addColorStop(1, 'rgba(59, 130, 246, 0.14)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(x + 1, h - bh - 4, Math.max(2, bw - 3), bh);
+      ctx.fillStyle = '#93c5fd';
+      ctx.fillRect(x + 1, h - bh - 6, Math.max(2, bw - 3), 1.5);
+    }
+    ctx.restore();
+  }
+
+  function drawMiniSpectrum(m) {
+    const canvas = $('rtMiniSpecCanvas');
+    if (!canvas) return;
+    const tele = m || ai.lastTelemetry;
+    if (!tele) return;
+    const w = canvas.clientWidth || 260, h = canvas.clientHeight || 56;
+    if (w < 20 || h < 16) return;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#131519';
+    ctx.fillRect(0, 0, w, h);
+
+    const keys = ['sub', 'bass', 'mud', 'box', 'presence', 'sibilance', 'air'];
+    const labels = ['60', '150', '300', '600', '2k', '6k', '14k'];
+    const vals = keys.map((k) => Math.max(0.08, Math.min(1, (tele.band_energy_7band[k].dbfs + 56) / 48)));
+
+    // Smooth continuous RTA studio curve
+    ctx.beginPath();
+    ctx.moveTo(0, h - 11);
+    for (let i = 0; i < vals.length; i++) {
+      const x = (i / (vals.length - 1)) * w;
+      const y = h - 12 - vals[i] * (h - 18);
+      if (i === 0) ctx.lineTo(x, y);
+      else {
+        const px = ((i - 1) / (vals.length - 1)) * w;
+        const py = h - 12 - vals[i - 1] * (h - 18);
+        ctx.bezierCurveTo((px + x) / 2, py, (px + x) / 2, y, x, y);
+      }
+    }
+    ctx.lineTo(w, h - 11);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, 'rgba(96, 165, 250, 0.34)');
+    grad.addColorStop(1, 'rgba(59, 130, 246, 0.03)');
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.strokeStyle = '#6da3e8';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    ctx.fillStyle = '#5c6472';
+    ctx.font = '8px monospace';
+    ctx.textAlign = 'center';
+    for (let i = 0; i < labels.length; i++) {
+      const x = 14 + (i / (labels.length - 1)) * (w - 28);
+      ctx.fillText(labels[i], x, h - 2);
+    }
   }
 
   function drawAllMeters() {
     engine.sampleMeters();
     let masterSum = 0;
     for (const t of engine.tracks) {
-      masterSum = Math.max(masterSum, t.vuLevel);
+      const lvl = t.mute ? 0 : t.vuLevel;
+      masterSum = Math.max(masterSum, lvl);
+      const lvlL = lvl * (t.pan > 0 ? (1 - t.pan * 0.45) : 1);
+      const lvlR = lvl * (t.pan < 0 ? (1 + t.pan * 0.45) : 1);
       const vuC = ui.vuCanvases.get(t.id);
       if (vuC && ui.bottomOpen && ui.activeBTab === 'mixer') {
-        drawAnalogVu(vuC, t.vuLevel);
+        drawStereoLedMeter(vuC, lvlL, lvlR);
+      }
+      if (t.id === engine.selectedTrackId && ui.inspLedCanvas && ui.inspectorOpen) {
+        drawStereoLedMeter(ui.inspLedCanvas, lvlL, lvlR);
       }
       const miniC = ui.miniVuCanvases.get(t.id);
       if (miniC) {
         const ctx = miniC.getContext('2d');
         const w = miniC.width, h = miniC.height;
-        ctx.fillStyle = '#090b0f';
+        ctx.fillStyle = '#141518';
         ctx.fillRect(0, 0, w, h);
-        const fillW = Math.min(1, t.vuLevel) * w;
-        ctx.fillStyle = t.vuLevel > 0.86 ? '#f06578' : (t.vuLevel > 0.65 ? '#e8b856' : '#38d9c8');
+        const fillW = Math.min(1, lvl) * w;
+        ctx.fillStyle = lvl > 0.86 ? '#ef4444' : (lvl > 0.68 ? '#eab308' : '#22c55e');
         ctx.fillRect(0, 0, fillW, h);
       }
     }
-    const mC = ui.vuCanvases.get('MASTER');
-    if (mC && ui.bottomOpen && ui.activeBTab === 'mixer') {
-      drawAnalogVu(mC, masterSum);
+    if (ui.bottomOpen && ui.activeBTab === 'mixer') {
+      drawStereoLedMeter(ui.vuCanvases.get('MIXBUS'), masterSum * 0.86, masterSum * 0.84);
+      drawStereoLedMeter(ui.vuCanvases.get('AUX'), masterSum * 0.42, masterSum * 0.46);
+      drawStereoLedMeter(ui.vuCanvases.get('MASTER'), masterSum, masterSum * 0.96);
+      drawGoniometer();
     }
   }
 
@@ -1368,7 +1904,9 @@
     ui.frameCount++;
     const step = ui.liteMode ? 3 : 1; // Lite mode throttles to 20fps
     if (ui.frameCount % step === 0) {
-      if ($('oledTime')) $('oledTime').textContent = formatTime(engine.getCurrentTime());
+      const curT = engine.getCurrentTime();
+      if ($('oledTime')) $('oledTime').textContent = formatTime(curT);
+      if ($('oledBar')) $('oledBar').textContent = formatBarBeat(curT, engine.bpm);
       drawTimeline();
       drawAllMeters();
       drawPanningStage();
@@ -1387,7 +1925,8 @@
       window.addEventListener('pointerup', () => { if (active) { active = false; splitter.classList.remove('dragging'); } });
     }
     dragH($('splitLeft'), (e) => {
-      const w = Math.max(210, Math.min(320, e.clientX));
+      const inspW = ui.inspectorOpen && $('paneInspector') ? $('paneInspector').offsetWidth : 0;
+      const w = Math.max(176, Math.min(260, e.clientX - inspW));
       document.documentElement.style.setProperty('--left-w', w + 'px');
     });
     dragH($('splitRight'), (e) => {
@@ -1505,6 +2044,12 @@
     refreshAllDiagnostics();
   }
 
+  function toggleInspector(force) {
+    ui.inspectorOpen = force !== undefined ? force : !ui.inspectorOpen;
+    $('paneInspector')?.classList.toggle('collapsed', !ui.inspectorOpen);
+    $('btnToggleInspector')?.classList.toggle('active', ui.inspectorOpen);
+  }
+
   function toggleBottom(force) {
     ui.bottomOpen = force !== undefined ? force : !ui.bottomOpen;
     $('paneBottom').classList.toggle('collapsed', !ui.bottomOpen);
@@ -1543,13 +2088,13 @@
       b.addEventListener('click', () => setMode(b.dataset.setMode));
     });
 
-    // Transport
+    // Transport (SVG Icon Preservation)
     $('btnPlay').onclick = () => {
-      if (engine.playing) { engine.pause(); $('btnPlay').textContent = '▶'; $('btnPlay').classList.remove('playing'); }
-      else { engine.play(); $('btnPlay').textContent = '❚❚'; $('btnPlay').classList.add('playing'); }
+      if (engine.playing) { engine.pause(); $('btnPlay').innerHTML = PLAY_SVG; $('btnPlay').classList.remove('playing'); }
+      else { engine.play(); $('btnPlay').innerHTML = PAUSE_SVG; $('btnPlay').classList.add('playing'); }
     };
     $('btnStop').onclick = () => {
-      engine.stop(); $('btnPlay').textContent = '▶'; $('btnPlay').classList.remove('playing');
+      engine.stop(); $('btnPlay').innerHTML = PLAY_SVG; $('btnPlay').classList.remove('playing');
     };
     $('btnLoop').onclick = () => {
       engine.loop = !engine.loop; $('btnLoop').classList.toggle('active', engine.loop);
@@ -1598,6 +2143,7 @@
     };
     $('btnLoadAiDemo').onclick = () => {
       engine.initDemoProject('ai_rescue');
+      harmonizeTrackColors();
       buildWaveCache(); renderTrackHeaders(); renderMixer(); renderInserts(); refreshAllDiagnostics();
       showToast('AI 생성 음원 구원 데모 로드 — 저역 위상 붕괴 & 고역 쉬머가 검출되었어요!');
     };
@@ -1608,13 +2154,51 @@
       ui.liteMode = !ui.liteMode;
       document.body.classList.toggle('lite-mode', ui.liteMode);
       $('btnLiteMode').classList.toggle('active', ui.liteMode);
-      showToast(ui.liteMode ? '🪶 가벼운 화면 활성화 (저사양 20fps 절전)' : '표준 60fps 모드 복귀');
+      showToast(ui.liteMode ? '가벼운 화면 활성화 (저사양 20fps 절전)' : '표준 60fps 모드 복귀');
     };
     $('btnLang').onclick = () => { ui.lang = ui.lang === 'ko' ? 'en' : 'ko'; applyLanguage(); };
+    if ($('btnToggleInspector')) $('btnToggleInspector').onclick = () => toggleInspector();
+    if ($('btnCollapseInspector')) $('btnCollapseInspector').onclick = () => toggleInspector(false);
     $('btnToggleBottom').onclick = () => toggleBottom();
     $('btnCollapseBottom').onclick = () => toggleBottom(false);
     $('btnToggleRight').onclick = () => toggleRight();
     $('btnCollapseRight').onclick = () => toggleRight(false);
+
+    // Studio Preferences Popover & Track Height Controls
+    if ($('btnStudioPrefs') && $('studioPrefsPopover')) {
+      $('btnStudioPrefs').onclick = (e) => {
+        e.stopPropagation();
+        $('studioPrefsPopover').classList.toggle('open');
+      };
+      $('studioPrefsPopover').onclick = (e) => e.stopPropagation();
+      window.addEventListener('click', () => $('studioPrefsPopover')?.classList.remove('open'));
+    }
+    if ($('btnTrkHPlus')) $('btnTrkHPlus').onclick = () => { ui.manualTrackHeight = true; ui.trackHeight = Math.min(168, ui.trackHeight + 10); renderTrackHeaders(); };
+    if ($('btnTrkHMinus')) $('btnTrkHMinus').onclick = () => { ui.manualTrackHeight = true; ui.trackHeight = Math.max(58, ui.trackHeight - 10); renderTrackHeaders(); };
+
+    // Responsive QHD / 4K Auto-Fit on Viewport Resize (Exact 0.0px Lock Across All Resolutions!)
+    function syncViewportProportions() {
+      if (!ui.manualTrackHeight) {
+        const nextH = window.innerWidth >= 3200 ? 132 : (window.innerWidth >= 2200 ? 96 : 72);
+        if (ui.trackHeight !== nextH) {
+          ui.trackHeight = nextH;
+          renderTrackHeaders();
+        }
+      }
+      const tw = $('timelineWrap')?.clientWidth || 0;
+      if (tw > 300 && engine.duration > 0) {
+        const ideal = Math.max(64, Math.min(260, Math.floor((tw * 0.90) / engine.duration)));
+        if (Math.abs(ui.pxPerSec - ideal) > 18 && ui.pxPerSec <= 260) {
+          ui.pxPerSec = ideal;
+          if ($('rngTlZoom')) $('rngTlZoom').value = String(Math.min(320, Math.round(ui.pxPerSec)));
+          if ($('zoomReadout')) $('zoomReadout').textContent = Math.round((ui.pxPerSec / 64) * 100) + '%';
+        }
+      }
+      drawMiniSpectrum();
+      drawConsoleRta();
+    }
+    window.addEventListener('resize', syncViewportProportions);
+    setTimeout(syncViewportProportions, 40);
 
     // Track Link & 5-Track Stem Layering Preset
     $('btnLinkSel').onclick = () => {
@@ -1638,7 +2222,17 @@
     };
     $('btnDupClip').onclick = () => { if (engine.duplicateSelectedClip()) showToast('선택 클립을 복제했어요.'); };
     $('btnZoomIn').onclick = () => { ui.pxPerSec = Math.min(320, ui.pxPerSec * 1.25); $('zoomReadout').textContent = Math.round((ui.pxPerSec / 64) * 100) + '%'; };
-    $('btnZoomOut').onclick = () => { ui.pxPerSec = Math.max(24, ui.pxPerSec * 0.8); $('zoomReadout').textContent = Math.round((ui.pxPerSec / 64) * 100) + '%'; };
+    if ($('rngTlZoom')) {
+      $('rngTlZoom').oninput = (e) => {
+        ui.pxPerSec = parseFloat(e.target.value) || 64;
+        if ($('zoomReadout')) $('zoomReadout').textContent = Math.round((ui.pxPerSec / 64) * 100) + '%';
+      };
+    }
+    $('btnZoomOut').onclick = () => {
+      ui.pxPerSec = Math.max(24, ui.pxPerSec * 0.8);
+      if ($('rngTlZoom')) $('rngTlZoom').value = String(Math.round(ui.pxPerSec));
+      $('zoomReadout').textContent = Math.round((ui.pxPerSec / 64) * 100) + '%';
+    };
 
     // Bottom Drawer Tabs
     document.querySelectorAll('[data-btab]').forEach((b) => {
@@ -1838,6 +2432,7 @@
       }
       if (mod && e.key.toLowerCase() === 'l') { e.preventDefault(); $('btnLinkSel').click(); return; }
       if (e.code === 'Space') { e.preventDefault(); $('btnPlay').click(); }
+      else if (e.key.toLowerCase() === 'i') toggleInspector();
       else if (e.key.toLowerCase() === 'm') toggleBottom();
       else if (e.key.toLowerCase() === 'a') toggleRight();
       else if (e.key.toLowerCase() === 'l') $('btnLoop').click();

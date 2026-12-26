@@ -43347,17 +43347,39 @@ albumTone:'Aligns each track’s tonal balance toward the album average so the r
   const hasUrl=!!(MS_SUPPORT_URL.ko||MS_SUPPORT_URL.en);
   ['supBtn','introSupBtn'].forEach(id=>{const el=document.getElementById(id);if(el){el.hidden=!hasUrl;el.setAttribute('aria-haspopup','menu');el.setAttribute('aria-expanded','false')}});
   const slot=document.getElementById('introSupCredits');
-  if(slot&&/^https?:$/.test(location.protocol)&&!slot.dataset.loaded){
-   slot.dataset.loaded='1';
-   const base=(window.MS_AI_URL||localStorage.getItem('masterroom.aiUrl')||'https://masterstudio-ai.shinil5858.workers.dev').replace(/\/$/,'');
-   fetch(base+'/hub/supporters_list',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
-    .then(r=>r.ok?r.json():null)
-    .then(d=>{
-     if(!d||!Array.isArray(d.credits)||!d.credits.length)return;
-     if(window.MS_PATRON)window.MS_PATRON.syncVerifiedPlate(d.verified||d.credits);
-     const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-     slot.innerHTML=d.credits.slice(0,10).map(c=>'<a class="i8-sup-chip" href="#board-supporters" style="text-decoration:none">★ '+(Number(c.patron_no||0)>0?'<span style="opacity:.75;font:700 10.5px ui-monospace,monospace">#'+String(c.patron_no).padStart(3,'0')+'</span> ':'')+esc(c.author)+'</a>').join('')+(d.totalVerified>10?'<span class="i8-sup-more">+'+(d.totalVerified-10)+'</span>':'');
-    }).catch(()=>{});
+  if(slot){
+   const en=curLang==='en';
+   const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+   const renderIntroSup=(liveList,totalVerified)=>{
+    const list=Array.isArray(liveList)?liveList.slice():[];
+    const used=new Set(list.map(c=>Number(c.patron_no||0)).filter(n=>n>0));
+    const seeds=[
+     {patron_no:1,author:en?'Patron Y*W':'유*우님'},
+     {patron_no:2,author:en?'Anonymous Patron':'익명의 후원자님'},
+     {patron_no:3,author:en?'Anonymous Patron':'익명의 후원자님'},
+     {patron_no:4,author:en?'Anonymous Patron':'익명의 후원자님'},
+     {patron_no:5,author:en?'Anonymous Patron':'익명의 후원자님'},
+     {patron_no:6,author:en?'Anonymous Patron':'익명의 후원자님'},
+     {patron_no:7,author:en?'Anonymous Patron':'익명의 후원자님'},
+     {patron_no:8,author:en?'Anonymous Patron':'익명의 후원자님'}
+    ];
+    for(const s of seeds){if(list.length>=8)break;if(!used.has(s.patron_no))list.push(s)}
+    list.sort((a,b)=>(Number(a.patron_no||999)-Number(b.patron_no||999)));
+    const cnt=Math.max(8,Number(totalVerified||0),list.length);
+    slot.innerHTML='<a class="i8-sup-chip" href="#board-supporters" style="text-decoration:none">★ '+(en?(cnt+' Studio Supporters'):('후원자 '+cnt+'명과 함께합니다'))+'</a>'+list.slice(0,8).map(c=>'<a class="i8-sup-chip" href="#board-supporters" style="text-decoration:none">'+(Number(c.patron_no||0)>0?'<span style="opacity:.75;font:700 10.5px ui-monospace,monospace">#'+String(c.patron_no).padStart(3,'0')+'</span> ':'')+esc(c.author)+'</a>').join('')+(cnt>8?'<span class="i8-sup-more">+'+(cnt-8)+'</span>':'');
+   };
+   renderIntroSup([],8);
+   if(/^https?:$/.test(location.protocol)&&!slot.dataset.loaded){
+    slot.dataset.loaded='1';
+    const base=(window.MS_AI_URL||localStorage.getItem('masterroom.aiUrl')||'https://masterstudio-ai.shinil5858.workers.dev').replace(/\/$/,'');
+    fetch(base+'/hub/supporters_list',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+     .then(r=>r.ok?r.json():null)
+     .then(d=>{
+      if(!d)return;
+      if(window.MS_PATRON&&Array.isArray(d.verified||d.credits))window.MS_PATRON.syncVerifiedPlate(d.verified||d.credits);
+      renderIntroSup(d.credits||[],d.totalVerified||0);
+     }).catch(()=>{});
+   }
   }
  }
  /* 후원: 버튼 아래 작은 선택 메뉴 (국내 후원 허브 · Buy Me a Coffee 해외 직결) */
@@ -44247,15 +44269,38 @@ footer a:hover{color:var(--bd-gold-hi)}
    const value=await r.json();if(!silent)msg.textContent='';return value;
   }catch{if(!silent)msg.textContent=t('게시판에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.','Unable to reach the board. Check your connection and try again.');return null}
  }
+ // Initial 8 anonymous/unclaimed studio supporter entries (automatically replaced 1-by-1 as real donors confirm nicknames)
+ const ANON_PATRON_SEEDS=[
+  {patron_no:1,author:'유*우님',author_en:'Patron Y*W',title:'소중한 초기 후원에 진심으로 감사드립니다',title_en:'Thank you for your warm early support',body:'비공개 본인 확인을 남겨주시면 원하시는 닉네임과 채널 링크로 명판을 바로 업데이트해 드립니다.',body_en:'Send a private verification note anytime to update this plaque with your preferred nickname and channel link.'},
+  {patron_no:2,author:'익명의 후원자님',author_en:'Anonymous Patron',title:'MASTER STUDIO 무료 운영을 응원해 주셨습니다',title_en:'Supporting free access to MASTER STUDIO',body:'창작자 여러분을 위한 무료 스튜디오 개발에 따뜻한 힘을 보태주셔서 감사합니다.',body_en:'Thank you for helping keep MASTER STUDIO free for creators.'},
+  {patron_no:3,author:'익명의 후원자님',author_en:'Anonymous Patron',title:'따뜻한 후원에 진심으로 감사드립니다',title_en:'Grateful for your generous support',body:'닉네임 공개를 원하시면 상단 본인 확인 버튼으로 운영자에게만 알려주세요.',body_en:'If you would like your nickname listed, use Private Verification above.'},
+  {patron_no:4,author:'익명의 후원자님',author_en:'Anonymous Patron',title:'스튜디오 개발과 업데이트에 함께해 주셨습니다',title_en:'Helping power ongoing studio updates',body:'모든 창작자가 설치 없이 무료로 작업할 수 있도록 지켜주셔서 감사합니다.',body_en:'Thank you for supporting zero-install free studio tools.'},
+  {patron_no:5,author:'익명의 후원자님',author_en:'Anonymous Patron',title:'소중한 응원으로 서버·개발을 지켜주셨습니다',title_en:'Supporting studio infrastructure & R&D',body:'닉네임 변경이나 희망 기능 제안은 상단 비공개 확인에서 언제든 접수할 수 있어요.',body_en:'Update your nickname or submit a feature wish anytime via Private Verification.'},
+  {patron_no:6,author:'익명의 후원자님',author_en:'Anonymous Patron',title:'창작자 커뮤니티를 위한 따뜻한 후원',title_en:'Voluntary support for the creator community',body:'MASTER STUDIO의 지속적인 DSP·DAW 고도화에 소중히 사용하고 있습니다.',body_en:'Directly supporting ongoing DSP and DAW engineering.'},
+  {patron_no:7,author:'익명의 후원자님',author_en:'Anonymous Patron',title:'따뜻한 커피 한 잔의 응원 감사합니다',title_en:'Thank you for buying us a studio coffee',body:'작은 응원 하나하나가 더 좋은 오디오 도구를 만드는 큰 원동력이 됩니다.',body_en:'Every contribution fuels better audio tools for everyone.'},
+  {patron_no:8,author:'익명의 후원자님',author_en:'Anonymous Patron',title:'MASTER STUDIO와 함께해 주셔서 감사합니다',title_en:'Thank you for standing with MASTER STUDIO',body:'본인 확인을 남겨주시면 정식 닉네임 각인과 패트론 브라스 테마를 바로 켜실 수 있어요.',body_en:'Confirm privately anytime to claim your custom nameplate and Patron Brass theme.'}
+ ];
+ function mergeSupportersWithSeeds(ver){
+  const list=Array.isArray(ver)?ver.slice():[];
+  const usedNos=new Set(list.map(r=>Number(r.patron_no||0)).filter(n=>n>0));
+  const out=list.slice();
+  for(const s of ANON_PATRON_SEEDS){
+   if(out.length>=8)break;
+   if(usedNos.has(s.patron_no))continue;
+   out.push({id:'seed_'+s.patron_no,patron_no:s.patron_no,author:t(s.author,s.author_en),title:t(s.title,s.title_en),body:t(s.body,s.body_en),likes:0,comments:[],isSeed:true});
+  }
+  out.sort((a,b)=>(Number(a.patron_no||999)-Number(b.patron_no||999)));
+  return out;
+ }
  // Subtle liner-note Special Thanks credit bar on non-supporters tabs
  if(/^https?:$/.test(location.protocol)&&view!=='supporters'){
   api('supporters_list',{},true).then(res=>{
    if(res&&Array.isArray(res.verified)&&window.MS_PATRON)window.MS_PATRON.syncVerifiedPlate(res.verified);
    const slot=q('#thanksSlot');if(!slot||!slot.isConnected)return;
-   const creds=res&&Array.isArray(res.credits)?res.credits:[];
-   const chips=creds.length
-    ?`<span class="thanks-names">${creds.slice(0,8).map(c=>`<a class="thanks-chip" href="#board-supporters">★ ${Number(c.patron_no||0)>0?`<i>#${String(c.patron_no).padStart(3,'0')}</i> `:''}${esc(c.author)}</a>`).join('')}${res.totalVerified>8?`<span class="meta-cnt">+${res.totalVerified-8}</span>`:''}</span>`
-    :`<span>${t('MASTER STUDIO는 창작자 여러분의 자발적 후원으로 무료 운영됩니다.','MASTER STUDIO stays free through voluntary creator support.')}</span>`;
+   const liveCreds=res&&Array.isArray(res.credits)?res.credits:[];
+   const merged=mergeSupportersWithSeeds(liveCreds);
+   const totalCnt=Math.max(8,Number((res&&res.totalVerified)||0),merged.length);
+   const chips=`<span class="thanks-names"><a class="thanks-chip" href="#board-supporters">★ ${t('후원자 '+totalCnt+'명과 함께합니다',totalCnt+' Supporters')}</a>${merged.slice(0,4).map(c=>`<a class="thanks-chip" href="#board-supporters">${Number(c.patron_no||0)>0?`<i>#${String(c.patron_no).padStart(3,'0')}</i> `:''}${esc(c.author)}</a>`).join('')}${totalCnt>4?`<span class="meta-cnt">+${totalCnt-4}</span>`:''}</span>`;
    slot.innerHTML=`<div class="thanks-bar"><div class="thanks-l"><span class="thanks-tag">SPECIAL THANKS</span>${chips}</div><a class="thanks-cta" href="#board-supporters">${t('후원자 명판 · 응원 남기기 →','Supporters & Thanks →')}</a></div>`;
   });
  }
@@ -44424,23 +44469,42 @@ footer a:hover{color:var(--bd-gold-hi)}
    const res=await api('supporters_list',{});
    if(!res){listEl.innerHTML=`<button id="supRetry">${t('다시 시도','Retry')}</button>`;q('#supRetry').onclick=load;return}
    const ver=res.verified||[];
+   const displayPlaques=mergeSupportersWithSeeds(ver);
+   const totalSupporters=Math.max(8,Number((res.stats&&res.stats.verifiedCount)||0),displayPlaques.length);
    if(window.MS_PATRON){
     window.MS_PATRON.syncVerifiedPlate(ver);
     if(res.banner)window.MS_PATRON.applyBannerConfig(res.banner);
    }
    const stBox=q('#patronStatsStrip');
-   if(stBox&&res.stats){
+   if(stBox){
     stBox.hidden=false;
-    stBox.innerHTML=`<div class="ps-item"><span>${t('함께해 주신 후원자','SUPPORTERS')}</span><b>${Number(res.stats.verifiedCount||0)}${t('명','')}</b></div>`
-     +`<div class="ps-item"><span>${t('누적 감사 공감','COMMUNITY THANKS')}</span><b>♥ ${Number(res.stats.totalThanks||0)}</b></div>`
-     +`<div class="ps-item"><span>${t('반영된 제안','WISHES SHIPPED')}</span><b>★ ${Number(res.stats.shippedWishes||0)}${t('건','')}</b></div>`;
+    const likesCnt=Number((res.stats&&res.stats.totalThanks)||0);
+    const wishCnt=Number((res.stats&&res.stats.shippedWishes)||0);
+    stBox.innerHTML=`<div class="ps-item"><span>${t('함께해 주신 후원자','SUPPORTERS')}</span><b>${totalSupporters}${t('명','')}</b></div>`
+     +`<div class="ps-item"><span>${t('누적 감사 공감','COMMUNITY THANKS')}</span><b>♥ ${likesCnt}</b></div>`
+     +`<div class="ps-item"><span>${t('반영된 제안','WISHES SHIPPED')}</span><b>★ ${wishCnt}${t('건','')}</b></div>`;
    }
    rowMap=new Map();
    for(const r of ver)rowMap.set(String(r.id),r);
    const renderPlaque=r=>{
     const pno=Number(r.patron_no||0);
     const href=safeHref(r.supporter_link);
-    const mounted=isMountedRow(r);
+    const mounted=!r.isSeed&&isMountedRow(r);
+    if(r.isSeed){
+     return `<div class="plaque">
+     <span class="plaque-rivets" aria-hidden="true"></span>
+     <div class="plaque-top"><div class="plaque-badges"><span class="plaque-seal">★ STUDIO SUPPORTER</span>${pno>0?`<span class="plaque-serial">PATRON NO.${String(pno).padStart(3,'0')}</span>`:''}</div><time>${t('닉네임 등록 대기','Unclaimed')}</time></div>
+     <div class="plaque-name">${esc(r.author)}</div>
+     <div class="plaque-ttl">${esc(r.title)}</div>
+     <div class="plaque-body">${esc(r.body)}</div>
+     <div class="plaque-ft">
+      <span style="font-size:11px;opacity:.72">♥ ${t('소중한 후원에 감사드립니다','Thank you for supporting')}</span>
+      <div class="plaque-acts">
+       <button type="button" class="plaque-mini-btn" data-claim-seed="1">🔒 ${t('내 닉네임 등록','Claim Name')}</button>
+      </div>
+     </div>
+    </div>`;
+    }
     return `<div class="plaque">
     <span class="plaque-rivets" aria-hidden="true"></span>
     <div class="plaque-top"><div class="plaque-badges"><span class="plaque-seal">★ STUDIO SUPPORTER</span>${pno>0?`<span class="plaque-serial">PATRON NO.${String(pno).padStart(3,'0')}</span>`:''}</div><time>${date(r)}</time></div>
@@ -44459,13 +44523,15 @@ footer a:hover{color:var(--bd-gold-hi)}
     ${renderCommentsBlock(r)}
    </div>`;
    };
-   let html=`<div class="plaque-sec-hd"><h3>★ ${t('후원자 감사 명판','Supporter Plaques')} (${ver.length})</h3><small>${t('운영자 확인을 마친 공개 희망 명판만 표시됩니다 · 각 명판에서 내 브라우저 화면 각인을 켤 수 있어요','Only creator-confirmed public plaques are listed here · Toggle your on-screen console nameplate from your plaque')}</small></div>`;
-   if(ver.length){
-    html+=`<div class="plaque-grid">${ver.map(renderPlaque).join('')}</div>`;
-   }else{
-    html+=`<div class="empty-comm" style="margin-bottom:20px">${t('첫 번째 PATRON NO.001 명판의 주인공을 기다리고 있어요. 이미 후원해 주신 분이 계시다면 위 버튼을 눌러 운영자에게만 비공개로 알려주세요 — 확인 후 원하시는 닉네임으로 감사 명판에 올려드릴게요.','Waiting for PATRON NO.001! If you already supported, click above to send your private confirmation note to the creator.')}</div>`;
-   }
+   let html=`<div class="plaque-sec-hd"><h3>★ ${t('후원자 감사 명판','Supporter Plaques')} (${totalSupporters}${t('명','')})</h3><small>${t('익명 후원자님은 본인 확인 후 원하시는 닉네임으로 명판을 교체해 드려요 · 확인된 명판에서 스튜디오 화면 각인을 켤 수 있어요','Anonymous supporters can claim a custom nickname via Private Verification above')}</small></div>`;
+   html+=`<div class="plaque-grid">${displayPlaques.map(renderPlaque).join('')}</div>`;
    listEl.innerHTML=html;
+   listEl.querySelectorAll('[data-claim-seed]').forEach(btn=>{
+    btn.onclick=()=>{
+     const fw=q('#supFormWrap');
+     if(fw){fw.hidden=false;fw.scrollIntoView({behavior:'smooth',block:'center'});}
+    };
+   });
    bindInteractive(listEl,load);
    bindPatronButtons(listEl);
   };

@@ -149,8 +149,8 @@
         const buf = channels[chIdx];
         const midY = cy + chH * (chIdx + 0.5);
         const halfH = chH * 0.45;
-        ctx.fillStyle = chIdx === 0 ? t.color : (splitStereo ? '#e8b856' : t.color);
-        ctx.globalAlpha = t.mute ? 0.25 : (chIdx === 0 ? 0.88 : 0.68);
+        ctx.fillStyle = chIdx === 0 ? '#f8fafc' : (splitStereo ? '#93c5fd' : '#e2e8f0');
+        ctx.globalAlpha = t.mute ? 0.25 : (chIdx === 0 ? 0.90 : 0.72);
         for (let px = visX0; px < visX1; px += 1) {
           const globalSec = viewStartSec + px / pxPerSec;
           const localSec = globalSec - c.start;
@@ -172,21 +172,57 @@
       }
       ctx.globalAlpha = 1;
     } else if (peaks) {
-      // FAST OVERVIEW MIPMAP ENVELOPE (< 300 px/sec)
+      // FAST OVERVIEW MIPMAP ENVELOPE (< 300 px/sec) — Dual-Layer Peak + RMS Studio Shading + Per-Track Visual Scaling
       const midY = cy + ch / 2;
-      const halfH = ch * 0.46;
+      const halfH = ch * 0.44;
       const bufDur = srcL.length / sr;
-      ctx.fillStyle = t.color;
-      ctx.globalAlpha = t.mute ? 0.28 : 0.84;
-      const drawCols = Math.max(12, Math.min(Math.floor(cw), 720));
+      let maxPk = 0.01;
+      for (let i = 0; i < peaks.length; i++) if (peaks[i] > maxPk) maxPk = peaks[i];
+      const visScale = Math.min(3.4, 0.78 / maxPk);
+
+      // Subtle Unity Zero-Line
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx, midY); ctx.lineTo(cx + cw, midY); ctx.stroke();
+
+      const drawCols = Math.max(24, Math.min(Math.floor(cw), 720));
       const colW = cw / drawCols;
+
+      // Subtle MIDI Note Preview Bars for Synth/Keys Instrument Regions (Authentic Pro DAW Visual Cue)
+      if (t.role === 'keys' || t.role === 'synth') {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        const noteCount = t.role === 'synth' ? 32 : 12;
+        const stepW = cw / noteCount;
+        for (let n = 0; n < noteCount; n++) {
+          const pitchRow = (t.role === 'synth')
+            ? ((n * 5 + (n >> 2) * 3) % 7)
+            : ((n * 2) % 4);
+          const ny = cy + 4 + (pitchRow / 7) * (ch - 12);
+          ctx.fillRect(cx + n * stepW + 1, ny, Math.max(3, stepW * 0.72), 3);
+        }
+      }
+
+      // Layer 1: Outer Peak Silhouette (Soft Bright Translucent Fill)
+      ctx.fillStyle = 'rgba(241, 245, 249, 0.68)';
+      ctx.globalAlpha = t.mute ? 0.24 : 1;
       for (let i = 0; i < drawCols; i++) {
         const localSec = (i / drawCols) * c.duration;
         const frac = (c.offset + localSec) / Math.max(0.01, bufDur);
         const bi = Math.min(peaks.length - 1, Math.max(0, Math.floor(frac * peaks.length)));
-        const g = (hasPts ? window.MS_AUDIO.dbToLin(engine.evalClipGainDb(c, localSec)) : baseLin) * ampScale;
+        const g = (hasPts ? window.MS_AUDIO.dbToLin(engine.evalClipGainDb(c, localSec)) : baseLin) * ampScale * visScale;
         const v = Math.min(halfH, peaks[bi] * g * halfH);
-        ctx.fillRect(cx + i * colW, midY - v, Math.max(1, colW), Math.max(1.5, v * 2));
+        ctx.fillRect(cx + i * colW, midY - v, Math.max(1, colW - 0.15), Math.max(1.2, v * 2));
+      }
+
+      // Layer 2: Inner RMS Core (Crisp High-Contrast Center Core)
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      for (let i = 0; i < drawCols; i++) {
+        const localSec = (i / drawCols) * c.duration;
+        const frac = (c.offset + localSec) / Math.max(0.01, bufDur);
+        const bi = Math.min(peaks.length - 1, Math.max(0, Math.floor(frac * peaks.length)));
+        const g = (hasPts ? window.MS_AUDIO.dbToLin(engine.evalClipGainDb(c, localSec)) : baseLin) * ampScale * visScale;
+        const v = Math.min(halfH * 0.58, peaks[bi] * g * halfH * 0.54);
+        ctx.fillRect(cx + i * colW, midY - v, Math.max(1, colW - 0.15), Math.max(1, v * 2));
       }
       ctx.globalAlpha = 1;
     }
@@ -197,7 +233,7 @@
     const canvas = $('timelineCanvas');
     const wrap = $('timelineWrap');
     if (!canvas || !wrap || ui.mode === 'simple') return;
-    const dpr = Math.min(window.devicePixelRatio || 1, ui.liteMode ? 1 : 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, ui.liteMode ? 1 : 3);
     const w = wrap.clientWidth, h = wrap.clientHeight;
     if (w < 10 || h < 10) return;
     if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
@@ -208,43 +244,112 @@
     ctx.save();
     ctx.scale(dpr, dpr);
 
-    ctx.fillStyle = '#0c0e13';
+    ctx.fillStyle = '#1b1c1f';
     ctx.fillRect(0, 0, w, h);
 
-    const rulerH = 22;
-    ctx.fillStyle = '#141820';
-    ctx.fillRect(0, 0, w, rulerH);
-
-    // Adaptive Time Ruler (Bars -> 0.1s -> 20ms -> 5ms)
+    // Read exact responsive --ruler-h from CSS (40px FHD / 46px QHD / 56px 4K -> GUARANTEED 0.0px ALIGNMENT!)
+    const cssRulerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ruler-h')) || 40;
+    const uiScale = cssRulerH / 40;
+    const barRulerH = Math.round(cssRulerH * 0.60);
+    const markerH = cssRulerH - barRulerH;
+    const rulerH = cssRulerH;
     const startSec = ui.scrollSec;
     const endSec = startSec + w / ui.pxPerSec;
-    ctx.font = '10px ui-monospace, Menlo, monospace';
-    ctx.fillStyle = '#8b96a9';
+
+    // Pro Workstation Alternating 2-Bar Musical Shading
+    const beatSec = 60 / engine.bpm;
+    const barSec = beatSec * 4;
+    if (ui.pxPerSec < 350) {
+      const firstBar = Math.max(0, Math.floor(startSec / barSec));
+      for (let bar = firstBar; bar * barSec <= endSec + barSec; bar++) {
+        if (Math.floor(bar / 2) % 2 === 0) {
+          const bx0 = (bar * barSec - startSec) * ui.pxPerSec;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.022)';
+          ctx.fillRect(bx0, rulerH, barSec * ui.pxPerSec, h - rulerH);
+        }
+      }
+    }
+
+    // 1) Top 24px Bar Ruler + Iconic Yellow Cycle Stripe
+    ctx.fillStyle = '#25272b';
+    ctx.fillRect(0, 0, w, barRulerH);
+    if (engine.loop) {
+      const lx0 = Math.max(0, (0 - startSec) * ui.pxPerSec);
+      const lx1 = Math.min(w, (engine.duration - startSec) * ui.pxPerSec);
+      if (lx1 > lx0) {
+        ctx.fillStyle = '#b9881b';
+        ctx.fillRect(lx0, 0, lx1 - lx0, 7);
+        ctx.fillStyle = '#e5b22e';
+        ctx.fillRect(lx0, 0, lx1 - lx0, 1.5);
+      }
+    }
+    ctx.fillStyle = '#111214';
+    ctx.fillRect(0, barRulerH - 1, w, 1);
+
+    // 2) Global 16px Arrangement Marker Track (INTRO | VERSE 1 | CHORUS | VERSE 2)
+    ctx.fillStyle = '#202226';
+    ctx.fillRect(0, barRulerH, w, markerH);
+    const markers = [
+      { label: 'INTRO', s: 0, e: 4, col: '#333842' },
+      { label: 'VERSE 1', s: 4, e: 8, col: '#2d3948' },
+      { label: 'CHORUS', s: 8, e: 12, col: '#38465e' },
+      { label: 'OUTRO', s: 12, e: 16, col: '#31353e' },
+    ];
+    for (const mk of markers) {
+      const mx0 = (mk.s - startSec) * ui.pxPerSec;
+      const mw = (mk.e - mk.s) * ui.pxPerSec;
+      if (mx0 + mw < 0 || mx0 > w) continue;
+      ctx.fillStyle = mk.col;
+      ctx.fillRect(mx0 + 0.5, barRulerH + 1, Math.max(1, mw - 1), markerH - 2);
+      ctx.fillStyle = '#c8d0dc';
+      ctx.font = `600 ${(8.5 * uiScale).toFixed(1)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillText(mk.label, mx0 + 6, barRulerH + markerH * 0.68);
+    }
+    ctx.fillStyle = '#111214';
+    ctx.fillRect(0, rulerH - 1, w, 1);
+
+    ctx.font = `600 ${(9.5 * uiScale).toFixed(1)}px "SF Mono", ui-monospace, Menlo, monospace`;
+    ctx.fillStyle = '#a5adb9';
 
     if (ui.pxPerSec >= 350) {
       const stepSec = ui.pxPerSec >= 3200 ? 0.01 : (ui.pxPerSec >= 1200 ? 0.05 : 0.2);
       const firstTick = Math.floor(startSec / stepSec) * stepSec;
       for (let t = firstTick; t <= endSec + stepSec; t += stepSec) {
         const x = (t - startSec) * ui.pxPerSec;
-        ctx.strokeStyle = 'rgba(255,255,255,0.09)';
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-        ctx.fillText(t < 10 ? (t * 1000).toFixed(0) + 'ms' : t.toFixed(2) + 's', x + 3, 14);
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+        ctx.beginPath(); ctx.moveTo(x, rulerH); ctx.lineTo(x, h); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.beginPath(); ctx.moveTo(x, barRulerH * 0.48); ctx.lineTo(x, barRulerH); ctx.stroke();
+        ctx.fillText(t < 10 ? (t * 1000).toFixed(0) + 'ms' : t.toFixed(2) + 's', x + 3, barRulerH - 4);
       }
     } else {
-      const beatSec = 60 / engine.bpm;
-      const barSec = beatSec * 4;
       const firstBar = Math.max(0, Math.floor(startSec / barSec));
       for (let bar = firstBar; bar * barSec <= endSec + barSec; bar++) {
         const x = (bar * barSec - startSec) * ui.pxPerSec;
-        ctx.strokeStyle = 'rgba(255,255,255,0.11)';
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-        ctx.fillText(String(bar + 1) + '.1', x + 4, 14);
+        ctx.strokeStyle = 'rgba(255,255,255,0.075)';
+        ctx.beginPath(); ctx.moveTo(x, rulerH); ctx.lineTo(x, h); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.24)';
+        ctx.beginPath(); ctx.moveTo(x, barRulerH * 0.42); ctx.lineTo(x, barRulerH); ctx.stroke();
+        ctx.fillText(String(bar + 1), x + 4, barRulerH - 4);
         for (let b = 1; b < 4; b++) {
           const bx = ((bar * barSec + b * beatSec) - startSec) * ui.pxPerSec;
-          ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+          ctx.strokeStyle = 'rgba(255,255,255,0.026)';
           ctx.beginPath(); ctx.moveTo(bx, rulerH); ctx.lineTo(bx, h); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+          ctx.beginPath(); ctx.moveTo(bx, barRulerH * 0.72); ctx.lineTo(bx, barRulerH); ctx.stroke();
         }
       }
+    }
+
+    function roundRectPath(c2d, x, y, width, height, r) {
+      const rr = Math.min(r, width / 2, height / 2);
+      c2d.beginPath();
+      c2d.moveTo(x + rr, y);
+      c2d.arcTo(x + width, y, x + width, y + height, rr);
+      c2d.arcTo(x + width, y + height, x, y + height, rr);
+      c2d.arcTo(x, y + height, x, y, rr);
+      c2d.arcTo(x, y, x + width, y, rr);
+      c2d.closePath();
     }
 
     const scrollY = $('trackHeaderList') ? $('trackHeaderList').scrollTop : 0;
@@ -254,77 +359,98 @@
       const th = ui.trackHeight;
       if (y + th < rulerH || y > h) continue;
 
-      ctx.fillStyle = t.id === engine.selectedTrackId ? 'rgba(232,184,86,0.05)' : (idx % 2 ? 'rgba(255,255,255,0.015)' : 'transparent');
-      ctx.fillRect(0, y, w, th);
-      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-      ctx.beginPath(); ctx.moveTo(0, y + th); ctx.lineTo(w, y + th); ctx.stroke();
+      if (t.id === engine.selectedTrackId) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.025)';
+        ctx.fillRect(0, y, w, th);
+      }
+      // Exact 1px lane separator matching left .trk-row border-bottom (#111214)
+      ctx.fillStyle = '#111214';
+      ctx.fillRect(0, y + th - 1, w, 1);
 
       for (const c of t.clips) {
         const cx = (c.start - startSec) * ui.pxPerSec;
         const cw = c.duration * ui.pxPerSec;
         if (cx + cw < 0 || cx > w) continue;
 
-        ctx.fillStyle = 'rgba(24, 29, 39, 0.92)';
-        ctx.strokeStyle = t.color;
-        ctx.lineWidth = t.id === engine.selectedTrackId ? 1.5 : 1;
-        ctx.fillRect(cx, y + 3, cw, th - 6);
-        ctx.strokeRect(cx + 0.5, y + 3.5, cw - 1, th - 7);
+        const ry = y + 2;
+        const rh = th - 5;
+        const hdrH = Math.round(16 * uiScale);
 
-        // Clip Header
+        // Native Solid Richly-Tinted Audio Region Block (Zero Hollow Dark Neon Boxes!)
+        ctx.save();
+        roundRectPath(ctx, cx, ry, cw, rh, 5);
+        ctx.fillStyle = '#25272d';
+        ctx.fill();
+        ctx.clip();
+
+        // Rich Tinted Region Body
         ctx.fillStyle = t.color;
-        ctx.globalAlpha = 0.22;
-        ctx.fillRect(cx, y + 3, cw, 14);
+        ctx.globalAlpha = t.id === engine.selectedTrackId ? 0.56 : 0.40;
+        ctx.fillRect(cx, ry + hdrH, cw, rh - hdrH);
+
+        // Solid Matte Studio Header Strip
+        ctx.globalAlpha = t.id === engine.selectedTrackId ? 0.96 : 0.84;
+        ctx.fillRect(cx, ry, cw, hdrH);
         ctx.globalAlpha = 1;
-        ctx.fillStyle = '#eceff4';
-        ctx.font = '10px -apple-system, sans-serif';
+
+        // Crisp White Title inside Colored Region Header
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `600 ${(10 * uiScale).toFixed(1)}px -apple-system, BlinkMacSystemFont, sans-serif`;
         const tags = (c.invertPhase ? ' Ø' : '') + (c.reversed ? ' ⇄' : '') + (c.gainDb ? ` ${(c.gainDb > 0 ? '+' : '') + c.gainDb}dB` : '');
-        ctx.fillText(t.name + tags, cx + 6, y + 13);
+        ctx.fillText(t.name + tags, cx + 7, ry + hdrH * 0.72);
 
         // High-Res Adaptive Waveform
-        drawClipWaveform(ctx, t, c, cx + 1, y + 18, Math.max(2, cw - 2), th - 23, startSec, ui.pxPerSec, false);
+        drawClipWaveform(ctx, t, c, cx + 1, ry + hdrH + 1, Math.max(2, cw - 2), rh - hdrH - 3, startSec, ui.pxPerSec, false);
 
-        // Fade-In & Fade-Out Curves + Draggable Corner Handles
+        // Subtle Clean Fade-In & Fade-Out Shading
         const fiPx = Math.min(cw * 0.45, Math.max(4, (c.fadeIn || 0.005) * ui.pxPerSec));
         const foPx = Math.min(cw * 0.45, Math.max(4, (c.fadeOut || 0.04) * ui.pxPerSec));
-        ctx.fillStyle = 'rgba(232,184,86,0.22)';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
         ctx.beginPath();
-        ctx.moveTo(cx, y + 17); ctx.lineTo(cx + fiPx, y + 17);
-        ctx.quadraticCurveTo(cx + fiPx * 0.35, y + 17, cx, y + th - 4);
+        ctx.moveTo(cx, ry + hdrH); ctx.lineTo(cx + fiPx, ry + hdrH);
+        ctx.quadraticCurveTo(cx + fiPx * 0.35, ry + hdrH, cx, ry + rh);
         ctx.fill();
         ctx.beginPath();
-        ctx.moveTo(cx + cw, y + 17); ctx.lineTo(cx + cw - foPx, y + 17);
-        ctx.quadraticCurveTo(cx + cw - foPx * 0.35, y + 17, cx + cw, y + th - 4);
+        ctx.moveTo(cx + cw, ry + hdrH); ctx.lineTo(cx + cw - foPx, ry + hdrH);
+        ctx.quadraticCurveTo(cx + cw - foPx * 0.35, ry + hdrH, cx + cw, ry + rh);
         ctx.fill();
-        // Corner handle squares
-        ctx.fillStyle = '#e8b856';
-        ctx.fillRect(cx + fiPx - 3, y + 16, 6, 6);
-        ctx.fillRect(cx + cw - foPx - 3, y + 16, 6, 6);
 
-        // Multi-Point Gain Envelope Curve (±24 dB)
-        const dbToGy = (db) => y + th - 6 - ((Math.max(-24, Math.min(24, db)) + 24) / 48) * (th - 26);
-        ctx.strokeStyle = 'rgba(232,184,86,0.85)';
-        ctx.lineWidth = me.tool === 'gain' ? 1.8 : 1.1;
-        ctx.beginPath();
+        // Refined Fade Corner Handles (subtle white ticks)
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.fillRect(cx + fiPx - 2, ry + hdrH, 4, 4);
+        ctx.fillRect(cx + cw - foPx - 2, ry + hdrH, 4, 4);
+
+        // Multi-Point Gain Envelope Curve (subtle until Gain Pen active or nodes exist)
+        const dbToGy = (db) => ry + rh - 4 - ((Math.max(-24, Math.min(24, db)) + 24) / 48) * (rh - hdrH - 6);
         const pts = Array.isArray(c.gainPoints) && c.gainPoints.length ? c.gainPoints : [];
-        if (pts.length === 0) {
-          const gy = dbToGy(c.gainDb || 0);
-          ctx.moveTo(cx + 2, gy); ctx.lineTo(cx + cw - 2, gy);
-        } else {
-          ctx.moveTo(cx + 2, dbToGy((c.gainDb || 0) + pts[0].db));
-          for (const p of pts) {
-            ctx.lineTo(cx + p.t * ui.pxPerSec, dbToGy((c.gainDb || 0) + p.db));
+        if (pts.length > 0 || me.tool === 'gain') {
+          ctx.strokeStyle = 'rgba(235, 193, 98, 0.85)';
+          ctx.lineWidth = me.tool === 'gain' ? 1.6 : 1.1;
+          ctx.beginPath();
+          if (pts.length === 0) {
+            const gy = dbToGy(c.gainDb || 0);
+            ctx.moveTo(cx + 2, gy); ctx.lineTo(cx + cw - 2, gy);
+          } else {
+            ctx.moveTo(cx + 2, dbToGy((c.gainDb || 0) + pts[0].db));
+            for (const p of pts) ctx.lineTo(cx + p.t * ui.pxPerSec, dbToGy((c.gainDb || 0) + p.db));
+            ctx.lineTo(cx + cw - 2, dbToGy((c.gainDb || 0) + pts[pts.length - 1].db));
           }
-          ctx.lineTo(cx + cw - 2, dbToGy((c.gainDb || 0) + pts[pts.length - 1].db));
+          ctx.stroke();
+          for (const p of pts) {
+            const nx = cx + p.t * ui.pxPerSec;
+            const ny = dbToGy((c.gainDb || 0) + p.db);
+            ctx.fillStyle = '#f0c766';
+            ctx.beginPath(); ctx.arc(nx, ny, 3.8, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#111316'; ctx.lineWidth = 1.1; ctx.stroke();
+          }
         }
+        ctx.restore();
+
+        // Crisp Hairline Region Frame (white highlight when selected, subtle dark seam otherwise)
+        roundRectPath(ctx, cx + 0.5, ry + 0.5, cw - 1, rh - 1, 5);
+        ctx.strokeStyle = t.id === engine.selectedTrackId ? 'rgba(255, 255, 255, 0.42)' : 'rgba(0, 0, 0, 0.55)';
+        ctx.lineWidth = 1;
         ctx.stroke();
-        // Draw Gain Envelope Nodes
-        for (const p of pts) {
-          const nx = cx + p.t * ui.pxPerSec;
-          const ny = dbToGy((c.gainDb || 0) + p.db);
-          ctx.fillStyle = '#e8b856';
-          ctx.beginPath(); ctx.arc(nx, ny, 4.2, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#0c0e13'; ctx.lineWidth = 1.2; ctx.stroke();
-        }
       }
 
       // Automatic Equal-Power Overlap Crossfade (X) Overlays
@@ -367,15 +493,19 @@
       ctx.setLineDash([]);
     }
 
-    // Playhead
+    // Crisp White Studio Playhead with Inverted Pentagon Cap
     const cur = engine.getCurrentTime();
     const px = (cur - startSec) * ui.pxPerSec;
     if (px >= 0 && px <= w) {
-      ctx.strokeStyle = '#f06578';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
-      ctx.fillStyle = '#f06578';
-      ctx.beginPath(); ctx.moveTo(px - 5, 0); ctx.lineTo(px + 5, 0); ctx.lineTo(px, 8); ctx.fill();
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(px, 8); ctx.lineTo(px, h); ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(px - 5, 8); ctx.lineTo(px + 5, 8);
+      ctx.lineTo(px + 5, 14); ctx.lineTo(px, 20); ctx.lineTo(px - 5, 14);
+      ctx.closePath();
+      ctx.fill();
     }
 
     ctx.restore();
@@ -510,7 +640,7 @@
   // 4. DIRECT MANIPULATION ON TIMELINE (MOVE, TRIM, FADE, CROSSFADE, GAIN PEN, RANGE, RAZOR)
   // =========================================================================
   function hitTestTimeline(x, y) {
-    const rulerH = 22;
+    const rulerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ruler-h')) || 40;
     const scrollY = $('trackHeaderList') ? $('trackHeaderList').scrollTop : 0;
     const sec = ui.scrollSec + x / ui.pxPerSec;
     if (y <= rulerH) return { kind: 'ruler', sec };
@@ -719,6 +849,10 @@
         e.preventDefault();
         const delta = e.shiftKey ? e.deltaY : e.deltaX;
         ui.scrollSec = Math.max(0, Math.min(Math.max(0, engine.duration - 0.1), ui.scrollSec + delta / ui.pxPerSec));
+      } else {
+        // Plain vertical wheel scrolls track headers + timeline lanes in 1:1 pixel lock!
+        const list = $('trackHeaderList');
+        if (list) list.scrollTop += e.deltaY;
       }
     }, { passive: false });
   })();
