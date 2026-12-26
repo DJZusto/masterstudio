@@ -21,7 +21,8 @@
   const me = {
     tool: 'select',      // select | range | razor | gain
     zeroCross: true,
-    waveAmp: 1.0,        // 1, 2, 4 visual vertical zoom
+    waveAmp: 1.0,        // 1, 1.5, 2, 3, 4 visual vertical zoom
+    waveView: 'stereo',  // stereo (Auto L/R) | spectral (3-band frequency tint) | mono (Combined full-height)
     selRange: null,      // { trackId, start, end }
     hoverX: -1,
     hoverY: -1,
@@ -93,221 +94,307 @@
   }
 
   // =========================================================================
-  // 1. ADAPTIVE MULTI-RESOLUTION STEREO WAVEFORM RENDERER (UP TO 8,000 px/s)
+  // 1. ULTRA-PRECISION PHYSICAL-PIXEL STEREO L/R & OSCILLOSCOPE WAVEFORM ENGINE
   // =========================================================================
   function drawClipWaveform(ctx, t, c, cx, cy, cw, ch, viewStartSec, pxPerSec, splitStereo) {
     const sr = engine.sampleRate;
-    const srcL = t.buffers[0], srcR = t.buffers[1];
+    const srcL = t.buffers[0], srcR = t.buffers[1] || srcL;
     const mip = ui.waveMipmaps ? ui.waveMipmaps.get(t.id) : null;
     const scaleX = (typeof ctx.getTransform === 'function' ? ctx.getTransform().a : 1) || 1;
-    const dpr = scaleX;
-    const viewW = ctx.canvas.width / scaleX;
+    const dpr = Math.max(1, scaleX);
+    const viewW = ctx.canvas.width / dpr;
     const visX0 = Math.max(0, Math.floor(cx));
     const visX1 = Math.min(Math.ceil(viewW), Math.ceil(cx + cw));
-    if (visX1 <= visX0) return;
+    if (visX1 <= visX0 || ch < 6) return;
 
     const hasPts = Array.isArray(c.gainPoints) && c.gainPoints.length > 0;
     const baseLin = window.MS_AUDIO.dbToLin(c.gainDb || 0);
     const ampScale = me.waveAmp;
 
+    // Robust visual calibration: 98.5th-percentile reference so quiet stems shine cleanly without hiding transients
+    const peakRef = mip ? Math.max(mip.p99Peak || 0, mip.maxAbs * 0.54) : 0.7;
+    const visScale = peakRef > 0.008 ? Math.max(1.04, Math.min(3.8, 0.90 / peakRef)) : 1.0;
+    const shapeAmp = (v) => {
+      const a = Math.min(1, Math.abs(v));
+      return (v < 0 ? -1 : 1) * (a > 0.0005 ? Math.pow(a, 0.80) : 0);
+    };
+
+    // Auto Dual-Lane Stereo L/R when audio is genuine stereo & lane has comfortable height
+    const isGenuineStereo = mip ? !!mip.isStereo : (srcL !== srcR);
+    const useDualStereo = splitStereo || (me.waveView !== 'mono' && isGenuineStereo && ch >= 38);
+    const isSpectral = !splitStereo && me.waveView === 'spectral';
+
+    const colStep = 1 / dpr; // Exact 1 physical Retina pixel column (0.5 CSS px on 2x display!)
+    const samplesPerCol = (sr / pxPerSec) * colStep;
+    const lanes = useDualStereo
+      ? [
+          { chIdx: 0, label: 'L', buf: srcL, pyr: mip ? mip.L : null, y0: cy, h: ch * 0.5 },
+          { chIdx: 1, label: 'R', buf: srcR, pyr: mip ? mip.R : null, y0: cy + ch * 0.5, h: ch * 0.5 },
+        ]
+      : [
+          { chIdx: -1, label: '', buf: srcL, bufR: srcR, pyr: mip ? mip.L : null, pyrR: mip ? mip.R : null, y0: cy, h: ch },
+        ];
+
     ctx.save();
     ctx.beginPath();
     ctx.rect(cx, cy, cw, ch);
     ctx.clip();
+    ctx.globalAlpha = t.mute ? 0.24 : 1;
 
-    if (pxPerSec >= 2800) {
-      // ULTRA MICRO-ZOOM: Direct Connected Sample Polyline + Sample Points
-      const channels = splitStereo ? [srcL, srcR] : [srcL];
-      const chH = ch / channels.length;
-      for (let chIdx = 0; chIdx < channels.length; chIdx++) {
-        const buf = channels[chIdx];
-        const midY = cy + chH * (chIdx + 0.5);
-        const halfH = chH * 0.44;
-        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-        ctx.lineWidth = 0.8;
-        ctx.beginPath(); ctx.moveTo(visX0, midY); ctx.lineTo(visX1, midY); ctx.stroke();
+    // Subtle Stereo L / R Divider Hairline
+    if (useDualStereo) {
+      const divY = Math.round((cy + ch * 0.5) * dpr) / dpr;
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.30)';
+      ctx.fillRect(visX0, divY, visX1 - visX0, colStep);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+      ctx.fillRect(visX0, divY + colStep, visX1 - visX0, colStep);
+    }
 
-        ctx.strokeStyle = chIdx === 0 ? '#f8fafc' : '#93c5fd';
-        ctx.lineWidth = 1.25;
-        ctx.beginPath();
-        let started = false;
+    for (let li = 0; li < lanes.length; li++) {
+      const lane = lanes[li];
+      const midY = lane.y0 + lane.h * 0.5;
+      const halfH = Math.max(3, lane.h * 0.455);
+
+      // Subtle Studio Reference Guides: -6 dB hairlines (tall lanes) + crisp 0 axis
+      if (lane.h >= 34) {
+        const g6 = halfH * 0.56;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.055)';
+        ctx.fillRect(visX0, midY - g6, visX1 - visX0, colStep);
+        ctx.fillRect(visX0, midY + g6, visX1 - visX0, colStep);
+      }
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.fillRect(visX0, Math.round(midY * dpr) / dpr, visX1 - visX0, colStep);
+
+      if (useDualStereo && cw > 64 && !splitStereo) {
+        ctx.fillStyle = lane.chIdx === 0 ? 'rgba(226, 232, 240, 0.50)' : 'rgba(147, 197, 253, 0.50)';
+        ctx.font = '700 8px "SF Mono", ui-monospace, monospace';
+        ctx.fillText(lane.label, Math.max(cx + 4, visX0 + 3), lane.y0 + 9);
+      }
+
+      // TIER 2: SMOOTH ANTIALIASED OSCILLOSCOPE + ZERO-CROSSING TICKS + PCM SAMPLE DOTS (Micro-Zoom!)
+      if (samplesPerCol < 3.2) {
+        const buf = lane.buf;
+        const bufR = lane.bufR || buf;
+        const combineMono = lane.chIdx === -1 && buf !== bufR;
         const t0 = Math.max(c.start, viewStartSec);
         const t1 = Math.min(c.start + c.duration, viewStartSec + viewW / pxPerSec);
-        const s0 = Math.max(0, Math.floor((c.offset + (t0 - c.start)) * sr));
-        const s1 = Math.min(buf.length - 1, Math.ceil((c.offset + (t1 - c.start)) * sr));
-        const step = Math.max(1, Math.floor((s1 - s0) / 1800));
+        const s0 = Math.max(0, Math.floor((c.offset + (t0 - c.start)) * sr) - 1);
+        const s1 = Math.min(buf.length - 1, Math.ceil((c.offset + (t1 - c.start)) * sr) + 1);
+        if (s1 <= s0) continue;
+
+        const step = Math.max(1, Math.floor((s1 - s0) / 2400));
+        const ptsX = [];
+        const ptsY = [];
+        const zcXs = [];
+        let prevS = 0;
+
         for (let s = s0; s <= s1; s += step) {
           const localSec = s / sr - c.offset;
           const x = (c.start + localSec - viewStartSec) * pxPerSec;
-          const g = hasPts ? window.MS_AUDIO.dbToLin(engine.evalClipGainDb(c, localSec)) : baseLin;
-          const val = Math.max(-1, Math.min(1, buf[s] * g * ampScale * (c.invertPhase ? -1 : 1)));
-          const y = midY - val * halfH;
-          if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-      }
-    } else if (splitStereo) {
-      // HIGH-RES STEREO L/R SPLIT POLYGON WAVEFORM (Micro-Editor Scope)
-      const channels = [srcL, srcR];
-      const chH = ch / 2;
-      const pxStep = dpr >= 2 ? 0.5 : 1.0;
-      for (let chIdx = 0; chIdx < 2; chIdx++) {
-        const buf = channels[chIdx];
-        const midY = cy + chH * (chIdx + 0.5);
-        const halfH = chH * 0.45;
-        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-        ctx.lineWidth = 0.75;
-        ctx.beginPath(); ctx.moveTo(visX0, midY); ctx.lineTo(visX1, midY); ctx.stroke();
-
-        const xs = [], tops = [], bots = [];
-        for (let px = visX0; px <= visX1; px += pxStep) {
-          const globalSec = viewStartSec + px / pxPerSec;
-          const localSec = globalSec - c.start;
-          if (localSec < 0 || localSec > c.duration) continue;
-          const srcSec = c.offset + (c.reversed ? (c.duration - localSec) : localSec);
-          const sStart = Math.max(0, Math.floor(srcSec * sr));
-          const sEnd = Math.min(buf.length - 1, Math.max(sStart + 1, Math.ceil((srcSec + pxStep / pxPerSec) * sr)));
-          const stride = Math.max(1, Math.floor((sEnd - sStart) / 32));
-          let mn = 0, mx = 0;
-          for (let s = sStart; s <= sEnd; s += stride) {
-            const v = buf[s];
-            if (v < mn) mn = v;
-            if (v > mx) mx = v;
+          const raw = combineMono ? (buf[s] + bufR[s]) * 0.5 : buf[s];
+          const g = (hasPts ? window.MS_AUDIO.dbToLin(engine.evalClipGainDb(c, localSec)) : baseLin) * ampScale * visScale * (c.invertPhase ? -1 : 1);
+          const v = Math.max(-1, Math.min(1, raw * g));
+          const y = midY - v * halfH;
+          if (ptsX.length && ((prevS < 0 && raw >= 0) || (prevS > 0 && raw <= 0))) {
+            const frac = Math.abs(prevS) / Math.max(1e-9, Math.abs(prevS) + Math.abs(raw));
+            zcXs.push(ptsX[ptsX.length - 1] + (x - ptsX[ptsX.length - 1]) * frac);
           }
-          const g = (hasPts ? window.MS_AUDIO.dbToLin(engine.evalClipGainDb(c, localSec)) : baseLin) * ampScale * (c.invertPhase ? -1 : 1);
-          const hi = g >= 0 ? mx * g : mn * g;
-          const lo = g >= 0 ? mn * g : mx * g;
-          xs.push(px);
-          tops.push(midY - Math.min(1, Math.max(-1, hi)) * halfH);
-          bots.push(midY - Math.min(1, Math.max(-1, lo)) * halfH);
+          prevS = raw;
+          ptsX.push(x);
+          ptsY.push(y);
         }
-        if (xs.length > 1) {
+
+        if (ptsX.length > 1) {
+          // Soft area under oscilloscope curve
           ctx.beginPath();
-          ctx.moveTo(xs[0], tops[0]);
-          for (let i = 1; i < xs.length; i++) ctx.lineTo(xs[i], tops[i]);
-          for (let i = xs.length - 1; i >= 0; i--) ctx.lineTo(xs[i], bots[i]);
+          ctx.moveTo(ptsX[0], midY);
+          for (let i = 0; i < ptsX.length; i++) ctx.lineTo(ptsX[i], ptsY[i]);
+          ctx.lineTo(ptsX[ptsX.length - 1], midY);
           ctx.closePath();
-          ctx.fillStyle = chIdx === 0 ? 'rgba(241, 246, 255, 0.72)' : 'rgba(147, 197, 253, 0.65)';
+          ctx.fillStyle = lane.chIdx === 1 ? 'rgba(147, 197, 253, 0.22)' : 'rgba(241, 246, 255, 0.24)';
           ctx.fill();
-          ctx.strokeStyle = chIdx === 0 ? 'rgba(255, 255, 255, 0.92)' : 'rgba(191, 219, 254, 0.90)';
-          ctx.lineWidth = 0.75;
+
+          // Razor-sharp oscilloscope trace
+          ctx.strokeStyle = lane.chIdx === 1 ? '#bae6fd' : '#f8fafc';
+          ctx.lineWidth = 1.3;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(ptsX[0], ptsY[0]);
+          for (let i = 1; i < ptsX.length; i++) ctx.lineTo(ptsX[i], ptsY[i]);
           ctx.stroke();
+
+          // Zero-crossing micro-ticks along unity axis when zoomed in (> 2400 px/s)
+          if (pxPerSec >= 2400 && zcXs.length) {
+            ctx.fillStyle = 'rgba(56, 217, 200, 0.72)';
+            for (let zi = 0; zi < zcXs.length; zi++) {
+              ctx.fillRect(zcXs[zi] - 0.5, midY - 3, 1, 6);
+            }
+          }
+
+          // Individual PCM sample nodes at ultra micro-zoom (> 5000 px/s)
+          if (pxPerSec >= 5000 && step === 1) {
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#111318';
+            ctx.lineWidth = 0.8;
+            for (let i = 0; i < ptsX.length; i++) {
+              ctx.beginPath();
+              ctx.arc(ptsX[i], ptsY[i], 2.0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
         }
+        continue;
       }
-    } else {
-      // PRO STUDIO SUB-PIXEL CONTINUOUS ANTIALIASED PEAK + TRUE RMS POLYGON WAVEFORM
-      // Zero blocky stairsteps at ANY zoom level (10% 5-min overview -> 2800px/s micro zoom!)
-      const midY = cy + ch / 2;
-      const halfH = ch * 0.45;
-      const pxStep = dpr >= 2 ? 0.5 : 1.0; // True physical Retina sub-pixel resolution!
-      const samplesPerStep = (sr / pxPerSec) * pxStep;
 
-      // Subtle unity center line
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-      ctx.lineWidth = 0.8;
-      ctx.beginPath(); ctx.moveTo(visX0, midY); ctx.lineTo(visX1, midY); ctx.stroke();
+      // TIER 1: BATCHED 1-PHYSICAL-PIXEL VERTICAL PEAK NEEDLE + TRUE RMS CORE + EDGE TIPS + CLIP LED
+      // Zero diagonal zigzag smearing -> razor-sharp transient valleys at every zoom level!
+      const buf = lane.buf;
+      const bufR = lane.bufR || buf;
+      const combineMono = lane.chIdx === -1 && mip && mip.isStereo;
+      const pyr = lane.pyr;
+      const pyrR = lane.pyrR || pyr;
+      const bufLen = buf.length;
 
-      // Smart Studio Visual Scaling + Subtle Perceptual Gamma (0.78) so real -12..-6 dBFS stems fill 80%+ cleanly!
-      const peakRef = mip ? mip.maxAbs : 0.7;
-      const visScale = peakRef > 0.008 ? Math.max(1.05, Math.min(3.4, 0.88 / peakRef)) : 1.0;
-      const shapeAmp = (v) => {
-        const a = Math.min(1, Math.abs(v));
-        return (v < 0 ? -1 : 1) * (a > 0.0008 ? Math.pow(a, 0.78) : 0);
-      };
+      const useDirect = !pyr || samplesPerCol <= 96;
+      const lvl = pyr
+        ? (samplesPerCol <= 384 ? pyr.l0 : (samplesPerCol <= 1536 ? pyr.l1 : (samplesPerCol <= 6144 ? pyr.l2 : pyr.l3)))
+        : null;
+      const lvlR = (combineMono && pyrR)
+        ? (samplesPerCol <= 384 ? pyrR.l0 : (samplesPerCol <= 1536 ? pyrR.l1 : (samplesPerCol <= 6144 ? pyrR.l2 : pyrR.l3)))
+        : null;
 
-      const xs = [];
-      const topY = [];
-      const botY = [];
-      const rmsTopY = [];
-      const rmsBotY = [];
+      // Batch paths into minimal GPU draw calls for blazing fast Retina rendering
+      const pPeak = new Path2D();
+      const pRms = new Path2D();
+      const pTips = new Path2D();
+      const pClip = new Path2D();
+      // Optional 3-band spectral tint paths (Low / Mid / High)
+      const pSpecLow = isSpectral ? new Path2D() : null;
+      const pSpecMid = isSpectral ? new Path2D() : null;
+      const pSpecHi = isSpectral ? new Path2D() : null;
+      const pSpecLowRms = isSpectral ? new Path2D() : null;
+      const pSpecMidRms = isSpectral ? new Path2D() : null;
+      const pSpecHiRms = isSpectral ? new Path2D() : null;
 
-      const useDirect = !mip || samplesPerStep <= 384;
-      const lvl = mip ? (samplesPerStep <= 2048 ? mip.l0 : (samplesPerStep <= 10240 ? mip.l1 : mip.l2)) : null;
-      const bufLen = srcL.length;
+      const startPix = Math.floor(visX0 * dpr);
+      const endPix = Math.ceil(visX1 * dpr);
+      const tipH = colStep;
 
-      for (let px = visX0; px <= visX1; px += pxStep) {
+      for (let ip = startPix; ip <= endPix; ip++) {
+        const px = ip / dpr;
         const globalSec = viewStartSec + px / pxPerSec;
         const localSec = globalSec - c.start;
         if (localSec < 0 || localSec > c.duration) continue;
+
         const srcSec = c.offset + (c.reversed ? (c.duration - localSec) : localSec);
         const sStart = Math.max(0, Math.floor(srcSec * sr));
-        const sEnd = Math.min(bufLen - 1, Math.max(sStart + 1, Math.ceil((srcSec + pxStep / pxPerSec) * sr)));
+        const sEnd = Math.min(bufLen - 1, Math.max(sStart, Math.floor((srcSec + colStep / pxPerSec) * sr)));
 
-        let mn = 0, mx = 0, rm = 0;
+        let mn = 0, mx = 0, rm = 0, zcrVal = 70;
         if (useDirect) {
-          const stride = Math.max(1, Math.floor((sEnd - sStart) / 36));
-          let sq = 0, cnt = 0;
-          for (let s = sStart; s <= sEnd; s += stride) {
-            const v = (srcL[s] + srcR[s]) * 0.5;
+          let sq = 0, cnt = 0, zc = 0;
+          let prevP = buf[sStart] >= 0;
+          for (let s = sStart; s <= sEnd; s++) {
+            const v = combineMono ? (buf[s] + bufR[s]) * 0.5 : buf[s];
             if (v < mn) mn = v;
             if (v > mx) mx = v;
             sq += v * v;
             cnt++;
+            if (isSpectral) {
+              const pos = v >= 0;
+              if (pos !== prevP) { zc++; prevP = pos; }
+            }
           }
           rm = cnt ? Math.sqrt(sq / cnt) : 0;
+          if (isSpectral && cnt > 1) zcrVal = Math.min(255, (zc / cnt) * 420);
         } else {
           const b0 = Math.max(0, Math.floor(sStart / lvl.block));
           const b1 = Math.min(lvl.max.length - 1, Math.max(b0, Math.floor(sEnd / lvl.block)));
-          let rSq = 0, cnt = 0;
+          let rSq = 0, zSum = 0, cnt = 0;
           for (let b = b0; b <= b1; b++) {
-            if (lvl.min[b] < mn) mn = lvl.min[b];
-            if (lvl.max[b] > mx) mx = lvl.max[b];
-            const rv = lvl.rms[b];
-            rSq += rv * rv;
+            let bMn = lvl.min[b], bMx = lvl.max[b], bRm = lvl.rms[b];
+            if (lvlR) {
+              if (lvlR.min[b] < bMn) bMn = lvlR.min[b];
+              if (lvlR.max[b] > bMx) bMx = lvlR.max[b];
+              bRm = Math.max(bRm, lvlR.rms[b]);
+            }
+            if (bMn < mn) mn = bMn;
+            if (bMx > mx) mx = bMx;
+            rSq += bRm * bRm;
+            if (isSpectral && lvl.zcr) zSum += lvl.zcr[b];
             cnt++;
           }
           rm = cnt ? Math.sqrt(rSq / cnt) : 0;
+          if (isSpectral && cnt) zcrVal = zSum / cnt;
         }
 
-        const g = (hasPts ? window.MS_AUDIO.dbToLin(engine.evalClipGainDb(c, localSec)) : baseLin) * ampScale * visScale * (c.invertPhase ? -1 : 1);
+        const rawPeak = Math.max(Math.abs(mn), Math.abs(mx));
+        const gRaw = (hasPts ? window.MS_AUDIO.dbToLin(engine.evalClipGainDb(c, localSec)) : baseLin);
+        const isClipped = rawPeak * gRaw >= 0.992;
+        const g = gRaw * ampScale * visScale * (c.invertPhase ? -1 : 1);
+
         const hi = shapeAmp(g >= 0 ? mx * g : mn * g);
         const lo = shapeAmp(g >= 0 ? mn * g : mx * g);
-        const rClamp = Math.min(0.95, Math.abs(shapeAmp(rm * g * 1.15)));
+        const rAmp = Math.min(0.95, Math.abs(shapeAmp(rm * g * 1.12)));
 
-        xs.push(px);
-        topY.push(midY - hi * halfH);
-        botY.push(midY - lo * halfH);
-        rmsTopY.push(midY - rClamp * halfH);
-        rmsBotY.push(midY + rClamp * halfH);
+        const topY = midY - hi * halfH;
+        const botY = midY - lo * halfH;
+        const peakH = Math.max(colStep, botY - topY);
+
+        const rTopY = Math.max(topY, midY - rAmp * halfH);
+        const rBotY = Math.min(botY, midY + rAmp * halfH);
+        const rmsH = Math.max(0, rBotY - rTopY);
+
+        if (isSpectral) {
+          if (zcrVal < 46) {
+            pSpecLow.rect(px, topY, colStep, peakH);
+            if (rmsH >= colStep) pSpecLowRms.rect(px, rTopY, colStep, rmsH);
+          } else if (zcrVal > 125) {
+            pSpecHi.rect(px, topY, colStep, peakH);
+            if (rmsH >= colStep) pSpecHiRms.rect(px, rTopY, colStep, rmsH);
+          } else {
+            pSpecMid.rect(px, topY, colStep, peakH);
+            if (rmsH >= colStep) pSpecMidRms.rect(px, rTopY, colStep, rmsH);
+          }
+        } else {
+          pPeak.rect(px, topY, colStep, peakH);
+          if (rmsH >= colStep) pRms.rect(px, rTopY, colStep, rmsH);
+        }
+
+        // Razor-sharp 1 physical pixel peak-envelope micro-tips (zero zigzag smearing!)
+        if (peakH >= 2.0) {
+          pTips.rect(px, topY, colStep, tipH);
+          pTips.rect(px, botY - tipH, colStep, tipH);
+        }
+        // True 0 dBFS digital clip warning caps
+        if (isClipped) {
+          pClip.rect(px, lane.y0 + 1, colStep, Math.max(2, tipH * 2.5));
+          pClip.rect(px, lane.y0 + lane.h - Math.max(3, tipH * 2.5), colStep, Math.max(2, tipH * 2.5));
+        }
       }
 
-      if (xs.length > 1) {
-        ctx.globalAlpha = t.mute ? 0.24 : 1;
-
-        // Layer 1: Outer Peak Silhouette (Soft translucent body capturing every fast transient)
-        ctx.beginPath();
-        ctx.moveTo(xs[0], topY[0]);
-        for (let i = 1; i < xs.length; i++) ctx.lineTo(xs[i], topY[i]);
-        for (let i = xs.length - 1; i >= 0; i--) ctx.lineTo(xs[i], botY[i]);
-        ctx.closePath();
-        ctx.fillStyle = 'rgba(236, 243, 255, 0.42)';
-        ctx.fill();
-
-        // Layer 2: True Acoustic RMS Core (Crisp brighter inner density showing real musical body)
-        ctx.beginPath();
-        ctx.moveTo(xs[0], rmsTopY[0]);
-        for (let i = 1; i < xs.length; i++) ctx.lineTo(xs[i], rmsTopY[i]);
-        for (let i = xs.length - 1; i >= 0; i--) ctx.lineTo(xs[i], rmsBotY[i]);
-        ctx.closePath();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
-        ctx.fill();
-
-        // Layer 3: Needle-Sharp 0.75px Peak Contour Outline (Top & Bottom edges)
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
-        ctx.lineWidth = 0.75;
-        ctx.beginPath();
-        ctx.moveTo(xs[0], topY[0]);
-        for (let i = 1; i < xs.length; i++) ctx.lineTo(xs[i], topY[i]);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(xs[0], botY[0]);
-        for (let i = 1; i < xs.length; i++) ctx.lineTo(xs[i], botY[i]);
-        ctx.stroke();
-
-        ctx.globalAlpha = 1;
+      if (isSpectral) {
+        // Low (Sub/Bass Warm Amber-Coral), Mid (Vocal/Body Crisp Pearl), High (Sibilance/Hi-Hat Ice Cyan)
+        ctx.fillStyle = 'rgba(251, 146, 60, 0.44)'; ctx.fill(pSpecLow);
+        ctx.fillStyle = 'rgba(253, 186, 116, 0.90)'; ctx.fill(pSpecLowRms);
+        ctx.fillStyle = 'rgba(232, 242, 255, 0.42)'; ctx.fill(pSpecMid);
+        ctx.fillStyle = 'rgba(248, 251, 255, 0.88)'; ctx.fill(pSpecMidRms);
+        ctx.fillStyle = 'rgba(103, 232, 249, 0.48)'; ctx.fill(pSpecHi);
+        ctx.fillStyle = 'rgba(165, 243, 252, 0.92)'; ctx.fill(pSpecHiRms);
+      } else {
+        // Native Studio Dual-Tone Matte White/Ice Waveform (Subtle L/R tint distinction)
+        ctx.fillStyle = lane.chIdx === 1 ? 'rgba(186, 224, 255, 0.42)' : 'rgba(234, 243, 255, 0.44)';
+        ctx.fill(pPeak);
+        ctx.fillStyle = lane.chIdx === 1 ? 'rgba(224, 242, 254, 0.86)' : 'rgba(252, 253, 255, 0.90)';
+        ctx.fill(pRms);
       }
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      ctx.fill(pTips);
+      ctx.fillStyle = '#ff5a67';
+      ctx.fill(pClip);
     }
+
     ctx.restore();
   }
 
@@ -585,7 +672,7 @@
       }
       trkSig += ';';
     }
-    const staticKey = `${w}|${h}|${dpr}|${startSec.toFixed(3)}|${scrollY}|${ui.pxPerSec.toFixed(2)}|${ui.trackHeight}|${engine.selectedTrackId}|${me.waveAmp}|${engine.loop ? 1 : 0}|${engine.bpm}|${engine.duration.toFixed(2)}|${me.tool === 'gain' ? 1 : 0}|${trkSig}`;
+    const staticKey = `${w}|${h}|${dpr}|${startSec.toFixed(3)}|${scrollY}|${ui.pxPerSec.toFixed(2)}|${ui.trackHeight}|${engine.selectedTrackId}|${me.waveAmp}|${me.waveView}|${engine.loop ? 1 : 0}|${engine.bpm}|${engine.duration.toFixed(2)}|${me.tool === 'gain' ? 1 : 0}|${trkSig}`;
     const rangeKey = me.selRange ? `${me.selRange.start.toFixed(3)}:${me.selRange.end.toFixed(3)}` : '';
     const hoverKey = me.tool === 'razor' ? Math.round(me.hoverX) : -1;
     const frameKey = `${staticKey}|${cur.toFixed(2)}|${rangeKey}|${hoverKey}|${engine.playing ? 1 : 0}`;
@@ -667,10 +754,14 @@
     const canvas = $('minimapCanvas');
     const bar = $('minimapBar');
     if (!canvas || !bar) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, ui.liteMode ? 1 : 2);
     const w = bar.clientWidth, h = bar.clientHeight;
     if (w < 20 || h < 6) return;
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const pw = Math.floor(w * dpr), ph = Math.floor(h * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
     const ctx = canvas.getContext('2d');
+    ctx.save();
+    ctx.scale(dpr, dpr);
     ctx.fillStyle = '#090b10';
     ctx.fillRect(0, 0, w, h);
 
@@ -678,12 +769,16 @@
     const sel = engine.getTrack(engine.selectedTrackId);
     const peaks = sel ? ui.wavePeaks.get(sel.id) : null;
     if (peaks) {
-      ctx.fillStyle = 'rgba(56,217,200,0.35)';
-      for (let i = 0; i < peaks.length; i += 2) {
-        const x = (i / peaks.length) * w;
-        const ph = peaks[i] * (h - 2);
-        ctx.fillRect(x, (h - ph) / 2, Math.max(1, (2 / peaks.length) * w), Math.max(1, ph));
+      const col = 1 / dpr;
+      const pPath = new Path2D();
+      const maxP = Math.max(0.05, ui.waveMipmaps.get(sel.id)?.maxAbs || 1);
+      for (let x = 0; x < w; x += col) {
+        const idx = Math.min(peaks.length - 1, Math.floor((x / w) * peaks.length));
+        const bh = Math.max(col, Math.min(1, peaks[idx] / maxP) * (h - 2));
+        pPath.rect(x, (h - bh) * 0.5, col, bh);
       }
+      ctx.fillStyle = 'rgba(125, 211, 252, 0.52)';
+      ctx.fill(pPath);
     }
     // Gold viewport window bracket
     const visDur = Math.min(dur, (timelineW || w) / ui.pxPerSec);
@@ -692,13 +787,14 @@
     ctx.fillStyle = 'rgba(232,184,86,0.16)';
     ctx.fillRect(vx0, 0, vw, h);
     ctx.strokeStyle = '#e8b856';
-    ctx.lineWidth = 1.4;
+    ctx.lineWidth = 1.2;
     ctx.strokeRect(vx0 + 0.5, 0.5, vw - 1, h - 1);
 
     // Playhead dot
     const px = (engine.getCurrentTime() / dur) * w;
     ctx.fillStyle = '#f06578';
     ctx.fillRect(px, 0, 1.5, h);
+    ctx.restore();
   }
 
   (function bindMinimapDrag() {
@@ -724,15 +820,19 @@
     if (!ui.bottomOpen || ui.activeBTab !== 'microedit') return;
     const canvas = $('microWaveCanvas');
     if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, ui.liteMode ? 1 : 2);
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (w < 20 || h < 20) return;
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const pw = Math.floor(w * dpr), ph = Math.floor(h * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
     const ctx = canvas.getContext('2d');
+    ctx.save();
+    ctx.scale(dpr, dpr);
     ctx.fillStyle = '#080a0e';
     ctx.fillRect(0, 0, w, h);
 
     const t = engine.getTrack(engine.selectedTrackId);
-    if (!t) return;
+    if (!t) { ctx.restore(); return; }
 
     // L / R Channel Divider & Labels
     ctx.strokeStyle = 'rgba(255,255,255,0.1)';
@@ -774,6 +874,7 @@
       ctx.strokeStyle = '#f06578'; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
     }
+    ctx.restore();
   }
 
   // =========================================================================
@@ -1009,6 +1110,22 @@
       $('btnZeroCross').classList.toggle('on', me.zeroCross);
       updateHud();
       QA.showToast(me.zeroCross ? 'ZC 제로크로싱 스냅 ON (무클릭 정밀 분할)' : 'ZC 제로크로싱 스냅 OFF');
+    };
+  }
+  if ($('btnWaveView')) {
+    const viewOrder = ['stereo', 'spectral', 'mono'];
+    const viewLabels = { stereo: 'L/R', spectral: '스펙', mono: 'MONO' };
+    const viewToasts = {
+      stereo: '파형 모드: 스테레오 L/R 분리 (초정밀 피크+RMS)',
+      spectral: '파형 모드: 3대역 주파수 스펙트럼 색상 (저역 주황 · 중역 백색 · 고역 시안)',
+      mono: '파형 모드: 풀 높이 합산 MONO',
+    };
+    $('btnWaveView').onclick = () => {
+      const idx = viewOrder.indexOf(me.waveView);
+      me.waveView = viewOrder[(idx + 1) % viewOrder.length];
+      $('btnWaveView').textContent = viewLabels[me.waveView];
+      $('btnWaveView').classList.toggle('on', me.waveView !== 'mono');
+      QA.showToast(viewToasts[me.waveView]);
     };
   }
   if ($('btnWaveAmp')) {

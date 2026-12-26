@@ -347,77 +347,144 @@
   }
 
   // =========================================================================
-  // 3. HIGH-RES MULTI-LEVEL STEREO WAVEFORM MIPMAP PYRAMID (128 / 1024 / 4096)
+  // 3. ULTRA-PRECISION 4-LEVEL STEREO L/R WAVEFORM MIPMAP PYRAMID (64/256/1024/4096)
   // =========================================================================
-  function buildMipLevel(srcMin, srcMax, srcRms, factor) {
+  function buildMipLevel(srcMin, srcMax, srcRms, srcZcr, factor, blockSamples) {
     const outLen = Math.max(1, Math.ceil(srcMax.length / factor));
     const min = new Float32Array(outLen);
     const max = new Float32Array(outLen);
     const rms = new Float32Array(outLen);
+    const zcr = new Uint8Array(outLen);
     for (let i = 0; i < outLen; i++) {
       const s0 = i * factor;
       const s1 = Math.min(srcMax.length, s0 + factor);
-      let mn = 1, mx = -1, rSum = 0;
+      let mn = 1, mx = -1, rSum = 0, zSum = 0;
       for (let j = s0; j < s1; j++) {
         if (srcMin[j] < mn) mn = srcMin[j];
         if (srcMax[j] > mx) mx = srcMax[j];
         rSum += srcRms[j] * srcRms[j];
+        zSum += srcZcr[j];
       }
+      const n = Math.max(1, s1 - s0);
       min[i] = mn; max[i] = mx;
-      rms[i] = Math.sqrt(rSum / Math.max(1, s1 - s0));
+      rms[i] = Math.sqrt(rSum / n);
+      zcr[i] = Math.round(zSum / n);
     }
-    return { min, max, rms, block: factor };
+    return { min, max, rms, zcr, block: blockSamples };
+  }
+
+  function buildChannelPyramid(buf, b0) {
+    const len = buf.length;
+    const n0 = Math.max(1, Math.ceil(len / b0));
+    const min0 = new Float32Array(n0);
+    const max0 = new Float32Array(n0);
+    const rms0 = new Float32Array(n0);
+    const zcr0 = new Uint8Array(n0);
+    let globalMax = 0.001;
+
+    // Exact sample-accurate scan (stride = 1 -> zero missed 1ms transients!)
+    let prevPos = false;
+    for (let b = 0; b < n0; b++) {
+      const s0 = b * b0;
+      const s1 = Math.min(len, s0 + b0);
+      let mn = 0, mx = 0, sq = 0, zc = 0;
+      for (let i = s0; i < s1; i++) {
+        const v = buf[i];
+        if (v < mn) mn = v;
+        if (v > mx) mx = v;
+        sq += v * v;
+        const pos = v >= 0;
+        if (pos !== prevPos) { zc++; prevPos = pos; }
+      }
+      const cnt = Math.max(1, s1 - s0);
+      min0[b] = mn;
+      max0[b] = mx;
+      rms0[b] = Math.sqrt(sq / cnt);
+      // Normalized spectral zero-crossing brightness (0 = deep sub/bass, 255 = crisp hi-hat/air)
+      zcr0[b] = Math.min(255, Math.round((zc / cnt) * 420));
+      const a = Math.max(Math.abs(mn), Math.abs(mx));
+      if (a > globalMax) globalMax = a;
+    }
+
+    const l0 = { min: min0, max: max0, rms: rms0, zcr: zcr0, block: b0 };
+    const l1 = buildMipLevel(min0, max0, rms0, zcr0, 4, b0 * 4);       // 256 samples
+    const l2 = buildMipLevel(l1.min, l1.max, l1.rms, l1.zcr, 4, b0 * 16); // 1024 samples
+    const l3 = buildMipLevel(l2.min, l2.max, l2.rms, l2.zcr, 4, b0 * 64); // 4096 samples
+
+    // Robust 98.5th-percentile peak reference so 1 stray pop doesn't shrink the entire track visually
+    const hist = new Uint32Array(256);
+    let activeBlocks = 0;
+    for (let k = 0; k < l1.max.length; k++) {
+      const pk = Math.max(Math.abs(l1.min[k]), Math.abs(l1.max[k]));
+      if (pk > 0.004) {
+        hist[Math.min(255, Math.floor(pk * 255))]++;
+        activeBlocks++;
+      }
+    }
+    let p99Peak = globalMax;
+    if (activeBlocks > 16) {
+      const tgt = Math.floor(activeBlocks * 0.985);
+      let acc = 0;
+      for (let bi = 0; bi < 256; bi++) {
+        acc += hist[bi];
+        if (acc >= tgt) { p99Peak = Math.max(0.01, (bi + 1) / 255); break; }
+      }
+    }
+
+    return { l0, l1, l2, l3, maxAbs: globalMax, p99Peak };
   }
 
   function buildWaveCache(force) {
-    // Prune deleted tracks from cache; keep existing tracks cached (incremental build -> 8x faster!)
+    // Prune deleted tracks from cache; keep existing tracks cached (incremental build!)
     const activeIds = new Set(engine.tracks.map((t) => t.id));
     for (const k of Array.from(ui.waveMipmaps.keys())) {
       if (force || !activeIds.has(k)) { ui.waveMipmaps.delete(k); ui.wavePeaks.delete(k); }
     }
-    const b0 = 256; // ~5.3ms block (fast build + direct PCM takes over on zoom!)
+    const b0 = 64; // 1.45ms ultra-fine base resolution!
     for (const t of engine.tracks) {
-      const L = t.buffers[0], R = t.buffers[1];
+      const L = t.buffers[0], R = t.buffers[1] || L;
       const existing = ui.waveMipmaps.get(t.id);
-      if (!force && existing && existing.srcRef === L) continue;
+      if (!force && existing && existing.srcRef === L && existing.srcRefR === R) continue;
       const len = L.length;
-      const n0 = Math.max(1, Math.ceil(len / b0));
-      const min0 = new Float32Array(n0);
-      const max0 = new Float32Array(n0);
-      const rms0 = new Float32Array(n0);
-      let globalMax = 0.001;
 
-      for (let b = 0; b < n0; b++) {
-        const s0 = b * b0;
-        const s1 = Math.min(len, s0 + b0);
-        let mn = 0, mx = 0, sq = 0, cnt = 0;
-        for (let i = s0; i < s1; i += 2) {
-          const v = (L[i] + R[i]) * 0.5;
-          if (v < mn) mn = v;
-          if (v > mx) mx = v;
-          sq += v * v;
-          cnt++;
+      // Fast true-stereo detection (96 probe points) -> dual-mono stems use 1/2 RAM & full lane height!
+      let isStereo = L !== R;
+      if (isStereo && len > 0) {
+        const probeStep = Math.max(1, Math.floor(len / 96));
+        let maxDiff = 0;
+        for (let i = 0; i < len; i += probeStep) {
+          const d = Math.abs(L[i] - R[i]);
+          if (d > maxDiff) { maxDiff = d; if (maxDiff > 0.002) break; }
         }
-        min0[b] = mn;
-        max0[b] = mx;
-        rms0[b] = cnt ? Math.sqrt(sq / cnt) : 0;
-        const a = Math.max(Math.abs(mn), Math.abs(mx));
-        if (a > globalMax) globalMax = a;
+        isStereo = maxDiff > 0.002;
       }
 
-      const l0 = { min: min0, max: max0, rms: rms0, block: b0 };
-      const l1raw = buildMipLevel(min0, max0, rms0, 4);   // 1024 samples/block
-      const l1 = { min: l1raw.min, max: l1raw.max, rms: l1raw.rms, block: b0 * 4 };
-      const l2raw = buildMipLevel(l1.min, l1.max, l1.rms, 4); // 4096 samples/block
-      const l2 = { min: l2raw.min, max: l2raw.max, rms: l2raw.rms, block: b0 * 16 };
+      const chL = buildChannelPyramid(L, b0);
+      const chR = isStereo ? buildChannelPyramid(R, b0) : chL;
+      const maxAbs = Math.max(chL.maxAbs, chR.maxAbs);
+      const p99Peak = Math.max(chL.p99Peak, chR.p99Peak);
 
-      ui.waveMipmaps.set(t.id, { l0, l1, l2, len, maxAbs: globalMax, srcRef: L });
+      ui.waveMipmaps.set(t.id, {
+        isStereo,
+        L: chL,
+        R: chR,
+        l0: chL.l0, l1: chL.l1, l2: chL.l2, l3: chL.l3,
+        len,
+        maxAbs,
+        p99Peak,
+        srcRef: L,
+        srcRefR: R,
+      });
 
-      const ovBins = 1024;
+      const ovBins = 1200;
       const peaks = new Float32Array(ovBins);
+      const srcOv = chL.l3;
+      const srcOvR = chR.l3;
       for (let k = 0; k < ovBins; k++) {
-        const idx = Math.min(l2.max.length - 1, Math.floor((k / ovBins) * l2.max.length));
-        peaks[k] = Math.max(Math.abs(l2.min[idx]), Math.abs(l2.max[idx]));
+        const idx = Math.min(srcOv.max.length - 1, Math.floor((k / ovBins) * srcOv.max.length));
+        const pkL = Math.max(Math.abs(srcOv.min[idx]), Math.abs(srcOv.max[idx]));
+        const pkR = Math.max(Math.abs(srcOvR.min[idx]), Math.abs(srcOvR.max[idx]));
+        peaks[k] = Math.max(pkL, pkR);
       }
       ui.wavePeaks.set(t.id, peaks);
     }

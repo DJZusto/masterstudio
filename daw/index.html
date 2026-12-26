@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#232428">
   <title>MASTER STUDIO — KRONIX AI DAW</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="src/ui/daw.css?v=13">
+  <link rel="stylesheet" href="src/ui/daw.css?v=14">
 </head>
 <body data-mode="pro" data-scale="100" data-lang="ko" data-theme="obsidian">
   <div id="dawRoot">
@@ -276,6 +276,7 @@
                 <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
                   <button type="button" class="mini-btn" id="btnRangeSilence" title="선택 구간 숨소리·잡음 부드럽게 무음 처리" disabled>무음</button>
                   <button type="button" class="mini-btn" id="btnRangeZoom" title="선택 구간 확대" disabled>구간줌</button>
+                  <button type="button" class="mini-btn on" id="btnWaveView" title="파형 표시 모드 전환: L/R 스테레오 · 스펙트럼 대역색 · MONO 합산">L/R</button>
                   <button type="button" class="mini-btn" id="btnWaveAmp" title="파형 세로 확대 (볼륨 불변)">×1</button>
                   <button type="button" class="mini-btn ai" id="btnMicroZoom" title="2000% 미세 파형 확대 토글">미세</button>
                   <button type="button" class="mini-btn" id="btnZoomOut" title="축소">−</button>
@@ -884,17 +885,17 @@
   <div class="toast" id="toast"></div>
 
   <!-- SCRIPTS (Strict Layer Separation: Audio/Metrics -> Instruments -> Pitch -> Knowledge -> AI -> UI) -->
-  <script src="src/audio/metrics-core.js?v=13"></script>
-  <script src="src/audio/dsp-engine.js?v=13"></script>
-  <script src="src/audio/instruments.js?v=13"></script>
-  <script src="src/audio/pitch-lyric-engine.js?v=13"></script>
-  <script src="knowledge/knowledge-bundle.js?v=13"></script>
-  <script src="src/ai/inference-engine.js?v=13"></script>
-  <script src="src/ai/ai-engine-v2.js?v=13"></script>
-  <script src="src/ui/daw-app.js?v=13"></script>
-  <script src="src/ui/daw-pro-modules.js?v=13"></script>
-  <script src="src/ui/daw-micro-edit.js?v=13"></script>
-  <script src="src/ui/daw-ai-v2-ui.js?v=13"></script>
-  <script src="src/ui/daw-shortcuts.js?v=13"></script>
+  <script src="src/audio/metrics-core.js?v=14"></script>
+  <script src="src/audio/dsp-engine.js?v=14"></script>
+  <script src="src/audio/instruments.js?v=14"></script>
+  <script src="src/audio/pitch-lyric-engine.js?v=14"></script>
+  <script src="knowledge/knowledge-bundle.js?v=14"></script>
+  <script src="src/ai/inference-engine.js?v=14"></script>
+  <script src="src/ai/ai-engine-v2.js?v=14"></script>
+  <script src="src/ui/daw-app.js?v=14"></script>
+  <script src="src/ui/daw-pro-modules.js?v=14"></script>
+  <script src="src/ui/daw-micro-edit.js?v=14"></script>
+  <script src="src/ui/daw-ai-v2-ui.js?v=14"></script>
+  <script src="src/ui/daw-shortcuts.js?v=14"></script>
 </body>
 </html>
