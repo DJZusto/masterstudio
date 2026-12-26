@@ -206,9 +206,13 @@
       ctx.lineWidth = 0.8;
       ctx.beginPath(); ctx.moveTo(visX0, midY); ctx.lineTo(visX1, midY); ctx.stroke();
 
-      // Gentle visual gain normalization only for ultra-quiet stems (keeps true relative dynamics intact)
-      const peakRef = mip ? mip.maxAbs : 0.8;
-      const visScale = peakRef < 0.25 ? Math.min(2.4, 0.55 / Math.max(0.02, peakRef)) : 1.0;
+      // Smart Studio Visual Scaling + Subtle Perceptual Gamma (0.78) so real -12..-6 dBFS stems fill 80%+ cleanly!
+      const peakRef = mip ? mip.maxAbs : 0.7;
+      const visScale = peakRef > 0.008 ? Math.max(1.05, Math.min(3.4, 0.88 / peakRef)) : 1.0;
+      const shapeAmp = (v) => {
+        const a = Math.min(1, Math.abs(v));
+        return (v < 0 ? -1 : 1) * (a > 0.0008 ? Math.pow(a, 0.78) : 0);
+      };
 
       const xs = [];
       const topY = [];
@@ -255,9 +259,9 @@
         }
 
         const g = (hasPts ? window.MS_AUDIO.dbToLin(engine.evalClipGainDb(c, localSec)) : baseLin) * ampScale * visScale * (c.invertPhase ? -1 : 1);
-        const hi = Math.max(-1, Math.min(1, (g >= 0 ? mx * g : mn * g)));
-        const lo = Math.max(-1, Math.min(1, (g >= 0 ? mn * g : mx * g)));
-        const rClamp = Math.min(1, Math.abs(rm * g) * 1.15);
+        const hi = shapeAmp(g >= 0 ? mx * g : mn * g);
+        const lo = shapeAmp(g >= 0 ? mn * g : mx * g);
+        const rClamp = Math.min(0.95, Math.abs(shapeAmp(rm * g * 1.15)));
 
         xs.push(px);
         topY.push(midY - hi * halfH);
@@ -959,10 +963,13 @@
     };
   }
   if ($('btnWaveAmp')) {
+    const ampSteps = [1, 1.5, 2, 3, 4];
     $('btnWaveAmp').onclick = () => {
-      me.waveAmp = me.waveAmp === 1 ? 2 : (me.waveAmp === 2 ? 4 : 1);
-      $('btnWaveAmp').textContent = '파형×' + me.waveAmp;
-      QA.showToast(`파형 세로 확대 ×${me.waveAmp} (오디오 볼륨 불변)`);
+      const idx = ampSteps.indexOf(me.waveAmp);
+      me.waveAmp = ampSteps[(idx + 1) % ampSteps.length];
+      $('btnWaveAmp').textContent = '×' + me.waveAmp;
+      $('btnWaveAmp').classList.toggle('on', me.waveAmp > 1);
+      QA.showToast(`파형 크기 ×${me.waveAmp} (오디오 볼륨 불변)`);
     };
   }
   if ($('btnMicroZoom')) {

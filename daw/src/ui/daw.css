@@ -795,6 +795,7 @@ body[data-mode="guide"] .guide-strip { display: flex; }
   overflow-y: auto;
   overflow-x: hidden;
   background: #24262a;
+  padding-bottom: 44px;
   scrollbar-width: none;
 }
 .track-list::-webkit-scrollbar { display: none; }
