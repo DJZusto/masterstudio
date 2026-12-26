@@ -79,8 +79,18 @@
       this.byok = { provider: 'openai_compat', endpoint: '', apiKey: '', model: '' };
       this.lastTelemetry = null;
       this.lastDiagnostics = [];
+      this.dismissedRules = new Set();
       this.lastReport = null;
       this.chatLog = [];
+    }
+
+    dismissFinding(ruleId, patch) {
+      if (ruleId) this.dismissedRules.add(ruleId);
+      this.recordTasteFeedback(false, patch);
+    }
+
+    resetDismissed() {
+      this.dismissedRules.clear();
     }
 
     loadTaste() {
@@ -225,9 +235,24 @@
 
     diagnose() {
       const m = this.extractTelemetry();
+      // Collect active (non-bypassed) diagnostic rule IDs currently applied on master or tracks
+      const activeDiagRules = new Set();
+      const collectInserts = (list) => {
+        if (!Array.isArray(list)) return;
+        for (const ins of list) {
+          if (!ins || ins.bypass || typeof ins.domainId !== 'string') continue;
+          if (ins.domainId.startsWith('diag_')) activeDiagRules.add(ins.domainId.slice(5));
+        }
+      };
+      collectInserts(this.audio.master && this.audio.master.inserts);
+      for (const t of (this.audio.tracks || [])) collectInserts(t.inserts);
+
       const findings = [];
       for (const dom of this.knowledge.base_domains) {
         for (const r of dom.rules) {
+          if (this.dismissedRules.has(r.id) || activeDiagRules.has(r.id)) continue;
+          // Streaming-safe limiter output (<= -1.00 dBTP, 0 clips) should not falsely loop GS_01_HOT_BUS
+          if (r.id === 'GS_01_HOT_BUS' && m.true_peak_dbtp <= -1.0 && m.clipping_count === 0) continue;
           if (this.evaluateCondition(m[r.metric], r.condition)) {
             const rawParams = Object.assign({}, r.prescription.params);
             if (rawParams.monoBelowHz && m.low_end_phase_correlation < 0) {

@@ -178,7 +178,8 @@
 
       // Master & Bus state
       this.mixBus = { faderDb: 0.0, mute: false, sat: 0.12, compOn: true };
-      this.aux = { reverbDb: -4.0, delayDb: -6.0, mute: false };
+      this.aux = { reverbDb: -4.0, delayDb: -6.0, mute: false, irId: 'studio_plate', preDelayMs: 14, customIrName: null };
+      this._customIrPCM = null;
       this.master = {
         faderDb: 0.0,
         trimDb: 0.0,
@@ -940,7 +941,7 @@
 
     addInsert(target, pluginName, patch, domainId) {
       const domId = domainId || 'ms_ai';
-      const replaceByDomain = /^(v2_|style_|ref_|nl_)/.test(domId);
+      const replaceByDomain = /^(v2_|style_|ref_|nl_|diag_)/.test(domId);
       const ins = {
         id: 'ins_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
         name: pluginName,
@@ -1243,13 +1244,18 @@
       const masterIn = ctx.createGain();
       masterIn.gain.value = dbToLin(this.master.trimDb);
 
-      // AUX Reverb & Delay (Cache IR once per AudioContext — zero rebuild lag on Play!)
+      // AUX Studio Convolution Reverb (6 Acoustic Spaces + Custom WAV IR, cached per IR key!)
       const revSend = ctx.createGain();
-      const revHpf = ctx.createBiquadFilter(); revHpf.type = 'highpass'; revHpf.frequency.value = 320;
-      const revLpf = ctx.createBiquadFilter(); revLpf.type = 'lowpass'; revLpf.frequency.value = 7500;
+      const irPreset = root.MS_STUDIO_IR ? root.MS_STUDIO_IR.getPreset(this.aux.irId) : null;
+      const revHpf = ctx.createBiquadFilter(); revHpf.type = 'highpass'; revHpf.frequency.value = irPreset ? irPreset.hpfHz : 280;
+      const revLpf = ctx.createBiquadFilter(); revLpf.type = 'lowpass'; revLpf.frequency.value = irPreset ? Math.min(12000, irPreset.dampHz + 2400) : 8500;
       const conv = ctx.createConvolver();
-      if (!this._reverbIr || this._reverbIr.sampleRate !== ctx.sampleRate) {
-        this._reverbIr = buildImpulseResponse(ctx, 1.8, 2.4);
+      const irCacheKey = `${ctx.sampleRate}|${this.aux.irId || 'studio_plate'}|${this.aux.preDelayMs ?? 14}|${this.aux.customIrName || ''}`;
+      if (!this._reverbIr || this._reverbIrKey !== irCacheKey) {
+        this._reverbIr = root.MS_STUDIO_IR
+          ? root.MS_STUDIO_IR.buildStudioIrAudioBuffer(ctx, this.aux.irId, this.aux.preDelayMs, this._customIrPCM)
+          : buildImpulseResponse(ctx, 1.8, 2.4);
+        this._reverbIrKey = irCacheKey;
       }
       conv.buffer = this._reverbIr;
       const revRet = ctx.createGain(); revRet.gain.value = this.aux.mute ? 0 : dbToLin(this.aux.reverbDb);
@@ -1616,6 +1622,7 @@
       const latency=await compressorLatency(sr);
       const ctx=new OfflineAudioContext(2,n+latency,sr);
       print.ctx=ctx; print.ensureContext=()=>ctx; print.printing=true; print.loop=false;
+      print._customIrPCM = this._customIrPCM;
       for (const t of print.tracks) {
         const src=this.getTrack(t.id);
         t._audioBuf=src._audioBuf; t._audioBufSrc=src._audioBufSrc;
@@ -1623,6 +1630,50 @@
       print.play();
       const audio=await ctx.startRendering();
       return {L:audio.getChannelData(0).subarray(latency),R:audio.getChannelData(1).subarray(latency),sr};
+    }
+
+    async loadCustomIrFile(file) {
+      const ctx = this.ensureContext();
+      const ab = await file.arrayBuffer();
+      const dec = await ctx.decodeAudioData(ab.slice(0));
+      const maxLen = Math.min(dec.length, Math.floor(ctx.sampleRate * 8));
+      const L = dec.getChannelData(0).slice(0, maxLen);
+      const R = (dec.numberOfChannels > 1 ? dec.getChannelData(1) : dec.getChannelData(0)).slice(0, maxLen);
+      let sumSq = 0;
+      for (let i = 0; i < maxLen; i++) sumSq += L[i] * L[i] + R[i] * R[i];
+      const energy = Math.sqrt(sumSq / Math.max(1, ctx.sampleRate * 2));
+      const norm = energy > 1e-6 ? Math.min(4.0, 0.14 / energy) : 1.0;
+      for (let i = 0; i < maxLen; i++) { L[i] *= norm; R[i] *= norm; }
+      this._customIrPCM = { L, R, sr: ctx.sampleRate };
+      this.aux.irId = 'custom';
+      this.aux.customIrName = file.name.replace(/\.[^.]+$/, '').slice(0, 18);
+      this._reverbIr = null;
+      this._reverbIrKey = '';
+      if (this.playing) this.restartPlayback();
+      this.pushHistory('Custom Studio IR: ' + this.aux.customIrName);
+      return this.aux.customIrName;
+    }
+
+    setStudioIr(irId) {
+      const p = root.MS_STUDIO_IR ? root.MS_STUDIO_IR.getPreset(irId) : null;
+      this._customIrPCM = null;
+      this.aux.irId = p ? p.id : irId;
+      this.aux.preDelayMs = p ? p.preDelayMs : 14;
+      this.aux.customIrName = null;
+      this._reverbIr = null;
+      this._reverbIrKey = '';
+      if (root.MS_STUDIO_IR && typeof root.MS_STUDIO_IR.loadStudioIrPCM === 'function' && typeof window !== 'undefined' && window.KRONIX_DESKTOP) {
+        const targetId = this.aux.irId;
+        root.MS_STUDIO_IR.loadStudioIrPCM(targetId, this.ensureContext()).then((loaded) => {
+          if (loaded && this.aux.irId === targetId) {
+            this._reverbIr = null;
+            this._reverbIrKey = '';
+            if (this.playing) this.restartPlayback();
+          }
+        }).catch(() => {});
+      }
+      if (this.playing) this.restartPlayback();
+      this.pushHistory('Studio IR: ' + (p ? p.name_ko : irId));
     }
 
     async exportWavBlob(onlyTrackId,onlyBus,bits=24) {

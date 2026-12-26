@@ -356,10 +356,59 @@
     return phrases;
   }
 
-  // Optional On-Demand On-Device Whisper WASM/WebGPU Transcriber (0 bytes bundled; user opt-in)
+  // Encode 16 kHz mono Float32Array into compact 16-bit PCM WAV bytes for native offline Whisper
+  function encodeMono16Wav(L, R, sr) {
+    const ratio = (sr || 48000) / 16000;
+    const outLen = Math.max(1600, Math.floor(L.length / ratio));
+    const dataBytes = outLen * 2;
+    const buf = new ArrayBuffer(44 + dataBytes);
+    const v = new DataView(buf);
+    const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    ws(0, 'RIFF'); v.setUint32(4, 36 + dataBytes, true); ws(8, 'WAVE');
+    ws(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    ws(36, 'data'); v.setUint32(40, dataBytes, true);
+    const rad = Math.max(1, Math.floor(ratio * 0.5));
+    let off = 44;
+    for (let i = 0; i < outLen; i++) {
+      const c = i * ratio;
+      const lo = Math.max(0, Math.floor(c) - rad);
+      const hi = Math.min(L.length - 1, Math.ceil(c) + rad);
+      let acc = 0, cnt = 0;
+      for (let j = lo; j <= hi; j++) {
+        acc += 0.5 * (L[j] + (R ? R[j] : L[j]));
+        cnt++;
+      }
+      const s = Math.max(-1, Math.min(1, cnt ? acc / cnt : 0));
+      v.setInt16(off, s < 0 ? Math.round(s * 32768) : Math.round(s * 32767), true);
+      off += 2;
+    }
+    return new Uint8Array(buf);
+  }
+
+  // Offline Native Apple Silicon Whisper (KRONIX PRO Desktop) + Optional Browser WASM Fallback
   let _whisperPipe = null;
-  async function runOnDemandLocalWhisper(L, R, sr, onProgress) {
+  async function runOnDemandLocalWhisper(L, R, sr, onProgress, lang) {
     if (typeof window === 'undefined') throw new Error('Browser environment required for on-device Whisper');
+    // 1. KRONIX PRO Desktop: 100% offline native bundled Whisper Base (ggml-base.bin · 141 MB)
+    if (window.KRONIX_PRO && typeof window.KRONIX_PRO.transcribeWav === 'function') {
+      if (onProgress) onProgress('내장 오프라인 Whisper Base AI(141MB)로 보컬 가사 분석 중...');
+      const wav16k = encodeMono16Wav(L, R, sr);
+      const out = await window.KRONIX_PRO.transcribeWav(wav16k, lang || 'auto');
+      if (out && out.ok && Array.isArray(out.segments)) {
+        if (onProgress) onProgress(`오프라인 Whisper 완료 (감지 언어: ${out.language || 'auto'} · ${out.segments.length}구간)`);
+        return out.segments
+          .filter((c) => c && c.text && c.text.trim())
+          .map((c, idx) => ({
+            id: 'wh_' + Date.now() + '_' + idx,
+            start: Number((c.start || 0).toFixed(2)),
+            end: Number((c.end || (c.start || 0) + 2.0).toFixed(2)),
+            text: c.text.trim(),
+          }));
+      }
+      throw new Error((out && out.error) || '오프라인 Whisper 실행 오류');
+    }
+    // 2. Lightweight Web DAW fallback: On-Demand Browser WASM/WebGPU
     if (onProgress) onProgress('로컬 음성 인식 엔진 초기화 중 (최초 1회 다운로드, 이후 캐시 무료)...');
     const mod = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
     mod.env.allowLocalModels = false;

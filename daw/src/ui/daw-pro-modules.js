@@ -649,10 +649,104 @@
     }
   }
 
+  // Wire Sidebar VI Preview / Clear / Quick Pattern Presets (Zero Dead Buttons!)
+  let viPreviewSrc = null;
+  if ($('btnViPreview')) {
+    $('btnViPreview').onclick = () => {
+      if (viPreviewSrc) {
+        try { viPreviewSrc.stop(); } catch (_) {}
+        viPreviewSrc = null;
+        $('btnViPreview').textContent = '▶ 프리뷰';
+        return;
+      }
+      const ctx = engine.ensureContext();
+      const { eng, preset } = getActiveVi();
+      const prevSec = Math.min(8.0, (60 / (engine.bpm || 120)) * 8); // 2 bars live audition
+      const bufs = (pro.viView === 'drum' || eng.id === 'drum_kit')
+        ? SYNTH.renderDrumPattern(pro.drumPattern, preset, engine.bpm, pro.drumSwing, prevSec, ctx.sampleRate)
+        : SYNTH.renderMidiSequence(eng.id, preset, pro.midiNotes, engine.bpm, prevSec, ctx.sampleRate);
+      const ab = ctx.createBuffer(2, bufs[0].length, ctx.sampleRate);
+      ab.getChannelData(0).set(bufs[0]); ab.getChannelData(1).set(bufs[1]);
+      const src = ctx.createBufferSource();
+      src.buffer = ab; src.connect(ctx.destination);
+      src.onended = () => { if (viPreviewSrc === src) { viPreviewSrc = null; $('btnViPreview').textContent = '▶ 프리뷰'; } };
+      viPreviewSrc = src;
+      $('btnViPreview').textContent = '■ 정지';
+      src.start();
+    };
+  }
+  if ($('btnViClear')) {
+    $('btnViClear').onclick = () => {
+      if (pro.viView === 'drum') {
+        for (const pad of SYNTH.DRUM_PADS) pro.drumPattern[pad.id] = new Array(16).fill(0);
+        renderDrumGrid();
+      } else {
+        pro.midiNotes = [];
+        drawPianoRoll();
+      }
+      QA.showToast('가상악기 패턴을 비웠어요.');
+    };
+  }
+  if ($('btnViPresetChord')) {
+    let chordStyleIdx = 0;
+    $('btnViPresetChord').onclick = () => {
+      if (pro.viView === 'drum') {
+        const keys = Object.keys(SYNTH.DRUM_PATTERNS);
+        const k = keys[chordStyleIdx++ % keys.length];
+        pro.drumPattern = JSON.parse(JSON.stringify(SYNTH.DRUM_PATTERNS[k]));
+        renderDrumGrid();
+        QA.showToast(`드럼 패턴 적용: ${SYNTH.DRUM_PATTERNS[k].name}`);
+      } else {
+        pro.midiNotes = SYNTH.createDefaultMidiNotes();
+        drawPianoRoll();
+        QA.showToast('Cmaj7-Am7-Fmaj7-G7 코드 프리셋 적용');
+      }
+    };
+  }
+  if ($('btnViPresetArp')) {
+    $('btnViPresetArp').onclick = () => {
+      if (pro.viView === 'drum') {
+        pro.drumPattern = JSON.parse(JSON.stringify(SYNTH.DRUM_PATTERNS.hiphop));
+        renderDrumGrid();
+        QA.showToast('힙합 808 드럼 그루브 적용');
+      } else {
+        const seq = [60, 64, 67, 71, 67, 64, 60, 64, 57, 60, 64, 67, 64, 60, 57, 60];
+        pro.midiNotes = seq.map((p, i) => ({ id: 'a' + i, pitch: p, startBeat: i, durBeat: 0.85, vel: 0.82 }));
+        drawPianoRoll();
+        QA.showToast('16비트 아르페지오 패턴 적용');
+      }
+    };
+  }
+  if ($('btnViPresetBass')) {
+    $('btnViPresetBass').onclick = () => {
+      if (pro.viView === 'drum') {
+        pro.drumPattern = JSON.parse(JSON.stringify(SYNTH.DRUM_PATTERNS.house));
+        renderDrumGrid();
+        QA.showToast('하우스 4/4 클럽 그루브 적용');
+      } else {
+        pro.midiNotes = [
+          { id: 'b1', pitch: 48, startBeat: 0, durBeat: 1.5, vel: 0.9 },
+          { id: 'b2', pitch: 48, startBeat: 2.5, durBeat: 1.2, vel: 0.82 },
+          { id: 'b3', pitch: 57, startBeat: 4, durBeat: 1.5, vel: 0.88 },
+          { id: 'b4', pitch: 55, startBeat: 6.5, durBeat: 1.2, vel: 0.82 },
+          { id: 'b5', pitch: 53, startBeat: 8, durBeat: 1.5, vel: 0.9 },
+          { id: 'b6', pitch: 53, startBeat: 10.5, durBeat: 1.2, vel: 0.82 },
+          { id: 'b7', pitch: 55, startBeat: 12, durBeat: 2.0, vel: 0.9 },
+          { id: 'b8', pitch: 59, startBeat: 14.5, durBeat: 1.2, vel: 0.85 },
+        ];
+        drawPianoRoll();
+        QA.showToast('베이스 라인 패턴 적용');
+      }
+    };
+  }
+
   // Render Virtual Instrument MIDI or Drum Pattern -> Live DAW Track!
   if ($('btnViRenderTrack')) {
-    $('btnViRenderTrack').onclick = () => {
+    $('btnViRenderTrack').onclick = async () => {
       const { eng, preset } = getActiveVi();
+      if (typeof SYNTH.ensureInstrumentReady === 'function') {
+        await SYNTH.ensureInstrumentReady(eng.id, preset, engine.ensureContext()).catch(() => {});
+      }
       let bufs, role, label;
       if (pro.viView === 'drum' || eng.id === 'drum_kit') {
         bufs = SYNTH.renderDrumPattern(pro.drumPattern, preset, engine.bpm, pro.drumSwing, engine.duration, engine.sampleRate);
@@ -668,7 +762,9 @@
       QA.renderTrackHeaders();
       QA.renderMixer();
       QA.refreshAllDiagnostics();
-      QA.showToast(`🎹 가상악기 '${label}' 트랙에 오디오 렌더링 완료!`);
+      const sb = typeof SYNTH.getSampleBankStatus === 'function' ? SYNTH.getSampleBankStatus() : null;
+      const srcTag = sb && sb.available && sb.loadedBanks.length ? ' (24-bit WAV 멀티샘플)' : '';
+      QA.showToast(`🎹 가상악기 '${label}' 트랙에 오디오 렌더링 완료!${srcTag}`);
     };
   }
 

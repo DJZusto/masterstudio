@@ -1107,9 +1107,25 @@
     ui.vuCanvases.set('AUX', auxLedC);
     const auxFM = document.createElement('div'); auxFM.className = 'ch-fader-meter-row';
     auxFM.append(auxFader, auxLedCol);
+    const irList = window.MS_STUDIO_IR ? window.MS_STUDIO_IR.PRESETS : [];
+    const curIr = engine.aux.irId || 'studio_plate';
+    const curIrPreset = window.MS_STUDIO_IR ? window.MS_STUDIO_IR.getPreset(curIr) : null;
+    const irShort = engine.aux.customIrName ? ('WAV: ' + engine.aux.customIrName) : (curIrPreset ? curIrPreset.short : 'Steel Plate');
+    const irOpts = irList.map((p) => `<option value="${p.id}"${p.id === curIr ? ' selected' : ''}>${p.short}</option>`).join('')
+      + (engine.aux.customIrName ? `<option value="custom" selected>${engine.aux.customIrName}</option>` : '');
     auxStrip.innerHTML = `<div style="font-size:9.5px;color:#7dd3fc;text-align:center;font-weight:700;letter-spacing:0.04em;">AUX SPACE</div>
-      <div class="ch-slots"><div class="fx-slot active"><span class="fx-led"></span><span class="fx-nm">Plate Verb</span></div><div class="fx-slot active"><span class="fx-led"></span><span class="fx-nm">HPF 320Hz</span></div></div>`;
-    auxStrip.append(auxFM, auxDb, Object.assign(document.createElement('div'), { className: 'ch-label', style: 'border-top:2px solid #7580c4;background:linear-gradient(180deg,rgba(117,128,196,0.22) 0%,#1b1d21 100%);', textContent: 'AUX Rev/Dly' }));
+      <div class="ch-slots">
+        <select id="selAuxIr" class="tb-select" title="실공간 스튜디오 컨볼루션 IR 선택" style="width:100%;height:19px;font-size:9px;padding:0 3px;">${irOpts}</select>
+        <div class="fx-slot active" id="btnLoadCustomIrSlot" title="내 컴퓨터의 실공간 WAV IR 파일 불러오기" style="cursor:pointer;"><span class="fx-led"></span><span class="fx-nm">+ WAV IR</span></div>
+      </div>`;
+    auxStrip.querySelector('#selAuxIr').onchange = (e) => {
+      if (e.target.value === 'custom') return;
+      engine.setStudioIr(e.target.value);
+      const pr = window.MS_STUDIO_IR ? window.MS_STUDIO_IR.getPreset(e.target.value) : null;
+      showToast(`스튜디오 공간 IR 변경: ${pr ? `${pr.name_ko} (${pr.seconds}s · Pre ${pr.preDelayMs}ms)` : e.target.value}`);
+    };
+    auxStrip.querySelector('#btnLoadCustomIrSlot').onclick = () => $('irFileInput')?.click();
+    auxStrip.append(auxFM, auxDb, Object.assign(document.createElement('div'), { className: 'ch-label', style: 'border-top:2px solid #7580c4;background:linear-gradient(180deg,rgba(117,128,196,0.22) 0%,#1b1d21 100%);', textContent: irShort }));
     rack.appendChild(auxStrip);
 
     // 3B. Live Stereo Goniometer (Vectorscope) + Correlation Console Bridge
@@ -1511,7 +1527,7 @@
           bFix.type = 'button'; bFix.className = 'mini-btn ai'; bFix.textContent = '적용';
           bFix.onclick = async () => {
             const doApply = () => {
-              const rep = ai.applyAndVerify('master', f.pluginName, f.patch, f.domainId);
+              const rep = ai.applyAndVerify('master', f.pluginName, f.patch, 'diag_' + f.ruleId);
               if (engine.playing) engine.restartPlayback();
               renderInserts(); renderInspector(); renderMixer(); refreshAllDiagnostics(true);
               showToast(`적용 및 재검증 완료 (TP ${rep.after.tp} dBTP · 클리핑 ${rep.after.clip})`);
@@ -1527,9 +1543,10 @@
           bRej.type = 'button'; bRej.className = 'mini-btn'; bRej.textContent = '×';
           bRej.title = '건너뛰기';
           bRej.onclick = () => {
-            ai.recordTasteFeedback(false, f.patch);
-            row.remove();
-            showToast('취향 메모리에 반영했어요.');
+            if (typeof ai.dismissFinding === 'function') ai.dismissFinding(f.ruleId, f.patch);
+            else ai.recordTasteFeedback(false, f.patch);
+            refreshAllDiagnostics(true);
+            showToast('이 진단 항목을 건너뛰고 취향 메모리에 반영했어요.');
           };
           acts.append(bFix, bRej);
           row.append(led, info, acts);
@@ -2355,6 +2372,10 @@
 
     // Transport (SVG Icon Preservation)
     $('btnPlay').onclick = () => {
+      if (window.MS_RECORDER && window.MS_RECORDER.isRecording()) {
+        window.MS_RECORDER.stop();
+        return;
+      }
       if (!engine.tracks.length) {
         showToast('먼저 음원 파일을 끌어다 놓거나 [+ 음원]을 눌러 주세요.');
         return;
@@ -2400,12 +2421,21 @@
     };
     $('btnReport').onclick = openReportModal;
     $('btnCloseReport').onclick = () => $('reportModal').classList.remove('open');
+    if ($('btnOpenDesktopDl')) {
+      $('btnOpenDesktopDl').onclick = () => {
+        $('studioNavPopover')?.classList.remove('open');
+        $('desktopDlModal')?.classList.add('open');
+      };
+    }
+    if ($('btnCloseDesktopDl')) $('btnCloseDesktopDl').onclick = () => $('desktopDlModal')?.classList.remove('open');
+    if ($('btnCancelDesktopDl')) $('btnCancelDesktopDl').onclick = () => $('desktopDlModal')?.classList.remove('open');
 
     // Audio Load & Drag-and-Drop Import
     async function importUserFiles(files) {
       if (!files || !files.length || ui.importing) return;
       ui.importing=true;
       try {
+        if (typeof ai.resetDismissed === 'function') ai.resetDismissed();
         await engine.loadAudioFiles(files, (idx, tot, name) => {
           showToast(`오디오 디코딩 중 (${idx}/${tot}) · ${name.slice(0, 20)}`);
         });
@@ -2726,8 +2756,21 @@
       }
     };
 
-    // Reference Track Match
+    // Reference Track Match & Custom Studio Reverb IR Loader
     $('btnLoadRef').onclick = () => $('refFileInput').click();
+    if ($('irFileInput')) {
+      $('irFileInput').onchange = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        try {
+          const nm = await engine.loadCustomIrFile(f);
+          renderMixer();
+          showToast(`커스텀 스튜디오 IR 로드 완료: ${nm}`);
+        } catch (_) {
+          showToast('WAV 임펄스 응답 파일을 읽지 못했어요.');
+        } finally { e.target.value = ''; }
+      };
+    }
     $('refFileInput').onchange = async (e) => {
       if (e.target.files[0]) {
         const rm = await engine.loadReferenceFile(e.target.files[0]);

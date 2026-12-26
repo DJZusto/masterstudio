@@ -168,9 +168,190 @@
   }
 
   // -------------------------------------------------------------------------
+  // Bundled 24-bit / 48 kHz Multi-Sample Studio Soundbank Loader (KRONIX PRO)
+  // Automatically loads genuine 24-bit WAV zones/velocity layers/4xRR drums
+  // when running inside the KRONIX PRO desktop app; falls back cleanly on Web.
+  // -------------------------------------------------------------------------
+  let _sbManifest = null;
+  let _sbInitPromise = null;
+  const _sbDecoded = new Map(); // file -> { L: Float32Array, R: Float32Array, sr: number }
+  const _sbBankLoading = new Map(); // bankKey -> Promise
+  const _sbBankReady = new Set();
+
+  function mapPresetToBankKey(instId, preset) {
+    const mode = preset && preset.mode;
+    if (instId === 'drum_kit') return 'drums';
+    if (instId === 'keys_ep') return mode === 'grand' ? 'grand' : (mode === 'ep' ? 'ep' : null);
+    if (instId === 'bass_pro') return (mode === 'finger' || mode === '808') ? 'sub' : null;
+    if (instId === 'strings_pad') return mode === 'strings' ? 'strings' : 'pad';
+    if (instId === 'analog_poly' && preset && preset.id === 'warm_pad') return 'pad';
+    return null;
+  }
+
+  async function initSampleBank() {
+    if (_sbInitPromise) return _sbInitPromise;
+    if (typeof fetch !== 'function' || typeof window === 'undefined' || !window.KRONIX_DESKTOP) {
+      return null;
+    }
+    _sbInitPromise = (async () => {
+      try {
+        const resp = await fetch('soundbank/instruments/manifest.json');
+        if (!resp.ok) return null;
+        const m = await resp.json();
+        if (!m || !m.banks) return null;
+        _sbManifest = m;
+        return _sbManifest;
+      } catch (_) {
+        return null;
+      }
+    })();
+    return _sbInitPromise;
+  }
+
+  async function _decodeWavFile(file, ctx) {
+    if (_sbDecoded.has(file)) return _sbDecoded.get(file);
+    const resp = await fetch(file);
+    if (!resp.ok) return null;
+    const arr = await resp.arrayBuffer();
+    const ab = await ctx.decodeAudioData(arr);
+    const L = new Float32Array(ab.getChannelData(0));
+    const R = ab.numberOfChannels > 1 ? new Float32Array(ab.getChannelData(1)) : new Float32Array(L);
+    const item = { L, R, sr: ab.sampleRate };
+    _sbDecoded.set(file, item);
+    return item;
+  }
+
+  async function ensureBankLoaded(bankKey, ctx) {
+    if (!bankKey || !ctx) return false;
+    if (_sbBankReady.has(bankKey)) return true;
+    if (_sbBankLoading.has(bankKey)) return _sbBankLoading.get(bankKey);
+    const p = (async () => {
+      const m = await initSampleBank();
+      if (!m || !m.banks || !m.banks[bankKey]) return false;
+      const bank = m.banks[bankKey];
+      const files = [];
+      if (Array.isArray(bank.zones)) {
+        for (const z of bank.zones) files.push(z.file);
+      } else if (bank.pieces) {
+        for (const list of Object.values(bank.pieces)) {
+          for (const item of list) files.push(item.file);
+        }
+      }
+      // Decode in small concurrent batches (6 at a time) so UI stays 60fps responsive
+      for (let i = 0; i < files.length; i += 6) {
+        await Promise.all(files.slice(i, i + 6).map((f) => _decodeWavFile(f, ctx).catch(() => null)));
+      }
+      _sbBankReady.add(bankKey);
+      return true;
+    })();
+    _sbBankLoading.set(bankKey, p);
+    return p;
+  }
+
+  async function ensureInstrumentReady(instId, preset, ctx) {
+    const key = mapPresetToBankKey(instId, preset);
+    if (!key) return false;
+    return ensureBankLoaded(key, ctx);
+  }
+
+  function getSampleBankStatus() {
+    if (!_sbManifest || !_sbManifest.banks) return { available: false, bankCount: 0, loadedBanks: [], sampleCount: 0 };
+    let totalSamples = 0;
+    for (const b of Object.values(_sbManifest.banks)) {
+      if (Array.isArray(b.zones)) totalSamples += b.zones.length;
+      else if (b.pieces) for (const arr of Object.values(b.pieces)) totalSamples += arr.length;
+    }
+    return {
+      available: true,
+      bitDepth: _sbManifest.bitDepth || 24,
+      sampleRate: _sbManifest.sampleRate || 48000,
+      bankCount: Object.keys(_sbManifest.banks).length,
+      loadedBanks: Array.from(_sbBankReady),
+      decodedFiles: _sbDecoded.size,
+      sampleCount: totalSamples,
+    };
+  }
+
+  function renderSampledNote(bankKey, midiPitch, durSec, vel, sr) {
+    if (!_sbManifest || !_sbManifest.banks || !_sbManifest.banks[bankKey]) return null;
+    const zones = _sbManifest.banks[bankKey].zones;
+    if (!Array.isArray(zones) || !zones.length) return null;
+    const vel127 = Math.max(1, Math.min(127, Math.round((vel || 0.8) * 127)));
+    let best = null, bestDist = 1e9;
+    for (const z of zones) {
+      if (vel127 < z.vMin || vel127 > z.vMax) continue;
+      const d = Math.abs(z.root - midiPitch);
+      if (d < bestDist) { bestDist = d; best = z; }
+    }
+    if (!best) best = zones[0];
+    const wav = _sbDecoded.get(best.file);
+    if (!wav) return null;
+
+    const pitchRatio = Math.pow(2, (midiPitch - best.root) / 12) * (wav.sr / sr);
+    const relSec = bankKey === 'sub' ? 0.14 : (bankKey === 'strings' || bankKey === 'pad' ? 0.48 : 0.34);
+    const totalFrames = Math.min(Math.floor(sr * (durSec + relSec)), Math.floor(wav.L.length / Math.max(0.25, pitchRatio)));
+    const n = Math.max(256, totalFrames);
+    const L = new Float32Array(n);
+    const R = new Float32Array(n);
+    const gain = 0.42 + 0.58 * Math.max(0.05, Math.min(1.0, vel || 0.8));
+    const maxIdx = wav.L.length - 2;
+    const noteOffFrame = Math.floor(durSec * sr);
+    const relFrames = Math.max(64, Math.floor(relSec * sr));
+
+    for (let i = 0; i < n; i++) {
+      const srcPos = i * pitchRatio;
+      const idx = srcPos | 0;
+      if (idx >= maxIdx) break;
+      const frac = srcPos - idx;
+      const sL = wav.L[idx] + (wav.L[idx + 1] - wav.L[idx]) * frac;
+      const sR = wav.R[idx] + (wav.R[idx + 1] - wav.R[idx]) * frac;
+      let env = 1.0;
+      if (i > noteOffFrame) {
+        env = Math.exp(-((i - noteOffFrame) / (relFrames * 0.38)));
+      }
+      L[i] = sL * gain * env;
+      R[i] = sR * gain * env;
+    }
+    return [L, R];
+  }
+
+  function renderSampledDrum(padId, vel, sr, roundRobinIdx) {
+    if (!_sbManifest || !_sbManifest.banks || !_sbManifest.banks.drums) return null;
+    const list = _sbManifest.banks.drums.pieces && _sbManifest.banks.drums.pieces[padId];
+    if (!Array.isArray(list) || !list.length) return null;
+    const velLayer = (vel || 0.85) >= 0.72 ? 1 : 0;
+    const rr = (roundRobinIdx || 0) % 4;
+    const hit = list.find((x) => x.vel === velLayer && x.rr === rr) || list[rr % list.length];
+    const wav = hit && _sbDecoded.get(hit.file);
+    if (!wav) return null;
+    const scale = 0.55 + 0.55 * Math.max(0.1, Math.min(1.0, vel || 0.85));
+    if (wav.sr === sr) {
+      const L = new Float32Array(wav.L.length);
+      const R = new Float32Array(wav.R.length);
+      for (let i = 0; i < L.length; i++) { L[i] = wav.L[i] * scale; R[i] = wav.R[i] * scale; }
+      return [L, R];
+    }
+    const ratio = wav.sr / sr;
+    const n = Math.floor(wav.L.length / ratio);
+    const L = new Float32Array(n), R = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const pos = i * ratio, idx = pos | 0, f = pos - idx;
+      if (idx >= wav.L.length - 1) break;
+      L[i] = (wav.L[idx] + (wav.L[idx + 1] - wav.L[idx]) * f) * scale;
+      R[i] = (wav.R[idx] + (wav.R[idx + 1] - wav.R[idx]) * f) * scale;
+    }
+    return [L, R];
+  }
+
+  // -------------------------------------------------------------------------
   // Pure Mathematical Single-Voice Buffer Synthesizer (Exact Parity Live & Offline)
   // -------------------------------------------------------------------------
   function synthInstrumentNoteToBuffer(instId, preset, midiPitch, durSec, vel, sr) {
+    const bankKey = mapPresetToBankKey(instId, preset);
+    if (bankKey && _sbBankReady.has(bankKey)) {
+      const sampled = renderSampledNote(bankKey, midiPitch, durSec, vel, sr);
+      if (sampled) return sampled;
+    }
     const hz = midiToHz(midiPitch);
     const p = preset || {};
     const rel = p.rel || 0.3;
@@ -212,20 +393,33 @@
         const env = (t < 0.005 ? t / 0.005 : 1) * Math.exp(-t / dec) * (t > durSec ? Math.exp(-(t - durSec) / rel) : 1);
         let sig = 0;
         if (p.mode === 'organ') {
-          sig = Math.sin(2 * Math.PI * hz * t) * 0.6 + Math.sin(2 * Math.PI * hz * 2 * t) * 0.35 + Math.sin(2 * Math.PI * hz * 3 * t) * 0.22 + Math.sin(2 * Math.PI * hz * 4 * t) * 0.14;
+          sig = Math.sin(2 * Math.PI * hz * t) * 0.56 + Math.sin(2 * Math.PI * hz * 2 * t) * 0.34 + Math.sin(2 * Math.PI * hz * 3 * t) * 0.22 + Math.sin(2 * Math.PI * hz * 4 * t) * 0.14 + Math.sin(2 * Math.PI * hz * 6 * t) * 0.08;
         } else if (p.mode === 'grand') {
-          sig = Math.sin(2 * Math.PI * hz * t) * 0.65
-            + Math.sin(2 * Math.PI * hz * 2 * t) * 0.32 * Math.exp(-t * 1.5)
-            + Math.sin(2 * Math.PI * hz * 3 * t) * 0.18 * Math.exp(-t * 2.5)
-            + Math.sin(2 * Math.PI * hz * 4 * t) * 0.10 * Math.exp(-t * 4.0);
+          // Multi-Layer Studio Grand Piano: velocity-sensitive felt hammer strike + triple-string unison + realistic piano string inharmonicity
+          const vBright = 0.5 + 0.5 * (vel || 0.8);
+          const inh = 0.00035 * Math.pow(hz / 261.63, 0.7);
+          const hammer = Math.exp(-t * 145) * Math.sin(2 * Math.PI * (hz * 5.2 + 900) * t) * 0.16 * vBright;
+          const str1 = Math.sin(2 * Math.PI * hz * t);
+          const str2 = Math.sin(2 * Math.PI * (hz * 1.00075) * t + 0.4);
+          const str3 = Math.sin(2 * Math.PI * (hz * 0.99935) * t + 1.1);
+          const h1 = (str1 + str2 * 0.55 + str3 * 0.55) * 0.34;
+          const h2 = Math.sin(2 * Math.PI * hz * 2 * (1 + inh * 2) * t) * 0.30 * vBright * Math.exp(-t * 1.45);
+          const h3 = Math.sin(2 * Math.PI * hz * 3 * (1 + inh * 6) * t) * 0.17 * vBright * Math.exp(-t * 2.4);
+          const h4 = Math.sin(2 * Math.PI * hz * 4 * (1 + inh * 12) * t) * 0.10 * vBright * Math.exp(-t * 3.8);
+          const h5 = Math.sin(2 * Math.PI * hz * 5 * (1 + inh * 20) * t) * 0.055 * vBright * Math.exp(-t * 5.4);
+          sig = h1 + h2 + h3 + h4 + h5 + hammer;
         } else {
-          // FM Bell Tine Electric Piano
-          const fmMod = Math.sin(2 * Math.PI * hz * 14 * t) * bell * Math.exp(-t * 12);
-          sig = Math.sin(2 * Math.PI * hz * t + fmMod) * 0.72 + Math.sin(2 * Math.PI * hz * 2 * t) * 0.22 * Math.exp(-t * 2.2);
+          // FM Bell Tine Electric Piano (Velocity-responsive tine bite + warm tremolo)
+          const vBright = 0.45 + 0.55 * (vel || 0.8);
+          const fmMod = Math.sin(2 * Math.PI * hz * 14 * t) * bell * vBright * Math.exp(-t * 11);
+          sig = Math.sin(2 * Math.PI * hz * t + fmMod) * 0.72 + Math.sin(2 * Math.PI * hz * 2 * t) * 0.24 * Math.exp(-t * 2.1);
         }
-        const pan = 0.5 + 0.18 * Math.sin(2 * Math.PI * 1.6 * t);
-        L[i] = sig * env * gain * (1.2 - pan * 0.4);
-        R[i] = sig * env * gain * (0.8 + pan * 0.4);
+        // Natural stereo piano keyboard panning (low notes slightly left, high notes slightly right)
+        const keyPan = p.mode === 'grand'
+          ? Math.max(0.18, Math.min(0.82, 0.5 + ((midiPitch - 60) / 36) * 0.34))
+          : (0.5 + 0.18 * Math.sin(2 * Math.PI * 1.6 * t));
+        L[i] = sig * env * gain * (1.22 - keyPan * 0.44);
+        R[i] = sig * env * gain * (0.78 + keyPan * 0.44);
       }
       return [L, R];
     }
@@ -291,48 +485,65 @@
     return [L, R];
   }
 
-  function synthDrumHitToBuffer(padId, vel, preset, sr) {
-    const dur = padId === 'crash' ? 1.2 : (padId === 'ohat' ? 0.45 : (padId === 'kick' ? 0.52 : 0.32));
+  function synthDrumHitToBuffer(padId, vel, preset, sr, roundRobinIdx) {
+    if (_sbBankReady.has('drums')) {
+      const sampled = renderSampledDrum(padId, vel, sr, roundRobinIdx);
+      if (sampled) return sampled;
+    }
+    const dur = padId === 'crash' ? 1.35 : (padId === 'ohat' ? 0.52 : (padId === 'kick' ? 0.56 : 0.34));
     const n = Math.floor(sr * dur);
     const L = new Float32Array(n);
     const R = new Float32Array(n);
     const v = Math.max(0.1, Math.min(1.0, vel || 0.85)) * (preset?.punch || 1.0);
-    let seed = (padId.charCodeAt(0) * 997 + 131) | 0;
-    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed / 2147483647) * 2 - 1; };
+    const rr = (roundRobinIdx || 0) % 4;
+    const rrDetune = 1 + (rr - 1.5) * 0.008; // Subtle organic round-robin pitch/timbre variation (zero machine-gun!)
+    let seed = (padId.charCodeAt(0) * 997 + 131 + rr * 7919) | 0;
+    const rand = () => { seed = (Math.imul(1664525, seed) + 1013904223) | 0; return ((seed >>> 8) / 16777216) * 2 - 1; };
 
+    let bp1 = 0, bp2 = 0;
     for (let i = 0; i < n; i++) {
       const t = i / sr;
       let sL = 0, sR = 0;
       if (padId === 'kick') {
-        const f = 48 + 115 * Math.exp(-t * 36);
-        const click = Math.exp(-t * 180) * rand() * 0.25;
-        const body = Math.sin(2 * Math.PI * f * t) * Math.exp(-t * 9.5);
-        sL = sR = Math.tanh((body + click) * 1.35) * 0.65;
+        const f = (46 + 122 * Math.exp(-t * 38)) * rrDetune;
+        const beater = Math.exp(-t * 210) * (Math.sin(2 * Math.PI * 2400 * t) * 0.22 + rand() * 0.26);
+        const body = Math.sin(2 * Math.PI * f * t) * Math.exp(-t * 8.8);
+        const sub = Math.sin(2 * Math.PI * 46 * t) * Math.exp(-t * 5.2) * 0.28;
+        sL = sR = Math.tanh((body + sub + beater) * 1.4) * 0.68;
       } else if (padId === 'snare') {
-        const body = Math.sin(2 * Math.PI * (185 + 45 * Math.exp(-t * 45)) * t) * Math.exp(-t * 22);
-        const wire = rand() * Math.exp(-t * 16) * 0.65;
-        sL = (body * 0.55 + wire * 0.52);
-        sR = (body * 0.55 + wire * 0.58);
+        const shell = Math.sin(2 * Math.PI * (188 + 52 * Math.exp(-t * 48)) * rrDetune * t) * Math.exp(-t * 20);
+        const shell2 = Math.sin(2 * Math.PI * 332 * rrDetune * t) * Math.exp(-t * 28) * 0.35;
+        const nz = rand();
+        bp1 += 0.22 * (nz - bp1); bp2 += 0.06 * (nz - bp2);
+        const wire = (bp1 - bp2) * 1.85 * Math.exp(-t * 15);
+        const snap = Math.exp(-t * 160) * nz * 0.32;
+        sL = (shell * 0.52 + shell2 * 0.22 + wire * 0.56 + snap);
+        sR = (shell * 0.52 + shell2 * 0.22 + (wire * 0.48 + rand() * Math.exp(-t * 15) * 0.14) + snap);
       } else if (padId === 'clap') {
-        const burst = (t < 0.01 || (t > 0.014 && t < 0.022) || (t > 0.026 && t < 0.036)) ? 1 : Math.exp(-(t - 0.036) * 22);
+        const burst = (t < 0.009 || (t > 0.013 && t < 0.021) || (t > 0.025 && t < 0.035)) ? 1 : Math.exp(-(t - 0.035) * 20);
         const nL = rand(), nR = rand();
-        sL = nL * burst * 0.42; sR = nR * burst * 0.42;
+        sL = nL * burst * 0.45; sR = nR * burst * 0.45;
       } else if (padId === 'chat' || padId === 'ohat') {
-        const dec = padId === 'chat' ? 48 : 8.5;
-        const met = (Math.sin(2 * Math.PI * 5800 * t) + Math.sin(2 * Math.PI * 8420 * t) + rand() * 1.4) * 0.22;
+        const dec = padId === 'chat' ? 52 : 7.5;
+        const met = (
+          Math.sin(2 * Math.PI * 5620 * rrDetune * t) +
+          Math.sin(2 * Math.PI * 7340 * rrDetune * t) +
+          Math.sin(2 * Math.PI * 9810 * rrDetune * t) +
+          rand() * 1.55
+        ) * 0.19;
         const env = Math.exp(-t * dec);
-        sL = met * env * 0.5; sR = met * env * 0.62;
+        sL = met * env * 0.48; sR = met * env * 0.64;
       } else if (padId === 'rim') {
-        const sig = (Math.sin(2 * Math.PI * 1650 * t) + Math.sin(2 * Math.PI * 460 * t) * 0.6) * Math.exp(-t * 65);
-        sL = sR = sig * 0.5;
+        const sig = (Math.sin(2 * Math.PI * 1680 * rrDetune * t) + Math.sin(2 * Math.PI * 465 * t) * 0.62) * Math.exp(-t * 68);
+        sL = sR = sig * 0.52;
       } else if (padId === 'tom') {
-        const f = 92 + 70 * Math.exp(-t * 20);
-        const sig = Math.sin(2 * Math.PI * f * t) * Math.exp(-t * 11);
-        sL = sig * 0.55; sR = sig * 0.45;
+        const f = (92 + 74 * Math.exp(-t * 22)) * rrDetune;
+        const sig = Math.sin(2 * Math.PI * f * t) * Math.exp(-t * 10.5);
+        sL = sig * 0.58; sR = sig * 0.42;
       } else if (padId === 'crash') {
-        const env = Math.exp(-t * 2.8);
-        sL = (rand() * 0.5 + Math.sin(2 * Math.PI * 6300 * t) * 0.15) * env * 0.35;
-        sR = (rand() * 0.5 + Math.sin(2 * Math.PI * 7100 * t) * 0.15) * env * 0.35;
+        const env = Math.exp(-t * 2.5);
+        sL = (rand() * 0.48 + Math.sin(2 * Math.PI * 6300 * t) * 0.14 + Math.sin(2 * Math.PI * 8700 * t) * 0.10) * env * 0.36;
+        sR = (rand() * 0.48 + Math.sin(2 * Math.PI * 7100 * t) * 0.14 + Math.sin(2 * Math.PI * 9400 * t) * 0.10) * env * 0.36;
       }
       L[i] = sL * v;
       R[i] = sR * v;
@@ -370,7 +581,7 @@
     return [L, R];
   }
 
-  // Render 16-Step Drum Grid into Stereo DAW Track Buffers
+  // Render 16-Step Drum Grid into Stereo DAW Track Buffers (4x Round-Robin + Real Hi-Hat Choke!)
   function renderDrumPattern(pattern, preset, bpm, swingPct, totalSec, sr) {
     const n = Math.floor(sr * totalSec);
     const L = new Float32Array(n);
@@ -379,28 +590,46 @@
     const swingOff = ((swingPct || 0) / 100) * stepSec * 0.35;
     const totalSteps = Math.floor(totalSec / stepSec);
 
+    // Pre-build 4 round-robin variations per drum pad for natural human feel
     const hitCache = new Map();
     for (const pad of DRUM_PADS) {
-      hitCache.set(pad.id, synthDrumHitToBuffer(pad.id, 0.9, preset, sr));
+      hitCache.set(pad.id, [0, 1, 2, 3].map((rr) => synthDrumHitToBuffer(pad.id, 0.9, preset, sr, rr)));
     }
+
+    // Track open hi-hat events so a subsequent closed hi-hat naturally chokes the ohat ring (6ms damper)
+    const ohatL = new Float32Array(n);
+    const ohatR = new Float32Array(n);
+    const chokeSamples = Math.max(32, Math.floor(sr * 0.006));
 
     for (let step = 0; step < totalSteps; step++) {
       const idx = step % 16;
       const tSec = step * stepSec + (idx % 2 === 1 ? swingOff : 0);
       const s0 = Math.floor(tSec * sr);
+      const hasChat = ((pattern.chat && pattern.chat[idx]) || 0) > 0;
+      if (hasChat) {
+        // Dampen any ringing open hi-hat tail at closed hi-hat strike
+        for (let i = 0; i < chokeSamples && s0 + i < n; i++) {
+          const g = 1 - i / chokeSamples;
+          ohatL[s0 + i] *= g; ohatR[s0 + i] *= g;
+        }
+        ohatL.fill(0, Math.min(n, s0 + chokeSamples));
+        ohatR.fill(0, Math.min(n, s0 + chokeSamples));
+      }
       for (const pad of DRUM_PADS) {
         const vel = (pattern[pad.id] && pattern[pad.id][idx]) || 0;
         if (vel <= 0) continue;
-        const [hL, hR] = hitCache.get(pad.id);
+        const [hL, hR] = hitCache.get(pad.id)[step % 4];
+        const dstL = pad.id === 'ohat' ? ohatL : L;
+        const dstR = pad.id === 'ohat' ? ohatR : R;
         for (let i = 0; i < hL.length && s0 + i < n; i++) {
-          L[s0 + i] += hL[i] * vel;
-          R[s0 + i] += hR[i] * vel;
+          dstL[s0 + i] += hL[i] * vel;
+          dstR[s0 + i] += hR[i] * vel;
         }
       }
     }
     for (let i = 0; i < n; i++) {
-      L[i] = Math.tanh(L[i]);
-      R[i] = Math.tanh(R[i]);
+      L[i] = Math.tanh(L[i] + ohatL[i]);
+      R[i] = Math.tanh(R[i] + ohatR[i]);
     }
     return [L, R];
   }
@@ -435,6 +664,10 @@
     DRUM_PADS,
     DRUM_PATTERNS,
     createDefaultMidiNotes,
+    initSampleBank,
+    ensureBankLoaded,
+    ensureInstrumentReady,
+    getSampleBankStatus,
     synthInstrumentNoteToBuffer,
     synthDrumHitToBuffer,
     renderMidiSequence,

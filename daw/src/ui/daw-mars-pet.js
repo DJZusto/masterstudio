@@ -228,7 +228,7 @@
             primary: true,
             onClick: async () => {
               const doFix = () => {
-                const rep = ai.applyAndVerify('master', topFind.pluginName, topFind.patch, topFind.domainId);
+                const rep = ai.applyAndVerify('master', topFind.pluginName, topFind.patch, 'diag_' + topFind.ruleId);
                 if (engine.playing) engine.restartPlayback();
                 QA.renderInserts(); QA.renderInspector(); QA.renderMixer(); QA.refreshAllDiagnostics(true);
                 say(`적용 및 검증 완료! TP ${rep.after.tp} dBTP · 클리핑 ${rep.after.clip}`, [
@@ -400,8 +400,8 @@
       const chest = $('marsChestLed');
       if (chest) chest.setAttribute('width', (6 + lvl * 16).toFixed(1));
 
-      // Proactive Live Ear Coaching while playing (every 9s max, non-intrusive)
-      if (engine.playing && !state.bubbleOpen && now - state.lastCoachAt > 9000) {
+      // Proactive Live Ear Coaching while playing (suppressed during live audio recording!)
+      if (engine.playing && !engine.recording && !state.bubbleOpen && now - state.lastCoachAt > 9000) {
         const top = (ai.lastDiagnostics || [])[0];
         if (top && top.ruleId !== state.lastTipRuleId) {
           state.lastCoachAt = now;

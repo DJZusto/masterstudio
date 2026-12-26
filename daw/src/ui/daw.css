@@ -1834,6 +1834,16 @@ body.lite-mode .mars-body-anim { animation: none !important; }
 .mars-x:hover { color: #fff; }
 .mars-bubble-msg { font-size: 11px; line-height: 1.45; color: #e2e8f0; }
 .mars-bubble-acts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+
+/* Transport Real-Time Record Button */
+.btn.rec-btn { color: #f87171; }
+.btn.rec-btn.recording {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border-color: #f87171 !important;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
+  animation: aiProgPulse 0.9s ease-in-out infinite;
+}
 .nl-chips { display: flex; flex-wrap: wrap; gap: 3px; padding: 0 10px 8px; }
 
 /* Modals & Toast */
