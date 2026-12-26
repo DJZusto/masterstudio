@@ -14,8 +14,8 @@
   const { engine, ai, ui } = QA;
   const $ = (id) => document.getElementById(id);
 
-  const PREF_KEY = 'ms_daw_mars_pref_v1';
-  let pref = { visible: true, mutedCoach: false };
+  const PREF_KEY = 'ms_daw_mars_pref_v2';
+  let pref = { visible: false, mutedCoach: false };
   try {
     const saved = JSON.parse(localStorage.getItem(PREF_KEY) || 'null');
     if (saved && typeof saved === 'object') pref = Object.assign(pref, saved);
@@ -155,7 +155,16 @@
       $('btnMarsToggle').classList.toggle('active', pref.visible);
       $('btnMarsToggle').classList.toggle('on', pref.visible);
     }
+    if ($('chkMarsPref')) {
+      $('chkMarsPref').checked = pref.visible;
+    }
     savePref();
+    if (pref.visible && !state.rafId) {
+      state.rafId = requestAnimationFrame(tick);
+    } else if (!pref.visible && state.rafId) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = 0;
+    }
   }
 
   function setMood(mood, holdMs) {
@@ -413,13 +422,18 @@
   }
 
   function tick() {
+    if (!pref.visible) { state.rafId = 0; return; }
     state.frame++;
     updateWaveformEyes();
     state.rafId = requestAnimationFrame(tick);
   }
 
+  if ($('chkMarsPref')) {
+    $('chkMarsPref').checked = !!pref.visible;
+    $('chkMarsPref').addEventListener('change', (e) => setVisible(!!e.target.checked));
+  }
+
   setVisible(pref.visible);
-  tick();
 
   window.MS_MARS = {
     setVisible,

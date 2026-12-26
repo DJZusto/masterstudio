@@ -2,21 +2,21 @@
   "schema": 1,
   "channel": "stable",
   "appVersion": "1.0.1",
-  "webVersion": 21,
-  "releasedAt": "2026-12-26T23:29:59+09:00",
-  "notes": "KRONIX DAW V21 — AI V3 전곡 안전 검사 · KX-16 프로 콘솔 · MixBus GLUE/SAT · 트랙 오토메이션 · 사이드체인 · 멀티버스 · WSOLA · 표현형 피아노롤",
+  "webVersion": 22,
+  "releasedAt": "2026-12-27T00:14:23+09:00",
+  "notes": "PHASE 07: 승인제 PRO 다운로드 게이트, 라이선스 모달, MASTER STUDIO DAW 브랜드 통일, MARS-01 기본 OFF, 리포트 PNG 카드, 모바일 심플 모드",
   "minNativeVersion": "1.0.0",
   "baseUrl": "https://masterstudio.work/daw/",
   "files": [
     {
       "path": "index.html",
-      "sha256": "55953b5beec31c3b1ff28774e4b982cac1fd1ef5a1ae33d544da8d5289239bb1",
-      "bytes": 76768
+      "sha256": "0ac83b29d591209d1106d65a2db195b1cdcbfc129fc488c048b7234a75c9dd9e",
+      "bytes": 86036
     },
     {
       "path": "manifest.webmanifest",
-      "sha256": "3f2f6fa8bb1fbaca566cad50df21ba6cfbec4bd035d948d62b3f8bfa71f5343f",
-      "bytes": 325
+      "sha256": "d77c12023354f249d7c1d3ce15db57afc5db30126986201019707a29a9000438",
+      "bytes": 345
     },
     {
       "path": "src/ai/ai-engine-v2.js",
@@ -60,18 +60,23 @@
     },
     {
       "path": "src/ui/daw-ai-v2-ui.js",
-      "sha256": "898c764e2d66246b34269ac37c290f1336f7ea949697c961b91f271bf08543aa",
-      "bytes": 19284
+      "sha256": "32d0356b8dbf434910f159df1485fdef238d142f0c3f55af54a2192a0b458496",
+      "bytes": 19267
     },
     {
       "path": "src/ui/daw-app.js",
-      "sha256": "4f54fea4f4bf12eccfb9172deecfd707e3fdd1b8c75333220e68b6305ffac1be",
-      "bytes": 151956
+      "sha256": "7ee1e4eedbde19ad078e583d866596b42d8a28e7371512985c48f235c972bd64",
+      "bytes": 152987
+    },
+    {
+      "path": "src/ui/daw-license.js",
+      "sha256": "7a9e6fc639c60f3206aa01195f363b95679712a65890853f5469254d813fe847",
+      "bytes": 38398
     },
     {
       "path": "src/ui/daw-mars-pet.js",
-      "sha256": "4c65a0f3ea1ba1b2727389b8be71389804b7c6c46f6106931e9fa66ceac24f61",
-      "bytes": 18915
+      "sha256": "0d0f0c11b438cbfb6e148e2ca432fd44fb1fb35adcf7eaecd7f60d776869f14f",
+      "bytes": 19411
     },
     {
       "path": "src/ui/daw-micro-edit.js",
@@ -80,8 +85,8 @@
     },
     {
       "path": "src/ui/daw-pro-modules.js",
-      "sha256": "cad1b22cef092bbb050650fb2b261e62511f5257c576feb72c5b56187171a630",
-      "bytes": 55854
+      "sha256": "7b16d65863014e23b86a09e330347405ed5c4e4fb552560f7b855b58dde28fda",
+      "bytes": 55832
     },
     {
       "path": "src/ui/daw-shortcuts.js",
@@ -90,8 +95,8 @@
     },
     {
       "path": "src/ui/daw.css",
-      "sha256": "7a708530dba5cfcc6b451413a69b9923b9713ed97ce82fddcfce63dc6153e470",
-      "bytes": 73993
+      "sha256": "8cf178824ade9b4b3d2f1b798d7af344183fba47c1638cb11665244c6d2a2606",
+      "bytes": 78160
     },
     {
       "path": "src/ui/kronix-console.css",

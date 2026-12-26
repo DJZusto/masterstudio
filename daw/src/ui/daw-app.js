@@ -66,7 +66,7 @@
       mode_simple: '심플', mode_guide: '가이드', mode_pro: window.KRONIX_DESKTOP ? '프로' : '믹서', mode_console: '콘솔',
       btn_fader_reset: '0dB', btn_fader_fold: '→게인',
       btn_snap: '스냅샷 저장', btn_report: '리포트', btn_add_audio: '+ 음원',
-      btn_ai_demo: 'AI구원 데모', btn_lite: '🪶 가벼운 화면',
+      btn_ai_demo: 'AI구원 데모', btn_lite: '가벼운 화면',
       simple_title: '심플 모드 · 5단계 자동 세팅 & 5-다이얼 완성',
       simple_sub: '곡을 드롭하면 게인·위상·머드·공간·True Peak를 자동 분석하고, 5개 다이얼로 손쉽게 완성해요. 프로 모드로 전환해도 모든 작업이 100% 유지됩니다.',
       hdr_tracks: '트랙 헤더', tl_hint: 'Ctrl+휠 줌 · Shift+휠 스크롤 · Alt+휠 높이',
@@ -78,7 +78,7 @@
       mode_simple: 'Simple', mode_guide: 'Guide', mode_pro: window.KRONIX_DESKTOP ? 'Pro' : 'Mixer', mode_console: 'Console',
       btn_fader_reset: 'Reset Faders 0dB', btn_fader_fold: 'Fold Fader → Gain',
       btn_snap: 'Snapshot', btn_report: 'Report', btn_add_audio: '+ Audio',
-      btn_ai_demo: 'AI Rescue Demo', btn_lite: '🪶 Lite View',
+      btn_ai_demo: 'AI Rescue Demo', btn_lite: 'Lite View',
       simple_title: 'Simple Mode · 5-Step Auto Setup & 5-Dial Finish',
       simple_sub: 'Drop audio for instant Gain, Phase, Mud, Space & True-Peak calibration. Switching to Pro keeps 100% of your session intact.',
       hdr_tracks: 'TRACK HEADERS', tl_hint: 'Ctrl+Wheel Zoom · Shift+Wheel Scroll · Alt+Wheel Height',
@@ -1600,7 +1600,7 @@
         barRow('밸런스', mm.mix.balance, 'var(--teal)') +
         barRow('선명함', mm.mix.clarity, 'var(--teal)') +
         barRow('공간감', mm.mix.space, 'var(--teal)') +
-        (mm.aiPreBaked ? '<div style="margin-top:4px;color:var(--gold);font-size:9.5px;">🤖 AI 소스 감지: 잔향·압축 중복 방지 활성</div>' : '');
+        (mm.aiPreBaked ? '<div style="margin-top:4px;color:var(--gold);font-size:9.5px;">AI 소스 감지: 잔향·압축 중복 방지 활성</div>' : '');
     }
     if ($('mixmapMaster') && !ui.selectedProfileId) {
       $('mixmapMaster').innerHTML =
@@ -1920,8 +1920,22 @@
           ${Object.entries(m.band_energy_7band).map(([k, v]) => `<div style="background:#0a0c11;padding:4px;border-radius:3px;"><div style="color:var(--tx-3);">${k.toUpperCase()}</div><div style="color:var(--gold);">${v.dbfs}</div><div>${v.share_pct}%</div></div>`).join('')}
         </div>
       </div>
+      <div class="studio-card" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div>
+          <strong style="color:#f1f5f9;">스튜디오 진단 리포트 공유 카드 (PNG · 1200×630)</strong>
+          <div style="font-size:10.5px;color:var(--tx-2);margin-top:2px;">LUFS-I · True Peak · Phase · Crest 실측 카드를 저장·공유하면 무료 마스터링 +5곡 크레딧이 적립됩니다.</div>
+        </div>
+        <button type="button" class="btn primary" id="btnSaveReportCard">리포트 카드 저장 (PNG)</button>
+      </div>
     `;
     body.innerHTML = html;
+    if ($('btnSaveReportCard')) {
+      $('btnSaveReportCard').onclick = () => {
+        if (window.MS_LICENSE && typeof window.MS_LICENSE.generateReportCardPng === 'function') {
+          window.MS_LICENSE.generateReportCardPng();
+        }
+      };
+    }
     if ($('btnReportAbToggle')) {
       $('btnReportAbToggle').onclick = () => { toggleAbMode(); };
     }
@@ -2721,7 +2735,11 @@
     if ($('btnOpenDesktopDl')) {
       $('btnOpenDesktopDl').onclick = () => {
         $('studioNavPopover')?.classList.remove('open');
-        $('desktopDlModal')?.classList.add('open');
+        if (window.MS_LICENSE && typeof window.MS_LICENSE.openDownloadGate === 'function') {
+          window.MS_LICENSE.openDownloadGate('redeem');
+        } else {
+          $('desktopDlModal')?.classList.add('open');
+        }
       };
     }
     if ($('btnCloseDesktopDl')) $('btnCloseDesktopDl').onclick = () => $('desktopDlModal')?.classList.remove('open');

@@ -311,7 +311,7 @@
     const rep = aiV2.lastPitchReport;
     if (!rep || !rep.frames.length) {
       ctx.fillStyle = '#8b96a9'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('🎯 [피치 진단 (YIN)]을 눌러 보컬 음정 곡선을 실측하세요', w / 2, h / 2 + 4);
+      ctx.fillText('[피치 진단 (YIN)]을 눌러 보컬 음정 곡선을 실측하세요', w / 2, h / 2 + 4);
       return;
     }
 
@@ -357,7 +357,7 @@
         engine.lyrics = phrases;
         if (window.MS_PRO_UI) window.MS_PRO_UI.renderLyricChips();
         if ($('whisperStatus')) $('whisperStatus').textContent = `완료: ${vox.name}에서 보컬 발성 구간 ${phrases.length}개를 가사 띠에 자동 배치했어요. (더블클릭 편집)`;
-        QA.showToast(`🎤 보컬 구간 ${phrases.length}개 자동 분할 완료!`);
+        QA.showToast(`보컬 구간 ${phrases.length}개 자동 분할 완료`);
       }
     };
   }
@@ -375,7 +375,7 @@
           engine.lyrics = res;
           if (window.MS_PRO_UI) window.MS_PRO_UI.renderLyricChips();
           if (st) st.textContent = `로컬 Whisper 완료: ${res.length}개 가사 구간 추출 (서버 전송 0건)`;
-          QA.showToast(`🧠 로컬 Whisper 가사 ${res.length}줄 추출 완료!`);
+          QA.showToast(`로컬 Whisper 가사 ${res.length}줄 추출 완료`);
         } else if (st) {
           st.textContent = '음성 언어가 감지되지 않았습니다 (신스 데모 대신 실제 보컬 녹음을 불러와 보세요).';
         }

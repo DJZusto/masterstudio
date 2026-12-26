@@ -247,7 +247,7 @@
       } else if (act === 'freeze') {
         Promise.resolve(engine.toggleTrackFreezeAsync ? engine.toggleTrackFreezeAsync(id) : engine.toggleTrackFreeze(id)).then((frozen) => {
           QA.renderTrackHeaders(); QA.renderMixer(); QA.refreshAllDiagnostics();
-          QA.showToast(frozen ? '❄ 트랙 프리즈 완료 (EQ·컴프·4×SAT 완전 정합 · CPU 절감)' : '트랙 프리즈 해제 (실시간 편집 복원)');
+          QA.showToast(frozen ? '트랙 프리즈 완료 (EQ·컴프·4×SAT 완전 정합 · CPU 절감)' : '트랙 프리즈 해제 (실시간 편집 복원)');
         });
       } else if (act === 'link') {
         engine.toggleTrackLink(id); QA.renderTrackHeaders();
@@ -405,7 +405,7 @@
     const box = $('pluginRackKnobs') || $('dynKnobsHost');
     const t = engine.getTrack(engine.selectedTrackId);
     if (!box || !t) return;
-    if ($('eqTrackTitle')) $('eqTrackTitle').textContent = `8-Band Parametric EQ · ${t.name}${t.frozen ? ' [❄]' : ''}`;
+    if ($('eqTrackTitle')) $('eqTrackTitle').textContent = `8-Band Parametric EQ · ${t.name}${t.frozen ? ' [FRZ]' : ''}`;
     box.innerHTML = '';
     const knobs = [
       { id: 'plg_hpf', label: 'HPF', min: 20, max: 300, value: t.hpfHz, def: 28, step: 2, unit: 'Hz', fmt: (v) => Math.round(v) + 'Hz', set: (v) => { t.hpfHz = Math.round(v); } },
@@ -426,7 +426,7 @@
       $('btnTrackCompToggle').classList.toggle('active', !!t.comp.on);
     }
     if ($('btnTrackFreeze')) {
-      $('btnTrackFreeze').textContent = t.frozen ? '❄ 프리즈 해제' : '❄ 프리즈';
+      $('btnTrackFreeze').textContent = t.frozen ? '프리즈 해제' : '프리즈';
       $('btnTrackFreeze').classList.toggle('active', !!t.frozen);
     }
     document.querySelectorAll('#compTopoBtns button, #compTopoSeg button').forEach((b) => {
@@ -514,7 +514,7 @@
     if (t) {
       const frozen = engine.toggleTrackFreezeAsync ? await engine.toggleTrackFreezeAsync(t.id) : engine.toggleTrackFreeze(t.id);
       QA.renderTrackHeaders(); QA.renderMixer(); renderPluginRackKnobs(); renderEq8Canvas(); QA.refreshAllDiagnostics();
-      QA.showToast(frozen ? '❄ 트랙 프리즈 완료 (EQ·컴프·4×SAT 완전 정합)' : '트랙 프리즈 해제');
+      QA.showToast(frozen ? '트랙 프리즈 완료 (EQ·컴프·4×SAT 완전 정합)' : '트랙 프리즈 해제');
     }
   };
   if ($('btnTrackWatchAi')) $('btnTrackWatchAi').onclick = () => runTrackWatchMode(engine.selectedTrackId);
@@ -1053,7 +1053,7 @@
       QA.refreshAllDiagnostics();
       const sb = typeof SYNTH.getSampleBankStatus === 'function' ? SYNTH.getSampleBankStatus() : null;
       const srcTag = sb && sb.available && sb.loadedBanks.length ? ' (24-bit WAV 멀티샘플)' : '';
-      QA.showToast(`🎹 가상악기 '${label}' 트랙에 오디오 렌더링 완료!${srcTag}`);
+      QA.showToast(`가상악기 '${label}' 트랙에 오디오 렌더링 완료${srcTag}`);
     };
   }
 
