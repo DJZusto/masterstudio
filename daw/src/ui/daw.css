@@ -1694,6 +1694,146 @@ body[data-mode="guide"] .guide-strip { display: flex; }
   text-overflow: ellipsis;
 }
 .ai-prog-detail:empty { display: none; }
+
+/* Hide web download menu link when already running inside native desktop app */
+.kronix-desktop-app .web-only-dl { display: none !important; }
+
+/* =========================================================================
+   MARS-01 REAL-TIME STUDIO ROBOT COMPANION (CONCEPT A)
+   ========================================================================= */
+.mars-dock {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  z-index: 26;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+  --mars-beat: 0.5s;
+}
+.mars-dock.hidden { display: none; }
+.mars-avatar-btn {
+  pointer-events: auto;
+  position: relative;
+  width: 66px;
+  height: 70px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 35%, rgba(44, 48, 58, 0.92), rgba(20, 22, 27, 0.94));
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  cursor: grab;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 160ms ease, transform 140ms ease, box-shadow 160ms ease;
+  user-select: none;
+  touch-action: none;
+}
+.mars-avatar-btn:hover {
+  border-color: rgba(125, 211, 252, 0.55);
+  transform: translateY(-2px);
+}
+.mars-avatar-btn:active { cursor: grabbing; }
+.mars-dock[data-mood="alert"] .mars-avatar-btn {
+  border-color: rgba(245, 158, 11, 0.65);
+  box-shadow: 0 10px 26px rgba(245, 158, 11, 0.22);
+}
+.mars-dock[data-mood="verified"] .mars-avatar-btn {
+  border-color: rgba(52, 211, 153, 0.65);
+  box-shadow: 0 10px 26px rgba(52, 211, 153, 0.20);
+}
+.mars-svg { width: 58px; height: 58px; display: block; pointer-events: none; }
+.mars-badge-pill {
+  position: absolute;
+  bottom: 2px;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #93c5fd;
+  background: rgba(11, 13, 18, 0.85);
+  padding: 0 4px;
+  border-radius: 3px;
+  pointer-events: none;
+}
+.mars-dock[data-mood="alert"] .mars-badge-pill { color: #fbbf24; }
+.mars-dock[data-mood="verified"] .mars-badge-pill { color: #34d399; }
+
+.mars-led { fill: #60a5fa; }
+.mars-dock[data-mood="alert"] .mars-led { fill: #f59e0b; }
+.mars-dock[data-mood="verified"] .mars-led { fill: #34d399; }
+.m-bar { fill: #7dd3fc; transition: height 70ms linear, y 70ms linear; }
+.mars-dock[data-mood="thinking"] .m-bar { fill: #60a5fa; }
+
+.mars-face { display: none; }
+.mars-dock[data-mood="idle"] .mars-face-wave,
+.mars-dock[data-mood="groove"] .mars-face-wave,
+.mars-dock[data-mood="thinking"] .mars-face-wave { display: inline; }
+.mars-dock[data-mood="alert"] .mars-face-alert { display: inline; }
+.mars-dock[data-mood="verified"] .mars-face-ok { display: inline; }
+
+.mars-arm-thumb { display: none; }
+.mars-dock[data-mood="verified"] .mars-arm-l { display: none; }
+.mars-dock[data-mood="verified"] .mars-arm-thumb { display: inline; }
+
+@keyframes marsIdleFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3.5px); } }
+@keyframes marsBeatGroove {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  28% { transform: translateY(3px) rotate(-2.4deg); }
+  72% { transform: translateY(3px) rotate(2.4deg); }
+}
+@keyframes marsAlertShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2.5px); }
+  75% { transform: translateX(2.5px); }
+}
+.mars-body-anim { transform-origin: 90px 92px; animation: marsIdleFloat 2.8s ease-in-out infinite; }
+.mars-dock[data-mood="groove"] .mars-body-anim { animation: marsBeatGroove var(--mars-beat) ease-in-out infinite; }
+.mars-dock[data-mood="alert"] .mars-body-anim { animation: marsAlertShake 0.42s ease-in-out infinite; }
+.mars-dock[data-mood="verified"] .mars-body-anim { animation: marsIdleFloat 1.5s ease-in-out infinite; }
+body.lite-mode .mars-body-anim { animation: none !important; }
+
+/* Speech Bubble Coach */
+.mars-bubble {
+  pointer-events: auto;
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  width: 248px;
+  max-width: min(260px, 50vw);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(24, 26, 32, 0.95);
+  border: 1px solid rgba(125, 211, 252, 0.36);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(10px);
+}
+.mars-bubble.open { display: flex; }
+.mars-dock[data-mood="alert"] .mars-bubble { border-color: rgba(245, 158, 11, 0.56); }
+.mars-dock[data-mood="verified"] .mars-bubble { border-color: rgba(52, 211, 153, 0.56); }
+.mars-bubble-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9.5px;
+  font-family: var(--font-mono);
+  color: #93c5fd;
+  font-weight: 700;
+}
+.mars-name { display: inline-flex; align-items: center; gap: 5px; }
+.mars-dot { width: 6px; height: 6px; border-radius: 50%; background: #60a5fa; display: inline-block; }
+.mars-dock[data-mood="alert"] .mars-dot { background: #f59e0b; }
+.mars-dock[data-mood="verified"] .mars-dot { background: #34d399; }
+.mars-x {
+  background: none; border: 0; color: var(--tx-3); font-size: 13px; line-height: 1;
+  cursor: pointer; padding: 0 2px;
+}
+.mars-x:hover { color: #fff; }
+.mars-bubble-msg { font-size: 11px; line-height: 1.45; color: #e2e8f0; }
+.mars-bubble-acts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 .nl-chips { display: flex; flex-wrap: wrap; gap: 3px; padding: 0 10px 8px; }
 
 /* Modals & Toast */

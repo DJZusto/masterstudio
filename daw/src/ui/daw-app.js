@@ -2278,6 +2278,16 @@
   }
 
   function downloadBlob(blob, filename) {
+    if (window.KRONIX_DESKTOP && typeof window.KRONIX_DESKTOP.saveBlob === 'function') {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const res = String(reader.result || '');
+        const b64 = res.includes(',') ? res.split(',')[1] : res;
+        window.KRONIX_DESKTOP.saveBlob(filename, b64);
+      };
+      reader.readAsDataURL(blob);
+      return;
+    }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url; a.download = filename;
