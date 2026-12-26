@@ -1,0 +1,222 @@
+{
+  "schema": 1,
+  "channel": "stable",
+  "appVersion": "1.0.1",
+  "webVersion": 19,
+  "releasedAt": "2026-12-26T19:57:59+09:00",
+  "notes": "인앱 1MB 경량 자동 업데이트 엔진 추가 · 진단 카드 적용/건너뛰기 즉시 반영",
+  "minNativeVersion": "1.0.0",
+  "baseUrl": "https://masterstudio.work/daw/",
+  "files": [
+    {
+      "path": "index.html",
+      "sha256": "3ca8c30b3b9544584896e0906b2381923e93394274cf5533e87bebabb36092ea",
+      "bytes": 68802
+    },
+    {
+      "path": "manifest.webmanifest",
+      "sha256": "3f2f6fa8bb1fbaca566cad50df21ba6cfbec4bd035d948d62b3f8bfa71f5343f",
+      "bytes": 325
+    },
+    {
+      "path": "src/ai/ai-engine-v2.js",
+      "sha256": "ae5b91e59c67f8b6427f9723c28b51f3a7a072fd2b97376c0c7712bc10a70a57",
+      "bytes": 36287
+    },
+    {
+      "path": "src/ai/inference-engine.js",
+      "sha256": "e9b406c68868191fd111d694e780f643121f1e6a7d25115147fa3c727b514122",
+      "bytes": 35378
+    },
+    {
+      "path": "src/audio/dsp-engine.js",
+      "sha256": "77aa78ba50a4879ed5787ca69d34b75135102c9d2c165e9ad85aa74cbb8aa733",
+      "bytes": 77476
+    },
+    {
+      "path": "src/audio/input-recorder.js",
+      "sha256": "ebe0c7d58a822041390388d023b74a98ad3c7f15a3ab281d71875a0371d3c9f6",
+      "bytes": 11988
+    },
+    {
+      "path": "src/audio/instruments.js",
+      "sha256": "fbc120c79b50c727e83eba300c9c4faf437d6eefcfb9e9ccb8cd02c5fbbb03cf",
+      "bytes": 30721
+    },
+    {
+      "path": "src/audio/metrics-core.js",
+      "sha256": "1fdc1e02e8f0941f5056057142da47e0d51e9c1d998ef3fa6d6b038a2eeed1b2",
+      "bytes": 27199
+    },
+    {
+      "path": "src/audio/pitch-lyric-engine.js",
+      "sha256": "753ab043500f5c29339ccf9848f6d70a0064ee257b290e657ce606f1196c7a1b",
+      "bytes": 18715
+    },
+    {
+      "path": "src/audio/studio-ir-engine.js",
+      "sha256": "66343a43e5997412c64d56f4bb47a8cb0c3af8e1b1851a5bb9e6008c1ae24cf4",
+      "bytes": 10638
+    },
+    {
+      "path": "src/ui/daw-ai-v2-ui.js",
+      "sha256": "c875c1d747c530ab48f8a7c47a0009b093f66a553ff8845aebd9baee5ada7f71",
+      "bytes": 18239
+    },
+    {
+      "path": "src/ui/daw-app.js",
+      "sha256": "e7c2b04e248d22bbd14a287b2a3999efb2305ebfd769ab07ce71fcde8602f34a",
+      "bytes": 131910
+    },
+    {
+      "path": "src/ui/daw-mars-pet.js",
+      "sha256": "4c65a0f3ea1ba1b2727389b8be71389804b7c6c46f6106931e9fa66ceac24f61",
+      "bytes": 18915
+    },
+    {
+      "path": "src/ui/daw-micro-edit.js",
+      "sha256": "6ca86ce1ec0b4de41873728b8fc162f144a8a66700f801b2f1585cb4a049b2c7",
+      "bytes": 58132
+    },
+    {
+      "path": "src/ui/daw-pro-modules.js",
+      "sha256": "e47242acac5b5a080fa4dba9b19c2d0a627e6f4738207d368669b82c1190e7e5",
+      "bytes": 41793
+    },
+    {
+      "path": "src/ui/daw-shortcuts.js",
+      "sha256": "6f0787e4d5a80ea21c458c79c429b3c3611703581175dfb2999c829d6abd585b",
+      "bytes": 38898
+    },
+    {
+      "path": "src/ui/daw.css",
+      "sha256": "187365b7983110516081b3d4fceddb0411067bea102871f169f21967000d2dbd",
+      "bytes": 70871
+    },
+    {
+      "path": "knowledge/01_base_domains/01_gain_staging.json",
+      "sha256": "137f5516abb6b2a142dd94519cea8279606305796c3f9cc78c7b87f56bde05d6",
+      "bytes": 2678
+    },
+    {
+      "path": "knowledge/01_base_domains/02_six_band_balance.json",
+      "sha256": "0ad642b22d7625defdf41b9d077f511de31465d6eb9b876100c17f4e7060873f",
+      "bytes": 2981
+    },
+    {
+      "path": "knowledge/01_base_domains/03_eq_masking.json",
+      "sha256": "c139d14937df52b2c4add7e08ac7a929f02dd9ebc5840e834a848e2e0c391d13",
+      "bytes": 2022
+    },
+    {
+      "path": "knowledge/01_base_domains/04_compressors_topology.json",
+      "sha256": "bb44172690768e57dd0cc18ee09c411c9c84d0fbe5fcc0547a556ff8bc279871",
+      "bytes": 2155
+    },
+    {
+      "path": "knowledge/01_base_domains/05_multiband_dynamic_eq.json",
+      "sha256": "1e9c77a3a6ba06b6faa9e1e4c8053393d831518e6ad60c06e9d61260b7f74fd3",
+      "bytes": 1418
+    },
+    {
+      "path": "knowledge/01_base_domains/06_phase_mono_compat.json",
+      "sha256": "6563a63dcf92b1efa18417aa568366a3a5009f92d79d3abdb4d7dfc91cd8d766",
+      "bytes": 2017
+    },
+    {
+      "path": "knowledge/01_base_domains/07_panning_immersive.json",
+      "sha256": "9eb0333554532bdcc391bbd4de1ebdc652ddd52887b0eeb431284b66e44a69c6",
+      "bytes": 1961
+    },
+    {
+      "path": "knowledge/01_base_domains/08_reverb_delay_bpm.json",
+      "sha256": "47f0548b3e11bbf3aa2856f9330d3a688c7e681d095be80262bc35ae1dd5df51",
+      "bytes": 1325
+    },
+    {
+      "path": "knowledge/01_base_domains/09_harmonics_saturation.json",
+      "sha256": "80edf5ee8694061a3aed81472e6ebd1ac542e9190b101cdb87eb9730e0c439ff",
+      "bytes": 1394
+    },
+    {
+      "path": "knowledge/01_base_domains/10_vocal_deesser.json",
+      "sha256": "55f0a87b1f5ac2d0880719f5124a14a5ddad595f10c824a5571968cdf608d0fb",
+      "bytes": 1372
+    },
+    {
+      "path": "knowledge/01_base_domains/11_drums_bass_foundation.json",
+      "sha256": "f2338c829e03780ea5b36fc2ae63f6afcf06051f54475d647060996b921d1426",
+      "bytes": 1466
+    },
+    {
+      "path": "knowledge/01_base_domains/12_source_restoration.json",
+      "sha256": "83dfff05507fa1569d8d22415ed211b7ffab434243d166906921687820378493",
+      "bytes": 2039
+    },
+    {
+      "path": "knowledge/01_base_domains/13_automation_dynamics.json",
+      "sha256": "c797a9588fdd0e62491309fb9f730ba4b1c5def0cb9b177cf117086a11475d4a",
+      "bytes": 1159
+    },
+    {
+      "path": "knowledge/01_base_domains/14_mixbus_aux_routing.json",
+      "sha256": "cebed6b596bec648cfda75424f616714be862837bd9ffb223f889c6126e99538",
+      "bytes": 1330
+    },
+    {
+      "path": "knowledge/01_base_domains/15_genre_master_targets.json",
+      "sha256": "cb94fcc22b85f5d98104c5edf69ef5d189fc333289a59723d5deb928b2c4f4cf",
+      "bytes": 1408
+    },
+    {
+      "path": "knowledge/01_base_domains/16_ai_audio_restoration.json",
+      "sha256": "1f04a22514219fb26efdfce35ba95bc1a874f4583a6539cc2ca8c27d68096f22",
+      "bytes": 2450
+    },
+    {
+      "path": "knowledge/01_base_domains/17_mastering_platforms.json",
+      "sha256": "ae5f241e062b73e7f0b3ab2e8239f62000a240fbfa93297fecd3a1465a1bdc88",
+      "bytes": 2134
+    },
+    {
+      "path": "knowledge/02_ms_signature/ai_audio_rescue.json",
+      "sha256": "d5fd5a171287217fd1597d5dfe1b47513acd5f48256e35889a163ef454c9a875",
+      "bytes": 479
+    },
+    {
+      "path": "knowledge/02_ms_signature/ear_fatigue_guardrails.json",
+      "sha256": "eaa68136ba9b50b8416a2bb76105f3a6c5cdb5ef82812dca808eb4f897695139",
+      "bytes": 368
+    },
+    {
+      "path": "knowledge/02_ms_signature/lufs_ab_policy.json",
+      "sha256": "bd19f9addc2b718180ac9eb30e2e830bd10bac26b9fe6f738ec3b4f36f68203a",
+      "bytes": 306
+    },
+    {
+      "path": "knowledge/02_ms_signature/ms_philosophy.json",
+      "sha256": "fcf90ce60764741613063bcde7ef26daada33b30eaaccba74bc064cc30265d5b",
+      "bytes": 943
+    },
+    {
+      "path": "knowledge/02_ms_signature/user_taste_memory.json",
+      "sha256": "02a229ea96bd37ceb9e299f73432d06a4e9a91292ffeda85ea598ae4900536ff",
+      "bytes": 530
+    },
+    {
+      "path": "knowledge/03_master_profiles/master_profiles_30.json",
+      "sha256": "b0f2b515509105aa07d58ef96528a3589f2ba5fd9bd368ac1865c8c0e7ab2c7e",
+      "bytes": 14710
+    },
+    {
+      "path": "knowledge/04_quick_actions/quick_actions_60.json",
+      "sha256": "077585508e7dd8b01fe714e7a6eb23d053fa428904ee821d290f39b459329c28",
+      "bytes": 22624
+    },
+    {
+      "path": "knowledge/knowledge-bundle.js",
+      "sha256": "a3b791f59a252e734e1bcaaab661fe068a337ec49413890f88a9434f09e46926",
+      "bytes": 53855
+    }
+  ]
+}
