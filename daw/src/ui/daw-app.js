@@ -1926,6 +1926,129 @@
     }
   }
 
+  function renderMixReport(body, rep) {
+    const data=rep.mixReport, en=ui.lang==='en';
+    const tr=(ko,english)=>en?english:ko;
+    const title=tr('AI 믹싱 리포트','AI Mix Report');
+    const modal=$('reportModal');
+    modal.querySelector('.modal-hdr strong').textContent=title;
+    modal.setAttribute('aria-label',title);
+    const stale=data.signature!==window.MS_AI_V2.mixSignature(engine);
+    const state=stale?tr('분석 이후 편집됨','Edited since analysis'):data.rolledBack?tr('자동 원복','Rolled back'):
+      rep.preservedOriginal?tr('원음 유지','Original retained'):rep.verified?tr('출력 안전 확인','Output safe'):tr('확인 필요','Review');
+    const num=x=>Number.isFinite(x)?x.toFixed(2):'—';
+    const time=x=>formatTime(x).split('.')[0];
+    const score=(label,a,b,unit)=>`<div><span>${label}</span><strong>${b} <small>${unit}</small></strong><span>${tr('이전','Before')} ${a}</span></div>`;
+    const before=rep.before,after=rep.after;
+    const label={INTRO:tr('인트로','Intro'),VERSE:tr('벌스','Verse'),CHORUS:tr('후렴','Chorus'),OUTRO:tr('아웃트로','Outro'),FULL:tr('전체','Full song')};
+    const instruments={keys:tr('건반','Keys'),synth:tr('신스','Synth'),guitar:tr('기타','Guitar'),
+      drums:tr('드럼','Drums'),lead:tr('리드','Lead')};
+    const why={bed:tr('보컬과 반주','Vocal / backing instruments'),bass:tr('드럼 저역과 베이스','Low drums / bass'),backing:tr('메인과 백킹 보컬','Lead / backing vocals')};
+    const view=document.createElement('div');
+    view.className=data.tracks.length>3?'mixlog ml-multi':'mixlog';
+
+    view.innerHTML=`
+      <div class="ml-meta"><span>${time(data.duration)} · ${data.count} ${tr('트랙','tracks')} · ${tr('목표','Target')} ${data.target} LUFS</span>
+      <b class="${stale||!rep.verified?'ml-warn':''}">${state}</b></div>
+      <div class="ml-scores">
+        ${score(tr('통합 음량','Integrated'),num(before.lufs),num(after.lufs),'LUFS')}
+        ${score('True Peak',num(before.tp),num(after.tp),'dBTP')}
+        ${score(tr('타격감','Punch'),num(before.punch),num(after.punch),'dB')}
+        ${score(tr('클리핑','Clipped samples'),before.clip,after.clip,'')}
+      </div>
+      <div class="ml-heading"><b>${tr('구간별 다이내믹 EQ','Dynamic EQ by section')}</b><span>${tr('추정 구간 · 최대 감쇄량','Estimated sections · peak reduction')}</span></div>
+      <div class="ml-timeline"></div>
+      <div class="ml-rows"></div>
+      <div class="ml-hint"></div>
+      <div class="ml-actions"></div>`;
+    const rail=view.querySelector('.ml-timeline'), rows=view.querySelector('.ml-rows');
+    const hint=view.querySelector('.ml-hint');
+    function jump(at) {
+      if(stale)return;
+      engine.seek(Math.max(0,Math.min(engine.duration,at)));
+      modal.classList.remove('open');
+      $('btnReport').focus();
+    }
+    let chosen=0;
+    const strength=i=>Math.max(0,...data.tracks.map(t=>t.segments[i].peak));
+    function select(index) {
+      chosen=index;
+      const section=data.sections[index];
+      Array.from(rail.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
+      rows.replaceChildren();
+      if(!section || !data.tracks.length){
+        hint.textContent=data.rolledBack?tr('보정이 취소되어 적용된 변경이 없어요.','The mix was rolled back.'):
+          tr('이번 믹스에 적용된 자동 대역 감쇄가 없어요.','No adaptive EQ was applied in this mix.');
+        return;
+      }
+      for(const track of data.tracks){
+        const seg=track.segments[index];
+        const row=document.createElement('button');
+        row.type='button';row.className='ml-track';
+        row.disabled=stale||seg.peak<0.01;
+        const reason=track.kind==='instrument'
+          ? instruments[track.keyRole]+' / '+instruments[track.role] : why[track.kind];
+        row.innerHTML=`<span><b></b><small>${reason}</small></span>
+          <span>${seg.peak ? seg.freq+" Hz" : "—"}</span>
+          <span class="ml-meter"><i style="width:${Math.min(100,seg.peak/1.6*100)}%"></i></span>
+          <span>${seg.peak?'−'+num(seg.peak):'0.00'} dB</span>
+          <span>${seg.peak?'↗ '+formatTime(seg.at):'—'}</span>`;
+        row.querySelector('b').setAttribute('translate','no');
+        row.querySelector('b').textContent=(track.band ? 'EQ '+track.band+' · ' : '')+track.name;
+        row.onclick=()=>jump(seg.at);
+        rows.append(row);
+      }
+      hint.textContent=time(section.start)+' – '+time(section.end)+' · '+(stale?
+        tr('편집 전 기록이에요. 다시 분석하면 이동할 수 있어요.','Previous mix. Run again to enable seeking.'):
+        tr('트랙을 누르면 가장 크게 감쇄한 시점으로 이동해요.','Select a track to seek to its strongest cut.'));
+    }
+    data.sections.forEach((s,i)=>{
+      const b=document.createElement('button');
+      b.type='button';
+      b.innerHTML=`<span>${label[s.label]||s.label}</span><i style="--level:${Math.min(100,strength(i)/1.6*100)}%"></i><small>${time(s.start)}</small>`;
+      b.onclick=()=>select(i);
+      if(strength(i)>strength(chosen))chosen=i;
+      rail.append(b);
+    });
+    select(chosen);
+    const actions=view.querySelector('.ml-actions');
+    const details=document.createElement('details');
+    const summary=document.createElement('summary');
+    summary.textContent=tr('단계별 수치와 상세 진단','Mix passes and detailed diagnostics');
+    details.append(summary,...Array.from(body.children));
+    view.append(details);
+    for(const [id,text] of [['btnReportAbToggle',tr('동일 음량 A/B','Level-matched A/B')],['btnReportRevertPre',tr('원본 복구','Restore original')],['btnSaveReportCard',tr('카드 저장','Save card')]]){
+      const button=details.querySelector('#'+id);
+      if(!button)continue;
+      button.textContent=text;
+      if(stale && id!=='btnReportAbToggle')button.disabled=true;
+      actions.append(button);
+    }
+    // The pass table belongs to the report itself, including keyboard entry.
+    const names=en?['Original','Source repair','Tonal balance','Output']:['원본','트랙 보정','음색 조정','최종 출력'];
+    const table=document.createElement('div');
+    table.className='ml-diagnostics';
+    const sa=rep.fullSongAuditAfter;
+    table.innerHTML=`<table><thead><tr><th>${tr('단계','Pass')}</th><th>LUFS</th><th>dBTP</th><th>Punch</th><th>${tr('저역 상관','Low phase')}</th><th>Clip</th></tr></thead>
+      <tbody>${rep.passes.map((p,i)=>`<tr><th>${i===rep.passes.length-1?names[3]:names[i]} ${p.rolledBack?tr('원복','reverted'):''}</th><td>${num(p.lufs)}</td><td>${num(p.tp)}</td><td>${num(p.punch)}</td><td>${p.lowPhase??'—'}</td><td>${p.clip??'—'}</td></tr>`).join('')}</tbody></table>
+      <p>${rep.verificationScope==='full_song_printMix'?tr('원본과 최종 출력은 전곡, 중간 단계는 대표 구간 측정값이에요.','Original and output use the full song. Intermediate passes use excerpts.'):tr('대표 구간 측정값이에요.','Measured on excerpts.')}</p>
+      ${sa?`<p>LRA ${num(sa.lra_lu)} LU · Crest ${num(sa.crest_factor_db)} dB · ${tr('피크 위치','Peak at')} ${formatTime(sa.truePeakSec||0)} · ${rep.elapsedSec} s</p>`:''}`;
+    details.insertBefore(table,summary.nextSibling);
+    if(en) {
+      // Localized equivalents of the legacy diagnostic cards.
+      const diag=rep.matchedComparison;
+      if(diag){
+        const p=document.createElement('p');
+        p.textContent='Maximum tone shift '+num(diag.maxToneShiftDb)+' dB · Punch change '+num(diag.transientPunchDeltaDb)+' dB';
+        table.append(p);
+      }
+      for (const el of details.querySelectorAll('.studio-card')) el.remove();
+    }
+    body.replaceChildren(view);
+    body.scrollTop=0;
+    if(rail.children[chosen])rail.scrollLeft=Math.max(0,rail.children[chosen].offsetLeft-rail.clientWidth/2);
+  }
+
   function openReportModal() {
     const body = $('reportModalBody');
     const m = ai.lastTelemetry || ai.extractTelemetry();
@@ -2030,6 +2153,9 @@
       };
     }
     $('reportModal').classList.add('open');
+    $('reportModal').classList.toggle('has-mixlog',!!rep?.mixReport);
+    if(rep?.mixReport) renderMixReport(body,rep);
+    else $('reportModal').querySelector('.modal-hdr strong').textContent=ui.lang==='en'?'MASTER STUDIO · Output report':'MASTER STUDIO · 출력 리포트';
   }
 
   // =========================================================================

@@ -96,6 +96,27 @@
     return { b0: b0 / a0, b1: b1 / a0, b2: b2 / a0, a1: a1 / a0, a2: a2 / a0 };
   }
 
+  // Keep feedback in double precision, rounding only at each former Float32 buffer boundary.
+  function meterFilter({ b0, b1, b2, a1, a2 }) {
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    return (input, start, count, out) => {
+      let u = x1, v = x2, w = y1, z = y2;
+      for (let i = 0; i < count; i++) {
+        const x = input[start + i];
+        const y = b0 * x + b1 * u + b2 * v - a1 * w - a2 * z;
+        out[i] = y;
+        v = u; u = x; z = w; w = y;
+      }
+      x1 = u; x2 = v; y1 = w; y2 = z;
+    };
+  }
+
+  function weightedChannel(input, k1, k2) {
+    const out = applyBiquad(input, k1);
+    meterFilter(k2)(out, 0, input.length, out);
+    return out;
+  }
+
   function applyBiquad(input, c) {
     const out = new Float32Array(input.length);
     let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
@@ -277,7 +298,7 @@
   // -------------------------------------------------------------------------
   // 4. Full Stereo Buffer Analysis (Ear Telemetry JSON)
   // -------------------------------------------------------------------------
-  function analyzeStereoBuffer(L, R, sr) {
+  function analyzeStereoBuffer(L, R, sr, measuredPeak) {
     const sampleRate = sr || 48000;
     const n = L.length;
     let sumL = 0, sumR = 0, sqL = 0, sqR = 0, cross = 0;
@@ -309,21 +330,28 @@
     const monoLossDb = toDb(rmsMono / Math.max(EPS, rmsStereo));
 
     const lp120 = designRBJ('lowpass', 120, sampleRate, 0.7071);
-    const lowL = applyBiquad(L, lp120);
-    const lowR = applyBiquad(R, lp120);
+    const lowL = meterFilter(lp120);
+    const lowR = meterFilter(lp120);
     let lSqL = 0, lSqR = 0, lCross = 0;
-    for (let i = 0; i < n; i++) {
-      lSqL += lowL[i] * lowL[i];
-      lSqR += lowR[i] * lowR[i];
-      lCross += lowL[i] * lowR[i];
+    const tmpL = new Float32Array(Math.min(n, 4096)), tmpR = new Float32Array(tmpL.length);
+    for (let start = 0; start < n; start += tmpL.length) {
+      const count = Math.min(tmpL.length, n - start);
+      lowL(L, start, count, tmpL);
+      lowR(R, start, count, tmpR);
+      for (let i = 0; i < count; i++) {
+        const a = tmpL[i], b = tmpR[i];
+        lSqL += a * a;
+        lSqR += b * b;
+        lCross += a * b;
+      }
     }
     const lowPhaseCorr = lCross / Math.max(EPS, Math.sqrt(lSqL * lSqR));
     const lowEndRmsDbfs = toDb(Math.sqrt((lSqL + lSqR) / Math.max(1, 2 * n)));
 
     const k1 = designKWeightStage1(sampleRate);
     const k2 = designKWeightStage2(sampleRate);
-    const kL = applyBiquad(applyBiquad(L, k1), k2);
-    const kR = applyBiquad(applyBiquad(R, k1), k2);
+    const kL = weightedChannel(L, k1, k2);
+    const kR = weightedChannel(R, k1, k2);
 
     const block400 = Math.round(sampleRate * 0.4);
     const hop100 = Math.round(sampleRate * 0.1);
@@ -361,11 +389,14 @@
     const block3s = Math.round(sampleRate * 3.0);
     const stLufs = [];
     if (n >= block3s) {
+      // Reuse the overlap of consecutive 3-second loudness windows.
+      let eL=0,eR=0;
       for (let start = 0; start + block3s <= n; start += hop100) {
-        let eL = 0, eR = 0;
-        for (let i = start; i < start + block3s; i++) {
-          eL += kL[i] * kL[i];
-          eR += kR[i] * kR[i];
+        if(start) for(let i=start-hop100;i<start;i++){
+          eL-=kL[i]*kL[i]; eR-=kR[i]*kR[i];
+        }
+        for(let i=start ? start+block3s-hop100 : 0;i<start+block3s;i++){
+          eL+=kL[i]*kL[i]; eR+=kR[i]*kR[i];
         }
         const z = (eL + eR) / block3s;
         const lu = -0.691 + 10 * Math.log10(Math.max(EPS, z));
@@ -390,7 +421,7 @@
       }
     }
 
-    const tpLin = Math.max(measureTruePeakLinear(L), measureTruePeakLinear(R));
+    const tpLin = Number.isFinite(measuredPeak) ? measuredPeak : Math.max(measureTruePeakLinear(L), measureTruePeakLinear(R));
     const truePeakDbtp = toDb(tpLin);
     const samplePeakDbfs = toDb(samplePeak);
     const crestFactorDb = samplePeakDbfs - toDb(rmsStereo);
@@ -922,17 +953,20 @@
 
     // Low-end (<120Hz) global & windowed (500ms) phase dip scan
     const lp120 = designRBJ('lowpass', 120, sampleRate, 0.7071);
-    const lowL = applyBiquad(L, lp120);
-    const lowR = applyBiquad(rCh, lp120);
+    const lowL = meterFilter(lp120);
+    const lowR = meterFilter(lp120);
     let lSqL = 0, lSqR = 0, lCross = 0;
     const pWin = Math.max(256, Math.round(sampleRate * 0.5));
+    const tmpL = new Float32Array(pWin), tmpR = new Float32Array(pWin);
     let worstLowPhase = 1.0, worstLowPhaseSec = 0;
     const lowPhaseDips = [];
     for (let s0 = 0; s0 < n; s0 += pWin) {
       const s1 = Math.min(n, s0 + pWin);
       let wL = 0, wR = 0, wC = 0;
-      for (let i = s0; i < s1; i++) {
-        const a = lowL[i], b = lowR[i];
+      lowL(L, s0, s1 - s0, tmpL);
+      lowR(rCh, s0, s1 - s0, tmpR);
+      for (let i = 0; i < s1 - s0; i++) {
+        const a = tmpL[i], b = tmpR[i];
         wL += a * a; wR += b * b; wC += a * b;
       }
       lSqL += wL; lSqR += wR; lCross += wC;
@@ -957,8 +991,8 @@
     // Full-song ITU-R BS.1770-4 Integrated LUFS + Max Momentary/Short-Term timestamps + LRA
     const k1 = designKWeightStage1(sampleRate);
     const k2 = designKWeightStage2(sampleRate);
-    const kL = applyBiquad(applyBiquad(L, k1), k2);
-    const kR = applyBiquad(applyBiquad(rCh, k1), k2);
+    const left1 = meterFilter(k1), left2 = meterFilter(k2);
+    const right1 = meterFilter(k1), right2 = meterFilter(k2);
 
     const block100 = Math.max(1, Math.round(sampleRate * 0.1));
     const n100 = Math.floor(n / block100);
@@ -966,7 +1000,14 @@
     for (let b = 0; b < n100; b++) {
       const s0 = b * block100;
       let sum = 0;
-      for (let i = s0; i < s0 + block100; i++) sum += kL[i] * kL[i] + kR[i] * kR[i];
+      left1(L, s0, block100, tmpL);
+      right1(rCh, s0, block100, tmpR);
+      left2(tmpL, 0, block100, tmpL);
+      right2(tmpR, 0, block100, tmpR);
+      for (let i = 0; i < block100; i++) {
+        const l = tmpL[i], r = tmpR[i];
+        sum += l * l + r * r;
+      }
       e100[b] = sum / block100;
     }
 
@@ -1226,6 +1267,7 @@
   }
 
   root.MS_METRICS_CORE = {
+    fftInPlace,
     SEVEN_BANDS,
     designKWeightStage1,
     designKWeightStage2,

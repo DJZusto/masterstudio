@@ -16240,7 +16240,7 @@ body[data-pg="master"] .ms-daw-strip:not([hidden]){display:flex}
 <div id="appView">
 <header class="top">
  <div class="pwr"><button type="button" class="rocker" id="pwr" aria-pressed="true" aria-label="메인 전원 끄기" title="메인 전원"><span>I</span><span>O</span></button><span class="pwtag" aria-hidden="true">POWER</span></div>
- <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.5.3</span>
+ <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.6.0</span>
  <nav class="vtabs" aria-label="작업 화면"><a href="#intro" data-v="intro">소개</a><a href="./daw/" data-v="daw" title="MASTER STUDIO DAW"><span class="daw-prefix">MASTER STUDIO&nbsp;</span>DAW<span class="beta-tag">AI</span></a><a href="#quick" data-v="quick" aria-current="page">퀵 마스터</a><a href="#master" data-v="master">프로 마스터링</a><a href="./lab/" data-v="lab" title="RESTORATION LAB · 음원 복원 연구실 (BETA)">음원 복원<span class="beta-tag">BETA</span></a><a href="#stems" data-v="stems">MIXBOX</a><a href="#tools" data-v="tools">오디오 도구</a><a href="#analyze" data-v="analyze">곡 분석</a><a href="#lyric" data-v="lyric">리릭비디오</a></nav>
  <div class="file" id="fileBox" hidden><b id="fname"></b><span id="finfo"></span><button type="button" class="fdel" id="fDel" aria-label="지금 곡 지우기" title="지금 곡 지우기">✕</button><span class="fdelq" id="fDelQ" hidden role="alertdialog" aria-label="곡 지우기 확인"><span>이 곡을 지울까요? 버전과 설정도 함께 사라져요.</span><button type="button" class="fdy" id="fDelY">지우기</button><button type="button" class="fdn" id="fDelN">취소</button></span></div>
  <div class="sp"></div>
@@ -16754,7 +16754,7 @@ body[data-pg="master"] .ms-daw-strip:not([hidden]){display:flex}
 <div id="studioHome">
  <button slot="support" type="button" id="introSupBtn" hidden>후원하기</button>
  <span slot="credits" id="introSupCredits"></span>
- <span slot="ver" class="i8-ver" translate="no">v8.5.3</span>
+ <span slot="ver" class="i8-ver" translate="no">v8.6.0</span>
 </div>
 <template id="studioHomeContent"><style>:host{--gold:#f1cf98;--line:#d8e3f52b;--ivory:#f6f7fa;--dim:#bdc6d1;scroll-behavior:smooth;scroll-padding-top:78px}
 *{box-sizing:border-box}
@@ -18458,7 +18458,7 @@ window.addEventListener('load',route)
  <div class="devfoot"><span>MODEL MV-1 · SERIAL Nº 0401</span><span>CINEVA · VISUAL LYRIC ENGINE</span></div>
 </div>
 
-<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.5.3</span></footer>
+<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.6.0</span></footer>
 </div>
 <div id="helpView" hidden>
  <header class="top">
@@ -44039,6 +44039,56 @@ albumTone:'Aligns each track’s tonal balance toward the album average so the r
 })();
 
 
+function studioRelease860(en){
+ return {id:'release-860',kind:'update',created:'2026-12-27T14:47:00Z',
+ title:en?'v8.6.0 · MASTER STUDIO DAW V24 and Restoration Lab':'v8.6.0 · MASTER STUDIO DAW V24와 음원 복원실 업데이트',
+ body:en?`01 · Find the exact edit
+Load your tracks, run the three-pass AI mix and open View mix report. Select an estimated section, then a track to jump to the strongest cut. Check the frequency, reduction and time alongside loudness, true peak and clipped samples.
+
+02 · Make room for instruments
+The mix checks simultaneous overlap between vocals and accompaniment, drums and bass, and instruments such as keys, guitar and synth. Dynamic EQ can adjust up to two bands per affected track. It eases off as the center frequency changes. Existing manual sidechains take priority.
+
+03 · Check the whole song
+When only the final peak settings change, the DAW can reuse the same stereo mix for the next check. It still checks the complete output. WAV export renders the full mix separately.
+
+04 · Move between rooms
+We improved long-track transfers and playback, added checks for invalid samples during precision restoration and reduced unnecessary copies when no repair is needed. You can send the result to Quick or Pro Mastering.
+
+See the pinned notice for features under consideration.`:`01 · 보정한 순간을 찾아 들어보세요
+독립 DAW에 트랙을 불러온 뒤 3단계 AI 믹싱을 실행하고 ‘믹싱 리포트 보기’를 여세요. 추정된 곡 구간을 고르고 트랙을 누르면 가장 크게 보정한 순간으로 이동해요. 주파수와 감쇄량, 적용 시점, 전후 음량과 트루 피크, 클리핑을 확인할 수 있어요.
+
+02 · 악기가 겹치는 구간을 정리해요
+보컬과 반주, 드럼과 베이스에 이어 건반·기타·신스 등 악기 간 겹침도 살펴봐요. 필요할 때 트랙당 최대 두 대역을 조절하고, 구간에 따라 중심 주파수가 바뀌면 보정을 부드럽게 풀었다가 다시 적용해요. 직접 설정한 사이드체인은 우선 유지해요.
+
+03 · 전곡 재검사 시간을 줄였어요
+마지막 피크 설정만 바뀌면 직전의 스테레오 믹스를 재사용해 전곡을 다시 검사해요. WAV로 내보낼 때는 전체 믹스를 별도로 렌더링해요.
+
+04 · 작업실 이동과 음원 복원
+긴 음원의 작업실 간 전달과 재생을 개선했어요. 복원실은 정밀 검사 중 잘못된 샘플 값을 확인하고 복원이 필요 없는 구간의 불필요한 복사를 줄였어요. 결과는 퀵·프로 마스터링으로 이어서 작업할 수 있어요.
+
+앞으로 검토할 기능은 주요 공지에서 확인해 주세요.`}
+}
+function studioNotice860(en){
+ return {id:'notice-860',kind:'notice',created:'2026-12-27T14:47:00Z',
+ title:en?'What’s next · More control over your mix':'주요 공지 · 다음 업데이트에서 검토할 기능',
+ body:en?`Available in v8.6.0
+Use the AI Mix Report to find an adjustment, listen at that point and compare at matched loudness. Refresh the page after saving your work if you still see the older version.
+
+Under consideration
+• Adjust the strength of AI mixing and edit individual sections.
+• See overlapping frequencies on a graph and lock tracks you want to protect.
+• Compare mix versions and test larger multitrack sessions.
+
+These are proposals. Scope and release dates have not been set.`:`지금 사용할 수 있어요
+v8.6.0에서는 AI 믹싱 리포트에서 보정 위치를 찾고 동일 음량으로 비교할 수 있어요. 이전 버전이 보이면 작업을 저장한 다음 새로고침해 주세요.
+
+앞으로 검토할 기능
+• AI 믹싱 강도 조절과 구간별 직접 편집
+• 충돌 주파수 그래프와 트랙별 AI 보정 잠금
+• 여러 믹싱 결과 비교와 대규모 멀티트랙 성능 검증
+
+위 기능은 검토 단계예요. 적용 범위와 출시 일정은 아직 정해지지 않았어요.`}
+}
 function studioRelease853(en){
  return {id:'release-853',kind:'update',created:'2026-12-24T04:55:00Z',
  title:en?'v8.5.3 · Restoration Lab V1.0 Hybrid Neural-DSP Engine & 24-bit FLAC':'v8.5.3 · 음원 복원실(RL-05 MK II) V1.0 하이브리드 복원 엔진 · 24-bit FLAC 업데이트',
@@ -44927,15 +44977,21 @@ footer a:hover{color:var(--bd-gold-hi)}
    if(targetIndex>=0)listBox?.querySelector('details[open]')?.scrollIntoView({block:'start'})
    pending=null
   };
-  const release=studioRelease853(en)
+  const release=studioRelease860(en),notice=studioNotice860(en)
   const load=async()=>{
-   if(!offset&&pending===release.id){
-    allRows=[release];box.innerHTML='<div id="newsList"></div>';renderRows()
+   if(!offset && window.BOARD_AI11 && (pending===release.id||pending===notice.id)){
+    const target=pending
+    allRows=[release,notice];box.innerHTML='<div id="newsList"></div>';renderRows()
+    pending=target
    }
    const result=await api('list',{offset});
    if(!box.isConnected)return
-   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v8\.(?:[34]|5(?:\.[123])?)(?:\s|$)/i.test(row.title)))
-   if(!offset)allRows.unshift(release,studioRelease852(en),studioRelease851(en),studioRelease85(en),studioRelease84(en),studioRelease83(en))
+   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&row.id!==notice.id&&row.id!==release.id&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v8\.(?:[34]|6\.0|5(?:\.[123])?)(?:\s|$)/i.test(row.title)))
+   if(!offset){
+    const current=q('#newsList details[open] strong')?.textContent
+    if(current===notice.title||current===release.title)pending=current===notice.title?notice.id:release.id
+    allRows.unshift(release,notice,studioRelease853(en),studioRelease852(en),studioRelease851(en),studioRelease85(en),studioRelease84(en),studioRelease83(en))
+   }
    box.innerHTML=`<div class="comm-head" style="margin-bottom:10px"><input type="search" id="boardSearch" aria-label="${t('공개 공지 검색','Search public announcements')}" placeholder="${t('공개 공지·업데이트 검색 (로컬 필터)','Search public news (local filter)')}" value="${esc(query)}" style="flex:1;max-width:340px"></div><div id="newsList"></div>`;
    const sEl=q('#boardSearch');if(sEl)sEl.oninput=()=>{query=sEl.value;renderRows()};
    renderRows();
@@ -45591,7 +45647,7 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
 
 
 ;(()=>{
- const key='ms.news.opened.v853',quiet='ms.news.until'
+ const key='ms.news.opened.v860',quiet='ms.news.until'
  const gOff='ms.guidePop.off',gUntil='ms.guidePop.until',gSeen='ms.guidePop.seen'
  const intro=()=>['','#intro'].includes(location.hash)&&!document.querySelector('#pgIntro').hidden
  async function start(){
@@ -45618,15 +45674,15 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   const newsHtml=`<div id="msNews" role="region" aria-labelledby="msNewsTitle">
    <header><small>MASTER STUDIO　 /　 NEWS</small><button type="button" aria-label="${t('공지 닫기','Close news')}" autofocus></button></header>
    <h2 id="msNewsTitle">${t('공지와 업데이트','News & updates')}</h2>
-   <section><small>v8.5.3　 /　 RL-05 MK II ENGINE V1.0</small>
-    <h3>${t('음원 복원실(RL-05 MK II) V1.0 하이브리드 복원 엔진으로 업그레이드했어요','Restoration Lab (RL-05 MK II) upgraded to V1.0 Hybrid Engine')}</h3>
+   <section><small>v8.6.0　 /　 MASTER STUDIO DAW V24</small>
+    <h3>${t('AI가 어디를 보정했는지 들어보세요','Hear where the mix changed')}</h3>
     <ul>
-     <li>${t('로컬 복소 신경망(cIRM)과 3-스템 분리·보컬 전용 WPE 잔향 제거를 융합해 반주 공간감은 살리고 보컬 잔향·쇳소리만 정밀하게 정리해요 (WebGPU 자동 가속).','Fused local complex neural masks (cIRM) with 3-stem separation and vocal-only WPE dereverb (WebGPU accelerated).')}</li>
-     <li>${t('수중 고역 잡음(Birdies) 억제, 2차 위상 정합 고역 확장(BWE v2), 실곡 포먼트 보호 Lock-In AM 복조기를 추가하고 분석 기반 원클릭 추천 처방을 지원해요.','Added watery HF artifact suppression, phase-locked BWE v2, formant-safe Lock-In AM demodulation, and auto-recommended presets.')}</li>
-     <li>${t('24-bit 무손실 FLAC·스템 WAV 저장과 퀵·프로 마스터링 무손실 원클릭 연동을 바로 쓸 수 있어요.','Export 24-bit lossless FLAC or stem WAVs, and send straight to Quick/Pro Mastering.')}</li>
+     <li>${t('AI 믹싱 리포트에서 구간과 트랙을 선택하면 보정이 가장 컸던 순간으로 이동해요.','Choose a section and track in the AI Mix Report to jump to the strongest adjustment.')}</li>
+     <li>${t('악기 소리가 겹치면 구간마다 최대 두 대역을 조절해요. 전곡 재검사와 복원실 처리도 개선했어요.','Dynamic EQ adjusts up to two bands per track as instruments overlap. We also improved full-song checks and restoration processing.')}</li>
+     <li>${t('다음 업데이트 후보로 AI 강도 조절과 구간별 직접 편집을 검토하고 있어요.','Under consideration for a future release — AI intensity controls and manual edits by section.')}</li>
     </ul>
    </section><nav></nav>
-   <a href="#board">${t('게시판에서 자세히 보기','Read the full update')}　→</a>
+   <a href="#board">${t('v8.6.0 업데이트 전체 보기','Read the v8.6.0 release notes')}　→</a>
    <footer><label><input type="checkbox" id="msNewsQuiet">${t('오늘은 그만 보기','Hide for today')}</label><button type="button">♡　${t('후원하기','Support')}</button></footer>
   </div>`
 
@@ -45713,7 +45769,7 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   btn.hidden=!support||support.hidden
   btn.onclick=()=>{closeAll();support.click()}
   newsEl.querySelector('header button').onclick=()=>closeOne(newsEl)
-  newsEl.querySelector(':scope > a').onclick=()=>openPost('release-853')
+  newsEl.querySelector(':scope > a').onclick=()=>openPost('release-860')
 
   if(guideEl){
    guideEl.querySelector('.mwg-x').onclick=()=>closeOne(guideEl)
@@ -45756,7 +45812,7 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
    dlg.remove()
   }
   document.body.append(dlg);dlg.showModal()
-  addLinks([{kind:'guide',id:'guide-local',title:t('스마트 가이드 사용법','Using Smart Guide')}])
+  addLinks([{kind:'notice',id:'notice-860',title:t('주요 공지 · 다음 업데이트 후보','What we’re considering next')},{kind:'guide',id:'guide-local',title:t('스마트 가이드 사용법','Using Smart Guide')}])
   window.addEventListener('hashchange',leave)
   try{sessionStorage.setItem(key,'1')}catch{}
   try{

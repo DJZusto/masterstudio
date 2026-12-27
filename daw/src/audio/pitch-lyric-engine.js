@@ -285,33 +285,39 @@
     }
     if (!blocks.length) return [];
 
-    const meanDb = blocks.reduce((s, b) => s + b.db, 0) / blocks.length;
-    const rawLabeled = blocks.map((b, idx) => {
-      let label = 'VERSE';
-      if (idx === 0 && b.db < meanDb - 1.2) label = 'INTRO';
-      else if (idx === blocks.length - 1 && b.db < meanDb - 1.2) label = 'OUTRO';
-      else if (b.db >= meanDb + 0.35 || (blocks.length >= 4 && idx >= Math.floor(blocks.length * 0.5) && idx < blocks.length - 1 && b.db >= meanDb - 0.1)) label = 'CHORUS';
-      const energyNorm = Math.max(0, Math.min(1, (b.db - minDb) / Math.max(1, maxDb - minDb)));
-      return { start: b.start, end: b.end, label, avgDb: b.db, energyNorm: Number(energyNorm.toFixed(2)) };
-    });
-
-    // Merge adjacent identical labels
-    const merged = [];
-    for (const seg of rawLabeled) {
-      const prev = merged[merged.length - 1];
-      if (prev && prev.label === seg.label) {
-        prev.end = seg.end;
-        prev.avgDb = Number(((prev.avgDb + seg.avgDb) / 2).toFixed(2));
-        prev.energyNorm = Math.max(prev.energyNorm, seg.energyNorm);
-      } else {
-        merged.push(Object.assign({}, seg));
-      }
+    // Use the audible median. Long rests must not turn every active block into a chorus.
+    const audible=blocks.map(x=>x.db).filter(x=>x>maxDb-30).sort((a,b)=>a-b);
+    const median=audible[Math.floor(audible.length/2)] ?? maxDb;
+    const merged=[];
+    let high=false;
+    for (let i=0;i<blocks.length;i++){
+      const x=blocks[i];
+      high=x.db>median+(high?0.35:1.2);
+      const label=high?'CHORUS':'VERSE';
+      const prev=merged[merged.length-1];
+      if(prev && prev.label===label){
+        prev.avgDb=(prev.avgDb*(prev.end-prev.start)+x.db*(x.end-x.start))/(x.end-prev.start);
+        prev.end=x.end;
+      } else merged.push({label,start:x.start,end:x.end,avgDb:x.db});
     }
-    // Guarantee at least one CHORUS highlight region for musical section automation
-    if (!merged.some((s) => s.label === 'CHORUS') && merged.length >= 2) {
-      let peakIdx = 0;
-      for (let i = 1; i < merged.length; i++) if (merged[i].avgDb > merged[peakIdx].avgDb) peakIdx = i;
-      merged[peakIdx].label = 'CHORUS';
+    // Absorb isolated two-second jumps, retaining true quiet bookends.
+    for(let i=1;i+1<merged.length;){
+      const a=merged[i-1],x=merged[i],b=merged[i+1];
+      if(x.end-x.start<3 && a.label===b.label){
+        a.avgDb=(a.avgDb*(a.end-a.start)+x.avgDb*(x.end-x.start)+b.avgDb*(b.end-b.start))/(b.end-a.start);
+        a.end=b.end;
+        merged.splice(i,2);
+      } else i++;
+    }
+    if(merged.length===1) merged[0].label='FULL';
+    else {
+      if(merged[0].avgDb<median-3) merged[0].label='INTRO';
+      if(merged.at(-1).avgDb<median-3) merged.at(-1).label='OUTRO';
+    }
+    merged.at(-1).end=dur;
+    for(const x of merged){
+      x.avgDb=+x.avgDb.toFixed(2);
+      x.energyNorm=+Math.max(0,Math.min(1,(x.avgDb-minDb)/Math.max(1,maxDb-minDb))).toFixed(2);
     }
     return merged;
   }

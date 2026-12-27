@@ -10,6 +10,11 @@ import {preservation} from './protect.mjs';
 import {scanMetallicAm, scanMetallicComb} from './metallic.mjs';
 import {scanReverbMetallicTail, scanReverbPreEcho} from './reverb.mjs';
 
+function finiteSamples(samples) {
+  for (let i = 0; i < samples.length; i++) if (!Number.isFinite(samples[i])) return false;
+  return true;
+}
+
 export function makeSnapshot(channels, sampleRate) {
   const analysis = analyzeAudio({ channels, sampleRate });
   if (!analysis.ok) throw Error('Invalid audio snapshot');
@@ -210,7 +215,7 @@ export function auditRestoration(baseSnap, candSnap, opts = {}) {
   if (
     !Array.isArray(candSnap.channels) ||
     candSnap.channels.length !== baseSnap.channels.length ||
-    candSnap.channels.some((c, i) => c.length !== baseSnap.channels[i].length || !c.every(Number.isFinite))
+    candSnap.channels.some((c, i) => c.length !== baseSnap.channels[i].length || !finiteSamples(c))
   ) {
     return { pass: false, issues: ['invalid-buffer'], outsideChanged: -1 };
   }

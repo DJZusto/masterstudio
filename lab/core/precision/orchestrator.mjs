@@ -6,7 +6,7 @@
 //   -> ACCEPT | STEP DOWN | AUTOMATIC BIT-EXACT ROLLBACK
 import {reviewDistortion} from './review.mjs';
 import {REPAIR_REGISTRY} from './processors.mjs';
-import {makeSnapshot, auditRestoration, measureTargetImprovement} from './audit.mjs';
+import {makeSnapshot, auditRestoration, measureTargetImprovement} from './audit.mjs?v=114';
 
 const DEFAULT_LADDER = [1.0, 0.72, 0.5, 0.35, 0.22];
 
@@ -43,11 +43,14 @@ export function runLocalizedRestoration(input, options = {}) {
   } = options;
 
   const sr = input.sampleRate;
-  const origChannels = input.channels.map((c) => c.slice());
-  const baseSnap = makeSnapshot(origChannels, sr);
+  // Built-in processors write into copies. Keep a defensive copy for custom processors.
+  const origChannels = customProcessorOverride ? input.channels.map(c => c.slice()) : input.channels;
+  const source = options.sourceSnapshot;
+  const baseSnap = options.compact && !customProcessorOverride && source?.channels === origChannels
+    && source.sampleRate === sr && source.analysis?.ok ? source : makeSnapshot(origChannels, sr);
 
   // 1. Detect all candidate anomalies with RL-07D~G unified engine (read-only)
-  const detectedGroups = reviewDistortion(baseSnap.channels, sr);
+  const detectedGroups = baseSnap.groups ?? reviewDistortion(baseSnap.channels, sr);
   const events = deduplicateEvents(detectedGroups);
 
   let safeSnap = baseSnap;
@@ -88,6 +91,14 @@ export function runLocalizedRestoration(input, options = {}) {
         continue;
       }
 
+      // The compact worker result excludes failed-attempt diagnostics. Reject
+      // ineffective edits before doing another whole-track FFT and quality audit.
+      // A candidate that can be committed still passes every original gate.
+      let targetCheck;
+      if (options.compact && !customProcessorOverride && ev.kind !== 'metallic-am') {
+        targetCheck = measureTargetImprovement(safeSnap, {channels:res.channels}, ev);
+        if (!targetCheck.improved) continue;
+      }
       let candSnap;
       try {
         candSnap = makeSnapshot(res.channels, sr);
@@ -103,7 +114,7 @@ export function runLocalizedRestoration(input, options = {}) {
       });
 
       // 4. Target Defect Reduction Verification
-      const targetCheck = measureTargetImprovement(safeSnap, candSnap, ev);
+      targetCheck ??= measureTargetImprovement(safeSnap, candSnap, ev);
 
       // 5. Cumulative Audit against original untouched base
       const cumAudit = safeSnap === baseSnap
@@ -164,7 +175,7 @@ export function runLocalizedRestoration(input, options = {}) {
     status,
     modified,
     sampleRate: sr,
-    channels: safeSnap.channels.map((c) => c.slice()),
+    channels: modified && !customProcessorOverride ? safeSnap.channels : safeSnap.channels.map(c => c.slice()),
     detectedCount: events.length,
     applied,
     rolledBack,

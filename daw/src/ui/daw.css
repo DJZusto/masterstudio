@@ -2411,3 +2411,65 @@ body.lite-mode * { transition: none !important; animation: none !important; box-
 @media(max-width:1050px){
  body:is([data-mode=pro],[data-mode=guide]) #mixTrackName{display:block;padding:5px 10px;white-space:nowrap;overflow:auto;scrollbar-width:none;flex:none;font-size:12px;color:#f2d19b;background:#151b23}
 }
+
+/* AI mix report */
+#reportModal.has-mixlog .modal-box {width:min(864px,100%);background:#15191f;border-color:#414956}
+#reportModal.has-mixlog .modal-hdr {padding:13px 20px;background:#20262e;font-size:16px}
+#reportModal.has-mixlog .modal-body {padding:0;display:block}
+.mixlog {color:#ecf1f7;padding:20px 24px;font:14px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.mixlog button,.mixlog summary {cursor:pointer;color:inherit;font:inherit}
+.mixlog button:focus-visible,.mixlog summary:focus-visible {outline:2px solid #80bdff;outline-offset:-2px}
+.mixlog small,.ml-heading span,.ml-meta,.ml-hint,.ml-scores span {font-size:13px;color:#afbdce}
+.ml-meta,.ml-heading,.ml-actions {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.ml-meta b {color:#76dec1}
+.ml-meta .ml-warn {color:#ffc170}
+.ml-scores {display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0 22px;border-block:1px solid #3a4351;padding:16px 0}
+.ml-scores>div {display:grid;gap:2px;padding-left:18px;border-left:1px solid #343c49}
+.ml-scores>div:first-child {padding-left:0;border:none}
+.ml-scores strong {font-size:25px;line-height:1.4;letter-spacing:-.04em}
+.ml-scores small {letter-spacing:0;font-size:12px}
+.ml-heading b {font-size:16px}
+.ml-timeline {position:relative;display:flex;gap:3px;overflow-x:auto;scrollbar-width:thin;padding:12px 0;scrollbar-color:#556174 #15191f}
+.ml-timeline button {flex:1 0 76px;display:grid;gap:4px;padding:7px 8px;background:#222b36;border:1px solid transparent;border-radius:3px;text-align:left}
+.ml-timeline button i {height:25px;background:linear-gradient(to top,#709bc7 var(--level),#141a22 var(--level))}
+.ml-timeline button[aria-pressed=true] {border-color:#efb865;color:#ffd28e;background:#3e3325}
+.ml-timeline button[aria-pressed=true] i {background:linear-gradient(to top,#f2bb70 var(--level),#201f20 var(--level))}
+.ml-timeline button:hover,.ml-track:enabled:hover {background:#2a3849}
+.ml-rows .ml-track {display:grid;width:100%;grid-template-columns: minmax(0,1.6fr) 85px 1fr 84px 100px;align-items:center;gap:14px;padding:12px 4px;border:none;border-bottom:1px solid #303a47;background:none;text-align:right}
+.ml-track>span:first-child {text-align:left;min-width:0}
+.ml-track b,.ml-track small {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ml-track>span:last-child {color:#9fcaff}
+.ml-track:disabled {cursor:default;color:#a9b7c8}
+.ml-meter {background:#303944;height:6px}
+.ml-meter i {display:block;height:100%;background:#69d4bc}
+.ml-hint {margin:12px 0 16px}
+.ml-actions {justify-content:flex-start}
+.ml-actions button {min-height:34px;padding:6px 12px}
+.ml-actions button:last-child {margin-left:auto}
+.mixlog details {padding-top:16px;color:#b4c7df}
+.mixlog summary {padding:7px 0;border-top:1px solid #38414e}
+.mixlog .studio-card {overflow:auto;margin-top:8px}
+@media(min-width:701px) and (max-height:1040px) {
+  .mixlog.ml-multi {padding-block:12px}
+  .ml-multi .ml-scores {margin:8px 0 12px;padding:9px 0}
+  .ml-multi .ml-rows .ml-track {padding-block:6px}
+  .ml-multi .ml-timeline {padding:8px 0}
+  .ml-multi .ml-hint {margin:8px 0}
+  .mixlog.ml-multi details {padding-top:9px}
+}
+@media(max-width:700px) {
+  .mixlog {padding:12px;font-size:13px}
+  .ml-scores {grid-template-columns:1fr 1fr;gap:12px 0}
+  .ml-scores>div:nth-child(3) {padding-left:0;border:0}
+  .ml-scores strong {font-size:21px}
+  .ml-rows .ml-track {grid-template-columns:minmax(0,1fr) 72px 76px;gap:4px}
+  .ml-track .ml-meter {grid-area:2/1/3/3;margin-right:8px}
+  .ml-track>span:last-child {grid-area:2/3;font-size:11px}
+  .ml-actions button:last-child {margin-left:0}
+}
+.ml-diagnostics {overflow:auto;font-size:13px}
+.ml-diagnostics table {border-collapse:collapse;width:100%;white-space:nowrap}
+.ml-diagnostics th,.ml-diagnostics td {padding:7px;text-align:right;border-bottom:1px solid #303a47}
+.ml-diagnostics th:first-child {text-align:left}
+.ml-diagnostics tbody {color:#e2eaf6}
+.ml-diagnostics p {margin:8px 0}

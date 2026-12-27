@@ -160,6 +160,14 @@
     const el = $('v2TraceLog');
     if (!el || !trace) return;
     el.innerHTML = trace.passes.map(passRowHtml).join('');
+    if(ai.lastReport?.mixReport) {
+      const open=document.createElement('button');
+      open.type='button';
+      open.className='btn';
+      open.textContent=QA.ui.lang==='en'?'View mix report':'믹싱 리포트 보기';
+      open.onclick=()=>QA.openReportModal();
+      el.append(open);
+    }
   }
 
   if ($('btnAutonomousMix')) {
@@ -391,7 +399,7 @@
     $('btnReport').onclick = () => {
       if (origReportClick) origReportClick();
       const rep = ai.lastReport;
-      if (rep && Array.isArray(rep.passes) && $('reportModalBody')) {
+      if (rep && !rep.mixReport && Array.isArray(rep.passes) && $('reportModalBody')) {
         const tbl = document.createElement('div');
         tbl.className = 'studio-card ok';
         tbl.innerHTML = `

@@ -3,11 +3,12 @@
 // cue detection + RL-08A~C opt-in localized surgical restoration into restoration-lab/workers/restoration-worker.mjs.
 import {reviewDistortion} from './review.mjs';
 import {REPAIR_REGISTRY} from './processors.mjs';
-import {runLocalizedRestoration} from './orchestrator.mjs?v=113';
+import {runLocalizedRestoration} from './orchestrator.mjs?v=114';
 
-export function runPrecisionScan(channels, sampleRate) {
+export function runPrecisionScan(channels, sampleRate, retainGroups) {
   const t0 = performance.now();
   const groups = reviewDistortion(channels, sampleRate);
+  retainGroups?.(groups);
   const cues = groups.map((g, idx) => {
     const primary = g.evidence[0] || {};
     const repairSpec = REPAIR_REGISTRY[primary.kind] || null;

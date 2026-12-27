@@ -477,6 +477,7 @@
           standardRef: 'Zwicker Critical Band Surgical Carving',
           severity: c.severity >= 0.65 ? 'high' : 'medium',
           category: 'masking',
+          protectedRole: hero.role,
           targetTrackId: victim.id,
           targetLabel: victim.name,
           metric: 'masking_severity',

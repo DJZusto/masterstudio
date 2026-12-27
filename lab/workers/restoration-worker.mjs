@@ -8,11 +8,11 @@
 
 import { analyzeAudio } from '../core/analysis-engine.mjs';
 import { detectDefects } from '../core/defect-detector.mjs';
-import { orchestrateRestoration } from '../core/restoration-orchestrator.mjs?v=113';
+import { orchestrateRestoration } from '../core/restoration-orchestrator.mjs?v=115';
 import { evaluateQualityGate } from '../core/quality-gate.mjs';
 import { measureLoudness, measureTruePeak } from '../core/dsp-math.mjs';
 import { NeuralInferenceAdapter } from '../neural/inference-adapter.mjs';
-import { runPrecisionScan, runPrecisionRepair } from '../core/precision/index.mjs?v=113';
+import { runPrecisionScan, runPrecisionRepair } from '../core/precision/index.mjs?v=114';
 import { phaseA3 } from '../processors/phase-a3.mjs';
 import { processStemSeparatedRestoration } from '../processors/stem-restorer.mjs';
 import { processPhaseG } from '../processors/phase-g.mjs';
@@ -310,6 +310,9 @@ async function runUnifiedRestoration(msg, myJob) {
   if (myJob !== activeJobId) return null;
   self.postMessage({ type: 'progress', id, stage: 'RL-08 국소 정밀 복원', pct: 38 });
   const pRes = runPrecisionRepair(curChannels, sampleRate, {
+    sourceSnapshot: {channels:curChannels, sampleRate, analysis:curAnalysis,
+      groups: cached && !baseRes.modified ? lastInput.groups : undefined},
+    compact: true,
     onAttempt(index,total,attempt,limit) {
       if (myJob !== activeJobId) return;
       self.postMessage({type:'progress',id,stage:'RL-08',pct:38,region:[index,total,attempt,limit]});
@@ -1080,15 +1083,15 @@ if (typeof self !== 'undefined') {
         });
         if (myJob !== activeJobId) return;
         const detection = analysis.ok ? detectDefects(analysis) : null;
-        let precision = null;
+        let precision = null, groups;
         if (analysis.ok) {
           self.postMessage({ type: 'progress', id, stage: 'precision_scan', pct: 70 });
-          precision = runPrecisionScan(msg.channels, msg.sampleRate);
+          precision = runPrecisionScan(msg.channels, msg.sampleRate, value => { groups = value; });
           if (myJob !== activeJobId) return;
         }
         const key = analysis.ok && await inputKey(msg);
         if (myJob !== activeJobId) return;
-        lastInput = key ? { key, analysis } : null;
+        lastInput = key ? { key, analysis, groups } : null;
         self.postMessage({ type: 'done', id, analysis, detection, precision });
       } else if (cmd === 'precision_repair') {
         self.postMessage({ type: 'progress', id, stage: 'precision_repair', pct: 20 });

@@ -370,8 +370,328 @@
     return t;
   }
 
+  // Cache only control-rate band levels. A new buffer or timeline edit invalidates them.
+  const roleBands = new WeakMap();
+  function roleBand(engine, t, low, sr, n, freq, changes=[]) {
+    const [L,R=L] = t.buffers;
+    const key = JSON.stringify([low,sr,n,freq,changes,t.clips.map(c=>[c.start,c.duration,c.offset,c.gainDb,c.reversed,c.fadeIn,c.fadeOut,c.fadeCurve,c.gainPoints,c.pitchSemitones,c.timeStretch,c.baseDuration])]);
+    let cache=roleBands.get(L);
+    if (!cache || cache.right!==R) {
+      cache={right:R,entries:new Map()};
+      roleBands.set(L,cache);
+    }
+    if (cache.entries.has(key)) return cache.entries.get(key);
+    const levels=new Float32Array(n);
+    const broadband=low ? new Float32Array(n) : null;
+    const hop=Math.round(sr*0.02);
+    const filters=roleFilters(freq,changes,sr,changes.length ? 2 : low ? 0.95 : 1.1);
+    for (const c of t.clips) {
+      const start = Math.round(c.start*sr), length = Math.round(c.duration*sr);
+      const offset = Math.round((c.offset || 0)*sr), gain = dbToLin(c.gainDb || 0);
+      const pcm=hasClipPitchOrStretch(c) ? getClipProcessedPCM(t,c,L,R,sr) : null;
+      const left=pcm ? pcm[0] : L, right=pcm ? pcm[1] : R;
+      const end = Math.min(length,n*hop-start);
+      let l1=0,l2=0,r1=0,r2=0;
+      let filter=0;
+      // Process whole control blocks without per-sample timeline or envelope lookups.
+      const fadeIn=(c.fadeIn || 0)*sr, fadeOut=(c.fadeOut || 0)*sr;
+      const step=(!pcm && c.reversed) ? -1 : 1;
+      const base=pcm ? 0 : offset+(step<0 ? length-1 : 0);
+      const animated=!!c.gainPoints?.length;
+      for (let from=Math.max(0,-start); from<end;) {
+        const frame=Math.floor((start+from)/hop);
+        while(filter+1<filters.length && filters[filter+1].frame<=frame) filter++;
+        const {a1,a2,b}=filters[filter];
+        const until=Math.min(end,(frame+1)*hop-start);
+        const constant=!animated && from>=fadeIn && until<=length-fadeOut;
+        let power=levels[frame], full=low ? broadband[frame] : 0;
+        for (let i=from,j=base+step*from; i<until; i++,j+=step) {
+          if (j<0 || j>=left.length) continue;
+          let g=gain;
+          if (!constant) {
+            if (animated) g=dbToLin(engine.evalClipGainDb(c,i/sr));
+            if (i<fadeIn) { const u=i/fadeIn; g*=c.fadeCurve==='lin'?u:Math.sin(u*Math.PI/2); }
+            if (length-i<fadeOut) { const u=(length-i)/fadeOut; g*=c.fadeCurve==='lin'?u:Math.sin(u*Math.PI/2); }
+          }
+          const l=left[j]*g+a1*l1-a2*l2, r=right[j]*g+a1*r1-a2*r2;
+          const yl=b*(l-l2), yr=b*(r-r2);
+          l2=l1; l1=l; r2=r1; r1=r;
+          power=Math.fround(power+(yl*yl+yr*yr)/(2*hop));
+          if (low) full=Math.fround(full+(left[j]*left[j]+right[j]*right[j])*g*g/(2*hop));
+        }
+        levels[frame]=power;
+        if (low) broadband[frame]=full;
+        from=until;
+      }
+    }
+    // Ignore broad drum transients without appreciable low-frequency energy.
+    if (low) for(let i=0;i<n;i++) if(levels[i]<0.04*broadband[i]) levels[i]=0;
+    if(cache.entries.size>=8) cache.entries.delete(cache.entries.keys().next().value);
+    cache.entries.set(key,levels);
+    return levels;
+  }
+
+  function vocalPart(track) {
+    const name=(track.name||'').normalize('NFC').toLowerCase().replace(/[_./-]+/g,' ');
+    if (/\b(back(?:ing)?(?:\s*(?:vocals?|vox))?|bgvs?|bvs?|harmon(?:y|ies)|choir|chorus)\b|백킹|배킹|코러스|화음/.test(name)) return 'backing';
+    if (/\b(lead|main)(?:\s*(?:vocals?|vox))?\b|리드|메인/.test(name)) return 'lead';
+    return 'unknown';
+  }
+
+  // Coefficients are computed once per retune, outside the audio loop.
+  function roleFilters(freq,changes,sr,q) {
+    return [{frame:0,freq},...changes].map(({frame,freq})=>{
+      const w=2*Math.PI*freq/sr, alpha=Math.sin(w)/(2*q);
+      return {frame,b:alpha/(1+alpha),a1:2*Math.cos(w)/(1+alpha),a2:(1-alpha)/(1+alpha)};
+    });
+  }
+
+  function applyRoleEq(L,R,sr,start,env) {
+    if(env.bands) {
+      for(const band of env.bands) applyRoleEq(L,R,sr,start,band);
+      return;
+    }
+    const filters=roleFilters(env.freq,env.changes||[],sr,env.q);
+    const gain=env.gainCurve;
+    let l1=0,l2=0,r1=0,r2=0,filter=0;
+    const hop=Math.max(1,Math.round(env.hopSec*sr)),origin=Math.round(start*sr);
+    for(let i=0;i<L.length;) {
+      const frame=Math.floor((origin+i)/hop);
+      const j=Math.min(gain.length-2,Math.max(0,frame));
+      const end=Math.min(L.length,(frame+1)*hop-origin);
+      while(filter+1<filters.length && filters[filter+1].frame<=j) filter++;
+      const {a1,a2,b}=filters[filter];
+      const step=frame===j ? (gain[j+1]-gain[j])/hop : 0;
+      let amount=frame===j ? gain[j]-1+step*(origin+i-j*hop) : gain[j+1]-1;
+      for(;i<end;i++,amount+=step) {
+        const l=L[i]+a1*l1-a2*l2, r=R[i]+a1*r1-a2*r2;
+        L[i]+=amount*b*(l-l2);
+        R[i]+=amount*b*(r-r2);
+        l2=l1;l1=l;r2=r1;r1=r;
+      }
+    }
+  }
+
+  // Estimate shared energy from simultaneous stereo windows, never independent track maxima.
+  // Packed complex FFT: the sum of mirrored bin powers equals twice the L+R power.
+  function scanConflict(engine,target,keys,low,sr,duration,sections) {
+    const fft=root.MS_METRICS_CORE?.fftInPlace;
+    if (!fft || !sections.length) return null;
+    const size=2**Math.round(Math.log2(sr/(low?6:24)));
+    const re=new Float64Array(size), im=new Float64Array(size);
+    const hann=Float64Array.from({length:size},(_,i)=>0.5-0.5*Math.cos(2*Math.PI*i/(size-1)));
+    const hz=sr/size, first=Math.ceil((low?45:1000)/hz), last=Math.floor((low?140:4200)/hz);
+    const scores=new Float64Array(last+1), keyBins=new Float64Array(last+1), bed=new Float64Array(last+1);
+    function spectrum(track,at,bins) {
+      re.fill(0); im.fill(0);
+      const [L,R=L]=track.buffers, origin=Math.round(at*sr)-size/2;
+      const fader=track.automation?.volume?.length ? engine.evalTrackAutomation(track,'volume',at) : track.faderDb;
+      const volume=dbToLin((track.trimDb||0)+(fader||0));
+      let found=false;
+      for (const c of track.clips) {
+        const start=Math.round(c.start*sr)-origin, len=Math.round(c.duration*sr);
+        if (start>=size || start+len<=0) continue;
+        const off=Math.round((c.offset||0)*sr);
+        const pcm=hasClipPitchOrStretch(c)?getClipProcessedPCM(track,c,L,R,sr):null;
+        const left=pcm?pcm[0]:L, right=pcm?pcm[1]:R;
+        const gain=volume*dbToLin(c.gainPoints?.length ? engine.evalClipGainDb(c,Math.max(0,at-c.start)) : c.gainDb||0);
+        for(let i=Math.max(0,start);i<Math.min(size,start+len);i++){
+          const j=pcm?i-start:off+(c.reversed?len-1-(i-start):i-start);
+          if(j<0 || j>=left.length)continue;
+          re[i]+=left[j]*hann[i]*gain;
+          im[i]+=right[j]*hann[i]*gain;
+          found=true;
+        }
+      }
+      if (!found) return;
+      fft(re,im);
+      for(let i=first;i<=last;i++) {
+        const j=size-i;
+        bins[i]=Math.max(bins[i],(re[i]**2+im[i]**2+re[j]**2+im[j]**2)/(size*size));
+      }
+    }
+    const plan=sections.map(section=>{
+      scores.fill(0);
+      const support=new Uint32Array(last+1);
+      let shared=0,hits=0;
+      const count=Math.max(1,Math.ceil((section.end-section.start)/Math.max(low?0.09:0.06,duration/320)));
+      for(let k=0;k<count;k++){
+        const at=section.start+(k+0.5)*(section.end-section.start)/count;
+        keyBins.fill(0); bed.fill(0);
+        for(const x of keys)spectrum(x,at,keyBins);
+        spectrum(target,at,bed);
+        let total=0;
+        for(let i=first;i<=last;i++){
+          const both=Math.min(keyBins[i],bed[i]);
+          if(both<1e-8)continue;
+          scores[i]+=Math.sqrt(both);
+          support[i]++;
+          total+=both;
+        }
+        if(total>1e-6){hits++;shared+=Math.sqrt(total);}
+      }
+      // A quiet passage gets less intervention even when the global style is aggressive.
+      const pressure=Math.min(1,Math.sqrt(hits/count)*0.65+Math.min(1,shared/count*90)*0.35);
+      const scale=hits ? Math.min(1,0.50+0.44*pressure+(section.label==='CHORUS'?0.06:0)) : 0;
+      const peaks=[];
+      const smooth=i=>scores[i]+0.45*((scores[i-1]||0)+(scores[i+1]||0));
+      for(let i=first;i<=last && scale;i++){
+        const score=smooth(i);
+        if(score>0 && score>=smooth(i-1) && score>smooth(i+1))
+          peaks.push({freq:Math.round(i*hz),score,support:support[i]});
+      }
+      peaks.sort((a,b)=>b.score-a.score);
+      const main=peaks[0];
+      const other=main && peaks.find(p=>p.score>=main.score*0.42 &&
+        p.support>=Math.max(2,hits*0.1) && Math.abs(Math.log2(p.freq/main.freq))>=0.75);
+      const primary=main ? +scale.toFixed(3) : 0;
+      const secondary=other ? +(primary*0.8*other.score/main.score).toFixed(3) : 0;
+      return {start:section.start,end:section.end,scale:primary,freq:main?.freq,
+        second:other && {freq:other.freq,scale:secondary}};
+    });
+    // Keep the lower and upper filters in order even when peak strengths swap.
+    const dual=plan.some(x=>x.second);
+    const lanes=[[],[]];
+    for(const {start,end,scale,freq,second} of plan) {
+      const pair=[{scale,freq},second].sort((a,b)=>a.freq-b.freq);
+      for(let i=0;i<2;i++) lanes[i].push({start,end,...(pair[i]||{scale:0})});
+    }
+    const bands=lanes.slice(0,dual?2:1).map(plan=>{
+      const freq=plan.find(x=>x.freq)?.freq;
+      let last=freq;
+      for(const p of plan) {
+        if(p.freq) last=p.freq;
+        p.freq=last;
+      }
+      return {freq,plan};
+    });
+    if(!bands[0].freq) return null;
+    return {...bands[0],bands};
+  }
+
+  function roleEnvelope(engine,t,patch,sr,duration,sections=null) {
+    const instrument=patch.keyTrackId!=null;
+    const low=!instrument && patch.keyRole==='drums';
+    const dynamic=patch.mode==='band';
+    const backingVocal=dynamic && patch.backingVocal && t.role==='vocal' && vocalPart(t)==='backing';
+    const supported=instrument ? ['keys','guitar','synth','drums','lead'] : ['vocal','drums'];
+    if (!supported.includes(patch.keyRole) || !Number.isFinite(duration) || duration<=0) return null;
+    if (t.sidechain?.enabled || t.frozen || !t.buffers?.[0] || !t.clips?.length ||
+        !(low ? t.role==='bass' : backingVocal || (!patch.backingVocal && ['keys','guitar','synth'].includes(t.role)))) return null;
+    const sources=engine.roleSources || engine.tracks;
+    const solo=sources.some(x=>x.solo);
+    function active(x) {
+      const bus=engine.groupBuses?.[x.bus];
+      return !x.mute && (!solo || x.solo) && !bus?.mute &&
+        !(engine.mixBus?.mute && (x.bus==='MixBus 1' || bus?.out==='MixBus 1'));
+    }
+    if (!active(t)) return null;
+    let keys=sources.filter(x=>x.role===patch.keyRole);
+    if (instrument) keys=keys.filter(x=>x.id===patch.keyTrackId);
+    else if (dynamic && !low) {
+      const leads=keys.filter(x=>vocalPart(x)==='lead');
+      const unknown=keys.filter(x=>vocalPart(x)==='unknown');
+      if (leads.length) keys=leads;
+      else if (unknown.length===1) keys=unknown;
+      else if (backingVocal) return null;
+      else keys=unknown;
+    }
+    keys=keys.filter(x=>x!==t && active(x) && !x.frozen && x.buffers?.[0] && x.clips?.length);
+    if (!keys.length) return null;
+    if(sections?.length && dynamic && root.MS_METRICS_CORE?.fftInPlace) {
+      const measured=scanConflict(engine,t,keys,low,sr,duration,sections);
+      if(!measured)return null;
+      Object.assign(patch,measured);
+    }
+    if(dynamic && patch.bands?.length) {
+      const bands=patch.bands.map(({freq,plan})=>roleEnvelope(engine,t,
+        {...patch,bands:null,freq,plan,adaptive:true},sr,duration)).filter(Boolean);
+      if(!bands.length) return null;
+      const grDbCurve=new Float32Array(bands[0].grDbCurve.length);
+      let peakGrDb=0,overlap=0;
+      const limit=Math.min(1.6,patch.depthDb);
+      for(let i=0;i<grDbCurve.length;i++) {
+        let total=0;
+        for(const band of bands) total+=band.grDbCurve[i];
+        const ratio=total>limit ? limit/total : 1;
+        for(const band of bands) {
+          const value=band.grDbCurve[i]*=ratio;
+          band.gainCurve[i]=dbToLin(-value);
+          grDbCurve[i]=Math.max(grDbCurve[i],value);
+        }
+        peakGrDb=Math.max(peakGrDb,grDbCurve[i]);
+        if(grDbCurve[i]>0.1) overlap++;
+      }
+      for(const band of bands) band.peakGrDb=band.grDbCurve.reduce((a,b)=>Math.max(a,b),0);
+      return {...bands[0],bands,grDbCurve,peakGrDb,overlap};
+    }
+    const freq=patch.freq || (low?85:2200);
+    const hopSec=Math.round(sr*0.02)/sr, n=Math.ceil(duration/hopSec)+1;
+    const changes=[];
+    let center=freq;
+    if(patch.adaptive) for(const p of patch.plan) {
+      if(p.freq!==center) {
+        center=p.freq;
+        changes.push({frame:Math.round(p.start/hopSec),freq:center});
+      }
+    }
+    function powerAt(x,i) {
+      const group=engine.groupBuses?.[x.bus];
+      const busDb=(group?.faderDb || 0) + (x.bus==='MixBus 1' || group?.out==='MixBus 1' ? (engine.mixBus?.faderDb || 0) : 0);
+      const fader=x.automation?.volume?.length ? engine.evalTrackAutomation(x,'volume',i*hopSec) : x.faderDb;
+      return dbToLin((x.trimDb||0)+(fader||0)+busDb)**2;
+    }
+    const keyPower=new Float32Array(n);
+    for (const x of keys) {
+      const p=roleBand(engine,x,low,sr,n,freq,changes);
+      const scale=x.automation?.volume?.length ? null : powerAt(x,0);
+      for (let i=0;i<n;i++) keyPower[i]=Math.max(keyPower[i],p[i]*(scale ?? powerAt(x,i)));
+    }
+    const backing=roleBand(engine,t,low,sr,n,freq,changes);
+    const backingScale=t.automation?.volume?.length ? null : powerAt(t,0);
+    const gainCurve=new Float32Array(n),grDbCurve=new Float32Array(n);
+    const depth=Math.max(0,Math.min(1.6,Number(patch.depthDb)||0));
+    let peakGrDb=0,env=0,overlap=0,prior=0,sectionIndex=0;
+    for(let i=0;i<n;i++){
+      const k=keyPower[i], a=backing[i]*(backingScale ?? powerAt(t,i));
+      const onset=!low || k>prior*2;
+      prior=0.65*prior+0.35*k;
+      let amount=0;
+      if(onset && k>(low?1e-5:3e-6) && a>(low?1e-5:1e-6) && a>k*0.04){
+        const plan=patch.plan;
+        while(plan && sectionIndex+1<plan.length && i*hopSec>=plan[sectionIndex].end) sectionIndex++;
+        const scale=plan?.[sectionIndex]?.scale ?? 1;
+        amount=depth*scale*Math.min(1,Math.max(0,(10*Math.log10(a/k)+14)/14));
+        if(amount>0.1) overlap++;
+      }
+      env+=(amount-env)*(amount>env ? (low?0.9:0.45) : (low?0.26:0.14));
+      if(env<0.005) env=0;
+      peakGrDb=Math.max(peakGrDb,env);
+      grDbCurve[i]=env;gainCurve[i]=dbToLin(-env);
+    }
+    // Fade out only the correction, leaving dry audio untouched during retuning.
+    for(const {frame} of changes) {
+      for(let i=Math.max(0,frame-4);i<=Math.min(n-1,frame+4);i++) {
+        grDbCurve[i]*=Math.max(0,(Math.abs(i-frame)-1)/3);
+        gainCurve[i]=dbToLin(-grDbCurve[i]);
+      }
+    }
+    if(overlap<3 || peakGrDb<0.15) return null;
+    const result={hopSec,grDbCurve,gainCurve,peakGrDb,overlap};
+    if (dynamic) {
+      result.freq=freq;
+      result.changes=changes;
+      result.q=patch.adaptive ? 2.2 : low ? 1.25 : 1.4;
+    }
+    return result;
+  }
+
   function computeSidechainEnvelope(engine, targetTrack, sr, duration) {
     const sc = targetTrack && targetTrack.sidechain;
+    if (!sc?.enabled && !engine.master?.abBypass) {
+      const role=targetTrack?.inserts?.find(ins=>!ins.bypass && ins.domainId==='v2_role_space')?.patch?.roleSpace;
+      if (role) return roleEnvelope(engine,targetTrack,role,sr,duration);
+    }
     if (!sc || !sc.enabled || !sc.sourceTrackId || sc.sourceTrackId === targetTrack.id) return null;
     const srcTrack = engine.tracks.find((x) => x.id === sc.sourceTrackId);
     if (!srcTrack || !srcTrack.buffers || !srcTrack.buffers[0] || !srcTrack.clips || !srcTrack.clips.length) return null;
@@ -728,7 +1048,7 @@
 
     guessRole(name) {
       const s = name.toLowerCase();
-      if (/voc|vox|보컬|sing/.test(s)) return 'vocal';
+      if (/voc|vox|보컬|sing|(?:^|[ _-])(?:bgvs?|bvs?|choir)(?:$|[ _-])|코러스|백킹|배킹/.test(s.normalize('NFC'))) return 'vocal';
       if (/drum|kick|snare|hat|드럼|킥/.test(s)) return 'drums';
       if (/bass|808|sub|베이스/.test(s)) return 'bass';
       if (/key|piano|pad|건반|피아노/.test(s)) return 'keys';
@@ -900,6 +1220,7 @@
         t.mute = next;
       }
       this.syncLiveParams();
+      if (this.playing && this.tracks.some(x=>x.inserts.some(i=>i.domainId==='v2_role_space'))) this.restartPlayback();
       this.pushHistory('Mute ' + t.name);
     }
 
@@ -916,6 +1237,7 @@
         t.solo = next;
       }
       this.syncLiveParams();
+      if (this.playing && this.tracks.some(x=>x.inserts.some(i=>i.domainId==='v2_role_space'))) this.restartPlayback();
       this.pushHistory('Solo ' + t.name);
     }
 
@@ -1428,6 +1750,12 @@
       if (p.gainDb) t.trimDb = prev.trimDb;
     }
 
+    _peakControl() {
+      if (this.master.abBypass || this.master.limiterOn === false) return 0;
+      const insert = this.master.inserts.find(i => !i.bypass && i.domainId === 'v2_p3_headroom');
+      return Math.max(0, Math.min(4, Number(insert?.patch?.peakControlDb) || 0));
+    }
+
     addInsert(target, pluginName, patch, domainId) {
       const domId = domainId || 'ms_ai';
       const replaceByDomain = /^(v2_|style_|ref_|nl_|diag_)/.test(domId);
@@ -1482,6 +1810,7 @@
           const dead = t.inserts.find((x) => x.id === insId);
           if (dead) this._revertInsertTrackState(t, dead);
           t.inserts = t.inserts.filter((x) => x.id !== insId);
+          if (this.playing && dead?.domainId==='v2_role_space') this.restartPlayback();
         }
       }
       this.recomputeLufsAbTrim();
@@ -1494,6 +1823,7 @@
       const ins = list.find((x) => x.id === insId);
       if (ins) {
         ins.bypass = !ins.bypass;
+        if (this.playing && ins.domainId==='v2_role_space') this.restartPlayback();
         this.recomputeLufsAbTrim();
         this.syncLiveParams();
       }
@@ -1724,7 +2054,17 @@
         const gTrimBus = dbToLin(effTrimDb + bypassTrimUndoDb) * busGainLin(t);
         const hasVolAuto = !o.bypassAi && this.hasTrackAutomation(t, 'volume');
         const hasPanAuto = !o.bypassAi && this.hasTrackAutomation(t, 'pan');
-        const scEnv = !o.bypassAi ? computeSidechainEnvelope(this, t, sr, this.duration) : null;
+        let control=null;
+        if (!o.bypassAi) {
+          const controls=o.windowControls;
+          if (controls?.has(t)) control=controls.get(t);
+          else {
+            control=computeSidechainEnvelope(this,t,sr,this.duration);
+            controls?.set(t,control);
+          }
+        }
+        if (control?.freq) applyRoleEq(procL,procR,sr,startSec,control);
+        const scEnv=control?.freq ? null : control;
         if (!hasVolAuto && !hasPanAuto && !scEnv) {
           const theta = Math.abs(t.pan) * Math.PI * 0.5;
           const gBase = gTrimBus * dbToLin(t.faderDb);
@@ -1977,9 +2317,11 @@
 
       const chunks = [];
       let totalLen = 0, bestEnergy = -1, bestStartSec = starts[0] || 0, sr = this.sampleRate;
+      // Reuse control curves only within this synchronous analysis of the same mix.
+      const windowControls=new Map();
       for (let wi = 0; wi < starts.length; wi++) {
         const st = starts[wi];
-        const r = this.renderMixBuffers(Object.assign({}, o, { startSec: st, maxSec: winDur }));
+        const r = this.renderMixBuffers(Object.assign({}, o, { startSec: st, maxSec: winDur, windowControls }));
         sr = r.sr;
         let sq = 0;
         for (let i = 0; i < r.L.length; i += 8) sq += r.L[i] * r.L[i] + r.R[i] * r.R[i];
@@ -2154,67 +2496,14 @@
         groupBusNodes.set(gid, { input: gIn, comp: gComp, gain: gGain, out: gb.out });
       }
 
-      // Master AI Inserts
-      let mHead = masterIn;
-      if (!this.master.abBypass) {
-        for (const ins of this.master.inserts) {
-          if (ins.bypass || !ins.patch) continue;
-          if (Array.isArray(ins.patch.eq)) {
-            for (const b of ins.patch.eq) {
-              const f = ctx.createBiquadFilter();
-              f.type = b.type || 'peaking';
-              f.frequency.value = b.freq;
-              f.Q.value = b.q || 1.2;
-              f.gain.value = b.gainDb || 0;
-              mHead.connect(f);
-              mHead = f;
-            }
-          }
-        }
-      }
-
-      if (!this.master.abBypass) {
-        let rescue=false, width = this.master.stereoWidth ?? 1, bass = this.master.monoBelowHz || 0, hp = 0, insGainDb = 0;
-        for (const ins of this.master.inserts) {
-          if (ins.bypass || !ins.patch) continue;
-          rescue ||= !!ins.patch.invertLowR;
-          width *= ins.patch.stereoWidth ?? 1;
-          bass = Math.max(bass, ins.patch.monoBelowHz || 0);
-          hp = Math.max(hp, ins.patch.hpfHz || (ins.patch.dcRemove ? 20 : 0));
-          if (typeof ins.patch.trimDb === 'number') insGainDb += ins.patch.trimDb;
-          if (typeof ins.patch.gainDb === 'number') insGainDb += ins.patch.gainDb;
-        }
-        if (Math.abs(insGainDb) > 0.01) {
-          const mg = ctx.createGain();
-          mg.gain.value = dbToLin(Math.max(-18, Math.min(12, insGainDb)));
-          mHead = mHead.connect(mg);
-        }
-        if (hp) mHead = highpass(ctx,mHead,hp);
-        mHead = stereoMatrix(ctx,mHead,width,bass,false,rescue);
-      }
-      const masterFader = ctx.createGain();
-      const abTrim = (!this.master.abBypass && this.master.lufsMatchEnabled) ? dbToLin(this.master.abTrimDb) : 1.0;
-      const dimLin = (!this.printing && this.master.dim) ? dbToLin(-12) : 1.0;
-      masterFader.gain.value = dbToLin(this.master.faderDb) * abTrim * dimLin;
-
-      const limiter = ctx.createDynamicsCompressor();
-      limiter.threshold.value = this.master.limiterOn === false ? 0 : this.master.ceilingDbtp;
-      limiter.knee.value = 1;
-      limiter.ratio.value = this.master.limiterOn === false ? 1 : 20;
-      limiter.attack.value = 0.002;
-      limiter.release.value = 0.08;
-
-      // Monitor / Codec Simulation Filter
-      const monFilter = ctx.createBiquadFilter();
-      this.applyMonitorModeToFilter(monFilter, this.master.monitorMode);
-
+      const {masterFader,limiter,monFilter}=this._masterChain(ctx,masterIn);
       const splitter = ctx.createChannelSplitter(2);
       const anaL = ctx.createAnalyser(); anaL.fftSize = 2048; anaL.smoothingTimeConstant = 0.78;
       const anaR = ctx.createAnalyser(); anaR.fftSize = 2048; anaR.smoothingTimeConstant = 0.78;
       this.masterAnalyserL = anaL;
       this.masterAnalyserR = anaR;
 
-      mHead.connect(masterFader).connect(limiter).connect(monFilter);
+
       let monitor = monFilter;
       if (this.master.monitorMode === 'mono') {
         monitor = ctx.createGain();
@@ -2239,7 +2528,8 @@
         monitor = guard;
       }
       monitor.connect(splitter);
-      monitor.connect(ctx.destination);
+      if(this.printing && this.captureBus) masterIn.connect(ctx.destination);
+      else monitor.connect(ctx.destination);
       splitter.connect(anaL, 0);
       splitter.connect(anaR, 1);
 
@@ -2320,10 +2610,22 @@
         // Real Audio-Driven Sidechain Ducking Gain (0 extra latency, 100% live/offline parity)
         const scEnv = !this.master.abBypass ? computeSidechainEnvelope(this, t, sr, this.duration) : null;
         let scGain = null;
-        if (scEnv) {
-          scGain = ctx.createGain();
-          scGain.gain.value = 1.0;
-          head = head.connect(scGain);
+        const stages=[];
+        if (scEnv?.freq) {
+          for(const curve of scEnv.bands||[scEnv]) {
+            const band=ctx.createBiquadFilter(), sum=ctx.createGain(), amount=ctx.createGain();
+            band.type='bandpass';
+            band.frequency.value=curve.freq;
+            band.Q.value=curve.q;
+            amount.gain.value=0;
+            head.connect(sum);
+            head.connect(band).connect(amount).connect(sum);
+            head=sum;
+            stages.push({curve,band,amount});
+          }
+        } else if(scEnv) {
+          scGain=ctx.createGain();
+          head=head.connect(scGain);
         }
 
         const panNode = ctx.createStereoPanner(); panNode.pan.value = t.pan;
@@ -2374,6 +2676,24 @@
             if (hasAutoPan) scheduleTrackAutomation(this, t, 'pan', panNode.pan, tZero, from, span, (v) => Math.max(-1, Math.min(1, v)));
             if (hasAutoRev) scheduleTrackAutomation(this, t, 'auxReverb', sRev.gain, tZero, from, span, (v) => Math.max(0, Math.min(1, v)));
             if (hasAutoDly) scheduleTrackAutomation(this, t, 'auxDelay', sDly.gain, tZero, from, span, (v) => Math.max(0, Math.min(1, v)));
+            for (const {curve,band,amount} of stages) {
+              let initial=curve.freq;
+              for(const {frame,freq} of curve.changes||[]) {
+                const at=frame*curve.hopSec-from;
+                if(at<=0) initial=freq;
+                else band.frequency.setValueAtTime(freq,tZero+at);
+              }
+              band.frequency.setValueAtTime(initial,tZero);
+              const steps=Math.max(1,Math.ceil(span/curve.hopSec));
+              const values=new Float32Array(steps+1);
+              for (let i=0;i<=steps;i++) {
+                const pos=(from+span*i/steps)/curve.hopSec;
+                const j=Math.max(0,Math.min(curve.gainCurve.length-2,Math.floor(pos)));
+                const g=curve.gainCurve;
+                values[i]=g[j]-1+(g[j+1]-g[j])*Math.min(1,Math.max(0,pos-j));
+              }
+              amount.gain.setValueCurveAtTime(values,tZero,span);
+            }
             if (scEnv && scGain) {
               const i0 = Math.max(0, Math.min(scEnv.gainCurve.length - 2, Math.floor(from / scEnv.hopSec)));
               const i1 = Math.max(i0 + 2, Math.min(scEnv.gainCurve.length, Math.ceil((from + span) / scEnv.hopSec) + 1));
@@ -2466,6 +2786,65 @@
       }
     }
 
+    _masterChain(ctx,masterIn) {
+      // Master AI Inserts
+      let mHead = masterIn;
+      if (!this.master.abBypass) {
+        for (const ins of this.master.inserts) {
+          if (ins.bypass || !ins.patch) continue;
+          if (Array.isArray(ins.patch.eq)) {
+            for (const b of ins.patch.eq) {
+              const f = ctx.createBiquadFilter();
+              f.type = b.type || 'peaking';
+              f.frequency.value = b.freq;
+              f.Q.value = b.q || 1.2;
+              f.gain.value = b.gainDb || 0;
+              mHead.connect(f);
+              mHead = f;
+            }
+          }
+        }
+      }
+
+      if (!this.master.abBypass) {
+        let rescue=false, width = this.master.stereoWidth ?? 1, bass = this.master.monoBelowHz || 0, hp = 0, insGainDb = 0;
+        for (const ins of this.master.inserts) {
+          if (ins.bypass || !ins.patch) continue;
+          rescue ||= !!ins.patch.invertLowR;
+          width *= ins.patch.stereoWidth ?? 1;
+          bass = Math.max(bass, ins.patch.monoBelowHz || 0);
+          hp = Math.max(hp, ins.patch.hpfHz || (ins.patch.dcRemove ? 20 : 0));
+          if (typeof ins.patch.trimDb === 'number') insGainDb += ins.patch.trimDb;
+          if (typeof ins.patch.gainDb === 'number') insGainDb += ins.patch.gainDb;
+        }
+        if (Math.abs(insGainDb) > 0.01) {
+          const mg = ctx.createGain();
+          mg.gain.value = dbToLin(Math.max(-18, Math.min(12, insGainDb)));
+          mHead = mHead.connect(mg);
+        }
+        if (hp) mHead = highpass(ctx,mHead,hp);
+        mHead = stereoMatrix(ctx,mHead,width,bass,false,rescue);
+      }
+      const masterFader = ctx.createGain();
+      const abTrim = (!this.master.abBypass && this.master.lufsMatchEnabled) ? dbToLin(this.master.abTrimDb) : 1.0;
+      const dimLin = (!this.printing && this.master.dim) ? dbToLin(-12) : 1.0;
+      masterFader.gain.value = dbToLin(this.master.faderDb) * abTrim * dimLin;
+
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = this.master.limiterOn === false ? 0 : this.master.ceilingDbtp - this._peakControl();
+      limiter.knee.value = 1;
+      limiter.ratio.value = this.master.limiterOn === false ? 1 : 20;
+      limiter.attack.value = this._peakControl() ? 0 : 0.002;
+      limiter.release.value = 0.08;
+
+      // Monitor / Codec Simulation Filter
+      const monFilter = ctx.createBiquadFilter();
+      this.applyMonitorModeToFilter(monFilter, this.master.monitorMode);
+
+      mHead.connect(masterFader).connect(limiter).connect(monFilter);
+      return {masterFader,limiter,monFilter};
+    }
+
     applyMonitorModeToFilter(filter, mode) {
       filter.gain.value = 0;
       filter.Q.value = 0.707;
@@ -2536,7 +2915,8 @@
       const dimLin = this.master.dim ? dbToLin(-12) : 1.0;
       this.activeNodes.masterFader.gain.setTargetAtTime(dbToLin(this.master.faderDb) * abTrim * dimLin, now, 0.015);
       if (this.activeNodes.limiter) {
-        this.activeNodes.limiter.threshold.setTargetAtTime(this.master.limiterOn === false ? 0 : this.master.ceilingDbtp, now, 0.015);
+        this.activeNodes.limiter.threshold.setTargetAtTime(this.master.limiterOn === false ? 0 : this.master.ceilingDbtp - this._peakControl(), now, 0.015);
+        this.activeNodes.limiter.attack.setTargetAtTime(this._peakControl() ? 0 : 0.002, now, 0.015);
         this.activeNodes.limiter.ratio.setTargetAtTime(this.master.limiterOn === false ? 1 : 20, now, 0.015);
       }
       this.applyMonitorModeToFilter(this.activeNodes.monFilter, this.master.monitorMode);
@@ -2661,14 +3041,19 @@
       return span>0?Math.ceil((span+0.05)*sr):0;
     }
 
-    async printMix(onlyTrackId,onlyBus,tailFrames=0) {
+    async printMix(onlyTrackId,onlyBus,tailFrames=0,peakTrial=null,trialBus=null) {
       const sr=this.sampleRate;
       if(!Number.isSafeInteger(tailFrames)||tailFrames<0||tailFrames>21*sr)throw Error('잔향 길이를 확인해 주세요.');
       const n=Math.max(1,Math.round(this.duration*sr))+tailFrames;
       if (!this.tracks.length || n>0x7ffffff0) throw Error('출력 범위를 확인해 주세요.');
       const print=new MSAudioEngine({empty:true});
-      print.restoreParams(this.serializeParams(),this.mediaState());
+      const params=this.serializeParams(),media=this.mediaState();
+      print.restoreParams(params,media);
+      // Evaluate a candidate only on the offline graph, never in playback or undo history.
+      if (peakTrial) print.master.inserts.push({domainId:'v2_p3_headroom', patch:peakTrial, bypass:false});
       print.sampleRate=sr;
+      // A stem still needs the full session as its sidechain key.
+      if (onlyTrackId || onlyBus) print.roleSources = print.tracks;
       print.tracks=print.tracks.filter(t=>(!onlyTrackId || t.id===onlyTrackId)&&(!onlyBus || t.bus===onlyBus || (onlyBus==='MixBus 1' && print.groupBuses?.[t.bus]?.out==='MixBus 1')));
       if (!print.tracks.length) throw Error('출력할 트랙이 없어요.');
       if (onlyTrackId) {
@@ -2687,10 +3072,35 @@
       // 152ms quantum-aligned warm-up eliminates WebKit DynamicsCompressorNode t=0 startup attenuation on Beat 1
       const warmup=(n+latency+Math.ceil((0.15*sr)/128)*128 <= 0x7ffffff0) ? Math.ceil((0.15*sr)/128)*128 : 0;
       const totalOffset=latency+warmup;
-      const ctx=new OfflineAudioContext(2,n+totalOffset,sr);
-      print.ctx=ctx; print.ensureContext=()=>ctx; print.printing=true; print.printWarmupFrames=warmup; print.loop=false;
-      print.play();
-      const audio=await ctx.startRendering();
+      // The two consecutive safety prints differ only in master inserts. Reuse
+      // the stereo input including warm-up, never the final mix or an earlier run.
+      const split=trialBus && !onlyTrackId && !onlyBus && n+totalOffset<=16*1024*1024;
+      const cached=split && trialBus.take;
+      const canReuse=cached && peakTrial && cached.params===params && cached.ir===this._customIrPCM &&
+        cached.audio.length===n+totalOffset && cached.audio.sampleRate===sr &&
+        media.every((m,i)=>Object.keys(m).every(k=>cached.media[i]?.[k]===m[k]));
+      if(trialBus) delete trialBus.take;
+      const capture=split && !peakTrial;
+      print.printing=true;
+      let audio;
+      if(canReuse) {
+        audio=cached.audio;
+      } else {
+        const ctx=new OfflineAudioContext(2,n+totalOffset,sr);
+        print.ctx=ctx; print.ensureContext=()=>ctx; print.printWarmupFrames=warmup; print.loop=false;
+        print.captureBus=capture;
+        print.play();
+        audio=await ctx.startRendering();
+        if(capture) trialBus.take={audio,params,media,ir:this._customIrPCM};
+      }
+      if(capture || canReuse) {
+        const ctx=new OfflineAudioContext(2,n+totalOffset,sr);
+        const source=ctx.createBufferSource();
+        source.buffer=audio;
+        print._masterChain(ctx,source).monFilter.connect(ctx.destination);
+        source.start(0);
+        audio=await ctx.startRendering();
+      }
       return {L:audio.getChannelData(0).subarray(totalOffset),R:audio.getChannelData(1).subarray(totalOffset),sr};
     }
 
@@ -2778,7 +3188,7 @@
       if (CORE) {
         const chkL = safetyScale < 0.999999 ? outL.map((v) => v * safetyScale) : outL;
         const chkR = safetyScale < 0.999999 ? outR.map((v) => v * safetyScale) : outR;
-        const m = CORE.analyzeStereoBuffer(chkL, chkR, sr);
+        const m = CORE.analyzeStereoBuffer(chkL, chkR, sr, chkL===outL ? pkFinal : undefined);
         finalLufs = m.integrated_lufs;
         finalTpDbtp = m.true_peak_dbtp;
         clipCount = m.clipping_count;
@@ -2833,7 +3243,7 @@
       const env = this.scanTimelineEnvelope({ onlyTrackId: o.onlyTrackId, onlyBus: o.onlyBus });
       // Use real printMix() (OfflineAudioContext, PDC-aligned) when available, else synchronous full render
       const printed = (typeof OfflineAudioContext !== 'undefined')
-        ? await this.printMix(o.onlyTrackId, o.onlyBus, tailFrames)
+        ? await this.printMix(o.onlyTrackId, o.onlyBus, tailFrames, o.peakTrial, o.trialBus)
         : this.renderMixBuffers({ startSec: 0, maxSec: this.duration, onlyTrackId: o.onlyTrackId, onlyBus: o.onlyBus, bypassAi: false });
       const safety = CORE.scanFullOutputSafety(printed.L, printed.R, printed.sr, {
         ceilingDbtp: this.master.ceilingDbtp,
@@ -3121,7 +3531,7 @@
     linToDb,
     AUTO_RANGES,
     GROUP_BUS_IDS,
-    computeSidechainEnvelope,
+    computeSidechainEnvelope, roleEnvelope, vocalPart, applyRoleEq,
     applyTransparentCeilingLimiter,
     processClipPitchTime,
     wsolaStretchStereo,

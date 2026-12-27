@@ -163,7 +163,7 @@ export function orchestrateRestoration(input, options = {}) {
 
   const initialDetection = detectDefects(initialAnalysis);
   const plan = buildExecutionPlan(initialDetection, { ...options, mode });
-  const rollback = new RollbackManager(input.channels);
+
 
   // Zero eligible defects or analysis_only -> exact bit-identical passthrough!
   if (plan.length === 0) {
@@ -183,14 +183,15 @@ export function orchestrateRestoration(input, options = {}) {
           ? 'Analysis-only mode: audio left bit-identical.'
           : 'No high-confidence auto-eligible defects detected: audio left bit-identical (zero over-processing).',
       },
-      channels: rollback.getOutput(),
+      channels: input.channels.map(c => c.slice()),
       plan: [],
       stageReports: [],
-      rollbackHistory: rollback.history,
+      rollbackHistory: [],
       modified: false,
       timingMs: +(performance.now() - t0).toFixed(2),
     };
   }
+  const rollback = new RollbackManager(input.channels);
 
   let curAnalysis = initialAnalysis;
   const stageReports = [];

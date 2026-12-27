@@ -9,6 +9,13 @@
 (function (root) {
   'use strict';
 
+  function mixSignature(engine) {
+    const state=JSON.parse(engine.serializeParams());
+    for (const key of ['lyrics','selectedTrackId','linked']) delete state[key];
+    delete state.master.abBypass;
+    return JSON.stringify(state);
+  }
+
   class MSAIEngineV2 {
     constructor(audioEngine, baseAi) {
       this.audio = audioEngine;
@@ -33,16 +40,22 @@
         const fastLen = Math.max(16, Math.floor(dur * fastSr));
         const fastL = new Float32Array(fastLen);
         const fastR = new Float32Array(fastLen);
-        const active = this.audio.tracks.filter((t) => !t.mute && t.buffers && t.buffers[0]);
+        const anySolo=this.audio.tracks.some(t=>t.solo);
+        const active=this.audio.tracks.filter(t=>{
+          const bus=this.audio.groupBuses?.[t.bus];
+          return !t.mute && (!anySolo || t.solo) && !bus?.mute && t.buffers?.[0] &&
+            !(this.audio.mixBus?.mute && (t.bus==='MixBus 1'||bus?.out==='MixBus 1'));
+        });
         for (const t of active) {
-          const g = root.MS_AUDIO ? root.MS_AUDIO.dbToLin((t.faderDb || 0) + (t.gainDb || 0)) : 1;
+          const g = root.MS_AUDIO ? root.MS_AUDIO.dbToLin((t.faderDb || 0) + (t.trimDb || 0)) : 1;
           const bL = t.buffers[0], bR = t.buffers[1] || bL;
           for (const c of t.clips) {
             const cStart = Math.max(0, Math.floor(c.start * fastSr));
             const cEnd = Math.min(fastLen, Math.floor((c.start + c.duration) * fastSr));
             const offSamples = Math.floor((c.offset || 0) * sr);
             for (let fi = cStart; fi < cEnd; fi++) {
-              const sIdx = offSamples + (fi - cStart) * decim;
+              const delta=(fi-cStart)*decim;
+              const sIdx=offSamples+(c.reversed?Math.round(c.duration*sr)-1-delta:delta);
               if (sIdx >= 0 && sIdx < bL.length) {
                 fastL[fi] += bL[sIdx] * g;
                 fastR[fi] += bR[sIdx] * g;
@@ -129,10 +142,143 @@
       return false;
     }
 
-    _runSourceSurgicalPass1(m0, safetyAudit) {
+    _mixSections() {
+      const duration=this.audio.duration;
+      if (!(duration>0)) return [];
+      const raw=duration<8 ? [] : this.detectSections();
+      if(!raw.length) return [{start:0,end:duration,label:'FULL'}];
+      const sections=raw.map(({start,end,label})=>({start,end,label}));
+      sections[sections.length-1].end=duration;
+      return sections;
+    }
+
+    _mixReport(trace) {
+      const e=this.audio;
+      const sections=trace.sections.map(s=>({start:s.start,end:s.end,label:s.label}));
+      const tracks=[];
+      for(const t of e.tracks) {
+        const ins=t.inserts.find(x=>x.domainId==='v2_role_space' && !x.bypass);
+        const patch=ins?.patch?.roleSpace;
+        if (!patch?.freq || t.sidechain?.enabled) continue;
+        const control=root.MS_AUDIO.roleEnvelope(e,t,patch,e.sampleRate,e.duration);
+        if(!control) continue;
+        for(const [index,curve] of (control.bands||[control]).entries()) {
+          const segments=sections.map(s=>{
+            let peak=0,at=s.start,count=0;
+            for(let i=Math.ceil(s.start/curve.hopSec);i*curve.hopSec<s.end && i<curve.grDbCurve.length;i++) {
+              const value=curve.grDbCurve[i];
+              if(value>peak){peak=value;at=i*curve.hopSec;}
+              if(value>=0.1) count++;
+            }
+            let freq=curve.freq;
+            for(const change of curve.changes||[]) if(change.frame*curve.hopSec<=at+0.01) freq=change.freq;
+            return {freq,peak:+peak.toFixed(2),at:+at.toFixed(3),seconds:+(count*curve.hopSec).toFixed(2)};
+          });
+          tracks.push({name:t.name,role:t.role,keyRole:patch.keyRole,kind:patch.keyTrackId!=null?'instrument':patch.keyRole==='drums'?'bass':patch.backingVocal?'backing':'bed',
+            band:control.bands?.length>1 ? index+1 : null,
+            freq:curve.freq,segments,peak:+curve.peakGrDb.toFixed(2)});
+        }
+      }
+      return {sections,tracks,signature:mixSignature(e),target:trace.targetLufs,
+        count:e.tracks.length,duration:e.duration,rolledBack:!!trace.fullSongRolledBack};
+    }
+
+    _roleSpace(actions,sections=this._mixSections()) {
+      const engine = this.audio;
+      const style = [...engine.master.inserts].reverse().find(i=>!i.bypass && i.domainId?.startsWith('style_'));
+      const category = this.baseAi.knowledge?.master_profiles?.profiles?.find(p=>'style_'+p.id===style?.domainId)?.category;
+      const gentle = ['Acoustic','Jazz','Classical','Ambient'].includes(category);
+      const voiceDepth = gentle ? 0.55 : ['Pop','Voice','Ballad','R&B'].includes(category) ? 1.4 : 1;
+      const bassDepth = gentle ? 0.45 : ['EDM','Hip-Hop','Funk'].includes(category) ? 1.5 : 1;
+      const candidates = [];
+      // Respect previously chosen targets and user bypass on subsequent passes.
+      const assigned = new Set();
+      for (const track of engine.tracks) {
+        for (const ins of track.inserts) {
+          if (ins.domainId === 'v2_role_space' && ins.patch?.roleSpace?.keyTrackId==null) assigned.add(ins.patch?.roleSpace?.backingVocal ? 'backing' : ins.patch?.roleSpace?.keyRole);
+        }
+      }
+      const occupied=t=>t.inserts.some(i=>i.domainId==='v2_role_space' || i.domainId?.includes('SRC_MASK_'));
+      for (const t of engine.tracks) {
+        const bass = t.role==='bass';
+        const backing=t.role==='vocal' && root.MS_AUDIO.vocalPart(t)==='backing';
+        if ((!backing && !bass && !['keys','guitar','synth'].includes(t.role)) ||
+            occupied(t)) continue;
+        const group=backing?'backing':bass?'drums':'vocal';
+        if (assigned.has(group)) continue;
+        const roleSpace = {mode:'band',keyRole:bass?'drums':'vocal',backingVocal:backing,
+          depthDb:backing ? Math.min(0.85,voiceDepth*0.7) : bass ? bassDepth : voiceDepth};
+        const curve = root.MS_AUDIO.roleEnvelope(engine,t,roleSpace,engine.sampleRate,engine.duration,sections);
+        if (curve) candidates.push({t,group,roleSpace,score:curve.overlap*curve.peakGrDb});
+      }
+      for (const role of ['drums','vocal','backing']) {
+        const best = candidates.filter(x=>x.group===role).sort((a,b)=>b.score-a.score)[0];
+        if (!best) continue;
+        const label = role==='drums' ? 'MS Kick EQ' : role==='backing' ? 'MS Backing EQ' : 'MS Vocal EQ';
+        engine.addInsert(best.t.id,label,{roleSpace:best.roleSpace},'v2_role_space');
+        actions.push('['+best.t.name+'] '+label);
+      }
+      if (!root.MS_METRICS_CORE?.fftInPlace || !sections.length) return;
+      // Only unoccupied accompaniment can yield space. Use a specific source
+      // ID so a mute, deletion or another take cannot silently change the key.
+      const beds=['keys','guitar','synth'];
+      const possible=engine.tracks.filter(t=>!t.mute && !t.frozen && t.clips?.length &&
+        t.buffers?.[0] && (beds.includes(t.role)||t.role==='lead'||t.role==='drums'));
+      const pairs=[];
+      const protectedIds=new Set();
+      let available=2;
+      for(const t of engine.tracks) for(const ins of t.inserts) {
+        const id=ins.patch?.roleSpace?.keyTrackId;
+        if(id!=null){protectedIds.add(id);available--;}
+      }
+      if(available<=0)return;
+      const ranking={lead:4,drums:3,guitar:2,keys:2,synth:1};
+      for(const t of possible) {
+        if(!beds.includes(t.role)||occupied(t)||t.sidechain?.enabled||protectedIds.has(t.id))continue;
+        for(const key of possible) {
+          if(key.role===t.role || key.id==null || key.id===t.id)continue;
+          const priority=ranking[key.role]-ranking[t.role];
+          if(priority<0 || key.inserts.some(i=>i.patch?.roleSpace?.keyTrackId!=null))continue;
+          pairs.push({t,key,priority});
+        }
+      }
+      // Bound full-resolution work on large sessions, then select by measured overlap.
+      const active=[];
+      for(const {t,key} of pairs.sort((a,b)=>b.priority-a.priority).slice(0,12)){
+        const roleSpace={mode:'band',keyRole:key.role,keyTrackId:key.id,depthDb:gentle?0.4:0.75};
+        const env=root.MS_AUDIO.roleEnvelope(engine,t,roleSpace,engine.sampleRate,engine.duration,sections);
+        if(!env || env.overlap*env.hopSec<0.2)continue;
+        active.push({t,key,roleSpace,score:env.overlap*env.peakGrDb});
+      }
+      // Select compatible pairs jointly. A greedy first cut can consume the
+      // common lead of two stronger combined conflicts. Never form a cycle.
+      let selected=[],bestScore=0;
+      for(const a of active){
+        if(a.score>bestScore){selected=[a];bestScore=a.score;}
+        if(available<2)continue;
+        for(const b of active){
+          if(a.t===b.t || a.key===b.t || a.t===b.key)continue;
+          if(a.score+b.score>bestScore){selected=[a,b];bestScore=a.score+b.score;}
+        }
+      }
+      for(const {t,roleSpace} of selected){
+        engine.addInsert(t.id,'MS Instrument EQ',{roleSpace},'v2_role_space');
+        actions.push('['+t.name+'] MS Instrument EQ');
+      }
+    }
+
+    _runSourceSurgicalPass1(m0, safetyAudit, sections) {
       const p1Actions = [];
       const diag = this.baseAi.diagnose();
-      const sourceFindings = (diag.findings || []).filter((f) => f.targetTrackId && f.targetTrackId !== 'master');
+      const useSpace = !!(safetyAudit && root.MS_AUDIO?.roleEnvelope && !this.audio.master.abBypass);
+      const sourceFindings = (diag.findings || []).filter(f => {
+        if (!f.targetTrackId || f.targetTrackId === 'master') return false;
+        if (!useSpace || f.category !== 'masking') return true;
+        const role = this.audio.getTrack(f.targetTrackId)?.role;
+        // Do not stack constant masking cuts on tracks handled by time-dependent gain.
+        return !((role==='vocal' && f.protectedRole==='vocal') || (['keys','guitar','synth'].includes(role) && f.protectedRole==='vocal') ||
+          (role==='drums' && f.protectedRole==='bass') || (role==='bass' && f.protectedRole==='drums'));
+      });
       for (const f of sourceFindings.slice(0, 5)) {
         const rep = this.baseAi.applyAndVerify(f.targetTrackId, f.pluginName, f.patch, 'v2_p1_' + f.ruleId, { saveSnapshot: false });
         if (!rep.rolledBack) {
@@ -157,6 +303,7 @@
           }
         }
       }
+      if (useSpace) this._roleSpace(p1Actions,sections);
       return p1Actions;
     }
 
@@ -391,7 +538,9 @@
       await yieldFrame();
 
       // ORIGINAL PRESERVATION GATE: Clean, balanced, dynamic mix -> zero unnecessary edits!
-      if (health0.keepOriginalRecommended && !o.forceProcess) {
+      const safeOriginal = !beforeAudit || (beforeAudit.verdict === 'SAFE' &&
+        beforeAudit.truePeakDbtp <= (this.audio.master.ceilingDbtp ?? -1));
+      if (health0.keepOriginalRecommended && safeOriginal && !o.forceProcess) {
         const pKeep = this._makeSnapSummary('원음 보존 완료', beforeAudit || m0, ['원곡 음색·배음·타격감·출력 안전 — 불필요 보정 생략']);
         passes.push(pKeep);
         const cmpRef = beforeAudit || m0;
@@ -407,7 +556,7 @@
           preservedOriginal: true,
           health: health0,
           aiPreBakedProtected: isAiPreBaked,
-          sections: this.detectSections(),
+          sections: this._mixSections(),
           passes,
           fullSongAuditBefore: beforeAudit,
           fullSongAuditAfter: beforeAudit,
@@ -417,6 +566,7 @@
         };
         this.lastIterativeTrace = trace;
         this.baseAi.lastReport = {
+        mixReport: this._mixReport(trace),
           timestamp: trace.timestamp,
           target: 'autonomous_v3',
           targetLabel: 'ALL',
@@ -442,7 +592,8 @@
       emit(36, 'Pass 1 · 원인 트랙 정밀 보정', '3/7', `${this.audio.tracks.length}개 트랙 중 결함 트랙만 선별 정리`);
       await yieldFrame();
       const snapBeforeP1 = this.audio.serializeParams();
-      const p1Actions = this._runSourceSurgicalPass1(m0, beforeAudit);
+      const secs=this._mixSections();
+      const p1Actions = this._runSourceSurgicalPass1(m0, beforeAudit,secs);
       let m1 = this.baseAi.extractTelemetry();
       let p1Rollback = false;
       if (this._hasPassRegressed(m0, m1, false)) {
@@ -512,7 +663,7 @@
       // PASS 3: Conditional Safety Guard + PHASE 03-C Full-Song printMix() Re-Verification & LUFS A/B Lock
       emit(88, 'Pass 3 · 전곡 출력 자동 재검증 · 동음량 매칭', '7/7', 'printMix 전곡 피크·타격감·동음량 A/B 검증 중...');
       await yieldFrame();
-      const secs = this.detectSections();
+
       const p3Actions = [];
       const needsSafetyGuard = m2.true_peak_dbtp > -1.05 || m2.clipping_count > 0 || m2.low_end_phase_correlation < 0.65 || m2.dc_offset > 0.005 || (beforeAudit && beforeAudit.verdict === 'OVERLOAD');
       this.audio.master.ceilingDbtp = -1.0;
@@ -525,20 +676,44 @@
         p3Actions.push('출력 안전 가드 (-1.0 dBTP)');
       }
 
-      let afterAudit = canFullSong ? await this.baseAi.runFullSongSafetyAudit({ includeTail: !!o.includeTail }) : null;
+      const trialBus={};
+      let afterAudit = canFullSong ? await this.baseAi.runFullSongSafetyAudit({ includeTail: !!o.includeTail, trialBus }) : null;
       let m3 = this.baseAi.extractTelemetry();
 
-      // If full-song printMix() still shows residual overload (e.g. multi-track burst hitting
-      // Web Audio DynamicsCompressorNode), compute true pre-limiter excess from full-song envelope
-      // and converge cleanly to SAFE (<= -1.0 dBTP, 0 clips) in at most 2 exact steps!
+      // Per-track envelope maxima need not coincide. Recheck the rendered mix after each trim.
       let headroomAccDb = 0;
+      // Only try a faster limiter for a modest overrun near the requested loudness.
+      // The full print, not the estimated compressor makeup, decides acceptance.
+      const ceiling = this.audio.master.ceilingDbtp;
+      const over = afterAudit?.truePeakDbtp - ceiling;
+      const gap = targetLufs - afterAudit?.integrated_lufs;
+      if (over > 0 && over <= 3 && gap >= -1 && gap <= 1 && this.audio.master.limiterOn !== false &&
+          !this.audio.master.abBypass && !this.audio.master.inserts.some(i => i.domainId === 'v2_p3_headroom')) {
+        const peakControlDb = Math.min(4, over + 2.5);
+        const trimDb = Number((Math.min(0, gap) - peakControlDb * 0.55).toFixed(2));
+        const patch = {trimDb, peakControlDb, ceilingDbtp: ceiling};
+        const trial = await this.audio.inspectFullSongOutput({includeTail: !!o.includeTail, peakTrial: patch,trialBus});
+        if (trial?.verdict === 'SAFE' && trial.truePeakDbtp <= ceiling &&
+            Math.abs(trial.integrated_lufs - targetLufs) <= 0.5 &&
+            Math.abs(trial.transient_punch_db - afterAudit.transient_punch_db) <= 0.25 &&
+            !CORE.compareBeforeAfterMatched(afterAudit, trial, {ceilingDbtp: ceiling}).regressed) {
+          this.audio.addInsert('master', 'MS V3 Peak Headroom', patch, 'v2_p3_headroom');
+          headroomAccDb = trimDb;
+          afterAudit = trial;
+          trial.paramSig = this.audio.serializeParams();
+          this.baseAi.lastSafetyAudit = trial;
+          this.baseAi.lastSafetyParamSig = trial.paramSig;
+          m3 = this.baseAi.extractTelemetry();
+        }
+      }
+      delete trialBus.take;
       for (let hTry = 0; hTry < 2 && afterAudit && (afterAudit.verdict === 'OVERLOAD' || afterAudit.truePeakDbtp > this.audio.master.ceilingDbtp + 0.05); hTry++) {
-        const envNow = this.audio.scanTimelineEnvelope();
-        const envPeakDbfs = 20 * Math.log10(Math.max(1e-12, envNow.envelopePeakLin || 1e-12));
-        const targetCeil = (this.audio.master.ceilingDbtp || -1.0) - 0.45;
-        const stepTrim = hTry === 0
-          ? -Math.min(8.0, Math.max(1.5, Math.max(afterAudit.truePeakDbtp, envPeakDbfs) - targetCeil))
-          : -Math.min(4.0, Math.max(1.0, afterAudit.truePeakDbtp - targetCeil + 0.6));
+        const peak = Number.isFinite(afterAudit.truePeakDbtp) ? afterAudit.truePeakDbtp
+          : 20 * Math.log10(Math.max(1e-12, this.audio.scanTimelineEnvelope().envelopePeakLin || 1e-12));
+        const excess = peak - (this.audio.master.ceilingDbtp ?? -1);
+        // A limiter releases some gain reduction when its input is trimmed.
+        const margin = hTry ? 0.6 : (this.audio.master.limiterOn !== false && afterAudit.verdict === 'OVERLOAD' ? 1.15 : 0.45);
+        const stepTrim = -Math.min(hTry ? 4 : 8, Math.max(0.25, excess + margin));
         headroomAccDb = Number((headroomAccDb + stepTrim).toFixed(2));
         this.audio.addInsert('master', 'MS V3 Peak Headroom', { trimDb: headroomAccDb, ceilingDbtp: -1.0 }, 'v2_p3_headroom');
         afterAudit = await this.baseAi.runFullSongSafetyAudit({ includeTail: !!o.includeTail });
@@ -601,6 +776,7 @@
       this.lastIterativeTrace = trace;
 
       this.baseAi.lastReport = {
+        mixReport: this._mixReport(trace),
         timestamp: trace.timestamp,
         target: 'autonomous_v3',
         targetLabel: 'ALL',
@@ -838,6 +1014,7 @@
   }
 
   root.MS_AI_V2 = {
+    mixSignature,
     MSAIEngineV2,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
