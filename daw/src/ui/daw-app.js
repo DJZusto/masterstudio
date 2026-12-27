@@ -2650,6 +2650,17 @@
     });
   }
 
+  const studioLanguageKey = 'masterstudio.lang';
+  function syncStudioLanguage(){
+    if (!web) return;
+    try {
+      const saved = localStorage.getItem(studioLanguageKey);
+      if ((saved === 'ko' || saved === 'en') && saved !== ui.lang){
+        ui.lang = saved;
+        applyLanguage();
+      }
+    } catch (_) { /* storage may be disabled */ }
+  }
   function applyLanguage() {
     document.body.dataset.lang = ui.lang;
     document.documentElement.lang = ui.lang;
@@ -2933,7 +2944,7 @@
         location.href = '../#' + targetHash;
         return;
       }
-      showToast('현재 DAW 믹스를 마스터링 콘솔로 전송 중...');
+      showToast(ui.lang === 'en' ? 'Sending the current mix to mastering…' : '현재 DAW 믹스를 마스터링 콘솔로 전송 중...');
       try {
         if (window.KRONIX_PRO) {
           await bounceFile(null,null,'MASTER_STUDIO_DAW_Mix.wav',24);
@@ -2944,7 +2955,7 @@
         await putMasteringHandoff(baseName + '_DAW_Mix.wav', blob);
         location.href = '../#' + targetHash;
       } catch (err) {
-        showToast('전송에 실패했어요. 현재 작업 화면을 유지해요.');
+        showToast(ui.lang === 'en' ? 'Transfer failed. Your current session is still open.' : '전송에 실패했어요. 현재 작업 화면을 유지해요.');
       }
     }
     if ($('btnGoMastering') && $('masterHandoffPopover')) {
@@ -2970,7 +2981,9 @@
       $('btnLiteMode').classList.toggle('active', ui.liteMode);
       showToast(ui.liteMode ? '가벼운 화면 활성화 (저사양 20fps 절전)' : '표준 60fps 모드 복귀');
     };
-    $('btnLang').onclick = () => { ui.lang = ui.lang === 'ko' ? 'en' : 'ko'; applyLanguage(); };
+    $('btnLang').onclick = () => { ui.lang = ui.lang === 'ko' ? 'en' : 'ko'; applyLanguage();
+      if (web) try { localStorage.setItem(studioLanguageKey,ui.lang); } catch (_) {}
+    };
     if ($('btnToggleInspector')) $('btnToggleInspector').onclick = () => toggleInspector();
     if ($('btnCollapseInspector')) $('btnCollapseInspector').onclick = () => toggleInspector(false);
     $('btnToggleBottom').onclick = () => toggleBottom();
@@ -3362,7 +3375,7 @@
         renderMixer();
         renderInserts();
         refreshAllDiagnostics(true);
-        showToast('마스터링 룸에서 보낸 음원을 바로 불러왔어요. 오디오 닥터와 60+ 퀵액션으로 다듬어 보세요.');
+        showToast(ui.lang === 'en' ? 'Audio imported from the mastering room.' : '마스터링 룸에서 보낸 음원을 바로 불러왔어요. 오디오 닥터와 60+ 퀵액션으로 다듬어 보세요.');
       }
     } catch (_) {}
   }
@@ -3399,6 +3412,11 @@
   bindControls();
   if (web) setMode('guide');
   refreshAllDiagnostics();
+  if (web) {
+    syncStudioLanguage();
+    window.addEventListener('pageshow',syncStudioLanguage);
+    window.addEventListener('storage',e=>{if(e.key===studioLanguageKey)syncStudioLanguage()});
+  }
   checkMasterToDawHandoff();
   requestAnimationFrame(animationLoop);
 })();

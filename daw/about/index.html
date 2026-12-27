@@ -594,6 +594,17 @@
     };
 
     let lang = "ko";
+    const preference = 'masterstudio.lang';
+    function readLanguage(){
+      try { return localStorage.getItem(preference)==='en'?'en':'ko' } catch { return lang }
+    }
+    lang=readLanguage();
+    function syncLanguage(){
+      const next=readLanguage();
+      if(next!==lang){lang=next;applyLang()}
+    }
+    window.addEventListener('pageshow',syncLanguage);
+    window.addEventListener('storage',e=>{if(e.key===preference)syncLanguage()});
     let billing = "monthly";
     let activeMode = "guided";
 
@@ -673,7 +684,7 @@
       } catch (_) {}
     }
 
-    document.querySelectorAll(".lang-btn").forEach(btn => btn.addEventListener("click", () => { lang = btn.dataset.lang; applyLang(); syncLiveSeats(); }));
+    document.querySelectorAll(".lang-btn").forEach(btn => btn.addEventListener("click", () => { lang = btn.dataset.lang; try{localStorage.setItem(preference,lang)}catch{} applyLang(); syncLiveSeats(); }));
     document.querySelectorAll(".billing-btn").forEach(btn => btn.addEventListener("click", () => {
       billing = btn.dataset.billing;
       document.querySelectorAll(".billing-btn").forEach(b => b.classList.toggle("active", b === btn));

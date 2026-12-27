@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MASTER STUDIO® RESTORATION LAB · V1.0 BETA</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0e14'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='18' fill='%23e8b856'%3ES%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="./lab.css?v=109">
+<link rel="stylesheet" href="./lab.css?v=111">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-40CHXKV25K"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());if(/^https?:/.test(location.protocol))gtag("config","G-40CHXKV25K",{anonymize_ip:true});</script>
 </head>
@@ -21,15 +21,18 @@
     <a href="../../#quick" class="grp">퀵 마스터</a>
     <a href="../../#master">프로 마스터링</a>
     <a href="./index.html" aria-current="page">음원 복원<span class="ms-beta-tag">BETA</span></a>
+    <a href="../../daw/">MASTER STUDIO DAW<span class="ms-beta-tag">AI</span></a>
     <a href="../../#stems" class="grp">MIXBOX</a>
-    <a href="../../#daw">KRONIX DAW<span class="ms-beta-tag">BETA</span></a>
-    <a href="../../#lyric">리릭비디오</a>
     <a href="../../#analyze" class="grp">곡 분석</a>
     <a href="../../#tools">오디오 도구</a>
+    <a href="../../#lyric">리릭비디오</a>
   </nav>
   <div class="ms-top-sp"></div>
+  <button type="button" class="ms-top-link" id="labLang">EN</button>
   <div class="ms-top-meta">
     <span class="ms-top-pill"><i></i>LOCAL ENGINE · 0 MB UPLOAD</span>
+    <a class="ms-top-link" href="../../#board-supporters" style="color:#f6cf7c;border-color:rgba(232,184,86,.42);background:rgba(232,184,86,.09)" title="MASTER STUDIO 후원자 명판 및 응원하기">★ 후원</a>
+    <a class="ms-top-link" href="../../#board-community" title="공개 게시판 · 작업 팁 · 소식">커뮤니티</a>
     <button type="button" class="ms-top-link ms-guide-btn" id="btnLabGuidePop" title="초보자 길잡이 팝업 열기">🧭 길잡이</button>
     <a class="ms-top-link" href="../../#quick">스튜디오로</a>
   </div>
@@ -67,11 +70,11 @@
 
       <!-- 3-Step Visual Workflow Strip -->
       <div class="rl-steps" aria-label="복원 진행 단계">
-        <span class="rl-step is-active" id="step1Badge"><i>1</i>음원 넣기</span>
+        <button type="button" class="rl-step is-active" id="step1Badge"><i>1</i>음원 넣기</button>
         <span class="rl-step-arrow" aria-hidden="true">→</span>
-        <span class="rl-step" id="step2Badge"><i>2</i>고민 고르고 자동 복원</span>
+        <button type="button" class="rl-step" id="step2Badge"><i>2</i>고민 고르고 자동 복원</button>
         <span class="rl-step-arrow" aria-hidden="true">→</span>
-        <span class="rl-step" id="step3Badge"><i>3</i>원본 비교 · WAV/FLAC 저장</span>
+        <button type="button" class="rl-step" id="step3Badge"><i>3</i>원본 비교 · WAV/FLAC 저장</button>
         <span class="rl-steps-sp"></span>
         <button type="button" class="lab-btn ghost sm" id="btnQuickGuide" aria-expanded="false">? 30초 사용법</button>
       </div>
@@ -94,7 +97,7 @@
 
       <div class="lab-status-bar" aria-live="polite">
         <div class="lab-prog"><i id="labProgBar"></i></div>
-        <span id="labStatusTxt">STEP 1에 복원할 음원을 넣거나 테스트 신호를 선택해 자동 진단을 시작하세요.</span>
+        <span id="labStatusTxt" role="status">STEP 1에 복원할 음원을 넣거나 테스트 신호를 선택해 자동 진단을 시작하세요.</span>
         <button type="button" class="lab-btn ghost sm" id="btnCancel" hidden>취소</button>
       </div>
     </header>
@@ -110,6 +113,7 @@
             <span class="lab-pill" id="metaBadge">파일 대기</span>
           </div>
           <div class="lab-drop" id="dropZone" tabindex="0" role="button" aria-label="오디오 파일 불러오기 또는 끌어다 놓기">
+            <b id="loadedName" translate="no" hidden></b>
             <strong>복원할 음원 파일 넣기 (클릭 · 드래그)</strong>
             <small>WAV · FLAC · MP3 · M4A · 서버 전송 없이 내 기기에서 처리</small>
             <input type="file" id="fileInput" accept="audio/*,.wav,.flac,.mp3,.m4a,.aac,.ogg" hidden>
@@ -214,6 +218,7 @@
             </button>
           </div>
 
+          <button type="button" class="lab-btn ghost" id="jumpMonitor" hidden>비교 모니터로 이동 ↓</button>
           <div class="rl-safe-banner">
             <b>🛡️ 원음 자동 보호 켜짐:</b> 처리 후 소리가 부자연스러워지면 자동으로 원래 소리를 지켜요.
           </div>
@@ -395,9 +400,9 @@
             <div class="lab-canvas-wrap" style="margin-bottom:0">
               <div class="lab-canvas-lbl">
                 <span>클릭해 이동 · 드래그로 반복 구간 지정 · 앰버 영역 = 발견된 문제 구간</span>
-                <span id="loopInfo">전체 재생</span>
+                <span id="waveScale" hidden></span><span id="loopInfo">전체 재생</span>
               </div>
-              <div class="rl-scope-glass"><canvas id="cvWave" width="960" height="128"></canvas></div>
+              <div class="rl-scope-glass"><canvas id="cvWave" aria-label="파형 탐색" role="slider" tabindex="0" aria-valuemin="0" aria-valuenow="0" aria-valuemax="0" width="960" height="128"></canvas></div>
             </div>
           </div>
 
@@ -514,6 +519,6 @@
     </footer>
   </div>
 </div>
-<script type="module" src="./lab.js?v=109"></script>
+<script type="module" src="./lab.js?v=111"></script>
 </body>
 </html>

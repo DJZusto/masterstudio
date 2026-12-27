@@ -1,3 +1,4 @@
+import { directorPrompt, displayPrompt } from './language.js?v=111';
 /**
  * MASTER STUDIO® RESTORATION LAB — Phase 4 Research UI Controller
  *
@@ -343,7 +344,7 @@ function updateWorkflowSteps() {
   const s3 = $('#step3Badge');
   if (!s1 || !s2 || !s3) return;
   const hasA = Boolean(state.origChannels);
-  const hasB = Boolean(state.restChannels);
+  const hasB = Boolean(state.restChannels)&&!state.isPreviewOnly;
   s1.className = 'rl-step ' + (hasA ? 'is-done' : 'is-active');
   s2.className = 'rl-step ' + (hasB ? 'is-done' : hasA ? 'is-active' : '');
   s3.className = 'rl-step ' + (hasB ? 'is-active' : '');
@@ -360,6 +361,7 @@ function syncAbButtons() {
   const hasOther = Boolean(state.otherChannels);
   const hasInst = Boolean(state.instChannels);
   $('#btnPlay').disabled = !hasA;
+  $('#jumpMonitor').hidden = !hasA;
   const map = { A: hasA, B: hasB, C: hasC, D: hasD, DIFF: hasA && hasB, VOC: hasVoc, DRUMS: hasDrums, BASS: hasBass, OTHER: hasOther, INST: hasInst };
   for (const btn of $$('#abGroup button')) {
     const k = btn.dataset.src;
@@ -406,6 +408,30 @@ function renderAutoRecommendation() {
 }
 
 // --- Waveform & Real Log-Frequency STFT Spectrogram ---
+// Cache the stereo envelope once per source. A and B share one visual scale.
+const envelopes=new WeakMap();
+function waveEnvelope(channels,width){
+  const prior=envelopes.get(channels);
+  if(prior?.width===width)return prior;
+  const lo=new Float32Array(width), hi=new Float32Array(width);
+  const length=channels[0].length;
+  let peak=0;
+  for(let x=0;x<width;x++){
+    const first=Math.floor(x*length/width),end=Math.floor((x+1)*length/width);
+    for(const channel of channels){
+      for(let i=first;i<end;i++){
+        const v=channel[i];
+        if(v<lo[x])lo[x]=v;
+        if(v>hi[x])hi[x]=v;
+      }
+    }
+    peak=Math.max(peak,-lo[x],hi[x]);
+  }
+  const shape={lo,hi,peak,width};
+  envelopes.set(channels,shape);
+  return shape;
+}
+
 function drawWaveform() {
   const cv = $('#cvWave');
   const ctx = cv.getContext('2d');
@@ -442,28 +468,26 @@ function drawWaveform() {
     ctx.strokeRect(lx0, 1, lx1 - lx0, H - 2);
   }
 
-  const drawCh = (chs, color) => {
-    const L = chs[0];
-    const R = chs[1] || L;
-    const step = Math.max(1, Math.floor(L.length / W));
-    ctx.fillStyle = color;
-    for (let x = 0; x < W; x++) {
-      const s = x * step;
-      const e = Math.min(L.length, s + step);
-      let lo = 0;
-      let hi = 0;
-      for (let i = s; i < e; i += Math.max(1, Math.floor((e - s) / 32))) {
-        const v = 0.5 * (L[i] + R[i]);
-        if (v < lo) lo = v;
-        if (v > hi) hi = v;
-      }
-      const y0 = (0.5 - hi * 0.46) * H;
-      const y1 = (0.5 - lo * 0.46) * H;
-      ctx.fillRect(x, y0, 1, Math.max(1, y1 - y0));
+  const source=waveEnvelope(state.origChannels,W);
+  const result=state.restChannels?waveEnvelope(state.restChannels,W):null;
+  const peak=Math.max(source.peak,result?.peak||0);
+  const zoom=peak>0?clamp(1/peak,1,32):1;
+  const scale=$('#waveScale');
+  const readout='DISPLAY ×'+zoom.toFixed(1);
+  if(scale.hidden!==(zoom<=1))scale.hidden=zoom<=1;
+  if(scale.textContent!==readout)scale.textContent=readout;
+  function plot({lo,hi},color){
+    ctx.fillStyle=color;
+    for(let x=0;x<W;x++){
+      const y=(.5-hi[x]*zoom*.46)*H;
+      ctx.fillRect(x,y,1,Math.max(1,(hi[x]-lo[x])*zoom*.46*H));
     }
-  };
-  drawCh(state.origChannels, 'rgba(130, 175, 255, 0.65)');
-  if (state.restChannels) drawCh(state.restChannels, 'rgba(242, 190, 99, 0.72)');
+  }
+  plot(source,'rgba(130,175,255,.85)');
+  if(result)plot(result,'rgba(242,190,99,.67)');
+  cv.setAttribute('aria-valuemax',dur.toFixed(2));
+  cv.setAttribute('aria-valuenow',curPlaySec().toFixed(2));
+  cv.setAttribute('aria-valuetext',fmtTime(curPlaySec()));
 
   // Playhead
   const px = clamp((curPlaySec() / Math.max(0.01, dur)) * W, 0, W);
@@ -560,9 +584,14 @@ function drawSpectrogram() {
 function drawBands31() {
   const cv = $('#cvBands31');
   if (!cv) return;
-  const ctx = cv.getContext('2d');
-  const W = cv.width;
-  const H = cv.height;
+  // Use CSS pixels for labels so the frequency scale remains readable on phones.
+  const W = Math.round(cv.clientWidth)||960;
+  const H = 174;
+  const density=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.round(W*density);
+  cv.height=Math.round(H*density);
+  const ctx=cv.getContext('2d');
+  ctx.scale(density,density);
   ctx.fillStyle = '#06080d';
   ctx.fillRect(0, 0, W, H);
 
@@ -574,7 +603,7 @@ function drawBands31() {
   }
 
   const padL = 34;
-  const padR = 12;
+  const padR = 18;
   const padT = 10;
   const padB = 20;
   const plotW = W - padL - padR;
@@ -586,8 +615,8 @@ function drawBands31() {
 
   // Horizontal dB grid
   ctx.strokeStyle = '#1b2333';
-  ctx.fillStyle = '#7c8aa3';
-  ctx.font = '10px ui-monospace, Menlo, monospace';
+  ctx.fillStyle = '#b2c0d3';
+  ctx.font = '11px ui-monospace, Menlo, monospace';
   ctx.textAlign = 'right';
   for (const db of [-20, -40, -60, -80]) {
     const y = yOf(db);
@@ -597,7 +626,7 @@ function drawBands31() {
 
   // Frequency labels (every 5th band: 20, 63, 200, 630, 2k, 6.3k, 20k)
   ctx.textAlign = 'center';
-  for (let i = 0; i < BANDS_31.length; i += 5) {
+  for (let i = 0; i < BANDS_31.length; i += W<320?10:5) {
     const x = xOf(i);
     const hz = BANDS_31[i];
     ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
@@ -891,7 +920,7 @@ async function runPrecisionRepairUi(allowKinds = null) {
     state.initialDetection = out.initialDetection;
     state.restoreResult = out;
     state.restChannels = out.channels;
-    state.isPreviewOnly = false;
+    finishPreview();
     state.slotLufs.A = out.initialAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
     state.slotLufs.B = out.finalAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
     state.srcKey = out.modified ? 'B' : 'A';
@@ -953,6 +982,9 @@ function loadTrack(channels, sr, label) {
   state.slotLufs.B = null;
   state.sr = sr;
   state.label = label;
+  const loadedName = $('#loadedName');
+  loadedName.textContent = label;
+  loadedName.hidden = false;
   state.initialAnalysis = null;
   state.initialDetection = null;
   state.precisionScan = null;
@@ -1054,7 +1086,7 @@ async function runNeuralHybridRestore(overrideOpts = null) {
     state.initialDetection = out.initialDetection;
     state.restoreResult = out;
     state.restChannels = out.channels;
-    state.isPreviewOnly = false;
+    finishPreview();
     state.slotLufs.A = out.initialAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
     state.slotLufs.B = out.finalAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
     state.srcKey = out.modified ? 'B' : 'A';
@@ -1083,7 +1115,7 @@ async function runNeuralHybridRestore(overrideOpts = null) {
 
 function planWithDirector(promptOverride = null) {
   if (!state.initialAnalysis || !state.initialDetection) return null;
-  const text = promptOverride !== null ? promptOverride : $('#directorInput').value;
+  const text = promptOverride !== null ? promptOverride : directorPrompt($('#directorInput').value);
   const plan = planRestorationDirective(text, state.initialAnalysis, state.initialDetection);
   state.lastDirectorPlan = plan;
   const box = $('#directorPlanBox');
@@ -1152,7 +1184,7 @@ async function runWithDirector(promptOverride = null) {
     const out = res.result;
     state.restoreResult = out;
     state.restChannels = out.channels;
-    state.isPreviewOnly = false;
+    finishPreview();
     state.slotLufs.B = out.finalAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
     state.srcKey = out.modified ? 'B' : 'A';
     setStatus(`AI 디렉터 DSP 복원 완료 (${out.timingMs} ms) · Quality Gate: ${out.qualityGate.status}`, 100);
@@ -1206,6 +1238,16 @@ function setRestorationTier(tier) {
   if (consRadio) consRadio.checked = true;
 }
 
+// User-selected loops remain active when a full render replaces the preview.
+function finishPreview(){
+  state.isPreviewOnly=false;
+  if(!state.loop?.preview)return;
+  state.loop=null;
+  state.offsetSec=0;
+  $('#loopInfo').textContent='전체 재생';
+  $('#playTime').textContent='0:00.0 / '+fmtTime(durationSec());
+}
+
 async function runQuickPreview() {
   if (!state.origChannels || state.busy) return;
   stopAudio(false);
@@ -1227,6 +1269,7 @@ async function runQuickPreview() {
     const startSec = out.startSec || 0;
     const at = Math.round(startSec * state.sr);
     const clipLen = out.channels[0].length;
+    const previewDuration=(clipLen/state.sr).toFixed(1);
     const endSec = Math.min(durationSec(), (at + clipLen) / state.sr);
     const spliceInto = (srcArr, baseArr) => baseArr.map((orig, c) => {
       const buf = orig ? orig.slice() : new Float32Array(state.origChannels[c].length);
@@ -1243,17 +1286,17 @@ async function runQuickPreview() {
     state.otherChannels = null;
     state.isPreviewOnly = true;
     state.slotLufs.B = state.slotLufs.A;
-    state.loop = { a: startSec, b: endSec };
+    state.loop = { a: startSec, b: endSec, preview:true };
     state.offsetSec = startSec;
     state.srcKey = out.modified ? 'B' : 'A';
-    $('#loopInfo').textContent = `⚡ 5초 미리듣기 반복 ${fmtTime(startSec)} – ${fmtTime(endSec)}`;
+    $('#loopInfo').textContent = `⚡ ${previewDuration}s · 미리듣기 반복 ${fmtTime(startSec)} – ${fmtTime(endSec)}`;
     $('#playTime').textContent = `${fmtTime(startSec)} / ${fmtTime(durationSec())}`;
     const box = $('#gateSummary');
     if (box) {
       const stemInfo = out.stats?.processor?.startsWith('S01_STEM')
         ? ` · 보컬 ${out.stats.meanVocalMaskPct}% · WPE 잔향 -${out.stats.meanWpeSubDb ?? 0}dB · 거침 -${out.stats.peakVocalHarshCutDb}dB · 반주 포켓 -${out.stats.peakInstPocketDb}dB`
         : '';
-      box.textContent = `⚡ 5초 고속 미리듣기 준비 완료 (${out.timingMs.toFixed(0)} ms · ${modeLabel}${stemInfo}). [Space] 재생 후 A 원본 / B 복원본 / Δ 차이만 / 🎤 보컬만 / 🎸 반주만을 바로 비교하세요.`;
+      box.textContent = `⚡ ${previewDuration}s · 미리듣기 준비 완료 (${out.timingMs.toFixed(0)} ms · ${modeLabel}${stemInfo}). [Space] 재생 후 A 원본 / B 복원본 / Δ 차이만 / 🎤 보컬만 / 🎸 반주만을 바로 비교하세요.`;
     }
     const gBadge = $('#gateBadge');
     if (gBadge) {
@@ -1261,7 +1304,7 @@ async function runQuickPreview() {
       gBadge.textContent = `PREVIEW · ${out.timingMs.toFixed(0)}ms`;
     }
     setStatus(
-      `⚡ 5초 고속 미리듣기 완료 (${out.timingMs.toFixed(0)} ms · ${modeLabel}) · ${fmtTime(startSec)}–${fmtTime(endSec)} 반복 설정됨 · [Space]로 비교하세요!`,
+      `⚡ ${previewDuration}s · 미리듣기 준비 완료 (${out.timingMs.toFixed(0)} ms · ${modeLabel}) · ${fmtTime(startSec)}–${fmtTime(endSec)} 반복 설정됨 · [Space]로 비교하세요!`,
       100
     );
     syncAbButtons();
@@ -1323,7 +1366,7 @@ async function runRestore() {
     state.otherChannels = out.otherChannels || null;
     if (out.usedWebgpu4Stem) refreshWebgpu4Status();
 labStatEvent('view', 1);
-    state.isPreviewOnly = false;
+    finishPreview();
     state.slotLufs.A = out.initialAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
     state.slotLufs.B = out.finalAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
     state.srcKey = out.modified ? 'B' : 'A';
@@ -1419,7 +1462,22 @@ function labStatEvent(ev, count = 1) {
     }).catch(() => {});
   } catch (_) {}
 }
+function labShowThanksToast() {
+  try {
+    if (sessionStorage.getItem('ms_tk_shown') || document.getElementById('msLabThanksToast')) return;
+    sessionStorage.setItem('ms_tk_shown', '1');
+    const d = document.createElement('div');
+    d.id = 'msLabThanksToast';
+    d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:99990;display:flex;align-items:center;gap:12px;max-width:min(460px,calc(100vw - 32px));padding:11px 14px;border-radius:8px;background:#09090b;border:1px solid rgba(232,184,86,.45);box-shadow:0 16px 40px rgba(0,0,0,.72);font:500 12.5px/1.45 "SUIT Variable",sans-serif;color:#dedad2';
+    d.innerHTML = '<span><b style="color:#fce19b">복원 파일 저장 완료</b> · 무료로 운영되는 스튜디오예요.</span><a href="../../#board-supporters" style="color:#f7d27e;font-weight:700;text-decoration:none;white-space:nowrap;padding:4px 9px;border-radius:4px;border:1px solid rgba(232,184,86,.4);background:rgba(232,184,86,.1)">★ 응원 · 명판</a><button type="button" aria-label="닫기" style="border:0;background:transparent;color:#8a909e;cursor:pointer;font-size:15px;padding:0 2px">×</button>';
+    d.querySelector('button').onclick = () => d.remove();
+    document.body.appendChild(d);
+    setTimeout(() => { if (d.isConnected) d.remove(); }, 11000);
+  } catch (_) {}
+}
 function labStatDownload(fmt = 'wav') {
+  labShowThanksToast();
   try {
     if (!/^https?:/.test(location.protocol)) return;
     fetch(`${LAB_STATS_BASE}/stats/hit`, {
@@ -1564,7 +1622,7 @@ $('#precisionCueList')?.addEventListener('click', e => {
   if (repBtn) runPrecisionRepairUi([repBtn.dataset.precRepair]);
 });
 $$('.lab-chip[data-dir]').forEach(ch => ch.addEventListener('click', () => {
-  $('#directorInput').value = ch.dataset.dir;
+  $('#directorInput').value = displayPrompt(ch.dataset.dir);
   if (state.initialDetection) planWithDirector(ch.dataset.dir);
 }));
 $('#btnCancel').addEventListener('click', () => {
@@ -1593,11 +1651,11 @@ $('#chkMatch').addEventListener('change', () => {
 
 // Spacebar global Play / Pause shortcut (ignores text inputs so typing stays natural)
 document.addEventListener('keydown', e => {
-  if (e.code !== 'Space' || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (e.defaultPrevented || e.code !== 'Space' || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   const el = e.target;
   const tag = el?.tagName;
   if (tag === 'TEXTAREA' || tag === 'SELECT' || el?.isContentEditable) return;
-  if (tag === 'INPUT' && !['checkbox', 'radio', 'range', 'button'].includes(el.type)) return;
+  if (tag === 'INPUT' || tag === 'SUMMARY' || el.closest('dialog') || el.matches('.rl-step,#labLang')) return;
   if (!state.origChannels) return;
   e.preventDefault();
   if (state.playing) stopAudio(false);
@@ -1636,6 +1694,20 @@ $$('#specViewSeg button').forEach(btn => btn.addEventListener('click', () => {
 // Waveform seek & drag-to-loop
 let dragStartSec = null;
 const cvWave = $('#cvWave');
+cvWave.addEventListener('pointercancel',()=>{dragStartSec=null});
+cvWave.addEventListener('keydown',e=>{
+  if(!state.origChannels||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const min=state.loop?.a??0,max=state.loop?.b??durationSec();
+  const delta=(e.shiftKey?5:.1)*(e.key==='ArrowLeft'?-1:1);
+  const target=e.key==='Home'?min:e.key==='End'?max:clamp(curPlaySec()+delta,min,max);
+  const resume=state.playing;
+  if(resume)stopAudio(false);
+  state.offsetSec=target;
+  $('#playTime').textContent=fmtTime(target)+' / '+fmtTime(durationSec());
+  drawWaveform();
+  if(resume)startAudio();
+});
 cvWave.addEventListener('pointerdown', e => {
   if (!state.origChannels) return;
   const r = cvWave.getBoundingClientRect();
@@ -1765,13 +1837,17 @@ $('#btnExportMd').addEventListener('click', () => {
 
 // Listening Evaluation Log
 $('#btnSaveEval').addEventListener('click', () => {
-  const entry = { at: new Date().toLocaleTimeString(), memo: $('#evalMemo').value.trim() };
+  const entry = { at: new Date().toLocaleTimeString('en-GB',{hour12:false}), memo: $('#evalMemo').value.trim() };
   for (const sel of $$('#evalForm select')) entry[sel.dataset.ev] = sel.value;
   state.evaluations.unshift(entry);
   $('#evalMemo').value = '';
   $('#evalLog').innerHTML = state.evaluations.map(e =>
-    `<div class="lab-eval-item"><b>${e.at}</b> · 선호=${e.overall} · 보컬=${e.vocal} · 타격=${e.punch} · 선명=${e.clarity} · 의도=${e.intent}${e.memo ? ` — ${e.memo}` : ''}</div>`
+    `<div class="lab-eval-item"><b>${e.at}</b> · 선호=${e.overall} · 보컬=${e.vocal} · 타격=${e.punch} · 선명=${e.clarity} · 의도=${e.intent}${e.memo ? '<span translate="no"></span>' : ''}</div>`
   ).join('');
+  $$('#evalLog .lab-eval-item').forEach((row,i)=>{
+    const note=row.querySelector('span');
+    if(note)note.textContent=' — '+state.evaluations[i].memo;
+  });
 });
 
 // Phase 5 Synthetic Local Compute Micro-Benchmark (zero external weights, honest measured ms)
@@ -2056,3 +2132,38 @@ window.RESTORATION_LAB = { state, runAnalyze, runRestore, runQuickPreview, runNe
     }
   } catch (_) {}
 })();
+
+// Jump between the rack bays without changing the selected processing settings.
+['hInput','hMode','hExport'].forEach((id,i)=>{
+  const step=document.getElementById('step'+(i+1)+'Badge');
+  const heading=document.getElementById(id);
+  step.setAttribute('aria-controls',id);
+  step.addEventListener('click',()=>{
+    heading.tabIndex=-1;
+    heading.focus({preventScroll:true});
+    heading.closest('section').scrollIntoView({block:'start'});
+  });
+});
+// Keep the comparison controls before Save on a single-column display.
+const compactRack=matchMedia('(max-width:1220px)');
+const saveBay=$('#hExport').closest('section');
+function placeSaveBay(){
+  if(compactRack.matches)$('#hViz').closest('section').after(saveBay);
+  else $('.lab-controls').append(saveBay);
+}
+compactRack.addEventListener('change',placeSaveBay);
+placeSaveBay();
+
+for(const row of $$('#moduleList .lab-mod')){
+  const label=row.querySelector('label');
+  label.id='module-'+row.dataset.proc;
+  row.querySelector('input[type=range]').setAttribute('aria-labelledby',label.id);
+}
+
+new ResizeObserver(entries=>{
+  if(entries[0].contentRect.width>0)drawBands31();
+}).observe($('#cvBands31'));
+$('#jumpMonitor').addEventListener('click',()=>{
+  $('#hPlayer').closest('section').scrollIntoView({block:'start'});
+  $('#btnPlay').focus({preventScroll:true});
+});
