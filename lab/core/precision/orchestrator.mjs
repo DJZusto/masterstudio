@@ -58,6 +58,8 @@ export function runLocalizedRestoration(input, options = {}) {
   const rolledBack = [];
   const reviewOnly = [];
 
+  // Local to a single run. Accepted stages always create a fresh snapshot.
+  const scans = new WeakMap();
   let eventIndex = 0;
   for (const ev of events) {
     eventIndex++;
@@ -95,9 +97,11 @@ export function runLocalizedRestoration(input, options = {}) {
       // ineffective edits before doing another whole-track FFT and quality audit.
       // A candidate that can be committed still passes every original gate.
       let targetCheck;
-      if (options.compact && !customProcessorOverride && ev.kind !== 'metallic-am') {
-        targetCheck = measureTargetImprovement(safeSnap, {channels:res.channels}, ev);
+      if (options.compact && !customProcessorOverride) {
+        targetCheck = measureTargetImprovement(safeSnap, {channels:res.channels}, ev, scans);
         if (!targetCheck.improved) continue;
+        // AM candidates still require the actual post-edit roughness and full audit.
+        if (ev.kind === 'metallic-am') targetCheck = null;
       }
       let candSnap;
       try {
@@ -114,9 +118,10 @@ export function runLocalizedRestoration(input, options = {}) {
       });
 
       // 4. Target Defect Reduction Verification
-      targetCheck ??= measureTargetImprovement(safeSnap, candSnap, ev);
+      targetCheck ??= measureTargetImprovement(safeSnap, candSnap, ev, scans);
 
       // 5. Cumulative Audit against original untouched base
+      if (options.compact && !customProcessorOverride && !stageAudit.pass) continue;
       const cumAudit = safeSnap === baseSnap
         ? stageAudit
         : auditRestoration(baseSnap, candSnap, {

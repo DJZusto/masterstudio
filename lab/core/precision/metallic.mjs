@@ -3,13 +3,6 @@
 // from natural cymbals, musical tremolo, chorus pads, rock overdrive, and natural instrument harmonics.
 import {Biquad, rbj, fftInPlace, makeHann} from '../dsp-math.mjs';
 
-function bandpassCopy(x, sr, f0, q) {
-  const f = new Biquad(rbj('bp', f0, q, 0, sr));
-  const y = new Float32Array(x.length);
-  for (let i = 0; i < x.length; i++) y[i] = f.step(x[i]);
-  return y;
-}
-
 function median(arr) {
   if (!arr.length) return 0;
   const s = arr.slice().sort((a, b) => a - b);
@@ -41,15 +34,17 @@ export function scanMetallicAm(channels, sr) {
 
   for (const [channel, x] of channels.entries()) {
     if (x.length < sr * 2.0) continue;
-    const hf = bandpassCopy(x, sr, 5800, 0.9);
-    const body = bandpassCopy(x, sr, 750, 0.8);
+    const hf = new Biquad(rbj('bp', 5800, 0.9, 0, sr));
+    const body = new Biquad(rbj('bp', 750, 0.8, 0, sr));
     const nF = Math.floor(x.length / hop);
     const eH = new Float64Array(nF), eB = new Float64Array(nF);
     for (let i = 0; i < nF; i++) {
       let sh = 0, sb = 0;
       const base = i * hop;
       for (let k = 0; k < hop; k++) {
-        const h = hf[base + k], b = body[base + k];
+        // Preserve the old Float32 rounding without two full-length intermediates.
+        const sample = x[base + k];
+        const h = Math.fround(hf.step(sample)), b = Math.fround(body.step(sample));
         sh += h * h; sb += b * b;
       }
       eH[i] = Math.sqrt(sh / hop);

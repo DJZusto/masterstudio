@@ -52,38 +52,46 @@ export function makeHann(n) {
  * In-place radix-2 Cooley-Tukey FFT / IFFT on Float64Arrays of power-of-2 length.
  * Zero heap allocation per call.
  */
-export function fftInPlace(re, im, inverse = false) {
-  const n = re.length;
+// Reuse the same permutation and double-precision recurrence for all frames.
+const fftPlans = new Map();
+function fftPlan(n) {
+  const swaps = [], real = new Float64Array(n), imag = new Float64Array(n);
   for (let i = 1, j = 0; i < n; i++) {
     let b = n >> 1;
     for (; j & b; b >>= 1) j ^= b;
     j ^= b;
-    if (i < j) {
-      let t = re[i]; re[i] = re[j]; re[j] = t;
-      t = im[i]; im[i] = im[j]; im[j] = t;
+    if (i < j) swaps.push(i, j);
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const angle = -2 * Math.PI / len, half = len >> 1;
+    const wr = Math.cos(angle), wi = Math.sin(angle);
+    let cr = 1, ci = 0;
+    for (let j = 0; j < half; j++) {
+      real[half+j] = cr; imag[half+j] = ci;
+      const next = cr * wr - ci * wi;
+      ci = cr * wi + ci * wr;
+      cr = next;
     }
   }
-  const sign = inverse ? 1 : -1;
-  for (let len = 2; len <= n; len <<= 1) {
-    const ang = (sign * 2 * Math.PI) / len;
-    const wr = Math.cos(ang);
-    const wi = Math.sin(ang);
-    const half = len >> 1;
-    for (let i = 0; i < n; i += len) {
-      let cr = 1;
-      let ci = 0;
+  const plan = { swaps: Uint32Array.from(swaps), real, imag };
+  if (n <= 65536) fftPlans.set(n, plan);
+  return plan;
+}
+export function fftInPlace(re, im, inverse = false) {
+  const n = re.length, { swaps, real, imag } = fftPlans.get(n) || fftPlan(n);
+  for (let k = 0; k < swaps.length; k += 2) {
+    const i = swaps[k], j = swaps[k+1];
+    let t = re[i]; re[i] = re[j]; re[j] = t;
+    t = im[i]; im[i] = im[j]; im[j] = t;
+  }
+  const sign = inverse ? -1 : 1;
+  for (let half = 1; half < n; half <<= 1) {
+    for (let i = 0; i < n; i += half * 2) {
       for (let j = 0; j < half; j++) {
-        const a = i + j;
-        const b = a + half;
-        const xr = re[b] * cr - im[b] * ci;
-        const xi = re[b] * ci + im[b] * cr;
-        re[b] = re[a] - xr;
-        im[b] = im[a] - xi;
-        re[a] += xr;
-        im[a] += xi;
-        const nextCr = cr * wr - ci * wi;
-        ci = cr * wi + ci * wr;
-        cr = nextCr;
+        const a = i+j, b = a+half, cr = real[half+j], ci = sign*imag[half+j];
+        const xr = re[b]*cr - im[b]*ci, xi = re[b]*ci + im[b]*cr;
+        re[b] = re[a]-xr; im[b] = im[a]-xi;
+        re[a] += xr; im[a] += xi;
       }
     }
   }

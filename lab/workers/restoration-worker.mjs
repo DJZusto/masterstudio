@@ -462,7 +462,7 @@ async function runUnifiedRestoration(msg, myJob) {
     }
 
     self.postMessage({ type: 'progress', id, stage: usedHybridGuide ? 'PHASE F · cIRM 하이브리드 3-스템 + 보컬 WPE' : 'PHASE D-2 · 3-스템 분리 + 보컬 WPE 디리버브', pct: 54 });
-    const preSCh = curChannels.map(c => c.slice());
+    const preSCh = curChannels; // Read-only input. Processor owns its output.
     const tryStem = (str) => {
       const out = processStemSeparatedRestoration(preSCh, sampleRate, { tier, focus, strength: str, returnStems: true, neuralGuide });
       if (!out.applied) return { out, postAn: null, gate: null };
@@ -527,7 +527,7 @@ async function runUnifiedRestoration(msg, myJob) {
   // Step 3A-G (PHASE G): Transient-Guarded MDCT Birdie Suppressor + Harmonic Phase-Locked BWE v2
   if (myJob === activeJobId) {
     self.postMessage({ type: 'progress', id, stage: 'PHASE G · 수중 고역(Birdies) 정리 + 위상 잠금 BWE v2', pct: 60 });
-    const preGCh = curChannels.map(c => c.slice());
+    const preGCh = curChannels; // Read-only input. Processor owns its output.
     const tryPhaseG = (str) => {
       const out = processPhaseG(preGCh, sampleRate, { tier, focus, strength: str });
       if (!out.applied) return { out, postAn: null, gate: null };
@@ -584,7 +584,7 @@ async function runUnifiedRestoration(msg, myJob) {
   let studioLifeStats = null;
   if (!usedWebgpu4Stem && lifeMode && myJob === activeJobId) {
     self.postMessage({ type: 'progress', id, stage: 'STUDIO LIFE v2 (L01–L04) · 치찰·샤함 제거 · 보컬·악기 DAW 생동감 복원', pct: 68 });
-    const preLCh = curChannels.map(c => c.slice());
+    const preLCh = curChannels; // Read-only input. Processor owns its output.
     const preLVoc = vocalChannels ? vocalChannels.map(c => c.slice()) : null;
     const preLInst = instChannels ? instChannels.map(c => c.slice()) : null;
     const tryLife = (str) => {
@@ -659,7 +659,7 @@ async function runUnifiedRestoration(msg, myJob) {
   // Runs in full-mix mode (stemMode=false), or as light polish in active stemMode if cumulative gate stays PASS
   if ((!stemMode || tier === 'active') && myJob === activeJobId) {
     self.postMessage({ type: 'progress', id, stage: 'PHASE A-3 (R07·R08·R09) 정밀 정리', pct: 64 });
-    const preR07Ch = curChannels.map(c => c.slice());
+    const preR07Ch = curChannels; // Read-only input. Processor owns its output.
     const a3BaseStr = stemMode ? 0.50 : 1.0;
     const tryA3 = (str) => {
       const out = phaseA3(preR07Ch, sampleRate, { tier, strength: str });

@@ -58,7 +58,7 @@ function localBandDb(channels, sr, startSec, endSec, fLo, fHi) {
 }
 
 // Re-measure the specific target defect severity before vs after to verify REAL improvement
-export function measureTargetImprovement(baseSnap, candSnap, event) {
+export function measureTargetImprovement(baseSnap, candSnap, event, scans) {
   const sr = baseSnap.sampleRate;
   const kind = event.kind;
   const winA = Math.max(0, (event.firstSec ?? event.startSec) - 0.15);
@@ -67,13 +67,23 @@ export function measureTargetImprovement(baseSnap, candSnap, event) {
 
   if (kind === 'metallic-am') {
     const beforeRough = baseSnap.analysis.analysis.timeFreq.hfModulation.roughness;
-    const afterRough = candSnap.analysis.analysis.timeFreq.hfModulation.roughness;
-    const beforeEv = scanMetallicAm(baseSnap.channels, sr).filter(overlap);
+    // A score in [0,1] cannot fall by .04 if it starts below .04.
+    // In compact mode defer the full snapshot until the local test succeeds.
+    const afterRough = candSnap.analysis?.analysis.timeFreq.hfModulation.roughness;
+    let reference = scans?.get(baseSnap);
+    if (!reference) {
+      reference = scanMetallicAm(baseSnap.channels, sr);
+      scans?.set(baseSnap, reference);
+    }
+    const beforeEv = reference.filter(overlap);
     const afterEv = scanMetallicAm(candSnap.channels, sr).filter(overlap);
     const bPeak = beforeEv.length ? Math.max(...beforeEv.map((e) => e.peakRatio)) : 0;
     const aPeak = afterEv.length ? Math.max(...afterEv.map((e) => e.peakRatio)) : 0;
     const cleared = afterEv.length < beforeEv.length;
     const peakDropPct = bPeak > 0 ? ((bPeak - aPeak) / bPeak) * 100 : 0;
+    if (afterRough == null) {
+      return { improved: cleared || peakDropPct >= 25 || beforeRough >= .04 };
+    }
     const roughDrop = beforeRough - afterRough;
     return {
       metric: 'metallic-am',

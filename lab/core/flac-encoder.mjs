@@ -7,6 +7,7 @@
  * Zero external CDN/WASM dependencies; 100% browser AudioContext.decodeAudioData() & native player compatible.
  */
 
+import { packFixedRice } from './fixed-rice.mjs';
 const CRC8_POLY = 0x07;
 const CRC16_POLY = 0x8005;
 
@@ -163,6 +164,7 @@ export function encodeFlac24(channels, sr) {
   for (let i = 0; i < 16; i++) bw.writeByte(0);
 
   // 3. Encode audio frames (VERBATIM lossless subframes with exact CRC-8 & CRC-16)
+  const scratch = new Int32Array(blockSize);
   let frameNum = 0;
   for (let off = 0; off < totalSamples; off += blockSize, frameNum++) {
     const n = Math.min(blockSize, totalSamples - off);
@@ -196,6 +198,7 @@ export function encodeFlac24(channels, sr) {
     const hCrc = crc8(bw.buf, frameStart, bw.pos);
     bw.writeByte(hCrc);
 
+    const subStart = bw.pos;
     // Subframes (1 per channel): 0 (1 bit) | type=000001 VERBATIM (6 bits) | wasted_bits_flag=0 (1 bit)
     for (let c = 0; c < nc; c++) {
       const ch = channels[c];
@@ -214,6 +217,7 @@ export function encodeFlac24(channels, sr) {
 
     // Zero-pad to byte boundary & append CRC-16-IBM
     bw.alignZero();
+    bw.pos = packFixedRice(bw.buf, subStart, n, nc, 24, scratch);
     const fCrc = crc16(bw.buf, frameStart, bw.pos);
     bw.writeByte((fCrc >>> 8) & 0xff);
     bw.writeByte(fCrc & 0xff);

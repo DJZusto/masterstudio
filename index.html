@@ -16240,7 +16240,7 @@ body[data-pg="master"] .ms-daw-strip:not([hidden]){display:flex}
 <div id="appView">
 <header class="top">
  <div class="pwr"><button type="button" class="rocker" id="pwr" aria-pressed="true" aria-label="메인 전원 끄기" title="메인 전원"><span>I</span><span>O</span></button><span class="pwtag" aria-hidden="true">POWER</span></div>
- <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.6.0</span>
+ <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.6.1</span>
  <nav class="vtabs" aria-label="작업 화면"><a href="#intro" data-v="intro">소개</a><a href="./daw/" data-v="daw" title="MASTER STUDIO DAW"><span class="daw-prefix">MASTER STUDIO&nbsp;</span>DAW<span class="beta-tag">AI</span></a><a href="#quick" data-v="quick" aria-current="page">퀵 마스터</a><a href="#master" data-v="master">프로 마스터링</a><a href="./lab/" data-v="lab" title="RESTORATION LAB · 음원 복원 연구실 (BETA)">음원 복원<span class="beta-tag">BETA</span></a><a href="#stems" data-v="stems">MIXBOX</a><a href="#tools" data-v="tools">오디오 도구</a><a href="#analyze" data-v="analyze">곡 분석</a><a href="#lyric" data-v="lyric">리릭비디오</a></nav>
  <div class="file" id="fileBox" hidden><b id="fname"></b><span id="finfo"></span><button type="button" class="fdel" id="fDel" aria-label="지금 곡 지우기" title="지금 곡 지우기">✕</button><span class="fdelq" id="fDelQ" hidden role="alertdialog" aria-label="곡 지우기 확인"><span>이 곡을 지울까요? 버전과 설정도 함께 사라져요.</span><button type="button" class="fdy" id="fDelY">지우기</button><button type="button" class="fdn" id="fDelN">취소</button></span></div>
  <div class="sp"></div>
@@ -16315,7 +16315,7 @@ body[data-pg="master"] .ms-daw-strip:not([hidden]){display:flex}
   <div class="step" id="s5"><span class="n num">6</span><div><span class="sl">저장</span><div class="exp">
    <div class="seg" role="radiogroup" aria-label="저장 형식"><label><input type="radio" name="fmt" value="w24" checked><span>WAV 24</span></label><label><input type="radio" name="fmt" value="w16"><span>WAV 16</span></label><label><input type="radio" name="fmt" value="mp3"><span>MP3</span></label><label><input type="radio" name="fmt" value="m4a"><span>M4A</span></label></div>
    <div class="seg seg2" role="radiogroup" aria-label="저장 형식 더보기"><label><input type="radio" name="fmt" value="flac"><span>FLAC 24</span></label><label><input type="radio" name="fmt" value="mp4"><span>MP4</span></label><label><input type="radio" name="fmt" value="w32f"><span>WAV 32F</span></label><label><input type="radio" name="fmt" value="aif"><span>AIFF 24</span></label></div>
-   <div class="kn2"><label class="sw" title="소리가 거의 없는 앞뒤 구간을 잘라 냅니다. 끝은 잔향이 끊기지 않게 0.5초 여유를 둡니다."><input type="checkbox" id="trim" checked>앞뒤 무음 자르기</label>
+   <div class="kn2"><label class="sw" title="소리가 거의 없는 앞뒤 구간을 잘라 냅니다. 끝은 잔향이 끊기지 않게 0.5초 여유를 둡니다."><input type="checkbox" id="trim">앞뒤 무음 자르기</label>
     <select id="trimTh" aria-label="무음 기준" title="앞뒤 무음을 자를 때의 기준 음량"><option value="-60">무음 -60 dB</option><option value="-72" selected>무음 -72 dB (권장)</option><option value="-80">무음 -80 dB (여운 보존)</option></select>
     <select id="osr" aria-label="샘플레이트" title="저장할 샘플레이트"><option value="0">원본 샘플레이트</option><option value="44100">44.1 kHz</option><option value="48000">48 kHz</option><option value="96000">96 kHz</option></select>
     <select id="fade" aria-label="끝 페이드아웃" title="끝 페이드아웃"><option value="0">페이드아웃 없음</option><option value="1">페이드 1초</option><option value="3">페이드 3초</option><option value="5">페이드 5초</option><option value="8">페이드 8초</option></select>
@@ -16754,7 +16754,7 @@ body[data-pg="master"] .ms-daw-strip:not([hidden]){display:flex}
 <div id="studioHome">
  <button slot="support" type="button" id="introSupBtn" hidden>후원하기</button>
  <span slot="credits" id="introSupCredits"></span>
- <span slot="ver" class="i8-ver" translate="no">v8.6.0</span>
+ <span slot="ver" class="i8-ver" translate="no">v8.6.1</span>
 </div>
 <template id="studioHomeContent"><style>:host{--gold:#f1cf98;--line:#d8e3f52b;--ivory:#f6f7fa;--dim:#bdc6d1;scroll-behavior:smooth;scroll-padding-top:78px}
 *{box-sizing:border-box}
@@ -18458,7 +18458,7 @@ window.addEventListener('load',route)
  <div class="devfoot"><span>MODEL MV-1 · SERIAL Nº 0401</span><span>CINEVA · VISUAL LYRIC ENGINE</span></div>
 </div>
 
-<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.6.0</span></footer>
+<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.6.1</span></footer>
 </div>
 <div id="helpView" hidden>
  <header class="top">
@@ -22042,6 +22042,18 @@ if(typeof self!=='undefined')self.onmessage=e=>{
  const m=e.data,id=m.id;
  try{
   if(m.cmd==='tp'){self.postMessage({type:'done',id,tp:truePeak(m.chs)})}
+  else if(m.cmd==='codecHeadroom'){
+   const {chs,sr,ceiling}=m,N=chs[0].length;
+   const sc={req:new Float32Array(N),mn:new Float32Array(N),dq:new Int32Array(N)};
+   const target=loud(chs,sr).I;
+   limStage(chs,db2l(ceiling),{sr,la:.003,rf:.015,rs:.08,tp:true,link:1},sc);
+   const delta=target-loud(chs,sr).I;
+   if(Number.isFinite(delta)&&delta>.02){
+    const g=db2l(Math.min(delta,.8));
+    for(const x of chs)for(let i=0;i<N;i++)x[i]*=g;
+   }
+   self.postMessage({type:'done',id,chs,target},chs.map(x=>x.buffer));
+  }
   else if(m.cmd==='lufsTp'){self.postMessage({type:'done',id,I:loud(m.chs,m.sr).I,tp:truePeak(m.chs)})}
   else if(m.cmd==='analyze'){
    const a={...measure(m.chs,m.sr,true),...qcMeasure(m.chs,m.sr,m.studio85===true)};
@@ -22482,6 +22494,7 @@ function studioOptions85(o,a){
  }
  return o;
 }
+const restoredLift=new WeakMap();
 function opts(t){
  t=t||T[cur];const on=i=>$('#by'+i).checked,g=GENRES.find(x=>x.id===rv('genre'))||GENRES[0],k0=+rv('amt'),ap=AMTP[k0]||AMTP[1.7],clean=on(1)?+rv('dyn'):0;
  const cSecs=t&&t.an&&Array.isArray(t.an.sections)?t.an.sections.filter(s=>s.label==='chorus').map(s=>[s.a,s.b]):(t&&t.an&&t.an.chorus?[[t.an.chorus.a,t.an.chorus.b]]:null);
@@ -22525,6 +22538,17 @@ function opts(t){
  if(referencePhaseSafe(o,t?.oA))o.preservePhase=true;
  // Revalidate the source and effective controls after recall, manual edits or target changes.
  if(S.aiPreserve&&t===T[cur]&&!album()&&!REF&&((g.id==='bal'&&aiCanPreserve(o,S.oA,k0))||aiSourcePhaseSafe(o,S.oA)))o.preservePhase=true;
+ // Only a measured rise on a direct restoration transfer is eligible.
+ // Use the shared graphic filters so preview and offline renders agree.
+ const lift=t?.file && restoredLift.get(t.file);
+ if(lift>0.5 && on(0) && !REF && !o.preservePhase){
+  const cut=Math.min(4,(lift-0.5)*1.45);
+  o.gEq=o.gEq?Array.from(o.gEq):Array(10).fill(0);
+  o.eq[3]-=cut*.68;
+  o.gEq[8]-=cut*.16;
+  o.gEq[9]-=cut;
+  o.air*=Math.max(0,1-cut/3);
+ }
  return studioOptions85(o,t?.oA);
 }
 function aiSourcePhaseSafe(o,a){
@@ -23655,6 +23679,63 @@ function wav(chs,sr,bits,meta){const n=chs[0].length,c=chs.length,bp=bits/8,len=
  if(info)u.set(info,44+len);
  return u}
 /* 순수 JS 무손실 FLAC 인코더 (RFC 9639, 16/24-bit + VORBIS_COMMENT 메타데이터) */
+// Repack byte-aligned signed PCM subframes without requantization.
+// Fixed second-order prediction, a single Rice partition, verbatim fallback.
+function packFixedRice(bytes, start, count, channels, bits, scratch) {
+  if (count < 4) return start + channels * (1 + count * (bits >> 3));
+  const stride = bits >> 3, end = start + channels * (1 + count * stride);
+  let pos = start, acc = 0, held = 0;
+  function put(value, width) {
+    // At most 16 significant bits per call, and at most 7 held bits.
+    acc = (acc << width) | (value & ((1 << width) - 1));
+    held += width;
+    while (held >= 8) {
+      held -= 8;
+      bytes[pos++] = acc >>> held;
+    }
+  }
+  let read = start;
+  for (let c = 0; c < channels; c++) {
+    read++;
+    let sum = 0, a = 0, b = 0;
+    for (let i = 0; i < count; i++) {
+      const hi = bytes[read++] << 24 >> 24;
+      let x = (hi << 8) | bytes[read++];
+      if (stride === 3) x = (x << 8) | bytes[read++];
+      const d = x - 2*a + b;
+      const u = (d << 1) ^ (d >> 31);
+      scratch[i] = i < 2 ? x : u;
+      if (i >= 2) sum += u;
+      b = a; a = x;
+    }
+    const k = Math.max(0, Math.min(14, Math.floor(Math.log2(1 + sum / (count - 2)))));
+    let cost = 10 + 2*bits + (count - 2)*(k+1);
+    for (let i = 2; i < count; i++) cost += scratch[i] >>> k;
+    if (cost >= count*bits) {
+      // Earlier channels can overwrite only already consumed bytes.
+      put(2,8);
+      for (let i = read-count*stride; i < read; i++) put(bytes[i],8);
+      continue;
+    }
+    put(20,8);
+    for (let i=0; i<2; i++) {
+      if (stride === 3) put(scratch[i] >> 16,8);
+      put(scratch[i],16);
+    }
+    put(k,10);
+    for (let i=2; i<count; i++) {
+      const u = scratch[i];
+      let q = u >>> k;
+      while (q >= 16) { put(0,16); q -= 16; }
+      put(1,q+1);
+      put(u,k);
+    }
+  }
+  if (held) put(0,8-held);
+  if (pos > end) throw Error('FLAC block overflow');
+  return pos;
+}
+
 function flacEnc(chs,sr,bits=24,meta){
  const N=chs[0].length,C=Math.min(2,chs.length),B=4096,bp=bits===16?2:3;
  const crc8=arr=>{let c=0;for(let i=0;i<arr.length;i++){c^=arr[i];for(let b=0;b<8;b++)c=c&0x80?((c<<1)^0x07)&0xff:(c<<1)&0xff}return c};
@@ -23684,6 +23765,7 @@ function flacEnc(chs,sr,bits=24,meta){
  /* Audio Frames (Verbatim Subframes — 100% Bit-Exact Lossless) */
  const DM=(typeof $==='function'&&$('#dith')||{}).value||'ns',NS9=[2.412,-3.370,3.937,-4.174,3.353,-2.205,1.281,-0.569,0.0847];
  const nsE=bits===16&&DM==='ns'?Array.from({length:C},()=>new Float64Array(9)):null,nsP=nsE?new Int32Array(C):null;
+ const riceScratch=new Int32Array(B);
  let fno=0;
  for(let pos=0;pos<N;pos+=B,fno++){
   const n=Math.min(B,N-pos),bsCode=n===4096?12:7,fnB=utf8Num(fno);
@@ -23701,29 +23783,54 @@ function flacEnc(chs,sr,bits=24,meta){
     else{for(let i=0;i<n;i++){const w=x[pos+i]*32767,q=Math.max(-32768,Math.min(32767,Math.round(DM==='none'?w:w+Math.random()-Math.random())));frame[o++]=(q>>8)&255;frame[o++]=q&255}}
    }else{for(let i=0;i<n;i++){const d=DM==='none'?0:Math.random()-Math.random(),q=Math.max(-8388608,Math.min(8388607,Math.round(x[pos+i]*8388607+d)));frame[o++]=(q>>16)&255;frame[o++]=(q>>8)&255;frame[o++]=q&255}}
   }
+  o=packFixedRice(frame,hdr.length,n,C,bits,riceScratch);
   const c16=crc16(frame.subarray(0,o));frame[o++]=(c16>>8)&255;frame[o++]=c16&255;
-  parts.push(frame);
+  parts.push(frame.subarray(0,o));
  }
  let tot=0;for(const p of parts)tot+=p.length;const out=new Uint8Array(tot);let off=0;for(const p of parts){out.set(p,off);off+=p.length}return out;
 }
 async function mp3(chs,sr,brOv,meta){
  if(![32000,44100,48000].includes(sr))throw new Error('MP3는 32·44.1·48kHz 곡만 지원합니다. WAV로 저장해 주세요.');
- if(!window.lamejs)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';s.onload=ok;s.onerror=()=>no(new Error('MP3 인코더를 불러오지 못했습니다.'));document.head.appendChild(s)});
+ if(!window.lamejs)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='./intro/codec/lame-1.2.1.min.js';s.onload=ok;s.onerror=()=>no(new Error('MP3 인코더를 불러오지 못했습니다.'));document.head.appendChild(s)});
  const c=Math.min(2,chs.length),enc=new lamejs.Mp3Encoder(c,sr,brOv||+(($('#mbr')||{}).value)||320),parts=[];
  const tag=id3Tag(meta);if(tag.length)parts.push(tag);
  const toI=x=>{const o=new Int16Array(x.length);for(let i=0;i<x.length;i++)o[i]=Math.max(-32768,Math.min(32767,Math.round(x[i]*32767)));return o};
  const L=toI(chs[0]),R=c>1?toI(chs[1]):null;
  for(let i=0;i<L.length;i+=1152){const d=c>1?enc.encodeBuffer(L.subarray(i,i+1152),R.subarray(i,i+1152)):enc.encodeBuffer(L.subarray(i,i+1152));if(d.length)parts.push(new Uint8Array(d));
   if(i%(1152*300)===0){prog(20+70*i/L.length,'MP3로 변환하는 중…');await tick()}}
- const e=enc.flush();if(e.length)parts.push(new Uint8Array(e));return new Blob(parts,{type:'audio/mpeg'})}
+ const e=enc.flush();if(e.length)parts.push(new Uint8Array(e));// A separate Info frame carries the encoder delay and final padding.
+ const first=parts[tag.length?1:0],kb=[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320][first[2]>>4];
+ const size=Math.floor(144000*kb/sr),info=new Uint8Array(size);
+ info.set(first.subarray(0,4));info[2]&=253;
+ const off=c===1?21:36,view=new DataView(info.buffer),te=new TextEncoder();
+ let bytes=0,frames=0;
+ for(let i=tag.length?1:0;i<parts.length;i++){
+  const x=parts[i];
+
+  bytes+=x.length;
+ }
+ // Constant bitrate with possible one-byte frame padding. Count across chunk boundaries.
+ const stream=new Uint8Array(bytes);
+ let pos=0;for(let i=tag.length?1:0;i<parts.length;i++){stream.set(parts[i],pos);pos+=parts[i].length}
+ for(pos=0;pos<bytes;frames++){
+  if(stream[pos]!==255||(stream[pos+1]&254)!==250)throw Error('MP3 frame');
+  pos+=size+((stream[pos+2]>>1)&1);
+ }
+ const pad=frames*1152-L.length-576;
+ if(pos!==bytes||pad<0||pad>4095)throw Error('MP3 padding');
+ info.set(te.encode('Info'),off);view.setUint32(off+4,3);view.setUint32(off+8,frames);view.setUint32(off+12,size+bytes);
+ info.set(te.encode('LAME3.98r'),off+16);
+ view.setUint32(off+36,(576<<12)|pad);
+ return new Blob(tag.length?[tag,info,stream]:[info,stream],{type:'audio/mpeg'})}
 const MIME={wav:'audio/wav',flac:'audio/flac',aif:'audio/aiff',mp3:'audio/mpeg',m4a:'audio/mp4',mp4:'video/mp4',zip:'application/zip'};
-function mp4Mux(frames,sr,c,br,asc,kind){
+function mp4Mux(frames,sr,c,br,asc,kind,dur,delay){
  const cat=(...a)=>{let n=0;for(const x of a)n+=x.length;const o=new Uint8Array(n);let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
  const u32=n=>new Uint8Array([(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255]);
  const u16=n=>new Uint8Array([(n>>>8)&255,n&255]);
  const str=s=>Uint8Array.from(s,ch=>ch.charCodeAt(0));
  const box=(t,...p)=>{const b=cat(...p);return cat(u32(8+b.length),str(t),b)};
- const dur=frames.length*1024;
+ const media=frames.length*1024;
+ const edits=box('edts',box('elst',u32(0),u32(1),u32(dur),u32(delay),u32(65536)));
  const ftyp=kind==='mp4'?box('ftyp',str('isom'),u32(512),str('isom'),str('iso2'),str('mp41')):box('ftyp',str('M4A '),u32(0),str('M4A '),str('mp42'),str('isom'));
  const decSpec=cat(new Uint8Array([5,asc.length]),asc);
  const decCfgB=cat(new Uint8Array([0x40,0x15,0,0,0]),u32(br),u32(br),decSpec);
@@ -23740,17 +23847,18 @@ function mp4Mux(frames,sr,c,br,asc,kind){
  const mat=cat(u32(0x10000),u32(0),u32(0),u32(0),u32(0x10000),u32(0),u32(0),u32(0),u32(0x40000000));
  const mvhd=box('mvhd',u32(0),u32(0),u32(0),u32(sr),u32(dur),u32(0x10000),u16(0x0100),new Uint8Array(10),mat,new Uint8Array(24),u32(2));
  const tkhd=box('tkhd',u32(3),u32(0),u32(0),u32(1),u32(0),u32(dur),new Uint8Array(8),u16(0),u16(0),u16(0x0100),u16(0),mat,u32(0),u32(0));
- const mdhd=box('mdhd',u32(0),u32(0),u32(0),u32(sr),u32(dur),u16(0x55c4),u16(0));
+ const mdhd=box('mdhd',u32(0),u32(0),u32(0),u32(sr),u32(media),u16(0x55c4),u16(0));
  const hdlr=box('hdlr',u32(0),u32(0),str('soun'),new Uint8Array(12),str('SoundHandler\0'));
  const smhd=box('smhd',u32(0),u32(0));
  const dinf=box('dinf',box('dref',u32(0),u32(1),box('url ',u32(1))));
- const mkMoov=off=>box('moov',mvhd,box('trak',tkhd,box('mdia',mdhd,hdlr,box('minf',smhd,dinf,box('stbl',stsd,stts,stsc,stsz,box('stco',u32(0),u32(1),u32(off)))))));
+ const mkMoov=off=>box('moov',mvhd,box('trak',tkhd,edits,box('mdia',mdhd,hdlr,box('minf',smhd,dinf,box('stbl',stsd,stts,stsc,stsz,box('stco',u32(0),u32(1),u32(off)))))));
  const moov0=mkMoov(0),moov=mkMoov(ftyp.length+moov0.length+8);
  let mlen=0;for(const f of frames)mlen+=f.length;
  const mdat=new Uint8Array(8+mlen),mv=new DataView(mdat.buffer);
  mv.setUint32(0,8+mlen);mdat.set(str('mdat'),4);let p=8;for(const f of frames){mdat.set(f,p);p+=f.length}
  return cat(ftyp,moov,mdat)}
-async function aacMp4(chs,sr,kind='m4a',brOv){
+const aacDelays=new Map();
+async function aacMp4(chs,sr,kind='m4a',brOv,probe=false){
  if(typeof AudioEncoder==='undefined'||typeof AudioData==='undefined')throw new Error('이 브라우저는 M4A/MP4(AAC) 인코딩을 지원하지 않아요. Chrome·Safari·Edge를 쓰거나 WAV·MP3로 저장해 주세요.');
  let o=chs,r=sr;if(![44100,48000].includes(sr)){o=await toSR(chs,sr,48000);r=48000}
  const c=Math.min(2,o.length),want=brOv||+(($('#mbr')||{}).value)||256;
@@ -23765,28 +23873,38 @@ async function aacMp4(chs,sr,kind='m4a',brOv){
   if(i%(STEP*250)===0){prog(20+65*i/N,`${kind.toUpperCase()}로 변환하는 중…`);await tick()}}
  await enc.flush();enc.close();if(err)throw err;
  if(!asc){const si=[96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000].indexOf(r);asc=new Uint8Array([(2<<3)|(si>>1),((si&1)<<7)|(c<<3)])}
- return mp4Mux(frames,r,c,cfg.bitrate,asc,kind)}
-async function aacSafe(out,sr,lim,kind){
- let o=out,r=sr;if(![44100,48000].includes(sr)){o=await toSR(out,sr,48000);r=48000}
- for(let pass=0;pass<3;pass++){
-  const u=await aacMp4(o,r,kind);
-  let t;
-  try{
-   const dec=await new OfflineAudioContext(o.length,1,r).decodeAudioData(u.slice().buffer),chs=[];
-   for(let c=0;c<dec.numberOfChannels;c++)chs.push(dec.getChannelData(c).slice());
-   t=(await job('tp',{chs})).tp;
-  }catch(e){
-   if(e?.message==='cancel'||e?.code==='declined')throw e;
-   audioNotice('peak',e);return u;
-  }
-  if(Number.isFinite(t)&&t<=lim)return u;
-  if(!Number.isFinite(t)||pass===2)break;
-  const drop=t-lim+.15,k=db2l(-drop);
-  prog(65,document.documentElement.lang==='en'?('AAC · '+t.toFixed(2)+' dBTP · retry at −'+drop.toFixed(2)+' dB'):(kind.toUpperCase()+' 변환 후 최고점이 '+t.toFixed(2)+' dBTP라 '+drop.toFixed(2)+' dB 낮춰 다시 만드는 중…'));
-  o=o.map(x=>x.map(v=>v*k));
+ const key=[r,c,cfg.bitrate].join('/');
+ if(!probe&&!aacDelays.has(key)){
+  // Measure this platform encoder rather than assuming a fixed priming size.
+  const test=new Float32Array(12288);test[4096]=.8;
+  const bytes=await aacMp4(Array(c).fill(test),r,kind,cfg.bitrate/1000,true);
+  const buf=await new OfflineAudioContext(c,1,r).decodeAudioData(bytes.buffer);
+  const x=buf.getChannelData(0);let peak=0;
+  for(let i=1;i<x.length;i++)if(Math.abs(x[i])>Math.abs(x[peak]))peak=i;
+  if(peak<4096||peak>8192||Math.abs(x[peak])<.01)throw Error('AAC timing');
+  aacDelays.set(key,peak-4096);
  }
- throw new Error(document.documentElement.lang==='en'?'AAC peak verification failed. Try a lower ceiling.':'AAC 피크를 확인하지 못했어요. 상한을 낮춰 다시 시도해 주세요.');
+ const delay=probe?0:aacDelays.get(key);
+ if(N+delay>frames.length*1024)throw Error('AAC duration');
+ return mp4Mux(frames,r,c,cfg.bitrate,asc,kind,probe?frames.length*1024:N,delay)}
+async function codecSafe(out,sr,lim,kind,meta){
+ const mp=kind==='mp3',r=(mp?[32000,44100,48000]:[44100,48000]).includes(sr)?sr:48000;
+ const src=r===sr?out:await toSR(out,sr,r);
+ let margin=mp?1.5:.8;
+ for(let pass=0;pass<3;pass++){
+  const prepared=await job('codecHeadroom',{chs:src.map(x=>x.slice()),sr:r,ceiling:lim-margin});
+  const o=prepared.chs;
+  const bytes=mp?new Uint8Array(await (await mp3(o,r,null,meta)).arrayBuffer()):await aacMp4(o,r,kind);
+  const dec=await new OfflineAudioContext(o.length,1,r).decodeAudioData(bytes.slice().buffer);
+  const m=await job('lufsTp',{sr:r,chs:copies(dec)});
+  if(!Number.isFinite(m.tp)||!Number.isFinite(m.I))break;
+  if(m.tp<=lim && (prepared.target<=-60||Math.abs(m.I-prepared.target)<=.35))return bytes;
+  if(m.tp<=lim)break;
+  margin+=m.tp-lim+.25;
+ }
+ throw Error(document.documentElement.lang==='en'?'Encoded peak or loudness check failed. Save as WAV.':'압축 후 피크 또는 음량 검사를 통과하지 못했어요. WAV로 저장해 주세요.');
 }
+function aacSafe(out,sr,lim,kind){return codecSafe(out,sr,lim,kind)}
 const CRC=new Uint32Array(256).map((_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0});
 function crc(u){let c=-1;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^-1)>>>0}
 function zip(name,u){
@@ -23818,22 +23936,7 @@ async function reSR(out,sr,f,lim,targetI){let to=+$('#osr').value||sr;if((f==='m
  }else if(m.tp>lim-0.05)dg=lim-0.1-m.tp;
  if(Math.abs(dg)>0.03){const k=db2l(dg);o=o.map(x=>x.map(v=>v*k))}
  return {out:o,sr:to}}
-/* MP3: 변환 뒤 트루 피크를 다시 재고 넘으면 낮춰서 한 번 더 */
-async function mp3Safe(out,sr,lim,meta){
- let o=out,r=sr;if(![32000,44100,48000].includes(sr)){o=await toSR(out,sr,48000);r=48000}
- for(let pass=0;pass<3;pass++){
-  const u=new Uint8Array(await (await mp3(o,r,null,meta)).arrayBuffer());
-  const dec=await new OfflineAudioContext(o.length,1,r).decodeAudioData(u.slice().buffer),chs=[];
-  for(let c=0;c<dec.numberOfChannels;c++)chs.push(dec.getChannelData(c).slice());
-  const t=(await job('tp',{chs})).tp;
-  if(Number.isFinite(t)&&t<=lim)return u;
-  if(!Number.isFinite(t)||pass===2)break;
-  const drop=t-lim+.15,k=db2l(-drop);
-  prog(60,`MP3 변환 후 최고점이 ${t.toFixed(2)} dBTP라 ${drop.toFixed(2)} dB 낮춰 다시 만드는 중…`);
-  o=o.map(x=>x.map(v=>v*k));
- }
- throw new Error(document.documentElement.lang==='en'?'MP3 peak verification failed. Try a lower ceiling.':'MP3 피크를 확인하지 못했어요. 상한을 낮춰 다시 시도해 주세요.');
-}
+function mp3Safe(out,sr,lim,meta){return codecSafe(out,sr,lim,'mp3',meta)}
 let DL=null;
 async function getDL(){if(DL)return DL;try{if(window.claude&&claude.use)DL=await claude.use('downloads')}catch(e){}return DL}
 setTimeout(getDL,50);
@@ -30309,6 +30412,7 @@ window.AL_AI07={
    // Keep the source timeline on room transfers. The user can re-enable trimming.
    if($('#trim'))$('#trim').checked=false;
    const file=new File([item.blob],item.name||'restored.wav',{type:'audio/wav'});
+   if(Number.isFinite(item.highLiftDb))restoredLift.set(file,item.highLiftDb);
    if(target==='master'){
     if(typeof PWR!=='undefined'&&!PWR.on&&typeof power==='function')power(true,true);
     go('master');
@@ -30332,6 +30436,26 @@ window.AL_AI07={
  }
  setTimeout(consume,160);
 })();
+
+// Offer a private, full-length Float32 transfer only for the active finished master.
+let sendingMasterToLab=false;
+document.addEventListener('click',async e=>{
+ const link=e.target.closest('a[href="./lab/"]');
+ if(!link||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+ if(!['quick','master'].includes(curH())||!S.mast||S.op||S.dirty||S.blocked||$('#save').disabled)return;
+ if(sendingMasterToLab){e.preventDefault();return}
+ const en=document.documentElement.lang==='en';
+ if(!confirm(en?'Send the full master to Restoration Lab? Cancel opens the room without sending audio.':'마스터링한 곡 전체를 복원실로 보낼까요? 취소하면 음원 없이 복원실을 열어요.'))return;
+ e.preventDefault();
+ sendingMasterToLab=true;
+ try{
+  const token=crypto.randomUUID(),at=Date.now();
+  await DB.put('rl:incoming',{token,at,sr:S.sr,channels:S.mast.map(x=>x.slice())});
+  location.assign('./lab/ui/#master-'+token);
+ }catch{
+  prog(0,en?'Transfer failed. Save a WAV file and open it in Restoration Lab.':'전달하지 못했어요. WAV로 저장한 뒤 복원실에서 열어 주세요.');
+ }finally{sendingMasterToLab=false}
+});
 
 /* ================= MS-9000 LIBRARY: 장르 43종 · 톤 캐릭터 64종 · 공간감 3종 ================= */
 const LIB_CATS_G=[

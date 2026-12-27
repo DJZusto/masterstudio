@@ -11,7 +11,12 @@ import { ANALYSIS_CONFIG } from '../config/thresholds.mjs';
 import { makeHann, fftInPlace, powToDb, median, percentile, clamp } from '../core/dsp-math.mjs';
 
 function medianOfSortedBuf(buf, len) {
-  buf.subarray(0, len).sort();
+  for (let i=1; i<len; i++) {
+    const v = buf[i];
+    let j = i;
+    while (j && buf[j-1] > v) { buf[j] = buf[j-1]; j--; }
+    buf[j] = v;
+  }
   const mid = len >> 1;
   return len & 1 ? buf[mid] : 0.5 * (buf[mid - 1] + buf[mid]);
 }

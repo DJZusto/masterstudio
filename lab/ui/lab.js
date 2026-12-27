@@ -98,7 +98,7 @@ function setBusy(on) {
 
 function ensureWorker() {
   if (state.worker) return state.worker;
-  const url = new URL('../workers/restoration-worker.mjs?v=115', import.meta.url);
+  const url = new URL('../workers/restoration-worker.mjs?v=116', import.meta.url);
   state.worker = new Worker(url, { type: 'module' });
   return state.worker;
 }
@@ -107,16 +107,28 @@ function runWorkerJob(cmd, payload) {
   return new Promise((resolve, reject) => {
     const w = ensureWorker();
     const id = ++state.jobId;
+    const started = performance.now();
+    let progress = 0;
     const onMsg = ev => {
       const m = ev.data || {};
       if (m.id !== id) return;
       if (m.type === 'progress') {
+        const elapsed = Math.floor((performance.now()-started)/1000);
+        const en = document.documentElement.lang === 'en';
+        const clock = elapsed ? ' · '+Math.floor(elapsed/60)+':'+String(elapsed%60).padStart(2,'0') : '';
+        progress = Math.max(progress, Number(m.pct)||0);
         if (m.region) {
           const [i,n,a,k]=m.region;
-          setStatus(document.documentElement.lang==='en'
-            ? `RL-08 · Checking region ${i}/${n} · Attempt ${a}/${k}`
-            : `RL-08 · 구간 ${i}/${n} 검증 중 · 시도 ${a}/${k}`, m.pct);
-        } else setStatus(`Worker [${m.stage}] 처리 중… (${m.pct}%)`, m.pct);
+          progress = Math.max(progress, 38+Math.floor(4*((i-1)+(a-1)/k)/n));
+          setStatus(en
+            ? `RL-08 · Checking region ${i}/${n} · Attempt ${a}/${k}${clock}`
+            : `RL-08 · 구간 ${i}/${n} 검증 중 · 시도 ${a}/${k}${clock}`, progress);
+         } else {
+          const stage = en && /[가-힣]/.test(m.stage)
+            ? (progress < 44 ? 'Checking audio' : progress < 60 ? 'Separating stems' : 'Restoring audio')
+            : m.stage;
+          setStatus(`${stage} · ${progress}%${clock}`, progress);
+        }
         return;
       }
       w.removeEventListener('message', onMsg);
@@ -1755,6 +1767,26 @@ async function sendRestoredToStudio(target = 'quick') {
     const wavBuf = encodeWav(state.restChannels, state.sr, 'pcm24');
     const blob = new Blob([wavBuf], { type: 'audio/wav' });
     const baseName = exportBaseName();
+    // Compare level-normalized upper-band power. No raw source data in the handoff.
+    function highRatio(channels) {
+      if (!channels || state.sr < 32000) return 0;
+      const w = 2*Math.PI*12000/state.sr, c = Math.cos(w), a = Math.sin(w)*Math.SQRT1_2;
+      const b = (1+c)/(2*(1+a)), a1 = -2*c/(1+a), a2 = (1-a)/(1+a);
+      let total=0, high=0;
+      for (const x of channels) {
+        let u=0,v=0,z=0,t=0;
+        for (let i=0; i<x.length; i++) {
+          const y=b*x[i]+u;
+          u=v-2*b*x[i]-a1*y; v=b*x[i]-a2*y;
+          const h=b*y+z;
+          z=t-2*b*y-a1*h; t=b*y-a2*h;
+          total+=x[i]*x[i]; high+=h*h;
+        }
+      }
+      return total>1e-8 ? high/total : 0;
+    }
+    const beforeHF=highRatio(state.origChannels), afterHF=highRatio(state.restChannels);
+    const highLiftDb=beforeHF>1e-7 && afterHF>beforeHF ? 10*Math.log10(afterHF/beforeHF) : 0;
     const fileName = `${baseName}_restored.wav`;
     await new Promise((resolve, reject) => {
       const req = indexedDB.open('masterroom', 1);
@@ -1768,7 +1800,7 @@ async function sendRestoredToStudio(target = 'quick') {
         tx.objectStore('kv').put({
           blob,
           name: fileName,
-          target: targetHash,
+          target: targetHash, highLiftDb,
           sr: state.sr,
           at: Date.now(),
         }, 'rl:handoff');
@@ -2175,3 +2207,40 @@ $('#jumpMonitor').addEventListener('click',()=>{
   $('#hPlayer').closest('section').scrollIntoView({block:'start'});
   $('#btnPlay').focus({preventScroll:true});
 });
+
+// Consume only the initiating tab's transfer, once. Never overwrite a new selection.
+async function receiveMaster() {
+  const token = location.hash.match(/^#master-([0-9a-f-]{36})$/)?.[1];
+  if (!token) return;
+  let db;
+  try {
+    db = await new Promise((resolve,reject) => {
+      const req = indexedDB.open('masterroom',1);
+      req.onupgradeneeded = () => req.result.createObjectStore('kv');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    const input = await new Promise((resolve,reject) => {
+      const tx = db.transaction('kv','readwrite'), store = tx.objectStore('kv');
+      const req = store.get('rl:incoming');
+      req.onsuccess = () => {
+        if (req.result?.token === token) store.delete('rl:incoming');
+      };
+      tx.oncomplete = () => resolve(req.result);
+      tx.onabort = () => reject(tx.error);
+    });
+    if (state.origChannels) return;
+    if (input?.token !== token || !(Date.now()-input.at < 600000) ||
+        !Number.isFinite(input.sr) || !Array.isArray(input.channels) ||
+        ![1,2].includes(input.channels.length) ||
+        !input.channels.every(x => x instanceof Float32Array && x.length && x.length===input.channels[0].length)) throw Error();
+    loadTrack(input.channels,input.sr,'MASTER STUDIO · Master');
+  } catch {
+    if (!state.origChannels) setStatus(document.documentElement.lang==='en' ?
+      'Transfer unavailable. Open the saved WAV file.' : '전달된 음원을 열 수 없어요. 저장한 WAV를 열어 주세요.',0);
+  } finally {
+    db?.close();
+    history.replaceState(null,'',location.pathname+location.search);
+  }
+}
+receiveMaster();
