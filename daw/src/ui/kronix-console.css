@@ -1,5 +1,5 @@
 /**
- * MASTER STUDIO — KRONIX PRO KX-16 Hardware Mixing Console (PHASE 04)
+ * MASTER STUDIO PRO KX-16 Hardware Mixing Console (PHASE 04)
  * Faithful live integration of approved design_mock/kronix-console-01,
  * strictly scoped under #kxConsoleView with zero leakage to Arrange/AI panes.
  */
@@ -129,10 +129,9 @@ body[data-mode="console"] #simpleView { display: none; }
 #kxDesk .kx-brand { display: grid; gap: 2px; flex: none; }
 #kxDesk .kx-brand > div { gap: 10px; }
 #kxDesk .kx-brand b {
-  font: 1000 italic clamp(20px, 1.9vw, 32px) / 1 Arial, sans-serif;
-  letter-spacing: -1px;
-  transform: scaleX(1.06);
-  transform-origin: left;
+  font: 850 clamp(14px, 1.15vw, 20px) / 1.1 system-ui, sans-serif;
+  letter-spacing: -.035em;
+  white-space: nowrap;
   background: linear-gradient(#fff, #d1d1d0 51%, #fafafa 55%, #b4b4b2);
   color: transparent;
   background-clip: text;
@@ -655,3 +654,58 @@ body[data-mode="console"] #simpleView { display: none; }
   #kxDesk .kx-transport button { width: 34px; }
   #kxMaster { min-width: 296px; }
 }
+
+/* Responsive channel banks and output section */
+#kxDesk .kx-tape b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:inherit}
+#kxDesk .kx-tape{font-size:clamp(11px,.84vw,14px);min-width:0}
+#kxDesk .kx-strip.selected .kx-tape{background:#f2d299}
+#kxDesk .kx-strip.selected{box-shadow:inset 0 0 0 2px #f1cc8f,inset 0 18px 28px #e4b46913}
+#kxDesk #kxOutputPage{display:none}
+#kxDesk #kxPages{overflow:auto;max-width:26vw;scrollbar-width:thin}
+#kxDesk #kxPages button{flex:none}
+#kxDesk .kx-message{font-size:12px;letter-spacing:0;color:#d7dbe1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kxDesk .kx-num{font-size:13px}
+#kxDesk .kx-keys .kx-key{font-size:12px}
+#kxConsoleView{overflow:auto}
+#kxDesk{min-height:585px}
+@media(max-width:990px){
+ #kxDesk #kxOutputPage{display:inline-flex;align-items:center}
+ #kxSurface:not(.output-page) #kxMaster,#kxSurface.output-page #kxChannels{display:none}
+ #kxSurface.output-page #kxMaster{width:100%;min-width:0}
+ #kxDesk .kx-message,#kxDesk .kx-timeglass{display:none}
+ #kxDesk .kx-bank{min-width:0}
+ #kxDesk #kxPages{max-width:34vw}
+ #kxDesk .kx-strip{--kx-gap:5px}
+}
+@media(max-width:680px){
+ #kxDesk{grid-template-rows:84px minmax(0,1fr) 40px;padding:0 7px}
+ #kxDesk .kx-hdr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px}
+ #kxDesk .kx-bank{grid-column:1/-1;display:flex;gap:5px;justify-content:space-between}
+ #kxDesk #kxPages{max-width:none;min-width:0;flex:1}
+ #kxDesk .kx-brand b{font-size:12px}
+ #kxDesk .kx-brand em{font-size:10px}
+ #kxDesk .kx-live-tag,#kxDesk .kx-comparison small{display:none}
+ #kxDesk .kx-ftr{justify-content:center}
+ #kxDesk .kx-key{min-height:28px}
+ #kxDesk .kx-tape{font-size:10.5px}
+}
+#kxDesk #kxSelection{display:block;font:600 11px/1.25 system-ui,sans-serif;letter-spacing:0;color:#e1d6c3;max-width:min(25vw,330px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media(max-width:680px){#kxDesk #kxSelection{max-width:50vw}}
+#kxDesk .kx-strip.selected .kx-tape b{color:#15191e}
+#kxDesk .kx-slide{container-type:size}
+@container (height < 230px){
+ #kxDesk .kx-tick:is([data-tick="-18"],[data-tick="-30"]) span{display:none}
+}
+@container (height < 160px){
+ #kxDesk .kx-tick:is([data-tick="-3"],[data-tick="-40"]) span{display:none}
+}
+/* Show the exact control value at the point of adjustment. */
+#kxDesk .kx-knob:is(:focus,:hover)::after{content:attr(aria-valuetext);position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);background:#0b141b;color:#f9d698;white-space:nowrap;font:700 10px/16px var(--kx-mono);border-radius:3px;padding:0 3px;pointer-events:none;z-index:4}
+#kxDesk .kx-strip[data-kx-track] .kx-module{border-top:3px solid var(--track-edge)}
+#kxDesk .kx-strip.selected .kx-module{border-top-color:#f1cf98}
+#kxDesk .kx-strip.selected .kx-graph{border-color:#efd0a0}
+#kxDesk .kx-graph .kx-glabel{font-size:clamp(10px,.74vw,13px);text-shadow:none}
+#kxDesk .kx-slot,#kxDesk .kx-route select{font-size:clamp(10px,.72vw,13px);letter-spacing:.035em}
+#kxDesk .kx-knob label{font-size:clamp(9px,.69vw,12px);color:#e3e7ea}
+#kxDesk .kx-tick span{font-size:9.5px}
+@media(min-width:1400px){#kxDesk .kx-tape{font-size:12.5px}#kxDesk .kx-num{font-size:14px}}

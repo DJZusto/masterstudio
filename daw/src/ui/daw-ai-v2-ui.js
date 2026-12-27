@@ -311,7 +311,7 @@
     const rep = aiV2.lastPitchReport;
     if (!rep || !rep.frames.length) {
       ctx.fillStyle = '#8b96a9'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('[피치 진단 (YIN)]을 눌러 보컬 음정 곡선을 실측하세요', w / 2, h / 2 + 4);
+      ctx.fillText(document.body.dataset.lang==='en'?'Choose Analyze pitch (YIN) to measure the vocal pitch curve.':'[피치 진단 (YIN)]을 눌러 보컬 음정 곡선을 실측하세요', w / 2, h / 2 + 4);
       return;
     }
 

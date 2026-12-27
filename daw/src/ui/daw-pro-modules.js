@@ -74,9 +74,9 @@
     const dither=$('chkBounceDither') ? !!$('chkBounceDither').checked : (bits === 16);
     const bounceOpts={ targetLufs, dither };
     const sel=engine.getTrack(engine.selectedTrackId);
-    let jobs=[[null,null,'KRONIX_MIX.wav']];
-    if (scope==='mixbus') jobs=[[null,'MixBus 1','KRONIX_BUS.wav']];
-    if (['Drums Bus','Bass Bus','Vocal Bus','Inst Bus'].includes(scope)) jobs=[[null,scope,'KRONIX_'+scope.replace(/\s+/g,'_')+'.wav']];
+    let jobs=[[null,null,'MASTER_STUDIO_DAW_MIX.wav']];
+    if (scope==='mixbus') jobs=[[null,'MixBus 1','MASTER_STUDIO_DAW_BUS.wav']];
+    if (['Drums Bus','Bass Bus','Vocal Bus','Inst Bus'].includes(scope)) jobs=[[null,scope,'MASTER_STUDIO_DAW_'+scope.replace(/\s+/g,'_')+'.wav']];
     if (scope==='selected_stem') jobs=sel?[[sel.id,null,'STEM_'+sel.name+'.wav']]:[];
     if (scope==='all_stems') jobs=engine.tracks.map((t,i)=>[t.id,null,'STEM_'+(i+1)+'_'+t.name+'.wav']);
     if (!jobs.length) return QA.showToast('먼저 트랙을 선택해 주세요.');
@@ -158,7 +158,7 @@
   if ($('btnAddLyric')) {
     $('btnAddLyric').onclick = () => {
       const t0 = Number(engine.getCurrentTime().toFixed(1));
-      engine.lyrics.push({ id: 'l_' + Date.now(), start: t0, end: Math.min(engine.duration, t0 + 3.0), text: '새 가사 구간 (더블클릭 편집)' });
+      engine.lyrics.push({ id: 'l_' + Date.now(), start: t0, end: Math.min(engine.duration, t0 + 3.0), text: document.body.dataset.lang==='en'?'New lyric (double-click to edit)':'새 가사 구간 (더블클릭 편집)' });
       engine.lyrics.sort((a, b) => a.start - b.start);
       renderLyricChips();
       QA.showToast(`${t0}초 위치에 가사 구간을 추가했어요.`);
@@ -812,7 +812,7 @@
   if ($('btnViExportMidi')) $('btnViExportMidi').onclick = () => {
     if (!pro.midiNotes.length) return QA.showToast('내보낼 MIDI 음표가 없어요.');
     const blob = SYNTH.exportMidiFileBlob(pro.midiNotes, engine.bpm || 120);
-    QA.downloadBlob(blob, `KRONIX_${pro.viEngineId}_${Math.round(engine.bpm || 120)}BPM.mid`);
+    QA.downloadBlob(blob, `MASTER_STUDIO_DAW_${pro.viEngineId}_${Math.round(engine.bpm || 120)}BPM.mid`);
     QA.showToast(`표준 MIDI(.mid) 저장 요청 완료 (${pro.midiNotes.length}음표 · ${Math.round(engine.bpm || 120)} BPM)`);
   };
 
@@ -1063,6 +1063,10 @@
   (function upgrade3DOrbitStage() {
     const canvas = $('stageCanvas');
     if (!canvas) return;
+    if(!window.KRONIX_DESKTOP && window.MS_WEB_STAGE){
+      window.MS_WEB_STAGE({canvas,QA,pro,project3D});
+      return;
+    }
     let orbiting = false, lastX = 0, lastY = 0;
 
     function project3D(px, py, pz, w, h) {
@@ -1130,7 +1134,7 @@
           ctx.fillStyle = '#38d9c8';
           ctx.beginPath(); ctx.arc(lis.x, lis.y, 7, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#8b96a9'; ctx.font = '9px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(`청취자 (회전 ${Math.round(pro.orbitYaw)}° · 틸트 ${Math.round(pro.orbitPitch)}° · 배경 드래그 회전)`, w / 2, h - 7);
+          ctx.fillText(document.body.dataset.lang==="en" ? `Listener · yaw ${Math.round(pro.orbitYaw)}° · tilt ${Math.round(pro.orbitPitch)}° · Drag to rotate` : `청취자 (회전 ${Math.round(pro.orbitYaw)}° · 틸트 ${Math.round(pro.orbitPitch)}° · 배경 드래그 회전)`, w / 2, h - 7);
 
           // 3D Frequency Clash Red Pulse Rings
           const clashes = ai.lastTelemetry?.stage_clashes || [];

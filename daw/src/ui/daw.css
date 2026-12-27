@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MASTER STUDIO KRONIX — Native Flagship Workstation UI (V4 Ground-Up Rebuild)
+   MASTER STUDIO DAW — Native Flagship Workstation UI (V4 Ground-Up Rebuild)
    Neutral Matte Studio Charcoal · Cobalt Focus · Left Channel Strip Inspector
    Insert FX Racks · Tall Stereo Segmented LED Meters · Zero Web-Card Clutter
    ========================================================================== */
@@ -523,48 +523,46 @@ svg.ico.solid { fill: currentColor; stroke: none; }
 }
 
 #simpleView {
-  display: none;
-  flex: 1;
-  min-height: 0;
-  padding: 20px;
-  overflow: auto;
-  background: #1b1c1f;
-  align-items: center;
-  justify-content: center;
+  display:none; flex:1; min-height:0; padding:clamp(10px,2vw,32px); overflow:auto;
+  background:radial-gradient(ellipse at 50% 35%,#222b36,#0e1218 78%);
 }
-body[data-mode="simple"] #simpleView { display: flex; }
-body[data-mode="simple"] #proWorkspace { display: none; }
-
+body[data-mode="simple"] #simpleView {display:flex}
+body[data-mode="simple"] #proWorkspace {display:none}
 .simple-card {
-  width: min(940px, 100%);
-  background: var(--bg-2);
-  border: 1px solid var(--line-2);
-  border-radius: 8px;
-  padding: 20px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+  width:min(1140px,100%); margin:auto; min-width:0; color:#f5f6f8;
+  background:linear-gradient(120deg,#232b35,#191e26); border:1px solid #404a58;
+  border-radius:12px; box-shadow:0 26px 70px #0006; --pad:clamp(18px,3vw,46px);
 }
-.simple-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-.simple-step {
-  background: var(--bg-1); border: 1px solid var(--line-1);
-  border-radius: 5px; padding: 8px 10px;
-  display: flex; align-items: center; gap: 8px; font-size: 11px;
+.simple-head,.simple-foot,.simple-actions {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.simple-head {padding:var(--pad);justify-content:space-between;gap:20px}
+.simple-kicker {font:650 11px/1.5 var(--font-mono,monospace);letter-spacing:.13em;color:#f1cf98}
+.simple-head h1 {font-size:clamp(23px,2.35vw,38px);letter-spacing:-.045em;line-height:1.24;margin:12px 0 8px;text-wrap:balance}
+.simple-head p {font-size:14px;line-height:1.6;color:#c2cbd6;word-break:keep-all;max-width:60ch}
+.simple-card .btn {height:auto;min-height:40px;padding:0 17px;font-size:13px;color:#edf1f6;border-color:#515e6e;background:#303a46}
+.simple-card #btnSimpleLoad {background:#f1cf98;border-color:#ffe3b7;color:#14181f;font-weight:750}
+.simple-card .btn:hover {filter:brightness(1.12)}
+.simple-dials {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#10151c;border-block:1px solid #37414e;padding:32px 0}
+.simple-dial-slot {display:flex;align-items:center;flex-direction:column;gap:14px;text-align:center;padding:4px 8px}
+.simple-dial-slot+.simple-dial-slot {border-left:1px solid #303844}
+.simple-dial-title {font-size:16px;font-weight:650}
+.magic .simple-dial-title {color:#f1cf98}
+.simple-dial-sub {font-size:12px;line-height:1.5;color:#b0bbca;word-break:keep-all}
+.simple-foot {padding:22px var(--pad)}
+#simpleMetricsLine {color:#bcd4ef;font-size:12px;line-height:1.6;flex:1 1 300px}
+@media(max-width:740px){
+  .simple-head,.simple-foot {gap:12px;padding:16px}
+  .simple-head h1 {margin:6px 0}
+  .simple-head p {font-size:13px}
+  .simple-actions {width:100%}
+  .simple-card .btn {flex:auto;padding-inline:8px}
+  .simple-dials {grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+  .simple-dial-slot {gap:6px;padding:14px 4px}
+  .simple-dial-slot:nth-child(odd) {border-left:0}
+  .simple-dial-slot:nth-child(n+3) {border-top:1px solid #303844}
+  .simple-dial-slot.magic {grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center}
+  .simple-dial-slot.magic>:nth-child(2){grid-area:1/2/3/3}
+  .simple-dial-sub {font-size:11.5px}
 }
-.simple-step.done { border-color: rgba(34, 197, 94, 0.4); }
-.simple-step .st-num {
-  width: 20px; height: 20px; border-radius: 50%;
-  background: #363940; color: var(--accent-hi);
-  display: grid; place-items: center; font-weight: 700; font-size: 10.5px; flex-shrink: 0;
-}
-.simple-dials {
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
-  padding: 16px 8px; background: var(--bg-0);
-  border-radius: 6px; border: 1px solid var(--line-1);
-}
-.simple-dial-slot { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-
 /* 5-Zone Pro Workspace */
 #proWorkspace { flex: 1; min-height: 0; display: flex; overflow: hidden; background: var(--seam); }
 .dock-main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
@@ -2277,37 +2275,6 @@ body.lite-mode * { transition: none !important; animation: none !important; box-
   .mode-seg button[data-set-mode="console"] { display: none; }
   .transport-dock { width: 100%; justify-content: space-between; }
   .oled-clock { flex: 1; justify-content: space-around; gap: 6px; padding: 0 8px; }
-  #simpleView {
-    padding: 10px;
-    align-items: flex-start;
-    overflow-y: auto;
-    overflow-x: hidden;
-  }
-  .simple-card {
-    width: 100%;
-    padding: 12px;
-    gap: 10px;
-  }
-  .simple-card > div:first-child {
-    flex-direction: column;
-    align-items: stretch !important;
-    gap: 8px !important;
-  }
-  .simple-steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 6px !important;
-  }
-  .simple-step {
-    padding: 7px 8px;
-    font-size: 10.5px;
-  }
-  .simple-step:last-child {
-    grid-column: 1 / -1;
-  }
-  .simple-dials {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 8px !important;
-  }
   .pricing-grid {
     grid-template-columns: 1fr;
   }
@@ -2362,3 +2329,85 @@ body.lite-mode * { transition: none !important; animation: none !important; box-
 #bandKey b{color:#ffae65}#bandKey i{font-style:normal;color:#74eaff}
 #btnMicroSample[aria-pressed=true]{background:#162a2c;color:#8cf7df;border-color:#399080}
 #btab-microedit #microWaveCanvas{min-height:0;height:0;flex:1 1 0%}
+
+/* Mixing workspace — leave the upper pane available for the arrangement. */
+.mix-dock{display:none}
+@media(max-width:2199px){:root{--bottom-h:clamp(315px,38dvh,418px)}}
+#paneBottom:has(#btab-mixer.active){min-height:min(304px,55dvh)}
+#paneBottom>.tab-bar{height:34px;min-height:34px;background:#181e27;padding:0 10px}
+#paneBottom .tab-btn{font-size:12px;white-space:nowrap;flex:none}
+#paneBottom .tab-btn.active{color:#f4d39d;border-bottom-color:#efc37c}
+#paneBottom:not(:has(#btab-mixer.active)) :is(#mixFollow,#mixOutput){display:none}
+#mixFollow,#mixOutput{min-width:38px;min-height:25px;color:#dce7f3}
+#selTrackIndicator{max-width:14vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mixer-rack{scrollbar-width:thin;scrollbar-color:#687789 #14191f;overflow-y:auto}
+.mixer-rack .ch-strip{min-height:265px}
+@media(max-width:2199px){
+ .mixer-rack .ch-strip:not(.bus-strip,.master-strip){width:clamp(111px,7.9vw,135px)}
+ .ch-label{font-size:11.5px;line-height:18px}
+ .ch-bottom-meta .mini-btn{height:22px;min-width:24px}
+ .v-fader-db{font-size:10px;font-variant-numeric:tabular-nums}
+ .ch-actions-row .mini-btn{font-size:10px}
+ .ch-strip .fx-nm{font-size:10px}
+}
+.ch-strip[data-track-id]{background:linear-gradient(#2b343e,#1c232c);box-shadow:inset 0 3px var(--channel)}
+.ch-strip[data-track-id].selected{background:linear-gradient(#3e4b5d,#283547);box-shadow:inset 0 3px #f1ce97,inset 0 0 0 1px #e5bd7f}
+.ch-strip.selected .ch-label{color:white}
+.ch-fader-meter-row{background:#10151b;padding-block:9px;border-color:#090c11}
+.v-fader-wrap{width:32px}
+.v-fader-wrap:focus-visible{outline:2px solid #f3ca87}
+.v-fader-zero{bottom:75%;background:#e9c586}
+.db-scale-col{position:relative;width:21px;font:500 9px/1 var(--font-mono);color:#b9c4cf;container-type:size}
+.db-scale-col span{position:absolute;right:0;transform:translateY(50%)}
+@container (height < 90px){.db-scale-col span:nth-child(4){display:none}}
+.db-scale-col span:nth-child(2){color:#f2cf95}
+#trackHeaderList .trk-row.selected{background:linear-gradient(105deg,#424f60,#293747);box-shadow:inset 0 0 0 1px #f1cf988f}
+.trk-name{font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#paneRight .dsp-row-sub{font-size:11.5px;line-height:1.4;color:#b7c1d1}
+@media(max-width:1050px){
+ body:is([data-mode=pro],[data-mode=guide]) .mix-dock{display:flex;flex:none;background:#111720;border-bottom:1px solid #07090b}
+ .mix-dock button{flex:1;background:transparent;color:#c5d3e1;min-height:34px;font-size:12px;border:0;border-right:1px solid #2c3541}
+ body:has(#paneInspector:not(.collapsed)) [data-panel=btnToggleInspector],body:has(#paneBottom:not(.collapsed)) [data-panel=btnToggleBottom],body:has(#paneRight:not(.collapsed)) [data-panel=btnToggleRight]{color:#f5d298;background:#2d3542}
+ #proWorkspace{position:relative}
+ #splitRight{display:none}
+ #paneRight,#paneInspector{position:absolute;inset:0 0 0 auto;z-index:12;max-width:90%;height:100%;box-shadow:-12px 0 28px #0009}
+ #paneInspector{inset:0 auto 0 0;width:205px}
+ #selTrackIndicator{display:none}
+ #mobileDesktopNotice{display:none}
+ #paneBottom .tab-list{min-width:0;overflow-x:auto}
+ .tab-bar>div:last-child{flex:none}
+}
+@media(max-width:600px){
+ #paneLeft{width:132px;min-width:124px}
+ #paneLeft .pane-hdr>span,#paneLeft .left-ruler-spacer>div:last-child>span:first-child{display:none}
+ #paneLeft .pane-hdr{padding:0 3px;justify-content:center}
+ #paneLeft .left-ruler-spacer{padding-inline:3px!important}
+ #leftTrackCount{font-size:9px}
+ #trackHeaderList .trk-top{flex-wrap:wrap;gap:2px}
+ #trackHeaderList .trk-name{max-width:92px;font-size:11px}
+ #trackHeaderList .trk-btns{width:100%;justify-content:space-between}
+ #trackHeaderList .trk-mid .mini-btn{display:none}
+ #trackHeaderList .trk-body{gap:2px;padding:3px}
+ #trackHeaderList .trk-btns .mini-btn{width:24px;height:21px}
+ #paneBottom>.tab-bar{padding:0 4px}
+ #paneBottom .tab-btn{padding:0 7px}
+ #paneBottom .ch-strip[data-track-id]{width:33.05%;min-width:110px}
+ .km-grid{grid-template-columns:1fr}
+}
+@media(min-width:901px) and (max-width:1399px){
+ .ms-topbar{height:auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;padding:5px 8px}
+ .ms-topbar .tb-grp.center{order:3;flex-basis:100%}
+}
+@media(min-width:1400px) and (max-width:1699px){
+ .ms-topbar{display:flex;justify-content:space-between;gap:4px;padding-inline:6px}
+ .ms-topbar .tb-grp{gap:3px;flex-shrink:0}
+ .ms-topbar .btn{padding-inline:6px;font-size:11px}
+}
+@media(max-width:1050px){
+ .ms-topbar .tb-grp:not(.center){overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
+ .ms-topbar .tb-grp:not(.center)>*{flex-shrink:0}
+}
+#mixTrackName{display:none}
+@media(max-width:1050px){
+ body:is([data-mode=pro],[data-mode=guide]) #mixTrackName{display:block;padding:5px 10px;white-space:nowrap;overflow:auto;scrollbar-width:none;flex:none;font-size:12px;color:#f2d19b;background:#151b23}
+}

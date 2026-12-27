@@ -8,9 +8,17 @@
   const engine = new window.MS_AUDIO.MSAudioEngine({ empty: true });
   const ai = new window.MS_AI.MSInferenceEngine(engine);
 
+  const web = !window.KRONIX_DESKTOP;
+  if (web) {
+    document.querySelectorAll('[data-set-mode="console"],#kxConsoleView').forEach(el=>el.remove());
+    document.querySelectorAll('[data-i18n="mode_pro"]').forEach(el=>el.textContent='믹스');
+    document.querySelectorAll('[data-i18n="simple_mixer"]').forEach(el=>el.textContent='믹스 열기 →');
+    document.querySelectorAll('[data-i18n="btab_mixer"]').forEach(el=>el.textContent='믹서');
+  }
+
   // UI State
   const ui = {
-    mode: 'pro',          // simple | guide | pro
+    mode: web ? 'guide' : 'pro',          // simple | guide | pro
     lang: 'ko',           // ko | en
     scale: '100',         // 85 | 100 | 115
     liteMode: false,
@@ -63,26 +71,26 @@
   // Bilingual Dictionary (Korean Default + 1-Click English)
   const I18N = {
     ko: {
-      mode_simple: '심플', mode_guide: '가이드', mode_pro: window.KRONIX_DESKTOP ? '프로' : '믹서', mode_console: '콘솔',
+      mode_simple: '심플', mode_guide: '가이드', mode_pro: window.KRONIX_DESKTOP ? '프로' : '믹스', mode_console: '콘솔',
       btn_fader_reset: '0dB', btn_fader_fold: '→게인',
       btn_snap: '스냅샷 저장', btn_report: '리포트', btn_add_audio: '+ 음원',
       btn_ai_demo: 'AI구원 데모', btn_lite: '가벼운 화면',
-      simple_title: '심플 모드 · 5단계 자동 세팅 & 5-다이얼 완성',
-      simple_sub: '곡을 드롭하면 게인·위상·머드·공간·True Peak를 자동 분석하고, 5개 다이얼로 손쉽게 완성해요. 프로 모드로 전환해도 모든 작업이 100% 유지됩니다.',
+      send_master: '마스터링 ↗', simple_load: '음원 불러오기', simple_setup: '자동 세팅', simple_mixer: web ? '믹스 열기 →' : '믹서 열기 →', simple_export: 'WAV 내보내기',
+      simple_title: '다섯 개의 다이얼로 믹스 조절', simple_sub: '음원을 불러온 뒤 보컬과 반주의 균형을 맞추고 밝기와 공간감을 조절하세요.',
       hdr_tracks: '트랙 헤더', tl_hint: 'Ctrl+휠 줌 · Shift+휠 스크롤 · Alt+휠 높이',
-      btab_mixer: '믹서 콘솔', btab_microedit: '정밀 파형', btab_vocalai: '보컬 AI', btab_plugins: 'EQ/컴프', btab_synth: '가상악기',
+      btab_mixer: web ? '믹서' : '믹서 콘솔', btab_microedit: '정밀 파형', btab_vocalai: '보컬 AI', btab_plugins: 'EQ/컴프', btab_synth: '가상악기',
       btab_quick60: '60+ 퀵', btab_stage: '3D 무대', btab_doctor: '닥터',
       btab_guide: '가이드',
     },
     en: {
-      mode_simple: 'Simple', mode_guide: 'Guide', mode_pro: window.KRONIX_DESKTOP ? 'Pro' : 'Mixer', mode_console: 'Console',
-      btn_fader_reset: 'Reset Faders 0dB', btn_fader_fold: 'Fold Fader → Gain',
+      mode_simple: 'Simple', mode_guide: 'Guide', mode_pro: window.KRONIX_DESKTOP ? 'Pro' : 'Mix', mode_console: 'Console',
+      btn_fader_reset: '0 dB', btn_fader_fold: '→ Trim',
       btn_snap: 'Snapshot', btn_report: 'Report', btn_add_audio: '+ Audio',
       btn_ai_demo: 'AI Rescue Demo', btn_lite: 'Lite View',
-      simple_title: 'Simple Mode · 5-Step Auto Setup & 5-Dial Finish',
-      simple_sub: 'Drop audio for instant Gain, Phase, Mud, Space & True-Peak calibration. Switching to Pro keeps 100% of your session intact.',
-      hdr_tracks: 'TRACK HEADERS', tl_hint: 'Ctrl+Wheel Zoom · Shift+Wheel Scroll · Alt+Wheel Height',
-      btab_mixer: 'Mixer Console', btab_microedit: 'Micro Wave', btab_vocalai: 'Vocal AI', btab_plugins: 'EQ/Comp', btab_synth: 'Instruments',
+      send_master: 'Master ↗', simple_load: 'Load audio', simple_setup: 'Auto setup', simple_mixer: web ? 'Open Mix →' : 'Open mixer →', simple_export: 'Export WAV',
+      simple_title: 'Mix with five dials', simple_sub: 'Load audio, balance vocals against instruments, then adjust brightness and space.',
+      hdr_tracks: 'TRACKS', tl_hint: 'Ctrl+Wheel Zoom · Shift+Wheel Scroll · Alt+Wheel Height',
+      btab_mixer: web ? 'Mixer' : 'Mixer Console', btab_microedit: 'Micro Wave', btab_vocalai: 'Vocal AI', btab_plugins: 'EQ/Comp', btab_synth: 'Instruments',
       btab_quick60: '60+ Quick', btab_stage: '3D Stage', btab_doctor: 'Doctor',
       btab_guide: 'Guides',
     },
@@ -206,16 +214,29 @@
     }
     renderVal(curVal);
 
-    // Strictly Vertical Drag (Pointer + Mouse fallback)
+    // PAN accepts the dominant drag axis. Lock it until release to avoid diagonal jumps.
+    const isPan = opts.label === 'PAN';
+    let startX = 0, axis = '';
+    if (isPan) {
+      dial.style.cursor = 'ew-resize';
+      dial.title = 'PAN · ← L / R → · Shift 미세 조절';
+    }
     let dragging = false, startY = 0, startVal = curVal;
     function onMove(ev) {
       if (!dragging) return;
-      const dy = startY - ev.clientY; // Drag UP increases value
+      const dx = ev.clientX - startX, vertical = startY - ev.clientY;
+      if (isPan && !axis) {
+        if (Math.max(Math.abs(dx), Math.abs(vertical)) < 2) return;
+        axis = Math.abs(dx) > Math.abs(vertical) ? 'x' : 'y';
+      }
+      const dy = axis === 'x' ? dx : vertical;
       const range = opts.max - opts.min;
       const sensitivity = ev.shiftKey ? 0.0012 : 0.0065; // Shift = fine 0.1 adjustment
       let next = startVal + dy * range * sensitivity;
       const qStep = ev.shiftKey ? Math.min(0.1, step) : step;
-      next = Math.round(next / qStep) * qStep;
+      next = isPan
+        ? startVal + Math.sign(dy) * Math.round(Math.abs(dy) * range * sensitivity / qStep) * qStep
+        : Math.round(next / qStep) * qStep;
       renderVal(next);
       if (opts.onChange) opts.onChange(curVal);
     }
@@ -224,6 +245,7 @@
       dragging = false;
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
       window.removeEventListener('mousemove', onMove);
       window.removeEventListener('mouseup', onUp);
       if (opts.onCommit) opts.onCommit(curVal);
@@ -232,16 +254,21 @@
       ev.preventDefault();
       ev.stopPropagation();
       dragging = true;
+      startX = ev.clientX;
+      axis = '';
       startY = ev.clientY;
       startVal = curVal;
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
     });
     dial.addEventListener('mousedown', (ev) => {
       if (dragging) return;
       ev.preventDefault();
       ev.stopPropagation();
       dragging = true;
+      startX = ev.clientX;
+      axis = '';
       startY = ev.clientY;
       startVal = curVal;
       window.addEventListener('mousemove', onMove);
@@ -303,44 +330,50 @@
     track.appendChild(cap);
     wrap.appendChild(track);
 
+    wrap.tabIndex=0;
+    wrap.setAttribute('role','slider');
+    wrap.setAttribute('aria-orientation','vertical');
+    wrap.setAttribute('aria-valuemin','-60');
+    wrap.setAttribute('aria-valuemax','6');
+    wrap.setAttribute('aria-label','Level (dB)');
     let curDb = dbVal;
     function setPos(db) {
       curDb = Math.max(-60, Math.min(6, Number(db)));
+      wrap.setAttribute('aria-valuenow',curDb.toFixed(1));
+      wrap.setAttribute('aria-valuetext',curDb.toFixed(1)+' dB');
       const t = window.MS_AUDIO.dbToFaderPos(curDb);
       cap.style.bottom = (t * 100).toFixed(1) + '%';
     }
     setPos(curDb);
 
     let dragging = false;
-    function updateFromClientY(clientY) {
-      const rect = track.getBoundingClientRect();
-      const t = 1 - Math.max(0, Math.min(1, (clientY - rect.top) / Math.max(1, rect.height)));
-      const db = window.MS_AUDIO.faderPosToDb(t);
-      setPos(db);
-      if (onChange) onChange(curDb);
+    let originY, originPos, pointer;
+    function commit(db) {
+      setPos(db); onChange?.(curDb); onCommit?.(curDb);
     }
-    function onMove(ev) { if (dragging) updateFromClientY(ev.clientY); }
-    function onUp() {
-      if (!dragging) return;
-      dragging = false;
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      if (onCommit) onCommit(curDb);
-    }
-    track.addEventListener('pointerdown', (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      dragging = true;
-      updateFromClientY(ev.clientY);
-      window.addEventListener('pointermove', onMove);
-      window.addEventListener('pointerup', onUp);
+    wrap.addEventListener('pointerdown',ev=>{
+      if(ev.button!==0||dragging)return;
+      ev.preventDefault();ev.stopPropagation();
+      wrap.focus({preventScroll:true});
+      pointer=ev.pointerId;wrap.setPointerCapture(pointer);
+      dragging=true;originY=ev.clientY;originPos=window.MS_AUDIO.dbToFaderPos(curDb);
     });
-    track.addEventListener('dblclick', (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      setPos(0.0);
-      if (onChange) onChange(0.0);
-      if (onCommit) onCommit(0.0);
+    wrap.addEventListener('pointermove',ev=>{
+      if(!dragging||ev.pointerId!==pointer)return;
+      const delta=(originY-ev.clientY)/Math.max(1,track.clientHeight);
+      const pos=Math.max(0,Math.min(1,originPos+delta*(ev.shiftKey?0.15:1)));
+      setPos(window.MS_AUDIO.faderPosToDb(pos));onChange?.(curDb);
+    });
+    wrap.addEventListener('lostpointercapture',ev=>{
+      if(dragging&&ev.pointerId===pointer){dragging=false;onCommit?.(curDb)}
+    });
+    wrap.addEventListener('click',e=>e.stopPropagation());
+    wrap.addEventListener('dblclick',e=>{e.stopPropagation();commit(0)});
+    wrap.addEventListener('keydown',e=>{
+      const step=e.shiftKey?0.1:1;
+      const db={ArrowUp:curDb+step,ArrowDown:curDb-step,Home:-60,End:6,'0':0}[e.key];
+      if(db===undefined)return;
+      e.preventDefault();e.stopPropagation();commit(db);
     });
     wrap._setDb = setPos;
     return wrap;
@@ -542,7 +575,8 @@
       slot.className = 'simple-dial-slot' + (sp.magic ? ' magic' : '');
       const title = document.createElement('div');
       title.className = 'simple-dial-title';
-      title.textContent = sp.title;
+      const en = { vocal:['Vocals','Lead level'], backing:['Backing','Instruments and rhythm'], bright:['Brightness','High frequencies'], space:['Space','Room reverb'], magic:['Magic','Overall balance'] }[sp.key];
+      title.textContent = ui.lang === 'en' ? en[0] : sp.title;
       const knob = createKnob({
         id: 'simple_' + sp.key,
         min: sp.min, max: sp.max, value: ui.simpleDials[sp.key], defaultValue: sp.def,
@@ -559,7 +593,7 @@
       });
       const sub = document.createElement('div');
       sub.className = 'simple-dial-sub';
-      sub.textContent = sp.sub;
+      sub.textContent = ui.lang === 'en' ? en[1] : sp.sub;
       slot.appendChild(title);
       slot.appendChild(knob);
       slot.appendChild(sub);
@@ -605,6 +639,7 @@
   function renderTrackHeaders() {
     const list = $('trackHeaderList');
     if (!list) return;
+    const savedTop=list.scrollTop;
     list.innerHTML = '';
     ui.miniVuCanvases.clear();
 
@@ -614,6 +649,7 @@
       const row = document.createElement('div');
       row.className = 'trk-row' + (t.id === engine.selectedTrackId ? ' selected' : '');
       row.dataset.trackId = t.id;
+      if(web)row.style.setProperty('--trk-color',t.color);
       row.style.setProperty('--trk-h', ui.trackHeight + 'px');
       row.addEventListener('click', () => {
         engine.selectedTrackId = t.id;
@@ -621,6 +657,7 @@
         renderMixer();
         renderInserts();
         updateGuideStrip();
+        revealChannel();
         if (window.MS_PRO_UI) window.MS_PRO_UI.onTrackSelected();
       });
 
@@ -638,7 +675,7 @@
       tNum.textContent = String(idx + 1).padStart(2, '0');
       const nm = document.createElement('span');
       nm.className = 'trk-name';
-      nm.innerHTML = `${t.name}${t.inserts.length ? ` <small style="color:var(--accent-hi);">(${t.inserts.length})</small>` : ''}${t.frozen ? ' <span class="frozen-tag">❄</span>' : ''}`;
+      nm.title=t.name;nm.textContent=t.name;nm.insertAdjacentHTML('beforeend',`${t.inserts.length ? ` <small style="color:var(--accent-hi);">(${t.inserts.length})</small>` : ''}${t.frozen ? ' <span class="frozen-tag">❄</span>' : ''}`);
 
       const msr = document.createElement('div');
       msr.className = 'trk-btns';
@@ -716,8 +753,13 @@
       row.append(bar, body);
       list.appendChild(row);
     }
+    list.scrollTop=savedTop;
 
     const sel = engine.getTrack(engine.selectedTrackId);
+    $('mixTrackName').textContent=sel?sel.name:'';
+    $('mixTrackName').hidden=!sel;
+    $('mixFollow').title=ui.lang==='en'?'Show selected channel':'선택 채널 보기';
+    $('mixOutput').title=ui.lang==='en'?'Show stereo output':'스테레오 출력 보기';
     if ($('selTrackIndicator')) {
       $('selTrackIndicator').textContent = sel ? ((ui.lang === 'ko' ? '선택: ' : 'Selected: ') + sel.name) : (ui.lang === 'ko' ? '트랙 없음' : 'No Track');
     }
@@ -740,6 +782,7 @@
       if ($('btnLeftAddAudio')) $('btnLeftAddAudio').onclick = () => $('audioFileInput').click();
     }
     renderInspector();
+    if(web)updateGuideStrip();
   }
 
   function drawMiniEqCurve(canvas, track) {
@@ -822,7 +865,9 @@
     const banner = document.createElement('div');
     banner.className = 'insp-track-banner';
     banner.style.borderLeftColor = t.color;
-    banner.innerHTML = `<span class="insp-track-name">${t.name}</span><span class="insp-track-role">${(t.role || 'AUDIO').toUpperCase()}</span>`;
+    banner.replaceChildren(
+      Object.assign(document.createElement('span'),{className:'insp-track-name',textContent:t.name,title:t.name}),
+      Object.assign(document.createElement('span'),{className:'insp-track-role',textContent:(t.role||'AUDIO').toUpperCase()}));
 
     const body = document.createElement('div');
     body.className = 'insp-body';
@@ -962,6 +1007,7 @@
     }
     const rack = $('mixerRack');
     if (!rack) return;
+    const savedLeft=rack.scrollLeft;
     rack.innerHTML = '';
     ui.vuCanvases.clear();
 
@@ -1062,7 +1108,12 @@
       );
       const scaleCol = document.createElement('div');
       scaleCol.className = 'db-scale-col';
-      scaleCol.innerHTML = '<span>0</span><span>-6</span><span>-12</span><span>-24</span><span>-∞</span>';
+      for(const level of [6,0,-6,-12,-24,-60]){
+        const mark=document.createElement('span');
+        mark.textContent=level===-60?'−∞':level>0?'+'+level:String(level);
+        mark.style.bottom=window.MS_AUDIO.dbToFaderPos(level)*100+'%';
+        scaleCol.append(mark);
+      }
       const ledCol = document.createElement('div');
       ledCol.className = 'led-meter-col';
       const ledC = document.createElement('canvas');
@@ -1091,6 +1142,10 @@
       lbl.style.background = `linear-gradient(180deg, ${t.color}36 0%, #1b1d21 100%)`;
       lbl.style.borderTop = '2px solid ' + t.color;
       lbl.textContent = t.name;
+      lbl.title=t.name;
+      strip.style.setProperty('--channel',t.color);
+      bM.title='Mute · '+t.name;bS.title='Solo · '+t.name;
+      bM.setAttribute('aria-pressed',String(t.mute));bS.setAttribute('aria-pressed',String(t.solo));
 
       strip.append(eqBox, slotWrap, actRow, knobRow, faderMeterRow, meta, lbl);
       rack.appendChild(strip);
@@ -1237,6 +1292,7 @@
         <span>L · M · R</span><span>PHASE SAFE</span>
       </div>`;
     rack.appendChild(gBridge);
+    if(web)requestAnimationFrame(drawGoniometer);
 
     // 3C. Wide-Screen Mastering 32-Band RTA & Loudness Bridge (FHD 1920+ / QHD 2560 / 4K 3840)
     const rtaBridge = document.createElement('div');
@@ -1296,12 +1352,30 @@
 
     mStrip.append(mInfo, mSlots, mRow, mDb, Object.assign(document.createElement('div'), { className: 'ch-label', style: 'border-bottom:2.5px solid #eab308;', textContent: 'STEREO OUT' }));
     rack.appendChild(mStrip);
+    rack.scrollLeft=savedLeft;
+    for(const f of rack.querySelectorAll('.v-fader-wrap')){
+      const name=f.closest('.ch-strip')?.querySelector('.ch-label')?.textContent;
+      if(name)f.setAttribute('aria-label',name+' · dB');
+    }
+
   }
 
   function syncMixerFaderDisplays() {
     for (const t of engine.tracks) {
       const el = document.querySelector(`[data-fader-db="${t.id}"]`);
-      if (el) el.textContent = formatDb(t.faderDb);
+      if (el) {
+        el.textContent=formatDb(t.faderDb);
+        el.closest('.ch-strip')?.querySelector('.v-fader-wrap')?._setDb(t.faderDb);
+      }
+      const head=document.querySelector(`[data-hdr-db="${t.id}"]`);
+      if(head){
+        head.textContent=t.faderDb<=-59.5?'-∞':(t.faderDb>=0?'+':'')+t.faderDb.toFixed(1);
+        head.parentNode.querySelector('input').value=t.faderDb;
+      }
+      if(t.id===engine.selectedTrackId){
+        document.querySelector('.insp-fader-deck .v-fader-wrap')?._setDb(t.faderDb);
+        if($('inspDbReadout'))$('inspDbReadout').textContent=formatDb(t.faderDb);
+      }
     }
   }
 
@@ -1476,6 +1550,10 @@
       $('guideStripText').textContent = `[${sel.name} 가이드] ${guide.summary_ko}`;
     }
     const btn = $('btnGuideQuickApply');
+    if (web && btn) {
+      btn.disabled=!sel;
+      if (!sel) $('guideStripText').textContent='음원을 불러와 트랙을 선택하면 악기별 믹싱 팁을 볼 수 있어요.';
+    }
     if (btn && sel) {
       btn.onclick = () => {
         ai.applyAndVerify(sel.id, guide.demoPlugin, guide.demoPatch, 'guide_' + guide.role);
@@ -1493,7 +1571,7 @@
       const cats = ['ALL', ...Array.from(new Set(profiles.map((p) => p.category)))];
       for (const c of cats) {
         const opt = document.createElement('option');
-        opt.value = c; opt.textContent = c === 'ALL' ? '전체 거장 스타일 (30종)' : c;
+        opt.value = c; opt.textContent = c === 'ALL' ? '전체 믹스 스타일' : c;
         catSel.appendChild(opt);
       }
       catSel.onchange = () => { ui.activeStyleCat = catSel.value; renderMasterProfiles(); };
@@ -1502,7 +1580,7 @@
     if (!list) return;
     list.innerHTML = '';
     const filtered = ui.activeStyleCat === 'ALL' ? profiles : profiles.filter((p) => p.category === ui.activeStyleCat);
-    if ($('styleCountBadge')) $('styleCountBadge').textContent = filtered.length + '종';
+    if ($('styleCountBadge')) $('styleCountBadge').textContent = ui.lang==='en' ? filtered.length + (filtered.length===1 ? ' style' : ' styles') : filtered.length + '종';
     for (const p of filtered) {
       const row = document.createElement('div');
       row.className = 'profile-row' + (p.id === ui.selectedProfileId ? ' active' : '');
@@ -1523,13 +1601,13 @@
             if (engine.playing) engine.restartPlayback();
             $('mixmapMaster').innerHTML = `${p.name_ko}<br>LUFS ${p.target_lufs} · Width ${(p.target_width * 100).toFixed(0)}%<br>Mud ${p.target_7band_dbfs.mud} / Air ${p.target_7band_dbfs.air}`;
             renderMasterProfiles(); renderInserts(); refreshAllDiagnostics(true);
-            showToast(`거장 스타일 '${p.name_ko}' 매칭 적용 완료!`);
+            showToast(ui.lang==='en' ? `Mix style applied · ${p.name_en}` : `‘${p.name_ko}’ 믹스 스타일을 적용했어요.`);
             return `타깃 ${p.target_lufs} LUFS · 폭 ${(p.target_width * 100).toFixed(0)}% 매칭 완료`;
           }
           return '매칭 완료';
         };
         if (window.MS_DAW_QA && window.MS_DAW_QA.aiProgress) {
-          await window.MS_DAW_QA.aiProgress.runTask(`거장 스타일: ${p.name_ko}`, '7대역 스펙트럼 비교 및 톤 매칭 중...', runMatch);
+          await window.MS_DAW_QA.aiProgress.runTask(ui.lang==='en' ? `Mix Styles · ${p.name_en}` : `믹스 스타일 · ${p.name_ko}`, ui.lang==='en' ? 'Comparing seven bands and matching tone…' : '7대역 스펙트럼 비교 및 톤 매칭 중...', runMatch);
         } else {
           runMatch();
         }
@@ -1557,6 +1635,7 @@
   function runDiagnosticsNow() {
     const setTxt = (id, v) => { const el = $(id); if (el) el.textContent = v; };
     if (!engine.tracks.length) {
+      if(web){setTxt('stagePhaseReadout','PHASE  —     LOW  —     MONO  —');setTxt('stageClashList','음원을 불러오면 겹치는 대역을 확인할 수 있어요.');}
       setTxt('rtLufs', '--');
       setTxt('rtTp', '--');
       setTxt('rtLowPhase', '--');
@@ -1566,7 +1645,7 @@
       setTxt('consoleRtaPeak', 'READY');
       setTxt('aiScopeTag', '대표 분석');
       renderFullSafetyStrip(null);
-      setTxt('simpleMetricsLine', '음원을 불러오면 실시간 LUFS · True Peak · 위상을 실측합니다.');
+      setTxt('simpleMetricsLine', ui.lang === 'en' ? 'Load audio to meter LUFS, True Peak and phase.' : '음원을 불러오면 LUFS · True Peak · 위상이 표시돼요.');
       if ($('aiFindingsList')) {
         $('aiFindingsList').innerHTML = '<div class="dsp-row"><span class="dsp-row-led" style="background:var(--accent-hi);"></span><div class="dsp-row-info"><span class="dsp-row-title">음원 대기 중</span><span class="dsp-row-sub">음원이나 가상악기를 추가하면 17대 도메인 AI가 자동 진단합니다</span></div></div>';
       }
@@ -1836,7 +1915,7 @@
         const tag = audit.verdict === 'OVERLOAD' ? '⚠ 과부하 검출' : (audit.verdict === 'HEADROOM_WARN' ? '△ 헤드룸/위상 주의' : '✓ 전곡 출력 안전');
         $('bouncePreviewMetrics').textContent = `${tag} · ${audit.analyzedTracks}/${audit.activeTracks}트랙 · Peak ${audit.samplePeakDbfs.toFixed(2)} dBFS (${audit.samplePeakSec.toFixed(2)}s) · TP ${audit.truePeakDbtp.toFixed(2)} dBTP · Clip ${audit.clippingSamples}`;
       }
-      showToast(audit.summaryKo);
+      showToast(ui.lang==='en'?audit.verdict+' · TP '+audit.truePeakDbtp.toFixed(2)+' dBTP · Clips '+audit.clippingSamples:audit.summaryKo);
       return audit;
     } catch (err) {
       showToast('전곡 안전 검사 중 오류: ' + (err && err.message || err));
@@ -2132,8 +2211,11 @@
     if (!canvas || !ui.bottomOpen || ui.activeBTab !== 'mixer') return;
     const w = canvas.clientWidth || 160, h = canvas.clientHeight || 120;
     if (w < 20 || h < 20) return;
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const density=web?Math.min(4,(devicePixelRatio||1)*(canvas.getBoundingClientRect().width/w||1)):1;
+    const pw=Math.round(w*density),ph=Math.round(h*density);
+    if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
     const ctx = canvas.getContext('2d');
+    ctx.setTransform(pw/w,0,0,ph/h,0,0);
     ctx.fillStyle = '#101216';
     ctx.fillRect(0, 0, w, h);
 
@@ -2150,7 +2232,8 @@
     ctx.stroke();
 
     ctx.fillStyle = '#5c6472';
-    ctx.font = '8px monospace';
+    ctx.font = web?'600 10px monospace':'8px monospace';
+    if(web)ctx.fillStyle='#a2afbe';
     ctx.fillText('L', cx - rad + 2, cy - rad + 9);
     ctx.fillText('R', cx + rad - 8, cy - rad + 9);
     ctx.fillText('M', cx - 3, cy - rad + 7);
@@ -2357,6 +2440,7 @@
   }
 
   function drawPanningStage() {
+    if (web && window.MS_WEB_STAGE) return;
     const canvas = $('stageCanvas');
     if (!canvas || ui.activeBTab !== 'stage' || !ui.bottomOpen) return;
     const box = canvas.parentElement;
@@ -2524,6 +2608,7 @@
   }
 
   function bindStageDrag() {
+    if (web && window.MS_WEB_STAGE) return;
     const canvas = $('stageCanvas');
     if (!canvas) return;
     let dragTrk = null;
@@ -2569,6 +2654,7 @@
     document.body.dataset.lang = ui.lang;
     document.documentElement.lang = ui.lang;
     const dict = I18N[ui.lang];
+    if (ui.mode === 'simple') renderSimpleDials();
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const k = el.dataset.i18n;
       if (dict[k]) el.textContent = dict[k];
@@ -2578,8 +2664,17 @@
     renderMasterProfiles();
     renderInstrumentGuides();
     refreshAllDiagnostics();
+    renderTrackHeaders();updateGuideStrip();
+    if(ui.mode==='console')window.MS_KX_CONSOLE?.render();
   }
 
+  function revealChannel(){
+    const rack=$('mixerRack'), channel=rack.querySelector('.ch-strip.selected')||rack.firstElementChild;
+    if(!channel)return;
+    const r=channel.getBoundingClientRect(),v=rack.getBoundingClientRect();
+    if(r.left<v.left)rack.scrollLeft+=r.left-v.left;
+    else if(r.right>v.right)rack.scrollLeft+=r.right-v.right;
+  }
   function toggleInspector(force) {
     ui.inspectorOpen = force !== undefined ? force : !ui.inspectorOpen;
     $('paneInspector')?.classList.toggle('collapsed', !ui.inspectorOpen);
@@ -2601,11 +2696,16 @@
   }
 
   function setMode(m) {
+    if (web && !['guide','simple','pro'].includes(m)) m='pro';
     const prev = ui.mode;
     ui.mode = m;
     document.body.dataset.mode = m;
     document.querySelectorAll('[data-set-mode]').forEach((b) => {
       b.classList.toggle('active', b.dataset.setMode === m);
+      if (web && b.closest('.mode-seg')) {
+        b.setAttribute('role','tab');
+        b.setAttribute('aria-selected',String(b.dataset.setMode===m));
+      }
     });
     if (m === 'console') {
       if (window.MS_KX_CONSOLE) window.MS_KX_CONSOLE.activate();
@@ -2673,7 +2773,7 @@
       b.addEventListener('click', () => setMode(b.dataset.setMode));
     });
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'F3' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (!web && e.key === 'F3' && !e.metaKey && !e.ctrlKey && !e.altKey) {
         e.preventDefault();
         setMode(ui.mode === 'console' ? 'pro' : 'console');
       }
@@ -2836,11 +2936,11 @@
       showToast('현재 DAW 믹스를 마스터링 콘솔로 전송 중...');
       try {
         if (window.KRONIX_PRO) {
-          await bounceFile(null,null,'KRONIX_Mix.wav',24);
+          await bounceFile(null,null,'MASTER_STUDIO_DAW_Mix.wav',24);
           return;
         }
         const blob = await engine.exportWavBlob(null);
-        const baseName = (engine.tracks[0]?.name || 'KRONIX_DAW_Mix').replace(/[^\w가-힣-]+/g, '_');
+        const baseName = (engine.tracks[0]?.name || 'MASTER_STUDIO_DAW_Mix').replace(/[^\w가-힣-]+/g, '_');
         await putMasteringHandoff(baseName + '_DAW_Mix.wav', blob);
         location.href = '../#' + targetHash;
       } catch (err) {
@@ -2980,6 +3080,14 @@
         ui.activeBTab = b.dataset.btab;
         document.querySelectorAll('[data-btab]').forEach((x) => x.classList.toggle('active', x === b));
         document.querySelectorAll('.drawer-panel').forEach((p) => p.classList.toggle('active', p.id === 'btab-' + ui.activeBTab));
+        if (web) {
+          const strip=b.closest('.tab-list');
+          if (strip && strip.scrollWidth>strip.clientWidth) {
+            const r=b.getBoundingClientRect(), outer=strip.getBoundingClientRect();
+            strip.scrollLeft+=(r.left+r.right-outer.left-outer.right)*.5*strip.clientWidth/outer.width;
+          }
+          if(ui.activeBTab==='mixer')requestAnimationFrame(drawGoniometer);
+        }
         if (ui.activeBTab === 'doctor') renderDoctor();
       };
     });
@@ -3184,6 +3292,7 @@
       const t=engine.getTrack(engine.selectedTrackId);
       if (t) return bounceFile(t.id,null,'STEM_'+t.name+'.wav');
     };
+    $('btnSimpleLoad').onclick = () => $('btnLoadAudio').click();
     $('btnSimpleAutoSetup').onclick = () => {
       const { findings } = ai.diagnose();
       for (const f of findings.slice(0, 2)) ai.applyAndVerify('master', f.pluginName, f.patch, f.domainId);
@@ -3220,6 +3329,60 @@
     renderFullSafetyStrip,
   };
 
+  // P0-3: Receive 1-Click Audio Handoff from MASTER STUDIO Mastering Room (IndexedDB)
+  async function checkMasterToDawHandoff() {
+    if (window.KRONIX_TEST_MODE) return;
+    try {
+      const ho = await new Promise((resolve) => {
+        const req = indexedDB.open('masterroom', 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains('kv')) req.result.createObjectStore('kv');
+        };
+        req.onsuccess = () => {
+          const db = req.result;
+          const tx = db.transaction('kv', 'readwrite');
+          const st = tx.objectStore('kv');
+          const g = st.get('master_to_daw_handoff');
+          g.onsuccess = () => {
+            const val = g.result;
+            if (val) { try { st.delete('master_to_daw_handoff'); } catch (_) {} }
+            resolve(val || null);
+          };
+          g.onerror = () => resolve(null);
+        };
+        req.onerror = () => resolve(null);
+      });
+      if (ho && ho.blob && Date.now() - Number(ho.at || 0) < 300000) {
+        const file = new File([ho.blob], ho.name || 'Mastering_Track.wav', { type: 'audio/wav' });
+        await engine.loadAudioFiles([file]);
+        setMode(web ? 'guide' : 'pro');
+        buildWaveCache(true);
+        renderTrackHeaders();
+        renderInspector();
+        renderMixer();
+        renderInserts();
+        refreshAllDiagnostics(true);
+        showToast('마스터링 룸에서 보낸 음원을 바로 불러왔어요. 오디오 닥터와 60+ 퀵액션으로 다듬어 보세요.');
+      }
+    } catch (_) {}
+  }
+
+  $('mixOutput').onclick=()=>{ $('mixerRack').scrollLeft=$('mixerRack').scrollWidth; };
+  $('mixFollow').onclick=revealChannel;
+  document.querySelectorAll('.mix-dock [data-panel]').forEach(btn=>btn.onclick=()=>{
+    if(btn.dataset.panel==='btnToggleRight')toggleInspector(false);
+    if(btn.dataset.panel==='btnToggleInspector')toggleRight(false);
+    $(btn.dataset.panel).click();
+  });
+  const narrow=matchMedia('(max-width: 1050px)');
+  function layoutPanels(){toggleInspector(!narrow.matches);toggleRight(!narrow.matches)}
+  narrow.addEventListener('change',layoutPanels);
+  if(narrow.matches)layoutPanels();
+  if(web){
+    const scope=$('mixerRack');
+    if(scope)new ResizeObserver(drawGoniometer).observe(scope);
+    window.addEventListener('resize',drawGoniometer);
+  }
   // Boot
   buildWaveCache();
   renderSimpleDials();
@@ -3234,7 +3397,8 @@
   bindTimelineInteractions();
   bindStageDrag();
   bindControls();
-  if (!window.KRONIX_DESKTOP) setMode('simple');
+  if (web) setMode('guide');
   refreshAllDiagnostics();
+  checkMasterToDawHandoff();
   requestAnimationFrame(animationLoop);
 })();

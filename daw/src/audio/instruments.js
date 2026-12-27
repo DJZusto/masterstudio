@@ -715,7 +715,7 @@
     // Tempo Meta Event at tick 0: FF 51 03 tt tt tt
     trk.push(0x00, 0xff, 0x51, 0x03, (usPerBeat >>> 16) & 0xff, (usPerBeat >>> 8) & 0xff, usPerBeat & 0xff);
     // Track Name Meta Event
-    const nameStr = 'KRONIX DAW MIDI';
+    const nameStr = 'MASTER STUDIO DAW MIDI';
     trk.push(0x00, 0xff, 0x03, nameStr.length);
     for (let i = 0; i < nameStr.length; i++) trk.push(nameStr.charCodeAt(i));
 

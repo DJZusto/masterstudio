@@ -4,10 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#232428">
-  <title>MASTER STUDIO DAW · Web V23 — KRONIX Audio Engine</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="src/ui/daw.css?v=23">
-  <link rel="stylesheet" href="src/ui/kronix-console.css?v=23">
+  <title>MASTER STUDIO DAW · Web V23</title>
+  <link rel="manifest" href="manifest.webmanifest?v=23w2">
+  <link rel="stylesheet" href="src/ui/daw.css?v=23w2">
+  <link rel="stylesheet" href="src/ui/kronix-console.css?v=23w2">
+  <script>if (!window.KRONIX_DESKTOP) document.documentElement.classList.add('daw-web')</script>
+  <link rel="stylesheet" href="src/ui/web-finish.css?v=23w2">
 </head>
 <body data-mode="pro" data-scale="100" data-lang="ko" data-theme="obsidian">
   <div id="dawRoot">
@@ -27,7 +29,7 @@
             <svg class="ico" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5"/><line x1="10.5" y1="2" x2="10.5" y2="14"/></svg>
           </button>
         </div>
-        <button type="button" class="ms-brand" id="btnStudioNav" aria-haspopup="menu" aria-expanded="false" title="MASTER STUDIO 스튜디오 이동 · KRONIX Audio Engine">
+        <button type="button" class="ms-brand" id="btnStudioNav" aria-haspopup="menu" aria-expanded="false" title="MASTER STUDIO DAW · 작업실 이동">
           <span class="dot"></span>MASTER STUDIO <em>DAW</em>
           <svg class="ico" viewBox="0 0 16 16" style="width:11px;height:11px;opacity:.72;margin-left:1px;"><path d="M4.5 6.5L8 10l3.5-3.5"/></svg>
         </button>
@@ -37,6 +39,16 @@
           <button type="button" data-set-mode="pro" class="active" data-i18n="mode_pro">믹서</button>
           <button type="button" data-set-mode="console" data-i18n="mode_console" title="KX-16 프로 하드웨어 믹싱 콘솔 (F3)">콘솔</button>
         </div>
+        <script>
+          if (!window.KRONIX_DESKTOP) {
+            document.body.dataset.mode='guide';
+            const tabs=document.currentScript.previousElementSibling;
+            tabs.querySelector('[data-set-mode="guide"]').classList.add('active');
+            const mix=tabs.querySelector('[data-set-mode="pro"]');
+            mix.classList.remove('active');
+            mix.textContent='믹스';
+          }
+        </script>
         <button type="button" class="btn" id="btnLoadAudio" data-i18n="btn_add_audio">+ 음원</button>
         <button type="button" class="btn" id="btnOpenBounce" title="믹스·트랙별·버스별 스템 바운스 (Cmd/Ctrl+B)">바운스</button>
       </div>
@@ -82,7 +94,7 @@
           <svg class="ico" viewBox="0 0 16 16"><path d="M11 6h2.5V3.5"/><path d="M13 6a5.2 5.2 0 1 0-.8 6.4"/></svg>
         </button>
         <button type="button" class="btn" id="btnReport" title="AI 적용 전/후 실측 리포트 (Cmd/Ctrl+R)" data-i18n="btn_report">리포트</button>
-        <button type="button" class="btn primary" id="btnGoMastering" aria-haspopup="menu" aria-expanded="false" title="현재 믹스를 마스터링 콘솔(MS-9000 / 퀵 마스터)로 바로 전송">마스터링 ↗</button>
+        <button type="button" class="btn primary" id="btnGoMastering" data-i18n="send_master" aria-haspopup="menu" aria-expanded="false" title="현재 믹스를 마스터링 콘솔(MS-9000 / 퀵 마스터)로 바로 전송">마스터링 ↗</button>
         <button type="button" class="btn lic-btn" id="btnLicenseGate" title="MASTER STUDIO 라이선스 활성화 및 Pro 업그레이드">License</button>
         <button type="button" class="btn icon" id="btnStudioPrefs" title="스튜디오 테마 · 배율 · 언어 · 스냅샷">
           <svg class="ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.3"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/></svg>
@@ -103,7 +115,7 @@
       <a href="../#tools" role="menuitem"><span>오디오 도구</span><small>TE-4</small></a>
       <a href="../#lyric" role="menuitem"><span>리릭비디오</span><small>MV-1</small></a>
       <div class="nav-sec-hdr" style="margin-top:4px;border-top:1px solid var(--line-1);padding-top:6px;">DESKTOP APP &amp; LICENSE</div>
-      <button type="button" id="btnOpenDesktopDl" class="web-only-dl" role="menuitem" style="width:100%;background:none;border:none;color:inherit;font:inherit;display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:4px;cursor:pointer;text-align:left;"><span>KRONIX PRO 1.0.3 · macOS 데스크톱</span><small class="nav-tag on">승인제</small></button>
+      <button type="button" id="btnOpenDesktopDl" class="web-only-dl" role="menuitem" style="width:100%;background:none;border:none;color:inherit;font:inherit;display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:4px;cursor:pointer;text-align:left;"><span>MASTER STUDIO PRO 1.0.3 · macOS 데스크톱</span><small class="nav-tag on">승인제</small></button>
       <a href="../#board-community" role="menuitem"><span>커뮤니티 · 소식</span><small>BOARD</small></a>
       <a href="../#board-supporters" role="menuitem"><span>후원자 명판</span><small class="nav-tag gold">8명</small></a>
       <a href="../#help" role="menuitem"><span>도움말</span><small>HELP</small></a>
@@ -198,7 +210,7 @@
       </div>
       <hr style="border:none;border-top:1px solid var(--line-1);">
       <a href="../#board-supporters" style="display:flex;align-items:center;justify-content:space-between;text-decoration:none;color:var(--tx-2);font-size:10.5px;padding:2px 2px;">
-        <span>후원자 8명과 함께 운영 중 · KRONIX Engine</span>
+        <span>후원자 8명과 함께 운영 중</span>
         <span style="color:var(--accent-hi);">명판 ↗</span>
       </a>
     </div>
@@ -215,6 +227,11 @@
     <!-- ===================================================================
          2. WORKSPACE CONTAINER (SIMPLE MODE vs 5-ZONE NATIVE PRO WORKSPACE)
          =================================================================== -->
+    <nav class="mix-dock" aria-label="Workspace panels">
+      <button data-panel="btnToggleInspector">CH</button><button data-panel="btnToggleBottom">MIX</button><button data-panel="btnToggleRight">AI</button>
+      <button data-set-mode="console">KX-16</button><button data-panel="btnOpenBounce">WAV ↗</button>
+    </nav>
+    <div id="mixTrackName" translate="no"></div>
     <main class="ms-workspace">
       <!-- PHASE 04: KX-16 PRO HARDWARE MIXING CONSOLE -->
       <section id="kxConsoleView" aria-label="KX-16 프로 믹싱 콘솔"></section>
@@ -222,30 +239,22 @@
       <!-- SIMPLE MODE -->
       <section id="simpleView" aria-label="심플 모드 5다이얼 마스터링">
         <div class="simple-card">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div class="simple-head">
             <div>
-              <h1 style="font-size:15.5px;font-weight:700;color:#f1f5f9;" data-i18n="simple_title">심플 모드 · 5단계 자동 세팅 &amp; 5-다이얼 완성</h1>
-              <p style="color:var(--tx-2);font-size:11.5px;" data-i18n="simple_sub">곡을 드롭하면 게인·위상·머드·공간·True Peak를 자동 분석하고, 5개 다이얼로 손쉽게 완성해요. 프로 모드로 전환해도 모든 작업이 100% 유지됩니다.</p>
+              <div class="simple-kicker">MASTER STUDIO DAW　/　SIMPLE</div>
+              <h1 data-i18n="simple_title">다섯 개의 다이얼로 믹스 조절</h1>
+              <p data-i18n="simple_sub">음원을 불러온 뒤 보컬과 반주의 균형을 맞추고 밝기와 공간감을 조절하세요.</p>
             </div>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="btn primary" id="btnSimpleAutoSetup">5단계 자동 세팅 실행</button>
-              <button type="button" class="btn teal" id="btnSimpleExport">WAV 내보내기</button>
+            <div class="simple-actions">
+              <button type="button" class="btn" id="btnSimpleLoad" data-i18n="simple_load">음원 불러오기</button>
+              <button type="button" class="btn" id="btnSimpleAutoSetup" data-i18n="simple_setup">자동 세팅</button>
             </div>
           </div>
-
-          <div class="simple-steps" id="simpleSteps">
-            <div class="simple-step done"><span class="st-num">1</span><div><strong>트랙 로드</strong><div style="color:var(--tx-3);font-size:10px;">5 스템 준비</div></div></div>
-            <div class="simple-step done"><span class="st-num">2</span><div><strong>오디오 닥터</strong><div style="color:var(--tx-3);font-size:10px;">DC · 험 · 위상</div></div></div>
-            <div class="simple-step done"><span class="st-num">3</span><div><strong>밸런스 정렬</strong><div style="color:var(--tx-3);font-size:10px;">7대역 실측</div></div></div>
-            <div class="simple-step done"><span class="st-num">4</span><div><strong>마스 가드레일</strong><div style="color:var(--tx-3);font-size:10px;">귀 피로 차단</div></div></div>
-            <div class="simple-step done"><span class="st-num">5</span><div><strong>-1.0 dBTP 보호</strong><div style="color:var(--tx-3);font-size:10px;">LUFS 매칭 A/B</div></div></div>
-          </div>
-
           <div class="simple-dials" id="simpleDials"></div>
-
-          <div style="display:flex;align-items:center;justify-content:space-between;padding-top:6px;border-top:1px solid var(--line-1);">
-            <span class="num" id="simpleMetricsLine" style="color:var(--accent-hi);font-size:11.5px;">LUFS -- | TP -- dBTP | Phase --</span>
-            <button type="button" class="btn" data-set-mode="pro">믹서에서 세부 조절하기 →</button>
+          <div class="simple-foot">
+            <span class="num" id="simpleMetricsLine">LUFS —　TP —　Phase —</span>
+            <button type="button" class="btn" data-set-mode="pro" data-i18n="simple_mixer">믹서 열기 →</button>
+            <button type="button" class="btn" id="btnSimpleExport" data-i18n="simple_export">WAV 내보내기</button>
           </div>
         </div>
       </section>
@@ -397,6 +406,8 @@
                 <button type="button" class="tab-btn" data-btab="guide" data-i18n="btab_guide">가이드</button>
               </div>
               <div style="display:flex;align-items:center;gap:6px;">
+                <button type="button" class="mini-btn" id="mixFollow">CH</button>
+                <button type="button" class="mini-btn" id="mixOutput">OUT</button>
                 <span class="num" id="selTrackIndicator" style="color:var(--accent-hi);font-size:10px;">선택: Drums</span>
                 <button type="button" class="mini-btn" id="btnCollapseBottom" title="접기 (M)">✕</button>
               </div>
@@ -717,7 +728,7 @@
             <div class="tab-list" role="tablist">
               <button type="button" class="tab-btn active" data-rtab="copilot">AI 코파일럿</button>
               <button type="button" class="tab-btn" data-rtab="meters">계측</button>
-              <button type="button" class="tab-btn" data-rtab="styles">거장 30+</button>
+              <button type="button" class="tab-btn" data-rtab="styles">믹스 스타일</button>
               <button type="button" class="tab-btn" data-rtab="platform">플랫폼</button>
             </div>
             <button type="button" class="mini-btn" id="btnCollapseRight" title="접기 (A)">✕</button>
@@ -833,7 +844,7 @@
               </div>
             </div>
 
-            <!-- RIGHT TAB 3: 30+ MASTER STYLES + MIX MAP 2-LAYER -->
+            <!-- RIGHT TAB 3: MIX STYLES + MIX MAP 2-LAYER -->
             <div class="right-pane-tab" id="rtab-styles">
               <div class="mixmap-2layer">
                 <div class="mixmap-layer">
@@ -919,7 +930,7 @@
         <button type="button" class="mini-btn" id="btnCloseByok">✕</button>
       </div>
       <div class="modal-body">
-        <p style="font-size:11.5px;color:var(--tx-2);">로컬 17대 도메인 규칙 엔진·60+ 퀵 버튼·오디오 닥터·30+ 거장 매칭은 API 키 없이 평생 무료로 동작합니다. 외부 LLM 심층 대화를 원할 때만 개인 키를 브라우저 세션에만 보관하세요.</p>
+        <p style="font-size:11.5px;color:var(--tx-2);">로컬 17대 도메인 규칙 엔진·60+ 퀵 버튼·오디오 닥터·믹스 스타일 매칭은 API 키 없이 평생 무료로 동작합니다. 외부 LLM 심층 대화를 원할 때만 개인 키를 브라우저 세션에만 보관하세요.</p>
         <label style="font-size:11px;color:var(--tx-2);">API Endpoint (선택)
           <input type="text" id="byokEndpoint" placeholder="https://api.openai.com/v1/chat/completions" style="width:100%;height:28px;margin-top:4px;padding:0 8px;background:#16171a;border:1px solid var(--line-2);border-radius:4px;color:var(--tx-1);">
         </label>
@@ -1018,13 +1029,13 @@
   <div class="modal-backdrop" id="desktopDlModal" role="dialog" aria-modal="true" aria-label="MASTER STUDIO 데스크톱 PRO 승인제 다운로드">
     <div class="modal-box" style="width:min(560px,100%);">
       <div class="modal-hdr">
-        <strong style="color:#f1f5f9;">MASTER STUDIO · KRONIX PRO 1.0.3 승인제 데스크톱 다운로드</strong>
+        <strong style="color:#f1f5f9;">MASTER STUDIO PRO 1.0.3 승인제 데스크톱 다운로드</strong>
         <button type="button" class="mini-btn" id="btnCloseDesktopDl">✕</button>
       </div>
       <div class="modal-body" style="gap:10px;font-size:11.5px;color:var(--tx-2);line-height:1.55;">
         <div class="studio-card" style="gap:5px;">
-          <strong style="color:var(--accent-hi);font-size:11.5px;">승인제 배포 안내 (KRONIX Audio Engine 1.0.3 · macOS Apple Silicon)</strong>
-          <div>데스크톱 올인원 스튜디오 앱(24-bit 멀티샘플 286 WAV · 12종 컨볼루션 IR · 오프라인 Whisper AI · 로컬 `.kronix` 저장)은 운영자 승인 초대 코드 또는 라이선스 보유자에게만 배포됩니다.</div>
+          <strong style="color:var(--accent-hi);font-size:11.5px;">승인제 배포 안내 (MASTER STUDIO PRO 1.0.3 · macOS Apple Silicon)</strong>
+          <div>데스크톱 올인원 스튜디오 앱(24-bit 멀티샘플 286 WAV · 12종 컨볼루션 IR · 오프라인 Whisper AI · 로컬 프로젝트 저장)은 운영자 승인 초대 코드 또는 라이선스 보유자에게만 배포됩니다.</div>
         </div>
         <div class="mode-seg" style="width:100%;">
           <button type="button" id="dlTabRedeemBtn" class="active" style="flex:1;">승인 코드로 다운로드</button>
@@ -1095,14 +1106,14 @@
             <div class="price-head"><span>Pro Monthly</span><small>월간 구독</small></div>
             <div class="price-usd num">$7.90<small>/mo</small></div>
             <div class="price-krw num">국내 표기 ₩9,900/월</div>
-            <div class="price-desc">무제한 원트랙 마스터링 · 멀티트랙 `.kronix` 저장 · 24/32-bit 스템 바운스 · AI 딥 클리너</div>
+            <div class="price-desc">무제한 원트랙 마스터링 · 멀티트랙 프로젝트 저장 · 24/32-bit 스템 바운스 · AI 딥 클리너</div>
             <button type="button" class="btn" id="btnBuyMonthly" style="width:100%;">월간 시작하기</button>
           </div>
           <div class="price-card">
             <div class="price-head"><span>Pro Annual</span><small class="nav-tag on">27% 절감</small></div>
             <div class="price-usd num">$69<small>/yr</small></div>
             <div class="price-krw num">국내 표기 ₩79,000/년</div>
-            <div class="price-desc">Pro 전체 기능 + 데스크톱/PWA 풀 권한 · 60+ 퀵액션 · 30+ 거장 스타일 전체 잠금 해제</div>
+            <div class="price-desc">Pro 전체 기능 + 데스크톱/PWA 풀 권한 · 60+ 퀵액션 · 믹스 스타일 전체 잠금 해제</div>
             <button type="button" class="btn" id="btnBuyAnnual" style="width:100%;">연간 시작하기</button>
           </div>
           <div class="price-card founder">
@@ -1120,11 +1131,11 @@
           <table class="data-tbl" style="font-size:10.5px;">
             <thead><tr><th>항목</th><th>Free (무료)</th><th>Pro / Founder</th></tr></thead>
             <tbody>
-              <tr><td>KRONIX 64-bit DSP 음질 · ITU-R BS.1770 계측</td><td>100% 동일</td><td>100% 동일</td></tr>
+              <tr><td>64-bit DSP 음질 · ITU-R BS.1770 계측</td><td>100% 동일</td><td>100% 동일</td></tr>
               <tr><td>원트랙 마스터링 24-bit WAV/MP3</td><td>비로그인 1곡 / 무료 등록 월 10곡 (+리포트 공유 +5곡)</td><td>무제한</td></tr>
               <tr><td>오디오 닥터 진단 · LUFS A/B · DAW 3모드 미리듣기</td><td>무제한 무료</td><td>무제한</td></tr>
-              <tr><td>기존 `.kronix` 프로젝트 열기 &amp; 백업 WAV 보호</td><td>항상 허용</td><td>항상 허용</td></tr>
-              <tr><td>멀티트랙 `.kronix` 저장 · 24/32-bit 스템 바운스 · AI 딥 클리너</td><td>미리듣기 전용</td><td>전체 잠금 해제</td></tr>
+              <tr><td>기존 프로젝트 열기 &amp; 백업 WAV 보호</td><td>항상 허용</td><td>항상 허용</td></tr>
+              <tr><td>멀티트랙 프로젝트 저장 · 24/32-bit 스템 바운스 · AI 딥 클리너</td><td>미리듣기 전용</td><td>전체 잠금 해제</td></tr>
             </tbody>
           </table>
         </div>
@@ -1137,10 +1148,10 @@
             <button type="button" class="mini-btn" data-legal-tab="terms">이용약관 (Terms of Service)</button>
           </div>
           <div data-legal-pane="privacy" style="font-size:10.5px;color:var(--tx-2);">
-            <strong>100% 로컬 처리 · 음원 서버 미저장:</strong> MASTER STUDIO DAW 및 KRONIX Audio Engine의 모든 오디오 분석·믹싱·마스터링·WAV 바운스는 사용자 기기 내부에서만 처리되며, 오디오 파일과 `.kronix` 프로젝트는 외부 서버로 업로드되거나 보관되지 않습니다. 라이선스 인증 시 익명 기기 식별자 및 키 유효성 정보만 암호화 통신으로 확인합니다.
+            <strong>100% 로컬 처리 · 음원 서버 미저장:</strong> MASTER STUDIO DAW의 모든 오디오 분석·믹싱·마스터링·WAV 바운스는 사용자 기기 내부에서만 처리되며, 오디오 파일과 프로젝트는 외부 서버로 업로드되거나 보관되지 않습니다. 라이선스 인증 시 익명 기기 식별자 및 키 유효성 정보만 암호화 통신으로 확인합니다.
           </div>
           <div data-legal-pane="refund" style="font-size:10.5px;color:var(--tx-2);" hidden>
-            <strong>7-Day No-Questions-Asked Refund Policy:</strong> 결제일로부터 7일 이내에 환불을 요청하시면 사유와 관계없이 결제 대행사(MoR)를 통해 전액 환불해 드립니다. 환불 처리 후에도 이전에 저장한 `.kronix` 파일 열기와 백업은 계속 유지됩니다.
+            <strong>7-Day No-Questions-Asked Refund Policy:</strong> 결제일로부터 7일 이내에 환불을 요청하시면 사유와 관계없이 결제 대행사(MoR)를 통해 전액 환불해 드립니다. 환불 처리 후에도 이전에 저장한 프로젝트 파일 열기와 백업은 계속 유지됩니다.
           </div>
           <div data-legal-pane="terms" style="font-size:10.5px;color:var(--tx-2);" hidden>
             <strong>Terms of Service:</strong> MASTER STUDIO는 생성·믹싱·마스터링된 결과물에 대한 저작권을 주장하지 않으며, 모든 창작물의 권리는 100% 사용자에게 귀속됩니다. 1개 라이선스는 최대 2대의 개인 기기에서 동시에 활성화할 수 있으며, 기기 해제를 통해 언제든 이전할 수 있습니다.
@@ -1173,19 +1184,21 @@
   <script src="src/audio/metrics-core.js?v=23"></script>
   <script src="src/audio/studio-ir-engine.js?v=23"></script>
   <script src="src/audio/dsp-engine.js?v=23"></script>
-  <script src="src/audio/instruments.js?v=23"></script>
+  <script src="src/audio/instruments.js?v=23w2"></script>
   <script src="src/audio/pitch-lyric-engine.js?v=23"></script>
   <script src="knowledge/knowledge-bundle.js?v=23"></script>
   <script src="src/ai/inference-engine.js?v=23"></script>
   <script src="src/ai/ai-engine-v2.js?v=23"></script>
-  <script src="src/ui/daw-app.js?v=23"></script>
-  <script src="src/ui/daw-pro-modules.js?v=23"></script>
-  <script src="src/ui/daw-micro-edit.js?v=23"></script>
-  <script src="src/ui/daw-ai-v2-ui.js?v=23"></script>
+  <script src="src/ui/workspace-language.js?v=23w2"></script>
+  <script src="src/ui/web-stage.js?v=23w2"></script>
+  <script src="src/ui/daw-app.js?v=23w2"></script>
+  <script src="src/ui/daw-pro-modules.js?v=23w2"></script>
+  <script src="src/ui/daw-micro-edit.js?v=23w2"></script>
+  <script src="src/ui/daw-ai-v2-ui.js?v=23w2"></script>
   <script src="src/ui/daw-mars-pet.js?v=23"></script>
   <script src="src/audio/input-recorder.js?v=23"></script>
-  <script src="src/ui/kronix-console.js?v=23"></script>
-  <script src="src/ui/daw-license.js?v=23"></script>
-  <script src="src/ui/daw-shortcuts.js?v=23"></script>
+  <script src="src/ui/kronix-console.js?v=23w2"></script>
+  <script src="src/ui/daw-license.js?v=23w2"></script>
+  <script src="src/ui/daw-shortcuts.js?v=23w2"></script>
 </body>
 </html>

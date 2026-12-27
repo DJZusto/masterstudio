@@ -1,5 +1,5 @@
 /**
- * MASTER STUDIO — KRONIX PRO KX-16 Live Hardware Mixing Console Controller (PHASE 04)
+ * MASTER STUDIO PRO KX-16 Live Hardware Mixing Console Controller (PHASE 04)
  * Connects the approved kronix-console-01 hardware console 100% live to MSAudioEngine:
  *   - Real banked channels (8 per bank, up to 64 tracks), live mini-EQ SVG + 8-band EQ editor
  *   - Real vertical-drag GAIN / PAN / REVERB / DELAY knobs & log-dB machined faders
@@ -90,8 +90,8 @@
       <div id="kxDesk">
         <div class="kx-hdr">
           <div class="kx-brand">
-            <div><b>KRONIX</b><em>KX-16</em></div>
-            <small>PROFESSIONAL MIXING CONSOLE</small>
+            <div><b>MASTER STUDIO</b><em>KX-16</em></div>
+            <small id="kxSelection" translate="no">PROFESSIONAL MIXING CONSOLE</small>
           </div>
           <div class="kx-deck">
             <div class="kx-transport">
@@ -108,6 +108,7 @@
           <div class="kx-bank">
             <small>BANK</small>
             <div id="kxPages"></div>
+            <button type="button" class="kx-key" id="kxOutputPage" aria-pressed="false">OUT</button>
             <button type="button" class="kx-key" id="kxBtnToArrange" data-kx-act="to_arrange" title="어레인지 · 타임라인 화면으로 돌아가기 (F3)">타임라인</button>
           </div>
         </div>
@@ -187,7 +188,7 @@
   function buildDialHtml(k, val, ariaName) {
     const meta = KNOBS[k];
     const deg = ((val - meta.min) / (meta.max - meta.min)) * 270 - 135;
-    return `<div class="kx-knob ${k}" role="slider" tabindex="0" data-kx-k="${k}" style="--kx-turn:${deg}deg" aria-label="${ariaName} ${meta.label}" aria-valuemin="${meta.min}" aria-valuemax="${meta.max}" aria-valuenow="${val}" aria-orientation="vertical">
+    return `<div class="kx-knob ${k}" role="slider" tabindex="0" data-kx-k="${k}" style="--kx-turn:${deg}deg" aria-label="${escapeHtml(ariaName)} ${meta.label}" aria-valuetext="${formatParam(k,val)}" aria-valuemin="${meta.min}" aria-valuemax="${meta.max}" aria-valuenow="${val}" aria-orientation="vertical">
       <div class="kx-rotor">
         <svg viewBox="0 0 64 64">${range(25, (i) => `<path d="M32 1V${i % 4 ? 4 : 6}" stroke="${i % 4 ? '#aab0b2' : '#e7e2d6'}" stroke-width="${i % 4 ? 1 : 1.7}" transform="rotate(${(i - 12) * 11.25} 32 32)"/>`)}</svg>
         <div class="kx-dial"><i class="kx-pointer"></i></div>
@@ -220,7 +221,7 @@
     const majors = new Set([6, 3, 0, -3, -6, -12, -18, -24, -30, -40, -60]);
     return vals.map((v) => {
       const maj = majors.has(v);
-      return `<i class="kx-tick ${maj ? 'long' : ''} ${v === 0 ? 'unit' : ''}" style="bottom:${(dbPos(v) * 100).toFixed(2)}%">${maj ? `<span>${v === -60 ? '∞' : (v > 0 ? '+' + v : v)}</span>` : ''}</i>`;
+      return `<i data-tick="${v}" class="kx-tick ${maj ? 'long' : ''} ${v === 0 ? 'unit' : ''}" style="bottom:${(dbPos(v) * 100).toFixed(2)}%">${maj ? `<span>${v === -60 ? '∞' : (v > 0 ? '+' + v : v)}</span>` : ''}</i>`;
     }).join('');
   }
 
@@ -247,7 +248,7 @@
       ['Inst Bus', 'INST'],
     ];
     const busOptionsHtml = busList.map(([v, l]) => `<option value="${v}"${busOpt === v ? ' selected' : ''}>${l}</option>`).join('');
-    return `<section class="kx-strip${sel}" data-kx-track="${escapeHtml(t.id)}" style="--kx-color:${col}" aria-label="${escapeHtml(t.name)}">
+    return `<section class="kx-strip${sel}" data-kx-track="${escapeHtml(t.id)}" style="--kx-color:${col};--track-edge:${/^#[0-9a-f]{6}$/i.test(t.color)?t.color:col}" aria-label="${escapeHtml(t.name)}">
       <div class="kx-module">
         <button type="button" class="kx-graph" data-kx-act="edit_eq" title="8밴드 EQ 편집">${buildEqGraphHtml(t, idx)}</button>
         <div class="kx-slots">
@@ -278,7 +279,7 @@
       </div>
       <div class="kx-bottom">
         <div class="kx-num">${dec(t.faderDb || 0)}<small>dB</small></div>
-        <button type="button" class="kx-tape" data-kx-act="pick"><span>${pad2(idx + 1)}</span>${escapeHtml(t.name)}</button>
+        <button type="button" class="kx-tape" data-kx-act="pick" title="${escapeHtml(t.name)}"><span>${pad2(idx + 1)}</span><b>${escapeHtml(t.name)}</b></button>
       </div>
     </section>`;
   }
@@ -348,11 +349,26 @@
     `;
   }
 
+  function selectedName(){
+    const label=document.getElementById('kxSelection');
+    const track=engine.getTrack(engine.selectedTrackId);
+    label.textContent=track?track.name:'PROFESSIONAL MIXING CONSOLE';
+    label.title=label.textContent;
+  }
+  function channelCount(){
+    const w=rootEl.clientWidth||innerWidth;
+    if(innerWidth<=990&&w>=970)return 6;
+    return w<480?3:w<680?4:w<970?6:w<1180?5:w<1320?6:8;
+  }
+  window.addEventListener('resize',()=>{if(state.active && channelCount()!==state.cols)render()});
   function render() {
     ensureShell();
-    const cols = 8;
+    selectedName();
+    const cols = channelCount();
+    if(state.cols && state.cols!==cols) state.bank=Math.floor(state.bank*state.cols/cols);
+    state.cols=cols;
     const totalTracks = engine.tracks.length;
-    const totalBanks = Math.max(2, Math.ceil(totalTracks / cols));
+    const totalBanks = Math.max(cols===8?2:1, Math.ceil(totalTracks / cols));
     state.bank = clamp(state.bank, 0, totalBanks - 1);
     const start = state.bank * cols;
 
@@ -379,6 +395,12 @@
       });
     }
 
+    const selectedBank=pages?.querySelector('[aria-pressed=true]');
+    if(selectedBank){
+      const b=selectedBank.getBoundingClientRect(),p=pages.getBoundingClientRect();
+      if(b.right>p.right)pages.scrollLeft+=b.right-p.right;
+      else if(b.left<p.left)pages.scrollLeft+=b.left-p.left;
+    }
     const bpmEl = document.getElementById('kxBpm');
     if (bpmEl) bpmEl.textContent = Number(engine.bpm || 120).toFixed(1);
     const liveEl = document.getElementById('kxLiveStatus');
@@ -410,6 +432,7 @@
     const ctl = stripEl.querySelector(`[data-kx-k="${k}"]`);
     if (!ctl) return;
     ctl.setAttribute('aria-valuenow', String(val));
+    ctl.setAttribute('aria-valuetext',formatParam(k,val));
     if (k === 'db') {
       ctl.style.setProperty('--kx-pos', ((1 - dbPos(val)) * 100).toFixed(2) + '%');
       const numEl = stripEl.querySelector('.kx-num');
@@ -432,7 +455,7 @@
       if (!t) return;
       name = t.name;
       setTrackParam(t, k, val);
-      engine.selectedTrackId = t.id;
+      if(engine.selectedTrackId!==t.id){engine.selectedTrackId=t.id;selectedName()}
       rootEl.querySelectorAll('.kx-strip[data-kx-track]').forEach((s) => s.classList.toggle('selected', s.dataset.kxTrack === t.id));
     } else if (bus === 'mixbus' && k === 'db') {
       name = 'MIX BUS';
@@ -559,6 +582,7 @@
       const t = engine.getTrack(trkId);
       if (!t) return;
       engine.selectedTrackId = t.id;
+      selectedName();
       if (act === 'pick') {
         rootEl.querySelectorAll('.kx-strip[data-kx-track]').forEach((s) => s.classList.toggle('selected', s.dataset.kxTrack === t.id));
         setHelp(`${t.name} 선택됨`);
@@ -650,7 +674,15 @@
     rootEl.addEventListener('click', (ev) => {
       if (state.drag) return;
       const bankBtn = ev.target.closest('[data-kx-bank]');
-      if (bankBtn) { state.bank = parseInt(bankBtn.dataset.kxBank, 10) || 0; render(); return; }
+      const output=document.getElementById('kxOutputPage');
+      if(ev.target.closest('#kxOutputPage')){
+        const active=document.getElementById('kxSurface').classList.toggle('output-page');
+        output.setAttribute('aria-pressed',String(active));return;
+      }
+      if (bankBtn) {
+        document.getElementById('kxSurface').classList.remove('output-page');
+        output.setAttribute('aria-pressed','false');
+        state.bank = parseInt(bankBtn.dataset.kxBank, 10) || 0; render(); return; }
       const actBtn = ev.target.closest('[data-kx-act]');
       if (actBtn) handleAction(actBtn.dataset.kxAct, actBtn);
     });
@@ -687,14 +719,19 @@
       }
       el.focus({ preventScroll: true });
       try { el.setPointerCapture(ev.pointerId); } catch (_) {}
-      state.drag = { el, strip, k, y: ev.clientY, base, h: Math.max(24, rect.height), id: ev.pointerId };
+      state.drag = { el, strip, k, x: ev.clientX, axis: '', y: ev.clientY, base, h: Math.max(24, rect.height), id: ev.pointerId };
       ev.preventDefault();
     });
 
     rootEl.addEventListener('pointermove', (ev) => {
       const d = state.drag;
       if (!d || d.id !== ev.pointerId) return;
-      const diff = (d.y - ev.clientY) * (ev.shiftKey ? 0.15 : 1);
+      const dx = ev.clientX - d.x, dy = d.y - ev.clientY;
+      if (d.k === 'pan' && !d.axis) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 2) return;
+        d.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      }
+      const diff = (d.axis === 'x' ? dx : dy) * (ev.shiftKey ? 0.15 : 1);
       const meta = KNOBS[d.k];
       const next = d.k === 'db'
         ? fromPos(clamp(dbPos(d.base) + diff / d.h, 0, 1))

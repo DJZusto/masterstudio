@@ -196,6 +196,7 @@
     colors.set(buf,cache);return cache;
   }
   function drawClipWaveform(ctx, t, c, cx, cy, cw, ch, viewStartSec, pxPerSec, splitStereo) {
+    const webWave = !window.KRONIX_DESKTOP;
     const sr = engine.sampleRate;
     const srcL = t.buffers[0], srcR = t.buffers[1] || srcL;
     const mip = ui.waveMipmaps ? ui.waveMipmaps.get(t.id) : null;
@@ -394,7 +395,26 @@
         const sEnd = Math.min(bufLen - 1, Math.max(sStart, Math.floor((srcSec + colStep / pxPerSec) * sr)));
 
         let mn = 0, mx = 0, rm = 0;
-        if (useDirect) {
+        if (webWave && !useDirect && (!combineMono || samplesPerCol<=384)) {
+          // Only aggregate complete buckets. Partial buckets at the two ends
+          // are read from the PCM so a hit cannot smear into adjacent columns.
+          if(sStart>=bufLen)continue;
+          const end=Math.min(bufLen, Math.max(sStart+1,Math.floor((srcSec+colStep/pxPerSec)*sr)));
+          let j=sStart,sq=0;
+          const fine=pyr.l0, step=fine.block;
+          while(j<end){
+            if(!combineMono && j%step===0 && j+step<=end){
+              const block=(j%lvl.block===0 && j+lvl.block<=end)?lvl:fine;
+              const k=j/block.block;
+              mn=Math.min(mn,block.min[k]);mx=Math.max(mx,block.max[k]);
+              sq+=block.rms[k]*block.rms[k]*block.block;j+=block.block;
+            }else{
+              const v=combineMono?(buf[j]+bufR[j])*.5:buf[j];
+              mn=Math.min(mn,v);mx=Math.max(mx,v);sq+=v*v;j++;
+            }
+          }
+          rm=Math.sqrt(sq/Math.max(1,end-sStart));
+        } else if (useDirect) {
           let sq = 0, cnt = 0;
 
           for (let s = sStart; s <= sEnd; s++) {
@@ -434,7 +454,7 @@
 
         const hi = shapeAmp(g >= 0 ? mx * g : mn * g);
         const lo = shapeAmp(g >= 0 ? mn * g : mx * g);
-        const rAmp = Math.min(0.95, Math.abs(shapeAmp(rm * g * 1.12)));
+        const rAmp = Math.min(0.95, Math.abs(shapeAmp(rm * g * (webWave ? 1 : 1.12))));
 
         const topY = midY - hi * halfH;
         const botY = midY - lo * halfH;
@@ -475,12 +495,17 @@
 
       if (isSpectral) {
         // Low (Sub/Bass Warm Amber-Coral), Mid (Vocal/Body Crisp Pearl), High (Sibilance/Hi-Hat Ice Cyan)
-        ctx.fillStyle = 'rgba(251, 146, 60, 0.44)'; ctx.fill(pSpecLow);
-        ctx.fillStyle = 'rgba(253, 186, 116, 0.90)'; ctx.fill(pSpecLowRms);
-        ctx.fillStyle = 'rgba(232, 242, 255, 0.42)'; ctx.fill(pSpecMid);
+        if(webWave){
+          ctx.fillStyle=t.color;ctx.fill(pSpecLow);ctx.fill(pSpecMid);ctx.fill(pSpecHi);
+          ctx.globalAlpha*=.66;
+        }
+        ctx.fillStyle = webWave?'#eea95c55':'rgba(251, 146, 60, 0.44)'; ctx.fill(pSpecLow);
+        ctx.fillStyle = webWave?'#ffdfab':'rgba(253, 186, 116, 0.90)'; ctx.fill(pSpecLowRms);
+        ctx.fillStyle = webWave?'#d9faff18':'rgba(232, 242, 255, 0.42)'; ctx.fill(pSpecMid);
         ctx.fillStyle = 'rgba(248, 251, 255, 0.88)'; ctx.fill(pSpecMidRms);
-        ctx.fillStyle = 'rgba(103, 232, 249, 0.48)'; ctx.fill(pSpecHi);
+        ctx.fillStyle = webWave?'#37dcebaf':'rgba(103, 232, 249, 0.48)'; ctx.fill(pSpecHi);
         ctx.fillStyle = 'rgba(165, 243, 252, 0.92)'; ctx.fill(pSpecHiRms);
+        if(webWave)ctx.globalAlpha=t.mute ? .24 : 1;
       } else {
         // Native Studio Dual-Tone Matte White/Ice Waveform (Subtle L/R tint distinction)
         ctx.fillStyle = splitStereo ? '#a0daf9a0' : t.color;
@@ -488,7 +513,7 @@
         ctx.fillStyle = lane.chIdx === 1 ? '#d7f6ffd9' : '#ffffffdc';
         ctx.fill(pRms);
       }
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      ctx.fillStyle = webWave?'#ffffff55':'rgba(255, 255, 255, 0.94)';
       ctx.fill(pTips);
       ctx.fillStyle = '#ff5a67';
       ctx.fill(pClip);
@@ -645,7 +670,7 @@
 
         // Native Solid Richly-Tinted Audio Region Block (Zero Hollow Dark Neon Boxes!)
         ctx.save();
-        roundRectPath(ctx, cx, ry, cw, rh, 5);
+        roundRectPath(ctx, cx, ry, cw, rh, window.KRONIX_DESKTOP?5:3);
         ctx.fillStyle = '#10151c';
         ctx.fill();
         ctx.clip();
@@ -664,7 +689,7 @@
           ctx.fillStyle='#ffffff18';ctx.fillRect(gx,ry+hdrH,1,rh-hdrH);
           if(step>80)for(let k=1;k<4;k++){ctx.fillStyle='#ffffff09';ctx.fillRect(gx+k*step/4,ry+hdrH,.75,rh-hdrH)}
         }
-        ctx.fillStyle=t.color;ctx.globalAlpha=sel?.94:.19;
+        ctx.fillStyle=t.color;ctx.globalAlpha=sel ? .94 : (window.KRONIX_DESKTOP ? .19 : .28);
         ctx.fillRect(cx,ry,cw,hdrH);ctx.globalAlpha=1;
         ctx.fillStyle='#ffffff28';ctx.fillRect(cx,ry,cw,1);
         ctx.fillStyle='#00000080';ctx.fillRect(cx,ry+hdrH-1,cw,1);
@@ -677,7 +702,7 @@
         const tags = (c.invertPhase ? ' Ø' : '') + (c.reversed ? ' ⇄' : '') + (c.gainDb ? ` ${(c.gainDb > 0 ? '+' : '') + c.gainDb}dB` : '') + pTag + sTag;
 
         const left=Math.max(0,cx)+10, right=Math.min(w,cx+cw)-10;
-        const ink=sel?'#11151b':t.color;
+        const ink=sel?'#11151b':(window.KRONIX_DESKTOP?t.color:'#e2edf4');
         ctx.fillStyle=ink;
         const title=t.name+tags;
         const meta=(t.buffers.length>1?'ST':'MONO')+'   '+c.duration.toFixed(2)+' s';
@@ -685,7 +710,11 @@
           ctx.save();ctx.textAlign='right';ctx.font='600 10px monospace';
           ctx.fillText(meta,right,ry+hdrH*.72);ctx.restore();
         }
-        if(right-left>15)ctx.fillText(title,left,ry+hdrH*.72);
+        if(window.KRONIX_DESKTOP && right-left>15)ctx.fillText(title,left,ry+hdrH*.72);
+        else if(right-left>15){
+          ctx.save();ctx.beginPath();ctx.rect(left,ry,right-left,hdrH);ctx.clip();
+          ctx.fillText(title,left,ry+hdrH*.72);ctx.restore();
+        }
         ctx.save(); if(t.mute)ctx.globalAlpha=.35;
 
         // High-Res Adaptive Waveform
@@ -1157,7 +1186,11 @@
     const wrap = $('timelineWrap');
     if (!canvas || !wrap) return;
 
+    canvas.style.touchAction = 'pan-y';
+    const moveTool = document.querySelector('#tlToolSeg [data-tool="select"]');
+    if (moveTool) moveTool.title += ' · ⌘/Ctrl+드래그: 스냅 없이 이동';
     canvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || !e.isPrimary || me.drag || e.altKey) return;
       const rect = canvas.getBoundingClientRect();
       const x = (e.clientX - rect.left)*canvas.clientWidth/rect.width, y = (e.clientY - rect.top)*canvas.clientHeight/rect.height;
       const hit = hitTestTimeline(x, y);
@@ -1239,7 +1272,9 @@
         me.drag = { type: 'trim_r', clip: hit.clip, origDur: hit.clip.duration };
       } else if (hit.kind === 'clip') {
         engine.seek(snapSec(hit.sec));
-        me.drag = { type: 'move_clip', track: hit.track, clip: hit.clip, startX: e.clientX, origStart: hit.clip.start, moved: false };
+        me.drag = { type: 'move_clip', track: hit.track, clip: hit.clip, startX: e.clientX, origStart: hit.clip.start,
+          pointer: e.pointerId, origDuration: engine.duration, moved: false };
+        canvas.setPointerCapture(e.pointerId);
       } else {
         engine.seek(snapSec(hit.sec));
       }
@@ -1287,11 +1322,14 @@
         me.selRange.end = Math.max(d.anchorSec, s);
         updateHud();
       } else if (d.type === 'move_clip') {
+        if (e.pointerId !== d.pointer) return;
         const deltaSec = (e.clientX - d.startX)*canvas.clientWidth/rect.width / ui.pxPerSec;
-        if (Math.abs(e.clientX - d.startX) > 3) d.moved = true;
+        if (Math.abs(e.clientX - d.startX) > (e.metaKey || e.ctrlKey ? 0 : 3)) d.moved = true;
         if (d.moved) {
-          d.clip.start = Math.max(0, snapSec(d.origStart + deltaSec));
-          if (d.clip.start + d.clip.duration > engine.duration) engine.duration = d.clip.start + d.clip.duration;
+          const raw = d.origStart + deltaSec;
+          d.clip.start = Math.max(0, e.metaKey || e.ctrlKey ? raw : snapSec(raw));
+          engine.duration = Math.max(d.origDuration, d.clip.start + d.clip.duration);
+          canvas.style.cursor = 'grabbing';
         }
       } else if (d.type === 'trim_l') {
         const newStart = Math.max(0, Math.min(d.origStart + d.origDur - 0.05, snapSec(curSec)));
@@ -1324,11 +1362,23 @@
       }
     });
 
-    window.addEventListener('pointerup', () => {
+    function cancelMove(e) {
+      const d = me.drag;
+      if (d?.type !== 'move_clip' || d.pointer !== e.pointerId) return;
+      d.clip.start = d.origStart;
+      engine.duration = d.origDuration;
+      me.drag = null;
+      canvas.style.cursor = 'grab';
+    }
+    canvas.addEventListener('lostpointercapture', cancelMove);
+    canvas.addEventListener('pointercancel', cancelMove);
+    window.addEventListener('pointerup', (e) => {
       if (!me.drag) return;
       const d = me.drag;
+      if (d.type === 'move_clip' && e.pointerId !== d.pointer) return;
       me.drag = null;
-      if (d.type === 'move_clip' && d.moved) {
+      if (d.type === 'move_clip') canvas.style.cursor = 'grab';
+      if (d.type === 'move_clip' && d.moved && d.clip.start !== d.origStart) {
         const xfs = engine.getTrackCrossfades(d.track);
         engine.pushHistory('Move Clip');
         if (engine.playing) engine.restartPlayback();
@@ -1363,7 +1413,7 @@
         QA.renderTrackHeaders();
       } else if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
         e.preventDefault();
-        const delta = e.shiftKey ? e.deltaY : e.deltaX;
+        const delta = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
         ui.scrollSec = Math.max(0, Math.min(Math.max(0, engine.duration - 0.1), ui.scrollSec + delta / ui.pxPerSec));
       } else {
         // Plain vertical wheel scrolls track headers + timeline lanes in 1:1 pixel lock!

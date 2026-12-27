@@ -411,7 +411,7 @@
     if (window.KRONIX_TEST_MODE) return true;
     const st = cachedStatus || await refreshStatus(false);
     if (st && st.active) return true;
-    openModal(`'${featureLabel}' 기능은 Pro / Founder 또는 승인된 Beta 라이선스에서 사용할 수 있습니다. 기존 .kronix 프로젝트 열기 및 미리듣기는 항상 무료로 보호됩니다.`);
+    openModal(`'${featureLabel}' 기능은 Pro / Founder 또는 승인된 Beta 라이선스에서 사용할 수 있습니다. 기존 프로젝트 열기 및 미리듣기는 항상 무료로 보호됩니다.`);
     return false;
   }
 
@@ -451,9 +451,9 @@
         if (out) {
           out.innerHTML = `
             <div class="studio-card ok" style="gap:6px;">
-              <strong style="color:var(--ok);">승인 확인 완료 · KRONIX PRO ${j.version || '1.0.3'}</strong>
+              <strong style="color:var(--ok);">승인 확인 완료 · MASTER STUDIO PRO ${j.version || '1.0.3'}</strong>
               <div class="num" style="font-size:10.5px;color:var(--tx-2);">
-                파일: ${j.fileName || 'KRONIX-PRO-macOS-arm64.dmg'} · 잔여 사용: ${j.remainingUses}회 (다운로드 링크 10분 유효)
+                파일: ${String(j.fileName || 'MASTER-STUDIO-PRO-macOS-arm64.dmg').replace(/^kronix(?=[-_. ])/i,'MASTER-STUDIO').replace(/[^a-zA-Z0-9._-]/g,'')} · 잔여 사용: ${j.remainingUses}회 (다운로드 링크 10분 유효)
                 ${j.sha256 ? `<br>SHA-256: ${j.sha256.slice(0, 24)}...` : ''}
               </div>
               <div style="display:flex;gap:6px;margin-top:4px;">
@@ -610,7 +610,7 @@
     ctx.fillText('MASTER STUDIO', 76, 70);
     ctx.fillStyle = '#8B93A3';
     ctx.font = '600 13px ui-monospace, "SF Mono", Menlo, monospace';
-    ctx.fillText('DIAGNOSTIC & MASTERING REPORT  ·  KRONIX AUDIO ENGINE', 274, 69);
+    ctx.fillText('DAW  ·  DIAGNOSTIC & MASTERING REPORT', 274, 69);
 
     const dateStr = new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
     ctx.textAlign = 'right';
@@ -801,7 +801,7 @@
       const isMobile = window.innerWidth <= 900;
       document.body.classList.toggle('is-mobile-vw', isMobile);
       const curMode = document.body.dataset.mode || 'pro';
-      if (initial && isMobile && curMode !== 'simple') {
+      if (window.KRONIX_DESKTOP && initial && isMobile && curMode !== 'simple') {
         const simpleBtn = document.querySelector('[data-set-mode="simple"]');
         if (simpleBtn) simpleBtn.click();
       }
@@ -911,6 +911,16 @@
       refreshStatus(false);
       if (!window.KRONIX_TEST_MODE) {
         setTimeout(() => refreshStatus(true), 2500);
+        try {
+          const qp = new URLSearchParams(location.search);
+          if (qp.get('open') === 'license' || location.hash === '#license') {
+            setTimeout(() => openModal(), 150);
+          } else if (qp.get('open') === 'download') {
+            setTimeout(() => openDownloadGate('redeem'), 150);
+          } else if (qp.get('mode') === 'simple') {
+            setTimeout(() => document.querySelector('[data-set-mode="simple"]')?.click(), 60);
+          }
+        } catch (_) {}
       }
     });
   } else {

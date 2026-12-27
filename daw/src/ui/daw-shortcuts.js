@@ -1,5 +1,5 @@
 /**
- * MASTER STUDIO KRONIX DAW — Unified Pro Studio Keymap Engine & Everywhere Context Menus
+ * MASTER STUDIO DAW — Unified Pro Studio Keymap Engine & Everywhere Context Menus
  * - 50+ flagship workstation keyboard shortcuts covering Transport, Edit Tools, Clip Micro-Edit,
  *   Track/Mixer, View/Zoom/Zones, File/AI/Mastering
  * - Interactive Custom Key Rebinding Modal (? / F1 / Topbar Keyboard Icon) persisted in localStorage
@@ -94,7 +94,7 @@
   function renameTrackPrompt(trackId) {
     const t = engine.getTrack(trackId || engine.selectedTrackId);
     if (!t) return;
-    const next = window.prompt('트랙 이름을 입력하세요:', t.name);
+    const next = window.prompt(document.body.dataset.lang==='en'?'Track name':'트랙 이름을 입력하세요:', t.name);
     if (next && next.trim()) {
       t.name = next.trim().slice(0, 26);
       engine.pushHistory('Rename Track');
@@ -364,7 +364,7 @@
 
     const cats = Array.from(new Set(ACTIONS.map((a) => a.cat)));
     for (const cat of cats) {
-      const items = ACTIONS.filter((a) => a.cat === cat && (!q || a.label.toLowerCase().includes(q) || a.cat.toLowerCase().includes(q) || getActiveKey(a).toLowerCase().includes(q)));
+      const items = ACTIONS.filter((a) => a.cat === cat && (!q || (document.body.dataset.lang==='en' && window.msWorkspaceEnglish(a.label+'').toLowerCase().includes(q)) || a.label.toLowerCase().includes(q) || a.cat.toLowerCase().includes(q) || getActiveKey(a).toLowerCase().includes(q)));
       if (!items.length) continue;
 
       const sec = document.createElement('div');
@@ -663,7 +663,7 @@
 
     // 5) Fallback Studio Context Menu (Topbar / Empty Drawer / Right Panel)
     openContextMenu(e.clientX, e.clientY, [
-      { header: 'KRONIX DAW · STUDIO' },
+      { header: 'MASTER STUDIO DAW' },
       { label: '재생 / 일시정지', actionId: 'play_pause', onClick: () => $('btnPlay')?.click() },
       { label: '정지 후 처음으로 복귀', actionId: 'stop_return', onClick: () => $('btnStop')?.click() },
       { label: '메트로놈 토글', actionId: 'toggle_metro', onClick: () => $('btnMetro')?.click() },
