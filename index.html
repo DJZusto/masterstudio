@@ -6793,13 +6793,14 @@ html[lang="en"] .tb{font-size:11.5px}
 #appView>header.top,#helpView>header.top{background:var(--ms-s1)!important;background-image:none!important;border:0!important;border-bottom:1px solid var(--ms-line)!important;box-shadow:none!important;min-height:56px!important;padding-top:0!important;padding-bottom:0!important;column-gap:16px!important;font-family:var(--ms-font)!important}
 #appView>header.top .ver-badge{display:none!important}
 #appView>header.top .vtabs{display:flex!important;align-items:stretch!important;align-self:stretch!important;gap:0!important;background:none!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important;border-radius:0!important}
-#appView>header.top .vtabs a{order:var(--o,0);position:relative!important;display:flex!important;align-items:center!important;height:auto!important;min-height:56px!important;padding:0 12px!important;margin:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--ms-t2)!important;font:650 14px/1 var(--ms-font)!important;letter-spacing:0!important;text-transform:none!important;text-shadow:none!important;white-space:nowrap!important}
+#appView>header.top .vtabs a{position:relative!important;display:flex!important;align-items:center!important;height:auto!important;min-height:56px!important;padding:0 12px!important;margin:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--ms-t2)!important;font:650 14px/1 var(--ms-font)!important;letter-spacing:0!important;text-transform:none!important;text-shadow:none!important;white-space:nowrap!important}
 #appView>header.top .vtabs a:hover{color:var(--ms-t1)!important}
 #appView>header.top .vtabs a[aria-current="page"]{color:var(--ms-acc)!important;box-shadow:inset 0 -2px 0 var(--ms-acc)!important}
 #appView>header.top .vtabs a:focus-visible{outline:2px solid var(--ms-acc)!important;outline-offset:-4px!important}
-.vtabs a[data-v=intro]{--o:0}.vtabs a[data-v=quick]{--o:1}.vtabs a[data-v=master]{--o:2}.vtabs a[data-v=lab]{--o:3}.vtabs a[data-v=stems]{--o:4}.vtabs a[data-v=daw]{--o:5;min-width:max-content}.vtabs a[data-v=lyric]{--o:6}.vtabs a[data-v=analyze]{--o:7}.vtabs a[data-v=tools]{--o:8}
-#appView>header.top .vtabs a[data-v=quick],#appView>header.top .vtabs a[data-v=stems],#appView>header.top .vtabs a[data-v=analyze]{margin-left:17px!important}
-#appView>header.top .vtabs a[data-v=quick]::before,#appView>header.top .vtabs a[data-v=stems]::before,#appView>header.top .vtabs a[data-v=analyze]::before{content:"";position:absolute;left:-9px;top:50%;width:1px;height:18px;margin-top:-9px;background:var(--ms-line)}
+#appView>header.top .vtabs a{min-width:max-content;flex-shrink:0}
+@media(min-width:761px) and (max-width:920px){html[lang=en] #appView>header.top .vtabs .daw-prefix{display:none}}
+#appView>header.top .vtabs a:is([data-v=daw],[data-v=quick],[data-v=stems],[data-v=tools]){margin-left:17px!important}
+#appView>header.top .vtabs a:is([data-v=daw],[data-v=quick],[data-v=stems],[data-v=tools])::before{content:"";position:absolute;left:-9px;top:50%;width:1px;height:18px;margin-top:-9px;background:var(--ms-line)}
 #appView>header.top .beta-tag{position:static!important;display:inline-block!important;margin:0 0 0 6px!important;padding:2px 5px!important;background:none!important;border:1px solid var(--ms-line2)!important;border-radius:4px!important;color:var(--ms-t3)!important;font:600 11px/1 var(--ms-font)!important;letter-spacing:.02em!important;box-shadow:none!important;transform:none!important}
 #appView>header.top>.tb,#appView>header.top>label.tb,#appView>header.top>a.tb,#appView>header.top>.setw>.tb{display:inline-flex!important;align-items:center!important;height:36px!important;min-height:36px!important;padding:0 12px!important;background:none!important;border:0!important;border-radius:6px!important;box-shadow:none!important;color:var(--ms-t2)!important;font:650 14px/1 var(--ms-font)!important;letter-spacing:0!important;text-transform:none!important;text-shadow:none!important}
 #appView>header.top>.tb:hover,#appView>header.top>label.tb:hover,#appView>header.top>a.tb:hover,#appView>header.top>.setw>.tb:hover{background:var(--ms-s2)!important;color:var(--ms-t1)!important}
@@ -16240,7 +16241,7 @@ body[data-pg="master"] .ms-daw-strip:not([hidden]){display:flex}
 <header class="top">
  <div class="pwr"><button type="button" class="rocker" id="pwr" aria-pressed="true" aria-label="메인 전원 끄기" title="메인 전원"><span>I</span><span>O</span></button><span class="pwtag" aria-hidden="true">POWER</span></div>
  <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.5.3</span>
- <nav class="vtabs" aria-label="작업 화면"><a href="#intro" data-v="intro">소개</a><a href="#quick" data-v="quick" aria-current="page">퀵 마스터</a><a href="#master" data-v="master">프로 마스터링</a><a href="./lab/" data-v="lab" title="RESTORATION LAB · 음원 복원 연구실 (BETA)">음원 복원<span class="beta-tag">BETA</span></a><a href="./daw/" data-v="daw" title="MASTER STUDIO DAW">MASTER STUDIO DAW<span class="beta-tag">AI</span></a><a href="#stems" data-v="stems">MIXBOX</a><a href="#analyze" data-v="analyze">곡 분석</a><a href="#tools" data-v="tools">오디오 도구</a><a href="#lyric" data-v="lyric">리릭비디오</a></nav>
+ <nav class="vtabs" aria-label="작업 화면"><a href="#intro" data-v="intro">소개</a><a href="./daw/" data-v="daw" title="MASTER STUDIO DAW"><span class="daw-prefix">MASTER STUDIO&nbsp;</span>DAW<span class="beta-tag">AI</span></a><a href="#quick" data-v="quick" aria-current="page">퀵 마스터</a><a href="#master" data-v="master">프로 마스터링</a><a href="./lab/" data-v="lab" title="RESTORATION LAB · 음원 복원 연구실 (BETA)">음원 복원<span class="beta-tag">BETA</span></a><a href="#stems" data-v="stems">MIXBOX</a><a href="#tools" data-v="tools">오디오 도구</a><a href="#analyze" data-v="analyze">곡 분석</a><a href="#lyric" data-v="lyric">리릭비디오</a></nav>
  <div class="file" id="fileBox" hidden><b id="fname"></b><span id="finfo"></span><button type="button" class="fdel" id="fDel" aria-label="지금 곡 지우기" title="지금 곡 지우기">✕</button><span class="fdelq" id="fDelQ" hidden role="alertdialog" aria-label="곡 지우기 확인"><span>이 곡을 지울까요? 버전과 설정도 함께 사라져요.</span><button type="button" class="fdy" id="fDelY">지우기</button><button type="button" class="fdn" id="fDelN">취소</button></span></div>
  <div class="sp"></div>
  <span class="saved" id="savedAt" hidden title="원본, 레퍼런스, 버전과 설정을 이 브라우저에 자동으로 저장합니다"></span>
@@ -16969,9 +16970,16 @@ section[id]{scroll-margin-top:76px}
 #story{display:grid;grid-template-columns:1fr 1fr;column-gap:6%;align-items:start}
 #story .kicker{grid-column:1/-1;margin-bottom:22px}
 #story h2{grid-area:2/1/4/2;margin:0;font-size:clamp(46px,4.1vw,74px)}
-#story p{grid-area:2/2;max-width:33em}
+#story p{word-break:keep-all;grid-area:2/2;max-width:33em}
 #story .textlink{justify-self:start;grid-area:3/2}
 #workflow #introZoom{width:100%;margin:auto}
+#mixPasses:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5%;margin:0;padding:0;list-style:none}
+#mixPasses li{border-top:1px solid #9faab5;padding-top:20px}
+#mixPasses small{display:block;color:#80501e;font-size:12px;letter-spacing:.1em;font-weight:800}
+#mixPasses strong{display:block;color:#121925;font-weight:750;font-size:clamp(19px,1.55vw,26px);letter-spacing:-.035em;margin:10px 0 7px}
+#mixPasses p{font-size:clamp(15px,1.1vw,18px);line-height:1.65;color:#394858;word-break:keep-all}
+@media(max-width:740px){#mixPasses:not([hidden]){grid-template-columns:1fr;gap:22px}#mixPasses li{padding-top:15px}}
+@media(min-width:851px) and (max-width:1100px){#story:has(+ #introZoom + #mixPasses:not([hidden])) h2{font-size:4vw}}
 #workflow #screen{max-height:none}
 #workflow .light{background:linear-gradient(180deg,#f6f7f9,#dee4ea)}
 #introZoom{border-radius:4px;overflow:hidden;box-shadow:0 24px 60px #14284036}
@@ -17022,13 +17030,18 @@ slot[name=notice]{display:block;position:relative;z-index:1}
 </section>
 <section id="workflow">
 <div class="wrap"><div class="modes" role="group" aria-label="Studios">
-<button aria-pressed="true"><svg viewBox="0 0 40 40"><path d="M3 16v8m5-14v20m6-25v30m6-22v14m6-19v24m6-19v14m5-10v6"/></svg><span><small>01　PRODUCE</small><b data-en="Record & mix">녹음과 믹싱</b></span><i>↓</i></button>
+<button aria-pressed="true"><svg viewBox="0 0 40 40"><path d="M3 16v8m5-14v20m6-25v30m6-22v14m6-19v24m6-19v14m5-10v6"/></svg><span><small>01　PRODUCE</small><b data-en="DAW & AI mixing">DAW와 AI 믹싱</b></span><i>↓</i></button>
 <button aria-pressed="false"><svg viewBox="0 0 40 40"><path d="M7 4v16m0 7v9M20 4v6m0 7v19M33 4v20m0 7v5"/><rect x="3" y="20" width="8" height="7" rx="1"/><rect x="16" y="10" width="8" height="7" rx="1"/><rect x="29" y="24" width="8" height="7" rx="1"/></svg><span><small>02　MASTER</small><b data-en="Mastering">마스터링</b></span><i>↓</i></button>
 <button aria-pressed="false"><svg viewBox="0 0 40 40"><path d="M2 20h6l4-10 6 20 5-22 5 15 3-3h7M6 6q14-10 28 0M6 34q14 10 28 0"/></svg><span><small>03　RESTORE</small><b data-en="Restoration">음원 복원</b></span><i>↓</i></button>
 </div></div>
 <div class="light"><div class="wrap split">
 <div id="story" aria-live="polite"></div>
 <button id="introZoom" aria-label="화면 확대"><img loading="lazy" width="1500" height="960" id="screen"  alt="MASTER STUDIO DAW"><span>＋</span></button>
+<ol id="mixPasses" aria-label="AI Copilot">
+<li><small>01　TRACKS</small><strong data-en="Start with the source">트랙별 보정</strong><p data-en="Find the tracks that need attention and leave the others untouched.">문제가 감지된 트랙만 골라 필요한 부분을 보정합니다.</p></li>
+<li><small>02　BALANCE</small><strong data-en="Balance the mix">대역과 헤드룸 조정</strong><p data-en="Check seven frequency bands, tame excess energy and leave room for peaks.">일곱 주파수 대역에서 과한 부분을 줄이고 피크가 오를 여유를 확보합니다.</p></li>
+<li><small>03　OUTPUT</small><strong data-en="Check the output">출력 점검</strong><p data-en="Check loudness and true peaks, then review the effect on drum attacks.">음량과 트루 피크를 다시 측정하고 드럼의 타격감이 얼마나 달라졌는지 확인합니다.</p></li>
+</ol>
 </div></div>
 </section>
 <section id="gear" aria-labelledby="gearTitle">
@@ -17092,19 +17105,20 @@ const tools=[
  ['퀵 마스터','Quick Master','MS-9000 MINI','d_mini.jpg','#quick','장르와 원하는 음량을 고른 뒤 첫 마스터를 들어보세요.','Pick a genre and a target level to hear a first master.'],
  ['프로 마스터링','Pro Mastering','MS-9000','d_pro.jpg','#master','EQ와 컴프레서로 톤과 강약을 조절하세요.','Shape tone and dynamics with EQ and compression.'],
  ['음원 복원','Restoration','RL-05 MK II · BETA','d_lab.jpg',appRoot+'lab/','금속성 잔향과 고역의 거친 질감을 점검하세요.','Check metallic tails and rough high frequencies.'],
- ['녹음과 믹싱','Record & mix','MASTER STUDIO DAW','daw-session.png',appRoot+'daw/','오디오와 MIDI 트랙을 나란히 놓고 믹서에서 균형을 맞추세요.','Arrange audio and MIDI tracks, then balance them in the mixer.'],
+ ['녹음과 AI 믹싱','Record & mix with AI','MASTER STUDIO DAW','daw-session.png',appRoot+'daw/','오디오와 MIDI로 편곡하고 AI 코파일럿과 함께 트랙 간 균형을 조절하세요.','Arrange audio and MIDI, then balance your tracks with AI Copilot.'],
  ['DJ 믹스','DJ mixing','AVANTEK XDJ-MX4','d_mix.jpg','#stems','두 덱에서 곡의 템포를 맞추고 다음 곡으로 이어 보세요.','Match tempo across two decks and transition between tracks.'],
  ['리릭비디오','Lyric video','CINEVA MV-1','d_lyric.jpg','#lyric','가사와 음악의 타이밍을 맞춰 영상으로 저장하세요.','Sync your lyrics to the track and export a video.'],
  ['곡 분석','Track analysis','QUESTRA SA-7','d_an.jpg','#analyze','템포와 조성, 구간별 에너지 변화를 살펴보세요.','Check tempo, key and changes in energy across sections.'],
  ['오디오 편집','Audio editing','NOVIAN TE-4','d_tools.jpg','#tools','구간을 잘라 반복하거나 여러 파일을 이어 붙이세요.','Trim a passage, loop a section or join several files.']
 ]
 const stories=[
- [3,'daw-session.png','첫 트랙부터<br>마지막 믹스까지.','From first take<br>to final mix.','보컬을 녹음하고 MIDI로 반주를 쌓아 보세요. 타임라인에서 구간을 정리하고, 믹서에서 트랙마다 소리의 크기와 위치를 조절합니다.','Record vocals and build a MIDI arrangement. Edit on the timeline, then set levels and pan in the mixer.','DAW 열기','Open DAW'],
+ [3,'daw-session.png','믹스의 균형을 잡는<br>AI 코파일럿.','Mix with<br>AI Copilot.','보컬이 기타에 묻히면 두 트랙이 겹치는 주파수부터 확인하세요. AI 코파일럿의 3단계 믹싱을 실행한 뒤 단계별 보정 내역을 살펴보고, 원하면 한 번에 되돌릴 수 있습니다.','When guitars mask a vocal, see where their frequencies overlap. Run a three-pass mix with AI Copilot, review the changes at each step and revert in one click.','DAW 열기','Open DAW'],
  [1,'d_pro.jpg','곡의 질감부터<br>마지막 피크까지.','Shape the tone.<br>Control the peaks.','EQ로 보컬의 음색을 다듬고 컴프레서로 드럼의 강약을 조절하세요. 마지막으로 리미터에서 피크를 정리합니다.','Shape vocals with EQ, adjust drum dynamics with compression and set the final peak ceiling with the limiter.','프로 마스터링 열기','Open Pro Mastering'],
  [2,'d_lab.jpg','거친 잔향을 줄이고<br>숨결은 남기도록.','Soften harsh tails.<br>Keep the detail.','심벌이 사라지는 순간이나 보컬의 끝음을 반복해서 들어보세요. 필요한 만큼만 복원 강도를 조절합니다.','Loop the end of a vocal line or the decay of a cymbal. Adjust the restoration strength to suit the recording.','복원 연구실 열기','Open Restoration Lab']
 ]
 function select(selector,index){all(selector).forEach((b,i)=>b.setAttribute('aria-pressed',i===index))}
 function drawStory(){
+ $('#mixPasses').hidden=stage!==0
  const [n,file,...copy]=stories[stage],t=tools[n],i=+en
  $('#story').innerHTML='<div class="kicker">'+t[2]+'</div><h2>'+copy[i]+'</h2><p>'+copy[2+i]+'</p><a class="textlink" href="'+t[4]+'">'+copy[4+i]+' ↗</a>'
  $('#screen').width=n===3?4606:1500;$('#screen').height=n===3?2416:960
@@ -19574,15 +19588,15 @@ html[lang="en"] #genres label span,html[lang="en"] #genres button{font-size:11px
 }
 /* 마스터 페이지(전원 스위치 노출 시 포함) 1240~1560px에서 소식·문의/도움말/설정이 화면 밖으로 밀리지 않도록 보정 */
 @media (min-width:761px) and (max-width:1560px){
- #appView>header.top .vtabs a[data-v=quick],#appView>header.top .vtabs a[data-v=stems],#appView>header.top .vtabs a[data-v=analyze]{margin-left:9px!important}
- #appView>header.top .vtabs a[data-v=quick]::before,#appView>header.top .vtabs a[data-v=stems]::before,#appView>header.top .vtabs a[data-v=analyze]::before{left:-5px!important}
+ #appView>header.top .vtabs a:is([data-v=daw],[data-v=quick],[data-v=stems],[data-v=tools]){margin-left:9px!important}
+ #appView>header.top .vtabs a:is([data-v=daw],[data-v=quick],[data-v=stems],[data-v=tools])::before{left:-5px!important}
  #appView>header.top .file{flex:0 1 170px!important;min-width:108px!important;max-width:210px!important}
  #appView>header.top>a.tb.board-btn:not(#_){padding:0 9px!important;font-size:11.5px!important;height:30px!important;min-height:30px!important}
 }
 @media (min-width:761px) and (max-width:2048px){
  body:is([data-pg=master],:has(header.top .file:not([hidden]))) #appView>header.top{flex-wrap:wrap!important;row-gap:0!important}
  body:is([data-pg=master],:has(header.top .file:not([hidden]))) #appView>header.top .vtabs{order:50!important;flex:1 0 100%!important;width:auto!important;max-width:none!important;overflow-x:auto!important;scrollbar-width:none;margin:0!important;padding:0!important;border-top:1px solid var(--ms-line)!important}
- body:is([data-pg=master],:has(header.top .file:not([hidden]))) #appView>header.top .vtabs a{min-height:44px!important;padding:0 10px!important;font-size:12.5px!important}
+ body:is([data-pg=master],:has(header.top .file:not([hidden]))) #appView>header.top .vtabs a{min-height:44px!important;padding:0 clamp(5px,calc(5vw - 40px),10px)!important;font-size:12.5px!important}
 }
 @media (max-width:760px){
  #appView>header.top>a.tb.board-btn:not(#_){padding:0 8px!important;height:30px!important;min-height:30px!important;font-size:11.5px!important}
@@ -24233,18 +24247,28 @@ async function persist(){
    const d=new Date();$('#savedAt').hidden=false;if(!pAgain)$('#savedAt').textContent=`자동 저장됨 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`}
  }catch(e){$('#savedAt').hidden=false;$('#savedAt').textContent='자동 저장 못 함 (브라우저 저장 공간 부족)'}
  pBusy=false;if(pAgain){pAgain=false;persistSoon()}}
+// An older, slow import must never acknowledge a newer transfer from another tab.
+function acknowledgeTransfer(key,at){
+ return DB.tx('readwrite',store=>{
+  const req=store.get(key);
+  req.onsuccess=()=>{if(req.result?.at===at)store.delete(key)};
+  return req;
+ });
+}
 async function checkResume(){
  if(new URLSearchParams(location.search).get('from')==='lab')return;
  try{
   const ho=await DB.get('daw_handoff');
   if(ho&&ho.blob&&(Date.now()-Number(ho.at||0)<300000)){
    if(typeof PWR!=='undefined'&&!PWR.on&&typeof power==='function')power(true);
+   // Keep the source timeline on room transfers. The user can re-enable trimming.
+   if($('#trim'))$('#trim').checked=false;
    const f=new File([ho.blob],ho.name||'MASTER_STUDIO_DAW_Mix.wav',{type:'audio/wav'});
    if(location.hash==='#quick'&&typeof qmProcessFiles==='function'){
     await qmProcessFiles([f]);
     if(!S.orig)return;
    }else if(await openFiles([f])===false)return;
-   await DB.del('daw_handoff');
+   await acknowledgeTransfer('daw_handoff',ho.at);
    prog(100,'MASTER STUDIO DAW 믹스다운을 바로 불러왔어요. 바로 마스터링을 시작해 보세요.');
    return;
   }
@@ -30276,32 +30300,33 @@ window.AL_AI07={
  async function consume(){
   try{
    if(typeof DB==='undefined'||!DB.get)return;
+   if(new URLSearchParams(location.search).get('from')!=='lab')return;
    const item=await DB.get('rl:handoff');
    if(!item||!item.blob)return;
-   await DB.del('rl:handoff');
-   if(Date.now()-(item.at||0)>10*60*1000)return;
+   if(Date.now()-(item.at||0)>10*60*1000){await acknowledgeTransfer('rl:handoff',item.at);return}
    const target=item.target==='master'?'master':'quick';
-   try{
-    if(location.search&&location.search.includes('from=lab')){
-     history.replaceState(null,'',location.pathname+'#'+target);
-    }
-   }catch(_){}
    const nm=$('#newsModal');if(nm&&!nm.hidden)nm.hidden=true;
+   // Keep the source timeline on room transfers. The user can re-enable trimming.
+   if($('#trim'))$('#trim').checked=false;
    const file=new File([item.blob],item.name||'restored.wav',{type:'audio/wav'});
    if(target==='master'){
     if(typeof PWR!=='undefined'&&!PWR.on&&typeof power==='function')power(true,true);
     go('master');
-    await openFiles([file]);
+    if(await openFiles([file])===false)throw new Error("Decode failed");
     if(typeof prog==='function')prog(100,`복원실에서 보낸 ‘${file.name}’을 24-bit 무손실로 불러왔어요.`);
    }else{
     go('quick');
     if(typeof qmProcessFiles==='function')await qmProcessFiles([file]);
     else{
      if(typeof PWR!=='undefined'&&!PWR.on&&typeof power==='function')power(true,true);
-     await openFiles([file]);
+     if(await openFiles([file])===false)throw new Error("Decode failed");
     }
    }
+   if(!S.orig||T[cur]?.file!==file)throw new Error('Import failed');
+   await acknowledgeTransfer('rl:handoff',item.at);
+   history.replaceState(null,'',location.pathname+'#'+target);
   }catch(err){
+   if(document.documentElement.lang==='en'){prog(0,'Restoration import failed. Reload to retry.');return}
    if(typeof prog==='function')prog(0,`복원실 음원 전달 중 오류: ${err&&err.message?err.message:err}`);
   }
  }
@@ -47498,23 +47523,30 @@ q04Init();
   return new Blob([ab],{type:'audio/wav'});
  }
 
+ let sending=false;
  async function openInDaw(btn){
+  if(sending)return;
   const origText=btn?btn.textContent:'';
   try{
-   if(typeof S!=='undefined'&&S&&S.orig&&typeof DB!=='undefined'&&DB&&typeof DB.put==='function'){
+   if(typeof S!=='undefined'&&S&&S.orig){
+    sending=true;
     if(btn){btn.disabled=true;btn.textContent=T('DAW로 음원 전달 중…','Transferring audio to DAW…');}
     const rawName=(typeof S.name==='string'&&S.name)?S.name:'Mastering_Track';
-    const cleanName=rawName.replace(/\.[^.]+$/,'')+'.wav';
+    const cleanName=rawName+'.wav';
     const blob=encodeBufferWav24(S.orig);
     await DB.put('master_to_daw_handoff',{name:cleanName,blob,at:Date.now(),source:'master-room'});
     if(typeof window.msTrack==='function')window.msTrack('upsell_master_to_daw',{with_audio:1});
     location.href='./daw/?from=mastering';
     return;
    }
-  }catch(_){}
+  }catch(_){
+   if(btn){btn.disabled=false;btn.textContent=origText;}
+   alert(T('음원을 전달하지 못했어요. 브라우저 저장 공간을 확인한 후 다시 시도해 주세요.','Audio transfer failed. Check browser storage and try again.'));
+   return;
+  }finally{sending=false}
   if(btn){btn.disabled=false;btn.textContent=origText;}
   if(typeof window.msTrack==='function')window.msTrack('upsell_master_to_daw',{with_audio:0});
-  location.href='./daw/?from=mastering';
+  location.href='./daw/';
  }
 
  function copyStrings(){

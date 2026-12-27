@@ -2754,7 +2754,7 @@
   let bouncing=false;
   async function bounceFile(trackId,bus,name,bits=24,tailFrames=engine.includeBounceTail?engine.bounceTailFrames():0,opts={}) {
     if (bouncing || !engine.tracks.length) {
-      showToast(bouncing?'이미 출력하고 있어요.':'먼저 트랙을 추가해 주세요.');
+      showToast(ui.lang==='en' ? (bouncing?'Render already in progress.':'Add a track first.') : (bouncing?'이미 출력하고 있어요.':'먼저 트랙을 추가해 주세요.'));
       return false;
     }
     bouncing=true;
@@ -2772,7 +2772,7 @@
       const saved=await downloadBlob(blob,name.replace(/[\\/:*?"<>|]/g,'_'));
       if (saved===false) {showToast('저장을 취소했어요.');return false;}
       const mInfo = metrics ? ` (${metrics.integratedLufs.toFixed(1)} LUFS · ${metrics.truePeakDbtp.toFixed(2)} dBTP)` : '';
-      showToast((window.KRONIX_PRO?'WAV 파일을 저장했어요.':'WAV 다운로드를 요청했어요.') + mInfo);
+      showToast((ui.lang==='en' ? (window.KRONIX_PRO?'WAV saved.':'WAV download requested.') : (window.KRONIX_PRO?'WAV 파일을 저장했어요.':'WAV 다운로드를 요청했어요.')) + mInfo);
       return true;
     } catch (err) { showToast('출력하지 못했어요. '+err.message);return false; }
     finally { bouncing=false; }
@@ -2930,8 +2930,8 @@
             const db = req.result;
             const tx = db.transaction('kv', 'readwrite');
             tx.objectStore('kv').put({ name, blob, at: Date.now() }, 'daw_handoff');
-            tx.oncomplete = () => resolve(true);
-            tx.onerror = () => reject(tx.error);
+            tx.oncomplete = () => {db.close();resolve(true)};
+            tx.onerror = tx.onabort = () => {db.close();reject(tx.error)};
           };
           req.onerror = () => reject(req.error);
         } catch (e) { reject(e); }
@@ -2944,6 +2944,8 @@
         location.href = '../#' + targetHash;
         return;
       }
+      if(bouncing){showToast(ui.lang==='en'?'Render already in progress.':'이미 출력하고 있어요.');return}
+      if(!window.KRONIX_PRO)bouncing=true;
       showToast(ui.lang === 'en' ? 'Sending the current mix to mastering…' : '현재 DAW 믹스를 마스터링 콘솔로 전송 중...');
       try {
         if (window.KRONIX_PRO) {
@@ -2956,7 +2958,7 @@
         location.href = '../#' + targetHash;
       } catch (err) {
         showToast(ui.lang === 'en' ? 'Transfer failed. Your current session is still open.' : '전송에 실패했어요. 현재 작업 화면을 유지해요.');
-      }
+      } finally { if(!window.KRONIX_PRO)bouncing=false; }
     }
     if ($('btnGoMastering') && $('masterHandoffPopover')) {
       $('btnGoMastering').onclick = (e) => {
@@ -3344,30 +3346,28 @@
 
   // P0-3: Receive 1-Click Audio Handoff from MASTER STUDIO Mastering Room (IndexedDB)
   async function checkMasterToDawHandoff() {
-    if (window.KRONIX_TEST_MODE) return;
+    if (window.KRONIX_TEST_MODE || new URLSearchParams(location.search).get('from')!=='mastering') return;
+    let db;
     try {
-      const ho = await new Promise((resolve) => {
-        const req = indexedDB.open('masterroom', 1);
-        req.onupgradeneeded = () => {
-          if (!req.result.objectStoreNames.contains('kv')) req.result.createObjectStore('kv');
-        };
-        req.onsuccess = () => {
-          const db = req.result;
-          const tx = db.transaction('kv', 'readwrite');
-          const st = tx.objectStore('kv');
-          const g = st.get('master_to_daw_handoff');
-          g.onsuccess = () => {
-            const val = g.result;
-            if (val) { try { st.delete('master_to_daw_handoff'); } catch (_) {} }
-            resolve(val || null);
-          };
-          g.onerror = () => resolve(null);
-        };
-        req.onerror = () => resolve(null);
+      db = await new Promise((resolve,reject)=>{
+        const req=indexedDB.open('masterroom',1);
+        req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('kv'))req.result.createObjectStore('kv')};
+        req.onsuccess=()=>resolve(req.result);
+        req.onerror=()=>reject(req.error);
       });
-      if (ho && ho.blob && Date.now() - Number(ho.at || 0) < 300000) {
+      const key='master_to_daw_handoff';
+      const ho=await new Promise((resolve,reject)=>{
+        const g=db.transaction('kv').objectStore('kv').get(key);
+        g.onsuccess=()=>resolve(g.result);
+        g.onerror=()=>reject(g.error);
+      });
+      if (ho && ho.blob && Date.now()-Number(ho.at||0)<300000) {
         const file = new File([ho.blob], ho.name || 'Mastering_Track.wav', { type: 'audio/wav' });
         await engine.loadAudioFiles([file]);
+        // Keep the transfer available on a decode failure. Do not remove a subsequent send.
+        const store=db.transaction('kv','readwrite').objectStore('kv');
+        const current=store.get(key);
+        current.onsuccess=()=>{if(current.result?.at===ho.at)store.delete(key)};
         setMode(web ? 'guide' : 'pro');
         buildWaveCache(true);
         renderTrackHeaders();
@@ -3377,7 +3377,9 @@
         refreshAllDiagnostics(true);
         showToast(ui.lang === 'en' ? 'Audio imported from the mastering room.' : '마스터링 룸에서 보낸 음원을 바로 불러왔어요. 오디오 닥터와 60+ 퀵액션으로 다듬어 보세요.');
       }
-    } catch (_) {}
+    } catch (_) {
+      showToast(ui.lang==='en'?'Import failed. Reload to retry.':'음원을 불러오지 못했어요. 새로고침해서 다시 시도해 주세요.');
+    } finally { db?.close(); }
   }
 
   $('mixOutput').onclick=()=>{ $('mixerRack').scrollLeft=$('mixerRack').scrollWidth; };

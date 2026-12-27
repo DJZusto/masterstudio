@@ -143,7 +143,7 @@ export function orchestrateRestoration(input, options = {}) {
   const processors = { ...DEFAULT_PROCESSORS, ...(options.processorOverrides || {}) };
 
   onProgress?.({ stage: 'analyze_input', pct: 10 });
-  const initialAnalysis = analyzeAudio(input);
+  const initialAnalysis = (options.analyzeInput || analyzeAudio)(input);
   if (!initialAnalysis.ok) {
     return {
       ok: false,

@@ -2215,16 +2215,31 @@
       this.masterAnalyserR = anaR;
 
       mHead.connect(masterFader).connect(limiter).connect(monFilter);
+      let monitor = monFilter;
       if (this.master.monitorMode === 'mono') {
-        const monoG = ctx.createGain();
-        monoG.channelCount = 1; monoG.channelCountMode = 'explicit';
-        monFilter.connect(monoG).connect(splitter);
-        monoG.connect(ctx.destination);
-      } else {
-        const monitor = this.master.monitorMode === 'side' ? stereoMatrix(ctx,monFilter,1,0,true) : monFilter;
-        monitor.connect(splitter);
-        monitor.connect(ctx.destination);
+        monitor = ctx.createGain();
+        monitor.channelCount = 1; monitor.channelCountMode = 'explicit';
+        monFilter.connect(monitor);
+      } else if (this.master.monitorMode === 'side') {
+        monitor = stereoMatrix(ctx,monFilter,1,0,true);
       }
+      // The monitor can overshoot during compressor attack. Preserve unity up to
+      // -0.5 dBFS, then bend smoothly below full scale at the device boundary.
+      // The offline print uses measured whole-file true-peak scaling instead.
+      if (!this.printing) {
+        const range = ctx.createGain(), guard = ctx.createWaveShaper();
+        range.gain.value = 0.25;
+        const curve = new Float32Array(16385), knee = dbToLin(-0.5), span = 0.99-knee;
+        for (let i=0; i<curve.length; i++) {
+          const v=(i-8192)/2048;
+          curve[i]=Math.abs(v)<=knee?v:Math.sign(v)*(knee+span*Math.tanh((Math.abs(v)-knee)/span));
+        }
+        guard.curve = curve;
+        monitor.connect(range).connect(guard);
+        monitor = guard;
+      }
+      monitor.connect(splitter);
+      monitor.connect(ctx.destination);
       splitter.connect(anaL, 0);
       splitter.connect(anaR, 1);
 

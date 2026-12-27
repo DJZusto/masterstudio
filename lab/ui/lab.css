@@ -1386,7 +1386,7 @@ canvas {
   .lab-grid { grid-template-columns: 1fr; }
   .lab-defects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 960px) {
+@media (max-width: 1179px) {
   .ms-top { flex-wrap: wrap; padding: 8px 12px 0; }
   .ms-vtabs { order: 50; flex: 1 0 calc(100% + 24px); margin: 8px -12px 0; padding: 0 6px; border-top: 1px solid var(--ms-line); }
   .ms-vtabs a { min-height: 42px; font-size: 13px; padding: 0 9px; }
@@ -2689,6 +2689,12 @@ html[lang=en] .rl-focus-grid button.is-rec::after {content:'Suggested'}
 .lab-btn.sm {min-height:32px}
 @media(max-width:1580px){.ms-top-pill{display:none}.ms-top{column-gap:8px}.ms-vtabs a{padding-inline:8px}}
 @media(max-width:1320px){.ms-top-meta a{display:none}}
+@media(min-width:761px) and (max-width:920px){html[lang=en] .ms-vtabs .daw-prefix{display:none}}
+@media(min-width:761px) and (max-width:930px){
+  .ms-vtabs a{padding-inline:5px;font-size:12.5px;min-height:44px}
+  .ms-vtabs a.grp{margin-left:9px}
+  .ms-vtabs a.grp::before{left:-5px}
+}
 @media(max-width:1220px){
   .lab-grid {grid-template-columns:minmax(0,1fr)}
   .lab-card,.rl-drawer,.lab-app button {scroll-margin-top:122px}

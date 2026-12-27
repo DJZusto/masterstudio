@@ -55,7 +55,9 @@ export function runLocalizedRestoration(input, options = {}) {
   const rolledBack = [];
   const reviewOnly = [];
 
+  let eventIndex = 0;
   for (const ev of events) {
+    eventIndex++;
     if (allowKinds && !allowKinds.includes(ev.kind)) {
       reviewOnly.push({ kind: ev.kind, startSec: ev.startSec, endSec: ev.endSec, reason: 'excluded-by-scope' });
       continue;
@@ -76,7 +78,10 @@ export function runLocalizedRestoration(input, options = {}) {
     const attempts = [];
 
     // 2. Adaptive Strength Ladder: try strongest safe candidate down to gentlest conservative pass
+    let attempt = 0;
     for (const strength of strengthLadder) {
+      attempt++;
+      options.onAttempt?.(eventIndex, events.length, attempt, strengthLadder.length);
       const res = spec.fn(safeSnap.channels, sr, ev, strength);
       if (!res?.applied) {
         attempts.push({ strength, accepted: false, reason: 'no-op' });

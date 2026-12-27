@@ -98,7 +98,7 @@ function setBusy(on) {
 
 function ensureWorker() {
   if (state.worker) return state.worker;
-  const url = new URL('../workers/restoration-worker.mjs?v=109', import.meta.url);
+  const url = new URL('../workers/restoration-worker.mjs?v=113', import.meta.url);
   state.worker = new Worker(url, { type: 'module' });
   return state.worker;
 }
@@ -111,7 +111,12 @@ function runWorkerJob(cmd, payload) {
       const m = ev.data || {};
       if (m.id !== id) return;
       if (m.type === 'progress') {
-        setStatus(`Worker [${m.stage}] 처리 중… (${m.pct}%)`, m.pct);
+        if (m.region) {
+          const [i,n,a,k]=m.region;
+          setStatus(document.documentElement.lang==='en'
+            ? `RL-08 · Checking region ${i}/${n} · Attempt ${a}/${k}`
+            : `RL-08 · 구간 ${i}/${n} 검증 중 · 시도 ${a}/${k}`, m.pct);
+        } else setStatus(`Worker [${m.stage}] 처리 중… (${m.pct}%)`, m.pct);
         return;
       }
       w.removeEventListener('message', onMsg);
@@ -1735,6 +1740,9 @@ cvWave.addEventListener('pointerup', e => {
 });
 
 // Direct Lossless Handoff to Master Studio Quick Master / Pro Mastering via shared IndexedDB ('masterroom')
+function exportBaseName() {
+  return (state.label || '').replace(/\.(wav|mp3|flac|aiff?|m4a|aac|opus|ogg|webm|mp4)$/i, '') || 'restored';
+}
 async function sendRestoredToStudio(target = 'quick') {
   if (!state.restChannels || state.isPreviewOnly) return;
   const targetHash = target === 'master' ? 'master' : 'quick';
@@ -1746,7 +1754,7 @@ async function sendRestoredToStudio(target = 'quick') {
   try {
     const wavBuf = encodeWav(state.restChannels, state.sr, 'pcm24');
     const blob = new Blob([wavBuf], { type: 'audio/wav' });
-    const baseName = (state.label || 'restored_track').replace(/\.[^.]+$/, '');
+    const baseName = exportBaseName();
     const fileName = `${baseName}_restored.wav`;
     await new Promise((resolve, reject) => {
       const req = indexedDB.open('masterroom', 1);
@@ -1785,12 +1793,12 @@ $('#btnExportWav').addEventListener('click', () => {
   const fmt = $('#wavFmt').value;
   if (fmt === 'flac24') {
     const flac = encodeFlac24(state.restChannels, state.sr);
-    downloadBlob(`${state.label || 'restored'}_24bit.flac`, flac, 'audio/flac');
+    downloadBlob(`${exportBaseName()}_24bit.flac`, flac, 'audio/flac');
     labStatDownload('flac');
     setStatus(`복원 FLAC 24-bit 무손실 파일을 저장했어요 (${(flac.byteLength / 1048576).toFixed(2)} MB).`);
   } else {
     const wav = encodeWav(state.restChannels, state.sr, fmt);
-    downloadBlob(`${state.label || 'restored'}_${fmt}.wav`, wav, 'audio/wav');
+    downloadBlob(`${exportBaseName()}_${fmt}.wav`, wav, 'audio/wav');
     labStatDownload('wav');
     setStatus(`복원 WAV(${fmt})를 저장했어요 (${(wav.byteLength / 1048576).toFixed(2)} MB).`);
   }
@@ -1798,14 +1806,14 @@ $('#btnExportWav').addEventListener('click', () => {
 $('#btnExportVocWav')?.addEventListener('click', () => {
   if (!state.vocalChannels || state.isPreviewOnly) return;
   const wav = encodeWav(state.vocalChannels, state.sr, 'pcm24');
-  downloadBlob(`${state.label || 'restored'}_vocal_24bit.wav`, wav, 'audio/wav');
+  downloadBlob(`${exportBaseName()}_vocal_24bit.wav`, wav, 'audio/wav');
   labStatDownload('wav');
   setStatus(`분리된 보컬 스템 WAV(24-bit)를 저장했어요 (${(wav.byteLength / 1048576).toFixed(2)} MB).`);
 });
 $('#btnExportInstWav')?.addEventListener('click', () => {
   if (!state.instChannels || state.isPreviewOnly) return;
   const wav = encodeWav(state.instChannels, state.sr, 'pcm24');
-  downloadBlob(`${state.label || 'restored'}_inst_24bit.wav`, wav, 'audio/wav');
+  downloadBlob(`${exportBaseName()}_inst_24bit.wav`, wav, 'audio/wav');
   labStatDownload('wav');
   setStatus(`분리된 반주 스템 WAV(24-bit)를 저장했어요 (${(wav.byteLength / 1048576).toFixed(2)} MB).`);
 });
@@ -1827,11 +1835,11 @@ $('#btnExportJson').addEventListener('click', () => {
     evaluations: state.evaluations,
     runtimeProbe: state.runtimeProbe,
   };
-  downloadBlob(`${state.label || 'restoration'}_report.json`, JSON.stringify(payload, null, 2), 'application/json');
+  downloadBlob(`${exportBaseName()}_report.json`, JSON.stringify(payload, null, 2), 'application/json');
   setStatus('상세 분석 JSON 보고서를 저장했어요.');
 });
 $('#btnExportMd').addEventListener('click', () => {
-  downloadBlob(`${state.label || 'restoration'}_report.md`, buildMarkdownReport(), 'text/markdown;charset=utf-8');
+  downloadBlob(`${exportBaseName()}_report.md`, buildMarkdownReport(), 'text/markdown;charset=utf-8');
   setStatus('연구 보고서(Markdown)를 저장했어요.');
 });
 

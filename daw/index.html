@@ -106,13 +106,13 @@
     <nav class="studio-nav-popover" id="studioNavPopover" role="menu" aria-label="MASTER STUDIO 페이지 이동">
       <div class="nav-sec-hdr">MASTER STUDIO · WORKROOMS</div>
       <a href="../#intro" role="menuitem"><span>소개 (홈)</span><small>HOME</small></a>
+      <a href="./" role="menuitem" class="current" aria-current="page"><span>MASTER STUDIO DAW</span><small class="nav-tag on">현재</small></a>
       <a href="../#quick" role="menuitem"><span>퀵 마스터</span><small>MS-9000 MINI</small></a>
       <a href="../#master" role="menuitem"><span>프로 마스터링</span><small>MS-9000</small></a>
       <a href="../lab/" role="menuitem"><span>음원 복원 연구실</span><small class="nav-tag">BETA</small></a>
-      <a href="./" role="menuitem" class="current" aria-current="page"><span>MASTER STUDIO DAW</span><small class="nav-tag on">현재</small></a>
       <a href="../#stems" role="menuitem"><span>MIXBOX</span><small>XDJ-MX4</small></a>
-      <a href="../#analyze" role="menuitem"><span>곡 분석</span><small>SA-7</small></a>
       <a href="../#tools" role="menuitem"><span>오디오 도구</span><small>TE-4</small></a>
+      <a href="../#analyze" role="menuitem"><span>곡 분석</span><small>SA-7</small></a>
       <a href="../#lyric" role="menuitem"><span>리릭비디오</span><small>MV-1</small></a>
       <div class="nav-sec-hdr" style="margin-top:4px;border-top:1px solid var(--line-1);padding-top:6px;">DESKTOP APP &amp; LICENSE</div>
       <button type="button" id="btnOpenDesktopDl" class="web-only-dl" role="menuitem" style="width:100%;background:none;border:none;color:inherit;font:inherit;display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:4px;cursor:pointer;text-align:left;"><span>MASTER STUDIO PRO 1.0.3 · macOS 데스크톱</span><small class="nav-tag on">승인제</small></button>
@@ -1183,7 +1183,7 @@
   <!-- SCRIPTS (Strict Layer Separation: Audio/Metrics -> Studio IR -> Instruments -> Pitch -> Knowledge -> AI -> UI -> Recorder) -->
   <script src="src/audio/metrics-core.js?v=23"></script>
   <script src="src/audio/studio-ir-engine.js?v=23"></script>
-  <script src="src/audio/dsp-engine.js?v=23"></script>
+  <script src="src/audio/dsp-engine.js?v=23w4"></script>
   <script src="src/audio/instruments.js?v=23w2"></script>
   <script src="src/audio/pitch-lyric-engine.js?v=23"></script>
   <script src="knowledge/knowledge-bundle.js?v=23"></script>
@@ -1191,7 +1191,7 @@
   <script src="src/ai/ai-engine-v2.js?v=23"></script>
   <script src="src/ui/workspace-language.js?v=23w2"></script>
   <script src="src/ui/web-stage.js?v=23w2"></script>
-  <script src="src/ui/daw-app.js?v=23w3"></script>
+  <script src="src/ui/daw-app.js?v=23w4"></script>
   <script src="src/ui/daw-pro-modules.js?v=23w2"></script>
   <script src="src/ui/daw-micro-edit.js?v=23w2"></script>
   <script src="src/ui/daw-ai-v2-ui.js?v=23w2"></script>

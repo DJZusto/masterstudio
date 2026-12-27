@@ -8,11 +8,11 @@
 
 import { analyzeAudio } from '../core/analysis-engine.mjs';
 import { detectDefects } from '../core/defect-detector.mjs';
-import { orchestrateRestoration } from '../core/restoration-orchestrator.mjs';
+import { orchestrateRestoration } from '../core/restoration-orchestrator.mjs?v=113';
 import { evaluateQualityGate } from '../core/quality-gate.mjs';
 import { measureLoudness, measureTruePeak } from '../core/dsp-math.mjs';
 import { NeuralInferenceAdapter } from '../neural/inference-adapter.mjs';
-import { runPrecisionScan, runPrecisionRepair } from '../core/precision/index.mjs';
+import { runPrecisionScan, runPrecisionRepair } from '../core/precision/index.mjs?v=113';
 import { phaseA3 } from '../processors/phase-a3.mjs';
 import { processStemSeparatedRestoration } from '../processors/stem-restorer.mjs';
 import { processPhaseG } from '../processors/phase-g.mjs';
@@ -22,6 +22,20 @@ import { HTDemucsWebGPUSeparator } from '../neural/htdemucs-webgpu.mjs';
 import { highlight } from '../core/phase-a.mjs';
 
 let activeJobId = 0;
+// Single-entry, in-memory only. No audio buffers retained by the cache.
+let lastInput = null;
+async function inputKey({ channels, sampleRate, label }) {
+  if (!globalThis.crypto?.subtle || !Array.isArray(channels)) return null;
+  try {
+    const parts = [sampleRate, label];
+    for (const ch of channels) {
+      if (!(ch instanceof Float32Array)) return null;
+      const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', ch));
+      parts.push(ch.length, Array.from(bytes));
+    }
+    return JSON.stringify(parts);
+  } catch { return null; }
+}
 let neuralAdapter = null;
 let demucs4Stem = null;
 
@@ -254,10 +268,14 @@ async function runUnifiedRestoration(msg, myJob) {
   const focus = options.focus || 'studio_life';
 
   // Step 1: Causal DSP orchestrator (fixes high-confidence clipping, phase/delay, comb, hum/hiss first)
+  const key = lastInput && await inputKey(msg);
+  if (myJob !== activeJobId) return null;
+  const cached = key && lastInput?.key === key ? lastInput.analysis : null;
   const baseRes = orchestrateRestoration(
     { channels, sampleRate, label },
     {
       mode: 'conservative',
+      analyzeInput: cached ? () => cached : undefined,
       onProgress: p => {
         if (myJob === activeJobId) {
           self.postMessage({ type: 'progress', id, stage: p.stage, pct: Math.round(p.pct * (tier === 'conservative' ? 1 : 0.30)) });
@@ -291,7 +309,12 @@ async function runUnifiedRestoration(msg, myJob) {
   // Step 2: RL-08 Localized Precision Repair (only touches detected narrow defect windows; 0 change outside)
   if (myJob !== activeJobId) return null;
   self.postMessage({ type: 'progress', id, stage: 'RL-08 국소 정밀 복원', pct: 38 });
-  const pRes = runPrecisionRepair(curChannels, sampleRate, {});
+  const pRes = runPrecisionRepair(curChannels, sampleRate, {
+    onAttempt(index,total,attempt,limit) {
+      if (myJob !== activeJobId) return;
+      self.postMessage({type:'progress',id,stage:'RL-08',pct:38,region:[index,total,attempt,limit]});
+    }
+  });
   if (myJob !== activeJobId) return null;
   precisionRepair = {
     status: pRes.status,
@@ -1063,6 +1086,9 @@ if (typeof self !== 'undefined') {
           precision = runPrecisionScan(msg.channels, msg.sampleRate);
           if (myJob !== activeJobId) return;
         }
+        const key = analysis.ok && await inputKey(msg);
+        if (myJob !== activeJobId) return;
+        lastInput = key ? { key, analysis } : null;
         self.postMessage({ type: 'done', id, analysis, detection, precision });
       } else if (cmd === 'precision_repair') {
         self.postMessage({ type: 'progress', id, stage: 'precision_repair', pct: 20 });
