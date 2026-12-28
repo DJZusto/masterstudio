@@ -16240,7 +16240,7 @@ body[data-pg="master"] .ms-daw-strip:not([hidden]){display:flex}
 <div id="appView">
 <header class="top">
  <div class="pwr"><button type="button" class="rocker" id="pwr" aria-pressed="true" aria-label="메인 전원 끄기" title="메인 전원"><span>I</span><span>O</span></button><span class="pwtag" aria-hidden="true">POWER</span></div>
- <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.6.3</span>
+ <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.6.4</span>
  <nav class="vtabs" aria-label="작업 화면"><a href="#intro" data-v="intro">소개</a><a href="./daw/" data-v="daw" title="MASTER STUDIO DAW"><span class="daw-prefix">MASTER STUDIO&nbsp;</span>DAW<span class="beta-tag">AI</span></a><a href="#quick" data-v="quick" aria-current="page">퀵 마스터</a><a href="#master" data-v="master">프로 마스터링</a><a href="./lab/" data-v="lab" title="RESTORATION LAB · 음원 복원 연구실 (BETA)">음원 복원<span class="beta-tag">BETA</span></a><a href="#stems" data-v="stems">MIXBOX</a><a href="#tools" data-v="tools">오디오 도구</a><a href="#analyze" data-v="analyze">곡 분석</a><a href="#lyric" data-v="lyric">리릭비디오</a></nav>
  <div class="file" id="fileBox" hidden><b id="fname"></b><span id="finfo"></span><button type="button" class="fdel" id="fDel" aria-label="지금 곡 지우기" title="지금 곡 지우기">✕</button><span class="fdelq" id="fDelQ" hidden role="alertdialog" aria-label="곡 지우기 확인"><span>이 곡을 지울까요? 버전과 설정도 함께 사라져요.</span><button type="button" class="fdy" id="fDelY">지우기</button><button type="button" class="fdn" id="fDelN">취소</button></span></div>
  <div class="sp"></div>
@@ -16754,7 +16754,7 @@ body[data-pg="master"] .ms-daw-strip:not([hidden]){display:flex}
 <div id="studioHome">
  <button slot="support" type="button" id="introSupBtn" hidden>후원하기</button>
  <span slot="credits" id="introSupCredits"></span>
- <span slot="ver" class="i8-ver" translate="no">v8.6.3</span>
+ <span slot="ver" class="i8-ver" translate="no">v8.6.4</span>
 </div>
 <template id="studioHomeContent"><style>:host{--gold:#f1cf98;--line:#d8e3f52b;--ivory:#f6f7fa;--dim:#bdc6d1;scroll-behavior:smooth;scroll-padding-top:78px}
 *{box-sizing:border-box}
@@ -18459,7 +18459,7 @@ window.addEventListener('load',route)
  <div class="devfoot"><span>MODEL MV-1 · SERIAL Nº 0401</span><span>CINEVA · VISUAL LYRIC ENGINE</span></div>
 </div>
 
-<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.6.3</span></footer>
+<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.6.4</span></footer>
 </div>
 <div id="helpView" hidden>
  <header class="top">
@@ -44437,6 +44437,19 @@ albumTone:'Aligns each track’s tonal balance toward the album average so the r
 })();
 
 
+function studioRelease864(en){
+ return {id:'release-864',kind:'update',created:'2026-12-28T09:29:00Z',
+ title:en?'v8.6.4 · From DAW to mastering':'v8.6.4 · DAW에서 마스터링으로 바로 이동',
+ body:en?`From the DAW
+Quick Master and Pro Mastering skip the automatic welcome guide when opened from the DAW. You can still open the guide from the toolbar.
+
+Your files and edits
+Sending to mastering combines the edited tracks into one WAV mix. Your original files stay unchanged. Use Back to resume your tracks and edits. On returning from mastering, choose OK to restore the previous DAW session or Cancel to open the transferred audio as a single track in a new session. Recovery is temporary and local to this browser. Keep your original files.`:`DAW에서 이어서 작업하기
+DAW에서 퀵 마스터나 프로 마스터링으로 이동하면 첫 안내가 자동으로 열리지 않아요. 필요할 때 상단 길잡이 버튼으로 열 수 있어요.
+
+원본 파일과 편집 작업
+마스터링으로 보내면 편집한 트랙들을 WAV 파일 한 개로 합쳐요. 원본 파일은 바뀌지 않아요. 뒤로 가기를 누르면 트랙과 편집 설정으로 돌아가요. 마스터링에서 DAW로 음원을 보낼 때 선택창이 뜨면 확인은 이전 작업을 복구하고, 취소는 전달한 음원을 새 작업의 한 트랙으로 열어요. 편집 작업은 이 브라우저에 임시 저장되므로 원본 파일은 따로 보관해 주세요.`}
+}
 function studioRelease863(en){
  return {id:'release-863',kind:'update',created:'2026-12-28T08:22:00Z',
  title:en?'v8.6.3 · Lyric video and AAC timing':'v8.6.3 · 리릭비디오와 AAC 내보내기 개선',
@@ -45407,7 +45420,7 @@ footer a:hover{color:var(--bd-gold-hi)}
    if(targetIndex>=0)listBox?.querySelector('details[open]')?.scrollIntoView({block:'start'})
    pending=null
   };
-  const release=studioRelease863(en),notice=studioNotice860(en)
+  const release=studioRelease864(en),notice=studioNotice860(en)
   const load=async()=>{
    if(!offset && window.BOARD_AI11 && (pending===release.id||pending===notice.id)){
     const target=pending
@@ -45416,11 +45429,11 @@ footer a:hover{color:var(--bd-gold-hi)}
    }
    const result=await api('list',{offset});
    if(!box.isConnected)return
-   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&row.id!==notice.id&&row.id!==release.id&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v8\.(?:[34]|6\.[023]|5(?:\.[123])?)(?:\s|$)/i.test(row.title)))
+   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&row.id!==notice.id&&row.id!==release.id&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v8\.(?:[34]|6\.[0234]|5(?:\.[123])?)(?:\s|$)/i.test(row.title)))
    if(!offset){
     const current=q('#newsList details[open] strong')?.textContent
     if(current===notice.title||current===release.title)pending=current===notice.title?notice.id:release.id
-    allRows.unshift(release,notice,studioRelease862(en),studioRelease860(en),studioRelease853(en),studioRelease852(en),studioRelease851(en),studioRelease85(en),studioRelease84(en),studioRelease83(en))
+    allRows.unshift(release,notice,studioRelease863(en),studioRelease862(en),studioRelease860(en),studioRelease853(en),studioRelease852(en),studioRelease851(en),studioRelease85(en),studioRelease84(en),studioRelease83(en))
    }
    box.innerHTML=`<div class="comm-head" style="margin-bottom:10px"><input type="search" id="boardSearch" aria-label="${t('공개 공지 검색','Search public announcements')}" placeholder="${t('공개 공지·업데이트 검색 (로컬 필터)','Search public news (local filter)')}" value="${esc(query)}" style="flex:1;max-width:340px"></div><div id="newsList"></div>`;
    const sEl=q('#boardSearch');if(sEl)sEl.oninput=()=>{query=sEl.value;renderRows()};
@@ -46077,7 +46090,7 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
 
 
 ;(()=>{
- const key='ms.news.opened.v863',quiet='ms.news.until'
+ const key='ms.news.opened.v864',quiet='ms.news.until'
  const gOff='ms.guidePop.off',gUntil='ms.guidePop.until',gSeen='ms.guidePop.seen'
  const intro=()=>['','#intro'].includes(location.hash)&&!document.querySelector('#pgIntro').hidden
  async function start(){
@@ -46104,15 +46117,15 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   const newsHtml=`<div id="msNews" role="region" aria-labelledby="msNewsTitle">
    <header><small>MASTER STUDIO　 /　 NEWS</small><button type="button" aria-label="${t('공지 닫기','Close news')}" autofocus></button></header>
    <h2 id="msNewsTitle">${t('공지와 업데이트','News & updates')}</h2>
-   <section><small>v8.6.3　 /　 MASTER STUDIO DAW V24</small>
-    <h3>${t('영상과 소리의 끝을 맞췄어요','More precise audio and video timing')}</h3>
+   <section><small>v8.6.4　 /　 MASTER STUDIO DAW V24</small>
+    <h3>${t('DAW에서 마스터링으로 바로 이어가요','Go straight from the DAW to mastering')}</h3>
     <ul>
-     <li>${t('지원되는 브라우저에서는 리릭비디오의 각 프레임을 음원 시간에 맞춰 만들어요.','On supported browsers, each lyric video frame follows the audio timeline.')}</li>
-     <li>${t('실시간 녹화 방식에서는 끝나는 시간이 크게 어긋나면 다시 시도하도록 알려드려요.','If a real-time recording ends too early or too late, you’ll be prompted to retry.')}</li>
-     <li>${t('M4A와 MP4로 저장할 때 AAC 끝에 남던 여분의 샘플을 줄였어요.','M4A and MP4 exports now reduce trailing AAC padding.')}</li>
+     <li>${t('DAW에서 퀵이나 프로로 이동하면 첫 안내가 뜨지 않아요. 필요할 때 길잡이를 열 수 있어요.','From the DAW, Quick Master and Pro Mastering open without the welcome guide. You can still open the guide yourself.')}</li>
+     <li>${t('마스터링에는 지금 편집한 트랙을 합친 믹스 한 개를 보내요. 원본 파일은 그대로예요.','Mastering receives one mix of your edited tracks. Your source files stay unchanged.')}</li>
+     <li>${t('뒤로 가기를 누르면 원래 트랙과 편집 설정으로 돌아가요.','Use Back to return to your tracks and edits.')}</li>
     </ul>
    </section><nav></nav>
-   <a href="#board">${t('v8.6.3 업데이트 전체 보기','Read the v8.6.3 release notes')}　→</a>
+   <a href="#board">${t('v8.6.4 업데이트 전체 보기','Read the v8.6.4 release notes')}　→</a>
    <footer><label><input type="checkbox" id="msNewsQuiet">${t('오늘은 그만 보기','Hide for today')}</label><button type="button">♡　${t('후원하기','Support')}</button></footer>
   </div>`
 
@@ -46199,7 +46212,7 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   btn.hidden=!support||support.hidden
   btn.onclick=()=>{closeAll();support.click()}
   newsEl.querySelector('header button').onclick=()=>closeOne(newsEl)
-  newsEl.querySelector(':scope > a').onclick=()=>openPost('release-863')
+  newsEl.querySelector(':scope > a').onclick=()=>openPost('release-864')
 
   if(guideEl){
    guideEl.querySelector('.mwg-x').onclick=()=>closeOne(guideEl)
@@ -47510,8 +47523,20 @@ q04Init();
     dlg.showModal();
   }
 
+  // Only the incoming mastering visit skips the automatic guide. Keep manual
+  // help, dismissal preferences and subsequent ordinary visits independent.
+  const entry = new URL(location.href);
+  let fromDaw = entry.searchParams.get('from') === 'daw' &&
+    (entry.hash === '#quick' || entry.hash === '#master');
+  if (fromDaw) {
+    entry.searchParams.delete('from');
+    try { history.replaceState(history.state, '', entry.href); } catch (_) {}
+  }
+
   function maybeAutoOpen() {
     const v = currentView();
+    if (fromDaw && (v === 'master' || v === 'quick')) return;
+    fromDaw = false;
     if (v === 'intro' || v === 'other') return;
     if (location.search && location.search.includes('from=lab')) return;
     if (isDismissed()) return;
@@ -47520,7 +47545,8 @@ q04Init();
     } catch (_) {}
     setTimeout(() => {
       if (document.querySelector('dialog[open]')) return;
-      if (currentView() === 'intro' || currentView() === 'other') return;
+      if (currentView() !== v || isDismissed()) return;
+      try { if (sessionStorage.getItem(K_SEEN)) return; } catch (_) {}
       try { sessionStorage.setItem(K_SEEN, '1'); } catch (_) {}
       openBeginnerGuidePop(false);
     }, 320);

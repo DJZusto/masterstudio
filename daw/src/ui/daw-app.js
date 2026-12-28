@@ -3147,7 +3147,7 @@
         return;
       }
       if (!engine.tracks.length) {
-        location.href = '../#' + targetHash;
+        location.href = '../?from=daw#' + targetHash;
         return;
       }
       if (window.KRONIX_PRO) {
@@ -3166,7 +3166,7 @@
         handoff.opening = true;
         showHandoff();
         // Keep the lock until the new document takes over, including slow navigation.
-        location.href = '../#' + targetHash;
+        location.href = '../?from=daw#' + targetHash;
       } catch (err) {
         handoffFailed();
       }
@@ -3712,8 +3712,8 @@
           .index('at').openCursor(null,'prev')))?.value);
         if(recent?.count&&recent.at>Date.now()-lifetime&&!engine.tracks.length&&!ui.importing){
           const resume=local&&!incoming||confirm(incoming
-            ?tr('원래 DAW 작업으로 돌아갈까요? 취소하면 보낸 음원을 새 작업으로 열어요.',
-                'Resume the original DAW session? Cancel to open the transferred mix separately.')
+            ?tr('원래 DAW 작업으로 돌아갈까요? 확인하면 트랙과 편집 설정을 복구해요. 취소하면 마스터링에서 보낸 음원 한 개를 새 작업으로 열어요.',
+                'Resume the original DAW session? OK restores your tracks and edits. Cancel opens the audio from mastering as one track in a new session.')
             :tr('이 브라우저에 남은 지난 작업을 이어갈까요? 취소하면 새 작업을 시작해요.',
                 'Resume the last local session? Cancel to start a new one.'));
           if(resume)await restore(recent);
