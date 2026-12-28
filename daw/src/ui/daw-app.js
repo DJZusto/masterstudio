@@ -2994,6 +2994,7 @@
           showToast(`오디오 디코딩 중 (${idx}/${tot}) · ${name.slice(0, 20)}`);
         });
         harmonizeTrackColors();
+        if(recovery)void recovery.save();
         await prepareWaveCache();
         const tw = $('timelineWrap')?.clientWidth || 900;
         if (engine.duration > 0) {
@@ -3078,7 +3079,9 @@
           await bounceFile(null,null,'MASTER_STUDIO_DAW_Mix.wav',24);
           return;
         }
+        if(recovery&&!await recovery.save())throw Error('Recovery unavailable');
         const blob = await engine.exportWavBlob(null);
+        if(recovery&&!await recovery.save(true))throw Error('Recovery unavailable');
         const baseName = (engine.tracks[0]?.name || 'MASTER_STUDIO_DAW_Mix').replace(/[^\w가-힣-]+/g, '_');
         await putMasteringHandoff(baseName + '_DAW_Mix.wav', blob);
         location.href = '../#' + targetHash;
@@ -3470,6 +3473,202 @@
     renderFullSafetyStrip,
   };
 
+  // Web-only recovery. One atomic transaction commits the edit list and its
+  // immutable channel blobs. No project data is sent to the server.
+  function createWebRecovery() {
+    const tabKey='ms.daw.recovery.tab.v1';
+    const lifetime=7*24*3600*1000;
+    const key=()=>crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+    const ids=new WeakMap();
+    let db, session, revision=0, saved='', channelKeys=[], writing, timer, ready=false, warned=false;
+    const tr=(ko,en)=>ui.lang==='en'?en:ko;
+    const request=r=>new Promise((resolve,reject)=>{
+      r.onsuccess=()=>resolve(r.result);
+      r.onerror=()=>reject(r.error);
+    });
+    function remember(id){
+      session=id;
+      try{sessionStorage.setItem(tabKey,id)}catch{}
+      // Each history entry keeps its own session when opening a mix separately.
+      try{history.replaceState({...history.state,msDawRecovery:id},'')}catch{}
+    }
+    function warning(){
+      if(!warned)showToast(tr('임시 저장을 마치지 못했어요. 탭을 열어 두고 저장 공간과 다른 탭을 확인해 주세요.',
+        'Could not save recovery data. Keep this tab open and check storage or other tabs.'));
+      warned=true;
+    }
+    function capture(){
+      const channels=new Map();
+      function store(a){
+        if(!ids.has(a))ids.set(a,key());
+        const id=ids.get(a);
+        channels.set(id,a);
+        return id;
+      }
+      const tracks=engine.tracks.map(t=>({...t,clips:t.clips.map(c=>({...c,_ptCache:undefined}))}));
+      const params=engine.serializeParams.call({...engine,tracks});
+      const media=engine.mediaState().map(m=>({...m,buffers:m.buffers.map(store),
+        frozenBuffers:m.frozen?m.frozenBuffers.map(store):null}));
+      const ir=engine.aux.irId==='custom'?engine._customIrPCM:null;
+      const body=JSON.stringify({params,media,rate:engine.sampleRate,loop:engine.loop,mode:ui.mode,
+        vi:window.MS_PRO_UI?.projectState(),ir:ir?[store(ir.L),store(ir.R)]:null});
+      return {body,channels,count:tracks.length};
+    }
+    function commit({body,channels,count}){
+      const fresh=[];
+      for(const [id,samples] of channels){
+        if(!channelKeys.includes(id))fresh.push([id,new Blob([samples])]);
+      }
+      const tx=db.transaction(['sessions','pcm'],'readwrite');
+      const sessions=tx.objectStore('sessions'),pcm=tx.objectStore('pcm');
+      const current=sessions.get(session);
+      return new Promise((resolve,reject)=>{
+        tx.onabort=()=>reject(tx.error||Error('Recovery revision changed'));
+        current.onsuccess=()=>{
+          // Fork on concurrent edits. Neither tab may overwrite the other's audio.
+          const fork=(current.result?.rev||0)!==revision;
+          try{
+            const dest=fork?key():session,rev=fork?1:revision+1;
+            if(fork){
+              for(const [id,samples] of channels)pcm.put(new Blob([samples]),[dest,id]);
+            }else{
+              for(const [id,blob] of fresh)pcm.put(blob,[dest,id]);
+              for(const id of channelKeys)if(!channels.has(id))pcm.delete([dest,id]);
+            }
+            sessions.put({id:dest,at:Date.now(),rev,body,channels:[...channels.keys()],count});
+            tx.oncomplete=()=>{
+              if(fork)remember(dest);
+              saved=body;channelKeys=[...channels.keys()];revision=rev;warned=false;
+              resolve();
+            };
+          }catch{tx.abort()}
+        };
+      });
+    }
+    async function save(verify=false){
+      if(!ready||!db)return false;
+      try{
+        while(writing)await writing;
+        if(!engine.tracks.length&&!revision)return true;
+        const snap=capture();
+        if(!verify&&snap.body===saved)return true;
+        writing=commit(snap).finally(()=>{writing=null});
+        await writing;
+        return true;
+      }catch{warning();return false}
+    }
+    function schedule(){
+      if(!ready||timer)return;
+      timer=setTimeout(()=>{timer=null;void save()},120);
+    }
+    function redraw(){
+      $('btnLoop')?.classList.toggle('active',engine.loop);
+      $('oledBpm').textContent=engine.bpm+' BPM';
+      buildWaveCache(true);renderTrackHeaders();renderInspector();renderMixer();renderInserts();
+      window.MS_PRO_UI?.onTrackSelected?.();
+      refreshAllDiagnostics(true);
+    }
+    async function restore(row){
+      const st=JSON.parse(row.body),params=JSON.parse(st.params);
+      if(st.rate!==engine.sampleRate||params.tracks.length!==st.media.length)throw Error('Recovery format');
+      const tx=db.transaction(['sessions','pcm'],'readonly');
+      const head=request(tx.objectStore('sessions').get(row.id));
+      const blobs=row.channels.map(id=>request(tx.objectStore('pcm').get([row.id,id])));
+      const [check,...parts]=await Promise.all([head,...blobs]);
+      if(check?.rev!==row.rev)throw Error('Recovery changed');
+      const pcm=new Map();
+      for(let i=0;i<parts.length;i++){
+        const samples=new Float32Array(await parts[i].arrayBuffer());
+        pcm.set(row.channels[i],samples);ids.set(samples,row.channels[i]);
+      }
+      function load(id){if(!pcm.has(id))throw Error('Missing audio');return pcm.get(id)}
+      const media=st.media.map((m,i)=>{
+        if(m.id!==params.tracks[i].id||m.buffers.length!==2)throw Error('Recovery track');
+        return {...m,buffers:m.buffers.map(load),frozenBuffers:m.frozen?m.frozenBuffers.map(load):null};
+      });
+      if(engine.tracks.length||ui.importing)throw Error('Workspace already active');
+      const ir=st.ir?{L:load(st.ir[0]),R:load(st.ir[1]),sr:st.rate}:null;
+      const initial=engine.serializeParams(),vi=window.MS_PRO_UI?.projectState(),loop=engine.loop;
+      try{
+        engine._customIrPCM=ir;
+        engine.restoreParams(st.params,media);engine.loop=st.loop;
+        if(st.vi)window.MS_PRO_UI?.loadProjectState(st.vi);
+        if(['simple','guide','pro'].includes(st.mode))setMode(st.mode);
+        redraw();
+        engine.pushHistory('Restore session');
+      }catch(err){
+        engine._customIrPCM=null;engine.restoreParams(initial,[]);engine.loop=loop;
+        if(vi)window.MS_PRO_UI.loadProjectState(vi);
+        redraw();throw err;
+      }
+      remember(row.id);revision=row.rev;saved=row.body;channelKeys=row.channels;
+      showToast(tr('이 브라우저에 임시 저장된 작업을 복구했어요.','Recovered the session from this browser.'));
+    }
+    async function boot(){
+      try{
+        const open=indexedDB.open('ms-web-daw-recovery',1);
+        open.onupgradeneeded=()=>{
+          open.result.createObjectStore('sessions',{keyPath:'id'}).createIndex('at','at');
+          open.result.createObjectStore('pcm');
+        };
+        db=await request(open);
+        db.onversionchange=()=>{db.close();db=null;warning()};
+        let previous;
+        previous=history.state?.msDawRecovery;
+        if(!previous)try{previous=sessionStorage.getItem(tabKey)}catch{}
+        const tx=db.transaction(['sessions','pcm'],'readwrite'),store=tx.objectStore('sessions');
+        // Expire stale copies on the next visit, including the associated audio.
+        const expired=store.index('at').openCursor(IDBKeyRange.upperBound(Date.now()-lifetime));
+        expired.onsuccess=()=>{
+          const cursor=expired.result;if(!cursor)return;
+          for(const id of cursor.value.channels)tx.objectStore('pcm').delete([cursor.primaryKey,id]);
+          cursor.delete();cursor.continue();
+        };
+        const local=previous?await request(store.get(previous)):null;
+        const incoming=new URLSearchParams(location.search).get('from')==='mastering';
+        const recent=local||(!incoming&&(await request(db.transaction('sessions').objectStore('sessions')
+          .index('at').openCursor(null,'prev')))?.value);
+        if(recent?.count&&recent.at>Date.now()-lifetime&&!engine.tracks.length&&!ui.importing){
+          const resume=local&&!incoming||confirm(incoming
+            ?tr('원래 DAW 작업으로 돌아갈까요? 취소하면 보낸 음원을 새 작업으로 열어요.',
+                'Resume the original DAW session? Cancel to open the transferred mix separately.')
+            :tr('이 브라우저에 남은 지난 작업을 이어갈까요? 취소하면 새 작업을 시작해요.',
+                'Resume the last local session? Cancel to start a new one.'));
+          if(resume)await restore(recent);
+        }
+      }catch{warning()}
+      if(!session)remember(key());
+      try{
+        if(!revision&&!engine.tracks.length&&!ui.importing)await checkMasterToDawHandoff();
+        if(revision||engine.tracks.length){
+          const url=new URL(location.href);
+          if(url.searchParams.get('from')==='mastering'){
+            url.searchParams.delete('from');history.replaceState(history.state,'',url);
+          }
+        }
+      }finally{
+        ready=true;
+        if(engine.tracks.length)void save();
+        const history=engine.pushHistory.bind(engine);
+        engine.pushHistory=label=>{history(label);queueMicrotask(()=>void save())};
+        document.addEventListener('change',schedule,true);
+        document.addEventListener('pointerup',schedule,true);
+        document.addEventListener('keyup',schedule,true);
+        window.addEventListener('beforeunload',e=>{
+          if(!engine.tracks.length&&!revision)return;
+          try{if(!writing&&capture().body===saved)return}catch{}
+          void save();
+          e.preventDefault();e.returnValue=true;
+        });
+        window.addEventListener('pageshow',e=>{if(e.persisted)remember(session)});
+        window.addEventListener('pagehide',()=>void save());
+        document.addEventListener('visibilitychange',()=>{if(document.hidden)void save()});
+        setInterval(()=>{if(!document.hidden&&!engine.playing&&!ui.importing&&!warned)void save()},2500);
+      }
+    }
+    return {boot,save};
+  }
+
   // P0-3: Receive 1-Click Audio Handoff from MASTER STUDIO Mastering Room (IndexedDB)
   async function checkMasterToDawHandoff() {
     if (window.KRONIX_TEST_MODE || new URLSearchParams(location.search).get('from')!=='mastering') return;
@@ -3545,6 +3744,8 @@
     window.addEventListener('pageshow',syncStudioLanguage);
     window.addEventListener('storage',e=>{if(e.key===studioLanguageKey)syncStudioLanguage()});
   }
-  checkMasterToDawHandoff();
+  const recovery=web&&!window.KRONIX_TEST_MODE?createWebRecovery():null;
+  if(recovery)document.addEventListener('DOMContentLoaded',()=>void recovery.boot(),{once:true});
+  else checkMasterToDawHandoff();
   requestAnimationFrame(animationLoop);
 })();

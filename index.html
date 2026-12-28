@@ -16240,7 +16240,7 @@ body[data-pg="master"] .ms-daw-strip:not([hidden]){display:flex}
 <div id="appView">
 <header class="top">
  <div class="pwr"><button type="button" class="rocker" id="pwr" aria-pressed="true" aria-label="메인 전원 끄기" title="메인 전원"><span>I</span><span>O</span></button><span class="pwtag" aria-hidden="true">POWER</span></div>
- <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.6.1</span>
+ <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.6.2</span>
  <nav class="vtabs" aria-label="작업 화면"><a href="#intro" data-v="intro">소개</a><a href="./daw/" data-v="daw" title="MASTER STUDIO DAW"><span class="daw-prefix">MASTER STUDIO&nbsp;</span>DAW<span class="beta-tag">AI</span></a><a href="#quick" data-v="quick" aria-current="page">퀵 마스터</a><a href="#master" data-v="master">프로 마스터링</a><a href="./lab/" data-v="lab" title="RESTORATION LAB · 음원 복원 연구실 (BETA)">음원 복원<span class="beta-tag">BETA</span></a><a href="#stems" data-v="stems">MIXBOX</a><a href="#tools" data-v="tools">오디오 도구</a><a href="#analyze" data-v="analyze">곡 분석</a><a href="#lyric" data-v="lyric">리릭비디오</a></nav>
  <div class="file" id="fileBox" hidden><b id="fname"></b><span id="finfo"></span><button type="button" class="fdel" id="fDel" aria-label="지금 곡 지우기" title="지금 곡 지우기">✕</button><span class="fdelq" id="fDelQ" hidden role="alertdialog" aria-label="곡 지우기 확인"><span>이 곡을 지울까요? 버전과 설정도 함께 사라져요.</span><button type="button" class="fdy" id="fDelY">지우기</button><button type="button" class="fdn" id="fDelN">취소</button></span></div>
  <div class="sp"></div>
@@ -16754,7 +16754,7 @@ body[data-pg="master"] .ms-daw-strip:not([hidden]){display:flex}
 <div id="studioHome">
  <button slot="support" type="button" id="introSupBtn" hidden>후원하기</button>
  <span slot="credits" id="introSupCredits"></span>
- <span slot="ver" class="i8-ver" translate="no">v8.6.1</span>
+ <span slot="ver" class="i8-ver" translate="no">v8.6.2</span>
 </div>
 <template id="studioHomeContent"><style>:host{--gold:#f1cf98;--line:#d8e3f52b;--ivory:#f6f7fa;--dim:#bdc6d1;scroll-behavior:smooth;scroll-padding-top:78px}
 *{box-sizing:border-box}
@@ -17012,7 +17012,7 @@ slot[name=notice]{display:block;position:relative;z-index:1}
 <a href="#board-community" data-en="News & contact">소식·문의</a>
 </nav>
 <div class="end"><button id="lang" aria-label="English"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12H22"/></svg><span>EN</span></button>
-<a class="cta" href="#quick"><span data-en="Open Studio">스튜디오 열기</span><i>↗</i></a>
+<a class="cta" href="./daw/"><span data-en="Open Studio">스튜디오 열기</span><i>↗</i></a>
 <button id="burger" aria-expanded="false" aria-controls="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M2 6H22M2 12H22M2 18H22"/></svg></button></div>
 </div></header>
 <main>
@@ -17025,7 +17025,7 @@ slot[name=notice]{display:block;position:relative;z-index:1}
 <div class="kicker">MASTER STUDIO <em>/</em> BY ZUSTO</div>
 <h1><span data-en="Analog depth.">아날로그의 깊이.</span><br><span data-en="AI precision.">AI의 정교함.</span><br><strong data-en="Your sound.">당신만의 사운드.</strong></h1>
 <p data-en="Record, mix and master in your browser. Fine-tune your sound with AI Director.">브라우저에서 녹음부터 마스터링까지.<br>AI 디렉터와 함께 곡의 질감을 다듬으세요.</p>
-<div class="actions"><a class="cta" href="#quick"><span data-en="Start mastering">마스터링 시작</span><i>↗</i></a><a class="outline" href="#gear"><span data-en="Explore tools">장비 둘러보기</span><i>↓</i></a></div>
+<div class="actions"><a class="cta" href="./daw/"><span data-en="Open DAW">DAW 열기</span><i>↗</i></a><a class="outline" href="#gear"><span data-en="Explore tools">장비 둘러보기</span><i>↓</i></a></div>
 </div>
 </section>
 <section id="workflow">
@@ -17055,7 +17055,7 @@ slot[name=notice]{display:block;position:relative;z-index:1}
 </div></section>
 <section id="faq" class="wrap split"><div><div class="kicker">FAQ</div><h2 data-en="Common questions">자주 묻는 질문</h2></div>
 <div>
-<details open><summary data-en="Where should I start?">처음이라면 어디서 시작하나요?</summary><p data-en="Open Quick Master, switch on the console and load a track.">퀵 마스터에서 전원을 켜고 곡을 불러오세요.</p><div class="extras"><a href="#help-quick" data-en="Quick Master guide">퀵 마스터 사용법 ↗</a></div></details>
+<details open><summary data-en="Where should I start?">처음이라면 어디서 시작하나요?</summary><p data-en="Open Studio takes you to the DAW. For a finished mix, open Quick Master and switch on the console.">스튜디오 열기를 누르면 DAW로 이동해요. 완성된 믹스는 퀵 마스터에서 전원을 켜고 불러오세요.</p><div class="extras"><a href="#help-quick" data-en="Quick Master guide">퀵 마스터 사용법 ↗</a></div></details>
 <details><summary data-en="Does my audio leave my device?">음원이 외부로 전송되나요?</summary><p data-en="Basic mastering runs locally. Optional online AI features may send audio, lyrics or analysis data. Review the privacy notice before use.">기본 마스터링은 기기 안에서 처리합니다. 선택한 온라인 AI 기능과 동의 설정에 따라 음원이나 가사, 분석 정보가 전송될 수 있습니다. 이용 전 개인정보 안내를 확인하세요.</p></details>
 <details><summary data-en="Do I need AI Director?">AI 디렉터를 꼭 사용해야 하나요?</summary><p data-en="No. Choose a starting preset and adjust tone and level yourself.">원하는 장르를 고르고 음색과 음량을 직접 조절할 수 있습니다. AI 디렉터는 선택 기능입니다.</p></details>
 </div></section>
@@ -17101,6 +17101,7 @@ function mountDisplay(frame, corners){
 mountDisplay($('.hero .sessionPhoto'),[[1311,201],[1661,206],[1654,470],[1305,437]])
 let en=false,stage=0
 const appRoot=location.protocol==='file:'?'https://masterstudio.work/':'./'
+all('a.cta').forEach(link=>{link.href=appRoot+'daw/'})
 const tools=[
  ['퀵 마스터','Quick Master','MS-9000 MINI','d_mini.jpg','#quick','장르와 원하는 음량을 고른 뒤 첫 마스터를 들어보세요.','Pick a genre and a target level to hear a first master.'],
  ['프로 마스터링','Pro Mastering','MS-9000','d_pro.jpg','#master','EQ와 컴프레서로 톤과 강약을 조절하세요.','Shape tone and dynamics with EQ and compression.'],
@@ -18458,7 +18459,7 @@ window.addEventListener('load',route)
  <div class="devfoot"><span>MODEL MV-1 · SERIAL Nº 0401</span><span>CINEVA · VISUAL LYRIC ENGINE</span></div>
 </div>
 
-<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.6.1</span></footer>
+<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.6.2</span></footer>
 </div>
 <div id="helpView" hidden>
  <header class="top">
@@ -22881,6 +22882,7 @@ function prog(p,t){$('#pb').style.width=p+'%';$('#st').textContent=t}
 $('#cancel').addEventListener('click',cancelJob);
 for(const id of ['#trim','#fade','#fin','#mbr','#dith','#match','#tmatch','#alCont'])if($(id))$(id).addEventListener('change',()=>persistSoon());
 function busy(on){S.delta85?.busy(on);$('#cancel').hidden=!(on&&S.op==='master');$('#go').disabled=on||!S.orig||S.blocked;if($('#goAll'))$('#goAll').disabled=on||!album()||!T.some(t=>t.st!=='err'&&(!t.res||t.dirty));for(const id of ['#demo','#demo2','#file','#fileAdd','#fileRef'])$(id).disabled=on;$('#album').classList.toggle('busy',on);$('#tl').style.opacity=on?0.8:1}
+let albumExporting=false;
 function steps(){
  const has=!!S.orig&&!S.blocked,mastered=album()?T.every(t=>t.st==='err'||(t.res&&!t.dirty)):!!S.mast&&!S.dirty;
  const st=[has,has,has,has,mastered,false],now=!has?0:!mastered?4:5;
@@ -22891,7 +22893,7 @@ function steps(){
  if($('#goAll')){$('#goAll').hidden=!album();$('#goAll').disabled=!!S.op||!needAll;$('#goAll').classList.toggle('ready',album()&&needAll>0);$('#goAll').textContent=needAll?`변경곡 일괄 마스터링 (${needAll}곡)`:'모든 곡 마스터링 완료'}
  if($('#alCopyPrev'))$('#alCopyPrev').disabled=!album()||cur<=0;
  if($('#alApplyAll'))$('#alApplyAll').disabled=!album()||!S.orig;
- $('#saveAll').hidden=!album();$('#saveAll').disabled=!T.some(t=>t.res);$('#savePack').hidden=album();$('#savePack').disabled=!S.mast||!!S.op}
+ $('#saveAll').hidden=!album();$('#saveAll').disabled=albumExporting||!!S.op||!T.some(albumReady);$('#savePack').hidden=album();$('#savePack').disabled=!S.mast||!!S.op}
 function markDirty(){if(S.delta85)queueMicrotask(S.delta85.refresh);if(!S._aiApplying&&typeof aiOnTrackStateChange==='function')aiOnTrackStateChange('edit');let ch=false;const ct=T[cur];if(ct){ct.ui=snapUI();ct.aiInfo=S.aiInfo||null;if(ct.res&&!ct.dirty){ct.dirty=true;ch=true}}if(S.mast&&!S.dirty){S.dirty=true;ch=true}outs();drawBal();if(typeof updateLiveTL==='function')updateLiveTL();drawWave();drawGR();drawLH();settingsChanged();
  persistSoon();if(ch){$('#statBox').classList.add('dirty');prog(0,album()?'이 곡의 설정이 바뀌었어요. ‘새 버전 만들기’나 ‘변경곡 일괄 마스터링’으로 반영할 수 있어요.':'설정이 바뀌었어요. ‘새 버전 만들기’를 누르면 지금 버전은 남겨 두고 새 버전을 만듭니다.');versUI();renderTrk()}steps()}
 function tf(s,d){s=Math.max(0,s);const m=Math.floor(s/60),r=s%60;return m+':'+(d?r.toFixed(1).padStart(4,'0'):String(Math.floor(r)).padStart(2,'0'))}
@@ -23945,8 +23947,13 @@ async function dlFile(filename,data,mime){
  const blob=data instanceof Blob?data:new Blob([data],{type:mime||'application/octet-stream'});
  const dl=await getDL();if(dl){await dl.save({filename,data:blob});return}
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
-$('#save').addEventListener('click',async()=>{
- if(!S.mast)return;const f=rv('fmt'),tv=T[cur]&&T[cur].vers||[],base=(S.name||'master')+'_master'+(tv.length>1?'_v'+(T[cur].vi+1):''),meta=exportMeta(S.name);
+$('#save').addEventListener('click',saveMasterFile);
+async function saveMasterFile(){
+ if(!S.mast||QM.saving)return;
+ QM.saving=true;
+ try{
+ if(!$('#pgQuick').hidden)qmSync();
+ const f=rv('fmt'),tv=T[cur]&&T[cur].vers||[],base=(S.name||'master')+'_master'+(tv.length>1?'_v'+(T[cur].vi+1):''),meta=exportMeta(S.name);
  $('#save').disabled=true;prog(15,'파일을 만드는 중…');await tick();
  try{let u,ext;
   const P=prepOut(S.mast,S.sr),lim=S.mo?S.mo.tp:-1,R2=await reSR(P.out,S.sr,f,lim,S.mA?S.mA.lufs:null);
@@ -23960,7 +23967,12 @@ $('#save').addEventListener('click',async()=>{
   if(window.msHit)msHit('master_export',{format:ext,source:typeof curH==='function'?curH():'master'});
   prog(100,`‘${fname}’을 저장했어요.`+cutMsg);
  }catch(e){audioNotice('export',e);prog(0,e&&e.code==='declined'?'저장을 취소했어요.':'저장하지 못했습니다: '+(e.message||e.code||e))}
- $('#save').disabled=false});
+ }finally{
+  QM.saving=false;
+  $('#save').disabled=!S.mast;
+  if(!$('#pgQuick').hidden)qmSync();
+ }
+}
 
 /* ---------- 입력 연결 ---------- */
 $('#file').addEventListener('change',e=>{openFiles(e.target.files);e.target.value=''});
@@ -24049,9 +24061,9 @@ $('#tmatch').addEventListener('change',markDirty);
 
 /* ---------- 앨범 ---------- */
 const STT={wait:'대기',ana:'분석 중',ready:'준비',run:'처리 중',done:'완료',err:'열 수 없음'};
-function alComputeMetrics(){
+function alComputeMetrics(tracks=T){
  let prevLufs=null,minL=Infinity,maxL=-Infinity,maxAdj=0,lockedCount=0,totDur=0;
- const rows=T.map((t,i)=>{
+ const rows=tracks.map((t,i)=>{
   const id=typeof aiTrackId==='function'?aiTrackId(t):(t.id||(t.id=uid()));
   const oA=t.oA||null,mA=t.res&&t.res.mA?t.res.mA:null;
   const effA=mA||oA;
@@ -24077,7 +24089,7 @@ function alComputeMetrics(){
   };
  });
  const spreadLufs=(isFinite(minL)&&isFinite(maxL))?+(maxL-minL).toFixed(1):0;
- return {rows,summary:{count:T.length,totalDur:totDur,spreadLufs,maxAdjDeltaLufs:+maxAdj.toFixed(1),lockedCount}};
+ return {rows,summary:{count:tracks.length,totalDur:totDur,spreadLufs,maxAdjDeltaLufs:+maxAdj.toFixed(1),lockedCount}};
 }
 function albumUI(){
  const on=album();$('#album').hidden=!on;
@@ -24186,22 +24198,24 @@ function zipMulti(entries){
  const cs=cdir.reduce((a,x)=>a+x.byteLength,0),en=new DataView(new ArrayBuffer(22));
  en.setUint32(0,0x06054b50,true);en.setUint16(8,entries.length,true);en.setUint16(10,entries.length,true);en.setUint32(12,cs,true);en.setUint32(16,off,true);
  return new Blob([...parts,...cdir,en])}
+function albumReady(t){return !!t.res&&!t.dirty&&t.st!=='err'&&t.st!=='run'}
 function alBuildExportManifest(ext){
- const list=T.map((t,i)=>[t,i]).filter(([t])=>t.res);
- const {rows,summary}=alComputeMetrics();
+ const list=T.map((t,i)=>[t,i]).filter(([t])=>albumReady(t));
+ const {rows,summary}=alComputeMetrics(list.map(([t])=>t));
+ const adjacent=list.length>1?summary.maxAdjDeltaLufs.toFixed(1)+' LU':'N/A';
  const safeExt=String(ext||'wav').replace(/[^a-z0-9]/gi,'')||'wav';
  const usedNames=new Set();
  const items=[];
  const qc=[
   'MASTER STUDIO MS-9000 · ALBUM QC REPORT',
   `Date: ${new Date().toISOString()}`,
-  `Tracks: ${list.length}/${T.length} | Loudness Spread: ${summary.spreadLufs.toFixed(1)} LU | Max Adj Delta: ${summary.maxAdjDeltaLufs.toFixed(1)} LU | Locked: ${summary.lockedCount}`,
+  `Tracks: ${list.length}/${T.length} | Loudness Spread: ${summary.spreadLufs.toFixed(1)} LU | Max Adj Delta: ${adjacent} | Locked: ${summary.lockedCount}`,
   '------------------------------------------------------------------------------------------------------------------------',
   '#  | TrackID | File | Track | Orig LUFS | Master LUFS | ΔLUFS | True Peak | PLR | LRA | Offset | Lock | Status'
  ];
  for(const [t,i] of list){
   const id=typeof aiTrackId==='function'?aiTrackId(t):(t.id||(t.id=uid()));
-  const rm=rows[i];
+  const rm=rows[items.length];
   const num=String(i+1).padStart(2,'0');
   const cleanTitle=String(t.name||'Track').replace(/[\\/:*?"<>|]+/g,'_').replace(/^\.+/, '_');
   let fname=`${num} ${cleanTitle}_master.${safeExt}`;
@@ -24221,26 +24235,40 @@ function alBuildExportManifest(ext){
  return {items,qcText:qc.join('\n')+'\n',summary};
 }
 $('#saveAll').addEventListener('click',async()=>{
- const list=T.map((t,i)=>[t,i]).filter(([t])=>t.res);if(!list.length)return;const f=rv('fmt');
- if(list.some(([t])=>t.dirty))prog(0,'설정이 바뀐 뒤 다시 처리하지 않은 곡은 이전 결과로 저장됩니다.');
- $('#saveAll').disabled=true;await tick();
- try{const ent=[];let k=0,finalExt='wav';
-  const manifestExt=f==='mp3'?'mp3':(f==='m4a'||f==='mp4')?f:f==='flac'?'flac':f==='aif'?'aif':'wav';
-  const manifest=alBuildExportManifest(manifestExt);
+ if(albumExporting||S.op||!album())return;
+ const f=rv('fmt'),en=document.documentElement.lang==='en';
+ const manifestExt=({mp3:'mp3',m4a:'m4a',mp4:'mp4',flac:'flac',aif:'aif'})[f]||'wav';
+ const manifest=alBuildExportManifest(manifestExt),count=manifest.items.length,total=T.length;
+ if(!count)return;
+ if(count<total){
+  const failed=T.filter(t=>t.st==='err').length;
+  const stale=T.filter(t=>t.st!=='err'&&t.res&&t.dirty).length;
+  const pending=total-count-failed-stale;
+  if(!confirm(en
+   ? `Ready: ${count}/${total} · Pending: ${pending} · Changed: ${stale} · Failed: ${failed}\nSave only the ${count} ready tracks? Cancel to return and finish the album.`
+   : `전체 ${total}곡 중 완료 ${count}곡 · 미처리 ${pending}곡 · 재처리 필요 ${stale}곡 · 오류 ${failed}곡\n완료된 ${count}곡만 저장할까요? 전체를 저장하려면 취소 후 남은 곡을 처리해 주세요.`))return;
+ }
+ const states=T.map(t=>[t,t.res,t.dirty,t.st,t.name,t.lufsOff,t.alLock]);
+ function checkAlbum(){
+  if(T.length!==total||states.some(([t,r,d,st,name,off,lock],i)=>T[i]!==t||t.res!==r||t.dirty!==d||t.st!==st||t.name!==name||t.lufsOff!==off||t.alLock!==lock))
+   throw Error(en?'Album changed. Check the tracks and try again.':'앨범이 바뀌었어요. 곡을 확인하고 다시 저장해 주세요.');
+ }
+ albumExporting=true;$('#saveAll').disabled=true;
+ try{const ent=[];let k=0;
   for(const item of manifest.items){k++;prog(5+85*k/manifest.items.length,`앨범 파일을 만드는 중 (${k}/${manifest.items.length})…`);await tick();
-   const t=item.ref,sr=t.sr||S.sr,meta=exportMeta(t.name);let u,ext=manifestExt;
+   checkAlbum();const t=item.ref,sr=t.sr||S.sr,meta=exportMeta(t.name);let u,ext=manifestExt;
    const raw=t.res.mbuf?chansOf(t.res.mbuf):await decodeBlob(t.res.blob,sr),P=prepOut(raw,sr),R2=await reSR(P.out,sr,f,t.res.mo.tp,t.res.mA?t.res.mA.lufs:null);
    if(f==='mp3'){u=await mp3Safe(R2.out,R2.sr,t.res.mo.tp,meta);ext='mp3'}else if(f==='m4a'||f==='mp4'){u=await aacSafe(R2.out,R2.sr,t.res.mo.tp,f);ext=f}else if(f==='flac'){u=flacEnc(R2.out,R2.sr,24,meta);ext='flac'}else{const e=encOut(R2.out,R2.sr,f,meta);u=e.u;ext=e.ext}
-   finalExt=ext;
+   if(ext!==manifestExt)throw Error(en?'Unexpected export format.':'저장 형식을 다시 확인해 주세요.');
    const finalName=item.fileName.replace(/\.[^.]+$/,'.'+ext);
    ent.push({name:finalName,u});
   }
-  const finalManifest=finalExt===manifestExt?manifest:alBuildExportManifest(finalExt);
-  ent.unshift({name:'00_QC_REPORT.txt',u:new TextEncoder().encode((window.msT?window.msT(finalManifest.qcText):finalManifest.qcText))});
-  await dlFile('앨범_마스터.zip',zipMulti(ent),MIME.zip);if(window.msHit)msHit('album_export',{format:'zip',source:'album'});
+  checkAlbum();
+  ent.unshift({name:'00_QC_REPORT.txt',u:new TextEncoder().encode((window.msT?window.msT(manifest.qcText):manifest.qcText))});
+  await dlFile(count===total?'앨범_마스터.zip':(en?'Album_partial_':'앨범_완료곡_')+count+'_'+total+'.zip',zipMulti(ent),MIME.zip);if(window.msHit)msHit('album_export',{format:'zip',source:'album'});
   prog(100,`앨범 ${manifest.items.length}곡과 QC 리포트를 zip 하나로 저장했어요.`);
  }catch(e){audioNotice('export',e);prog(0,e&&e.code==='declined'?'저장을 취소했어요.':'저장하지 못했습니다: '+(e.message||e.code||e))}
- $('#saveAll').disabled=false});
+ finally{albumExporting=false;steps()}});
 
 /* ---------- 도움말 화면 (#help, #help-항목) ---------- */
 const EQB=[['ls',90,0.7071,'저음','킥과 베이스가 두툼하고 묵직해집니다.','가볍고 깔끔해지며 웅웅거림이 줄어요.'],['pk',250,0.9,'따뜻함','소리가 포근하고 꽉 찬 느낌이 됩니다.','먹먹함이 사라지고 맑아져요.'],['pk',3200,0.9,'선명함','보컬과 기타가 앞으로 나와 또렷해집니다.','부드럽고 귀가 덜 피곤해져요.'],['hs',11000,0.7071,'공기감','반짝이고 공간이 열리는 느낌이 납니다.','따뜻하고 차분해지며 쉭쉭 소리가 줄어요.']];
@@ -27317,7 +27345,7 @@ function lvRender(){const box=$('#live');if(!box)return;const it=lvItems(),ul=$(
  lvRender()}
 
 /* ================= 퀵 마스터 (MS-9000 MINI) 컨트롤러 & 실시간 아날로그 VU ================= */
-const QM={mode:'music',anchor:0,busy:false,dirty:false,pwr:false,bootT:performance.now(),saving:false,saveT:0};
+const QM={mode:'music',anchor:0,busy:false,dirty:false,pwr:false,bootT:performance.now(),saving:false,saveNotice:false,saveT:0};
 function qmModeVal(){const r=document.querySelector('input[name=qmMode]:checked');return r?r.value:'music'}
 function qmApplyMode(mode){
  QM.mode=mode||qmModeVal();
@@ -27388,7 +27416,7 @@ function qmSync(){
  if($('#qmBadge'))$('#qmBadge').hidden=!has;
  if($('#qmTitle'))$('#qmTitle').textContent=has?(S.name||'TRACK'):'READY';
  if($('#qmPlay'))$('#qmPlay').disabled=!has;
- if($('#qmSave'))$('#qmSave').disabled=!hasM||QM.busy||QM.saving;
+ if($('#qmSave'))$('#qmSave').disabled=!hasM||QM.busy||!!S.op||QM.saving;
  if($('#qmB'))$('#qmB').disabled=!(hasM||la);
  if($('#qmD')){$('#qmD').disabled=!hasM;$('#qmD').setAttribute('aria-pressed',side==='D')}
  if($('#qmR'))$('#qmR').hidden=!REF;
@@ -27427,7 +27455,7 @@ function qmSync(){
   $('#qmBadge').classList.toggle('busy',QM.busy||!!S.op);
   $('#qmBadge').textContent=QM.busy||S.op?'MASTERING…':hasM?'MASTERED':'READY';
  }
- if($('#qmProgWrap'))$('#qmProgWrap').hidden=!(QM.busy||!!S.op||QM.saving);
+ if($('#qmProgWrap'))$('#qmProgWrap').hidden=!(QM.busy||!!S.op||QM.saving||QM.saveNotice);
  /* 장르·강도 필 동기화 */
  const cg=rv('genre'),ca=rv('amt');
  $$('#qmGenre button').forEach(b=>{if(b.id!=='qmLibChip')b.setAttribute('aria-pressed',b.dataset.g===cg)});
@@ -29237,7 +29265,16 @@ if($('#pgQuick')){
  /* 저장 형식 & 다운로드 (브라우저 AAC 인코딩 미지원 시 사전 표시) */
  if(typeof AudioEncoder==='undefined'||typeof AudioData==='undefined'){for(const v of ['m4a','mp4']){const op=$('#qmFmt').querySelector(`option[value="${v}"]`);if(op){op.disabled=true;op.textContent+=' (미지원)'}}}
  $('#qmFmt').addEventListener('change',e=>{const r=document.querySelector(`input[name=fmt][value="${e.target.value}"]`);if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}});
- $('#qmSave').addEventListener('click',()=>{if(!QM.pwr||!S.mbuf||QM.saving)return;const r=document.querySelector(`input[name=fmt][value="${$('#qmFmt').value}"]`);if(r)r.checked=true;QM.saving=true;clearTimeout(QM.saveT);if($('#qmProgWrap'))$('#qmProgWrap').hidden=false;if($('#qmProgBar'))$('#qmProgBar').style.width='18%';if($('#qmProgTxt'))$('#qmProgTxt').textContent='파일을 만드는 중…';qmSync();$('#save').click()});
+ $('#qmSave').addEventListener('click',async()=>{
+  if(!QM.pwr||!S.mbuf||QM.saving||QM.busy||S.op)return;
+  const r=document.querySelector(`input[name=fmt][value="${$('#qmFmt').value}"]`);
+  if(r)r.checked=true;
+  clearTimeout(QM.saveT);QM.saveNotice=true;
+  try{await saveMasterFile()}
+  finally{
+   QM.saveT=setTimeout(()=>{QM.saveNotice=false;if(!$('#pgQuick').hidden)qmSync()},2800);
+  }
+ });
  /* 프로 콘솔(MS-9000)로 매끄러운 전환 (프로 콘솔 초기 전원 OFF 상태 유지) */
  const toPro=()=>{go('master');requestAnimationFrame(()=>{drawAll();drawEQ()})};
  $('#qmToPro').addEventListener('click',toPro);
@@ -29251,11 +29288,6 @@ if($('#pgQuick')){
   if(QM.busy&&$('#qmBusyModal')&&!$('#qmBusyModal').hidden){
    if(txt&&$('#qmBusyStep'))$('#qmBusyStep').textContent=txt;
    const w=$('#pb').style.width;if(w){if($('#qmBusyBar'))$('#qmBusyBar').style.width=w;if($('#qmBusyPct'))$('#qmBusyPct').textContent=w}
-  }
-  if(QM.saving&&/(저장했어요|취소했어요|저장하지 못했습니다)/.test(txt)){
-   if($('#qmSave'))$('#qmSave').disabled=!S.mbuf||QM.busy;
-   clearTimeout(QM.saveT);QM.saveT=setTimeout(()=>{QM.saving=false;qmSync()},2800);
-   return;
   }
   if(!S.op&&!QM.busy&&!QM.saving)qmSync();
  }).observe($('#st'),{childList:true,characterData:true,subtree:true});
@@ -44163,6 +44195,25 @@ albumTone:'Aligns each track’s tonal balance toward the album average so the r
 })();
 
 
+function studioRelease862(en){
+ return {id:'release-862',kind:'update',created:'2026-12-28T07:02:00Z',
+ title:en?'v8.6.2 · Web DAW recovery and export fixes':'v8.6.2 · 웹 DAW 작업 복구와 저장 안정화',
+ body:en?`Return to your tracks
+The web DAW saves audio and edits in this browser. Copies are removed on your next visit after seven days without a save. Use Back after sending a mix to mastering to return to the original tracks. Keep your source files. Clearing site data also clears recovery.
+
+Export with confidence
+Quick Master can save another format immediately. If some tracks need processing, confirm the count or cancel and finish the album first. The ZIP report covers the exported tracks only.
+
+Offline
+Rooms that are unavailable offline now show a connection message. Reconnect and reload to continue.`:`작업 이어가기
+웹 DAW가 음원과 편집값을 이 브라우저에 임시 저장해요. 마지막 저장 후 7일이 지난 사본은 다음 방문 때 정리해요. 믹스를 마스터링으로 보낸 뒤 뒤로 가기를 누르면 원래 트랙으로 돌아갈 수 있어요. 사이트 데이터를 지우면 임시 저장본도 사라져요. 원본 파일은 따로 보관해 주세요.
+
+내보내기
+퀵 마스터에서 저장 직후 다른 형식으로 저장할 수 있어요. 앨범에 처리할 곡이 남았다면 완료된 곡 수를 확인하거나 취소 후 일괄 마스터링해 주세요. ZIP 검수 리포트는 실제로 저장한 곡만 집계해요.
+
+오프라인
+연결이 필요한 작업실에서는 안내 문구가 나타나요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.`}
+}
 function studioRelease860(en){
  return {id:'release-860',kind:'update',created:'2026-12-27T14:47:00Z',
  title:en?'v8.6.0 · MASTER STUDIO DAW V24 and Restoration Lab':'v8.6.0 · MASTER STUDIO DAW V24와 음원 복원실 업데이트',
@@ -44195,7 +44246,7 @@ See the pinned notice for features under consideration.`:`01 · 보정한 순간
 function studioNotice860(en){
  return {id:'notice-860',kind:'notice',created:'2026-12-27T14:47:00Z',
  title:en?'What’s next · More control over your mix':'주요 공지 · 다음 업데이트에서 검토할 기능',
- body:en?`Available in v8.6.0
+ body:en?`Available since v8.6.0
 Use the AI Mix Report to find an adjustment, listen at that point and compare at matched loudness. Refresh the page after saving your work if you still see the older version.
 
 Under consideration
@@ -44204,7 +44255,7 @@ Under consideration
 • Compare mix versions and test larger multitrack sessions.
 
 These are proposals. Scope and release dates have not been set.`:`지금 사용할 수 있어요
-v8.6.0에서는 AI 믹싱 리포트에서 보정 위치를 찾고 동일 음량으로 비교할 수 있어요. 이전 버전이 보이면 작업을 저장한 다음 새로고침해 주세요.
+v8.6.0부터 AI 믹싱 리포트에서 보정 위치를 찾고 동일 음량으로 비교할 수 있어요. 이전 버전이 보이면 작업을 저장한 다음 새로고침해 주세요.
 
 앞으로 검토할 기능
 • AI 믹싱 강도 조절과 구간별 직접 편집
@@ -45101,7 +45152,7 @@ footer a:hover{color:var(--bd-gold-hi)}
    if(targetIndex>=0)listBox?.querySelector('details[open]')?.scrollIntoView({block:'start'})
    pending=null
   };
-  const release=studioRelease860(en),notice=studioNotice860(en)
+  const release=studioRelease862(en),notice=studioNotice860(en)
   const load=async()=>{
    if(!offset && window.BOARD_AI11 && (pending===release.id||pending===notice.id)){
     const target=pending
@@ -45110,11 +45161,11 @@ footer a:hover{color:var(--bd-gold-hi)}
    }
    const result=await api('list',{offset});
    if(!box.isConnected)return
-   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&row.id!==notice.id&&row.id!==release.id&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v8\.(?:[34]|6\.0|5(?:\.[123])?)(?:\s|$)/i.test(row.title)))
+   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&row.id!==notice.id&&row.id!==release.id&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v8\.(?:[34]|6\.[02]|5(?:\.[123])?)(?:\s|$)/i.test(row.title)))
    if(!offset){
     const current=q('#newsList details[open] strong')?.textContent
     if(current===notice.title||current===release.title)pending=current===notice.title?notice.id:release.id
-    allRows.unshift(release,notice,studioRelease853(en),studioRelease852(en),studioRelease851(en),studioRelease85(en),studioRelease84(en),studioRelease83(en))
+    allRows.unshift(release,notice,studioRelease860(en),studioRelease853(en),studioRelease852(en),studioRelease851(en),studioRelease85(en),studioRelease84(en),studioRelease83(en))
    }
    box.innerHTML=`<div class="comm-head" style="margin-bottom:10px"><input type="search" id="boardSearch" aria-label="${t('공개 공지 검색','Search public announcements')}" placeholder="${t('공개 공지·업데이트 검색 (로컬 필터)','Search public news (local filter)')}" value="${esc(query)}" style="flex:1;max-width:340px"></div><div id="newsList"></div>`;
    const sEl=q('#boardSearch');if(sEl)sEl.oninput=()=>{query=sEl.value;renderRows()};
@@ -45771,7 +45822,7 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
 
 
 ;(()=>{
- const key='ms.news.opened.v860',quiet='ms.news.until'
+ const key='ms.news.opened.v862',quiet='ms.news.until'
  const gOff='ms.guidePop.off',gUntil='ms.guidePop.until',gSeen='ms.guidePop.seen'
  const intro=()=>['','#intro'].includes(location.hash)&&!document.querySelector('#pgIntro').hidden
  async function start(){
@@ -45798,15 +45849,15 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   const newsHtml=`<div id="msNews" role="region" aria-labelledby="msNewsTitle">
    <header><small>MASTER STUDIO　 /　 NEWS</small><button type="button" aria-label="${t('공지 닫기','Close news')}" autofocus></button></header>
    <h2 id="msNewsTitle">${t('공지와 업데이트','News & updates')}</h2>
-   <section><small>v8.6.0　 /　 MASTER STUDIO DAW V24</small>
-    <h3>${t('AI가 어디를 보정했는지 들어보세요','Hear where the mix changed')}</h3>
+   <section><small>v8.6.2　 /　 MASTER STUDIO DAW V24</small>
+    <h3>${t('작업을 이어가고 저장할 곡을 확인해요','Resume your work and check your exports')}</h3>
     <ul>
-     <li>${t('AI 믹싱 리포트에서 구간과 트랙을 선택하면 보정이 가장 컸던 순간으로 이동해요.','Choose a section and track in the AI Mix Report to jump to the strongest adjustment.')}</li>
-     <li>${t('악기 소리가 겹치면 구간마다 최대 두 대역을 조절해요. 전곡 재검사와 복원실 처리도 개선했어요.','Dynamic EQ adjusts up to two bands per track as instruments overlap. We also improved full-song checks and restoration processing.')}</li>
-     <li>${t('다음 업데이트 후보로 AI 강도 조절과 구간별 직접 편집을 검토하고 있어요.','Under consideration for a future release — AI intensity controls and manual edits by section.')}</li>
+     <li>${t('웹 DAW가 이 브라우저에 작업을 임시 저장해요. 마스터링에 다녀와도 원래 트랙으로 돌아갈 수 있어요.','The web DAW keeps a local recovery copy so you can return to your tracks after mastering.')}</li>
+     <li>${t('앨범 일부만 저장할 때 곡 수를 확인해요. 검수 리포트에는 저장한 곡만 반영해요.','Confirm partial albums before saving. The report covers only the tracks in your ZIP.')}</li>
+     <li>${t('퀵 마스터에서 저장을 마치면 바로 다른 형식으로 저장할 수 있어요.','Save another format as soon as Quick Master finishes exporting.')}</li>
     </ul>
    </section><nav></nav>
-   <a href="#board">${t('v8.6.0 업데이트 전체 보기','Read the v8.6.0 release notes')}　→</a>
+   <a href="#board">${t('v8.6.2 업데이트 전체 보기','Read the v8.6.2 release notes')}　→</a>
    <footer><label><input type="checkbox" id="msNewsQuiet">${t('오늘은 그만 보기','Hide for today')}</label><button type="button">♡　${t('후원하기','Support')}</button></footer>
   </div>`
 
@@ -45893,7 +45944,7 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   btn.hidden=!support||support.hidden
   btn.onclick=()=>{closeAll();support.click()}
   newsEl.querySelector('header button').onclick=()=>closeOne(newsEl)
-  newsEl.querySelector(':scope > a').onclick=()=>openPost('release-860')
+  newsEl.querySelector(':scope > a').onclick=()=>openPost('release-862')
 
   if(guideEl){
    guideEl.querySelector('.mwg-x').onclick=()=>closeOne(guideEl)
