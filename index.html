@@ -16240,7 +16240,7 @@ body[data-pg="master"] .ms-daw-strip:not([hidden]){display:flex}
 <div id="appView">
 <header class="top">
  <div class="pwr"><button type="button" class="rocker" id="pwr" aria-pressed="true" aria-label="메인 전원 끄기" title="메인 전원"><span>I</span><span>O</span></button><span class="pwtag" aria-hidden="true">POWER</span></div>
- <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.6.2</span>
+ <div class="brand"><img class="mslogo" data-ms-logo alt="Master Studio" width="101" height="38"></div><span class="ver-badge" id="appVer" title="MASTER STUDIO 현재 버전"><i></i>v8.6.3</span>
  <nav class="vtabs" aria-label="작업 화면"><a href="#intro" data-v="intro">소개</a><a href="./daw/" data-v="daw" title="MASTER STUDIO DAW"><span class="daw-prefix">MASTER STUDIO&nbsp;</span>DAW<span class="beta-tag">AI</span></a><a href="#quick" data-v="quick" aria-current="page">퀵 마스터</a><a href="#master" data-v="master">프로 마스터링</a><a href="./lab/" data-v="lab" title="RESTORATION LAB · 음원 복원 연구실 (BETA)">음원 복원<span class="beta-tag">BETA</span></a><a href="#stems" data-v="stems">MIXBOX</a><a href="#tools" data-v="tools">오디오 도구</a><a href="#analyze" data-v="analyze">곡 분석</a><a href="#lyric" data-v="lyric">리릭비디오</a></nav>
  <div class="file" id="fileBox" hidden><b id="fname"></b><span id="finfo"></span><button type="button" class="fdel" id="fDel" aria-label="지금 곡 지우기" title="지금 곡 지우기">✕</button><span class="fdelq" id="fDelQ" hidden role="alertdialog" aria-label="곡 지우기 확인"><span>이 곡을 지울까요? 버전과 설정도 함께 사라져요.</span><button type="button" class="fdy" id="fDelY">지우기</button><button type="button" class="fdn" id="fDelN">취소</button></span></div>
  <div class="sp"></div>
@@ -16754,7 +16754,7 @@ body[data-pg="master"] .ms-daw-strip:not([hidden]){display:flex}
 <div id="studioHome">
  <button slot="support" type="button" id="introSupBtn" hidden>후원하기</button>
  <span slot="credits" id="introSupCredits"></span>
- <span slot="ver" class="i8-ver" translate="no">v8.6.2</span>
+ <span slot="ver" class="i8-ver" translate="no">v8.6.3</span>
 </div>
 <template id="studioHomeContent"><style>:host{--gold:#f1cf98;--line:#d8e3f52b;--ivory:#f6f7fa;--dim:#bdc6d1;scroll-behavior:smooth;scroll-padding-top:78px}
 *{box-sizing:border-box}
@@ -18459,7 +18459,7 @@ window.addEventListener('load',route)
  <div class="devfoot"><span>MODEL MV-1 · SERIAL Nº 0401</span><span>CINEVA · VISUAL LYRIC ENGINE</span></div>
 </div>
 
-<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.6.2</span></footer>
+<footer class="notes"><a href="#board" class="fpriv">소식·문의</a><span>MASTER STUDIO</span><span>마스터링 처리는 모두 이 기기 안에서 · AI 분석은 동의할 때만 음원 전송 · 익명 방문 통계 사용 <a href="#help-privacy" class="fpriv">개인정보 안내</a> · <a href="#help-licenses" class="fpriv">라이선스</a></span><span>데스크톱 크롬이나 엣지 권장</span><span class="ver-badge" id="appVerFoot" title="MASTER STUDIO 현재 버전"><i></i>v8.6.3</span></footer>
 </div>
 <div id="helpView" hidden>
  <header class="top">
@@ -23825,7 +23825,7 @@ async function mp3(chs,sr,brOv,meta){
  view.setUint32(off+36,(576<<12)|pad);
  return new Blob(tag.length?[tag,info,stream]:[info,stream],{type:'audio/mpeg'})}
 const MIME={wav:'audio/wav',flac:'audio/flac',aif:'audio/aiff',mp3:'audio/mpeg',m4a:'audio/mp4',mp4:'video/mp4',zip:'application/zip'};
-function mp4Mux(frames,sr,c,br,asc,kind,dur,delay){
+function mp4Mux(frames,sr,c,br,asc,kind,dur,delay,video=null){
  const cat=(...a)=>{let n=0;for(const x of a)n+=x.length;const o=new Uint8Array(n);let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
  const u32=n=>new Uint8Array([(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255]);
  const u16=n=>new Uint8Array([(n>>>8)&255,n&255]);
@@ -23847,48 +23847,106 @@ function mp4Mux(frames,sr,c,br,asc,kind,dur,delay){
  stszV.setUint32(8,frames.length);for(let i=0;i<frames.length;i++)stszV.setUint32(12+i*4,frames[i].length);
  const stsz=box('stsz',stszB);
  const mat=cat(u32(0x10000),u32(0),u32(0),u32(0),u32(0x10000),u32(0),u32(0),u32(0),u32(0x40000000));
- const mvhd=box('mvhd',u32(0),u32(0),u32(0),u32(sr),u32(dur),u32(0x10000),u16(0x0100),new Uint8Array(10),mat,new Uint8Array(24),u32(2));
+ const mvhd=box('mvhd',u32(0),u32(0),u32(0),u32(sr),u32(dur),u32(0x10000),u16(0x0100),new Uint8Array(10),mat,new Uint8Array(24),u32(video?3:2));
  const tkhd=box('tkhd',u32(3),u32(0),u32(0),u32(1),u32(0),u32(dur),new Uint8Array(8),u16(0),u16(0),u16(0x0100),u16(0),mat,u32(0),u32(0));
  const mdhd=box('mdhd',u32(0),u32(0),u32(0),u32(sr),u32(media),u16(0x55c4),u16(0));
  const hdlr=box('hdlr',u32(0),u32(0),str('soun'),new Uint8Array(12),str('SoundHandler\0'));
  const smhd=box('smhd',u32(0),u32(0));
  const dinf=box('dinf',box('dref',u32(0),u32(1),box('url ',u32(1))));
- const mkMoov=off=>box('moov',mvhd,box('trak',tkhd,edits,box('mdia',mdhd,hdlr,box('minf',smhd,dinf,box('stbl',stsd,stts,stsc,stsz,box('stco',u32(0),u32(1),u32(off)))))));
- const moov0=mkMoov(0),moov=mkMoov(ftyp.length+moov0.length+8);
+ // Both tracks use the audio sample clock. Only the last video sample may be shorter.
  let mlen=0;for(const f of frames)mlen+=f.length;
+ function pictureTrack(offset){
+  if(!video)return new Uint8Array(0);
+  const {width,height,config,sizes,keys,fps}=video;
+  const n=sizes.length,step=sr/fps,last=dur-(n-1)*step;
+  if(!Number.isInteger(step)||!config||keys[0]!==1||!n||last<=0||last>step)throw Error('Video timing');
+  const vhd=box('tkhd',u32(3),u32(0),u32(0),u32(2),u32(0),u32(dur),new Uint8Array(16),mat,u32(width<<16),u32(height<<16));
+  const clock=box('mdhd',u32(0),u32(0),u32(0),u32(sr),u32(dur),u16(0x55c4),u16(0));
+  const handler=box('hdlr',u32(0),u32(0),str('vide'),new Uint8Array(12),str('VideoHandler\0'));
+  const avc=box('avc1',new Uint8Array(6),u16(1),new Uint8Array(16),u16(width),u16(height),
+   u32(72<<16),u32(72<<16),u32(0),u16(1),new Uint8Array(32),u16(24),u16(65535),box('avcC',config));
+  const times=n===1||last===step?cat(u32(1),u32(n),u32(last)):cat(u32(2),u32(n-1),u32(step),u32(1),u32(last));
+  const table=values=>{
+   const bytes=new Uint8Array(values.length*4),v=new DataView(bytes.buffer);
+   values.forEach((x,i)=>v.setUint32(i*4,x));
+   return bytes;
+  };
+  const index=box('stbl',box('stsd',u32(0),u32(1),avc),box('stts',u32(0),times),
+   box('stss',u32(0),u32(keys.length),table(keys)),
+   box('stsc',u32(0),u32(1),u32(1),u32(n),u32(1)),
+   box('stsz',u32(0),u32(0),u32(n),table(sizes)),box('stco',u32(0),u32(1),u32(offset)));
+  return box('trak',vhd,box('mdia',clock,handler,box('minf',box('vmhd',u32(1),new Uint8Array(8)),dinf,index)));
+ }
+ const audioTrack=off=>box('trak',tkhd,edits,box('mdia',mdhd,hdlr,box('minf',smhd,dinf,
+  box('stbl',stsd,stts,stsc,stsz,box('stco',u32(0),u32(1),u32(off))))));
+ const mkMoov=off=>box('moov',mvhd,audioTrack(off),pictureTrack(off+mlen));
+ const offset=ftyp.length+mkMoov(0).length+8,moov=mkMoov(offset);
+ if(video){
+  const size=mlen+video.sizes.reduce((a,b)=>a+b,0);
+  if(offset+size>0xffffffff)throw Error('MP4 exceeds 4 GB');
+  // Keep video chunks in blobs to avoid allocating a second copy of a long render.
+  return new Blob([ftyp,moov,u32(8+size),str('mdat'),...frames,...video.parts],{type:'video/mp4'});
+ }
  const mdat=new Uint8Array(8+mlen),mv=new DataView(mdat.buffer);
  mv.setUint32(0,8+mlen);mdat.set(str('mdat'),4);let p=8;for(const f of frames){mdat.set(f,p);p+=f.length}
  return cat(ftyp,moov,mdat)}
 const aacDelays=new Map();
-async function aacMp4(chs,sr,kind='m4a',brOv,probe=false){
+async function aacMp4(chs,sr,kind='m4a',brOv,probe=false,options={}){
  if(typeof AudioEncoder==='undefined'||typeof AudioData==='undefined')throw new Error('이 브라우저는 M4A/MP4(AAC) 인코딩을 지원하지 않아요. Chrome·Safari·Edge를 쓰거나 WAV·MP3로 저장해 주세요.');
  let o=chs,r=sr;if(![44100,48000].includes(sr)){o=await toSR(chs,sr,48000);r=48000}
  const c=Math.min(2,o.length),want=brOv||+(($('#mbr')||{}).value)||256;
  let cfg=null;for(const kb of [want,256,192,128]){const cand={codec:'mp4a.40.2',sampleRate:r,numberOfChannels:c,bitrate:kb*1000};const sup=await AudioEncoder.isConfigSupported(cand);if(sup&&sup.supported){cfg=cand;break}}
  if(!cfg)throw new Error('이 브라우저에서 AAC 인코딩 설정을 지원하지 않아요. WAV나 MP3로 저장해 주세요.');
- const frames=[];let asc=null,err=null;
- const enc=new AudioEncoder({output:(ch,meta)=>{const b=new Uint8Array(ch.byteLength);ch.copyTo(b);frames.push(b);if(!asc&&meta&&meta.decoderConfig&&meta.decoderConfig.description){const d=meta.decoderConfig.description;asc=d instanceof Uint8Array?d.slice():new Uint8Array(d.buffer?d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength):d)}},error:e=>{err=e}});
- enc.configure(cfg);
- const N=o[0].length,STEP=1024,L=o[0],R=c>1?o[1]:null;
- for(let i=0;i<N;i+=STEP){if(err)throw err;const len=Math.min(STEP,N-i),buf=new Float32Array(len*c);buf.set(L.subarray(i,i+len),0);if(c>1)buf.set(R.subarray(i,i+len),len);
-  const ad=new AudioData({format:'f32-planar',sampleRate:r,numberOfFrames:len,numberOfChannels:c,timestamp:Math.round(i*1e6/r),data:buf});enc.encode(ad);ad.close();
-  if(i%(STEP*250)===0){prog(20+65*i/N,`${kind.toUpperCase()}로 변환하는 중…`);await tick()}}
- await enc.flush();enc.close();if(err)throw err;
- if(!asc){const si=[96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000].indexOf(r);asc=new Uint8Array([(2<<3)|(si>>1),((si&1)<<7)|(c<<3)])}
  const key=[r,c,cfg.bitrate].join('/');
  if(!probe&&!aacDelays.has(key)){
   // Measure this platform encoder rather than assuming a fixed priming size.
   const test=new Float32Array(12288);test[4096]=.8;
-  const bytes=await aacMp4(Array(c).fill(test),r,kind,cfg.bitrate/1000,true);
+  const bytes=await aacMp4(Array(c).fill(test),r,kind,cfg.bitrate/1000,true,options);
   const buf=await new OfflineAudioContext(c,1,r).decodeAudioData(bytes.buffer);
   const x=buf.getChannelData(0);let peak=0;
   for(let i=1;i<x.length;i++)if(Math.abs(x[i])>Math.abs(x[peak]))peak=i;
   if(peak<4096||peak>8192||Math.abs(x[peak])<.01)throw Error('AAC timing');
   aacDelays.set(key,peak-4096);
  }
- const delay=probe?0:aacDelays.get(key);
- if(N+delay>frames.length*1024)throw Error('AAC duration');
- return mp4Mux(frames,r,c,cfg.bitrate,asc,kind,probe?frames.length*1024:N,delay)}
+ const frames=[];let asc=null,err=null;
+ const enc=new AudioEncoder({output:(ch,meta)=>{const b=new Uint8Array(ch.byteLength);ch.copyTo(b);frames.push(b);if(!asc&&meta&&meta.decoderConfig&&meta.decoderConfig.description){const d=meta.decoderConfig.description;asc=d instanceof Uint8Array?d.slice():new Uint8Array(d.buffer?d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength):d)}},error:e=>{err=e}});
+ // Move only the codec's padding before the first sample, then skip it with the edit list.
+ const N=o[0].length,STEP=1024,priming=probe?0:aacDelays.get(key);
+ const lead=probe?0:(STEP-(N+priming)%STEP)%STEP,total=N+lead;
+ try{
+  enc.configure(cfg);
+  for(let i=0;i<total;i+=STEP){
+   if(err)throw err;
+   options.check?.();
+   const len=Math.min(STEP,total-i),buf=new Float32Array(len*c);
+   const start=Math.max(0,i-lead),end=i+len-lead;
+   for(let ch=0;ch<c;ch++)buf.set(o[ch].subarray(start,end),ch*len+Math.max(0,lead-i));
+   const ad=new AudioData({format:'f32-planar',sampleRate:r,numberOfFrames:len,numberOfChannels:c,timestamp:Math.round(i*1e6/r),data:buf});
+   try{enc.encode(ad)}finally{ad.close()}
+   if(!probe&&i%(STEP*250)===0){
+    if(options.progress)options.progress(i/total);
+    else prog(20+65*i/total,`${kind.toUpperCase()}로 변환하는 중…`);
+    await tick();
+   }
+   const deadline=performance.now()+30000;
+   while(enc.encodeQueueSize>128){
+    if(performance.now()>deadline)throw Error('AAC timeout');
+    if(err)throw err;
+    options.check?.();
+    await new Promise(resolve=>setTimeout(resolve,4));
+   }
+  }
+  await enc.flush();
+  if(err)throw err;
+ }finally{if(enc.state!=='closed')enc.close()}
+ if(!asc){const si=[96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000].indexOf(r);asc=new Uint8Array([(2<<3)|(si>>1),((si&1)<<7)|(c<<3)])}
+ if(probe)return mp4Mux(frames,r,c,cfg.bitrate,asc,kind,frames.length*STEP,0);
+ // The source ends on a packet boundary, even for decoders that ignore the end edit.
+ const delay=priming+lead,required=(N+delay)/STEP;
+ if(required>frames.length)throw Error('AAC duration');
+ frames.length=required;
+ if(options.packets)return {frames,sr:r,c,br:cfg.bitrate,asc,dur:N,delay};
+ return mp4Mux(frames,r,c,cfg.bitrate,asc,kind,N,delay)}
 async function codecSafe(out,sr,lim,kind,meta){
  const mp=kind==='mp3',r=(mp?[32000,44100,48000]:[44100,48000]).includes(sr)?sr:48000;
  const src=r===sr?out:await toSR(out,sr,r);
@@ -42143,7 +42201,7 @@ addEventListener('resize',mxFit);mxFit();
   const s=LV.ac.createBufferSource();s.buffer=LV.buf;
   if(!LV.an){LV.an=LV.ac.createAnalyser();LV.an.fftSize=128;LV.an.smoothingTimeConstant=0.78}
   s.connect(LV.an);LV.an.connect(LV.ac.destination);
-  s.onended=()=>{if(LV.playing){LV.playing=false;LV.off=0;if(LV.bgVid)try{LV.bgVid.pause()}catch(e){}updatePlayUI();renderFrame(0,false)}};
+  s.onended=()=>{if(LV.playing){LV.playing=false;LV.off=0;if(LV.bgVid)try{LV.bgVid.pause()}catch(e){}updatePlayUI();updateTimeUI(0);renderFrame(0,false)}};
   LV.src=s;LV.t0=LV.ac.currentTime;LV.playing=true;
   if(LV.bgVid){try{LV.bgVid.currentTime=LV.off%(LV.bgVid.duration||10);LV.bgVid.play()}catch(e){}}
   s.start(0,LV.off);
@@ -43012,75 +43070,259 @@ addEventListener('resize',mxFit);mxFit();
   updatePlayUI();updateTimeUI(0);renderFrame(0,false);
  }
 
- async function exportVideo(){
-  if(!LV.buf||LV.rendering)return;
-  stopPlay(true);LV.rendering=true;LV.cancelReq=false;updatePlayUI();
-  /* 첫 프레임에 웹폰트가 늦게 적용되는 것 방지: 폰트 로드 완료를 기다림 (최대 2.5초) */
-  try{if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))])}catch(e){}
-  const isV=LV.ratio==='9:16',W=isV?1080:1920,H=isV?1920:1080;
-  const offCv=document.createElement('canvas');offCv.width=W;offCv.height=H;
-  const st=$l('#lvStat'),pb=$l('#lvProg'),cancelBtn=$l('#lvCancel');
-  if(cancelBtn)cancelBtn.hidden=false;
-  let worker=null,wUrl='',wakeLock=null;
+ const lvText=(ko,en)=>document.documentElement.lang==='en'?en:ko;
+ const lvTimingError=()=>Error(lvText('영상과 음원의 길이를 확인하지 못했어요. 이 탭을 열어 두고 다시 시도해 주세요.','Could not verify the export timing. Keep this tab visible and try again.'));
+ async function videoConfig(width,height){
+  if(typeof VideoEncoder==='undefined'||typeof VideoFrame==='undefined'||typeof AudioEncoder==='undefined'||typeof AudioData==='undefined')return null;
   try{
-   if(typeof MediaRecorder==='undefined'||typeof offCv.captureStream!=='function'){
-    throw new Error('이 브라우저는 로컬 영상 녹화(MediaRecorder/captureStream)를 지원하지 않아요. 최신 Chrome·Edge·Safari를 사용해 주세요.');
+   const ac=await AudioEncoder.isConfigSupported({codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:256000});
+   if(!ac.supported)return null;
+   // Baseline AVC has no B-frames. Decode and presentation order must match.
+   const config={codec:'avc1.42002a',width,height,framerate:60,bitrate:8000000,latencyMode:'quality',avc:{format:'avc'}};
+   if((await VideoEncoder.isConfigSupported(config)).supported)return config;
+  }catch{}
+  return null;
+ }
+ function seekBackground(v,t){
+  if(!Number.isFinite(v.duration)||v.duration<=0)throw lvTimingError();
+  const target=t%v.duration;
+  if(v.readyState>=2&&!v.seeking&&Math.abs(v.currentTime-target)<.00001)return;
+  return new Promise((resolve,reject)=>{
+   const cleanup=()=>{clearTimeout(timer);v.removeEventListener('seeked',ok);v.removeEventListener('error',bad)};
+   const ok=()=>{cleanup();resolve()},bad=()=>{cleanup();reject(lvTimingError())};
+   const timer=setTimeout(bad,8000);
+   v.addEventListener('seeked',ok);v.addEventListener('error',bad);
+   try{v.currentTime=target}catch{bad()}
+  });
+ }
+ async function encodeTimeline(canvas,config,check,progress){
+  const buf=LV.buf,channels=Array.from({length:Math.min(2,buf.numberOfChannels)},(_,i)=>buf.getChannelData(i));
+  const audio=await aacMp4(channels,buf.sampleRate,'mp4',256,false,{packets:true,check,progress:p=>progress(p*.05)});
+  check();
+  const {sr,dur}=audio,fps=config.framerate,step=sr/fps,count=Math.ceil(dur/step);
+  const video={width:canvas.width,height:canvas.height,config:null,sizes:[],keys:[],parts:[],fps};
+  const background=['free','noir','karaoke'].includes(LV.tpl)?LV.bgVid:null;
+  const timestamp=i=>Math.round(Math.min(i*step,dur)*1e6/sr);
+  let failure,pending=[];
+  const pack=()=>{if(pending.length){video.parts.push(new Blob(pending));pending=[]}};
+  const encoder=new VideoEncoder({
+   output(chunk,meta){
+    const i=video.sizes.length;
+    if(chunk.timestamp!==timestamp(i)||!chunk.byteLength){failure=lvTimingError();return}
+    const desc=meta?.decoderConfig?.description;
+    if(desc){
+     const bytes=ArrayBuffer.isView(desc)?new Uint8Array(desc.buffer,desc.byteOffset,desc.byteLength):new Uint8Array(desc);
+     if(video.config&&(bytes.length!==video.config.length||bytes.some((x,j)=>x!==video.config[j]))){failure=lvTimingError();return}
+     video.config=bytes.slice();
+    }
+    if(chunk.type==='key')video.keys.push(i+1);
+    const part=new Uint8Array(chunk.byteLength);
+    chunk.copyTo(part);video.sizes.push(part.length);pending.push(part);
+    if(pending.length>=120)pack();
+   },
+   error(e){failure=e}
+  });
+  try{
+   encoder.configure(config);
+   LV.smooth.fill(0);LV.scrollIdx=0;
+   for(let i=0;i<count;i++){
+    check();
+    if(failure)throw failure;
+    const t=i*step/sr;
+    if(background)await seekBackground(background,t);
+    drawToCanvas(canvas,t,false,false);
+    const frame=new VideoFrame(canvas,{timestamp:timestamp(i),duration:timestamp(i+1)-timestamp(i)});
+    try{encoder.encode(frame,{keyFrame:i%(fps*2)===0})}finally{frame.close()}
+    if(i%6===0){progress(.05+.94*(i+1)/count);await tick()}
+    const limit=performance.now()+30000;
+    while(encoder.encodeQueueSize>8){
+     if(performance.now()>limit)throw lvTimingError();
+     check();if(failure)throw failure;
+     await new Promise(resolve=>setTimeout(resolve,4));
+    }
    }
-   if(navigator.wakeLock&&navigator.wakeLock.request){try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
-   const ac=new (window.AudioContext||window.webkitAudioContext)();
+   await encoder.flush();
+   check();if(failure)throw failure;
+   if(video.sizes.length!==count||!video.config?.length||Math.abs(dur/sr-buf.duration)>1/sr)throw lvTimingError();
+   pack();
+   return mp4Mux(audio.frames,sr,audio.c,audio.br,audio.asc,'mp4',dur,audio.delay,video);
+  }finally{if(encoder.state!=='closed')encoder.close()}
+ }
+ // Inspect recorder-generated MP4 headers only, skipping large media payloads.
+ async function recordedTracks(blob,check){
+  const tracks=new Map(),defaults=new Map();
+  const type=(v,i)=>String.fromCharCode(...new Uint8Array(v.buffer,v.byteOffset+i,4));
+  const wide=(v,i)=>v.getUint32(i)*4294967296+v.getUint32(i+4);
+  function children(v,name){
+   const out=[];
+   for(let i=0;i+8<=v.byteLength;){
+    const size=v.getUint32(i);
+    if(size<8||i+size>v.byteLength)throw lvTimingError();
+    if(type(v,i+4)===name)out.push(new DataView(v.buffer,v.byteOffset+i+8,size-8));
+    i+=size;
+   }
+   return out;
+  }
+  const one=(v,name)=>children(v,name)[0];
+  for(let pos=0;pos<blob.size;){
+   check();
+   const h=new DataView(await blob.slice(pos,pos+16).arrayBuffer()),tag=type(h,4);
+   const len=h.getUint32(0),head=len===1?16:8,size=len===1?wide(h,8):len||blob.size-pos;
+   if(size<head||pos+size>blob.size)throw lvTimingError();
+   const start=pos+head;pos+=size;
+   if(tag!=='moov'&&tag!=='moof')continue;
+   const v=new DataView(await blob.slice(start,pos).arrayBuffer());
+   if(tag==='moov'){
+    const ext=one(v,'mvex');
+    if(ext)for(const t of children(ext,'trex'))defaults.set(t.getUint32(4),t.getUint32(12));
+    for(const tr of children(v,'trak')){
+     const tk=one(tr,'tkhd'),md=one(tr,'mdia'),hd=one(md,'mdhd'),scale=hd.getUint8(0)?20:12;
+     const id=tk.getUint32(tk.getUint8(0)?20:12);
+     tracks.set(id,{kind:type(one(md,'hdlr'),8),scale:hd.getUint32(scale),
+      end:ext?0:(scale===20?wide(hd,24):hd.getUint32(16))});
+    }
+   }else for(const part of children(v,'traf')){
+    const tf=one(part,'tfhd'),dt=one(part,'tfdt'),id=tf.getUint32(4),t=tracks.get(id);
+    if(!t)throw lvTimingError();
+    const flags=tf.getUint32(0),offset=8+(flags&1?8:0)+(flags&2?4:0);
+    const base=flags&8?tf.getUint32(offset):defaults.get(id);
+    let end=dt?(dt.getUint8(0)?wide(dt,4):dt.getUint32(4)):t.end;
+    if(Math.abs(end-t.end)>.1*t.scale)throw lvTimingError();
+    for(const run of children(part,'trun')){
+     const f=run.getUint32(0),n=run.getUint32(4);
+     let i=8+(f&1?4:0)+(f&4?4:0);
+     const stride=4*((f>>8&1)+(f>>9&1)+(f>>10&1)+(f>>11&1));
+     if(f&256)for(let j=0;j<n;j++,i+=stride)end+=run.getUint32(i);
+     else end+=n*base;
+    }
+    t.end=end;
+   }
+  }
+  const result={};
+  for(const t of tracks.values())result[t.kind]=t.end/t.scale;
+  return [result.vide,result.soun];
+ }
+ async function recordedWebm(blob){
+  const media=document.createElement('video'),url=URL.createObjectURL(blob);
+  try{
+   const duration=await new Promise((resolve,reject)=>{
+    const done=x=>{clearTimeout(timer);x?resolve(x):reject(lvTimingError())};
+    const timer=setTimeout(()=>done(),10000);
+    media.onerror=()=>done();
+    media.ondurationchange=()=>{if(Number.isFinite(media.duration)&&media.duration>0)done(media.duration)};
+    media.onloadedmetadata=()=>{if(!Number.isFinite(media.duration))media.currentTime=1e8};
+    media.preload='auto';media.src=url;
+   });
+   const audio=await new OfflineAudioContext(2,1,48000).decodeAudioData(await blob.arrayBuffer());
+   return [duration,audio.duration];
+  }finally{media.removeAttribute('src');media.load();URL.revokeObjectURL(url)}
+ }
+ async function recordTimeline(canvas,check,progress){
+  if(typeof MediaRecorder==='undefined'||!canvas.captureStream)throw lvTimingError();
+  const mimes=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  const mime=mimes.find(m=>MediaRecorder.isTypeSupported(m));
+  if(!mime)throw lvTimingError();
+  const ac=new (window.AudioContext||window.webkitAudioContext)(),buf=LV.buf,dur=buf.duration;
+  let rec,src,capture,dest,timer,stop,fail;
+  try{
    if(ac.state==='suspended')await ac.resume();
-   const dest=ac.createMediaStreamDestination(),src=ac.createBufferSource();src.buffer=LV.buf;
-   const an=ac.createAnalyser();an.fftSize=128;an.smoothingTimeConstant=0.78;
-   src.connect(an);an.connect(dest);
-   const vStream=offCv.captureStream(60);
-   const combined=new MediaStream([...vStream.getVideoTracks(),...dest.stream.getAudioTracks()]);
-   const mimes=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
-   const mime=mimes.find(m=>MediaRecorder.isTypeSupported(m))||'';
-   if(!mime)throw new Error('이 브라우저는 영상 녹화를 지원하지 않아요.');
-   const ext=mime.includes('mp4')?'mp4':'webm';
-   const rec=new MediaRecorder(combined,{mimeType:mime,videoBitsPerSecond:8000000,audioBitsPerSecond:256000});
-   const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-   const done=new Promise(ok=>{rec.onstop=ok});
-   const dur=LV.buf.duration;
-   rec.start(250);const tStart=ac.currentTime;src.start(0);
-   if(LV.bgVid){try{LV.bgVid.currentTime=0;LV.bgVid.play()}catch(e){}}
-   if(st)st.textContent=`${W}×${H} 60fps ${ext.toUpperCase()} 로컬 렌더링 중… (백그라운드 워커 60fps 유지)`;
-   let stopped=false;
-   const step=()=>{
-    if(stopped)return;
-    const elap=ac.currentTime-tStart;
-    if(LV.cancelReq||elap>=dur){stopped=true;try{src.stop()}catch(e){}if(LV.bgVid)try{LV.bgVid.pause()}catch(e){}if(rec.state!=='inactive')rec.stop();return}
-    an.getByteFrequencyData(LV.fft);an.getByteTimeDomainData(LV.wave);
-    drawToCanvas(offCv,elap,true,false);
-    const pct=Math.min(99,Math.round(elap/dur*100));
-    if(pb)pb.style.width=pct+'%';
-    if(st)st.textContent=`${W}×${H} 60fps 렌더링 중… ${pct}% (${fmtT(elap)} / ${fmtT(dur)})`;
+   dest=ac.createMediaStreamDestination();src=ac.createBufferSource();src.buffer=buf;
+   const an=ac.createAnalyser();an.fftSize=128;an.smoothingTimeConstant=.78;src.connect(an);an.connect(dest);
+   drawToCanvas(canvas,0,false,false);
+   capture=canvas.captureStream(60);
+   const stream=new MediaStream([...capture.getVideoTracks(),...dest.stream.getAudioTracks()]);
+   rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000,audioBitsPerSecond:256000});
+   const chunks=[];
+   rec.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+   const done=new Promise((ok,no)=>{rec.onstop=ok;rec.onerror=e=>no(e.error||lvTimingError())});
+   let ended=false,last=0;
+   stop=()=>{
+    if(ended)return;
+    ended=true;clearInterval(timer);
+    if(rec.state!=='inactive')rec.stop();
    };
-   try{
-    const wBlob=new Blob(['setInterval(()=>postMessage(0),16);'],{type:'application/javascript'});
-    wUrl=URL.createObjectURL(wBlob);worker=new Worker(wUrl);
-    worker.onmessage=step;
-   }catch(e){
-    const fb=()=>{step();if(!stopped)setTimeout(fb,16)};fb();
-   }
-   step();await done;try{ac.close()}catch(e){}
-   if(!LV.cancelReq){
-    const blob=new Blob(chunks,{type:mime});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-    a.download=`${(LV.title||LV.name||'masterstudio_lyric').replace(/[^\w가-힣\- ]+/g,'_')}_${isV?'9x16':'16x9'}.${ext}`;
-    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000);if(window.msHit)msHit('lyric_export',{format:ext,source:isV?'9:16':'16:9'});
-    if(pb)pb.style.width='100%';
-    if(st)st.textContent=`저장 완료! (${W}×${H} ${ext.toUpperCase()}, ${(blob.size/1048576).toFixed(1)} MB)`;
-   }else{if(pb)pb.style.width='0%';if(st)st.textContent='렌더링을 취소했어요.'}
-  }catch(e){audioNotice('export',e);if(st)st.textContent='렌더링 실패: '+(e&&e.message||e)}
-  finally{
-   if(worker){try{worker.terminate()}catch(e){}}
-   if(wUrl){try{URL.revokeObjectURL(wUrl)}catch(e){}}
-   if(wakeLock){try{wakeLock.release()}catch(e){}}
-   LV.rendering=false;LV.cancelReq=false;if(cancelBtn)cancelBtn.hidden=true;updatePlayUI();
+   if(LV.bgVid){LV.bgVid.currentTime=0;await LV.bgVid.play()}
+   check();
+   src.onended=stop;
+   rec.start(250);const anchor=ac.currentTime,wall=performance.now();
+   src.start(anchor);
+   const step=()=>{
+    try{
+     check();
+     const t=ac.currentTime-anchor;
+     if(t-last>.35||performance.now()-wall>dur*1000+3000)throw lvTimingError();
+     if(t>=dur){stop();return}
+     last=t;
+     an.getByteFrequencyData(LV.fft);an.getByteTimeDomainData(LV.wave);
+     drawToCanvas(canvas,t,true,false);progress(t/dur);
+    }catch(e){fail=e;stop()}
+   };
+   timer=setInterval(step,16);
+   await done;check();
+   if(fail)throw fail;
+   if(dur-last>.15)throw lvTimingError();
+   const blob=new Blob(chunks,{type:mime});
+   const [v,a]=mime.includes('mp4')?await recordedTracks(blob,check):await recordedWebm(blob);
+   if(![v,a].every(t=>Number.isFinite(t)&&t>0&&Math.abs(t-dur)<=.1)||Math.abs(v-a)>.1)throw lvTimingError();
+   return blob;
+  }finally{
+   clearInterval(timer);
+   if(src){src.onended=null;try{src.stop()}catch{}src.disconnect()}
+   if(rec?.state==='recording')rec.stop();
+   for(const stream of [capture,dest?.stream])stream?.getTracks().forEach(t=>t.stop());
+   LV.bgVid?.pause();
+   await ac.close().catch(()=>{});
   }
  }
-
+ async function exportVideo(){
+  if(!LV.buf||LV.rendering)return;
+  stopPlay(true);LV.rendering=true;LV.cancelReq=false;updatePlayUI();updateTimeUI(0);
+  const isV=LV.ratio==='9:16',W=isV?1080:1920,H=isV?1920:1080;
+  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+  const st=$l('#lvStat'),pb=$l('#lvProg'),cancelBtn=$l('#lvCancel');
+  const ratio=LV.ratio,background=LV.bgVid,time=background?.currentTime;
+  const fields=['buf','lrcRev','ratio','tpl','bgVid','bgImg','img','title','artist','instOnly','font','fsize','offset'];
+  const input=fields.map(k=>LV[k]);
+  const check=()=>{
+   if(LV.cancelReq)throw Error('cancel');
+   if(fields.some((key,i)=>LV[key]!==input[i]))
+    throw Error(lvText('작업이 변경됐어요. 다시 내보내 주세요.','The project changed. Please export again.'));
+  };
+  const progress=fraction=>{
+   const pct=Math.min(99,Math.floor(fraction*100));
+   if(pb)pb.style.width=pct+'%';
+   if(st)st.textContent=W+'×'+H+' '+lvText('렌더링 중… ','Rendering… ')+pct+'%';
+  };
+  if(cancelBtn)cancelBtn.hidden=false;
+  let wakeLock=null;
+  try{
+   progress(0);
+   if(document.fonts?.ready)await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))]);
+   if(navigator.wakeLock?.request){try{wakeLock=await navigator.wakeLock.request('screen')}catch{}}
+   const config=await videoConfig(W,H);
+   check();
+   const blob=config?await encodeTimeline(canvas,config,check,progress):await recordTimeline(canvas,check,progress);
+   check();if(!blob?.size)throw lvTimingError();
+   const ext=blob.type.includes('mp4')?'mp4':'webm';
+   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+   a.download=`${(LV.title||LV.name||'masterstudio_lyric').replace(/[^\w가-힣\- ]+/g,'_')}_${isV?'9x16':'16x9'}.${ext}`;
+   try{a.click()}finally{setTimeout(()=>URL.revokeObjectURL(a.href),15000)}
+   if(window.msHit)msHit('lyric_export',{format:ext,source:ratio});
+   if(pb)pb.style.width='100%';
+   if(st)st.textContent=lvText('저장 완료!','Saved!')+` (${W}×${H} ${ext.toUpperCase()}, ${(blob.size/1048576).toFixed(1)} MB)`;
+  }catch(e){
+   if(pb)pb.style.width='0%';
+   if(LV.cancelReq){if(st)st.textContent=lvText('렌더링을 취소했어요.','Rendering cancelled.')}
+   else{audioNotice('export',e);if(st)st.textContent=lvText('렌더링 실패 · ','Export failed · ')+(e?.message||e)}
+  }finally{
+   if(background&&background===LV.bgVid&&Number.isFinite(time)){
+    try{background.currentTime=time}catch{}
+   }
+   if(wakeLock)await wakeLock.release().catch(()=>{});
+   LV.rendering=false;LV.cancelReq=false;if(cancelBtn)cancelBtn.hidden=true;updatePlayUI();
+   LV.scrollIdx=0;renderFrame(curTime(),false);
+  }
+ }
  function bindLyric(){
   const pg=$l('#pgLyric');if(!pg||pg._bound)return;pg._bound=true;
   if($l('#lvTabs'))$l('#lvTabs').addEventListener('click',e=>{
@@ -44195,6 +44437,19 @@ albumTone:'Aligns each track’s tonal balance toward the album average so the r
 })();
 
 
+function studioRelease863(en){
+ return {id:'release-863',kind:'update',created:'2026-12-28T08:22:00Z',
+ title:en?'v8.6.3 · Lyric video and AAC timing':'v8.6.3 · 리릭비디오와 AAC 내보내기 개선',
+ body:en?`Lyric video
+On supported browsers, 1080p video frames follow the audio clock. Rendering may take longer with a video background. Keep the tab open. If real-time recording fails the timing check, close other heavy apps and try again.
+
+Audio export
+M4A and MP4 exports align AAC packets with the end of the track. Players can handle encoder delay differently. Use WAV or FLAC for sample-accurate editing.`:`리릭비디오
+지원되는 브라우저에서는 1080p 영상의 프레임을 음원 시간에 맞춰 만들어요. 동영상 배경에서는 시간이 더 걸릴 수 있어요. 저장이 끝날 때까지 탭을 열어 두세요. 실시간 녹화에서 길이 확인에 실패하면 다른 무거운 작업을 마친 후 다시 시도해 주세요.
+
+음원 내보내기
+M4A와 MP4 저장 시 AAC 데이터의 끝을 음원 길이에 맞춰요. 재생 환경에 따라 시작 지연 처리에 차이가 있을 수 있어요. 정밀 편집에는 WAV 또는 FLAC을 권장해요.`}
+}
 function studioRelease862(en){
  return {id:'release-862',kind:'update',created:'2026-12-28T07:02:00Z',
  title:en?'v8.6.2 · Web DAW recovery and export fixes':'v8.6.2 · 웹 DAW 작업 복구와 저장 안정화',
@@ -45152,7 +45407,7 @@ footer a:hover{color:var(--bd-gold-hi)}
    if(targetIndex>=0)listBox?.querySelector('details[open]')?.scrollIntoView({block:'start'})
    pending=null
   };
-  const release=studioRelease862(en),notice=studioNotice860(en)
+  const release=studioRelease863(en),notice=studioNotice860(en)
   const load=async()=>{
    if(!offset && window.BOARD_AI11 && (pending===release.id||pending===notice.id)){
     const target=pending
@@ -45161,11 +45416,11 @@ footer a:hover{color:var(--bd-gold-hi)}
    }
    const result=await api('list',{offset});
    if(!box.isConnected)return
-   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&row.id!==notice.id&&row.id!==release.id&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v8\.(?:[34]|6\.[02]|5(?:\.[123])?)(?:\s|$)/i.test(row.title)))
+   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&row.id!==notice.id&&row.id!==release.id&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v8\.(?:[34]|6\.[023]|5(?:\.[123])?)(?:\s|$)/i.test(row.title)))
    if(!offset){
     const current=q('#newsList details[open] strong')?.textContent
     if(current===notice.title||current===release.title)pending=current===notice.title?notice.id:release.id
-    allRows.unshift(release,notice,studioRelease860(en),studioRelease853(en),studioRelease852(en),studioRelease851(en),studioRelease85(en),studioRelease84(en),studioRelease83(en))
+    allRows.unshift(release,notice,studioRelease862(en),studioRelease860(en),studioRelease853(en),studioRelease852(en),studioRelease851(en),studioRelease85(en),studioRelease84(en),studioRelease83(en))
    }
    box.innerHTML=`<div class="comm-head" style="margin-bottom:10px"><input type="search" id="boardSearch" aria-label="${t('공개 공지 검색','Search public announcements')}" placeholder="${t('공개 공지·업데이트 검색 (로컬 필터)','Search public news (local filter)')}" value="${esc(query)}" style="flex:1;max-width:340px"></div><div id="newsList"></div>`;
    const sEl=q('#boardSearch');if(sEl)sEl.oninput=()=>{query=sEl.value;renderRows()};
@@ -45822,7 +46077,7 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
 
 
 ;(()=>{
- const key='ms.news.opened.v862',quiet='ms.news.until'
+ const key='ms.news.opened.v863',quiet='ms.news.until'
  const gOff='ms.guidePop.off',gUntil='ms.guidePop.until',gSeen='ms.guidePop.seen'
  const intro=()=>['','#intro'].includes(location.hash)&&!document.querySelector('#pgIntro').hidden
  async function start(){
@@ -45849,15 +46104,15 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   const newsHtml=`<div id="msNews" role="region" aria-labelledby="msNewsTitle">
    <header><small>MASTER STUDIO　 /　 NEWS</small><button type="button" aria-label="${t('공지 닫기','Close news')}" autofocus></button></header>
    <h2 id="msNewsTitle">${t('공지와 업데이트','News & updates')}</h2>
-   <section><small>v8.6.2　 /　 MASTER STUDIO DAW V24</small>
-    <h3>${t('작업을 이어가고 저장할 곡을 확인해요','Resume your work and check your exports')}</h3>
+   <section><small>v8.6.3　 /　 MASTER STUDIO DAW V24</small>
+    <h3>${t('영상과 소리의 끝을 맞췄어요','More precise audio and video timing')}</h3>
     <ul>
-     <li>${t('웹 DAW가 이 브라우저에 작업을 임시 저장해요. 마스터링에 다녀와도 원래 트랙으로 돌아갈 수 있어요.','The web DAW keeps a local recovery copy so you can return to your tracks after mastering.')}</li>
-     <li>${t('앨범 일부만 저장할 때 곡 수를 확인해요. 검수 리포트에는 저장한 곡만 반영해요.','Confirm partial albums before saving. The report covers only the tracks in your ZIP.')}</li>
-     <li>${t('퀵 마스터에서 저장을 마치면 바로 다른 형식으로 저장할 수 있어요.','Save another format as soon as Quick Master finishes exporting.')}</li>
+     <li>${t('지원되는 브라우저에서는 리릭비디오의 각 프레임을 음원 시간에 맞춰 만들어요.','On supported browsers, each lyric video frame follows the audio timeline.')}</li>
+     <li>${t('실시간 녹화 방식에서는 끝나는 시간이 크게 어긋나면 다시 시도하도록 알려드려요.','If a real-time recording ends too early or too late, you’ll be prompted to retry.')}</li>
+     <li>${t('M4A와 MP4로 저장할 때 AAC 끝에 남던 여분의 샘플을 줄였어요.','M4A and MP4 exports now reduce trailing AAC padding.')}</li>
     </ul>
    </section><nav></nav>
-   <a href="#board">${t('v8.6.2 업데이트 전체 보기','Read the v8.6.2 release notes')}　→</a>
+   <a href="#board">${t('v8.6.3 업데이트 전체 보기','Read the v8.6.3 release notes')}　→</a>
    <footer><label><input type="checkbox" id="msNewsQuiet">${t('오늘은 그만 보기','Hide for today')}</label><button type="button">♡　${t('후원하기','Support')}</button></footer>
   </div>`
 
@@ -45944,7 +46199,7 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   btn.hidden=!support||support.hidden
   btn.onclick=()=>{closeAll();support.click()}
   newsEl.querySelector('header button').onclick=()=>closeOne(newsEl)
-  newsEl.querySelector(':scope > a').onclick=()=>openPost('release-862')
+  newsEl.querySelector(':scope > a').onclick=()=>openPost('release-863')
 
   if(guideEl){
    guideEl.querySelector('.mwg-x').onclick=()=>closeOne(guideEl)

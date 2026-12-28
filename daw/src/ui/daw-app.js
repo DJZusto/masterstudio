@@ -99,12 +99,15 @@
   const $ = (id) => document.getElementById(id);
 
   function showToast(msg) {
-    const el = $('msToast');
+    displayNotice($('msToast'), msg, 2200);
+  }
+
+  function displayNotice(el, msg, duration) {
     if (!el) return;
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    if (duration) el._t = setTimeout(() => el.classList.remove('show'), duration);
   }
 
   function formatTime(sec) {
@@ -2803,6 +2806,7 @@
     refreshAllDiagnostics();
     renderTrackHeaders();updateGuideStrip();
     if(ui.mode==='console')window.MS_KX_CONSOLE?.render();
+    if (handoff) showHandoff();
   }
 
   function revealChannel(){
@@ -2878,6 +2882,55 @@
   }
 
   let bouncing=false;
+  let handoff=null;
+
+  function showHandoff() {
+    const en = ui.lang === 'en';
+    const button = $('btnGoMastering');
+    if (button) button.textContent = en ? 'Sending…' : '전송 중…';
+    const destination = handoff.target === 'quick'
+      ? (en ? 'Quick Master' : '퀵 마스터')
+      : (en ? 'Pro Mastering' : '프로 마스터링');
+    const msg = handoff.opening
+      ? (en ? 'Opening ' + destination + '…' : destination + ' 화면을 열고 있어요.')
+      : (en ? 'Preparing your mix for ' + destination + '…' : destination + '에 보낼 믹스를 만들고 있어요.');
+    displayNotice($('toast'), msg, 0);
+  }
+
+  function setHandoffBusy(busy) {
+    bouncing = busy;
+    for (const id of ['btnGoMastering', 'btnSendProMaster', 'btnSendQuickMaster']) {
+      const button = $(id);
+      if (button) button.disabled = busy;
+    }
+    $('btnGoMastering')?.setAttribute('aria-busy', String(busy));
+    const notice = $('toast');
+    if (busy) {
+      // Make the existing notice fully visible before synchronous mix work starts.
+      if (notice) notice.style.transition = 'none';
+      showHandoff();
+    } else {
+      handoff = null;
+      const button = $('btnGoMastering');
+      if (button) button.textContent = I18N[ui.lang].send_master;
+      if (notice) {
+        notice.classList.remove('show');
+        notice.style.removeProperty('transition');
+      }
+    }
+  }
+
+  function paintHandoff() {
+    if (document.hidden) return Promise.resolve();
+    return new Promise(resolve => {
+      const fallback = setTimeout(resolve, 120);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        clearTimeout(fallback);
+        resolve();
+      }));
+    });
+  }
+
   async function bounceFile(trackId,bus,name,bits=24,tailFrames=engine.includeBounceTail?engine.bounceTailFrames():0,opts={}) {
     if (bouncing || !engine.tracks.length) {
       showToast(ui.lang==='en' ? (bouncing?'Render already in progress.':'Add a track first.') : (bouncing?'이미 출력하고 있어요.':'먼저 트랙을 추가해 주세요.'));
@@ -3050,44 +3103,73 @@
       return new Promise((resolve, reject) => {
         try {
           const req = indexedDB.open('masterroom', 1);
+          let blocked = false;
+          req.onblocked = () => {
+            blocked = true;
+            reject(Error('Storage blocked'));
+          };
           req.onupgradeneeded = () => {
             if (!req.result.objectStoreNames.contains('kv')) req.result.createObjectStore('kv');
           };
           req.onsuccess = () => {
             const db = req.result;
-            const tx = db.transaction('kv', 'readwrite');
-            tx.objectStore('kv').put({ name, blob, at: Date.now() }, 'daw_handoff');
-            tx.oncomplete = () => {db.close();resolve(true)};
-            tx.onerror = tx.onabort = () => {db.close();reject(tx.error)};
+            try {
+              if (blocked) return;
+              const tx = db.transaction('kv', 'readwrite');
+              tx.oncomplete = () => resolve(true);
+              tx.onabort = () => reject(tx.error);
+              tx.objectStore('kv').put({ name, blob, at: Date.now() }, 'daw_handoff');
+            } catch (err) { reject(err); }
+            finally { db.close(); }
           };
           req.onerror = () => reject(req.error);
         } catch (e) { reject(e); }
       });
     }
+    window.addEventListener('pageshow', e => {
+      if (e.persisted && handoff?.opening) setHandoffBusy(false);
+    });
+    function handoffFailed() {
+      setHandoffBusy(false);
+      displayNotice($('toast'), ui.lang === 'en'
+        ? 'Transfer failed. Your session is still open. Please try again.'
+        : '전송하지 못했어요. 현재 작업은 열려 있어요. 다시 시도해 주세요.', 6000);
+    }
+    window.navigation?.addEventListener('navigateerror', () => {
+      if (handoff?.opening) handoffFailed();
+    });
     async function sendMixToMastering(targetHash) {
+      if (handoff) return;
       $('masterHandoffPopover')?.classList.remove('open');
       $('btnGoMastering')?.setAttribute('aria-expanded', 'false');
+      if (bouncing) {
+        displayNotice($('toast'), ui.lang==='en'?'Render already in progress.':'이미 출력하고 있어요.', 2200);
+        return;
+      }
       if (!engine.tracks.length) {
         location.href = '../#' + targetHash;
         return;
       }
-      if(bouncing){showToast(ui.lang==='en'?'Render already in progress.':'이미 출력하고 있어요.');return}
-      if(!window.KRONIX_PRO)bouncing=true;
-      showToast(ui.lang === 'en' ? 'Sending the current mix to mastering…' : '현재 DAW 믹스를 마스터링 콘솔로 전송 중...');
+      if (window.KRONIX_PRO) {
+        await bounceFile(null,null,'MASTER_STUDIO_DAW_Mix.wav',24);
+        return;
+      }
+      handoff = { target: targetHash, opening: false };
+      setHandoffBusy(true);
       try {
-        if (window.KRONIX_PRO) {
-          await bounceFile(null,null,'MASTER_STUDIO_DAW_Mix.wav',24);
-          return;
-        }
+        await paintHandoff();
         if(recovery&&!await recovery.save())throw Error('Recovery unavailable');
         const blob = await engine.exportWavBlob(null);
         if(recovery&&!await recovery.save(true))throw Error('Recovery unavailable');
         const baseName = (engine.tracks[0]?.name || 'MASTER_STUDIO_DAW_Mix').replace(/[^\w가-힣-]+/g, '_');
         await putMasteringHandoff(baseName + '_DAW_Mix.wav', blob);
+        handoff.opening = true;
+        showHandoff();
+        // Keep the lock until the new document takes over, including slow navigation.
         location.href = '../#' + targetHash;
       } catch (err) {
-        showToast(ui.lang === 'en' ? 'Transfer failed. Your current session is still open.' : '전송에 실패했어요. 현재 작업 화면을 유지해요.');
-      } finally { if(!window.KRONIX_PRO)bouncing=false; }
+        handoffFailed();
+      }
     }
     if ($('btnGoMastering') && $('masterHandoffPopover')) {
       $('btnGoMastering').onclick = (e) => {
