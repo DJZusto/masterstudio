@@ -16756,279 +16756,302 @@ body[data-pg="master"] .ms-daw-strip:not([hidden]){display:flex}
  <span slot="credits" id="introSupCredits"></span>
  <span slot="ver" class="i8-ver" translate="no">v8.6.4</span>
 </div>
-<template id="studioHomeContent"><style>:host{--gold:#f1cf98;--line:#d8e3f52b;--ivory:#f6f7fa;--dim:#bdc6d1;scroll-behavior:smooth;scroll-padding-top:78px}
-*{box-sizing:border-box}
-:host,h1,h2,h3,p,blockquote{margin:0}
-:host{font:500 16px/1.6 "SUIT Variable",sans-serif;background:#0d1117;color:var(--ivory);word-break:keep-all;letter-spacing:-.018em}
-button,a{color:inherit;font:inherit;cursor:pointer;letter-spacing:inherit;background:none;border:0;padding:0;text-decoration:none}
-a:hover,button:hover{color:var(--gold)}
-:focus-visible{outline:3px solid #d89436;outline-offset:3px}
-svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-img{max-width:100%;display:block}
-.wrap{width:min(87%,1520px);margin:auto}
-header{position:sticky;top:0;z-index:5;background:#0d1117f7;border-bottom:1px solid var(--line)}
-.bar,.end,nav,.cta,.outline,#lang,.actions,.modes button{display:flex;align-items:center}
-.bar{height:72px;gap:28px;justify-content:space-between}
-.brand img,footer img{width:98px}
-nav{gap:clamp(20px,2vw,38px);font-weight:650;font-size:15px}
-.end,.actions{gap:22px}
-#lang{font-size:14px;gap:7px;font-weight:750}
-#lang svg{width:17px}
-#burger{display:none}
-.cta,.outline{background:var(--gold);color:#1a1408;gap:20px;padding:0 19px;height:44px;border-radius:3px;font-weight:800;font-size:15px;justify-content:center}
-.cta:hover{background:#ffd395;color:#181510}
-i{font:normal 20px/1 Arial}
-.hero{position:relative;isolation:isolate;background:#0c1118;display:grid;align-items:center;min-height:clamp(530px,44.45vw,900px);padding:52px 0}
- .sessionPhoto{position:relative;overflow:hidden;pointer-events:none}
-.sessionPhoto img:first-child{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--focus-x) var(--focus-y)}
-.sessionDisplay{position:absolute;top:0;left:0;width:1000px;height:640px;max-width:none;transform-origin:0 0;visibility:hidden;opacity:.96;filter:contrast(.91) brightness(1.03)}
-.sessionDisplay[src$="daw-session.png"]{object-fit:cover;object-position:left center;background:#15171b;opacity:1;filter:contrast(.94) brightness(1.03)}
-.hero .sessionPhoto{position:absolute;inset:0;z-index:-1;--focus-x:73%;--focus-y:50%}
-.hero .sessionPhoto:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#080e17f7 0%,#0b111be6 19%,#101721b8 34%,#13192255 46%,transparent 57%)}
-.kicker,small{font:700 12px/1.5 "SUIT Variable",sans-serif;letter-spacing:.12em}
-.kicker{color:var(--gold);display:flex;gap:14px;align-items:center;letter-spacing:.17em}
-.kicker:before{content:"";height:1px;width:36px;background:currentColor}
-em{font-style:normal;opacity:.5}
-h1,h2{font-weight:780;line-height:1.14;letter-spacing:-.046em;text-wrap:balance}
-h1{font-size:clamp(50px,4.95vw,96px);margin:22px 0 24px;line-height:1.17;color:#fff}
-strong{font-weight:inherit;color:var(--gold)}
-p{font-size:clamp(17px,1.24vw,21px);line-height:1.67;max-width:31em;color:var(--dim);text-wrap:pretty}
-.hero p{max-width:min(40vw,24em);color:#e2e7ec}
-.actions{margin-top:34px;gap:12px}
-.actions a{height:54px;padding-inline:24px;font-size:17px}
-.outline{background:#0c111847;border:1px solid #ffffff91;color:white}
-.outline:hover{border-color:var(--gold)}
-#workflow{background:#f6f7f9;color:#121925;--line:#192f461f}
-.modes{border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr)}
-.modes button{padding:24px 9%;gap:18px;color:#546173;position:relative;text-align:left}
-.modes button:first-child{padding-left:0}
-.modes button:last-child{padding-right:0}
-.modes button+button:before{content:"";position:absolute;left:0;width:1px;height:42%;background:var(--line)}
-.modes button[aria-pressed=true]:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:#152333}
-.modes svg{width:36px;color:currentColor}
-.modes b{display:block;font-size:clamp(19px,1.46vw,26px);line-height:1.4;margin-top:3px}
-.modes small{color:#596576;font-size:11px}
-.modes i{margin-left:auto;opacity:.6}
-.modes button:first-child i{margin-right:9%}
-.modes button:hover,.modes [aria-pressed=true]{color:#0c1625}
-.modes [aria-pressed=true] svg,.modes [aria-pressed=true] i{color:#976022;opacity:1}
-.light{background:#eff2f5;color:#101823;--line:#18181733;--dim:#465260}
-.light .kicker,.light .textlink{color:#87511a}
-.light a:hover{color:#573410}
-.split{display:grid;grid-template-columns: .84fr 1.16fr;gap:7%;align-items:center}
-.split{padding-block:clamp(76px,7.5vw,136px)}
-h2{font-size:clamp(36px,3.25vw,64px);margin:23px 0;line-height:1.22}
-h3{font-size:clamp(22px,1.9vw,32px);line-height:1.3;letter-spacing:-.035em;margin-bottom:10px}
-.textlink{display:inline-block;color:var(--gold);font-weight:800;font-size:17px;margin-top:26px;padding-bottom:3px;border-bottom:1px solid}
-#introZoom{position:relative;cursor:zoom-in}
-#introZoom span,dialog button{position:absolute;right:12px;top:12px;border:1px solid #ffffff55;background:#111d;color:white;font:24px/42px "SUIT Variable";width:44px;border-radius:50%}
-#screen{width:100%;max-height:520px;object-fit:contain;box-shadow:0 18px 38px #25190826}
-dialog{border:0;padding:0;max-width:95vw;background:#090909}
-dialog img{max-height:90vh;object-fit:contain}
-dialog::backdrop{background:#050504e8}
-#gear{background:linear-gradient(155deg,#17202b,#0e131b 34%,#111820 68%,#101215);padding-top:clamp(58px,7vw,124px)}
-#gear>.wrap{display:grid;grid-template-columns:1fr auto;align-items:end;gap:16px;padding-bottom:clamp(30px,3vw,50px)}
-#gear .kicker{grid-column:1/-1}
-.gearIndex{display:flex;flex-wrap:wrap;gap:6px 22px}
-.gearIndex button{color:var(--dim);font-weight:650;font-size:15px;min-height:44px}
-.gearIndex button:hover{color:var(--gold)}
-.chapter{scroll-margin-top:76px}
-@media(max-width:1150px){#gear>.wrap{grid-template-columns:1fr}}
-@media(max-width:640px){.gearIndex{gap:0 10px;justify-content:space-between}.gearIndex button{font-size:13px}.chapter{scroll-margin-top:65px}}
-#gear h2{font-size:clamp(36px,4.2vw,76px);margin:0}
-.chapter{padding-bottom:clamp(56px,6.5vw,118px)}
-.chapterHead{display:flex;align-items:flex-end;justify-content:space-between;gap:26px;border-top:1px solid var(--line);padding:32px 0 28px}
-.chapterHead small{color:var(--gold)}
-.chapterHead h3{margin:9px 0 0;font-size:clamp(28px,2.5vw,46px);letter-spacing:-.045em}
-.instruments{display:flex;gap:clamp(18px,2vw,38px)}
-.instruments button{position:relative;min-height:46px;color:#b7c2ce;font-size:clamp(16px,1.2vw,21px);font-weight:700}
-.instruments button[aria-pressed=true],.instruments button:hover{color:var(--gold)}
-.instruments button[aria-pressed=true]:after{content:"";position:absolute;background:currentColor;inset:auto 0 0;height:2px}
-.pair:not([hidden]){display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:5.5%;align-items:center}
-.musician{aspect-ratio:4/3;width:100%;--focus-x:50%;--focus-y:50%}
-.chapter:nth-child(even) .pair{grid-template-columns:minmax(0,1fr) minmax(0,1.14fr)}
-.chapter:nth-child(even) .musician{grid-column:2;grid-row:1}
-.unitInfo h4{font-size:clamp(24px,2.1vw,38px);margin:0;line-height:1.2;letter-spacing:-.02em}
-.unitInfo p{font-size:clamp(16px,1.15vw,20px);line-height:1.55;margin:10px 0 22px;max-width:34em}
-.inspect{position:relative;display:block;width:100%;cursor:zoom-in;background:#0d1117;box-shadow:0 14px 36px #0004;outline:1px solid #ffffff1c;border-radius:3px;overflow:hidden}
-.inspect:focus-visible{outline:3px solid var(--gold)}
-.product{width:100%;height:auto}
-.inspect span{position:absolute;right:12px;bottom:12px;border-radius:50%;background:#0d1117ee;color:#fff;border:1px solid #fff6;font:22px/42px "SUIT Variable";width:44px}
-.inspect:hover span{color:#171411;background:var(--gold)}
-.unitInfo .textlink{margin-top:20px;font-size:16px}
-@media(prefers-reduced-motion:no-preference){
- .pair:not([hidden]){animation:enterStudio .32s ease-out}
- @keyframes enterStudio{from{opacity:.45;translate:0 5px}to{opacity:1;translate:0}}
-}
-@media(max-width:1050px){
- .chapterHead{align-items:flex-start;flex-direction:column;gap:14px;padding:28px 0 22px}
- .pair:not([hidden]),.chapter:nth-child(even) .pair{grid-template-columns:1fr 1fr;gap:4%}
- .unitInfo p{margin:8px 0 14px}
-}
-@media(max-width:760px){
- .chapterHead{gap:12px;padding:24px 0 18px}
- .instruments{width:100%;gap:clamp(12px,4vw,24px);flex-wrap:wrap;row-gap:0}
- .instruments button{font-size:clamp(14px,3.65vw,17px)}
- .pair:not([hidden]),.chapter:nth-child(even) .pair{grid-template-columns:1fr;gap:22px}
- .chapter:nth-child(even) .musician{grid-column:auto;grid-row:auto}
- .unitInfo p{margin:8px 0 18px}
- .unitInfo .textlink{margin-top:16px}
-}
-
-.platforms h3:nth-of-type(2){margin-top:28px;padding-top:28px;border-top:1px solid var(--line)}
-.platforms small{letter-spacing:0;color:#87511a;font-size:14px;margin-left:6px}
-#versions .split,#faq{align-items:start}
-@media(min-width:1051px){
- #versions .split{grid-template-columns:.82fr 1.7fr;gap:5%}
- .platforms{display:grid;grid-template-columns:1fr 1fr;column-gap:10%;align-items:start}
- .platforms h3:nth-of-type(2){grid-row:1;grid-column:2;margin:0 0 10px;padding:0;border:0}
- .platforms .textlink{grid-column:2;justify-self:start}
- #faq{grid-template-columns:.82fr 1.7fr;gap:5%}
-}
-
-details{border-top:1px solid var(--line)}
-summary{list-style:none;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:720;font-size:19px;gap:15px;padding:19px 0}
+<template id="studioHomeContent"><style>*{box-sizing:border-box}
+:host{--ink:#090909;--paper:#f6f6f4;--fire:#ff520c;--in:clamp(18px,2.1vw,48px);--cap:min(15vw,26svh);--head:calc(var(--cap) + 2.85vw);--base:max(6svh,26px)}
+:host{display:block;margin:0;background:var(--paper);color:var(--ink);font:650 16px/1.42 "SUIT Variable",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.03em}
+a,button{color:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation}
+button{font:inherit;letter-spacing:inherit;border:0;padding:0;background:none}
+a:hover,button:hover,summary:hover{color:#b43400}
+:focus-visible{outline:3px solid #e54c00;outline-offset:4px}
+img{display:block;max-width:100%}p,h1,h2,h3,figure{margin:0}
+.defs{position:absolute;width:0;height:0}
+.cover{height:220svh}.stage{height:100svh;position:sticky;top:0;overflow:hidden;isolation:isolate}
+h1{position:absolute;top:1.12vw;left:1.1vw;right:1.1vw;display:flex;justify-content:space-between;align-items:start;height:var(--cap);z-index:2;pointer-events:none;color:#040404}
+h1 svg{width:47.9vw;height:100%;fill-rule:evenodd;fill:currentColor}
+h1 svg:last-child{width:42.9vw}
+.disc{position:absolute;top:0;left:48.45vw;width:4.7vw;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,currentColor 5%,var(--fire) 6% 30%,currentColor 31%)}
+.photo{position:absolute;top:var(--head);left:50%;translate:-50% 0;width:min(32vw,calc((100svh - var(--head) - var(--base)) * .8));aspect-ratio:4/5;will-change:transform;transform-origin:50% 50%}
+.photo img{width:100%;height:100%;object-fit:cover}
+.stage:after{content:'';position:absolute;inset:0;background:linear-gradient(#0009,transparent 48%,#0008);pointer-events:none;opacity:var(--shade,0)}
+.margins{position:absolute;top:var(--head);bottom:var(--base);left:var(--in);right:var(--in);pointer-events:none}
+.margins>*{position:absolute;pointer-events:auto}
+.credit{top:0;left:0}
+.micro,.after,.indexLink{font-weight:850;font-size:clamp(13px,1vw,20px);line-height:1.05;letter-spacing:-.025em}
+.credit:before{content:'';display:inline-block;width:.76em;height:.76em;border-radius:50%;background:var(--fire);margin-right:.42em}
+.lang{right:0;top:-14px;min-height:44px;min-width:44px;text-align:right;text-decoration:underline;text-underline-offset:.24em}
+.mission{top:49%;left:0;transform:translateY(-50%)}
+.mission p{font-size:clamp(23px,2.18vw,58px);font-weight:820;letter-spacing:-.065em;line-height:1.1;margin-bottom:clamp(20px,2.3vw,55px)}
+.open{display:inline-flex;justify-content:space-between;align-items:center;gap:1.7em;line-height:1;min-height:44px;padding:.4em 0;border-bottom:2px solid;font-size:clamp(18px,1.36vw,28px);font-weight:850;letter-spacing:-.04em}
+.open svg,.indexLink svg{height:1.3em;width:1.3em;transform:rotate(-45deg);color:var(--fire);transition:translate .2s}
+.open:hover svg{translate:3px -3px}
+.small{right:0;bottom:0;text-align:right}
+.indexLink{bottom:-12px;left:0;min-height:44px;display:flex;align-items:center;gap:12px}
+.indexLink svg{transform:rotate(90deg);color:inherit}
+.after{position:absolute;z-index:2;left:var(--in);bottom:var(--base);color:white;opacity:0;padding:14px 0}
+.after:hover{color:#f2bd71}
+.hamb{position:fixed;right:0;top:50%;transform:translateY(-50%);display:grid;align-content:center;justify-content:center;gap:5px;width:clamp(52px,4.1vw,80px);aspect-ratio:1;border:1px solid #0004;border-right:none;background:var(--paper);z-index:4}
+.hamb i{width:clamp(25px,2vw,38px);height:2px;background:currentColor}
+.kicker,.caption,.support,footer,summary{display:flex;align-items:center;justify-content:space-between;gap:1em}
+.shot{display:block;position:relative;width:100%;cursor:zoom-in;background:#151515}
+.shot img{width:100%;aspect-ratio:16/10;object-fit:contain}
+.shot span{position:absolute;right:0;bottom:0;background:var(--paper);font-size:28px;line-height:44px;width:44px}
+.caption,figcaption{font-size:14px;margin-top:14px}
+details{border-top:1px solid #aaa;padding:1.7em 0;margin-right:4vw}
+summary{list-style:none;cursor:pointer;font-size:clamp(20px,2.15vw,52px);font-weight:780;letter-spacing:-.05em}
 summary::-webkit-details-marker{display:none}
-summary:after{content:"+";color:var(--gold);font-size:24px}
-details[open] summary:after{content:"−"}
-details p{padding-bottom:22px}
-footer{border-top:1px solid var(--line)}
-footer .bar{height:120px;font-size:14px;color:var(--dim)}
-footer small{margin-right:auto}
-@media(max-width:1050px){
-nav{display:none;position:absolute;top:100%;left:0;width:100%;padding:12px 7%;background:#101722;border-bottom:1px solid var(--line)}
-nav.show{display:grid;gap:0}
-nav a{padding:12px 0}
-#burger{display:grid;width:26px;height:44px;place-items:center}
-.hero .sessionPhoto{--focus-x:70%}
-.hero p{max-width:39vw}
-.modes button{padding:26px 6%;gap:12px}
-.modes svg{width:30px}
-.modes i{display:none}
-.split{gap:4%}
+summary:after{content:'+'}details[open] summary:after{content:'−'}
+.support{margin-top:6vw;margin-right:4vw;flex-wrap:wrap}.support a{text-decoration:underline;text-underline-offset:5px}
+footer{flex-wrap:wrap;font-size:15px;padding-top:5vw;padding-bottom:5vw}footer img{width:145px}footer nav{display:flex;gap:20px;flex-wrap:wrap}
+dialog{background:var(--paper);padding:var(--in);color:inherit;border:0}dialog::backdrop{background:#0009}
+#menu{margin:0 0 0 auto;max-height:100dvh;height:100dvh;width:min(540px,100%);max-width:100%;overflow:auto}
+.close{width:46px;height:46px;font-size:38px;line-height:1;background:var(--paper)}
+#menu .lang{text-align:left}#menu nav{margin:6vh 0}
+#menu nav a{display:block;font-size:clamp(30px,6vw,61px);font-weight:900;letter-spacing:-.07em;line-height:1.18}
+.links a{display:flex;justify-content:space-between;border-top:1px solid #bbb;padding:13px 0}.links a:after{content:'↗'}
+#homeZoom{padding:0;background:#111;max-width:96vw;max-height:96dvh}
+#homeZoom img{max-height:94dvh;object-fit:contain}#homeZoom .close{position:absolute;right:0;top:0}
+@media(max-aspect-ratio:1/1) and (min-width:701px){
+:host{--cap:19vw;--head:27vw}.photo{width:min(54vw,calc((70svh - var(--head)) * .8))}.mission{top:auto;bottom:0;transform:none;display:flex;align-items:end;justify-content:space-between;width:100%}
+.small{bottom:auto;top:57%;font-size:12px}.indexLink{bottom:24%}
 }
-@media(max-width:850px){
-.split{grid-template-columns:1fr;gap:34px}
-p{max-width:100%}
- .hero .sessionPhoto{--focus-x:74%}
-.hero .sessionPhoto:after{background:linear-gradient(90deg,#0c0906ee,#0b0706aa 45%,transparent 72%)}
-.modes small{font-size:10px}
-.modes b{font-size:18px}
-.modes svg{width:25px}
-footer .bar{gap:15px}
+@media(max-width:900px){footer{padding-block:40px}footer nav{width:100%}details{padding:20px 0}}
+@media(max-width:700px) and (orientation:portrait), (max-aspect-ratio:3/4) and (max-height:950px){
+:host{--cap:min(24vw,12svh);--head:calc(var(--cap) * 2 + 7.4vw);--base:3.7svh;--in:4vw}
+h1{transform-origin:top left;transform:scale(var(--size,1));top:2.6vw;left:2.4vw;right:2.4vw;height:auto;display:block}
+h1 svg,h1 svg:last-child{display:block;height:var(--cap);width:81vw}
+h1 svg:last-child{width:73vw;margin-top:1.15vw}
+.disc{left:82.6vw;width:10vw}
+.photo{width:min(74vw,calc(100vw - 92px),calc((100svh - var(--head) - 16svh - 44px) * .8))}
+.credit,.lang{font-size:11px}.credit{font-size:min(2.8vw,12px);top:-9.2vw;right:0;left:auto}.lang{top:-5vw;right:-4vw;padding-right:4vw}
+.small{display:none}.mission{top:auto;bottom:0;transform:none;display:flex;align-items:end;justify-content:space-between;width:100%}
+.mission p{font-size:clamp(19px,min(6vw,3.1svh),31px);margin:0}.open{font-size:17px;gap:.75em}
+.indexLink{top:auto;bottom:calc(3.1svh * 3.4 + 1svh);font-size:12px;gap:.5em}
+.hamb{width:44px;gap:4px}.hamb i{width:22px}
+.kicker{font-size:11px}
 }
-@media(min-width:641px) and (max-width:960px){
- .hero{display:flex;flex-direction:column-reverse;padding:0;min-height:0}
- .hero .wrap{display:grid;grid-template-columns:1fr 1fr;gap:14px 5%;padding:38px 0 26px;align-items:center}
- .hero .kicker{grid-column:1/-1}
- .hero h1{grid-row:2/4;font-size:5.05vw;margin:0}
- .hero p{font-size:16px;align-self:end;max-width:100%}
- .hero .actions{align-self:start;margin:0;gap:8px;flex-wrap:wrap}
- .hero .actions a{padding-inline:12px;font-size:14px;height:42px;gap:9px}
- .hero .sessionPhoto{position:relative;width:100%;aspect-ratio:2.25;z-index:0}
- .hero .sessionPhoto:after{background:linear-gradient(#0c111866,transparent 18%)}
+@media(orientation:landscape) and (max-height:540px){
+:host{--base:20px;--cap:21svh}.mission p{font-size:clamp(15px,4.7svh,23px);margin:0}.open{font-size:16px;min-height:38px}.small,.credit,.lang,.indexLink{font-size:11px}
 }
-@media(max-width:640px){
-:host{scroll-padding-top:64px}
-.bar{height:64px;gap:10px}
-.wrap{width:89%}
-.brand img,footer img{width:80px}
-.end{gap:14px}
-#lang svg{display:none}
-#lang{min-height:44px}
-.cta{gap:8px;font-size:13px;height:38px;padding:0 12px}
-i{font-size:16px}
-.hero{display:block;padding:38px 0 clamp(269px,74vw,396px);min-height:0}
- .hero .sessionPhoto{top:auto;height:clamp(265px,73vw,385px);--focus-x:88%}
-.hero .sessionPhoto:after{background:linear-gradient(#0c1118,transparent 22%)}
-.kicker{font-size:10px;gap:10px}
-h1{font-size:clamp(35px,10.9vw,57px);margin:20px 0}
-p,.hero p{font-size:16px;max-width:100%}
-.actions{margin-top:23px;gap:8px}
-.actions a{font-size:14px;gap:8px;padding:0 11px;height:46px}
-.modes button,.modes button:first-child,.modes button:last-child{display:block;padding:17px 0;text-align:center}
-.modes svg{margin:auto;display:block;width:24px}
-.modes small{display:none}
-.modes b{font-size:14px;margin-top:8px}
-.split{padding-block:56px}
-h2{font-size:32px;margin:16px 0}
-summary{font-size:17px}
-footer .bar{flex-wrap:wrap;height:auto;padding:32px 0;font-size:13px;justify-content:start}
-footer small{display:none}
-footer a:first-child{width:100%;margin-bottom:5px}
-}
-@media(prefers-reduced-motion:reduce){:host{scroll-behavior:auto}}
-dialog{margin:auto}
-.pan{overflow:auto;max-width:95vw;max-height:90vh}
-dialog button{z-index:1}
-@media(max-width:850px){.pan img{width:auto;max-width:200vw;max-height:78vh}}
+@media(prefers-reduced-motion:reduce){.cover{height:auto}.stage{position:relative}.open svg{transition:none}}
 
-:host{display:block;text-align:left;color-scheme:dark}
-section[id]{scroll-margin-top:76px}
-#screen{height:auto}
-#workflow .split{grid-template-columns:1fr;gap:clamp(34px,3.2vw,60px);padding-block:clamp(56px,5.5vw,100px)}
-#story{display:grid;grid-template-columns:1fr 1fr;column-gap:6%;align-items:start}
-#story .kicker{grid-column:1/-1;margin-bottom:22px}
-#story h2{grid-area:2/1/4/2;margin:0;font-size:clamp(46px,4.1vw,74px)}
-#story p{word-break:keep-all;grid-area:2/2;max-width:33em}
-#story .textlink{justify-self:start;grid-area:3/2}
-#workflow #introZoom{width:100%;margin:auto}
-#mixPasses:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5%;margin:0;padding:0;list-style:none}
-#mixPasses li{border-top:1px solid #9faab5;padding-top:20px}
-#mixPasses small{display:block;color:#80501e;font-size:12px;letter-spacing:.1em;font-weight:800}
-#mixPasses strong{display:block;color:#121925;font-weight:750;font-size:clamp(19px,1.55vw,26px);letter-spacing:-.035em;margin:10px 0 7px}
-#mixPasses p{font-size:clamp(15px,1.1vw,18px);line-height:1.65;color:#394858;word-break:keep-all}
-@media(max-width:740px){#mixPasses:not([hidden]){grid-template-columns:1fr;gap:22px}#mixPasses li{padding-top:15px}}
-@media(min-width:851px) and (max-width:1100px){#story:has(+ #introZoom + #mixPasses:not([hidden])) h2{font-size:4vw}}
-#workflow #screen{max-height:none}
-#workflow .light{background:linear-gradient(180deg,#f6f7f9,#dee4ea)}
-#introZoom{border-radius:4px;overflow:hidden;box-shadow:0 24px 60px #14284036}
-#screen{transition:transform .65s cubic-bezier(.2,.6,.3,1)}
-#introZoom:hover span{color:#101721;background:var(--gold)}
-.supporters,.extras{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
-.supporters{border-top:1px solid var(--line);padding:54px 0;justify-content:space-between}
-.supporters h3{margin:12px 0 0;font-size:clamp(20px,2vw,32px)}
-.extras{color:var(--gold);font-weight:700;margin:16px 0}
-::slotted(button),::slotted(a){cursor:pointer;color:var(--gold);font:inherit;border:none;background:none;padding:0}
-@media(max-width:850px){#workflow .split{grid-template-columns:1fr;gap:36px}footer .bar{flex-wrap:wrap;height:auto;padding:32px 0;gap:18px}}
-@media(prefers-reduced-motion:reduce){*{transition:none}}
+:host(.below) .hamb{top:8px;transform:none}
 
-@media(max-width:850px){
- #story{display:block}
- #story h2{font-size:clamp(35px,7vw,54px);margin-bottom:18px}
- #story .textlink{font-size:15px}
- #workflow #introZoom{width:100%}
+@media(max-width:360px){.credit:before{display:none}.lang{top:-4.5vw}.mission p{font-size:18px}}
+@media(min-width:701px) and (max-aspect-ratio:1/1) and (min-height:951px){.indexLink{bottom:19%}}
+.small,.menuLogo{width:clamp(92px,9.3vw,220px);filter:brightness(0)}
+.menuLogo{margin-right:auto}
+.folio{padding:var(--in);padding-bottom:8vw}
+.mast,.ed,#view,.selector,.pick,.cycle,.sideline{display:flex;align-items:center;justify-content:space-between}
+.mast,.sideline{padding-right:max(54px,4vw)}
+.mast{align-items:flex-start}
+h2 svg{display:block;width:100%;height:100%;fill:currentColor;fill-rule:evenodd}
+.mast h2{width:48vw;height:10vw}
+.ed{gap:4vw}
+#view{font-size:clamp(14px,1.15vw,22px);font-weight:800;gap:.75em;height:44px}
+#view[aria-pressed=false] span:nth-child(2),#view[aria-pressed=true] span:first-child{display:none}
+#view i{width:16px;height:16px;background:conic-gradient(currentColor 0 0) 0 0/7px 7px space}
+#view[aria-pressed=true] i{background:repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 5px)}
+.shelf{--size:26vw;--run:9.25vw;position:relative;height:calc(var(--size) + 11vw);margin:2.5vw auto 1vw;touch-action:pan-y}
+.sleeve{position:absolute;left:calc(50% - var(--size)/2 + (var(--j) - 3.5) * var(--run) * (1 - var(--fold,0)*.66));top:calc((7 - var(--j))*1.42vw);width:var(--size);z-index:var(--layer);perspective:80vw;text-align:left}
+.art{display:block;background-size:202% 202%;aspect-ratio:1}
+.b{background-image:url(./intro/studio/edition/b.webp)}
+.q0{background-position:0 0}.q1{background-position:100% 0}.q2{background-position:0 100%}.q3{background-position:100% 100%}
+.sleeveArt{position:relative;transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .35s,translate .32s;isolation:isolate}
+.shelf:not(.all) .sleeveArt{transform:rotateY(calc(var(--d)*-27deg)) rotateZ(3deg) scale(.97);box-shadow:-2px 2px 0 #333,0 1vw 2vw #1112;filter:brightness(.95)}
+.shelf:not(.all) .sleeve[aria-pressed=true] .sleeveArt{transform:rotateZ(-4deg);filter:none}
+.shelf:not(.all) .sleeve:hover .sleeveArt{translate:0 -1vw}
+.shelf:not(.all) strong{display:none}
+.sleeveArt i{position:absolute;left:4%;top:4%;font:800 clamp(10px,1vw,22px)/1 "SUIT Variable",sans-serif;font-style:normal;background:var(--paper);padding:.3em .52em;letter-spacing:-.04em;color:var(--ink)}
+.sleeve[aria-pressed=true] i{background:var(--fire)}
+.sleeveArt em{background:url(./intro/v8/logo.svg) center/contain no-repeat;width:27%;height:13%;position:absolute;bottom:4%;left:5%;filter:drop-shadow(0 1px 3px #0004)}
+.shelf.all{display:grid;grid-template-columns:repeat(4,1fr);gap:2vw .85vw;height:auto;margin:4vw 0;touch-action:auto}
+.all .sleeve{width:auto;position:static;overflow:hidden;align-self:start}
+.all .sleeve:nth-child(even){margin-top:3vw}
+.all .sleeve strong{display:flex;align-items:center;justify-content:space-between;position:relative;padding:12px 0;font-weight:800;font-size:clamp(15px,1.6vw,30px);background:var(--paper);border-bottom:1px solid #0004}
+.all .sleeve strong:after{content:'↘'}
+.all .sleeve:hover .art{transform:scale(1.04)}
+.selector{border-bottom:1px solid;margin:0 auto;padding:0 0 .65vw;scroll-margin-top:60px}
+.pick,.cycle{gap:1vw}
+.count{font:600 clamp(12px,1vw,20px) monospace;letter-spacing:-.04em}
+.pick strong{font-size:clamp(24px,2.7vw,55px);font-weight:850;letter-spacing:-.06em}
+.cycle button{display:grid;place-items:center;width:clamp(44px,4vw,75px);aspect-ratio:1}
+.cycle svg{width:78%}.cycle button:first-child{transform:rotate(180deg)}
+.panel{display:grid;grid-template-columns:32% 64%;justify-content:space-between;align-items:start;margin-top:3vw}
+.info b:before{content:'';display:inline-block;width:.7em;aspect-ratio:1;background:var(--fire);border-radius:50%;margin-right:8px}
+.info h3{font-size:clamp(38px,4.45vw,120px);font-weight:900;letter-spacing:-.075em;line-height:.98;margin:2.5vw 0 2vw}
+.info p,details p,.direction p,.sequence p{font-size:clamp(16px,1.27vw,26px);font-weight:580;line-height:1.52;letter-spacing:-.035em;max-width:34em}
+.info .open{margin-top:3vw}.shot{background:#111}.shot img{aspect-ratio:1.7}.caption{margin-top:10px;font-size:13px}
+#session,footer{background:var(--ink);color:var(--paper)}
+#session{padding-bottom:4vw}
+#session a:hover,#session button:hover,footer a:hover{color:#f2bd71}
+.essay{display:grid;grid-template-columns:34% 62%;justify-content:space-between;margin-top:6vw}
+.direction h2{width:100%;height:9vw}
+.direction h3{font-weight:800;font-size:clamp(23px,2.2vw,48px);line-height:1.17;letter-spacing:-.055em;margin:4vw 0 1vw}
+.direction p,.sequence p{max-width:23em;color:#ddd}
+.evidence{font-size:clamp(15px,1.18vw,24px);padding:14px 0;margin:1vw 0;color:var(--paper)}
+.sequence{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:1vw}
+.sequence li{transform:translateY(calc(var(--drift,0)*5vw))}
+.sequence li:nth-child(2){margin-top:8vw;transform:translateY(calc(var(--drift,0)*-6vw))}
+.sequence li:last-child{margin-top:3vw}
+.sequence li>div{padding-bottom:.7vw;background:var(--paper);color:var(--ink);overflow:hidden}
+.sequence li:last-child>div{background:var(--fire)}
+.sequence li span{display:block;padding:.8vw 1vw 1.8vw;font-size:clamp(12px,1.06vw,22px);font-weight:900;letter-spacing:-.03em}
+.sequence svg{display:block;width:100%;height:22vw;fill:currentColor}
+.sequence h4{font-size:clamp(23px,2.3vw,56px);letter-spacing:-.06em;margin:1vw 0 .5vw}
+.sequence p{font-size:clamp(15px,1.13vw,25px);padding-right:.7vw}
+.split{display:grid;grid-template-columns:47% 48%;justify-content:space-between;margin-top:7vw}
+.still{position:relative;align-self:start;padding-bottom:6vw}
+.still .q2{width:37%;position:absolute;bottom:0;left:0;z-index:1;border:5px solid var(--paper)}
+.still .q3{width:80%;margin-left:auto}
+.qa h2{width:29vw;height:13vw;margin-bottom:4vw}
+details{margin:0;padding:1.6vw 0}summary{font-size:clamp(20px,1.72vw,38px)}details p{padding:1.5em 1em .3em 0}
+.jacket{background:url(./intro/studio/edition/jacket.webp) center/cover no-repeat;position:relative;aspect-ratio:1672/941;isolation:isolate;color:var(--paper)}
+.jacket img{position:absolute;top:52%;width:38%;left:31%;opacity:.92;mix-blend-mode:screen}
+.by{position:absolute;left:0;width:100%;top:81%;text-align:center;font-size:clamp(10px,1.1vw,27px);letter-spacing:.08em}
+.closingNotes{position:absolute;inset:var(--in) max(74px,6vw) auto var(--in);display:flex;align-items:flex-start;justify-content:space-between;color:var(--ink)}
+.tail{position:absolute;bottom:var(--in);right:var(--in)}
+.tail a:hover{color:#f2bd71}
+.support{margin:0;padding:4vw var(--in);font-size:clamp(17px,1.6vw,42px);letter-spacing:-.04em}
+footer{padding:var(--in);gap:32px}
+@media(min-width:901px) and (max-aspect-ratio:1/1){.small{width:12vw}}
+@media(max-width:900px){
+ .mast{padding:0;display:block}.mast h2{width:74vw;height:16vw}
+ .ed{margin-top:12px}.folio{padding-block:32px 64px}
+ .shelf.all{grid-template-columns:repeat(2,1fr);gap:12px}
+ .panel,.essay,.split{grid-template-columns:1fr;gap:32px;margin-top:36px}
+ .info h3{margin:18px 0;font-size:clamp(32px,8vw,55px)}
+ .direction h2{width:70vw;height:17vw}
+ .sequence{gap:1.8vw}.sequence svg{height:37vw}.sequence li span{padding:1.8vw 1.5vw 4vw}
+ .sequence h4{margin:14px 0 6px}.sequence p{font-size:14px}
+ #session{padding-bottom:48px}#session .open{margin-top:32px}
+ .still{width:80%;margin:auto}.qa h2{width:50vw;height:22vw;margin-bottom:26px}details{padding:20px 0}
+ footer{padding-block:36px}.support{padding-block:38px}
+ .small{width:12vw}
 }
-::slotted(#msPatronBanner){isolation:isolate}
-slot[name=notice]{display:block;position:relative;z-index:1}
+@media(max-width:700px){
+ .shelf:not(.all){--size:53vw;--run:5vw;height:84vw;margin:8vw auto 5vw}
+ .shelf:not(.all) .sleeve{top:calc((7 - var(--j))*4vw)}
+ .shelf:not(.all) .sleeveArt{transform:rotateY(calc(var(--d)*-17deg)) rotateZ(2deg) scale(.94)}
+ .shelf:not(.all) .sleeve[aria-pressed=true] .sleeveArt{transform:rotateZ(-3deg)}
+ .pick{gap:10px}.pick strong{font-size:clamp(18px,5.4vw,30px)}.selector{padding:6px 0}
+ .sideline{font-size:11px;padding-right:42px}.evidence{margin-top:10px}
+ .jacket{aspect-ratio:1/1.2}.jacket img{width:66%;left:17%;top:53%}.by{top:78%}.closingNotes{display:none}
+ .tail{right:0;width:100%;text-align:center;bottom:3%}
+ .small{display:block;top:calc(-1 * var(--cap) - 2vw);right:0;bottom:auto;width:17vw}
+ .credit{display:none}.mission .open{white-space:nowrap}
+ .still{width:100%}.sequence p{font-size:clamp(13px,3.5vw,16px)}
+ .sequence li span{font-size:clamp(10px,2.7vw,16px)}
+}
+@media(orientation:landscape) and (max-width:700px){.small{top:auto;bottom:0;width:14vw}.credit{display:block}}
+@media(prefers-reduced-motion:reduce){.sleeveArt{transition:none}}
+
+[hidden]{display:none}
+.info .open{margin-top:1.4em}
+#menu nav{margin:3vh 0}#menu nav a{font-size:clamp(25px,5vw,48px)}
+.links a{padding:11px 0}
+#workflowGuide{margin-top:4vw}
+#workflow .modes{display:flex;flex-wrap:wrap;gap:2vw;margin-block:32px}
+#workflow .modes button{display:flex;align-items:center;gap:10px;text-align:left}
+#workflow .modes button[aria-pressed=true]{border-bottom:3px solid var(--fire)}
+.modes svg{width:30px;fill:none;stroke:currentColor;stroke-width:2}
+.modes small{display:block}
+#workflow .split{margin:2em 0}
+#workflow h2{font-size:clamp(24px,3.2vw,56px);line-height:1.12;letter-spacing:-.05em;margin:20px 0}
+#workflow img{height:auto}
+#workflow a{display:inline-block;margin-top:16px;text-decoration:underline}
+#introZoom{cursor:zoom-in}
+#introZoom>span{display:none}
+#mixPasses{display:flex;gap:16px;flex-wrap:wrap}
+::slotted(#introSupBtn){background:var(--ink);color:white;padding:10px 14px;border:none;cursor:pointer}
+::slotted(#introSupCredits:empty){display:none}
+#homeZoom{overflow:auto}
+#homeZoom img{max-width:none;width:max(100%,min(1100px,82vw));height:auto;max-height:unset}
+@media(max-width:700px){#homeZoom img{width:900px}#homeZoom .close{position:fixed;top:12px;right:12px}}
+.sleeveArt{overflow:hidden;background:#121212}
+.sleeveArt:after{content:'';position:absolute;inset:0;background:linear-gradient(130deg,#fff1,transparent 20%),linear-gradient(20deg,#000c,transparent 32%);pointer-events:none}
+.sleeveArt i,.sleeveArt em{z-index:2}
+.sleeveArt i{background:var(--paper);color:#000}
+.shot img[src$="restore.webp"],#homeZoom img[src$="restore.webp"]{clip-path:inset(5% 0 0)}
+:host(.below) .hamb{top:8px;transform:none}
+
+.sleeveArt img{width:100%;height:100%;object-fit:cover}
 </style>
-<header><div class="wrap bar">
-<a href="#top" class="brand"><img src="./intro/v8/logo.svg" alt="Master Studio"></a>
-<nav id="menu">
-<a href="#workflow" data-en="Studios">작업실</a>
-<a href="#gear" data-en="Equipment">장비</a>
-<a href="#versions" data-en="Web & PRO">웹과 PRO</a>
-<a href="#faq">FAQ</a>
-<a href="#board-community" data-en="News & contact">소식·문의</a>
-</nav>
-<div class="end"><button id="lang" aria-label="English"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12H22"/></svg><span>EN</span></button>
-<a class="cta" href="./daw/"><span data-en="Open Studio">스튜디오 열기</span><i>↗</i></a>
-<button id="burger" aria-expanded="false" aria-controls="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M2 6H22M2 12H22M2 18H22"/></svg></button></div>
-</div></header>
-<main>
-<section class="hero">
-<div class="sessionPhoto" aria-hidden="true">
-<img src="./intro/studio/day-studio.jpg" width="1881" height="836" alt="" fetchpriority="high">
-<img class="sessionDisplay" src="./intro/studio/daw-session.png" alt="">
-</div>
-<div class="wrap">
-<div class="kicker">MASTER STUDIO <em>/</em> BY ZUSTO</div>
-<h1><span data-en="Analog depth.">아날로그의 깊이.</span><br><span data-en="AI precision.">AI의 정교함.</span><br><strong data-en="Your sound.">당신만의 사운드.</strong></h1>
-<p data-en="Record, mix and master in your browser. Fine-tune your sound with AI Director.">브라우저에서 녹음부터 마스터링까지.<br>AI 디렉터와 함께 곡의 질감을 다듬으세요.</p>
-<div class="actions"><a class="cta" href="./daw/"><span data-en="Open DAW">DAW 열기</span><i>↗</i></a><a class="outline" href="#gear"><span data-en="Explore tools">장비 둘러보기</span><i>↓</i></a></div>
-</div>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<path id="M" d="M0 100V0H25L31 53L37 0H62V100H45V43L38 100H24L17 43V100Z"/>
+<path id="A" d="M0 100L10 0H43L54 100H34L33 84H21L20 100ZM22.4 67H31.6L27 14Z"/>
+<path id="S" d="M48 31H29V23Q29 16 24 16Q19 16 19 23C19 39 49 45 49 71V76Q49 101 24 101Q0 101 0 77V66H19V77Q19 84 24.5 84Q30 84 30 77C30 57 0 53 0 27V23Q0 -1 24 -1Q48 -1 48 23Z"/>
+<path id="T" d="M0 0H46V19H33V100H13V19H0Z"/>
+<path id="E" d="M0 0H42V18H20V40H40V58H20V82H42V100H0Z"/>
+<path id="R" d="M0 0H27Q49 0 49 21V33Q49 47 39 50Q49 53 49 66V100H29V66Q29 59 23 59H20V100H0ZM20 17V42H23Q29 42 29 36V23Q29 17 23 17Z"/>
+<path id="U" d="M0 0H20V76Q20 83 25 83Q30 83 30 76V0H50V75Q50 101 25 101Q0 101 0 75Z"/>
+<path id="D" d="M0 0H25Q50 0 50 25V75Q50 100 25 100H0ZM20 18V82H23Q30 82 30 74V26Q30 18 23 18Z"/>
+<path id="I" d="M0 0H20V100H0Z"/>
+<path id="O" d="M0 25Q0 -1 25.5 -1Q51 -1 51 25V75Q51 101 25.5 101Q0 101 0 75ZM20 24V76Q20 83 25.5 83Q31 83 31 76V24Q31 17 25.5 17Q20 17 20 24Z"/>
+<path id="N" d="M0 100V0H20L33 54V0H51V100H31L18 46V100Z"/>
+<path id="X" d="M0 0H21L27 29L33 0H54L40 49L55 100H34L27 69L20 100H0L14 49Z"/>
+<path id="C" d="M50 38H30V24Q30 17 25 17Q20 17 20 24V76Q20 83 25 83Q30 83 30 76V61H50V76Q50 101 25 101Q0 101 0 76V24Q0 -1 25 -1Q50 -1 50 24Z"/>
+<path id="G" d="M51 34H31V24Q31 17 25.5 17Q20 17 20 24V76Q20 83 25.5 83Q31 83 31 76V60H24V43H51V100H40L37 94Q32 101 22 101Q0 101 0 76V24Q0 -1 25.5 -1Q51 -1 51 24Z"/>
+<path id="W" d="M0 0H19L23 63L29 0H46L52 63L56 0H75L65 100H43L37.5 46L32 100H10Z"/>
+<path id="Q" d="M0 25Q0 -1 25.5 -1Q51 -1 51 25V75Q51 82 48 88L55 96L43 105L36 99Q30 101 25.5 101Q0 101 0 75ZM20 24V76Q20 83 25.5 83Q31 83 31 76V24Q31 17 25.5 17Q20 17 20 24Z"/>
+<path id="K" d="M0 0H20V39L31 0H52L36 46L53 100H32L20 56V100H0Z"/>
+<path id="P" d="M0 0H27Q49 0 49 22V40Q49 62 27 62H20V100H0ZM20 17V45H23Q29 45 29 39V23Q29 17 23 17Z"/>
+<path id="L" d="M0 0H20V82H42V100H0Z"/>
+<path id="Y" d="M0 0H20L27 37L34 0H54L37 63V100H17V63Z"/>
+<path id="V" d="M0 0H21L27 76L34 0H54L42 100H12Z"/>
+<path id="J" d="M23 0H43V76Q43 100 20 100H0V82H15Q23 82 23 74Z"/>
+<path id="F" d="M0 0H43V18H20V41H39V59H20V100H0Z"/>
+<path id="homeArrow" d="M2 12H22M13 3L22 12L13 21" stroke="currentColor" stroke-width="2.1" fill="none"/>
+</defs></svg>
+<main id="home"><section class="cover hero"><div class="stage">
+<h1 aria-label="MASTER STUDIO"><svg aria-hidden="true" viewBox="0 -1 319 102" preserveAspectRatio="none"><use href="#M"/><use x="65" href="#A"/><use x="122" href="#S"/><use x="174" href="#T"/><use x="224" href="#E"/><use x="270" href="#R"/></svg>
+<span class="disc"></span>
+<svg aria-hidden="true" viewBox="0 -1 287 102" preserveAspectRatio="none"><use href="#S"/><use x="52" href="#T"/><use x="102" href="#U"/><use x="157" href="#D"/><use x="212" href="#I"/><use x="236" href="#O"/></svg></h1>
+<div class="photo"><img fetchpriority="high" src="./intro/studio/edition/listen.webp" alt="헤드폰을 쓰고 음악을 듣는 뮤지션" data-alt="Musician listening with headphones"></div>
+<div class="margins">
+<div class="credit micro">BY ZUSTO</div><button id="lang" class="lang micro">EN</button>
+<header class="mission"><p data-en="Analog depth.<br>AI precision.<br>Your sound.">아날로그의 깊이.<br>AI의 정교함.<br>당신만의 사운드.</p>
+<a class="open cta" href="./daw/"><span data-en="Open DAW">DAW 열기</span><svg viewBox="0 0 24 24"><use href="#homeArrow"/></svg></a></header>
+<img class="small" src="./intro/v8/logo.svg" alt="Master Studio">
+<a class="indexLink" href="#index"><span data-en="Studio index">작업실 둘러보기</span><svg viewBox="0 0 24 24"><use href="#homeArrow"/></svg></a>
+</div><a class="after" href="#index" inert>STUDIO INDEX ↓</a>
+</div></section>
+<section id="index" class="folio">
+<header class="mast"><h2 data-type="STUDIO INDEX">Studio Index</h2><div class="ed"><span class="micro">01 — 08</span>
+<button id="view" aria-pressed="false"><span data-en="View all">전체 보기</span><span data-en="Sleeves">재킷 보기</span><i></i></button></div></header>
+<div class="shelf" role="group" aria-label="Studio Index"></div>
+<div class="selector"><div class="pick"><span class="count"></span><strong></strong></div>
+<div class="cycle"><button aria-label="이전 작업실" data-label="Previous studio"><svg viewBox="0 0 24 24"><use href="#homeArrow"/></svg></button><button aria-label="다음 작업실" data-label="Next studio"><svg viewBox="0 0 24 24"><use href="#homeArrow"/></svg></button></div></div>
+<div class="panel">
+<div class="info" aria-live="polite"><b class="micro" data-en="WORKSPACE">작업 화면</b><h3></h3><p></p><a class="open" href="#"><span></span><svg viewBox="0 0 24 24"><use href="#homeArrow"/></svg></a></div>
+<figure><button class="shot"><img loading="lazy" alt=""><span aria-hidden="true">＋</span></button><figcaption class="caption"><span data-en="Korean interface">한국어 화면</span><button class="magnify" data-en="Enlarge +" >화면 확대 +</button></figcaption></figure></div>
 </section>
-<section id="workflow">
+<section id="session" data-capture="./intro/studio/edition/d_result.webp" class="folio">
+<div class="sideline micro"><span>02　/　SESSION NOTES</span><span>MS-9000 MINI</span></div>
+<div class="essay"><div class="direction"><h2 data-type="AI DIRECTOR">AI Director</h2>
+<h3 data-en="“Give the bass more punch.”">“저음 단단하고 펀치 있게”</h3>
+<p data-en="A request in Quick Master. Here's what happened before any settings changed.">퀵 마스터에 남긴 한 줄의 요청.<br>설정을 바꾸기 전, AI 디렉터가 확인한 것들.</p>
+<button class="evidence" data-en="[ View comparison ]">[ 실제 비교 화면 보기 ]</button>
+</div>
+<ol class="sequence">
+<li><div><span>REQUEST</span><svg viewBox="0 0 100 190" preserveAspectRatio="none"><path d="M0 25Q40 25 49 0H85V190H34V61H0Z"/></svg></div>
+<h4 data-en="Request">요청</h4><p data-en="The artist asks for a tighter, punchier low end.">아티스트가 원하는 소리는 더 단단하고 힘 있는 저음.</p></li>
+<li><div><span>PREVIEW</span><svg viewBox="0 0 100 190" preserveAspectRatio="none"><path d="M-2 66V46Q-2 0 50 0Q102 0 102 46C102 90 61 111 46 146H102V190H-2V163C-2 112 61 80 61 50Q61 37 50 37Q39 37 39 50V66Z"/></svg></div>
+<h4 data-en="Compare">비교</h4><p data-en="AI Director compared the original and proposed settings across three passages.">곡의 세 구간에서 기존 설정과 제안한 설정을 미리 비교했습니다.</p></li>
+<li><div><span>DECISION</span><svg viewBox="0 0 100 190" preserveAspectRatio="none"><path d="M-2 57V46Q-2 0 50 0Q102 0 102 46V58Q102 83 82 91Q102 98 102 127V142Q102 190 50 190Q-2 190 -2 142V129H39V142Q39 155 50 155Q61 155 61 142V123Q61 110 48 110H30V75H48Q61 75 61 62V47Q61 35 50 35Q39 35 39 47V57Z"/></svg></div>
+<h4 data-en="Keep the mix">유지</h4><p data-en="None showed a clear improvement. AI Director recommended keeping the current settings.">뚜렷한 개선이 없어 기존 설정을 유지했습니다.</p></li>
+</ol></div>
+<a class="open" href="#quick"><span data-en="Open Quick Master">퀵 마스터 열기</span><svg viewBox="0 0 24 24"><use href="#homeArrow"/></svg></a>
+</section>
+<section id="guide" class="folio">
+<div class="sideline micro"><span>03　/　INFORMATION</span><a href="#help" data-en="Help ↗">도움말 ↗</a></div>
+<div class="split"><div class="still"><div class="art b q2"></div><div class="art b q3"></div></div>
+<div class="qa" id="faq"><h2 data-type="GUIDE">Guide</h2>
+<details><summary data-en="Where do I start?">처음이라면 어디서 시작하나요?</summary><p data-en="Start in MASTER STUDIO DAW to record or edit. For a finished mix, open Quick Master.">녹음하거나 트랙을 편집하려면 MASTER STUDIO DAW에서 시작해요. 믹스를 마친 음원은 퀵 마스터에서 바로 열 수 있어요.</p></details>
+<details><summary data-en="What is the difference between Quick and Pro Mastering?">퀵 마스터와 프로 마스터링은 어떻게 다른가요?</summary><p data-en="Quick Master centers on output level and peak control. Pro Mastering gives you direct control over EQ, compression and limiting.">퀵 마스터는 출력과 피크를 중심으로 조절해요. 프로 마스터링에서는 EQ, 컴프레서, 리미터 등을 직접 설정해요.</p></details>
+<details><summary data-en="Does my audio leave my device?">음원이 외부로 전송되나요?</summary><p data-en="Basic mastering runs locally. Optional online AI features may send audio, lyrics or analysis data. Review the privacy notice before use.">기본 마스터링은 기기 안에서 처리합니다. 선택한 온라인 AI 기능과 동의 설정에 따라 음원이나 가사, 분석 정보가 전송될 수 있습니다. 이용 전 개인정보 안내를 확인하세요.</p></details>
+<details><summary data-en="Do I need AI Director?">AI 디렉터를 꼭 사용해야 하나요?</summary><p data-en="No. Choose a starting preset and adjust tone and level yourself.">원하는 장르를 고르고 음색과 음량을 직접 조절할 수 있습니다. AI 디렉터는 선택 기능입니다.</p></details>
+<details id="versions"><summary data-en="Is there a desktop edition?">데스크톱 전용 버전도 있나요?</summary><p data-en="MASTER STUDIO PRO is in development. The web DAW is available now in your browser.">MASTER STUDIO PRO는 개발 중이에요. 지금은 브라우저에서 MASTER STUDIO DAW를 사용할 수 있어요.</p></details>
+<a class="open" href="#help-quick" data-en="Quick Master guide ↗">퀵 마스터 사용법 ↗</a></div></div><details id="workflowGuide"><summary data-en="DAW, mastering & restoration walkthrough">DAW · 마스터링 · 복원 작업 흐름</summary><section id="workflow">
 <div class="wrap"><div class="modes" role="group" aria-label="Studios">
 <button aria-pressed="true"><svg viewBox="0 0 40 40"><path d="M3 16v8m5-14v20m6-25v30m6-22v14m6-19v24m6-19v14m5-10v6"/></svg><span><small>01　PRODUCE</small><b data-en="DAW & AI mixing">DAW와 AI 믹싱</b></span><i>↓</i></button>
 <button aria-pressed="false"><svg viewBox="0 0 40 40"><path d="M7 4v16m0 7v9M20 4v6m0 7v19M33 4v20m0 7v5"/><rect x="3" y="20" width="8" height="7" rx="1"/><rect x="16" y="10" width="8" height="7" rx="1"/><rect x="29" y="24" width="8" height="7" rx="1"/></svg><span><small>02　MASTER</small><b data-en="Mastering">마스터링</b></span><i>↓</i></button>
@@ -17036,7 +17059,7 @@ slot[name=notice]{display:block;position:relative;z-index:1}
 </div></div>
 <div class="light"><div class="wrap split">
 <div id="story" aria-live="polite"></div>
-<button id="introZoom" aria-label="화면 확대"><img loading="lazy" width="1500" height="960" id="screen"  alt="MASTER STUDIO DAW"><span>＋</span></button>
+<button id="introZoom" aria-label="화면 확대" data-label="Enlarge screenshot"><img loading="lazy" width="1500" height="960" id="screen"  alt="MASTER STUDIO DAW"><span>＋</span></button>
 <ol id="mixPasses" aria-label="AI Copilot">
 <li><small>01　TRACKS</small><strong data-en="Start with the source">트랙별 보정</strong><p data-en="Find the tracks that need attention and leave the others untouched.">문제가 감지된 트랙만 골라 필요한 부분을 보정합니다.</p></li>
 <li><small>02　BALANCE</small><strong data-en="Balance the mix">대역과 헤드룸 조정</strong><p data-en="Check seven frequency bands, tame excess energy and leave room for peaks.">일곱 주파수 대역에서 과한 부분을 줄이고 피크가 오를 여유를 확보합니다.</p></li>
@@ -17044,203 +17067,198 @@ slot[name=notice]{display:block;position:relative;z-index:1}
 </ol>
 </div></div>
 </section>
-<section id="gear" aria-labelledby="gearTitle">
-<div class="wrap"><div class="kicker">EQUIPMENT</div>
-<h2 id="gearTitle" data-en="Eight tools, one studio.">한 스튜디오, 여덟 가지 도구.</h2><div class="gearIndex"></div></div>
-<div class="catalog"></div>
-</section>
-<section class="light" id="versions"><div class="wrap split">
-<div><div class="kicker">WEB &amp; PRO</div><h2 data-en="Choose your workspace.">작업 환경에 맞게.</h2></div>
-<div class="platforms"><h3>Master Studio Web</h3><p data-en="Open a track without installing an app. Basic mastering runs on your device.">설치 없이 브라우저에서 곡을 열고 편집합니다. 기본 마스터링은 이 기기에서 처리합니다.</p><h3>Master Studio PRO <small data-en="In development">개발 중</small></h3><p data-en="We’re developing a desktop edition for larger multitrack projects. Follow the news for availability.">규모가 큰 멀티트랙 작업을 위한 설치형 버전을 개발하고 있습니다. 이용 일정은 소식·문의에서 확인하세요.</p><a class="textlink" href="#board-community"><span data-en="News & contact">소식·문의</span> ↗</a></div>
-</div></section>
-<section id="faq" class="wrap split"><div><div class="kicker">FAQ</div><h2 data-en="Common questions">자주 묻는 질문</h2></div>
-<div>
-<details open><summary data-en="Where should I start?">처음이라면 어디서 시작하나요?</summary><p data-en="Open Studio takes you to the DAW. For a finished mix, open Quick Master and switch on the console.">스튜디오 열기를 누르면 DAW로 이동해요. 완성된 믹스는 퀵 마스터에서 전원을 켜고 불러오세요.</p><div class="extras"><a href="#help-quick" data-en="Quick Master guide">퀵 마스터 사용법 ↗</a></div></details>
-<details><summary data-en="Does my audio leave my device?">음원이 외부로 전송되나요?</summary><p data-en="Basic mastering runs locally. Optional online AI features may send audio, lyrics or analysis data. Review the privacy notice before use.">기본 마스터링은 기기 안에서 처리합니다. 선택한 온라인 AI 기능과 동의 설정에 따라 음원이나 가사, 분석 정보가 전송될 수 있습니다. 이용 전 개인정보 안내를 확인하세요.</p></details>
-<details><summary data-en="Do I need AI Director?">AI 디렉터를 꼭 사용해야 하나요?</summary><p data-en="No. Choose a starting preset and adjust tone and level yourself.">원하는 장르를 고르고 음색과 음량을 직접 조절할 수 있습니다. AI 디렉터는 선택 기능입니다.</p></details>
-</div></section>
-</main>
-<slot name="notice"></slot>
-<aside class="wrap supporters"><div><div class="kicker">SPECIAL THANKS</div><h3 data-en="Supported by our community.">창작자 여러분의 후원으로 운영됩니다.</h3></div><div class="extras"><slot name="credits"></slot><slot name="support"></slot><a href="#board-supporters" data-en="Supporters ↗">후원자 명판 ↗</a></div></aside>
-<footer><div class="wrap bar"><a href="#top"><img src="./intro/v8/logo.svg" alt="Master Studio"></a><small>BY ZUSTO　<slot name="ver"></slot></small><a href="#board-community" data-en="Community">커뮤니티</a><a href="#help-licenses" data-en="Licenses">라이선스</a><a href="#help" data-en="Help">도움말</a><a href="#help-privacy" data-en="Privacy">개인정보 안내</a><a href="#top">↑ TOP</a></div></footer>
-<dialog><button aria-label="닫기">×</button><div class="pan"><img alt=""></div></dialog>
+</details></section>
+<section class="closing" id="credits">
+<div class="jacket"><img src="./intro/v8/logo.svg" alt="Master Studio"><div class="by">BY ZUSTO</div>
+<div class="closingNotes micro"><span>MASTER STUDIO<br>WEB　/　<slot name="ver"></slot></span><a href="#home" data-en="Back to top ↑">처음으로 ↑</a></div>
+<div class="tail"><a href="./daw/" class="open"><span data-en="Open DAW">DAW 열기</span><svg viewBox="0 0 24 24"><use href="#homeArrow"/></svg></a></div>
+</div>
+<slot name="notice"></slot><div class="support"><slot name="credits"></slot><slot name="support"></slot><span data-en="Supported by our community of creators.">창작자 여러분의 후원으로 운영됩니다.</span><a href="#board-supporters" data-en="Supporters ↗">후원자 명판과 후원 안내 ↗</a></div>
+</section></main>
+<footer><a class="micro" href="#home">MASTER STUDIO　 /　 BY ZUSTO</a><nav>
+<a href="#board" data-en="News">소식</a><a href="#board-community" data-en="Community">커뮤니티</a><a href="#board-write" data-en="Contact">문의</a><a href="#help" data-en="Help">도움말</a><a href="#help-licenses" data-en="Licenses">라이선스</a><a href="#help-privacy" data-en="Privacy">개인정보 안내</a></nav><a href="#home">TOP ↑</a></footer>
+<button id="burger" class="hamb" aria-label="메뉴" data-label="Menu" aria-haspopup="dialog"><i></i><i></i><i></i></button>
+<dialog id="menu" aria-label="Menu"><div class="kicker"><img class="menuLogo" src="./intro/v8/logo.svg" alt="Master Studio"><button class="lang micro">EN</button><button class="close" aria-label="닫기" data-label="Close">×</button></div>
+<nav><a href="#home">Cover</a><a href="#index">Studio Index</a><a href="#session">Session Notes</a><a href="#guide">Studio Guide</a><a href="#credits" data-en="Credits">Credits</a></nav><a href="#board-community" data-en="Community">소식·문의</a><div class="links"></div></dialog>
+<dialog id="homeZoom" aria-label="Preview"><button class="close" aria-label="닫기" data-label="Close">×</button><img alt=""></dialog>
 </template>
 <script>;(()=>{
 const host=document.getElementById('studioHome'),page=host.parentNode
 const root=host.attachShadow({mode:'open'})
 root.append(document.getElementById('studioHomeContent').content.cloneNode(true))
-const $=s=>root.querySelector(s), all=s=>[...root.querySelectorAll(s)]
-
-// Project the actual interface into each display, accounting for the cover crop.
-// Corner coordinates in the source photograph, clockwise from top left.
-function mountDisplay(frame, corners){
- const [photo,screen]=frame.children
- const [[x,y],[r,t],[b,d],[l,k]]=corners
- const dx=x-r+b-l,dy=y-t+d-k
- const det=(r-b)*(k-d)-(l-b)*(t-d)
- const g=(dx*(k-d)-dy*(l-b))/det,h=((r-b)*dy-(t-d)*dx)/det
- const projection=new DOMMatrix([
-  (r*(1+g)-x)/1000,(t*(1+g)-y)/1000,0,g/1000,
-  (l*(1+h)-x)/640,(k*(1+h)-y)/640,0,h/640,
-  0,0,1,0,x,y,0,1
- ])
- const w=+photo.getAttribute('width'),height=+photo.getAttribute('height')
- function align(){
-  const {width:W,height:H}=frame.getBoundingClientRect()
-  if(!W||!H)return
-  const scale=Math.max(W/w,H/height)
-  const [fx,fy]=getComputedStyle(photo).objectPosition.split(' ').map(n=>parseFloat(n)/100)
-  const matrix=new DOMMatrix().translate((W-w*scale)*fx,(H-height*scale)*fy).scale(scale).multiply(projection)
-  if(screen.attributeStyleMap && window.CSSMatrixComponent && window.CSSTransformValue){
-   screen.attributeStyleMap.set('transform',new CSSTransformValue([new CSSMatrixComponent(matrix)]))
-  }else screen.style.transform='matrix3d('+matrix.toFloat64Array().join(',')+')'
-  screen.style.visibility='visible'
- }
- new ResizeObserver(align).observe(frame)
-}
-mountDisplay($('.hero .sessionPhoto'),[[1311,201],[1661,206],[1654,470],[1305,437]])
-let en=false,stage=0
+const $=s=>root.querySelector(s), $$=s=>Array.from(root.querySelectorAll(s))
 const appRoot=location.protocol==='file:'?'https://masterstudio.work/':'./'
-all('a.cta').forEach(link=>{link.href=appRoot+'daw/'})
+const url=route=>route.startsWith('#')?route:appRoot+route
+if(location.protocol==='file:')$$('a.cta').forEach(a=>a.href=appRoot+'daw/')
 const tools=[
- ['퀵 마스터','Quick Master','MS-9000 MINI','d_mini.jpg','#quick','장르와 원하는 음량을 고른 뒤 첫 마스터를 들어보세요.','Pick a genre and a target level to hear a first master.'],
- ['프로 마스터링','Pro Mastering','MS-9000','d_pro.jpg','#master','EQ와 컴프레서로 톤과 강약을 조절하세요.','Shape tone and dynamics with EQ and compression.'],
- ['음원 복원','Restoration','RL-05 MK II · BETA','d_lab.jpg',appRoot+'lab/','금속성 잔향과 고역의 거친 질감을 점검하세요.','Check metallic tails and rough high frequencies.'],
- ['녹음과 AI 믹싱','Record & mix with AI','MASTER STUDIO DAW','daw-session.png',appRoot+'daw/','오디오와 MIDI로 편곡하고 AI 코파일럿과 함께 트랙 간 균형을 조절하세요.','Arrange audio and MIDI, then balance your tracks with AI Copilot.'],
- ['DJ 믹스','DJ mixing','AVANTEK XDJ-MX4','d_mix.jpg','#stems','두 덱에서 곡의 템포를 맞추고 다음 곡으로 이어 보세요.','Match tempo across two decks and transition between tracks.'],
- ['리릭비디오','Lyric video','CINEVA MV-1','d_lyric.jpg','#lyric','가사와 음악의 타이밍을 맞춰 영상으로 저장하세요.','Sync your lyrics to the track and export a video.'],
- ['곡 분석','Track analysis','QUESTRA SA-7','d_an.jpg','#analyze','템포와 조성, 구간별 에너지 변화를 살펴보세요.','Check tempo, key and changes in energy across sections.'],
- ['오디오 편집','Audio editing','NOVIAN TE-4','d_tools.jpg','#tools','구간을 잘라 반복하거나 여러 파일을 이어 붙이세요.','Trim a passage, loop a section or join several files.']
+ ['DAW','DAW','MASTER STUDIO DAW','daw','daw/','오디오와 MIDI로 곡을 만들고 AI 코파일럿으로 트랙 간 균형을 조절하세요.','Arrange audio and MIDI, then balance your tracks with AI Copilot.'],
+ ['퀵 마스터','Quick Master','MS-9000 MINI','d_mini','#quick','장르와 목표 음량을 고르고, 두 개의 노브로 출력과 피크를 조절하세요.','Pick a genre and target level. Adjust gain and peak reduction with two controls.'],
+ ['프로 마스터링','Pro Mastering','MS-9000','d_pro','#master','EQ로 음색을 다듬고 컴프레서와 리미터로 강약과 피크를 조절하세요.','Shape the tone with EQ, control dynamics with compression and set the peak ceiling.'],
+ ['음원 복원','Restoration','RESTORATION LAB','restore','lab/','보컬의 끝음이나 심벌의 잔향을 반복해서 들으며 거친 질감을 줄이세요.','Loop a vocal tail or the decay of a cymbal to check how much restoration to use.'],
+ ['곡 분석','Analysis','QUESTRA SA-7','d_an','#analyze','템포와 조성을 확인하고 구간별 에너지 변화를 살펴보세요.','Check tempo, key and the energy of each section.'],
+ ['오디오 편집','Editing','NOVIAN TE-4','d_tools','#tools','한 구간을 자르거나 반복하고 여러 오디오 파일을 연결하세요.','Trim a passage, loop a section or join several files.'],
+ ['DJ 믹스','DJ Mix','AVANTEK XDJ-MX4','decks','#stems','두 덱에서 곡의 템포를 맞추고 다음 곡으로 이어 보세요.','Match tempos across two decks and transition to the next track.'],
+ ['리릭비디오','Lyric Video','CINEVA MV-1','d_lyric','#lyric','가사가 나타날 순간을 곡에 맞춰 조절하고 영상으로 저장하세요.','Time each line to the music and export a lyric video.']
 ]
-const stories=[
- [3,'daw-session.png','믹스의 균형을 잡는<br>AI 코파일럿.','Mix with<br>AI Copilot.','보컬이 기타에 묻히면 두 트랙이 겹치는 주파수부터 확인하세요. AI 코파일럿의 3단계 믹싱을 실행한 뒤 단계별 보정 내역을 살펴보고, 원하면 한 번에 되돌릴 수 있습니다.','When guitars mask a vocal, see where their frequencies overlap. Run a three-pass mix with AI Copilot, review the changes at each step and revert in one click.','DAW 열기','Open DAW'],
- [1,'d_pro.jpg','곡의 질감부터<br>마지막 피크까지.','Shape the tone.<br>Control the peaks.','EQ로 보컬의 음색을 다듬고 컴프레서로 드럼의 강약을 조절하세요. 마지막으로 리미터에서 피크를 정리합니다.','Shape vocals with EQ, adjust drum dynamics with compression and set the final peak ceiling with the limiter.','프로 마스터링 열기','Open Pro Mastering'],
- [2,'d_lab.jpg','거친 잔향을 줄이고<br>숨결은 남기도록.','Soften harsh tails.<br>Keep the detail.','심벌이 사라지는 순간이나 보컬의 끝음을 반복해서 들어보세요. 필요한 만큼만 복원 강도를 조절합니다.','Loop the end of a vocal line or the decay of a cymbal. Adjust the restoration strength to suit the recording.','복원 연구실 열기','Open Restoration Lab']
-]
-function select(selector,index){all(selector).forEach((b,i)=>b.setAttribute('aria-pressed',i===index))}
-function drawStory(){
- $('#mixPasses').hidden=stage!==0
- const [n,file,...copy]=stories[stage],t=tools[n],i=+en
- $('#story').innerHTML='<div class="kicker">'+t[2]+'</div><h2>'+copy[i]+'</h2><p>'+copy[2+i]+'</p><a class="textlink" href="'+t[4]+'">'+copy[4+i]+' ↗</a>'
- $('#screen').width=n===3?4606:1500;$('#screen').height=n===3?2416:960
- $('#screen').src='./intro/studio/'+file;$('#screen').alt=t[2]; select('.modes button',stage)
+const translations=$$('[data-en]').map(n=>[n,n.innerHTML,n.dataset.en])
+const labels=$$('[data-label],[data-alt]').map(n=>[n,n.hasAttribute('data-alt')?'alt':'aria-label']).map(([n,k])=>[n,k,n.getAttribute(k),n.dataset.label||n.dataset.alt])
+let en=0,which=0
+const pic=id=>'./intro/studio/edition/'+id+'.webp'
+const widths={M:62,Q:55,W:75,K:53,P:49,L:42,Y:54,V:54,J:43,F:43,A:54,C:50,D:50,E:42,G:51,I:20,N:51,O:51,R:49,S:49,T:46,U:50,X:55,' ':16}
+function typeset(h){
+ let x=0,uses=''
+ for(const c of h.dataset.type){
+  if(c!==' ')uses+='<use x="'+x+'" href="#'+c+'"/>'
+  x+=widths[c]+4
+ }
+ if(!Number.isFinite(x))throw Error(h.dataset.type)
+ h.ariaLabel=h.textContent
+ h.innerHTML='<svg aria-hidden="true" viewBox="0 -1 '+(x-4)+' 102" preserveAspectRatio="none">'+uses+'</svg>'
 }
-// Coordinates of the working display in each photograph, in source pixels.
-const studios=[
- ["use-mini", 1448, 1086, "창가에서 기타를 든 싱어송라이터가 첫 마스터를 확인하는 모습", "A songwriter checking a first master with a guitar on his lap", [[955, 315], [1404, 329], [1363, 700], [911, 650]]],
- ["use-pro", 1448, 1086, "마스터링 스튜디오에서 모니터 스피커로 곡을 듣는 엔지니어", "An engineer listening on studio monitors", [[543, 220], [1273, 178], [1273, 691], [540, 669]]],
- ["use-lab", 1448, 1086, "릴 테이프 녹음의 복원 결과를 듣는 음악가", "A musician reviewing a restored tape recording", [[930, 286], [1366, 237], [1350, 635], [922, 610]]],
- ["use-daw", 1448, 1086, "채광이 좋은 로프트에서 건반을 연주하며 트랙을 녹음하는 프로듀서", "A producer recording a keyboard part in a sunny loft", [[327, 248], [694, 216], [701, 469], [368, 563]]],
- ["use-mix", 1448, 1086, "공연 중 노트북의 파형을 확인하는 DJ", "A DJ checking waveforms during a live set", [[952, 316], [1325, 241], [1301, 570], [934, 563]]],
- ["use-lyric", 1448, 1086, "마이크 옆에서 가사 타이밍을 맞추는 가수", "A singer adjusting lyric timing at her desk", [[164, 353], [689, 357], [750, 747], [231, 821]]],
- ["use-an", 1448, 1086, "합주실에서 녹음한 곡의 템포를 확인하는 베이시스트", "A bassist checking the tempo of a rehearsal recording", [[953, 342], [1390, 326], [1336, 739], [915, 693]]],
- ["use-tools", 1448, 1086, "숲속 작업실에서 야외 녹음 파일을 편집하는 뮤지션", "A musician editing a field recording in a woodland cabin", [[750, 237], [1292, 282], [1227, 692], [694, 614]]]
-]
-const chapters=[
- ['CREATE','녹음과 공연','Recording & performance',[3,4,5]],
- ['EDIT','분석과 편집','Analysis & editing',[6,7]],
- ['FINISH','마스터링과 복원','Mastering & restoration',[1,0,2]]
-]
-function createChapter([label,ko,english,indices],index){
- const article=document.createElement('article')
- article.className='chapter'
- const jump=document.createElement('button')
- jump.type='button'
- jump.onclick=()=>{article.scrollIntoView({block:'start'});article.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
- $('.gearIndex').append(jump)
- article.innerHTML=`<div class="wrap">
-  <div class="chapterHead"><div><small>0${index+1}　/　${label}</small><h3></h3></div>
-  <div class="instruments" role="group"></div></div>
-  <div class="pairs"></div></div>`
- $('.catalog').append(article)
- const picks=article.querySelector('.instruments'),pairs=article.querySelector('.pairs')
- const panels=indices.map((id,i)=>{
-  const t=tools[id], [file,width,height,kr,eng,corners]=studios[id]
-  const btn=document.createElement('button')
-  btn.type='button'
-  btn.setAttribute('aria-controls','unit-'+id)
-  picks.append(btn)
-  const panel=document.createElement('div')
-  panel.className='pair';panel.id='unit-'+id
-  panel.hidden=i!==0
-  panel.innerHTML=`<div class="sessionPhoto musician">
-   <img class="portrait" loading="lazy" decoding="async" width="${width}" height="${height}" src="./intro/studio/${file}.webp" alt="">
-   <img loading="lazy" class="sessionDisplay" src="./intro/studio/${t[3]}" alt="">
-  </div>
-  <div class="unitInfo">
-   <h4>${t[2]}</h4><p></p>
-   <button type="button" class="inspect"><img class="product" loading="lazy" decoding="async" width="1500" height="960" src="./intro/studio/${t[3]}" alt="${t[2]}"><span aria-hidden="true">＋</span></button>
-   <a class="textlink" href="${t[4]}"></a>
-  </div>`
-  pairs.append(panel)
-  mountDisplay(panel.querySelector('.musician'),corners)
-  const inspect=panel.querySelector('.inspect')
-  inspect.onclick=()=>openImage(inspect.querySelector('img'))
-  btn.onclick=()=>choose(i)
-  return {btn,panel,translate(){
-   btn.textContent=t[+en]
-   panel.querySelector('.portrait').alt=en?eng:kr
-   panel.querySelector('p').textContent=t[5+Number(en)]
-   panel.querySelector('a').textContent=(en?'Open '+t[1]:t[0]+' 열기')+' ↗'
-   inspect.ariaLabel=t[2]+(en?' · Enlarge interface':' 화면 확대')
-  }}
+$$('[data-type]').forEach(typeset)
+const shelf=$('.shelf'),view=$('#view')
+const alts=[['멀티트랙','Multitrack'],['출력 노브와 VU 미터','Output and VU'],['컴프레서','Compressor'],['복원 구간','Restoration selection'],['라우드니스 미터','Loudness meters'],['편집 파형','Waveform'],['조그 휠','Jog wheel'],['아트워크','Artwork']]
+function select(i){
+ which=(i+8)%8
+ const t=tools[which]
+ $$('.sleeve').forEach((b,j)=>{
+  const offset=j-which
+  b.setAttribute('aria-pressed',!offset)
+  b.style.setProperty('--j',j)
+  b.style.setProperty('--d',Math.sign(offset))
+  b.style.setProperty('--layer',8-Math.abs(offset))
+  b.ariaLabel=tools[j][en]+' — '+alts[j][en]
+  b.querySelector('strong').textContent=tools[j][en]
  })
- let active=0
- function choose(n){
-  active=(n+panels.length)%panels.length
-  panels.forEach(({panel,btn},i)=>{
-   panel.hidden=i!==active
-   btn.setAttribute('aria-pressed',String(i===active))
-  })
- }
- choose(0)
- picks.onkeydown=e=>{
-  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
-  e.preventDefault()
-  choose(e.key==='Home'?0:e.key==='End'?panels.length-1:panels.findIndex(p=>p.btn===e.target)+(e.key==='ArrowLeft'?-1:1))
-  panels[active].btn.focus()
- }
- let origin
- pairs.addEventListener('touchstart',e=>{origin=e.touches.length===1?e.touches[0]:null},{passive:true})
- pairs.addEventListener('touchend',e=>{
-  if(!origin||e.touches.length)return
-  const dx=e.changedTouches[0].clientX-origin.clientX,dy=e.changedTouches[0].clientY-origin.clientY
-  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.8)choose(active+(dx<0?1:-1))
-  origin=null
- },{passive:true})
- return ()=>{
-  const title=en?english:ko
-  article.querySelector('h3').textContent=title
-  jump.textContent=title+'　↓'
-  picks.setAttribute('aria-label',title)
-  panels.forEach(p=>p.translate())
-  choose(active)
- }
+ $('.count').textContent='0'+(which+1)+' / 08'
+ $('.pick strong').textContent=t[en]
+ $('.shot img').src=pic(t[3])
+ $('.shot img').alt=t[en]
+ $('.shot').ariaLabel=t[en]+(en?' · Enlarge':' 화면 확대')
+ $('.info h3').textContent=t[2]
+ $('.info p').textContent=t[5+en]
+
+ $('.info .open').href=url(t[4])
+ $('.info span').textContent=en?'Open '+t[en]:t[en]+' 열기'
 }
-const chapterUpdates=chapters.map(createChapter)
-function menu(open){$('#menu').classList.toggle('show',open);$('#burger').setAttribute('aria-expanded',open)}
-function draw(){
- all('[data-en]').forEach(el=>{el.dataset.ko??=el.innerHTML;el.innerHTML=en?el.dataset.en:el.dataset.ko})
- $('#lang span').textContent=en?'KO':'EN';$('#lang').ariaLabel=en?'Switch to Korean':'English'
- $('#introZoom').ariaLabel=en?'Enlarge':'화면 확대';$('dialog button').ariaLabel=en?'Close':'닫기';$('#burger').ariaLabel=en?'Menu':'메뉴'
- chapterUpdates.forEach(update=>update())
+tools.forEach((t,i)=>{
+ const b=document.createElement('button')
+ b.className='sleeve'
+ b.innerHTML='<span class="sleeveArt art"><i>0'+(i+1)+'</i><em></em></span><strong></strong>'
+ const crop=new Image();crop.loading='lazy';crop.alt='';crop.src=pic('art'+i);b.querySelector('.art').prepend(crop)
+ b.onclick=()=>{
+  if(shelf.classList.contains('all')){
+   toggle()
+   select(i)
+   $('.selector').scrollIntoView({block:'start'})
+   $('.info .open').focus({preventScroll:true})
+  }else select(i)
+ }
+ b.onfocus=()=>{if(b.matches(':focus-visible')&&!shelf.classList.contains('all'))select(i)}
+ b.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+  e.preventDefault()
+  const at=(i+(e.key==='ArrowLeft'?-1:1)+8)%8
+  if(!shelf.classList.contains('all'))select(at)
+  shelf.children[at].focus({preventScroll:true})
+ }
+ shelf.append(b)
+ const a=document.createElement('a')
+ a.href=url(t[4])
+ const row=document.createElement('div')
+ row.id='unit-'+[3,0,1,2,6,7,4,5][i]
+ row.append(a);$('.links').append(row)
+})
+function toggle(){view.setAttribute('aria-pressed',shelf.classList.toggle('all'))}
+view.onclick=toggle
+$$('.cycle button').forEach((b,i)=>b.onclick=()=>select(which+(i?1:-1)))
+let start
+shelf.addEventListener('touchstart',e=>{start=e.touches[0]},{passive:true})
+shelf.addEventListener('touchend',e=>{
+ if(!start||shelf.classList.contains('all'))return
+ const dx=e.changedTouches[0].clientX-start.clientX
+ if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-start.clientY))select(which+(dx<0?1:-1))
+ start=null
+},{passive:true})
+function localize(){
+ en=Number(document.documentElement.lang==='en')
+ translations.forEach(row=>row[0].innerHTML=row[en+1])
+ labels.forEach(([n,k,ko,us])=>n.setAttribute(k,en?us:ko))
+ $$('.lang').forEach(b=>{b.textContent=en?'KO':'EN';b.ariaLabel=en?'한국어':'English'})
+ $$('.links a').forEach((n,i)=>n.textContent=tools[i][en])
+ select(which)
  drawStory()
 }
-$('#lang').onclick=()=>window.msApplyLang(en?'ko':'en',true)
-$('#burger').onclick=()=>menu(!$('#menu').classList.contains('show'))
-$('nav').onclick=()=>menu(false)
-root.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)})
-all('.modes button').forEach((b,i)=>b.onclick=()=>{stage=i;drawStory();scrollSection('workflow')})
-$('#introZoom').onclick=()=>openImage($('#introZoom img'))
-function openImage(target){
- const image=$('dialog img')
- image.src=target.src;image.alt=target.alt;$('dialog').showModal()
- image.onload=()=>{const pan=$('.pan');pan.scrollLeft=(pan.scrollWidth-pan.clientWidth)/2}
+$$('.lang').forEach(b=>b.onclick=()=>window.msApplyLang(en?'ko':'en',true))
+
+$('.hamb').onclick=()=>$('#menu').showModal()
+$('.evidence').onclick=()=>{
+ $('#homeZoom img').src=$('#session').dataset.capture
+ $('#homeZoom img').alt=en?'Quick Master · Korean interface':'퀵 마스터 · 한국어 화면'
+ $('#homeZoom').showModal()
 }
-$('dialog').onclick=()=>$('dialog').close()
-function syncLang(){en=document.documentElement.lang==='en';draw()}
-new MutationObserver(syncLang).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
-syncLang()
+$('.magnify').onclick=$('.shot').onclick=()=>{
+ $('#homeZoom img').src=pic(tools[which][3])
+ $('#homeZoom img').alt=tools[which][en]
+ $('#homeZoom').showModal()
+}
+$$('dialog').forEach(d=>d.onclick=e=>{if(e.target.closest('a,.close')||e.target===d||d.id==='homeZoom')d.close()})
+const cover=$('.cover'),stage=$('.stage'),photo=$('.photo'),meta=$('.margins'),after=$('.after'),title=$('h1')
+const reduced=matchMedia('(prefers-reduced-motion:reduce)')
+const unit=t=>Math.min(1,Math.max(t,0))
+let scheduled=false
+function render(){
+ scheduled=false
+ if(!host.offsetWidth||!stage.clientHeight)return
+ const h=stage.clientHeight,w=stage.clientWidth
+ const entrance=unit((h-shelf.getBoundingClientRect().top)/(h*.63))
+ shelf.style.setProperty('--fold',reduced.matches?0:1-entrance)
+ const steps=$('.sequence')
+ steps.style.setProperty('--drift',reduced.matches?0:Math.min(1,Math.max(-1,(steps.getBoundingClientRect().top-h*.25)/h)))
+ const p=reduced.matches?0:unit(-cover.getBoundingClientRect().top/Math.max(1,cover.offsetHeight-h))
+ host.classList.toggle("below",cover.getBoundingClientRect().bottom<h*.95)
+ const t=p*p*(3-2*p),sw=photo.offsetWidth,sh=photo.offsetHeight
+ const z=Math.max(w/sw,h/sh)*1.035
+ const aim=Math.min(h*.555+sh*z*.24,sh*z*.5)
+ const y=(aim-sh*.5-photo.offsetTop)*t
+ const turn=4.8*Math.sin(Math.PI*t)
+ const x=w>h?0:Math.min(w*.078,(sw*z-w)*.4)*t
+ title.style.setProperty('--size',1-.47*t)
+ photo.style.transform='translate('+x+'px,'+y+'px) rotate('+turn+'deg) scale('+(1+t*(z-1))+')'
+ const shade=unit(3*t-.77)
+ stage.style.setProperty('--shade',shade)
+ title.style.color=shade>.46?'white':'#040404'
+ meta.style.opacity=unit(1-t*7)
+ meta.inert=t>.14
+ after.style.opacity=unit((t-.79)*5)
+ after.inert=t<.82
+}
+function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(render)}}
+addEventListener('scroll',schedule,{passive:true})
+addEventListener('resize',schedule)
+reduced.addEventListener('change',schedule)
+render()
+
+
+let storyIndex=0
+const stories=[
+ [0,'daw','믹스의 균형을 잡는<br>AI 코파일럿.','Mix with<br>AI Copilot.','보컬이 기타에 묻히면 두 트랙이 겹치는 주파수부터 확인하세요. AI 코파일럿의 3단계 믹싱을 실행한 뒤 단계별 보정 내역을 살펴보고, 원하면 한 번에 되돌릴 수 있습니다.','When guitars mask a vocal, see where their frequencies overlap. Run a three-pass mix with AI Copilot, review the changes at each step and revert in one click.','DAW 열기','Open DAW'],
+ [2,'d_pro','곡의 질감부터<br>마지막 피크까지.','Shape the tone.<br>Control the peaks.','EQ로 보컬의 음색을 다듬고 컴프레서로 드럼의 강약을 조절하세요. 마지막으로 리미터에서 피크를 정리합니다.','Shape vocals with EQ, adjust drum dynamics with compression and set the final peak ceiling with the limiter.','프로 마스터링 열기','Open Pro Mastering'],
+ [3,'restore','거친 잔향을 줄이고<br>숨결은 남기도록.','Soften harsh tails.<br>Keep the detail.','심벌이 사라지는 순간이나 보컬의 끝음을 반복해서 들어보세요. 필요한 만큼만 복원 강도를 조절합니다.','Loop the end of a vocal line or the decay of a cymbal. Adjust the restoration strength to suit the recording.','복원 연구실 열기','Open Restoration Lab']
+]
+function markMode(selector,index){$$(selector).forEach((b,i)=>b.setAttribute('aria-pressed',i===index))}
+function drawStory(){
+ $('#mixPasses').hidden=storyIndex!==0
+ const [n,file,...copy]=stories[storyIndex],t=tools[n],i=+en
+ $('#story').innerHTML='<div class="kicker">'+t[2]+'</div><h2>'+copy[i]+'</h2><p>'+copy[2+i]+'</p><a class="textlink" href="'+url(t[4])+'">'+copy[4+i]+' ↗</a>'
+ $('#screen').width=n===0?4606:1500;$('#screen').height=n===0?2416:960
+ $('#screen').src=pic(file);$('#screen').alt=t[2]; markMode('.modes button',storyIndex)
+}
+
+$$('.modes button').forEach((b,i)=>b.onclick=()=>{storyIndex=i;drawStory()})
+$('#introZoom').onclick=()=>{const image=$('#homeZoom img');image.src=$('#screen').src;image.alt=$('#screen').alt;$('#homeZoom').showModal()}
+new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+localize()
 // Preserve the shared notice and its original position outside the introduction.
 const anchor=document.createComment('studio notice')
 function placeNotice(){
@@ -17255,28 +17273,30 @@ function placeNotice(){
  }
 }
 new MutationObserver(placeNotice).observe(document.getElementById('appView'),{childList:true})
-const routes={'intro-devices':'gear','intro-ai':'faq','intro-facts':'faq','intro-restoration':'workflow','intro-guide':'faq','intro-quality':'workflow'}
+
+const routes={'intro-devices':'index','intro-ai':'session','intro-facts':'guide','intro-restoration':'workflowGuide','intro-guide':'guide','intro-quality':'workflowGuide','intro-index':'index'}
 function scrollSection(id){
- const target=id==='top'?host:$('#'+id)
- target?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ if(id==='workflowGuide')$('#workflowGuide').open=true
+ $('#'+id)?.scrollIntoView({block:'start'})
 }
 root.addEventListener('click',e=>{
  const link=e.target.closest('a[href^="#"]')
  if(!link||e.ctrlKey||e.metaKey)return
  const id=link.hash.slice(1)
- if(['top','gear','workflow','versions','faq'].includes(id)){
+ if(['home','index','session','guide','credits','versions','workflowGuide'].includes(id)){
   e.preventDefault();scrollSection(id)
  }
 })
 function route(){
  placeNotice()
  if(page.hidden||page.closest('[hidden]')){
-  menu(false);$('dialog').close();return
+  $$('dialog[open]').forEach(d=>d.close());return
  }
  requestAnimationFrame(()=>{
   const hash=location.hash.slice(1)
-  if(hash==='intro-restoration'){stage=2;drawStory()}
+  if(hash==='intro-restoration'){storyIndex=2;drawStory()}
   if(routes[hash])scrollSection(routes[hash])
+  schedule()
  })
 }
 new MutationObserver(route).observe(page,{attributes:true,attributeFilter:['hidden']})
@@ -24368,6 +24388,7 @@ function nav(){const h=curH(),help=h==='help'||h.startsWith('help-');
  if(help){hEq();hCp();if(window.msEv)msEv('view','help');const el=h!=='help'&&document.getElementById(h);if(el)el.scrollIntoView();else window.scrollTo(0,0);
   for(const b of $$('.toc button'))b.classList.toggle('on',b.dataset.go===h)}
  else{const v=h.startsWith('intro')?'intro':h==='master'?'master':h==='analyze'?'analyze':h.startsWith('tools')?'tools':h==='stems'?'stems':h==='daw'?'daw':h==='lyric'?'lyric':'quick';
+  if(document.body.dataset.pg!==v)window.scrollTo({top:0,behavior:'instant'});
   if($('#pgIntro'))$('#pgIntro').hidden=v!=='intro';
   if($('#pgQuick'))$('#pgQuick').hidden=v!=='quick';
   if($('#pgLyric'))$('#pgLyric').hidden=v!=='lyric';
@@ -24376,13 +24397,15 @@ function nav(){const h=curH(),help=h==='help'||h.startsWith('help-');
   const currentTab=a0(v);
   if(currentTab){
     currentTab.setAttribute('aria-current','page');
-    requestAnimationFrame(()=>{
+    const fitTab=()=>{
       if(!currentTab.hasAttribute('aria-current'))return;
       const bar=currentTab.parentElement;
       const tab=currentTab.getBoundingClientRect(),bounds=bar.getBoundingClientRect();
       if(tab.left<bounds.left||tab.right>bounds.right)
         bar.scrollLeft+=(tab.left+tab.right-bounds.left-bounds.right)/2;
-    });
+    };
+    requestAnimationFrame(fitTab);
+    document.fonts?.ready.then(fitTab);
   }
   if(window.msEv)msEv('view',v);
   if(v==='master')requestAnimationFrame(()=>{drawAll();drawEQ()});else pageShown(v,h);
@@ -48159,5 +48182,160 @@ q04Init();
  <div class="aiconb"><button type="button" class="tb" id="aiConNo">보내지 않기</button><button type="button" class="tb pri" id="aiConYes">보내고 분석하기</button></div>
 </dialog>
 <script>/* 접근성: 이름 없는 canvas(미터·파형)에 역할과 이름 부여 */(function(){var L={ko:'오디오 시각화',en:'Audio visualization'};function lbl(c){if(c.hasAttribute('aria-label')||c.hasAttribute('aria-hidden')||c.closest('[aria-hidden=true]'))return;var h=c.closest('section,.mod,.pn,.devbody,.page'),t='';if(h){var x=h.querySelector('h1,h2,h3,.mh h3,[aria-label]');if(x)t=(x.getAttribute&&x.getAttribute('aria-label'))||x.textContent.trim()}var lg=document.documentElement.lang==='en'?'en':'ko';c.setAttribute('role','img');c.setAttribute('aria-label',(t?t.slice(0,40)+' · ':'')+L[lg])}function run(r){(r||document).querySelectorAll('canvas').forEach(lbl)}document.addEventListener('DOMContentLoaded',function(){run();new MutationObserver(function(m){m.forEach(function(x){x.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.tagName==='CANVAS')lbl(n);else if(n.querySelectorAll)run(n)})})}).observe(document.body,{childList:true,subtree:true})})})();</script>
+<script>// Shared web-only masthead. Each control delegates to its owning studio.
+;(()=>{
+ const doc=document,find=s=>doc.querySelector(s)
+ const daw=find('#dawRoot'),lab=find('.rl-chassis'),app=find('#appView')
+ if(window.KRONIX_DESKTOP||(!daw&&!lab&&!app)||find('#edition'))return
+ doc.head.appendChild(doc.createElement('style')).textContent="body[data-pg=intro] #appView>.trim{display:none}\nbody[data-edition=daw] #dawRoot{height:calc((100dvh - var(--edition-height,0px)) / var(--ui-scale,1))}\nbody[data-edition] #appView>.ms-ph:not(:has(.ms-patron-engrave)),\nbody[data-edition] #appView>.ms-ph>:is(h1,.ms-ph-m,p),\nbody[data-edition=lab]>.ms-ph>:is(h1,.ms-ph-m,.ms-ph-ver){display:none!important}\nbody[data-edition] #appView>header.top,body[data-edition=lab]>.ms-top{\n background:#f6f6f4!important;border:0!important;border-bottom:1px solid #141414!important;box-shadow:none!important;color:#101010}\nbody[data-edition] #appView header.top .brand img.mslogo,body[data-edition=lab] .ms-logo-img{filter:brightness(0)!important}\nbody[data-edition] #appView header.top .vtabs,body[data-edition=lab] .ms-vtabs{background:none!important;box-shadow:none!important;border:none!important}\nbody[data-edition] #appView header.top .vtabs a,body[data-edition=lab] .ms-vtabs a{\n color:#111!important;text-shadow:none!important;border:none!important;background:transparent!important;box-shadow:none!important;font-weight:800!important}\nbody[data-edition] #appView header.top .vtabs a:is([aria-current],:hover),body[data-edition=lab] .ms-vtabs a:is([aria-current],:hover){color:#ae3500!important;box-shadow:inset 0 -2px #ff5300!important;border-radius:0!important}\nbody[data-edition=lab] .ms-top-meta,body[data-edition=lab] #labLang{background:#171717;padding:4px;border-radius:4px}\nbody:has(#pgIntro:not([hidden])) #appView>.trim{display:none!important}\nbody[data-edition] #appView>header.top>:is(.tb,#studioMenu),\nbody[data-edition] #appView>header.top .setw>#setBtn,\nbody[data-edition] #appView>header.top :is(.beta-tag,#fileBox,#fname,#finfo,#savedAt,.fdel),\nbody[data-edition=lab] .ms-vtabs .ms-beta-tag{\n color:#191919!important;text-shadow:none!important;background:transparent!important;box-shadow:none!important;border-color:#888!important}\nbody[data-edition] #appView>header.top>:is(#supBtn,#boardBtn){color:#fff!important;background:#181818!important;border:0!important}\nbody[data-edition] #appView>header.top>:is(.tb,#studioMenu):hover,body[data-edition] #appView>header.top .setw>#setBtn:hover{background:#dededb!important;color:#111!important}\n/* In an empty project keep the import actions in view above the mixer. */\nbody[data-edition=daw] #emptyDropOverlay{overflow:auto;align-items:safe center;padding:6px}\nbody[data-edition=daw] #emptyDropOverlay .empty-drop-card{padding:10px;gap:5px}\nbody[data-edition=daw] #emptyDropOverlay .empty-drop-card>svg{display:none}\nbody[data-edition=daw] #emptyDropOverlay .empty-drop-actions{margin-top:0}\nbody[data-edition=daw] #edition:not([data-compact])~#dawRoot:has(#emptyDropOverlay:not(.hidden)) #paneBottom{\n min-height:185px;max-height:clamp(185px,calc(100dvh - var(--edition-height) - 430px),55dvh)}\nbody[data-edition=daw] #edition{padding-inline:2vw}\n@media(max-width:620px){body[data-edition=daw] #edition{padding-inline:3.5vw}}\n"
+ const asset=(daw?'../':lab?'../../':'./')+'intro/studio/edition/'
+ const paths=['daw','quick','master','lab','analyze','tools','stems','lyric']
+ const names=['STUDIO DAW','QUICK MASTER','PRO MASTER','RESTORE','ANALYSIS','EDIT','DJ MIX','LYRIC VIDEO']
+ const models=['KX-16','MS-9000 MINI','MS-9000','RL-05 MK II','QUESTRA SA-7','NOVIAN TE-4','AVANTEK XDJ-MX4','CINEVA MV-1']
+ const sections=[
+  daw?[['믹서','Mixer','!mixer'],['EQ · 컴프','EQ / Comp','!plugins'],['가상악기','Instruments','!synth']]:
+      [['트랙','Tracks','#stTrkCnt'],['믹서','Mixer','#dawPaneMix']],
+  [['음원','Audio','#qmUploadCard'],['마스터 콘솔','Console','#qmKOut'],['톤 조정','Tone','#qmLo'],['저장','Save','#qmSave']],
+  [['브리지','Bridge','#v5Bridge'],['타임라인','Timeline','#tl'],['EQ · 컴프','EQ / Comp','#geqSec'],['리미터','Limiter','#m5']],
+  [['복원','Restore','.rl-chassis'],['모니터','Monitor','#cvWave'],['측정','Metrics','#hMetrics'],['검증','Checks','#hGate']],
+  [['분석','Analysis','#pgAnalyze'],['템포 · 조성','Tempo / Key','#anBpm'],['라우드니스','Loudness','#anI'],['파형','Waveform','#anWave']],
+  [['자르기','Cut','@.ttabs [data-t=cut]'],['이어 붙이기','Join','@.ttabs [data-t=join]'],['속도 · 나누기','Speed / Split','@.ttabs [data-t=speed]']],
+  [['파형','Waveform','#mxScreen'],['듀얼 덱','Dual deck','#mxDecks'],['라이브러리','Library','#mxPl']],
+  [['파일','File','@#lvTabs [data-pane=lvPaneFile]'],['템플릿','Templates','@#lvTabs [data-pane=lvPaneTpl]'],['가사 · AI','Lyrics / AI','@#lvTabs [data-pane=lvPaneLrc]'],['꾸미기','Style','@#lvTabs [data-pane=lvPaneStyle]']]
+ ]
+ const mount=doc.createElement('div')
+ mount.id='edition';mount.hidden=true
+ const root=mount.attachShadow({mode:'open'}),q=s=>root.querySelector(s)
+ root.innerHTML='<style>'+":host{display:block;color:#0a0a0a;background:#f6f6f4;font:700 14px/1.2 SUIT,Arial,sans-serif;text-align:left;letter-spacing:-.025em;position:relative;padding:0 2vw;box-sizing:border-box;isolation:isolate}\n:host([hidden]),[hidden]{display:none}\n.cap,.bar,h1,nav{display:flex;align-items:center}\n.cap{gap:2vw;padding:1.7vw 0;border-bottom:1px solid}\nh1{font-size:clamp(48px,min(8.6vw,13.5svh),170px);height:1em;margin:0;gap:.065em;align-items:start}\nh1 img{display:block;max-width:53vw;height:100%}\ni{width:.325em;aspect-ratio:1;border-radius:50%;background:radial-gradient(#080808 0 7%,#ff5200 8% 31%,#080808 32%)}\n.model{align-self:flex-end;line-height:1.18;letter-spacing:-.035em}\n.model strong{display:block;font-size:clamp(15px,1.5vw,28px);letter-spacing:-.05em;font-weight:900}\n.stamp{align-self:stretch;margin-left:auto;position:relative;width:20vw;isolation:isolate;background:#ff5404}\n.stamp img{position:absolute;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.1);mix-blend-mode:multiply}\n.stamp b{position:absolute;right:5%;top:4%;color:white;font:900 min(5.6vw,9svh)/1 Arial,sans-serif;letter-spacing:-.1em}\n.bar{gap:1.6vw;min-height:48px}\n.home{display:flex;align-items:center;flex-shrink:0}\n.home img{display:block;width:66px;filter:brightness(0)}\n.index{font:700 12px monospace;white-space:nowrap}\nnav{gap:1.4vw;overflow-x:auto;scrollbar-width:none;min-width:0}\nbutton{padding:0;border:none;background:none;color:inherit;cursor:pointer;font:inherit;font-weight:800;letter-spacing:inherit;white-space:nowrap;min-height:38px}\nbutton:focus-visible,a:focus-visible{outline:2px solid #ae3800;outline-offset:-2px}\nbutton:hover{color:#ac3600}\nbutton:disabled{opacity:.5;cursor:default}\n.fold{margin-left:auto}\n.fold:before{display:inline-block;content:\"\";width:8px;height:8px;border-radius:50%;background:#ff5200;margin-right:7px}\n:host([data-compact]) .cap{display:none}\n:host([data-compact]) .bar{min-height:34px;font-size:12px}\n:host([data-compact]) button{min-height:34px}\n:host([data-compact]) .home img{width:54px}\n@media(max-width:900px){\n .cap{padding-block:2.5vw}.stamp{width:16vw}.model{font-size:11px}.model strong{font-size:1.7vw}\n .bar{font-size:12px;gap:2vw;min-height:42px}nav{gap:16px}.home img{width:54px}.index{display:none}\n}\n@media(max-width:620px){\n :host{padding:0 3.5vw}h1{font-size:10vw}h1 img{max-width:69vw}.cap{display:grid;grid-template-columns:auto 20vw;gap:7px 1vw;padding-block:14px 10px}\n .model{display:flex;gap:7px;align-items:center}.model strong{font-size:12px}.stamp{grid-column:2;grid-row:1/3;width:100%}.stamp b{font-size:8vw}\n .home img,:host([data-compact]) .home img{width:46px}.bar{gap:12px}.fold:before{display:none}nav{gap:13px}.fold{font-size:11px}\n}\n/* Leave the original power callout its full footprint in standby. */\n:host([data-standby]){padding-left:388px;min-height:180px;display:flex;flex-direction:column;justify-content:center}\n:host([data-standby][hidden]){display:none}\n:host([data-standby]) .cap{flex-wrap:wrap;gap:10px;padding:18px 0}\n:host([data-standby]) h1{font-size:min(8vw,11svh,calc((98vw - 390px) / 5.6))}\n:host([data-standby]) .stamp{position:absolute;inset:0 auto 0 0;width:374px}\n:host([data-standby]) .stamp b{display:none}\n:host([data-standby]) .bar{gap:12px}\n:host([data-standby]) nav{display:none}\n@media(max-width:720px){\n :host([data-standby]){padding:180px 3.5vw 0}\n :host([data-standby]) .stamp{top:0;width:100%;height:180px}\n :host([data-standby]) .cap{display:flex;flex-wrap:wrap;padding:12px 0;gap:6px}\n :host([data-standby][data-compact]) .cap{display:none}\n :host([data-standby]) h1{font-size:10vw}\n}\n"+'</style><div class="cap"><h1><img alt=""><i></i></h1><div class="model"><strong></strong><span></span></div><div class="stamp" aria-hidden="true"><img alt=""><b></b></div></div><div class="bar"><a class="home"><img alt="Master Studio"></a><div class="index"></div><nav></nav><button class="fold" type="button"></button></div>'
+ const title=q('h1 img'),nav=q('nav'),fold=q('.fold')
+ q('.home').href=daw?'../#intro-index':lab?'../../#intro-index':'#intro-index'
+ q('.home img').src=asset+'../../v8/logo.svg'
+ if(daw)daw.before(mount)
+ else (lab?find('.ms-top'):find('#appView > header.top')).after(mount)
+ const lang=()=>doc.documentElement.lang==='en'?1:0
+ let current=-1,ready=false,active=false,held=false
+ const compact=new Set()
+ function syncHeight(){
+  if(daw)doc.documentElement.style.setProperty('--edition-height',mount.offsetHeight+'px')
+ }
+ function drawFold(){
+  const collapsed=compact.has(current)
+  mount.toggleAttribute('data-compact',collapsed)
+  fold.setAttribute('aria-expanded',String(!collapsed))
+  fold.textContent=lang()?(collapsed?'Show title ＋':'Fold title －'):(collapsed?'제목 펼치기 ＋':'제목 접기 －')
+  syncHeight()
+ }
+ fold.onclick=()=>{
+  if(compact.has(current))compact.delete(current)
+  else compact.add(current)
+  drawFold()
+ }
+ function begin(){
+  if(current!==0&&current!==2||active)return
+  if(held){ready=true;return}
+  active=true;compact.add(current);drawFold()
+ }
+ function loaded(){
+  if(current===2)return !find('#fileBox').hidden&&!!find('#fname').textContent.trim()
+  if(current===0)return daw?find('#emptyDropOverlay')?.classList.contains('hidden'):parseInt(find('#stTrkCnt')?.textContent,10)>0
+  return false
+ }
+ function onTracks(){
+  if(loaded())begin()
+  else if(active){active=false;ready=false}
+ }
+ function scrollPanel(el){
+  const head=find('header.top,.ms-top')
+  const offset=(head?.offsetHeight||0)+16
+  window.scrollTo({top:Math.max(0,window.scrollY+el.getBoundingClientRect().top-offset),behavior:'instant'})
+ }
+ function jump(target){
+  if(target.startsWith('!')){
+   const btn=find('[data-btab="'+target.slice(1)+'"]')
+   if(btn&&!btn.getClientRects().length)find('#btnToggleBottom')?.click()
+   btn?.click();begin();return
+  }
+  if(target.startsWith('@')){
+   const btn=find(target.slice(1))
+   if(btn&&!blocked(btn)&&btn.getClientRects().length)btn.click()
+   return
+  }
+  const el=find(target)
+  if(!el?.getClientRects().length)return
+  if(current===2&&find('[data-jump="'+target+'"]')){
+   find('[data-jump="'+target+'"]').click()
+  }else scrollPanel(el)
+ }
+ function standby(){
+  mount.toggleAttribute('data-standby',current===2&&!find('#pwmsg').hidden)
+ }
+ function blocked(el){
+  return !!(el?.disabled||el?.closest('.dev:not(.devon),[inert]'))
+ }
+ function visibility(){
+  for(const b of nav.children){
+   const t=b.dataset.target
+   const el=t.startsWith('!')?find('[data-btab="'+t.slice(1)+'"]'):find(t.replace(/^@/,''))
+   b.hidden=!el||(!t.startsWith('!')&&!el.getClientRects().length)
+   b.disabled=t.startsWith('@')&&blocked(el)
+  }
+ }
+ function render(){
+  const i=daw?0:lab?3:paths.indexOf(doc.body.dataset.pg)
+  if(current!==i){active=false;ready=false}
+  current=i
+  mount.hidden=i<0;standby()
+  if(i<0){delete doc.body.dataset.edition;return}
+  doc.body.dataset.edition=paths[i]
+  title.src=asset+'type'+i+'.svg';title.alt=names[i]
+  title.style.width=(names[i].length*.49+.24)+'em'
+  q('.stamp img').src=asset+'art'+i+'.webp'
+  q('.stamp b').textContent='0'+(i+1)
+  q('.model strong').textContent=models[i]
+  const ph=lab?find('.ms-ph'):find('.ms-ph[data-for="pg'+paths[i][0].toUpperCase()+paths[i].slice(1)+'"]')
+  q('.model span').textContent=(lang()?['Audio & MIDI','Quick Master','Pro Mastering','Restoration','Analysis','Audio tools','DJ Mix','Lyric Video']:['오디오 · MIDI','퀵 마스터','프로 마스터링','음원 복원','곡 분석','오디오 도구','DJ 믹스','리릭비디오'])[i]
+  q('.model').title=ph?.querySelector('p')?.textContent||''
+  q('.index').textContent='0'+(i+1)+' / 08'
+  nav.ariaLabel=lang()?'Console sections':'콘솔 바로가기'
+  nav.replaceChildren()
+  for(const row of sections[i]){
+   const b=doc.createElement('button')
+   b.type='button';b.textContent=row[lang()];b.dataset.target=row[2]
+   b.onclick=()=>jump(row[2]);nav.appendChild(b)
+  }
+  if(daw&&innerHeight<720&&!mount.hasAttribute('data-initialized'))compact.add(0)
+  mount.setAttribute('data-initialized','')
+  drawFold();onTracks();visibility()
+ }
+ const observe=(node,fn,options)=>{if(node)new MutationObserver(fn).observe(node,options)}
+ observe(doc.documentElement,render,{attributes:true,attributeFilter:['lang']})
+ if(app){
+  observe(doc.body,render,{attributes:true,attributeFilter:['data-pg']})
+  observe(find('#pwmsg'),standby,{attributes:true,attributeFilter:['hidden']})
+  observe(find('#fileBox'),onTracks,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})
+  observe(find('#stTrkCnt'),onTracks,{childList:true})
+  for(const id of ['#anOut','#mxPerf','#qmChassis','#qmResult','#pgTools','#pgStems','#pgLyric']){
+   observe(find(id),visibility,{attributes:true,attributeFilter:['hidden','class']})
+  }
+ }
+ if(daw){
+  observe(find('#emptyDropOverlay'),onTracks,{attributes:true,attributeFilter:['class']})
+  new ResizeObserver(syncHeight).observe(mount)
+ }
+ doc.addEventListener('pointerdown',()=>{held=true},true)
+ const release=()=>{held=false;if(ready){ready=false;setTimeout(begin,0)}}
+ doc.addEventListener('pointercancel',release,true)
+ doc.addEventListener('pointerup',release,true)
+ window.addEventListener('blur',release)
+ doc.addEventListener('click',e=>{
+  if(!e.isTrusted||!(e.target instanceof Element))return
+  if(e.target.closest('#btnPlay,#btnRecord,#stPlay,#pgMaster .kn,#pgMaster .go,#pgMaster .play,#pgMaster .ms-fold-btn,#dawRoot [data-btab]'))begin()
+ })
+ doc.addEventListener('change',e=>{
+  if(e.isTrusted&&e.target.closest?.('#pgMaster input,#pgMaster select,#pgDaw input,#dawRoot input'))begin()
+ })
+ render()
+})()
+</script>
 </body>
 </html>
