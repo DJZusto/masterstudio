@@ -49,7 +49,10 @@
   };
 
   // Curated Desaturated Studio Region Palette (Zero Neon Web Saturation)
-  const STUDIO_TRACK_COLORS = {
+  const STUDIO_TRACK_COLORS = web ? {
+    drums: '#ff8247', bass: '#57bfb0', keys: '#e7be75',
+    synth: '#9a9ded', vocal: '#ef9485', other: '#79adc7',
+  } : {
     drums: '#3c6ea3',
     bass: '#2f7a62',
     keys: '#61579c',
@@ -58,7 +61,7 @@
     other: '#4c7591',
   };
   function harmonizeTrackColors() {
-    const fallback = ['#3c6ea3', '#2f7a62', '#61579c', '#996a3a', '#9b4863', '#4c7591'];
+    const fallback = Object.values(STUDIO_TRACK_COLORS);
     engine.tracks.forEach((t, i) => {
       t.color = STUDIO_TRACK_COLORS[t.role] || fallback[i % fallback.length];
     });
@@ -1355,12 +1358,39 @@
 
     mStrip.append(mInfo, mSlots, mRow, mDb, Object.assign(document.createElement('div'), { className: 'ch-label', style: 'border-bottom:2.5px solid #eab308;', textContent: 'STEREO OUT' }));
     rack.appendChild(mStrip);
+    // Selecting a track rebuilds the meter canvases without running a new analysis.
+    if (web) {
+      const measured = engine.tracks.length && ai.lastTelemetry;
+      if (measured) paintMixerMeters(measured);
+      else {
+        $('consoleRtaPeak').textContent = 'READY';
+        $('gonioCorrVal').textContent = '—';
+        $('gonioCorrFill').style.width = '0';
+      }
+    }
     rack.scrollLeft=savedLeft;
     for(const f of rack.querySelectorAll('.v-fader-wrap')){
       const name=f.closest('.ch-strip')?.querySelector('.ch-label')?.textContent;
       if(name)f.setAttribute('aria-label',name+' · dB');
     }
 
+  }
+
+  function paintMixerMeters(m) {
+    const label = $('mixerMasterReadout');
+    if (label) label.textContent = `LUFS ${m.integrated_lufs.toFixed(1)} | TP ${m.true_peak_dbtp.toFixed(2)}`;
+    drawConsoleRta(m);
+    if ($('consoleRtaPeak')) $('consoleRtaPeak').textContent = `${m.integrated_lufs.toFixed(1)} LUFS · ${m.true_peak_dbtp.toFixed(2)} dBTP`;
+    if ($('gonioCorrVal')) {
+      const pc = m.phase_correlation;
+      $('gonioCorrVal').textContent = (pc >= 0 ? '+' : '') + pc.toFixed(2);
+      const cf = $('gonioCorrFill');
+      if (cf) {
+        cf.style.left = pc >= 0 ? '50%' : `${Math.max(0, 50 + pc * 50)}%`;
+        cf.style.width = `${Math.min(50, Math.abs(pc) * 50)}%`;
+        cf.style.background = pc < 0.2 ? '#ef4444' : (pc < 0.5 ? '#eab308' : '#22c55e');
+      }
+    }
   }
 
   function syncMixerFaderDisplays() {
@@ -1670,7 +1700,6 @@
     setTxt('mPlr', m.plr_db.toFixed(1) + '/' + m.psr_db.toFixed(1));
     setTxt('mCrest', m.crest_factor_db.toFixed(1));
     setTxt('mMonoLoss', m.mono_sum_loss_db.toFixed(1) + ' dB');
-    setTxt('mixerMasterReadout', `LUFS ${m.integrated_lufs.toFixed(1)} | TP ${m.true_peak_dbtp.toFixed(2)}`);
     setTxt('simpleMetricsLine', `LUFS ${m.integrated_lufs.toFixed(1)} | True Peak ${m.true_peak_dbtp.toFixed(2)} dBTP | Phase ${m.phase_correlation.toFixed(2)} | Clip ${m.clipping_count}`);
     setTxt('stagePhaseReadout', `Phase: ${m.phase_correlation >= 0 ? '+' : ''}${m.phase_correlation.toFixed(2)} | Low(<120Hz): ${m.low_end_phase_correlation >= 0 ? '+' : ''}${m.low_end_phase_correlation.toFixed(2)} | Mono Loss: ${m.mono_sum_loss_db.toFixed(1)} dB`);
 
@@ -1768,18 +1797,7 @@
       }
     }
     drawMiniSpectrum(m);
-    drawConsoleRta(m);
-    if ($('consoleRtaPeak')) $('consoleRtaPeak').textContent = `${m.integrated_lufs.toFixed(1)} LUFS · ${m.true_peak_dbtp.toFixed(2)} dBTP`;
-    if ($('gonioCorrVal')) {
-      const pc = m.phase_correlation;
-      $('gonioCorrVal').textContent = (pc >= 0 ? '+' : '') + pc.toFixed(2);
-      const cf = $('gonioCorrFill');
-      if (cf) {
-        cf.style.left = pc >= 0 ? '50%' : `${Math.max(0, 50 + pc * 50)}%`;
-        cf.style.width = `${Math.min(50, Math.abs(pc) * 50)}%`;
-        cf.style.background = pc < 0.2 ? '#ef4444' : (pc < 0.5 ? '#eab308' : '#22c55e');
-      }
-    }
+    paintMixerMeters(m);
 
     // Dynamic Masking Heatmap
     const mh = $('maskingHeatmap');
@@ -2397,6 +2415,7 @@
   }
 
   function drawConsoleRta(m) {
+    if (web && !engine.tracks.length) return;
     const canvas = $('consoleRtaCanvas');
     if (!canvas) return;
     const tele = m || ai.lastTelemetry;
@@ -2433,11 +2452,11 @@
       const bh = Math.max(3, val * (h - 14));
       const x = 6 + i * bw;
       const grad = ctx.createLinearGradient(0, h - bh, 0, h);
-      grad.addColorStop(0, val > 0.78 ? '#60a5fa' : '#3b82f6');
-      grad.addColorStop(1, 'rgba(59, 130, 246, 0.14)');
+      grad.addColorStop(0, val > 0.78 ? (web ? '#ffc487' : '#60a5fa') : (web ? '#ff7234' : '#3b82f6'));
+      grad.addColorStop(1, (web ? 'rgba(255, 89, 24, 0.12)' : 'rgba(59, 130, 246, 0.14)'));
       ctx.fillStyle = grad;
       ctx.fillRect(x + 1, h - bh - 4, Math.max(2, bw - 3), bh);
-      ctx.fillStyle = '#93c5fd';
+      ctx.fillStyle = (web ? '#ffe2ae' : '#93c5fd');
       ctx.fillRect(x + 1, h - bh - 6, Math.max(2, bw - 3), 1.5);
     }
     ctx.restore();
@@ -2475,12 +2494,12 @@
     ctx.lineTo(w, h - 11);
     ctx.closePath();
     const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, 'rgba(96, 165, 250, 0.34)');
-    grad.addColorStop(1, 'rgba(59, 130, 246, 0.03)');
+    grad.addColorStop(0, (web ? 'rgba(255, 137, 60, 0.34)' : 'rgba(96, 165, 250, 0.34)'));
+    grad.addColorStop(1, (web ? 'rgba(255, 104, 48, 0.03)' : 'rgba(59, 130, 246, 0.03)'));
     ctx.fillStyle = grad;
     ctx.fill();
 
-    ctx.strokeStyle = '#6da3e8';
+    ctx.strokeStyle = (web ? '#ff985d' : '#6da3e8');
     ctx.lineWidth = 1.3;
     ctx.stroke();
 

@@ -454,7 +454,7 @@ function drawWaveform() {
   const ctx = cv.getContext('2d');
   const W = cv.width;
   const H = cv.height;
-  ctx.fillStyle = '#06080d';
+  ctx.fillStyle = '#101210';
   ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = '#1d2536';
   ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
@@ -500,8 +500,8 @@ function drawWaveform() {
       ctx.fillRect(x,y,1,Math.max(1,(hi[x]-lo[x])*zoom*.46*H));
     }
   }
-  plot(source,'rgba(130,175,255,.85)');
-  if(result)plot(result,'rgba(242,190,99,.67)');
+  plot(source,'rgba(113,209,195,.85)');
+  if(result)plot(result,'rgba(255,115,45,.85)');
   cv.setAttribute('aria-valuemax',dur.toFixed(2));
   cv.setAttribute('aria-valuenow',curPlaySec().toFixed(2));
   cv.setAttribute('aria-valuetext',fmtTime(curPlaySec()));
@@ -517,7 +517,7 @@ function drawSpectrogram() {
   const ctx = cv.getContext('2d');
   const W = cv.width;
   const H = cv.height;
-  ctx.fillStyle = '#06080d';
+  ctx.fillStyle = '#101210';
   ctx.fillRect(0, 0, W, H);
   if (!state.origChannels) return;
 
@@ -609,7 +609,7 @@ function drawBands31() {
   cv.height=Math.round(H*density);
   const ctx=cv.getContext('2d');
   ctx.scale(density,density);
-  ctx.fillStyle = '#06080d';
+  ctx.fillStyle = '#101210';
   ctx.fillRect(0, 0, W, H);
 
   const a31 = state.initialAnalysis?.analysis?.spectral?.bands31Db;
@@ -631,7 +631,7 @@ function drawBands31() {
   const xOf = idx => padL + (idx / (BANDS_31.length - 1)) * plotW;
 
   // Horizontal dB grid
-  ctx.strokeStyle = '#1b2333';
+  ctx.strokeStyle = '#30332e';
   ctx.fillStyle = '#b2c0d3';
   ctx.font = '11px ui-monospace, Menlo, monospace';
   ctx.textAlign = 'right';
@@ -672,14 +672,14 @@ function drawBands31() {
       ctx.lineTo(lastX, padT + plotH);
       ctx.lineTo(firstX, padT + plotH);
       ctx.closePath();
-      ctx.fillStyle = `rgba(127, 178, 255, ${fillAlpha})`;
+      ctx.fillStyle = `rgba(93,195,176, ${fillAlpha})`;
       ctx.fill();
     }
   };
 
-  drawCurve(a31, '#7fb2ff', 0.14);
+  drawCurve(a31, '#72d3c1', 0.14);
   if (b31) {
-    drawCurve(b31, '#f2be63', 0);
+    drawCurve(b31, '#ff8b51', 0);
     let sumAbs = 0;
     let cnt = 0;
     for (let i = 0; i < a31.length; i++) {

@@ -560,9 +560,9 @@
       const lx0 = Math.max(0, (0 - startSec) * ui.pxPerSec);
       const lx1 = Math.min(w, (engine.duration - startSec) * ui.pxPerSec);
       if (lx1 > lx0) {
-        ctx.fillStyle = '#b9881b';
+        ctx.fillStyle = window.KRONIX_DESKTOP ? '#b9881b' : '#d8450a';
         ctx.fillRect(lx0, 0, lx1 - lx0, 7);
-        ctx.fillStyle = '#e5b22e';
+        ctx.fillStyle = window.KRONIX_DESKTOP ? '#e5b22e' : '#ff6321';
         ctx.fillRect(lx0, 0, lx1 - lx0, 1.5);
       }
     }

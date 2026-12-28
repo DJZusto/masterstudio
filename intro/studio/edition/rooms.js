@@ -65,7 +65,21 @@
   const offset=(head?.offsetHeight||0)+16
   window.scrollTo({top:Math.max(0,window.scrollY+el.getBoundingClientRect().top-offset),behavior:'instant'})
  }
+ function mixSection(target){
+  if(current!==6)return null
+  const id={'#mxScreen':'#monitor','#mxDecks':'#stage','#mxPl':'#library'}[target]
+  return id?find('#mix11[data-ready]:not([data-legacy])')?.shadowRoot?.querySelector(id):null
+ }
  function jump(target){
+  const panel=mixSection(target)
+  if(panel){
+   if(!find('#pgStems').classList.contains('devon'))return
+   const root=panel.getRootNode()
+   if(target==='#mxDecks')root.querySelector('#views button').click()
+   if(target==='#mxPl'&&root.querySelector('#browser').hidden)root.querySelector('#toggle').click()
+   scrollPanel(panel)
+   return
+  }
   if(target.startsWith('!')){
    const btn=find('[data-btab="'+target.slice(1)+'"]')
    if(btn&&!btn.getClientRects().length)find('#btnToggleBottom')?.click()
@@ -91,9 +105,10 @@
  function visibility(){
   for(const b of nav.children){
    const t=b.dataset.target
-   const el=t.startsWith('!')?find('[data-btab="'+t.slice(1)+'"]'):find(t.replace(/^@/,''))
+   const panel=mixSection(t)
+   const el=panel||(t.startsWith('!')?find('[data-btab="'+t.slice(1)+'"]'):find(t.replace(/^@/,'')))
    b.hidden=!el||(!t.startsWith('!')&&!el.getClientRects().length)
-   b.disabled=t.startsWith('@')&&blocked(el)
+   b.disabled=panel?!find('#pgStems').classList.contains('devon'):t.startsWith('@')&&blocked(el)
   }
  }
  function render(){
@@ -130,6 +145,7 @@
   observe(find('#pwmsg'),standby,{attributes:true,attributeFilter:['hidden']})
   observe(find('#fileBox'),onTracks,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})
   observe(find('#stTrkCnt'),onTracks,{childList:true})
+  observe(find('#mix11'),visibility,{attributes:true,attributeFilter:['data-ready','data-legacy']})
   for(const id of ['#anOut','#mxPerf','#qmChassis','#qmResult','#pgTools','#pgStems','#pgLyric']){
    observe(find(id),visibility,{attributes:true,attributeFilter:['hidden','class']})
   }
@@ -146,6 +162,11 @@
  doc.addEventListener('click',e=>{
   if(!e.isTrusted||!(e.target instanceof Element))return
   if(e.target.closest('#btnPlay,#btnRecord,#stPlay,#pgMaster .kn,#pgMaster .go,#pgMaster .play,#pgMaster .ms-fold-btn,#dawRoot [data-btab]'))begin()
+ })
+ // The Pro rotary controls dispatch input while dragging, without a native change.
+ // Reuse the pointer-release queue so the rack stays still under the pointer.
+ if(app)doc.addEventListener('input',e=>{
+  if(current===2&&e.target.closest?.('#pgMaster .kd input')&&doc.activeElement===e.target)begin()
  })
  doc.addEventListener('change',e=>{
   if(e.isTrusted&&e.target.closest?.('#pgMaster input,#pgMaster select,#pgDaw input,#dawRoot input'))begin()
