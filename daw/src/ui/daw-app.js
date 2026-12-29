@@ -2874,6 +2874,7 @@
     renderTrackHeaders();updateGuideStrip();
     if(ui.mode==='console')window.MS_KX_CONSOLE?.render();
     if (handoff) showHandoff();
+    window.MS_PRO_UI?.refreshVoices?.();
     if ($('bounceModal')?.classList.contains('open')) recovery?.projectSummary();
   }
 
@@ -3653,20 +3654,18 @@
     }
     // Give the imported document a new recovery session only after a successful install.
     let projectBusy=false, codecTask, viExtras={};
+    const scoreEdits=()=>!!window.MS_PRO_UI?.hasScoreEdits?.();
     function projectVI(){
       return {...viExtras,...window.MS_PRO_UI.projectState()};
     }
     function webInstrument(vi){
-      return !(vi.viSoundVersion>1)&&window.MS_SYNTH.INSTRUMENTS.some(i=>i.id===vi.viEngineId&&i.presets[vi.viPresetIdx]);
+      return !!window.MS_SYNTH.sharedPreset(vi)||!(vi.viSoundVersion>1)&&window.MS_SYNTH.INSTRUMENTS.some(i=>i.id===vi.viEngineId&&i.presets[vi.viPresetIdx]);
     }
     // A desktop preset may have the same slot name as a different web synth.
     // Never let the browser's preview fallback replace the rendered track.
-    for(const id of ['selViPreset','selViEngine'])$(id)?.addEventListener('change',()=>{
-      delete viExtras.viSoundVersion;
-    });
     $('btnViRenderTrack')?.addEventListener('click',ev=>{
       const vi=projectVI();
-      const original=engine.tracks.find(t=>t.synthMeta?.slotKey===vi.viEngineId+'_'+vi.viView);
+      const original=!window.MS_SYNTH.sharedPreset(vi)&&engine.tracks.find(t=>t.synthMeta?.slotKey===vi.viEngineId+'_'+vi.viView);
       if(!webInstrument(vi)){
         ev.stopImmediatePropagation();
         showToast(tr('원래 음원을 보존했어요. 렌더링하려면 웹 악기를 선택해 주세요.',
@@ -3679,14 +3678,14 @@
     },true);
     function loadVI(state){
       const vi=window.MS_PRO_UI;
-      const known=vi.projectState();
+      const known={...vi.projectState(),viSoundVersion:null,scoreKnobs:null,viGrid:null};
       viExtras=Object.fromEntries(Object.entries(state).filter(([k])=>!Object.hasOwn(known,k)));
       vi.loadProjectState(state);
     }
     function codec(){
       if(!codecTask)codecTask=new Promise((resolve,reject)=>{
         const script=document.createElement('script');
-        script.src='src/ui/project-file.js?v=1.2';
+        script.src='src/ui/project-file.js?v=1.3';
         script.onload=()=>resolve(window.MS_WEB_PROJECT);
         script.onerror=()=>{codecTask=null;reject(Error('Project module'))};
         document.head.append(script);
@@ -3731,8 +3730,8 @@
         const adapter=await codec();
         if(file){
           const next=await adapter.decode(file);
-          if(engine.tracks.length&&!confirm(tr('현재 작업을 새 프로젝트로 교체할까요?','Replace the current session with this project?')))return;
-          if((engine.tracks.length||revision)&&!await save())return;
+          if((engine.tracks.length||scoreEdits())&&!confirm(tr('현재 작업을 새 프로젝트로 교체할까요?','Replace the current session with this project?')))return;
+          if((engine.tracks.length||revision||scoreEdits())&&!await save())return;
           installProject(next);
           $('btnCloseBounce').click();
           const supported=webInstrument(next.vi);
@@ -3814,9 +3813,9 @@
       const ir=engine.aux.irId==='custom'?engine._customIrPCM:null;
       const body=JSON.stringify({params,media,rate:engine.sampleRate,loop:engine.loop,mode:ui.mode,simpleDials:ui.simpleDials,
         vi:projectVI(),ir:ir?[store(ir.L),store(ir.R)]:null});
-      return {body,channels,count:media.length};
+      return {body,channels,count:media.length,hasScore:!media.length&&scoreEdits()};
     }
-    function commit({body,channels,count}){
+    function commit({body,channels,count,hasScore}){
       const fresh=[];
       for(const [id,samples] of channels){
         if(!channelKeys.includes(id))fresh.push([id,new Blob([samples])]);
@@ -3837,7 +3836,7 @@
               for(const [id,blob] of fresh)pcm.put(blob,[dest,id]);
               for(const id of channelKeys)if(!channels.has(id))pcm.delete([dest,id]);
             }
-            sessions.put({id:dest,at:Date.now(),rev,body,channels:[...channels.keys()],count});
+            sessions.put({id:dest,at:Date.now(),rev,body,channels:[...channels.keys()],count,hasScore});
             tx.oncomplete=()=>{
               if(fork)remember(dest);
               saved=body;channelKeys=[...channels.keys()];revision=rev;warned=false;
@@ -3851,7 +3850,7 @@
       if(!ready||!db)return false;
       try{
         while(writing)await writing;
-        if(!engine.tracks.length&&!revision)return true;
+        if(!engine.tracks.length&&!revision&&!scoreEdits())return true;
         const snap=capture();
         if(!verify&&snap.body===saved)return true;
         writing=commit(snap).finally(()=>{writing=null});
@@ -3940,7 +3939,7 @@
         const incoming=new URLSearchParams(location.search).get('from')==='mastering';
         const recent=local||(!incoming&&(await request(db.transaction('sessions').objectStore('sessions')
           .index('at').openCursor(null,'prev')))?.value);
-        if(recent?.count&&recent.at>Date.now()-lifetime&&!engine.tracks.length&&!ui.importing){
+        if((recent?.count||recent?.hasScore)&&recent.at>Date.now()-lifetime&&!engine.tracks.length&&!ui.importing){
           const resume=local&&!incoming||confirm(incoming
             ?tr('원래 DAW 작업으로 돌아갈까요? 확인하면 트랙과 편집 설정을 복구해요. 취소하면 마스터링에서 보낸 음원 한 개를 새 작업으로 열어요.',
                 'Resume the original DAW session? OK restores your tracks and edits. Cancel opens the audio from mastering as one track in a new session.')
@@ -3967,7 +3966,7 @@
         document.addEventListener('pointerup',schedule,true);
         document.addEventListener('keyup',schedule,true);
         window.addEventListener('beforeunload',e=>{
-          if(!engine.tracks.length&&!revision)return;
+          if(!engine.tracks.length&&!revision&&!scoreEdits())return;
           try{if(!writing&&capture().body===saved)return}catch{}
           void save();
           e.preventDefault();e.returnValue=true;

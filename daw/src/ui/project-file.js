@@ -16,6 +16,18 @@
     return v;
   });
 
+  function validateScore(vi){
+    valid(object(vi)&&identifier(vi.viEngineId)&&integer(vi.viPresetIdx)&&vi.viPresetIdx>=0&&
+      ['piano','drum'].includes(vi.viView)&&list(vi.midiNotes)&&object(vi.drumPattern));
+    valid(finite(vi.drumSwing)&&finite(vi.snapDiv));
+    valid(vi.midiNotes.every(n=>bounded(n.pitch,0,127)&&finite(n.startBeat)&&n.durBeat>0&&finite(n.durBeat)&&finite(n.vel)));
+    valid(Object.entries(vi.drumPattern).every(([key,row])=>key==='name'?typeof row==='string':list(row)&&row.every(finite)));
+    if(vi.scoreKnobs!=null)valid(bounded(vi.scoreKnobs.tone,.4,1.6)&&bounded(vi.scoreKnobs.release,.4,2));
+    if(vi.viGrid!=null)valid([.25,.5,1].includes(vi.viGrid));
+    if(vi.viSoundVersion!=null)valid(integer(vi.viSoundVersion)&&vi.viSoundVersion>=1);
+    if(vi.viSoundVersion===2)valid(vi.midiNotes.every(n=>n.startBeat>=0&&n.durBeat<=64&&bounded(n.vel,0,1)));
+  }
+
   function validate(m,bytes){
     valid(m.version===1&&m.rate===48000&&typeof m.loop==='boolean');
     const {params:p,lengths,media,vi,rate}=m;
@@ -24,17 +36,20 @@
     valid(bounded(p.bpm,1,999)&&bounded(p.duration,1/rate,7200)&&list(p.tracks)&&p.tracks.length<=256);
     valid(list(media)&&media.length===p.tracks.length&&object(p.mixBus)&&object(p.master)&&list(p.master.inserts)&&object(p.aux));
     valid(list(p.lyrics)&&p.lyrics.every(l=>finite(l.start)&&typeof l.text==='string')&&list(p.linked));
-    valid(object(vi)&&identifier(vi.viEngineId)&&integer(vi.viPresetIdx)&&vi.viPresetIdx>=0&&
-      ['piano','drum'].includes(vi.viView)&&list(vi.midiNotes)&&object(vi.drumPattern));
-    valid(finite(vi.drumSwing)&&finite(vi.snapDiv));
-    valid(vi.midiNotes.every(n=>bounded(n.pitch,0,127)&&finite(n.startBeat)&&n.durBeat>0&&finite(n.durBeat)&&finite(n.vel)));
-    valid(Object.entries(vi.drumPattern).every(([key,row])=>key==='name'?typeof row==='string':list(row)&&row.every(finite)));
+    validateScore(vi);
     const pair=a=>list(a)&&a.length===2&&a.every(j=>integer(j)&&j>=0&&j<lengths.length)&&lengths[a[0]]===lengths[a[1]];
     if(m.irChannels!=null||p.aux.irId==='custom')
       valid(p.aux.irId==='custom'&&pair(m.irChannels)&&lengths[m.irChannels[0]]<=rate*8);
     const ids=new Set();
     for(const [i,t] of p.tracks.entries()){
       const ref=media[i];
+      const score=t.synthMeta?.webScore;
+      if(score!=null){
+        validateScore(score);
+        valid(score.viEngineId===t.synthMeta.engineId);
+        const bank=window.MS_SYNTH?.INSTRUMENTS.find(x=>x.id===score.viEngineId);
+        if(bank)valid(bank.presets[score.viPresetIdx]?.id===t.synthMeta.presetId);
+      }
       valid(identifier(t.id)&&!ids.has(t.id)&&ref.id===t.id&&pair(ref.channels)&&(ref.frozen===null||pair(ref.frozen)));
       ids.add(t.id);
       valid(typeof t.name==='string'&&typeof t.color==='string'&&list(t.clips)&&list(t.eq)&&list(t.inserts));

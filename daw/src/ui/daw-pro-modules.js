@@ -522,9 +522,79 @@
   // =========================================================================
   // 7. 6-ENGINE VIRTUAL INSTRUMENTS + PIANO ROLL + 16-STEP DRUM SEQUENCER
   // =========================================================================
+  const viWeb = !window.KRONIX_DESKTOP && $('viWebPanel');
+  const voiceNames = {strings:['스트링','Strings'],choir:['콰이어','Choir'],warm_pad:['패드','Pad']};
+  const viText = (ko,en) => ui.lang==='en'?en:ko;
+  let audition, resumed=false;
+  function stopVoicePreview(){
+    if(audition){audition.stop();audition=null}
+    if(viPreviewSrc){
+      viPreviewSrc.stop();viPreviewSrc=null;
+      $('btnViPreview').textContent=viText('▶ 프리뷰','▶ Preview');
+    }
+  }
+  function refreshVoices(){
+    if(!viWeb)return;
+    const current=SYNTH.sharedPreset(pro);
+    const panel=$('viTry'),list=$('viResume');
+    panel.previousElementSibling.textContent=viText('가상악기 · PRO 음색 체험','Instruments · Try PRO sounds');
+    for(const button of panel.querySelectorAll('[data-voice]')){
+      const active=current?.id===button.dataset.voice&&pro.viView==='piano';
+      button.textContent=viText(...voiceNames[button.dataset.voice]);
+      button.classList.toggle('active',active);
+      button.setAttribute('aria-pressed',String(active));
+    }
+    list.setAttribute('aria-label',viText('트랙의 MIDI 이어서 편집','Resume MIDI from a track'));
+    const tracks=engine.tracks.filter(t=>t.synthMeta?.webScore);
+    list.replaceChildren(new Option(viText('이어서 편집 · '+tracks.length+'개 트랙',
+      'Resume · '+tracks.length+(tracks.length===1?' track':' tracks')),''));
+    for(const t of tracks)list.add(new Option((engine.tracks.indexOf(t)+1)+' · '+t.name,t.id));
+    list.hidden=!tracks.length;
+  }
+  function selectVoice(id){
+    const eng=SYNTH.INSTRUMENTS.find(e=>e.presets.some(p=>p.id===id));
+    if(!eng)return;
+    stopVoicePreview();
+    pro.viEngineId=eng.id;
+    pro.viPresetIdx=eng.presets.findIndex(p=>p.id===id);
+    pro.viSoundVersion=2;
+    setViView('piano');populateViSelectors();
+    // Audition one existing pitch, without replacing the score or starting transport.
+    if(engine.playing||engine.recording)return;
+    const ctx=engine.ensureContext();
+    const {preset}=getActiveVi();
+    const src=SYNTH.playLiveNote(ctx,eng.id,preset,pro.midiNotes[0]?.pitch??60,.55,.72);
+    audition=src;
+    src.onended=()=>{if(audition===src)audition=null};
+  }
+  if(viWeb){
+    viWeb.replaceWith(viWeb.content);
+    $('viTry').addEventListener('click',event=>{
+      const id=event.target.closest('[data-voice]')?.dataset.voice;
+      if(id)selectVoice(id);
+    });
+    const list=$('viResume');
+    list.onchange=()=>{
+      const t=engine.tracks.find(x=>x.id===list.value);
+      list.value='';
+      const score=t?.synthMeta?.webScore;
+      if(!score)return;
+      if(!confirm(viText('현재 패턴을 이 트랙의 MIDI로 바꿀까요? 기존 오디오는 그대로 남아요.',
+        'Replace the current pattern with this track’s MIDI? Existing audio stays intact.')))return;
+      window.MS_PRO_UI.loadProjectState(structuredClone(score));
+      resumed=true;
+      QA.showToast(viText('MIDI를 불러왔어요. 렌더하면 새 트랙에 추가돼요.',
+        'MIDI restored. Rendering will add a new track.'));
+    };
+    // Update the list on undo, removal or rename without watching the playback animation.
+    list.addEventListener('pointerdown',refreshVoices);
+    list.addEventListener('keydown',e=>{if(e.key==='Enter'&&!list.value)refreshVoices()});
+  }
+
   function getActiveVi() {
     const eng = SYNTH.INSTRUMENTS.find((x) => x.id === pro.viEngineId) || SYNTH.INSTRUMENTS[0];
     const preset = eng.presets[pro.viPresetIdx] || eng.presets[0];
+    if(viWeb&&SYNTH.sharedPreset(pro))return {eng,preset:getShapedPreset({...preset,sharedVoice:true})};
     return { eng, preset };
   }
 
@@ -541,6 +611,7 @@
     }
     sEng.value=pro.viEngineId;
     sEng.onchange = () => {
+        stopVoicePreview();delete pro.viSoundVersion;
         pro.viEngineId = sEng.value;
         pro.viPresetIdx = 0;
         if (pro.viEngineId === 'drum_kit') setViView('drum');
@@ -556,11 +627,24 @@
       if (idx === pro.viPresetIdx) o.selected = true;
       sPre.appendChild(o);
     });
-    sPre.onchange = () => { pro.viPresetIdx = parseInt(sPre.value, 10) || 0; };
+    const shared=SYNTH.sharedPreset(pro);
+    if(viWeb&&(shared||pro.viSoundVersion>1||eng.id!==pro.viEngineId||!eng.presets[pro.viPresetIdx])){
+      const name=shared?viText(...voiceNames[shared.id]):viText('원본 유지','Original retained');
+      const item=new Option('PRO · '+name,'pro',true,true);
+      item.disabled=true;
+      sPre.add(item);
+    }
+    sPre.onchange = () => {
+      stopVoicePreview();delete pro.viSoundVersion;
+      pro.viPresetIdx = parseInt(sPre.value,10)||0;
+      populateViSelectors();
+    };
+    refreshVoices();
   }
 
   function setViView(v) {
     pro.viView = v;
+    refreshVoices();
     $('btnViModeRoll')?.classList.toggle('active', v === 'piano');
     $('btnViModeDrum')?.classList.toggle('active', v === 'drum');
     if ($('pianoRollCanvas')) $('pianoRollCanvas').style.display = v === 'piano' ? 'block' : 'none';
@@ -926,7 +1010,9 @@
   }
 
   function getShapedPreset(preset) {
+    if(preset.sharedVoice&&preset.shaped)return preset;
     const p = Object.assign({}, preset);
+    if(p.sharedVoice)p.shaped=true;
     const tone = pro.viTone || 1.0;
     const rel = pro.viRel || 1.0;
     if (typeof p.cutoff === 'number') p.cutoff = Math.max(250, Math.min(14000, Math.round(p.cutoff * tone)));
@@ -940,6 +1026,12 @@
   let viPreviewSrc = null;
   if ($('btnViPreview')) {
     $('btnViPreview').onclick = () => {
+      if(audition){audition.stop();audition=null}
+      if(viWeb&&pro.viSoundVersion>1&&!SYNTH.sharedPreset(pro)){
+        QA.showToast(viText('이 악기는 PRO에서 재생하거나 원본 트랙을 들어 주세요.',
+          'Play this sound in PRO or listen to the rendered track.'));
+        return;
+      }
       if (viPreviewSrc) {
         try { viPreviewSrc.stop(); } catch (_) {}
         viPreviewSrc = null;
@@ -1046,13 +1138,23 @@
         role = eng.id === 'bass_pro' ? 'bass' : (eng.id === 'keys_ep' ? 'keys' : 'synth');
         label = preset.name.slice(0, 18);
       }
-      engine.addOrUpdateSynthTrack(label, role, eng.color, bufs, { slotKey: eng.id + '_' + pro.viView, engineId: eng.id, presetId: preset.id });
+      const meta={slotKey:eng.id+'_'+pro.viView,engineId:eng.id,presetId:preset.id};
+      if(viWeb){
+        // The PCM stays playable in older clients. The editable score belongs to this take.
+        meta.webScore=structuredClone(window.MS_PRO_UI.projectState());
+        if(preset.sharedVoice||resumed){
+          meta.slotKey='web_'+crypto.randomUUID();
+          if(preset.sharedVoice)label='PRO · '+viText(...voiceNames[preset.id]);
+        }
+      }
+      engine.addOrUpdateSynthTrack(label,role,eng.color,bufs,meta);
+      refreshVoices();
       QA.buildWaveCache();
       QA.renderTrackHeaders();
       QA.renderMixer();
       QA.refreshAllDiagnostics();
       const sb = typeof SYNTH.getSampleBankStatus === 'function' ? SYNTH.getSampleBankStatus() : null;
-      const srcTag = sb && sb.available && sb.loadedBanks.length ? ' (24-bit WAV 멀티샘플)' : '';
+      const srcTag = !preset.sharedVoice && sb && sb.available && sb.loadedBanks.length ? ' (24-bit WAV 멀티샘플)' : '';
       QA.showToast(`가상악기 '${label}' 트랙에 오디오 렌더링 완료${srcTag}`);
     };
   }
@@ -1176,13 +1278,30 @@
     });
   });
 
+  const initialScore=JSON.stringify([pro.midiNotes,pro.drumPattern]);
   window.MS_PRO_UI = {
+    refreshVoices,
+    hasScoreEdits:()=>!!pro.viSoundVersion||initialScore!==JSON.stringify([pro.midiNotes,pro.drumPattern]),
     projectState() {
       const {viEngineId,viPresetIdx,viView,midiNotes,drumPattern,drumSwing,snapDiv}=pro;
-      return {viEngineId,viPresetIdx,viView,midiNotes,drumPattern,drumSwing,snapDiv};
+      const state={viEngineId,viPresetIdx,viView,midiNotes,drumPattern,drumSwing,snapDiv};
+      if(pro.viSoundVersion!=null)state.viSoundVersion=pro.viSoundVersion;
+      if(pro.viTone!==1||pro.viRel!==1||pro.viSoundVersion!=null)
+        state.scoreKnobs={tone:pro.viTone,release:pro.viRel};
+      if(pro.viGrid!==.5)state.viGrid=pro.viGrid;
+      return state;
     },
     loadProjectState(state) {
-      for (const k of Object.keys(this.projectState())) if (Object.hasOwn(state,k)) pro[k]=state[k];
+      stopVoicePreview();
+      resumed=false;
+      for(const k of ['viEngineId','viPresetIdx','viView','midiNotes','drumPattern','drumSwing','snapDiv'])
+        if(Object.hasOwn(state,k))pro[k]=state[k];
+      pro.viSoundVersion=state.viSoundVersion;
+      pro.viTone=state.scoreKnobs?.tone??1;
+      pro.viRel=state.scoreKnobs?.release??1;
+      pro.viGrid=state.viGrid??.5;
+      $('selViGrid').value=String(pro.viGrid);
+      renderViKnobs();
       populateViSelectors(); setViView(pro.viView); renderLyricChips();
     },
     openTrackContextMenu,

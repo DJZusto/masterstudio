@@ -179,6 +179,7 @@
   const _sbBankReady = new Set();
 
   function mapPresetToBankKey(instId, preset) {
+    if (preset?.sharedVoice) return null;
     const mode = preset && preset.mode;
     if (instId === 'drum_kit') return 'drums';
     if (instId === 'keys_ep') return mode === 'grand' ? 'grand' : (mode === 'ep' ? 'ep' : null);
@@ -346,6 +347,55 @@
   // -------------------------------------------------------------------------
   // Pure Mathematical Single-Voice Buffer Synthesizer (Exact Parity Live & Offline)
   // -------------------------------------------------------------------------
+  // Same sustained voice as PRO vi05/voices.js. The parity test checks both copies.
+  // Per-voice phase accumulation keeps vibrato depth independent of note length.
+  function sustained(id,p,hz,dur,vel,sr){
+    const choir=p.mode==='choir', strings=p.mode==='strings', pad=id==='analog_poly';
+    const release=p.rel||.6, attack=p.atk||.2;
+    const frames=Math.ceil(sr*(dur+release));
+    const L=new Float32Array(frames),R=new Float32Array(frames);
+    const two=2*Math.PI,base=hz/sr;
+    const harmonics=Math.min(16,Math.floor(.45/base));
+    const spectrum=new Float64Array(harmonics+1);
+    for(let k=1;k<=harmonics;k++){
+      const f=k*hz;
+      const formant=(freq,width)=>Math.exp(-.5*((f-freq)/width)**2);
+      const source=choir?.25+2*formant(790,140)+1.5*formant(1200,110)+formant(2600,190):1;
+      spectrum[k]=source*Math.pow(k,strings?-1.08:-1.36)/(1+(f/(p.cutoff||3200))**2);
+    }
+    for(let v=0;v<5;v++){
+      let phase=v*.217;
+      const step=base*2**((v-2)*(pad?4:2.7)/1200),speed=two*(pad?.42+v*.04:4.7+v*.23)/sr;
+      const l=Math.cos((v+1)*Math.PI/12),r=Math.sin((v+1)*Math.PI/12);
+      for(let i=0;i<frames;i++){
+        const depth=(pad?.001:.0026)*Math.min(1,i/(sr*.38));
+        phase+=step*(1+depth*Math.sin(i*speed+v));
+        phase-=Math.floor(phase);
+        const a=two*phase,co=2*Math.cos(a);
+        let prior=0,now=Math.sin(a),value=0;
+        for(let k=1;k<=harmonics;k++){
+          value+=spectrum[k]*now;
+          const next=co*now-prior;prior=now;now=next;
+        }
+        L[i]+=value*l;R[i]+=value*r;
+      }
+    }
+    for(let i=0;i<frames;i++){
+      const t=i/sr,g=.087*vel*(1-Math.exp(-3*Math.min(t,dur)/attack))*
+        Math.max(0,1-Math.max(0,t-dur)/release)**2;
+      L[i]*=g;R[i]*=g;
+    }
+    return [L,R];
+  }
+
+  function sharedPreset(state) {
+    if (state?.viSoundVersion !== 2) return null;
+    const inst = INSTRUMENTS.find(x => x.id === state.viEngineId);
+    const p = inst?.presets[state.viPresetIdx];
+    return p && ((inst.id === 'strings_pad' && ['strings','choir'].includes(p.id)) ||
+      (inst.id === 'analog_poly' && p.id === 'warm_pad')) ? p : null;
+  }
+
   function synthInstrumentNoteToBuffer(instId, preset, midiPitch, durSec, vel, sr) {
     const bankKey = mapPresetToBankKey(instId, preset);
     if (bankKey && _sbBankReady.has(bankKey)) {
@@ -355,6 +405,7 @@
     const hz = midiToHz(midiPitch);
     const p = preset || {};
     const rel = p.rel || 0.3;
+    if (p.sharedVoice) return sustained(instId,p,hz,durSec,vel,sr);
     const totalSec = Math.min(6.0, durSec + rel);
     const n = Math.max(256, Math.floor(sr * totalSec));
     const L = new Float32Array(n);
@@ -663,6 +714,7 @@
     src.buffer = buf;
     src.connect(ctx.destination);
     src.start();
+    return src;
   }
 
   function playLiveDrumPad(ctx, padId, preset, vel) {
@@ -766,7 +818,7 @@
   }
 
   root.MS_SYNTH = {
-    INSTRUMENTS,
+    INSTRUMENTS, sharedPreset,
     DRUM_PADS,
     DRUM_PATTERNS,
     createDefaultMidiNotes,

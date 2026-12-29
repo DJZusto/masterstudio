@@ -613,6 +613,17 @@
                 <div class="vi-layout">
                   <div class="vi-sidebar">
                     <strong style="color:var(--accent-hi);font-size:11px;">내장 가상악기 (6종 · 멀티레이어 물리 합성)</strong>
+                    <template id="viWebPanel">
+<div id="viTry" style="display:flex;gap:4px;align-items:center;flex:none">
+  <strong style="color:var(--accent-hi);font-size:11px">PRO</strong>
+  <button type="button" class="btn" data-voice="strings" style="flex:1;padding:0 3px;height:32px">스트링</button>
+  <button type="button" class="btn" data-voice="choir" style="flex:1;padding:0 3px;height:32px">콰이어</button>
+  <button type="button" class="btn" data-voice="warm_pad" style="flex:1;padding:0 3px;height:32px">패드</button>
+</div>
+<select hidden id="viResume" class="tb-select" aria-label="트랙의 MIDI 이어서 편집" style="width:100%;min-height:28px">
+  <option>이어서 편집</option>
+</select>
+                    </template>
                     <select class="tb-select" id="selViEngine" style="width:100%;height:26px;">
                       <option value="analog_poly">KX 아날로그 폴리 신스 (리드/코드)</option>
                       <option value="keys_ep">KX 그랜드 · 일렉 피아노 (3중 현/벨)</option>
@@ -1207,15 +1218,15 @@
   <script src="src/audio/metrics-core.js?v=parity02"></script>
   <script src="src/audio/studio-ir-engine.js?v=23"></script>
   <script src="src/audio/dsp-engine.js?v=parity02"></script>
-  <script src="src/audio/instruments.js?v=light02"></script>
+  <script src="src/audio/instruments.js?v=exchange03"></script>
   <script src="src/audio/pitch-lyric-engine.js?v=24w1"></script>
   <script src="knowledge/knowledge-bundle.js?v=23"></script>
   <script src="src/ai/inference-engine.js?v=24w1"></script>
   <script src="src/ai/ai-engine-v2.js?v=24w1"></script>
   <script src="src/ui/workspace-language.js?v=labels01"></script>
   <script src="src/ui/web-stage.js?v=23w2"></script>
-  <script src="src/ui/daw-app.js?v=exchange02"></script>
-  <script src="src/ui/daw-pro-modules.js?v=labels01"></script>
+  <script src="src/ui/daw-app.js?v=exchange03"></script>
+  <script src="src/ui/daw-pro-modules.js?v=exchange03"></script>
   <script src="src/ui/daw-wave.js?v=integrity01"></script>
   <script src="src/ui/daw-micro-edit.js?v=labels01"></script>
   <script data-product="web" src="src/ui/daw-pcm.js?v=wave09"></script>
