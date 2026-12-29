@@ -3653,7 +3653,7 @@
       warned=true;
     }
     // Give the imported document a new recovery session only after a successful install.
-    let projectBusy=false, codecTask, viExtras={};
+    let projectBusy=false, codecTask, viExtras={}, projectTitle='';
     const scoreEdits=()=>!!window.MS_PRO_UI?.hasScoreEdits?.();
     function projectVI(){
       return {...viExtras,...window.MS_PRO_UI.projectState()};
@@ -3733,6 +3733,7 @@
           if((engine.tracks.length||scoreEdits())&&!confirm(tr('현재 작업을 새 프로젝트로 교체할까요?','Replace the current session with this project?')))return;
           if((engine.tracks.length||revision||scoreEdits())&&!await save())return;
           installProject(next);
+          projectTitle=file.name.replace(/\.kronix$/i,'');
           $('btnCloseBounce').click();
           const supported=webInstrument(next.vi);
           showToast(supported?tr('프로젝트를 열었어요.','Project opened.'):
@@ -3751,6 +3752,25 @@
     // The project check is optional. Closing the dialog cancels an active scan.
     const summary=$('projectSummary'),status=$('projectStatus'),check=$('projectCheck');
     let scan;
+    async function reviewResult(task,amount,button){
+      if(task.signal.aborted||projectBusy||bouncing||button.disabled)return;
+      button.disabled=true;
+      try{
+        const {openReview}=await import('./session-transfer.mjs?v=04');
+        if(task.signal.aborted||!dialog.classList.contains('open')||projectBusy||bouncing)return;
+        const action=await openReview({engine,ui,tr,amount,projectTitle,signal:task.signal});
+        if(task.signal.aborted||!dialog.classList.contains('open'))return;
+        if(action==='edit')$('btnCloseBounce').click();
+        else if(action==='wav')$('btnRunBounce').click();
+        else if(action==='save')await project();
+      }catch{
+        showToast(tr('점검 결과 화면을 열지 못했어요. 바운스 창에서도 저장할 수 있어요.',
+          'Could not open the review. You can still save from the bounce window.'));
+      }finally{
+        button.disabled=false;
+        if(dialog.classList.contains('open')&&!document.querySelector('.modal-backdrop.open:not(#bounceModal)'))button.focus();
+      }
+    }
     function projectSummary(){
       scan?.abort();
       scan=null;
@@ -3771,6 +3791,7 @@
     }).observe(dialog,{attributes:true,attributeFilter:['class']});
     check.onclick=async()=>{
       if(check.disabled||projectBusy||ui.importing||engine.recording||bouncing)return;
+      scan?.abort();
       check.disabled=true;
       const task=scan=new AbortController();
       status.textContent=tr('파일 구조와 음원을 확인하고 있어요.','Checking project data and audio…');
@@ -3783,6 +3804,13 @@
         const amount=size<1000000?Math.ceil(size/1000)+' KB':(size/1000000).toFixed(1)+' MB';
         status.textContent=tr('파일 점검 완료 · 약 ','Check complete · ~')+amount+
           (webInstrument(vi)?'':tr(' · 이 악기의 설정은 PRO에서 이어서 편집해요.',' · Edit this instrument in PRO.'));
+        const details=document.createElement('button');
+        details.id='projectReview';details.type='button';details.className='btn';
+        details.style.cssText='display:block;margin-top:6px;min-height:36px;padding:0 10px;color:var(--accent-hi);-webkit-tap-highlight-color:transparent';
+        details.setAttribute('aria-haspopup','dialog');
+        details.textContent=tr('점검 결과 보기 ↗','Review project ↗');
+        details.onclick=()=>void reviewResult(task,amount,details);
+        status.append(details);
       }catch{
         if(!task.signal.aborted)status.textContent=tr('점검을 마치지 못했어요. 음원과 편집 설정을 확인해 주세요.','Check incomplete. Review the source audio and edits.');
       }finally{
