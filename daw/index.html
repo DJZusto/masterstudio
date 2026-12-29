@@ -8,8 +8,16 @@
   <link rel="icon" type="image/png" href="../icon-192.png">
   <link rel="manifest" href="manifest.webmanifest?v=23w2">
   <link rel="stylesheet" href="src/ui/daw.css?v=24w1">
-  <link rel="stylesheet" href="src/ui/kronix-console.css?v=23w2">
-  <script>if (!window.KRONIX_DESKTOP) document.documentElement.classList.add('daw-web')</script>
+  <script>
+    if (window.KRONIX_DESKTOP) {
+      const consoleStyle = document.createElement('link');
+      consoleStyle.rel = 'stylesheet';
+      consoleStyle.href = 'src/ui/kronix-console.css?v=23w2';
+      document.head.append(consoleStyle);
+    } else {
+      document.documentElement.classList.add('daw-web');
+    }
+  </script>
   <link rel="stylesheet" href="src/ui/web-finish.css?v=23w2">
   <link rel="stylesheet" href="src/ui/web-02.css?v=02-1">
 <script defer src="../intro/studio/edition/rooms.js?v=15"></script>
@@ -1188,22 +1196,31 @@
   <script src="src/audio/metrics-core.js?v=parity02"></script>
   <script src="src/audio/studio-ir-engine.js?v=23"></script>
   <script src="src/audio/dsp-engine.js?v=parity02"></script>
-  <script src="src/audio/instruments.js?v=23w2"></script>
+  <script src="src/audio/instruments.js?v=light02"></script>
   <script src="src/audio/pitch-lyric-engine.js?v=24w1"></script>
   <script src="knowledge/knowledge-bundle.js?v=23"></script>
   <script src="src/ai/inference-engine.js?v=24w1"></script>
   <script src="src/ai/ai-engine-v2.js?v=24w1"></script>
   <script src="src/ui/workspace-language.js?v=23w2"></script>
   <script src="src/ui/web-stage.js?v=23w2"></script>
-  <script src="src/ui/daw-app.js?v=wave09"></script>
+  <script src="src/ui/daw-app.js?v=light02"></script>
   <script src="src/ui/daw-pro-modules.js?v=23w2"></script>
   <script src="src/ui/daw-wave.js?v=integrity01"></script>
-  <script src="src/ui/daw-micro-edit.js?v=integrity01"></script>
+  <script src="src/ui/daw-micro-edit.js?v=light02"></script>
   <script data-product="web" src="src/ui/daw-pcm.js?v=wave09"></script>
   <script src="src/ui/daw-ai-v2-ui.js?v=24w1"></script>
   <script src="src/ui/daw-mars-pet.js?v=23"></script>
   <script src="src/audio/input-recorder.js?v=23"></script>
-  <script src="src/ui/kronix-console.js?v=23w2"></script>
+  <script>
+    if (window.KRONIX_DESKTOP) {
+      const consoleModule = document.createElement('script');
+      consoleModule.src = 'src/ui/kronix-console.js?v=23w2';
+      consoleModule.onload = () => {
+        if (document.body.dataset.mode === 'console') window.MS_KX_CONSOLE?.activate();
+      };
+      document.body.append(consoleModule);
+    }
+  </script>
   <script src="src/ui/daw-license.js?v=23w2"></script>
   <script src="src/ui/daw-shortcuts.js?v=parity02"></script>
 </body>

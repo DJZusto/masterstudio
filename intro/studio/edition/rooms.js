@@ -6,6 +6,7 @@
  doc.head.appendChild(doc.createElement('style')).textContent="body[data-pg=intro] #appView>.trim{display:none}\nbody[data-edition=daw] #dawRoot{height:calc((100dvh - var(--edition-height,0px)) / var(--ui-scale,1))}\nbody[data-edition] #appView>.ms-ph:not(:has(.ms-patron-engrave)),\nbody[data-edition] #appView>.ms-ph>:is(h1,.ms-ph-m,p),\nbody[data-edition=lab]>.ms-ph>:is(h1,.ms-ph-m,.ms-ph-ver){display:none!important}\nbody[data-edition] #appView>header.top,body[data-edition=lab]>.ms-top{\n background:#f6f6f4!important;border:0!important;border-bottom:1px solid #141414!important;box-shadow:none!important;color:#101010}\nbody[data-edition] #appView header.top .brand img.mslogo,body[data-edition=lab] .ms-logo-img{filter:brightness(0)!important}\nbody[data-edition] #appView header.top .vtabs,body[data-edition=lab] .ms-vtabs{background:none!important;box-shadow:none!important;border:none!important}\nbody[data-edition] #appView header.top .vtabs a,body[data-edition=lab] .ms-vtabs a{\n color:#111!important;text-shadow:none!important;border:none!important;background:transparent!important;box-shadow:none!important;font-weight:800!important}\nbody[data-edition] #appView header.top .vtabs a:is([aria-current],:hover),body[data-edition=lab] .ms-vtabs a:is([aria-current],:hover){color:#ae3500!important;box-shadow:inset 0 -2px #ff5300!important;border-radius:0!important}\nbody[data-edition=lab] .ms-top-meta,body[data-edition=lab] #labLang{background:#171717;padding:4px;border-radius:4px}\nbody:has(#pgIntro:not([hidden])) #appView>.trim{display:none!important}\nbody[data-edition] #appView>header.top>:is(.tb,#studioMenu),\nbody[data-edition] #appView>header.top .setw>#setBtn,\nbody[data-edition] #appView>header.top :is(.beta-tag,#fileBox,#fname,#finfo,#savedAt,.fdel),\nbody[data-edition=lab] .ms-vtabs .ms-beta-tag{\n color:#191919!important;text-shadow:none!important;background:transparent!important;box-shadow:none!important;border-color:#888!important}\nbody[data-edition] #appView>header.top>:is(#supBtn,#boardBtn){color:#fff!important;background:#181818!important;border:0!important}\nbody[data-edition] #appView>header.top>:is(.tb,#studioMenu):hover,body[data-edition] #appView>header.top .setw>#setBtn:hover{background:#dededb!important;color:#111!important}\n/* In an empty project keep the import actions in view above the mixer. */\nbody[data-edition=daw] #emptyDropOverlay{overflow:auto;align-items:safe center;padding:6px}\nbody[data-edition=daw] #emptyDropOverlay .empty-drop-card{padding:10px;gap:5px}\nbody[data-edition=daw] #emptyDropOverlay .empty-drop-card>svg{display:none}\nbody[data-edition=daw] #emptyDropOverlay .empty-drop-actions{margin-top:0}\nbody[data-edition=daw] #edition:not([data-compact])~#dawRoot:has(#emptyDropOverlay:not(.hidden)) #paneBottom{\n min-height:185px;max-height:clamp(185px,calc(100dvh - var(--edition-height) - 430px),55dvh)}\nbody[data-edition=daw] #edition{padding-inline:2vw}\n@media(max-width:620px){body[data-edition=daw] #edition{padding-inline:3.5vw}}\n"
  const asset=(daw?'../':lab?'../../':'./')+'intro/studio/edition/'
  const paths=['daw','quick','master','lab','analyze','tools','stems','lyric']
+ const covers=['daw','d_mini','d_pro','restore','d_an','d_tools','decks','d_lyric']
  const names=['STUDIO DAW','QUICK MASTER','PRO MASTER','RESTORE','ANALYSIS','EDIT','DJ MIX','LYRIC VIDEO']
  const models=['KX-16','MS-9000 MINI','MS-9000','RL-05 MK II','QUESTRA SA-7','NOVIAN TE-4','AVANTEK XDJ-MX4','CINEVA MV-1']
  const sections=[
@@ -180,10 +181,16 @@
   if(changed){
    doc.body.dataset.edition=paths[i]
    // A reused img keeps the preceding room's pixels until the new URL decodes.
-   const title=new Image(),art=new Image()
+   const title=new Image()
    title.alt=names[i];title.style.width=(names[i].length*.49+.24)+'em'
-   title.src=asset+'type'+i+'.svg';art.alt='';art.src=asset+'art'+i+'.webp'
-   q('h1 img').replaceWith(title);q('.stamp img').replaceWith(art)
+   title.src=asset+'type'+i+'.svg'
+   q('h1 img').replaceWith(title)
+  }
+  const cover=asset+'../index-hd/'+(lang()?'en-':'ko-')+covers[i]+'-small.webp'
+  if(q('.stamp img').getAttribute('src')!==cover){
+   const art=new Image()
+   art.alt='';art.src=cover
+   q('.stamp img').replaceWith(art)
   }
   q('.stamp b').textContent='0'+(i+1)
   q('.model strong').textContent=models[i]

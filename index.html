@@ -7132,6 +7132,13 @@ header.top #supBtn.sup-btn:not(#_):hover{color:#fff0c2!important;border-color:rg
 .i8-cr-names{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .i8-sup-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:rgba(232,184,86,.12);border:1px solid rgba(232,184,86,.34);color:#fce3a2;font-size:12px;font-weight:700}
 .i8-sup-more{font:600 11.5px/1 ui-monospace,Menlo,monospace;color:#9b968a}
+#studioHome #introSupCredits:not(:empty){display:flex;flex:1 1 78%;min-width:0;align-items:center;flex-wrap:wrap;gap:7px}
+#studioHome .i8-sup-chip{font-size:13px;line-height:1.45;padding:6px 11px;max-width:100%;overflow-wrap:anywhere;color:#352817;background:#f6e9cd;border-color:#c8a86b;letter-spacing:-.025em}
+#studioHome .i8-sup-chip span{color:#694510;opacity:1;font:700 12px ui-monospace,monospace}
+#studioHome .i8-sup-more{color:#584423}
+#studioHome .i8-sup-chip:hover,#studioHome .i8-sup-chip:focus-visible{background:#f2d99e;border-color:#79541c}
+#studioHome #introSupBtn:not([hidden]){background:#090909;color:#fff;-webkit-text-fill-color:#fff;font:750 16px/1.4 "SUIT Variable",sans-serif;letter-spacing:-.025em;padding:12px 18px;min-height:44px;white-space:nowrap}
+#studioHome #introSupBtn:focus-visible,#studioHome .i8-sup-chip:focus-visible{outline:2px solid #8a3700;outline-offset:3px}
 .i8-cr-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .i8-cr-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:6px;border:1px solid rgba(255,255,255,.14);background:#12141a;color:#e5e8ef;font-size:12.5px;font-weight:700;text-decoration:none}
 .i8-cr-btn:hover{border-color:rgba(255,255,255,.32);color:#fff}
@@ -17031,7 +17038,8 @@ details{margin:0;padding:1.6vw 0}summary{font-size:clamp(20px,1.72vw,38px)}detai
 .closingNotes{position:absolute;inset:var(--in) max(74px,6vw) auto var(--in);display:flex;align-items:flex-start;justify-content:space-between;color:var(--ink)}
 .tail{position:absolute;bottom:var(--in);right:var(--in)}
 .tail a:hover{color:#f2bd71}
-.support{margin:0;padding:4vw var(--in);font-size:clamp(17px,1.6vw,42px);letter-spacing:-.04em}
+.support slot[name=credits]{display:contents}
+.support{gap:18px 24px;margin:0;padding:4vw var(--in);font-size:clamp(17px,1.6vw,42px);letter-spacing:-.04em}
 footer{padding:var(--in);gap:32px}
 @media(min-width:901px) and (max-aspect-ratio:1/1){.small{width:12vw}}
 @media(max-width:900px){
@@ -17091,7 +17099,7 @@ footer{padding:var(--in);gap:32px}
 .sleeveArt:after{content:'';position:absolute;inset:0;background:linear-gradient(130deg,#fff1,transparent 20%),linear-gradient(20deg,#000c,transparent 32%);pointer-events:none}
 .sleeveArt i,.sleeveArt em{z-index:2}
 .sleeveArt i{background:var(--paper);color:#000}
-.shot img[src$="restore.webp"],#homeZoom img[src$="restore.webp"]{clip-path:inset(5% 0 0)}
+
 :host(.below) .hamb{top:8px;transform:none}
 
 .sleeveArt img{width:100%;height:100%;object-fit:cover}
@@ -17143,7 +17151,7 @@ footer{padding:var(--in);gap:32px}
 <div class="cycle"><button aria-label="이전 작업실" data-label="Previous studio"><svg viewBox="0 0 24 24"><use href="#homeArrow"/></svg></button><button aria-label="다음 작업실" data-label="Next studio"><svg viewBox="0 0 24 24"><use href="#homeArrow"/></svg></button></div></div>
 <div class="panel">
 <div class="info" aria-live="polite"><b class="micro" data-en="WORKSPACE">작업 화면</b><h3></h3><p></p><a class="open" href="#"><span></span><svg viewBox="0 0 24 24"><use href="#homeArrow"/></svg></a></div>
-<figure><button class="shot"><img loading="lazy" alt=""><span aria-hidden="true">＋</span></button><figcaption class="caption"><span data-en="Korean interface">한국어 화면</span><button class="magnify" data-en="Enlarge +" >화면 확대 +</button></figcaption></figure></div>
+<figure><button class="shot"><img loading="lazy" alt=""><span aria-hidden="true">＋</span></button><figcaption class="caption"><span data-en="English interface">한국어 화면</span><button class="magnify" data-en="Enlarge +" >화면 확대 +</button></figcaption></figure></div>
 </section>
 <section id="session" data-capture="./intro/studio/edition/d_result.webp" class="folio">
 <div class="sideline micro"><span>02　/　SESSION NOTES</span><span>MS-9000 MINI</span></div>
@@ -17303,7 +17311,14 @@ const tools=[
 const translations=$$('[data-en]').map(n=>[n,n.innerHTML,n.dataset.en])
 const labels=$$('[data-label],[data-alt]').map(n=>[n,n.hasAttribute('data-alt')?'alt':'aria-label']).map(([n,k])=>[n,k,n.getAttribute(k),n.dataset.label||n.dataset.alt])
 let en=0,which=0
-const pic=id=>'./intro/studio/edition/'+id+'.webp'
+const pic=(i,size)=>'./intro/studio/index-hd/'+(en?'en-':'ko-')+tools[i][3]+'-'+size+'.webp'
+function showConsole(i){
+ const image=$('#homeZoom img')
+ image.dataset.console=String(i)
+ image.alt=tools[i][en]
+ image.src=pic(i,'full')
+ if(!$('#homeZoom').open)$('#homeZoom').showModal()
+}
 const widths={M:62,Q:55,W:75,K:53,P:49,L:42,Y:54,V:54,J:43,F:43,A:54,C:50,D:50,E:42,G:51,I:20,N:51,O:51,R:49,S:49,T:46,U:50,X:55,' ':16}
 function typeset(h){
  let x=0,uses=''
@@ -17317,7 +17332,7 @@ function typeset(h){
 }
 $$('[data-type]').forEach(typeset)
 const shelf=$('.shelf'),view=$('#view')
-const alts=[['멀티트랙','Multitrack'],['출력 노브와 VU 미터','Output and VU'],['컴프레서','Compressor'],['복원 구간','Restoration selection'],['라우드니스 미터','Loudness meters'],['편집 파형','Waveform'],['조그 휠','Jog wheel'],['아트워크','Artwork']]
+const alts=[['멀티트랙','Multitrack'],['출력 노브와 VU 미터','Output and VU'],['듀얼 VU와 파형','Dual VU and waveform'],['복원 분석과 파형','Restoration analysis and waveform'],['라우드니스 미터','Loudness meters'],['편집 파형','Waveform'],['조그 휠','Jog wheel'],['아트워크','Artwork']]
 function select(i){
  which=(i+8)%8
  const t=tools[which]
@@ -17332,7 +17347,7 @@ function select(i){
  })
  $('.count').textContent='0'+(which+1)+' / 08'
  $('.pick strong').textContent=t[en]
- $('.shot img').src=pic(t[3])
+ $('.shot img').src=pic(which,'preview')
  $('.shot img').alt=t[en]
  $('.shot').ariaLabel=t[en]+(en?' · Enlarge':' 화면 확대')
  $('.info h3').textContent=t[2]
@@ -17345,7 +17360,7 @@ tools.forEach((t,i)=>{
  const b=document.createElement('button')
  b.className='sleeve'
  b.innerHTML='<span class="sleeveArt art"><i>0'+(i+1)+'</i><em></em></span><strong></strong>'
- const crop=new Image();crop.loading='lazy';crop.alt='';crop.src=pic('art'+i);b.querySelector('.art').prepend(crop)
+ const crop=new Image();crop.loading='lazy';crop.alt='';crop.width=crop.height=1200;crop.sizes='(max-width:700px) 56vw, 27vw';b.querySelector('.art').prepend(crop)
  b.onclick=()=>{
   if(shelf.classList.contains('all')){
    toggle()
@@ -17387,22 +17402,25 @@ function localize(){
  labels.forEach(([n,k,ko,us])=>n.setAttribute(k,en?us:ko))
  $$('.lang').forEach(b=>{b.textContent=en?'KO':'EN';b.ariaLabel=en?'한국어':'English'})
  $$('.links a').forEach((n,i)=>n.textContent=tools[i][en])
+ $$('.sleeveArt img').forEach((img,i)=>{
+  img.srcset=pic(i,'small')+' 640w, '+pic(i,'card')+' 1200w'
+  img.src=pic(i,'card')
+ })
  select(which)
  drawStory()
+ const zoom=$('#homeZoom img').dataset.console
+ if($('#homeZoom').open&&zoom!==undefined)showConsole(Number(zoom))
 }
 $$('.lang').forEach(b=>b.onclick=()=>window.msApplyLang(en?'ko':'en',true))
 
 $('.hamb').onclick=()=>$('#menu').showModal()
 $('.evidence').onclick=()=>{
+ delete $('#homeZoom img').dataset.console
  $('#homeZoom img').src=$('#session').dataset.capture
  $('#homeZoom img').alt=en?'Quick Master · Korean interface':'퀵 마스터 · 한국어 화면'
  $('#homeZoom').showModal()
 }
-$('.magnify').onclick=$('.shot').onclick=()=>{
- $('#homeZoom img').src=pic(tools[which][3])
- $('#homeZoom img').alt=tools[which][en]
- $('#homeZoom').showModal()
-}
+$('.magnify').onclick=$('.shot').onclick=()=>showConsole(which)
 $$('dialog').forEach(d=>d.onclick=e=>{if(e.target.closest('a,.close')||e.target===d||d.id==='homeZoom')d.close()})
 const cover=$('.cover'),stage=$('.stage'),photo=$('.photo'),meta=$('.margins'),after=$('.after'),title=$('h1')
 const reduced=matchMedia('(prefers-reduced-motion:reduce)')
@@ -17443,23 +17461,25 @@ render()
 
 let storyIndex=0
 const stories=[
- [0,'daw','믹스의 균형을 잡는<br>AI 코파일럿.','Mix with<br>AI Copilot.','보컬이 기타에 묻히면 두 트랙이 겹치는 주파수부터 확인하세요. AI 코파일럿의 3단계 믹싱을 실행한 뒤 단계별 보정 내역을 살펴보고, 원하면 한 번에 되돌릴 수 있습니다.','When guitars mask a vocal, see where their frequencies overlap. Run a three-pass mix with AI Copilot, review the changes at each step and revert in one click.','DAW 열기','Open DAW'],
- [2,'d_pro','곡의 질감부터<br>마지막 피크까지.','Shape the tone.<br>Control the peaks.','EQ로 보컬의 음색을 다듬고 컴프레서로 드럼의 강약을 조절하세요. 마지막으로 리미터에서 피크를 정리합니다.','Shape vocals with EQ, adjust drum dynamics with compression and set the final peak ceiling with the limiter.','프로 마스터링 열기','Open Pro Mastering'],
- [3,'restore','거친 잔향을 줄이고<br>숨결은 남기도록.','Soften harsh tails.<br>Keep the detail.','심벌이 사라지는 순간이나 보컬의 끝음을 반복해서 들어보세요. 필요한 만큼만 복원 강도를 조절합니다.','Loop the end of a vocal line or the decay of a cymbal. Adjust the restoration strength to suit the recording.','복원 연구실 열기','Open Restoration Lab']
+ [0,'믹스의 균형을 잡는<br>AI 코파일럿.','Mix with<br>AI Copilot.','보컬이 기타에 묻히면 두 트랙이 겹치는 주파수부터 확인하세요. AI 코파일럿의 3단계 믹싱을 실행한 뒤 단계별 보정 내역을 살펴보고, 원하면 한 번에 되돌릴 수 있습니다.','When guitars mask a vocal, see where their frequencies overlap. Run a three-pass mix with AI Copilot, review the changes at each step and revert in one click.','DAW 열기','Open DAW'],
+ [2,'곡의 질감부터<br>마지막 피크까지.','Shape the tone.<br>Control the peaks.','EQ로 보컬의 음색을 다듬고 컴프레서로 드럼의 강약을 조절하세요. 마지막으로 리미터에서 피크를 정리합니다.','Shape vocals with EQ, adjust drum dynamics with compression and set the final peak ceiling with the limiter.','프로 마스터링 열기','Open Pro Mastering'],
+ [3,'거친 잔향을 줄이고<br>숨결은 남기도록.','Soften harsh tails.<br>Keep the detail.','심벌이 사라지는 순간이나 보컬의 끝음을 반복해서 들어보세요. 필요한 만큼만 복원 강도를 조절합니다.','Loop the end of a vocal line or the decay of a cymbal. Adjust the restoration strength to suit the recording.','복원 연구실 열기','Open Restoration Lab']
 ]
 function markMode(selector,index){$$(selector).forEach((b,i)=>b.setAttribute('aria-pressed',i===index))}
 function drawStory(){
  $('#mixPasses').hidden=storyIndex!==0
- const [n,file,...copy]=stories[storyIndex],t=tools[n],i=+en
+ const [n,...copy]=stories[storyIndex],t=tools[n],i=+en
  $('#story').innerHTML='<div class="kicker">'+t[2]+'</div><h2>'+copy[i]+'</h2><p>'+copy[2+i]+'</p><a class="textlink" href="'+url(t[4])+'">'+copy[4+i]+' ↗</a>'
- $('#screen').width=n===0?4606:1500;$('#screen').height=n===0?2416:960
- $('#screen').src=pic(file);$('#screen').alt=t[2]; markMode('.modes button',storyIndex)
+ $('#screen').width=1440;$('#screen').height=n===3?1420:1020
+ $('#screen').src=pic(n,'preview');$('#screen').alt=t[2]; markMode('.modes button',storyIndex)
 }
 
 $$('.modes button').forEach((b,i)=>b.onclick=()=>{storyIndex=i;drawStory()})
-$('#introZoom').onclick=()=>{const image=$('#homeZoom img');image.src=$('#screen').src;image.alt=$('#screen').alt;$('#homeZoom').showModal()}
+$('#introZoom').onclick=()=>showConsole(stories[storyIndex][0])
 new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
-localize()
+// Defer image selection until the saved locale has been applied.
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',localize,{once:true})
+else localize()
 // Preserve the shared notice and its original position outside the introduction.
 const anchor=document.createComment('studio notice')
 function placeNotice(){
@@ -24547,7 +24567,6 @@ const fieldGuide=(()=>{
  const root=document.getElementById('helpView')
  const find=s=>root.querySelector(s)
  const groups=['guide quick check sound meters faq screen listen','stems','genre fixes loud eq dyn mb glue st lim pro geq cmp ref album presets','analyze tools settings','export fix terms privacy licenses']
- const media=['','edition/daw.webp','studio.jpg','day-studio.jpg','listening.jpg']
  const num=n=>String(n+1).padStart(2,'0')
  const t=(ko,en)=>document.documentElement.lang==='en'?en:ko
  let selected=0,entries=[],topics
@@ -24620,6 +24639,7 @@ function chapters(){return [
   find('#guideSearch').oninput=filter
   find('#guideMapLabel').textContent=t('전체 목차','Full contents')
   find('#guideEmpty').textContent=t('검색 결과가 없어요. 다른 단어를 입력해 보세요.','No results. Try a different term.')
+  const media=['','index-hd/'+t('ko','en')+'-daw-preview.webp','studio.jpg','day-studio.jpg','listening.jpg']
   find('#guideIntro').innerHTML='<div><div class="fp-label">CHAPTER &nbsp;'+num(selected)+'</div><h3>'+title+'</h3><p>'+desc+'</p></div>'+
    (selected?'<img src="./intro/studio/'+media[selected]+'" alt="">':
     '<button type="button" aria-label="'+t('퀵 마스터 첫 화면 확대','Enlarge Quick Master')+'"><img src="./intro/studio/covers/quick-'+t('ko','en')+'.png" alt="'+t('퀵 마스터 전원과 파일 선택 버튼','Quick Master power and Choose File')+'"></button>')
@@ -45403,7 +45423,7 @@ albumTone:'Aligns each track’s tonal balance toward the album average so the r
     for(const s of seeds){if(list.length>=8)break;if(!used.has(s.patron_no))list.push(s)}
     list.sort((a,b)=>(Number(a.patron_no||999)-Number(b.patron_no||999)));
     const cnt=Math.max(8,Number(totalVerified||0),list.length);
-    slot.innerHTML='<a class="i8-sup-chip" href="#board-supporters" style="text-decoration:none">★ '+(en?(cnt+' Studio Supporters'):('후원자 '+cnt+'명과 함께합니다'))+'</a>'+list.slice(0,8).map(c=>'<a class="i8-sup-chip" href="#board-supporters" style="text-decoration:none">'+(Number(c.patron_no||0)>0?'<span style="opacity:.75;font:700 10.5px ui-monospace,monospace">#'+String(c.patron_no).padStart(3,'0')+'</span> ':'')+esc(c.author)+'</a>').join('')+(cnt>8?'<span class="i8-sup-more">+'+(cnt-8)+'</span>':'');
+    slot.innerHTML='<a class="i8-sup-chip" href="#board-supporters" style="text-decoration:none">★ '+(en?(cnt+' Studio Supporters'):('후원자 '+cnt+'명과 함께합니다'))+'</a>'+list.slice(0,8).map(c=>'<a class="i8-sup-chip" href="#board-supporters" style="text-decoration:none">'+(Number(c.patron_no||0)>0?'<span>#'+String(c.patron_no).padStart(3,'0')+'</span> ':'')+esc(c.author)+'</a>').join('')+(cnt>8?'<span class="i8-sup-more">+'+(cnt-8)+'</span>':'');
    };
    renderIntroSup([],8);
    if(/^https?:$/.test(location.protocol)&&!slot.dataset.loaded){
@@ -50086,6 +50106,7 @@ q04Init();
  doc.head.appendChild(doc.createElement('style')).textContent="body[data-pg=intro] #appView>.trim{display:none}\nbody[data-edition=daw] #dawRoot{height:calc((100dvh - var(--edition-height,0px)) / var(--ui-scale,1))}\nbody[data-edition] #appView>.ms-ph:not(:has(.ms-patron-engrave)),\nbody[data-edition] #appView>.ms-ph>:is(h1,.ms-ph-m,p),\nbody[data-edition=lab]>.ms-ph>:is(h1,.ms-ph-m,.ms-ph-ver){display:none!important}\nbody[data-edition] #appView>header.top,body[data-edition=lab]>.ms-top{\n background:#f6f6f4!important;border:0!important;border-bottom:1px solid #141414!important;box-shadow:none!important;color:#101010}\nbody[data-edition] #appView header.top .brand img.mslogo,body[data-edition=lab] .ms-logo-img{filter:brightness(0)!important}\nbody[data-edition] #appView header.top .vtabs,body[data-edition=lab] .ms-vtabs{background:none!important;box-shadow:none!important;border:none!important}\nbody[data-edition] #appView header.top .vtabs a,body[data-edition=lab] .ms-vtabs a{\n color:#111!important;text-shadow:none!important;border:none!important;background:transparent!important;box-shadow:none!important;font-weight:800!important}\nbody[data-edition] #appView header.top .vtabs a:is([aria-current],:hover),body[data-edition=lab] .ms-vtabs a:is([aria-current],:hover){color:#ae3500!important;box-shadow:inset 0 -2px #ff5300!important;border-radius:0!important}\nbody[data-edition=lab] .ms-top-meta,body[data-edition=lab] #labLang{background:#171717;padding:4px;border-radius:4px}\nbody:has(#pgIntro:not([hidden])) #appView>.trim{display:none!important}\nbody[data-edition] #appView>header.top>:is(.tb,#studioMenu),\nbody[data-edition] #appView>header.top .setw>#setBtn,\nbody[data-edition] #appView>header.top :is(.beta-tag,#fileBox,#fname,#finfo,#savedAt,.fdel),\nbody[data-edition=lab] .ms-vtabs .ms-beta-tag{\n color:#191919!important;text-shadow:none!important;background:transparent!important;box-shadow:none!important;border-color:#888!important}\nbody[data-edition] #appView>header.top>:is(#supBtn,#boardBtn){color:#fff!important;background:#181818!important;border:0!important}\nbody[data-edition] #appView>header.top>:is(.tb,#studioMenu):hover,body[data-edition] #appView>header.top .setw>#setBtn:hover{background:#dededb!important;color:#111!important}\n/* In an empty project keep the import actions in view above the mixer. */\nbody[data-edition=daw] #emptyDropOverlay{overflow:auto;align-items:safe center;padding:6px}\nbody[data-edition=daw] #emptyDropOverlay .empty-drop-card{padding:10px;gap:5px}\nbody[data-edition=daw] #emptyDropOverlay .empty-drop-card>svg{display:none}\nbody[data-edition=daw] #emptyDropOverlay .empty-drop-actions{margin-top:0}\nbody[data-edition=daw] #edition:not([data-compact])~#dawRoot:has(#emptyDropOverlay:not(.hidden)) #paneBottom{\n min-height:185px;max-height:clamp(185px,calc(100dvh - var(--edition-height) - 430px),55dvh)}\nbody[data-edition=daw] #edition{padding-inline:2vw}\n@media(max-width:620px){body[data-edition=daw] #edition{padding-inline:3.5vw}}\n"
  const asset=(daw?'../':lab?'../../':'./')+'intro/studio/edition/'
  const paths=['daw','quick','master','lab','analyze','tools','stems','lyric']
+ const covers=['daw','d_mini','d_pro','restore','d_an','d_tools','decks','d_lyric']
  const names=['STUDIO DAW','QUICK MASTER','PRO MASTER','RESTORE','ANALYSIS','EDIT','DJ MIX','LYRIC VIDEO']
  const models=['KX-16','MS-9000 MINI','MS-9000','RL-05 MK II','QUESTRA SA-7','NOVIAN TE-4','AVANTEK XDJ-MX4','CINEVA MV-1']
  const sections=[
@@ -50260,10 +50281,16 @@ q04Init();
   if(changed){
    doc.body.dataset.edition=paths[i]
    // A reused img keeps the preceding room's pixels until the new URL decodes.
-   const title=new Image(),art=new Image()
+   const title=new Image()
    title.alt=names[i];title.style.width=(names[i].length*.49+.24)+'em'
-   title.src=asset+'type'+i+'.svg';art.alt='';art.src=asset+'art'+i+'.webp'
-   q('h1 img').replaceWith(title);q('.stamp img').replaceWith(art)
+   title.src=asset+'type'+i+'.svg'
+   q('h1 img').replaceWith(title)
+  }
+  const cover=asset+'../index-hd/'+(lang()?'en-':'ko-')+covers[i]+'-small.webp'
+  if(q('.stamp img').getAttribute('src')!==cover){
+   const art=new Image()
+   art.alt='';art.src=cover
+   q('.stamp img').replaceWith(art)
   }
   q('.stamp b').textContent='0'+(i+1)
   q('.model strong').textContent=models[i]

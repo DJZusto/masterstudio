@@ -533,6 +533,55 @@
     ctx.restore();
   }
 
+  // Edits also mutate objects in place during drags. Compare scalar values,
+  // not object identity or history count. Never keep PCM references here.
+  const snapshot = [];
+  let revision = 0, offset = 0, changed = false;
+  function observe(value) {
+    if (snapshot[offset] !== value) {
+      snapshot[offset] = value;
+      changed = true;
+    }
+    offset++;
+  }
+  function timelineRevision() {
+    offset = 0;
+    changed = false;
+    observe(ui.waveMipmaps.size);
+    observe(engine.tracks.length);
+    for (const t of engine.tracks) {
+      observe(wave.signature(t));
+      observe(t.id); observe(t.name); observe(t.mute); observe(t.color);
+      const lane = me.autoLane !== 'off' && t.automation?.[me.autoLane];
+      const n = Array.isArray(lane) ? lane.length : 0;
+      observe(n);
+      for (let i = 0; i < n; i++) {
+        observe(lane[i].time); observe(lane[i].value);
+      }
+      observe(t.clips.length);
+      for (let j = 0; j < t.clips.length; j++) {
+        const c = t.clips[j];
+        observe(c.id); observe(c.start); observe(c.duration); observe(c.offset);
+        observe(c.gainDb); observe(c.fadeIn); observe(c.fadeOut); observe(c.fadeCurve);
+        observe(c.baseDuration); observe(c.invertPhase); observe(c.reversed);
+        observe(c.pitchSemitones); observe(c.timeStretch);
+        observe(c.ptWindow?.first); observe(c.ptWindow?.from); observe(c.ptWindow?.count);
+        const points = c.gainPoints;
+        const count = points?.length || 0;
+        observe(count);
+        for (let k = 0; k < count; k++) {
+          observe(points[k].t); observe(points[k].db);
+        }
+      }
+    }
+    if (snapshot.length !== offset) {
+      snapshot.length = offset;
+      changed = true;
+    }
+    if (changed) revision++;
+    return revision;
+  }
+
   function drawTimelineFrame(displayTime) {
     const canvas = $('timelineCanvas');
     const wrap = $('timelineWrap');
@@ -551,19 +600,7 @@
     const scrollY = $('trackHeaderList') ? $('trackHeaderList').scrollTop : 0;
     const cur = displayTime ?? wave.cursor();
 
-    // Compact structural fingerprint to detect any visual change without redrawing needlessly
-    let trkSig = `${ui.waveMipmaps ? ui.waveMipmaps.size : 0}|`;
-    for (let i = 0; i < engine.tracks.length; i++) {
-      const tr = engine.tracks[i];
-      const ap = (me.autoLane !== 'off' && tr.automation && Array.isArray(tr.automation[me.autoLane])) ? tr.automation[me.autoLane] : null;
-      const autoSig = ap ? ap.map((p) => `${p.time}:${p.value}`).join(',') : '';
-      trkSig += `${wave.signature(tr)}:${tr.id}:${tr.name}:${tr.mute ? 1 : 0}:${tr.color}:${tr.clips.length}:A[${autoSig}]`;
-      for (let j = 0; j < tr.clips.length; j++) {
-        const cl = tr.clips[j];
-        trkSig += `[${cl.start},${cl.duration},${cl.offset},${cl.gainDb || 0},${cl.fadeIn || 0},${cl.fadeOut || 0},${cl.fadeCurve},${cl.baseDuration},${cl.id},${cl.invertPhase ? 1 : 0},${cl.reversed ? 1 : 0},${cl.pitchSemitones || 0},${cl.timeStretch || 1},${JSON.stringify(cl.gainPoints||[])}]`;
-      }
-      trkSig += ';';
-    }
+    const trkSig = timelineRevision();
     const staticKey = `${engine.sampleRate}|${w}|${h}|${dpr}|${startSec}|${scrollY}|${ui.pxPerSec}|${ui.trackHeight}|${engine.selectedTrackId}|${me.waveAmp}|${me.waveView}|${me.autoLane}|${engine.loop ? 1 : 0}|${engine.bpm}|${engine.duration.toFixed(2)}|${me.tool === 'gain' ? 1 : 0}|${trkSig}`;
     const rangeKey = me.selRange ? `${me.selRange.start.toFixed(3)}:${me.selRange.end.toFixed(3)}` : '';
     const hoverKey = me.tool === 'razor' ? Math.round(me.hoverX) : -1;

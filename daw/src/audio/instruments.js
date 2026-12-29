@@ -559,13 +559,28 @@
     const beatSec = 60 / (bpm || 120);
     const loopBeats = 16; // 4-bar loop tiled across totalSec
     const totalBeats = totalSec / beatSec;
+    // A voice is deterministic for these parameters within this render only.
+    // Bound retained stereo samples independently of the number of loop repeats.
+    const voices = new Map();
+    let available = 4 * 1024 * 1024;
 
     for (let rep = 0; rep * loopBeats < totalBeats; rep++) {
       for (const nt of notes) {
         const startSec = (rep * loopBeats + nt.startBeat) * beatSec;
         if (startSec >= totalSec) continue;
         const durSec = Math.max(0.08, nt.durBeat * beatSec);
-        const [vL, vR] = synthInstrumentNoteToBuffer(instId, preset, nt.pitch, durSec, nt.vel || 0.8, sr);
+        const velocity = nt.vel || 0.8;
+        const key = nt.pitch + '/' + durSec + '/' + velocity;
+        let voice = voices.get(key);
+        if (!voice) {
+          voice = synthInstrumentNoteToBuffer(instId, preset, nt.pitch, durSec, velocity, sr);
+          const bytes = voice[0].byteLength + voice[1].byteLength;
+          if (bytes <= available && totalBeats > loopBeats) {
+            voices.set(key, voice);
+            available -= bytes;
+          }
+        }
+        const [vL, vR] = voice;
         const s0 = Math.floor(startSec * sr);
         for (let i = 0; i < vL.length && s0 + i < n; i++) {
           L[s0 + i] += vL[i];
@@ -590,15 +605,10 @@
     const swingOff = ((swingPct || 0) / 100) * stepSec * 0.35;
     const totalSteps = Math.floor(totalSec / stepSec);
 
-    // Pre-build 4 round-robin variations per drum pad for natural human feel
+    // Same as PRO composition: materialize only the pad/round-robin pairs
+    // that actually sound. Keep the original step and accumulation order.
     const hitCache = new Map();
-    for (const pad of DRUM_PADS) {
-      hitCache.set(pad.id, [0, 1, 2, 3].map((rr) => synthDrumHitToBuffer(pad.id, 0.9, preset, sr, rr)));
-    }
-
-    // Track open hi-hat events so a subsequent closed hi-hat naturally chokes the ohat ring (6ms damper)
-    const ohatL = new Float32Array(n);
-    const ohatR = new Float32Array(n);
+    let ohatL, ohatR, tailEnd = 0;
     const chokeSamples = Math.max(32, Math.floor(sr * 0.006));
 
     for (let step = 0; step < totalSteps; step++) {
@@ -606,19 +616,27 @@
       const tSec = step * stepSec + (idx % 2 === 1 ? swingOff : 0);
       const s0 = Math.floor(tSec * sr);
       const hasChat = ((pattern.chat && pattern.chat[idx]) || 0) > 0;
-      if (hasChat) {
+      if (hasChat && tailEnd > s0) {
         // Dampen any ringing open hi-hat tail at closed hi-hat strike
-        for (let i = 0; i < chokeSamples && s0 + i < n; i++) {
+        for (let i = 0; i < chokeSamples && s0 + i < tailEnd; i++) {
           const g = 1 - i / chokeSamples;
           ohatL[s0 + i] *= g; ohatR[s0 + i] *= g;
         }
-        ohatL.fill(0, Math.min(n, s0 + chokeSamples));
-        ohatR.fill(0, Math.min(n, s0 + chokeSamples));
+        const stop = Math.min(tailEnd, s0 + chokeSamples);
+        ohatL.fill(0, stop, tailEnd);
+        ohatR.fill(0, stop, tailEnd);
+        tailEnd = stop;
       }
       for (const pad of DRUM_PADS) {
         const vel = (pattern[pad.id] && pattern[pad.id][idx]) || 0;
         if (vel <= 0) continue;
-        const [hL, hR] = hitCache.get(pad.id)[step % 4];
+        const rr = step % 4, key = pad.id + '/' + rr;
+        if (!hitCache.has(key)) hitCache.set(key, synthDrumHitToBuffer(pad.id, 0.9, preset, sr, rr));
+        const [hL, hR] = hitCache.get(key);
+        if (pad.id === 'ohat') {
+          if (!ohatL) { ohatL = new Float32Array(n); ohatR = new Float32Array(n); }
+          tailEnd = Math.max(tailEnd, Math.min(n, s0 + hL.length));
+        }
         const dstL = pad.id === 'ohat' ? ohatL : L;
         const dstR = pad.id === 'ohat' ? ohatR : R;
         for (let i = 0; i < hL.length && s0 + i < n; i++) {
@@ -628,8 +646,8 @@
       }
     }
     for (let i = 0; i < n; i++) {
-      L[i] = Math.tanh(L[i] + ohatL[i]);
-      R[i] = Math.tanh(R[i] + ohatR[i]);
+      L[i] = Math.tanh(L[i] + (ohatL ? ohatL[i] : 0));
+      R[i] = Math.tanh(R[i] + (ohatR ? ohatR[i] : 0));
     }
     return [L, R];
   }

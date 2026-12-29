@@ -412,8 +412,7 @@
     return { min, max, rms, zcr, block: blockSamples };
   }
 
-  function buildChannelPyramid(buf, b0) {
-    const len = buf.length;
+  function channelBuilder(len, b0) {
     const n0 = Math.max(1, Math.ceil(len / b0));
     const min0 = new Float32Array(n0);
     const max0 = new Float32Array(n0);
@@ -423,54 +422,86 @@
 
     // Exact sample-accurate scan (stride = 1 -> zero missed 1ms transients!)
     let prevPos = false;
-    for (let b = 0; b < n0; b++) {
-      const s0 = b * b0;
-      const s1 = Math.min(len, s0 + b0);
-      let mn = Infinity, mx = -Infinity, sq = 0, zc = 0;
-      for (let i = s0; i < s1; i++) {
-        const v = buf[i];
-        if (v < mn) mn = v;
-        if (v > mx) mx = v;
-        sq += v * v;
-        const pos = v >= 0;
-        if (pos !== prevPos) { zc++; prevPos = pos; }
-      }
-      const cnt = Math.max(1, s1 - s0);
-      min0[b] = mn;
-      max0[b] = mx;
-      rms0[b] = Math.sqrt(sq / cnt);
-      // Normalized spectral zero-crossing brightness (0 = deep sub/bass, 255 = crisp hi-hat/air)
-      zcr0[b] = Math.min(255, Math.round((zc / cnt) * 420));
-      const a = Math.max(Math.abs(mn), Math.abs(mx));
-      if (a > globalMax) globalMax = a;
-    }
-
-    const l0 = { min: min0, max: max0, rms: rms0, zcr: zcr0, block: b0 };
-    const l1 = buildMipLevel(min0, max0, rms0, zcr0, 4, b0 * 4);       // 256 samples
-    const l2 = buildMipLevel(l1.min, l1.max, l1.rms, l1.zcr, 4, b0 * 16); // 1024 samples
-    const l3 = buildMipLevel(l2.min, l2.max, l2.rms, l2.zcr, 4, b0 * 64); // 4096 samples
-
-    // Robust 98.5th-percentile peak reference so 1 stray pop doesn't shrink the entire track visually
-    const hist = new Uint32Array(256);
-    let activeBlocks = 0;
-    for (let k = 0; k < l1.max.length; k++) {
-      const pk = Math.max(Math.abs(l1.min[k]), Math.abs(l1.max[k]));
-      if (pk > 0.004) {
-        hist[Math.min(255, Math.floor(pk * 255))]++;
-        activeBlocks++;
+    // Transfer chunks end at a block boundary. Carry the previous sign
+    // across chunks so the crossing count is identical to a single pass.
+    function add(buf, start) {
+      const end = Math.max(1, Math.ceil((start + buf.length) / b0));
+      for (let b = start / b0; b < end; b++) {
+        const s0 = b * b0;
+        const s1 = Math.min(len, s0 + b0);
+        let mn = Infinity, mx = -Infinity, sq = 0, zc = 0;
+        for (let i = s0; i < s1; i++) {
+          const v = buf[i - start];
+          if (v < mn) mn = v;
+          if (v > mx) mx = v;
+          sq += v * v;
+          const pos = v >= 0;
+          if (pos !== prevPos) { zc++; prevPos = pos; }
+        }
+        const cnt = Math.max(1, s1 - s0);
+        min0[b] = mn;
+        max0[b] = mx;
+        rms0[b] = Math.sqrt(sq / cnt);
+        // Normalized spectral zero-crossing brightness (0 = deep sub/bass, 255 = crisp hi-hat/air)
+        zcr0[b] = Math.min(255, Math.round((zc / cnt) * 420));
+        const a = Math.max(Math.abs(mn), Math.abs(mx));
+        if (a > globalMax) globalMax = a;
       }
     }
-    let p99Peak = globalMax;
-    if (activeBlocks > 16) {
-      const tgt = Math.floor(activeBlocks * 0.985);
-      let acc = 0;
-      for (let bi = 0; bi < 256; bi++) {
-        acc += hist[bi];
-        if (acc >= tgt) { p99Peak = Math.max(0.01, (bi + 1) / 255); break; }
-      }
-    }
+    function finish() {
+      const l0 = { min: min0, max: max0, rms: rms0, zcr: zcr0, block: b0 };
+      const l1 = buildMipLevel(min0, max0, rms0, zcr0, 4, b0 * 4);       // 256 samples
+      const l2 = buildMipLevel(l1.min, l1.max, l1.rms, l1.zcr, 4, b0 * 16); // 1024 samples
+      const l3 = buildMipLevel(l2.min, l2.max, l2.rms, l2.zcr, 4, b0 * 64); // 4096 samples
 
-    return { l0, l1, l2, l3, maxAbs: globalMax, p99Peak };
+      // Robust 98.5th-percentile peak reference so 1 stray pop doesn't shrink the entire track visually
+      const hist = new Uint32Array(256);
+      let activeBlocks = 0;
+      for (let k = 0; k < l1.max.length; k++) {
+        const pk = Math.max(Math.abs(l1.min[k]), Math.abs(l1.max[k]));
+        if (pk > 0.004) {
+          hist[Math.min(255, Math.floor(pk * 255))]++;
+          activeBlocks++;
+        }
+      }
+      let p99Peak = globalMax;
+      if (activeBlocks > 16) {
+        const tgt = Math.floor(activeBlocks * 0.985);
+        let acc = 0;
+        for (let bi = 0; bi < 256; bi++) {
+          acc += hist[bi];
+          if (acc >= tgt) { p99Peak = Math.max(0.01, (bi + 1) / 255); break; }
+        }
+      }
+
+      return { l0, l1, l2, l3, maxAbs: globalMax, p99Peak };
+    }
+    return { add, finish };
+  }
+
+  function buildChannelPyramid(buf, b0) {
+    const builder = channelBuilder(buf.length, b0);
+    builder.add(buf, 0);
+    return builder.finish();
+  }
+
+  function waveWorker() {
+    let builder;
+    self.onmessage = ({data: {block, start, length}}) => {
+      if (start === 0) builder = channelBuilder(length, 64);
+      builder.add(block, start);
+      if (start + block.length < length) {
+        self.postMessage({block}, [block.buffer]);
+        return;
+      }
+      const result = builder.finish();
+      builder = null;
+      const transfer = [];
+      for (const level of ['l0','l1','l2','l3']) {
+        for (const field of ['min','max','rms','zcr']) transfer.push(result[level][field].buffer);
+      }
+      self.postMessage({result}, transfer);
+    };
   }
 
   // One analysis job at a time. Transfer a copy, never detach the playback view.
@@ -480,17 +511,33 @@
     }
     let worker,url;
     try {
-      const source=buildMipLevel.toString()+'\n'+buildChannelPyramid.toString()+
-        '\nonmessage=({data})=>{const p=buildChannelPyramid(data,64);'+
-        'const transfer=[];for(const k of ["l0","l1","l2","l3"])for(const a of ["min","max","rms","zcr"])transfer.push(p[k][a].buffer);postMessage(p,transfer)}';
+      const source = [buildMipLevel, channelBuilder, waveWorker].join('\n') + '\nwaveWorker();';
       url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
       worker=new Worker(url);
       function channel(input){
         return new Promise((resolve,reject)=>{
-          const timeout=setTimeout(()=>reject(Error('wave timeout')),30000);
-          worker.onmessage=event=>{clearTimeout(timeout);resolve(event.data);};
-          worker.onerror=event=>{event.preventDefault();clearTimeout(timeout);reject(Error('wave'));};
-          const copy=input.slice();worker.postMessage(copy,[copy.buffer]);
+          const length = input.length;
+          let start = 0, timeout;
+          function fail(err) { clearTimeout(timeout); reject(err); }
+          function send(scratch) {
+            try {
+              const count = Math.min(scratch.length, length - start);
+              const block = scratch.subarray(0,count);
+              block.set(input.subarray(start,start+count));
+              worker.postMessage({block,start,length},[block.buffer]);
+              start += count;
+              timeout = setTimeout(()=>fail(Error('wave timeout')),30000);
+            } catch (err) { fail(err); }
+          }
+          worker.onmessage=({data})=>{
+            clearTimeout(timeout);
+            if (data.block) send(data.block);
+            else resolve(data.result);
+          };
+          worker.onerror=event=>{event.preventDefault();fail(Error('wave'));};
+          worker.onmessageerror=()=>fail(Error('wave transfer'));
+          // One transferable 1 MiB scratch buffer, even for a long recording.
+          send(new Float32Array(Math.min(length,262144)));
         });
       }
       for(const t of [...engine.tracks]){
@@ -3602,14 +3649,18 @@
         channels.set(id,a);
         return id;
       }
-      const tracks=engine.tracks.map(t=>({...t,clips:t.clips.map(c=>({...c,_ptCache:undefined}))}));
-      const params=engine.serializeParams.call({...engine,tracks});
+      // Current transforms live in WeakMaps. Copy only legacy clips which
+      // still carry a transient PCM cache, never every clip on every save.
+      const hasLegacyCache=engine.tracks.some(t=>t.clips.some(c=>c._ptCache!==undefined));
+      const params=hasLegacyCache ? engine.serializeParams.call({...engine,tracks:engine.tracks.map(t=>({
+        ...t,clips:t.clips.map(c=>c._ptCache===undefined?c:{...c,_ptCache:undefined})
+      }))}) : engine.serializeParams();
       const media=engine.mediaState().map(m=>({...m,buffers:m.buffers.map(store),
         frozenBuffers:m.frozen?m.frozenBuffers.map(store):null}));
       const ir=engine.aux.irId==='custom'?engine._customIrPCM:null;
-      const body=JSON.stringify({params,media,rate:engine.sampleRate,loop:engine.loop,mode:ui.mode,
+      const body=JSON.stringify({params,media,rate:engine.sampleRate,loop:engine.loop,mode:ui.mode,simpleDials:ui.simpleDials,
         vi:window.MS_PRO_UI?.projectState(),ir:ir?[store(ir.L),store(ir.R)]:null});
-      return {body,channels,count:tracks.length};
+      return {body,channels,count:media.length};
     }
     function commit({body,channels,count}){
       const fresh=[];
@@ -3686,15 +3737,25 @@
       if(engine.tracks.length||ui.importing)throw Error('Workspace already active');
       const ir=st.ir?{L:load(st.ir[0]),R:load(st.ir[1]),sr:st.rate}:null;
       const initial=engine.serializeParams(),vi=window.MS_PRO_UI?.projectState(),loop=engine.loop;
+      const previousDials={...ui.simpleDials};
       try{
         engine._customIrPCM=ir;
         engine.restoreParams(st.params,media);engine.loop=st.loop;
+        // Restore the display without reapplying any gain or insert to the mix.
+        const values=st.simpleDials || (st.mode==='simple' ? {
+          backing:engine.mixBus.faderDb,
+          vocal:engine.tracks.find(t=>t.role==='vocal')?.faderDb
+        } : {});
+        for(const name of Object.keys(ui.simpleDials)) {
+          if(Number.isFinite(values[name])) ui.simpleDials[name]=values[name];
+        }
         if(st.vi)window.MS_PRO_UI?.loadProjectState(st.vi);
         if(['simple','guide','pro'].includes(st.mode))setMode(st.mode);
         redraw();
         engine.pushHistory('Restore session');
       }catch(err){
         engine._customIrPCM=null;engine.restoreParams(initial,[]);engine.loop=loop;
+        Object.assign(ui.simpleDials,previousDials);
         if(vi)window.MS_PRO_UI.loadProjectState(vi);
         redraw();throw err;
       }
