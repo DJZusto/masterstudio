@@ -42480,10 +42480,13 @@ function mxAutoTick(){
  if(dpos(d)>=outT){mxAutoTriggerNow()}
 }
 /* ---------- 매 프레임 ---------- */
+const mxMeterSamples=new Float32Array(512)
 function mxTick(){MX.raf=0;if($('#pgStems').hidden||!PGP.stems)return;
- mxWave();const buf=new Float32Array(512),rms=a=>{a.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;return Math.sqrt(s/buf.length)},pct=r=>clamp((20*Math.log10(r+1e-9)+48)/48*100,0,100);
+ const panel=$('#mix11'),classic=!panel?.hasAttribute('data-ready')||panel.hasAttribute('data-legacy');
+ if(classic)mxWave();
+ const buf=mxMeterSamples,rms=a=>{a.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;return Math.sqrt(s/buf.length)},pct=r=>clamp((20*Math.log10(r+1e-9)+48)/48*100,0,100);
  for(let i=0;i<MX.nd;i++){const d=MX.decks[i],el=$('#mxd'+i);if(!el)continue;if(d.playing&&d.t&&!d.loop.on&&dpos(d)>=d.t.dur-.02){dStop(d);d.p0=d.t.dur}
-  if(d.t){const p=dpos(d),rem=Math.max(0,d.t.dur-p),shown=d.remain?rem:p;
+  if(classic&&d.t){const p=dpos(d),rem=Math.max(0,d.t.dur-p),shown=d.remain?rem:p;
    el.querySelector('[data-o=tm]').innerHTML=`${d.remain?'-':''}${fmtD(shown)}<small>.${Math.floor(shown*10)%10}</small>`;
    const jg=el.querySelector('[data-o=jog]');jg.style.setProperty('--r',(p/1.8*360%360)+'deg');jg.style.setProperty('--p',(p/d.t.dur*100)+'%');
    el.querySelector('[data-o=jb]').innerHTML=`${bpm2(d)}<small>${d.scr?'SCRATCH':d.slip?'SLIP':(d.rate*d.bend>=1?'+':'')+((d.rate*d.bend-1)*100).toFixed(1)+'%'}</small>`;
@@ -45635,11 +45638,22 @@ function slider(x,y,long,v,id,horizontal=false,thick=36){
   if(!horizontal&&i%4===0&&id.startsWith('CH'))tx(10-i/2,20,p,6.8,grey)
  }
  rect(-4,-5,8,long+10,'#424345',2);rect(-3.5,-5,7,long+9,'#030304',2)
+ if(horizontal){
+  lastXf=v
+  if(!xfBase){
+   xfBase=document.createElement('canvas')
+   xfBase.width=xfArea[2];xfBase.height=xfArea[3]
+  }
+  xfBase.getContext('2d').drawImage(c.canvas,...xfArea,0,0,xfArea[2],xfArea[3])
+ }
+ thumb(long,v,thick);c.restore()
+ faderZone(x,y,long,id,horizontal)
+}
+function thumb(long,v,thick){
  const f=long*(1-v)
  rect(-thick*.5-1,f-10,thick+2,25,'#000b',2)
  rect(-thick*.5,f-11,thick,22,line(0,f-11,0,f+11,'#9fa1a5','#252629','#080808','#171719','#080809','#454548','#101012'),1)
- rect(-thick*.5,f-1.3,thick,2.6,'#f7f6ed');c.restore()
- faderZone(x,y,long,id,horizontal)
+ rect(-thick*.5,f-1.3,thick,2.6,'#f7f6ed')
 }
 function brand(x,y,size){tx('AVANTEK',x,y,size,white,'italic 950','center',size*5.8,'Helvetica Neue,Arial')}
 function wave(x,y,w,h,d,mini=false){
@@ -45647,7 +45661,7 @@ function wave(x,y,w,h,d,mini=false){
  if(!mini){paintLane(c,x,y,w,h,d,state.span,1);rect(x+w/2,y,1,h,'#ff6948');return}
  for(let i=0;i<w;i++){
   const a=(t.ov[Math.floor(i/w*t.ov.length)]||0)*h*.48
-  rect(x+i,y+h/2-a,1,2*a+.6,i/w<state.time[d]?grey:d?amber:ice)
+  c.fillStyle=i/w<state.time[d]?grey:d?amber:ice;c.fillRect(x+i,y+h/2-a,1,2*a+.6)
  }
  rect(x+w*state.time[d],y,1,h,'#ff593e')
 }
@@ -45692,11 +45706,13 @@ function jog(d,col){
  for(let k=0;k<2;k++){
   c.beginPath();c.arc(0,0,50,-.45+k*Math.PI,.45+k*Math.PI);c.strokeStyle=col;c.lineWidth=13;glow(col,7);c.stroke();off()
  }
+ jogDial(d,col);c.restore()
+}
+function jogDial(d,col){
  circle(0,0,42,'#050709');circle(0,0,39,'#c2c4c7');circle(0,0,36,'#1b2228')
  c.save();c.rotate(state.time[d]*50);rect(-2,-40,4,8,'#f65e43');c.restore()
  circle(0,0,30,cone(0,0,'#17191b',col,'#0a0b0d','#222429',col,'#141618'));circle(0,0,23,'#090c11')
  tx('DECK',0,-8,6.7,grey);tx('0'+(banks[d]+1),0,5,20,white,850);tx(D(d).vinyl?'VINYL':'JOG',0,-50,7.4);tx(D(d).playing?'PLAY':'STOP',0,50,7.2,'#f77956')
- c.restore()
 }
 function deck(d){
  const col=d?amber:ice
@@ -45847,6 +45863,37 @@ function mixer(){
  tx('LEVEL / DEPTH',589,585,8);knob(589,608,15,'DEPTH',-.13)
  tx(F.pending?'WAIT':F.on?'ON':'OFF',589,636,7.5);circle(589,658,18,dark);if(F.on)glow('#347aff',5);circle(589,658,15,F.on?shaft(585,656,19,'#bdd7ff','#6699ff','#1660eb'):'#393d43');off()
  tx('XDJ-MX4',652,676,9.2,white,850,'right')
+}
+// Repaint only the moving regions. Never rebuild the pointer registry on a transport frame.
+const xfArea=[235,650,138,34].map(n=>Math.round(n*scale))
+let xfBase=null,lastXf=-1
+function motion(i){
+ index=i;c=canvases[i].getContext('2d')
+ c.save();c.setTransform(scale,0,0,scale,0,0)
+ if(i===1){
+  if(lastXf!==state.xf&&xfBase){
+   c.save();c.resetTransform();c.drawImage(xfBase,xfArea[0],xfArea[1]);c.restore()
+   c.save();c.translate(251,667);c.rotate(-Math.PI/2);thumb(104,state.xf,29);c.restore()
+   lastXf=state.xf
+   if(teach||selected==='1 CROSS FADER'){
+    c.save();c.beginPath();c.rect(235,650,138,34);c.clip();lights();c.restore()
+   }
+  }
+  c.beginPath()
+  for(let k=0;k<4;k++)c.rect(173+70*k-4,130,8,210)
+  c.rect(459,109,8,161);c.rect(493,109,8,161);c.clip()
+  for(let k=0;k<4;k++)meter(173+70*k,132,206,meterValue('#mxc'+ch[k]+' .mxmtr'),5.7)
+  meter(463,111,157,meterValue('#mxML'));meter(497,111,157,meterValue('#mxMR'))
+ }else{
+  const d=i/2,col=d?amber:ice
+  if(!state.browse[d]){
+   c.save();c.beginPath();c.rect(103,80,326,155);c.clip();screen(d,col)
+   if(teach||selected)lights()
+   c.restore()
+  }
+  c.translate(270,514);c.beginPath();c.arc(0,0,41,0,Math.PI*2);c.clip();jogDial(d,col)
+ }
+ c.restore()
 }
 function draw(i){
  c=canvases[i].getContext('2d');index=i;hits[i]=[]
@@ -46083,12 +46130,49 @@ function sync(){
  }
  for(const d of [0,1]){
   const a=D(d);state.time[d]=a.t?limit(E.dpos(a)/a.t.dur):0;state.tempo[d]=(1+a.tv)/2
-  $('#'+(d?'right':'left')+'Bank').textContent='D'+(a.i+1)+' · CH '+(ch.indexOf(a.i)+1)+' ⇄ D'+((a.i+2)%4+1)
+  const button=$('#'+(d?'right':'left')+'Bank'),title='D'+(a.i+1)+' · CH '+(ch.indexOf(a.i)+1)+' ⇄ D'+((a.i+2)%4+1)
+  if(button.textContent!==title)button.textContent=title
  }
  state.cue=ch.map(i=>M.ch[i].cue);state.level=ch.map(i=>M.ch[i].fader);state.xf=M.xf
  if(touchPanel)syncPhone()
 }
-function render(){sync();[0,1,2].forEach(draw);paintScope();dirty=false}
+// Transport runs on the display clock. Keep panel construction and library scans off that path.
+let positionDirty=false,panelKey='',moving=false,lastSync=0,wasHidden=false
+function controlKey(){
+ const values=[sig,M.master,M.q,M.iso,M.mCue,M.split,M.auxMode,M.xfc,F.ch,F.on,!!F.pending,F.type,F.bi,...F.bands,...banks,...state.browse,...cursor,pick,sortField,direction,state.span,view,en,teach,selected]
+ for(const a of M.decks)values.push(a.playing,a.vinyl,a.tv,a.sync,a.keySync,a.kl,a.remain,a.range,a.cueHold,a.slipMode,a.loop.on,a.loop.beats,a.loopAdj,!!a.savedLoop,a.padMode,a.padBank2,...a.hc.map(q=>q?.t))
+ for(const strip of M.ch)values.push(strip.cue,strip.fader,strip.xa)
+ for(const id in defs)values.push(defs[id].get())
+ return values.join('|')
+}
+function render(){
+ sync();[0,1,2].forEach(draw);paintScope();dirty=false
+ panelKey=controlKey();lastSync=performance.now()
+}
+let playingMask=0
+function playMask(){return M.decks.reduce((mask,d)=>mask|(Number(d.playing)<<d.i),0)}
+function animate(now){
+ const active=M.decks.some(a=>a.playing||a.scr)
+ const changed=active!==moving||playingMask!==playMask()
+ moving=active;playingMask=playMask()
+ if(dirty||wasHidden||changed){wasHidden=false;positionDirty=false;render();return}
+ if(now-lastSync>190){
+  sync();lastSync=now
+  if(panelKey!==controlKey()){render();return}
+ }
+ const mixerVisible=!touchPanel?.panel.hasAttribute('data-browser')&&(view==='all'||view==='mix')
+ if(!active&&!positionDirty&&state.xf===M.xf&&(!mixerVisible||lastXf===M.xf))return
+ positionDirty=false
+ for(let d=0;d<2;d++){
+  const deck=D(d)
+  state.time[d]=deck.t?limit(E.dpos(deck)/deck.t.dur):0
+ }
+ state.xf=M.xf
+ if(touchPanel&&touchPanel.cross.valueAsNumber!==M.xf&&!touchPanel.cross.matches(':active'))touchPanel.cross.value=M.xf
+ paintScope()
+ if(touchPanel?.panel.hasAttribute('data-browser'))return
+ for(let i=0;i<3;i++)if(view==='all'||view===panels[i])motion(i)
+}
 function language(){
  en=document.documentElement.lang==='en';host.lang=en?'en':'ko'
  const names={lang:['EN','KO'],demo:['테스트 신호','Test signals'],open:['음원 추가','Add audio'],teach:['기능 보기','Guide'],retro:['기존 조작부','Classic controls'],reset:['보기 초기화','Reset view'],browse:state.browse.some(Boolean)?['파형 화면','Waveforms']:['선곡 화면','Browse']}
@@ -46131,7 +46215,7 @@ function setup(){
  $('#reset').onclick=()=>{activeLane=0;state.browse=[false,false];resetLibrary();setSpan(8);choose('all');render();language()}
  $('#teach').onclick=()=>{finishAll();teach=!teach;$('#teach').setAttribute('aria-pressed',teach);$('#detail').hidden=!teach;directory();tell(teach?'설명 모드 · 장비를 누르면 조작 대신 해당 기능을 설명해요.':'조작 모드 · 노브는 위아래 드래그, 휠, 더블클릭으로 조절해요.');render()}
  $('#findControl').oninput=directory
- let frame=0,last=0
+ let frame=0
  const gate=()=>{
   host.inert=!enabled()
   if(touchPanel)syncPhone()
@@ -46148,7 +46232,8 @@ function setup(){
  new MutationObserver(gate).observe(native('#pgStems'),{attributes:true,attributeFilter:['hidden']})
  gate();language();choose('all');tellStatus()
  function tick(now){
-  if(!document.hidden&&enabled()&&!host.hasAttribute('data-legacy')&&now-last>(dirty?0:M.decks.some(a=>a.playing||a.scr)?75:370)){render();last=now}
+  if(!document.hidden&&enabled()&&!host.hasAttribute('data-legacy'))animate(now)
+  else wasHidden=true
   frame=requestAnimationFrame(tick)
  }
 }
@@ -46212,7 +46297,7 @@ function wire(el,i){
  el.onpointermove=e=>{
   const [x,y]=xy(e),q=holds.get(e.pointerId),t=at(i,x,y)
   el.style.cursor=!t?'default':teach?'help':!t.run?'not-allowed':t.kind==='press'?'pointer':'grab'
-  if(q?.move&&enabled()){q.move(x,y);dirty=true}
+  if(q?.move&&enabled()){q.move(x,y);if(['JOG WHEEL','WAVE','OVERVIEW','CROSS FADER'].includes(q.t.name))positionDirty=true;else dirty=true}
   else if(!q&&t)el.title=t.name+' · '+t.desc
   else if(!t)el.title=''
  }
@@ -46480,7 +46565,7 @@ function setupPhone(){
  transport.innerHTML='<button class="a"></button><label><span><b>A</b>CROSS FADER<b>B</b></span><input type="range" min="0" max="1" step="0.002" value=".5" aria-label="Crossfader"></label><button class="b"></button>'
  dock.append(transport)
  const cross=transport.querySelector('input')
- cross.oninput=()=>{if(enabled()&&MXS.ready&&!teach){range('#mxXfi',+cross.value);dirty=true}}
+ cross.oninput=()=>{if(enabled()&&MXS.ready&&!teach){range('#mxXfi',+cross.value)}}
  cross.ondblclick=()=>{cross.value=.5;cross.oninput()}
  const pair=[...transport.querySelectorAll('button')]
  pair.forEach((b,i)=>b.onclick=()=>{if(enabled()&&MXS.ready&&!teach){press(i,'play');render()}})
@@ -46567,10 +46652,9 @@ function stamp(s){
  return '−'+String(Math.floor(ms/60000)).padStart(2,'0')+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0')
 }
 const scope=$('#scope')
-let activeLane=0,scopeFrame=0
+let activeLane=0
 function refresh(){
- cancelAnimationFrame(scopeFrame)
- scopeFrame=requestAnimationFrame(()=>{draw(0);draw(2);paintScope()})
+ positionDirty=true
 }
 function setSpan(sec){
  state.span=sec
@@ -46598,7 +46682,8 @@ function paintScope(){
  const g=scope.getContext('2d');g.setTransform(w/W,0,0,h/H,0,0)
  for(let d=0;d<2;d++){
   const display=root.querySelector(d?'.readout.b':'.readout.a')
-  display.querySelector('strong').textContent=bpm(d).toFixed(1)
+  const tempo=display.querySelector('strong'),value=bpm(d).toFixed(1)
+  if(tempo.textContent!==value)tempo.textContent=value
   display.querySelector('time').textContent=clockText(d)
   paintLane(g,0,d*H/2,W,H/2,d,state.span,k)
  }
@@ -46608,6 +46693,40 @@ function paintScope(){
  for(const y of [0,H]){
   g.beginPath();g.moveTo(W/2-6,y);g.lineTo(W/2+6,y);g.lineTo(W/2,y===0?7:H-7);g.closePath();g.fill()
  }
+}
+const waveBands=Array.from({length:4},()=>({canvas:document.createElement('canvas')}))
+function paintBand(g,x,y,W,H,d,span,k,pos,track,wf,palette){
+ const steps=Math.ceil(W*k),len=wf?.lo.length||track.ov.length,div=wf?.lo instanceof Uint8Array?255:1
+ const seconds=span*rate(d),bucket=Math.ceil(seconds*len/(steps*track.dur))
+ // Keep one overscanned strip per LCD lane. Do not retain the audio buffer.
+ const id=g.canvas===scope?d:d+2
+ const band=waveBands[id],source=wf?.lo||track.ov
+ const pad=Math.ceil(steps/5),columns=steps+2*pad
+ const h=Math.ceil(H*k),origin=pos*steps/seconds
+ let shift=origin-band.anchor
+ if(!(seconds>0)||!Number.isFinite(origin))return
+ if(band.source!==source||band.seconds!==seconds||band.steps!==steps||band.H!==H||band.k!==k||band.len!==len||Math.abs(shift)>pad){
+  if(band.canvas.width!==columns||band.canvas.height!==h){
+   band.canvas.width=columns;band.canvas.height=h
+  }
+  const pen=band.canvas.getContext('2d')
+  pen.clearRect(0,0,columns,h)
+  Object.assign(band,{source,anchor:origin,seconds,steps,H,k,len})
+  shift=0
+  for(let i=-pad;i<steps+pad;i++){
+   const t=pos+(i/steps-.5)*seconds
+   if(t<0||t>=track.dur)continue
+   const j=Math.floor(t*len/track.dur),x0=i+pad
+   let a=0,b=0,c=0
+   for(let n=j;n<Math.min(len,j+bucket);n++){
+     a=Math.max(a,wf?wf.lo[n]/div:track.ov[n]);b=Math.max(b,wf?wf.mid[n]/div:0);c=Math.max(c,wf?wf.hi[n]/div:0)
+   }
+   const amp=h*.48*Math.min(1,Math.max(a,b,c))
+   pen.fillStyle=palette[c>a&&c>b?0:b>a?1:2];pen.fillRect(x0,h/2-amp,1+.16*k,2*amp)
+   pen.fillStyle=palette[1];pen.fillRect(x0,h/2-amp*.45,1+.16*k,amp*.9)
+  }
+ }
+ g.drawImage(band.canvas,pad+shift,0,steps,h,x,y,steps/k,H)
 }
 function paintLane(g,x,y,W,H,d,span,k){
  const pos=state.time[d]*lengthSec[d],B=baseBpm[d]/60,b=(pos-E.mxB0(D(d)))*B,v=bpm(d)/60
@@ -46629,20 +46748,8 @@ function paintLane(g,x,y,W,H,d,span,k){
  }
  g.fillStyle='#657d984d';g.fillRect(x,center-.5,W,1)
  const track=D(d).t, wf=track?.wf
- if(!track){g.restore();return}
- const steps=Math.ceil(W*k),len=wf?.lo.length||track.ov.length,div=wf?.lo instanceof Uint8Array?255:1
- for(let i=0;i<steps;i++){
-  const t=pos+(i/steps-.5)*span*rate(d)
-  if(t<0||t>=track.dur)continue
-  const j=Math.floor(t*len/track.dur),x0=x+i/k
-  let a=0,b=0,c=0
-  for(let n=j;n<Math.min(len,j+Math.ceil(span*rate(d)*len/(steps*track.dur)));n++){
-    a=Math.max(a,wf?wf.lo[n]/div:track.ov[n]);b=Math.max(b,wf?wf.mid[n]/div:0);c=Math.max(c,wf?wf.hi[n]/div:0)
-  }
-  const amp=H*.48*Math.min(1,Math.max(a,b,c))
-  g.fillStyle=palette[c>a&&c>b?0:b>a?1:2];g.fillRect(x0,center-amp,1/k+.16,2*amp)
-  g.fillStyle=palette[1];g.fillRect(x0,center-amp*.45,1/k+.16,amp*.9)
- }
+ if(!track){waveBands[d].source=waveBands[d+2].source=null;g.restore();return}
+ paintBand(g,x,y,W,H,d,span,k,pos,track,wf,palette)
  g.fillStyle='#adc1d60b';g.fillRect(x,y,W/2,H)
  for(let a=0;a<8;a++){
   if(!D(d).hc[a])continue;const X=x+W/2+(D(d).hc[a].t-pos)*W/(span*rate(d))
