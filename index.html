@@ -17112,6 +17112,36 @@ footer{padding:var(--in);gap:32px}
 :host(.below) .hamb{top:8px;transform:none}
 
 .sleeveArt img{width:100%;height:100%;object-fit:cover}
+
+/* Home · studio shortcuts */
+.launchers{display:grid;width:clamp(219px,17.8vw,415px);max-width:29vw}
+.launchers .open{display:flex;gap:.55em;min-height:clamp(48px,3.8vw,84px);font-size:clamp(18px,1.4vw,32px);white-space:nowrap;border-bottom:1.5px solid}
+.launchers svg{flex-shrink:0;width:1.15em;height:1.15em}
+.mission p{margin-bottom:clamp(14px,1.8vw,40px)}
+@media (max-aspect-ratio:1/1){
+ .mission{display:grid;grid-template-columns:1fr auto;align-items:start}
+ .mission p{margin:0}
+ .launchers{width:clamp(210px,30vw,300px);max-width:none}
+ .indexLink{bottom:0}
+ .photo{width:min(54vw,calc((100svh - var(--head) - var(--base) - 185px)*.8))}
+ @media(min-width:701px) and (min-height:951px){.small{top:42%}}
+}
+@media(max-width:700px) and (orientation:portrait),(max-aspect-ratio:3/4) and (max-height:950px){
+ .launchers{width:41vw}
+ .launchers .open{font-size:clamp(14px,4.15vw,20px);min-height:46px;letter-spacing:-.045em}
+ .mission p{padding-top:7px;font-size:clamp(17px,5.85vw,26px)}
+ .indexLink{top:auto;bottom:-7px}
+ .photo{width:min(74vw,calc(100vw - 72px),calc((100svh - var(--head) - var(--base) - 166px)*.8))}
+}
+@media(orientation:landscape) and (max-height:620px){
+ .mission p{font-size:clamp(16px,4.5svh,24px);margin:0 0 7px}
+ .launchers{width:min(28vw,200px)}
+ .launchers .open{font-size:min(2.4vw,16px);min-height:40px}
+ .indexLink{bottom:-14px}
+}
+@media(orientation:landscape) and (max-height:420px){
+ .mission{top:51%}.indexLink{right:0;left:auto;bottom:16%}
+}
 </style>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
 <path id="M" d="M0 100V0H25L31 53L37 0H62V100H45V43L38 100H24L17 43V100Z"/>
@@ -17147,7 +17177,10 @@ footer{padding:var(--in);gap:32px}
 <div class="margins">
 <div class="credit micro">BY ZUSTO</div><button id="lang" class="lang micro">EN</button>
 <header class="mission"><p data-en="Analog depth.<br>AI precision.<br>Your sound.">아날로그의 깊이.<br>AI의 정교함.<br>당신만의 사운드.</p>
-<a class="open cta" href="./daw/"><span data-en="Open DAW">DAW 열기</span><svg viewBox="0 0 24 24"><use href="#homeArrow"/></svg></a></header>
+<nav class="launchers" aria-label="작업실 바로가기" data-label="Open a studio">
+<a class="open cta" href="./daw/"><span data-en="Open DAW">DAW 열기</span><svg viewBox="0 0 24 24"><use href="#homeArrow"/></svg></a>
+<a class="open" href="#master"><span data-en="Open Mastering">마스터링 열기</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#homeArrow"/></svg></a>
+<a class="open" href="#stems"><span data-en="Open MIXBOX">MIXBOX 열기</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#homeArrow"/></svg></a></nav></header>
 <img class="small" src="./intro/v8/logo.svg" alt="Master Studio">
 <a class="indexLink" href="#index"><span data-en="Studio index">작업실 둘러보기</span><svg viewBox="0 0 24 24"><use href="#homeArrow"/></svg></a>
 </div><a class="after" href="#index" inert>STUDIO INDEX ↓</a>
