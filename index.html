@@ -17236,6 +17236,7 @@ footer{padding:var(--in);gap:32px}
 <script>// Editorial covers are selected only when entering a room. No timer or prefetch.
 window.msFolio=(()=>{
  const key='ms-portraits-03'
+ const coverBase='./intro/studio/covers/07/'
  const y=[0,20,19,9,25,36,0,21,24,16,5,10,35,17,7,17,25,4,21,15,11,20,31,12]
  const subjects=[
   ['붉은 무대 위의 보컬','Vocalist on a red stage'],['주황색 이어폰을 낀 인물','Listener with orange earbuds'],
@@ -17268,7 +17269,7 @@ window.msFolio=(()=>{
   // Avoid a repeat at a cycle boundary, also across rooms if possible.
   const other=bag.filter(id=>id!==prev.id&&id!==state.last)
   const candidates=other.length?other:bag.filter(id=>id!==prev.id)
-  const first={intro:1,board:3,help:6}[page]
+  const first={intro:2,board:3,help:6}[page]
   const id=!prev.id&&candidates.includes(first)?first:candidates[Math.floor(Math.random()*candidates.length)]||bag[0]
   state[page]={id,bag:bag.filter(n=>n!==id)}
   state.last=id
@@ -17282,7 +17283,7 @@ window.msFolio=(()=>{
   img.style.objectPosition='50% '+y[current-1]+'%'
   describe(img)
   img.onerror=()=>{img.onerror=null;img.alt='';img.removeAttribute('data-cover');img.src=backup}
-  img.src='./intro/studio/covers/'+current+'.webp'
+  img.src=coverBase+current+'.webp'
  }
  function enter(page){
   if(active===page)return
@@ -17309,7 +17310,7 @@ window.msFolio=(()=>{
   mount(scope.querySelector('.fp-photo img'))
   scope.querySelector('.fp-lang').onclick=()=>window.msApplyLang(en?'ko':'en',true)
  }
- return {enter,describe,search,header,connect}
+ return {enter,describe,search,header,connect,coverBase}
 })()
 
 ;
@@ -17451,6 +17452,9 @@ const unit=t=>Math.min(1,Math.max(t,0))
 // Lay out the photo at its largest display size and scale down at the start.
 // A compositor layer rasterized at the small initial size loses detail on zoom.
 const portrait=photo.querySelector('img')
+// Fractions of the expanded photo, keyed by the original portrait numbers 01–24.
+const cropX=[.04,.115,.196,.145,.04,.11,.111,.13,.112,.161,.18,.197,.236,.064,.208,.038,.093,.143,-.047,.175,.2,.128,.129,.015]
+const cropY=[0,.074,.035,.003,.092,.124,0,.102,.142,.027,0,.023,.164,.009,0,.01,.070,0,.04,0,0,.07,.12,.049]
 let requested='',layerScale=0
 function preparePortrait(z,sw){
  if(z!==layerScale){
@@ -17461,7 +17465,7 @@ function preparePortrait(z,sw){
  if(!id)return
  const pixels=sw*z*(window.devicePixelRatio||1)
  const size=pixels<=1600?1600:3840
- const src='./intro/studio/covers/responsive/'+id+'-'+size+'.webp'
+ const src=window.msFolio.coverBase+id+'-'+size+'.webp'
  if(requested===src||portrait.getAttribute('src')===src)return
  requested=src
  const next=new Image()
@@ -17470,7 +17474,7 @@ function preparePortrait(z,sw){
  const commit=()=>{
   if(requested!==src||portrait.dataset.cover!==id)return
   // Keep the previous portrait as a fallback if the network disappears.
-  const fallback='./intro/studio/covers/'+id+'.webp'
+  const fallback=window.msFolio.coverBase+id+'.webp'
   const fail=portrait.onerror
   portrait.onerror=()=>{portrait.onerror=fail;portrait.src=fallback}
   portrait.src=src
@@ -17514,8 +17518,16 @@ function render(now=performance.now()){
   const drift=still?0:Math.min(1,Math.max(-1,(steps.getBoundingClientRect().top-h*.25)/h))
   goal=p*p*(3-2*p)
   zoom=still?1:Math.max(w/sw,h/sh)*1.035
-  moveX=w>h?0:Math.min(w*.078,(sw*zoom-w)*.4)
-  moveY=Math.min(h*.555+sh*zoom*.24,sh*zoom*.5)-sh*.5-top
+  const i=Number(portrait.dataset.cover)-1
+  const wide=w>h,pw=sw*zoom,ph=sh*zoom
+  // Apply framing inside the animated transform so the initial portrait stays centered.
+  // Limit travel for square tablets and orientation changes.
+  const limitX=Math.max(0,(pw-w)/2-1)
+  const offsetX=Math.min(w*.078,(pw-w)*.4)-pw*(cropX[i]||0)
+  moveX=wide?0:Math.min(limitX,Math.max(-limitX,offsetX))
+  const offsetY=Math.max(0,ph*.26-h*.555)+ph*(cropY[i]||0)
+  const trim=wide?Math.min(Math.max(0,ph-h-2),Math.max(2,offsetY)):2
+  moveY=(ph-sh)/2-top-trim
   if(still||progress===null||rect.bottom<=0){progress=goal;velocity=0}
   if(fold!==foldValue){shelf.style.setProperty('--fold',fold);foldValue=fold}
   if(drift!==driftValue){steps.style.setProperty('--drift',drift);driftValue=drift}
