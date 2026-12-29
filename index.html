@@ -16889,7 +16889,7 @@ h1 svg:last-child{width:42.9vw}
 .disc{position:absolute;top:0;left:48.45vw;width:4.7vw;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,currentColor 5%,var(--fire) 6% 30%,currentColor 31%)}
 .photo{position:absolute;top:var(--head);left:50%;translate:-50% 0;width:min(32vw,calc((100svh - var(--head) - var(--base)) * .8));aspect-ratio:4/5}
 .photo img{position:absolute;left:50%;top:50%;translate:-50% -50%;width:100%;height:100%;max-width:none;object-fit:cover;will-change:transform;transform-origin:center}
-.stage:after{content:'';position:absolute;inset:0;background:linear-gradient(#0009,transparent 48%,#0008);pointer-events:none;opacity:var(--shade,0)}
+.photoShade{position:absolute;inset:0;background:linear-gradient(#0009,transparent 48%,#0008);pointer-events:none;opacity:0;will-change:opacity}
 .margins{position:absolute;top:var(--head);bottom:var(--base);left:var(--in);right:var(--in);pointer-events:none}
 .margins>*{position:absolute;pointer-events:auto}
 .credit{top:0;left:0}
@@ -17467,45 +17467,75 @@ function preparePortrait(z,sw){
  const next=new Image()
  next.decoding='async'
  next.src=src
- next.decode().then(()=>{
+ const commit=()=>{
   if(requested!==src||portrait.dataset.cover!==id)return
   // Keep the previous portrait as a fallback if the network disappears.
   const fallback='./intro/studio/covers/'+id+'.webp'
   const fail=portrait.onerror
   portrait.onerror=()=>{portrait.onerror=fail;portrait.src=fallback}
   portrait.src=src
+ }
+ next.decode().then(()=>{
+  if(requested!==src||portrait.dataset.cover!==id)return
+  if(settling)pendingPortrait=commit
+  else commit()
  }).catch(()=>{}) // Retain the cached preview offline.
 }
-let scheduled=false
-function render(){
- scheduled=false
- if(!host.offsetWidth||!stage.clientHeight)return
- const h=stage.clientHeight,w=stage.clientWidth
- const entrance=unit((h-shelf.getBoundingClientRect().top)/(h*.63))
- shelf.style.setProperty('--fold',reduced.matches?0:1-entrance)
- const steps=$('.sequence')
- steps.style.setProperty('--drift',reduced.matches?0:Math.min(1,Math.max(-1,(steps.getBoundingClientRect().top-h*.25)/h)))
- const p=reduced.matches?0:unit(-cover.getBoundingClientRect().top/Math.max(1,cover.offsetHeight-h))
- host.classList.toggle("below",cover.getBoundingClientRect().bottom<h*.95)
- const t=p*p*(3-2*p),sw=photo.offsetWidth,sh=photo.offsetHeight
- if(!sw||!sh)return
- const z=reduced.matches?1:Math.max(w/sw,h/sh)*1.035
- preparePortrait(z,sw)
- const aim=Math.min(h*.555+sh*z*.24,sh*z*.5)
- const y=(aim-sh*.5-photo.offsetTop)*t
+// Sample scrolling separately from the short settling animation. Reads happen
+// together, before any writes. The settling frames only composite the hero.
+const steps=$('.sequence'),shadeLayer=document.createElement('div')
+shadeLayer.className='photoShade'
+stage.append(shadeLayer)
+let scheduled=false,dirty=true,progress=null,goal=0,velocity=0,previousTime=0
+let zoom=1,moveX=0,moveY=0,foldValue,driftValue,settling=false,pendingPortrait=null
+function paintHero(t){
  const turn=4.8*Math.sin(Math.PI*t)
- const x=w>h?0:Math.min(w*.078,(sw*z-w)*.4)*t
+ portrait.style.transform='translate3d('+moveX*t+'px,'+moveY*t+'px,0) rotate('+turn+'deg) scale('+((1+t*(zoom-1))/zoom)+')'
  title.style.setProperty('--size',1-.47*t)
- portrait.style.transform='translate('+x+'px,'+y+'px) rotate('+turn+'deg) scale('+((1+t*(z-1))/z)+')'
  const shade=unit(3*t-.77)
- stage.style.setProperty('--shade',shade)
+ shadeLayer.style.opacity=shade
  title.style.color=shade>.46?'white':'#040404'
  meta.style.opacity=unit(1-t*7)
- meta.inert=t>.14
+ if(meta.inert!==(t>.14))meta.inert=t>.14
  after.style.opacity=unit((t-.79)*5)
- after.inert=t<.82
+ if(after.inert!==(t<.82))after.inert=t<.82
 }
-function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(render)}}
+function render(now=performance.now()){
+ scheduled=false
+ if(dirty){
+  dirty=false
+  const h=stage.clientHeight,w=stage.clientWidth
+  const sw=photo.offsetWidth,sh=photo.offsetHeight
+  if(!w||!h||!sw||!sh){progress=null;settling=false;return}
+  const rect=cover.getBoundingClientRect(),top=photo.offsetTop
+  const still=reduced.matches
+  const p=still?0:unit(-rect.top/Math.max(1,rect.height-h))
+  const fold=still?0:1-unit((h-shelf.getBoundingClientRect().top)/(h*.63))
+  const drift=still?0:Math.min(1,Math.max(-1,(steps.getBoundingClientRect().top-h*.25)/h))
+  goal=p*p*(3-2*p)
+  zoom=still?1:Math.max(w/sw,h/sh)*1.035
+  moveX=w>h?0:Math.min(w*.078,(sw*zoom-w)*.4)
+  moveY=Math.min(h*.555+sh*zoom*.24,sh*zoom*.5)-sh*.5-top
+  if(still||progress===null||rect.bottom<=0){progress=goal;velocity=0}
+  if(fold!==foldValue){shelf.style.setProperty('--fold',fold);foldValue=fold}
+  if(drift!==driftValue){steps.style.setProperty('--drift',drift);driftValue=drift}
+  host.classList.toggle('below',rect.bottom<h*.95)
+  preparePortrait(zoom,sw)
+ }
+ // Exact critically damped response, in seconds, independent of refresh rate.
+ const dt=settling?Math.max(0,Math.min((now-previousTime)/1000,.034)):1/120
+ previousTime=now
+ const omega=29,decay=Math.exp(-omega*dt),delta=progress-goal,slope=velocity+omega*delta
+ progress=unit(goal+(delta+slope*dt)*decay)
+ velocity=(velocity-omega*slope*dt)*decay
+ settling=Math.abs(progress-goal)>.00005||Math.abs(velocity)>.001
+ if(!settling){progress=goal;velocity=0}
+ paintHero(progress)
+ if(settling)queueFrame()
+ else if(pendingPortrait){const commit=pendingPortrait;pendingPortrait=null;commit()}
+}
+function queueFrame(){if(!scheduled){scheduled=true;requestAnimationFrame(render)}}
+function schedule(){dirty=true;queueFrame()}
 addEventListener('scroll',schedule,{passive:true})
 addEventListener('resize',schedule)
 reduced.addEventListener('change',schedule)
