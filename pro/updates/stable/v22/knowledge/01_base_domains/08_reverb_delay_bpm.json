@@ -1,0 +1,32 @@
+{
+  "domain_id": "08_reverb_delay_bpm",
+  "title_ko": "BPM 연동 리버브 · 딜레이 공간 설계",
+  "title_en": "Tempo-Synced Reverb & Delay Spatial Design",
+  "standard_ref": "Tempo Time Equations: 60000 / BPM (Quarter Note ms), Abbey-Style Reverb Bandpass (600 Hz - 6 kHz)",
+  "principles_ko": [
+    "프리딜레이는 1/32~1/64 음표(보통 15~40 ms)로 설정해 원음의 자음과 리버브 잔향을 분리합니다.",
+    "리버브 리턴(AUX)에는 250~500 Hz HPF와 6~8 kHz LPF를 걸어 믹스 탁함과 치찰음 번짐을 원천 차단합니다."
+  ],
+  "rules": [
+    {
+      "id": "REV_01_AUX_CLEAN",
+      "metric": "band_diff_mud_vs_presence",
+      "condition": {
+        "op": ">",
+        "value": 6.5
+      },
+      "severity": "low",
+      "symptom_ko": "공간계 잔향이 저중역 탁함을 가중시킬 가능성",
+      "cause_ko": "리버브/딜레이 리턴의 저역이 정리되지 않아 반주 전체가 흐려질 수 있습니다.",
+      "prescription": {
+        "plugin": "MS AUX Space Filter",
+        "params": {
+          "auxHpfHz": 320,
+          "auxLpfHz": 7500,
+          "predelayMs": 28
+        }
+      },
+      "rationale_ko": "AUX 리버브 경로에 320 Hz HPF와 7.5 kHz LPF, 28 ms 프리딜레이를 적용해 투명한 공간감을 유지합니다."
+    }
+  ]
+}

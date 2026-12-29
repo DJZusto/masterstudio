@@ -1,0 +1,7 @@
+{
+  "priority": 100,
+  "enforce_lufs_matched_ab": true,
+  "tolerance_lu": 0.25,
+  "measurement_standard": "ITU-R BS.1770-4 Integrated / Short-Term",
+  "rationale_ko": "AI 처리 전/후의 음량을 동일 LUFS로 자동 매칭해 '소리만 커져서 좋아 보이는 착시'를 원천 차단합니다."
+}

@@ -1,0 +1,14 @@
+{
+  "priority": 100,
+  "triggers": {
+    "low_phase_collapse_lt": 0.25,
+    "hf_shimmer_crest_gt_db": 13.5,
+    "lra_flat_lt_lu": 2.8
+  },
+  "protocol_steps_ko": [
+    "1. 125 Hz 이하 위상 정렬 및 모노 포커싱으로 사라진 저역 펀치 복원",
+    "2. 6.5~14 kHz 신경망 금속성 쉬머 피크 정밀 억제",
+    "3. 2차 배음(Tube) 15~20% 병렬 보강으로 디지털 메마름 완화",
+    "4. -1.0 dBTP 천장 보호 및 LUFS 자동 매칭 검증"
+  ]
+}

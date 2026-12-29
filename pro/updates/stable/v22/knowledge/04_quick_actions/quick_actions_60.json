@@ -1,0 +1,1011 @@
+{
+  "version": "1.0",
+  "count": 60,
+  "tabs": [
+    {
+      "id": "size_place",
+      "label_ko": "크기·자리",
+      "label_en": "Level & Space"
+    },
+    {
+      "id": "tone",
+      "label_ko": "음색",
+      "label_en": "Tone"
+    },
+    {
+      "id": "polish_space",
+      "label_ko": "다듬기·공간",
+      "label_en": "Polish & FX"
+    },
+    {
+      "id": "song_tone",
+      "label_ko": "곡 톤",
+      "label_en": "Mix Tone"
+    },
+    {
+      "id": "cleanup",
+      "label_ko": "정리",
+      "label_en": "Cleanup"
+    },
+    {
+      "id": "listen",
+      "label_ko": "듣기",
+      "label_en": "Monitor"
+    }
+  ],
+  "actions": [
+    {
+      "id": "qa_01",
+      "tab": "size_place",
+      "label_ko": "목소리 앞으로",
+      "label_en": "Bring Vocal Forward",
+      "plugin_name": "MS Vocal Presence",
+      "patch": {
+        "gainDb": 1.5,
+        "eq": [
+          {
+            "type": "peaking",
+            "freq": 2600,
+            "q": 1.4,
+            "gainDb": 1.8
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_02",
+      "tab": "size_place",
+      "label_ko": "반주 한 발 뒤로",
+      "label_en": "Step Backing Back",
+      "plugin_name": "MS Stage Depth",
+      "patch": {
+        "gainDb": -1.5,
+        "eq": [
+          {
+            "type": "peaking",
+            "freq": 2400,
+            "q": 1.2,
+            "gainDb": -1.5
+          }
+        ],
+        "auxReverb": 0.12
+      }
+    },
+    {
+      "id": "qa_03",
+      "tab": "size_place",
+      "label_ko": "킥·베이스 비키기",
+      "label_en": "Carve Kick-Bass Pocket",
+      "plugin_name": "MS Dynamic Pocket",
+      "patch": {
+        "eq": [
+          {
+            "type": "peaking",
+            "freq": 110,
+            "q": 1.8,
+            "gainDb": -2.5
+          }
+        ],
+        "sidechainDuckDb": -2.8
+      }
+    },
+    {
+      "id": "qa_04",
+      "tab": "size_place",
+      "label_ko": "좌우 넓게 펼치기",
+      "label_en": "Widen Stereo Stage",
+      "plugin_name": "MS Stereo Field",
+      "patch": {
+        "stereoWidth": 1.22,
+        "monoBelowHz": 120
+      }
+    },
+    {
+      "id": "qa_05",
+      "tab": "size_place",
+      "label_ko": "중앙으로 단단히 모으기",
+      "label_en": "Focus Center Mono",
+      "plugin_name": "MS Center Focus",
+      "patch": {
+        "stereoWidth": 0.8,
+        "monoBelowHz": 150
+      }
+    },
+    {
+      "id": "qa_06",
+      "tab": "size_place",
+      "label_ko": "저역 펀치 한 스푼",
+      "label_en": "Add Low Punch",
+      "plugin_name": "MS Punch EQ",
+      "patch": {
+        "eq": [
+          {
+            "type": "peaking",
+            "freq": 85,
+            "q": 1.3,
+            "gainDb": 2.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_07",
+      "tab": "size_place",
+      "label_ko": "서브 묵직하게",
+      "label_en": "Deep Sub Weight",
+      "plugin_name": "MS Sub Shelf",
+      "patch": {
+        "eq": [
+          {
+            "type": "lowshelf",
+            "freq": 58,
+            "q": 0.7,
+            "gainDb": 2.2
+          }
+        ],
+        "monoBelowHz": 110
+      }
+    },
+    {
+      "id": "qa_08",
+      "tab": "size_place",
+      "label_ko": "저역 가볍게 빼기",
+      "label_en": "Lighten Low End",
+      "plugin_name": "MS Clean HPF",
+      "patch": {
+        "hpfHz": 110
+      }
+    },
+    {
+      "id": "qa_09",
+      "tab": "size_place",
+      "label_ko": "후렴 에너지 업",
+      "label_en": "Chorus Energy Lift",
+      "plugin_name": "MS Section Lift",
+      "patch": {
+        "gainDb": 1.0,
+        "stereoWidth": 1.1,
+        "eq": [
+          {
+            "type": "highshelf",
+            "freq": 10500,
+            "q": 0.7,
+            "gainDb": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_10",
+      "tab": "size_place",
+      "label_ko": "배경으로 부드럽게 녹이기",
+      "label_en": "Blend Into Background",
+      "plugin_name": "MS Soft Depth",
+      "patch": {
+        "gainDb": -2.0,
+        "eq": [
+          {
+            "type": "lowpass",
+            "freq": 9500,
+            "q": 0.7,
+            "gainDb": 0
+          }
+        ],
+        "auxReverb": 0.22
+      }
+    },
+    {
+      "id": "qa_11",
+      "tab": "tone",
+      "label_ko": "붕붕거려 (머드 정리)",
+      "label_en": "Cut Muddy Boom",
+      "plugin_name": "MS Sculpt EQ",
+      "patch": {
+        "eq": [
+          {
+            "type": "peaking",
+            "freq": 280,
+            "q": 1.3,
+            "gainDb": -3.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_12",
+      "tab": "tone",
+      "label_ko": "코맹맹이·박스감 제거",
+      "label_en": "Remove Boxy Mid",
+      "plugin_name": "MS Sculpt EQ",
+      "patch": {
+        "eq": [
+          {
+            "type": "peaking",
+            "freq": 540,
+            "q": 1.6,
+            "gainDb": -2.8
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_13",
+      "tab": "tone",
+      "label_ko": "날카로워 (귀 피로 완화)",
+      "label_en": "Tame Harshness",
+      "plugin_name": "MS De-Harsh",
+      "patch": {
+        "eq": [
+          {
+            "type": "peaking",
+            "freq": 4200,
+            "q": 2.0,
+            "gainDb": -2.8
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_14",
+      "tab": "tone",
+      "label_ko": "치찰음('ㅅ') 부드럽게",
+      "label_en": "Smooth Sibilance",
+      "plugin_name": "MS De-Esser",
+      "patch": {
+        "eq": [
+          {
+            "type": "peaking",
+            "freq": 6800,
+            "q": 2.5,
+            "gainDb": -3.8
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_15",
+      "tab": "tone",
+      "label_ko": "답답해 (안개 걷기)",
+      "label_en": "Clear Foggy Mix",
+      "plugin_name": "MS Clarity EQ",
+      "patch": {
+        "eq": [
+          {
+            "type": "peaking",
+            "freq": 320,
+            "q": 1.2,
+            "gainDb": -2.0
+          },
+          {
+            "type": "highshelf",
+            "freq": 11000,
+            "q": 0.7,
+            "gainDb": 1.8
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_16",
+      "tab": "tone",
+      "label_ko": "에어감·실크 광택",
+      "label_en": "Silky Air Sheen",
+      "plugin_name": "MS Air Shelf",
+      "patch": {
+        "eq": [
+          {
+            "type": "highshelf",
+            "freq": 12000,
+            "q": 0.7,
+            "gainDb": 2.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_17",
+      "tab": "tone",
+      "label_ko": "따뜻한 진공관 온기",
+      "label_en": "Warm Tube Glow",
+      "plugin_name": "MS Tube SAT",
+      "patch": {
+        "satMode": "tube",
+        "satDrive": 0.26,
+        "eq": [
+          {
+            "type": "lowshelf",
+            "freq": 180,
+            "q": 0.7,
+            "gainDb": 1.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_18",
+      "tab": "tone",
+      "label_ko": "아날로그 테이프 질감",
+      "label_en": "Analog Tape Glue",
+      "plugin_name": "MS Tape SAT",
+      "patch": {
+        "satMode": "tape",
+        "satDrive": 0.3,
+        "eq": [
+          {
+            "type": "highshelf",
+            "freq": 14000,
+            "q": 0.7,
+            "gainDb": -0.8
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_19",
+      "tab": "tone",
+      "label_ko": "가사 또렷하게",
+      "label_en": "Crisp Vocal Articulation",
+      "plugin_name": "MS Articulation",
+      "patch": {
+        "eq": [
+          {
+            "type": "peaking",
+            "freq": 3000,
+            "q": 1.5,
+            "gainDb": 2.0
+          },
+          {
+            "type": "peaking",
+            "freq": 260,
+            "q": 1.4,
+            "gainDb": -1.8
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_20",
+      "tab": "tone",
+      "label_ko": "얇은 소리 도톰하게",
+      "label_en": "Thicken Thin Body",
+      "plugin_name": "MS Body Boost",
+      "patch": {
+        "eq": [
+          {
+            "type": "peaking",
+            "freq": 210,
+            "q": 1.2,
+            "gainDb": 2.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_21",
+      "tab": "polish_space",
+      "label_ko": "들쭉날쭉 볼륨 안정",
+      "label_en": "Level Uneven Dynamics",
+      "plugin_name": "MS Opto Leveler",
+      "patch": {
+        "comp": {
+          "thresholdDb": -18,
+          "ratio": 3.0,
+          "attackMs": 12,
+          "releaseMs": 140
+        }
+      }
+    },
+    {
+      "id": "qa_22",
+      "tab": "polish_space",
+      "label_ko": "어택 쫀득하게 살리기",
+      "label_en": "Enhance Punchy Attack",
+      "plugin_name": "MS FET Punch",
+      "patch": {
+        "comp": {
+          "thresholdDb": -14,
+          "ratio": 3.5,
+          "attackMs": 28,
+          "releaseMs": 70
+        }
+      }
+    },
+    {
+      "id": "qa_23",
+      "tab": "polish_space",
+      "label_ko": "부드러운 룸 잔향",
+      "label_en": "Natural Room Reverb",
+      "plugin_name": "MS Room AUX",
+      "patch": {
+        "auxReverb": 0.18,
+        "auxHpfHz": 320
+      }
+    },
+    {
+      "id": "qa_24",
+      "tab": "polish_space",
+      "label_ko": "넓은 콘서트 홀 공간",
+      "label_en": "Wide Concert Hall",
+      "plugin_name": "MS Hall AUX",
+      "patch": {
+        "auxReverb": 0.32,
+        "auxHpfHz": 380,
+        "auxLpfHz": 7200
+      }
+    },
+    {
+      "id": "qa_25",
+      "tab": "polish_space",
+      "label_ko": "템포 동기 스테레오 딜레이",
+      "label_en": "Tempo Stereo Delay",
+      "plugin_name": "MS Tempo Delay",
+      "patch": {
+        "auxDelay": 0.22,
+        "delaySync": "1/8"
+      }
+    },
+    {
+      "id": "qa_26",
+      "tab": "polish_space",
+      "label_ko": "슬랩백 빈티지 에코",
+      "label_en": "Vintage Slapback",
+      "plugin_name": "MS Slap Delay",
+      "patch": {
+        "auxDelay": 0.16,
+        "delayMs": 95
+      }
+    },
+    {
+      "id": "qa_27",
+      "tab": "polish_space",
+      "label_ko": "잔향 싹 걷어내기 (드라이)",
+      "label_en": "Dry Up Space",
+      "plugin_name": "MS Dry Reset",
+      "patch": {
+        "auxReverb": 0.0,
+        "auxDelay": 0.0
+      }
+    },
+    {
+      "id": "qa_28",
+      "tab": "polish_space",
+      "label_ko": "스네어·드럼 찰지게",
+      "label_en": "Snappy Drum Glue",
+      "plugin_name": "MS Drum Comp",
+      "patch": {
+        "comp": {
+          "thresholdDb": -16,
+          "ratio": 4.0,
+          "attackMs": 18,
+          "releaseMs": 60
+        },
+        "satDrive": 0.24
+      }
+    },
+    {
+      "id": "qa_29",
+      "tab": "polish_space",
+      "label_ko": "피크만 부드럽게 다듬기",
+      "label_en": "Gentle Peak Tame",
+      "plugin_name": "MS Soft Limiter",
+      "patch": {
+        "ceilingDbtp": -1.0,
+        "comp": {
+          "thresholdDb": -10,
+          "ratio": 2.0,
+          "attackMs": 5,
+          "releaseMs": 80
+        }
+      }
+    },
+    {
+      "id": "qa_30",
+      "tab": "polish_space",
+      "label_ko": "병렬 뉴욕 압축 펀치",
+      "label_en": "Parallel Punch Glue",
+      "plugin_name": "MS Parallel Comp",
+      "patch": {
+        "comp": {
+          "thresholdDb": -24,
+          "ratio": 6.0,
+          "attackMs": 15,
+          "releaseMs": 90,
+          "mix": 0.3
+        }
+      }
+    },
+    {
+      "id": "qa_31",
+      "tab": "song_tone",
+      "label_ko": "상업 팝처럼 화사하게",
+      "label_en": "Commercial Pop Sheen",
+      "plugin_name": "MS Master Contour",
+      "patch": {
+        "eq": [
+          {
+            "type": "lowshelf",
+            "freq": 90,
+            "q": 0.7,
+            "gainDb": 1.0
+          },
+          {
+            "type": "peaking",
+            "freq": 300,
+            "q": 1.2,
+            "gainDb": -1.5
+          },
+          {
+            "type": "highshelf",
+            "freq": 11000,
+            "q": 0.7,
+            "gainDb": 1.8
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_32",
+      "tab": "song_tone",
+      "label_ko": "힙합·트랩 묵직한 저역",
+      "label_en": "Heavy Sub Balance",
+      "plugin_name": "MS Sub Contour",
+      "patch": {
+        "eq": [
+          {
+            "type": "lowshelf",
+            "freq": 65,
+            "q": 0.7,
+            "gainDb": 2.0
+          },
+          {
+            "type": "peaking",
+            "freq": 310,
+            "q": 1.4,
+            "gainDb": -1.8
+          }
+        ],
+        "monoBelowHz": 120
+      }
+    },
+    {
+      "id": "qa_33",
+      "tab": "song_tone",
+      "label_ko": "발라드 서정적 온기",
+      "label_en": "Warm Ballad Polish",
+      "plugin_name": "MS Tube Contour",
+      "patch": {
+        "satMode": "tube",
+        "satDrive": 0.2,
+        "eq": [
+          {
+            "type": "peaking",
+            "freq": 2200,
+            "q": 1.2,
+            "gainDb": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_34",
+      "tab": "song_tone",
+      "label_ko": "록·밴드 중역 엣지",
+      "label_en": "Rock Midrange Bite",
+      "plugin_name": "MS Rock Contour",
+      "patch": {
+        "eq": [
+          {
+            "type": "peaking",
+            "freq": 1800,
+            "q": 1.3,
+            "gainDb": 1.6
+          },
+          {
+            "type": "peaking",
+            "freq": 450,
+            "q": 1.5,
+            "gainDb": -1.4
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_35",
+      "tab": "song_tone",
+      "label_ko": "클럽·EDM 단단한 타격",
+      "label_en": "Club Impact Master",
+      "plugin_name": "MS Club Contour",
+      "patch": {
+        "eq": [
+          {
+            "type": "lowshelf",
+            "freq": 75,
+            "q": 0.7,
+            "gainDb": 1.6
+          },
+          {
+            "type": "highshelf",
+            "freq": 10000,
+            "q": 0.7,
+            "gainDb": 1.4
+          }
+        ],
+        "monoBelowHz": 125
+      }
+    },
+    {
+      "id": "qa_36",
+      "tab": "song_tone",
+      "label_ko": "로파이 따뜻한 빈티지",
+      "label_en": "Lo-Fi Warm Vintage",
+      "plugin_name": "MS Vintage Filter",
+      "patch": {
+        "satMode": "tape",
+        "satDrive": 0.38,
+        "eq": [
+          {
+            "type": "highshelf",
+            "freq": 7500,
+            "q": 0.7,
+            "gainDb": -3.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_37",
+      "tab": "song_tone",
+      "label_ko": "시네마틱 웅장한 스케일",
+      "label_en": "Cinematic Wide Scale",
+      "plugin_name": "MS Cinema Contour",
+      "patch": {
+        "stereoWidth": 1.18,
+        "eq": [
+          {
+            "type": "lowshelf",
+            "freq": 60,
+            "q": 0.7,
+            "gainDb": 1.5
+          },
+          {
+            "type": "highshelf",
+            "freq": 12000,
+            "q": 0.7,
+            "gainDb": 1.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_38",
+      "tab": "song_tone",
+      "label_ko": "어쿠스틱 투명한 원음",
+      "label_en": "Transparent Acoustic",
+      "plugin_name": "MS Pure Contour",
+      "patch": {
+        "hpfHz": 32,
+        "eq": [
+          {
+            "type": "peaking",
+            "freq": 340,
+            "q": 1.3,
+            "gainDb": -1.2
+          },
+          {
+            "type": "highshelf",
+            "freq": 13000,
+            "q": 0.7,
+            "gainDb": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_39",
+      "tab": "song_tone",
+      "label_ko": "모던 스튜디오 결속감",
+      "label_en": "Studio Bus Glue",
+      "plugin_name": "MS Master Glue",
+      "patch": {
+        "comp": {
+          "thresholdDb": -16,
+          "ratio": 1.8,
+          "attackMs": 25,
+          "releaseMs": 110
+        },
+        "satMode": "tape",
+        "satDrive": 0.16
+      }
+    },
+    {
+      "id": "qa_40",
+      "tab": "song_tone",
+      "label_ko": "마스 시그니처 밸런스",
+      "label_en": "MS Signature Balance",
+      "plugin_name": "MS Signature Chain",
+      "patch": {
+        "hpfHz": 28,
+        "monoBelowHz": 120,
+        "eq": [
+          {
+            "type": "peaking",
+            "freq": 290,
+            "q": 1.3,
+            "gainDb": -1.6
+          },
+          {
+            "type": "highshelf",
+            "freq": 11500,
+            "q": 0.7,
+            "gainDb": 1.5
+          }
+        ],
+        "ceilingDbtp": -1.0
+      }
+    },
+    {
+      "id": "qa_41",
+      "tab": "cleanup",
+      "label_ko": "초저역 럼블 컷 (30 Hz)",
+      "label_en": "Cut Sub Rumble 30Hz",
+      "plugin_name": "MS Clean HPF",
+      "patch": {
+        "hpfHz": 30
+      }
+    },
+    {
+      "id": "qa_42",
+      "tab": "cleanup",
+      "label_ko": "보컬/악기 팝 컷 (90 Hz)",
+      "label_en": "Clean HPF 90Hz",
+      "plugin_name": "MS Clean HPF",
+      "patch": {
+        "hpfHz": 90
+      }
+    },
+    {
+      "id": "qa_43",
+      "tab": "cleanup",
+      "label_ko": "60 Hz 전원 험 제거",
+      "label_en": "Remove 60Hz Hum",
+      "plugin_name": "MS Hum Notch",
+      "patch": {
+        "eq": [
+          {
+            "type": "notch",
+            "freq": 60,
+            "q": 12,
+            "gainDb": -15
+          },
+          {
+            "type": "notch",
+            "freq": 120,
+            "q": 12,
+            "gainDb": -9
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_44",
+      "tab": "cleanup",
+      "label_ko": "50 Hz 전원 험 제거",
+      "label_en": "Remove 50Hz Hum",
+      "plugin_name": "MS Hum Notch",
+      "patch": {
+        "eq": [
+          {
+            "type": "notch",
+            "freq": 50,
+            "q": 12,
+            "gainDb": -15
+          },
+          {
+            "type": "notch",
+            "freq": 100,
+            "q": 12,
+            "gainDb": -9
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_45",
+      "tab": "cleanup",
+      "label_ko": "DC 오프셋 영점 정렬",
+      "label_en": "Zero DC Offset",
+      "plugin_name": "MS DC Cleaner",
+      "patch": {
+        "dcRemove": true,
+        "hpfHz": 20
+      }
+    },
+    {
+      "id": "qa_46",
+      "tab": "cleanup",
+      "label_ko": "저역 위상 모노 복원",
+      "label_en": "Fix Low-End Phase",
+      "plugin_name": "MS Low Mono",
+      "patch": {
+        "monoBelowHz": 125
+      }
+    },
+    {
+      "id": "qa_47",
+      "tab": "cleanup",
+      "label_ko": "AI 음원 고역 쉬머 제거",
+      "label_en": "Clean AI HF Shimmer",
+      "plugin_name": "MS AI Deep Cleaner",
+      "patch": {
+        "eq": [
+          {
+            "type": "peaking",
+            "freq": 6800,
+            "q": 2.3,
+            "gainDb": -3.5
+          },
+          {
+            "type": "peaking",
+            "freq": 12400,
+            "q": 2.1,
+            "gainDb": -3.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "qa_48",
+      "tab": "cleanup",
+      "label_ko": "AI 음원 원클릭 종합 구원",
+      "label_en": "AI Audio Full Rescue",
+      "plugin_name": "MS AI Deep Cleaner",
+      "patch": {
+        "dcRemove": true,
+        "monoBelowHz": 125,
+        "eq": [
+          {
+            "type": "peaking",
+            "freq": 290,
+            "q": 1.4,
+            "gainDb": -1.8
+          },
+          {
+            "type": "peaking",
+            "freq": 6800,
+            "q": 2.2,
+            "gainDb": -3.2
+          },
+          {
+            "type": "peaking",
+            "freq": 12400,
+            "q": 2.0,
+            "gainDb": -2.6
+          }
+        ],
+        "satMode": "tube",
+        "satDrive": 0.16,
+        "ceilingDbtp": -1.0
+      }
+    },
+    {
+      "id": "qa_49",
+      "tab": "cleanup",
+      "label_ko": "True Peak -1.0 dBTP 안전망",
+      "label_en": "True Peak -1dBTP Guard",
+      "plugin_name": "MS True-Peak Limiter",
+      "patch": {
+        "ceilingDbtp": -1.0
+      }
+    },
+    {
+      "id": "qa_50",
+      "tab": "cleanup",
+      "label_ko": "이 트랙 AI 인서트 전부 복구",
+      "label_en": "Reset Track AI Inserts",
+      "plugin_name": "MS Revert",
+      "patch": {
+        "revertTrackAi": true
+      }
+    },
+    {
+      "id": "qa_51",
+      "tab": "listen",
+      "label_ko": "LUFS 동일음량 A/B 토글",
+      "label_en": "LUFS-Matched A/B",
+      "plugin_name": "MS Monitor",
+      "patch": {
+        "monitorAction": "toggle_lufs_ab"
+      }
+    },
+    {
+      "id": "qa_52",
+      "tab": "listen",
+      "label_ko": "모노(MONO) 호환 청취",
+      "label_en": "Mono Compatibility Check",
+      "plugin_name": "MS Monitor",
+      "patch": {
+        "monitorAction": "toggle_mono"
+      }
+    },
+    {
+      "id": "qa_53",
+      "tab": "listen",
+      "label_ko": "사이드(SIDE) 성분만 듣기",
+      "label_en": "Listen Side Signal",
+      "plugin_name": "MS Monitor",
+      "patch": {
+        "monitorAction": "toggle_side"
+      }
+    },
+    {
+      "id": "qa_54",
+      "tab": "listen",
+      "label_ko": "저역(<200Hz) 단독 점검",
+      "label_en": "Solo Sub/Bass Band",
+      "plugin_name": "MS Monitor",
+      "patch": {
+        "monitorAction": "band_low"
+      }
+    },
+    {
+      "id": "qa_55",
+      "tab": "listen",
+      "label_ko": "중역(200-3kHz) 단독 점검",
+      "label_en": "Solo Mid Band",
+      "plugin_name": "MS Monitor",
+      "patch": {
+        "monitorAction": "band_mid"
+      }
+    },
+    {
+      "id": "qa_56",
+      "tab": "listen",
+      "label_ko": "고역(3kHz+) 치찰 점검",
+      "label_en": "Solo High/Sib Band",
+      "plugin_name": "MS Monitor",
+      "patch": {
+        "monitorAction": "band_high"
+      }
+    },
+    {
+      "id": "qa_57",
+      "tab": "listen",
+      "label_ko": "스마트폰 스피커 시뮬레이션",
+      "label_en": "Phone Speaker Sim",
+      "plugin_name": "MS Monitor",
+      "patch": {
+        "monitorAction": "sim_phone"
+      }
+    },
+    {
+      "id": "qa_58",
+      "tab": "listen",
+      "label_ko": "스트리밍 AAC 128k 시뮬",
+      "label_en": "AAC 128k Codec Sim",
+      "plugin_name": "MS Monitor",
+      "patch": {
+        "monitorAction": "sim_aac128"
+      }
+    },
+    {
+      "id": "qa_59",
+      "tab": "listen",
+      "label_ko": "스트리밍 Ogg 160k 시뮬",
+      "label_en": "Ogg 160k Codec Sim",
+      "plugin_name": "MS Monitor",
+      "patch": {
+        "monitorAction": "sim_ogg160"
+      }
+    },
+    {
+      "id": "qa_60",
+      "tab": "listen",
+      "label_ko": "모니터 필터 원복 (풀레인지)",
+      "label_en": "Full-Range Reference",
+      "plugin_name": "MS Monitor",
+      "patch": {
+        "monitorAction": "reset_monitor"
+      }
+    }
+  ]
+}

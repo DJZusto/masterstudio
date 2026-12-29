@@ -1,0 +1,42 @@
+{
+  "domain_id": "15_genre_master_targets",
+  "title_ko": "장르 · 거장 타깃 커브 매칭",
+  "title_en": "Genre & Master Engineer Target Profiles",
+  "standard_ref": "Genre-Conditioned Spectral Envelopes & Reference Loudness Matching",
+  "principles_ko": [
+    "타깃 커브 매칭은 원곡의 정체성을 덮어쓰는 것이 아니라, 원곡 대비 과도하게 치우친 대역만 30~60% 강도로 부드럽게 정렬합니다."
+  ],
+  "rules": [
+    {
+      "id": "GEN_01_TONAL_TILT_DARK",
+      "metric": "band_diff_air_vs_bass",
+      "condition": {
+        "op": "<",
+        "value": -22.0
+      },
+      "severity": "medium",
+      "symptom_ko": "저역 대비 고역 기울기가 과도하게 어두움",
+      "cause_ko": "현대 팝/힙합/록 기준 대비 고역 광택이 부족해 먹먹하게 들립니다.",
+      "prescription": {
+        "plugin": "MS Tilt Contour",
+        "params": {
+          "eq": [
+            {
+              "type": "highshelf",
+              "freq": 8500,
+              "q": 0.7,
+              "gainDb": 1.6
+            },
+            {
+              "type": "lowshelf",
+              "freq": 160,
+              "q": 0.7,
+              "gainDb": -1.0
+            }
+          ]
+        }
+      },
+      "rationale_ko": "완만한 틸트 보정(저역 -1.0 dB / 에어 +1.6 dB)으로 원음 질감을 지키며 투명도를 개선합니다."
+    }
+  ]
+}

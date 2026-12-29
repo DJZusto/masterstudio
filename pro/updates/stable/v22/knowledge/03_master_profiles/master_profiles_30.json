@@ -1,0 +1,607 @@
+{
+  "version": "1.0",
+  "count": 30,
+  "standard_ref": "MASTER STUDIO 7-Band Spectral Target Curves + ITU-R BS.1770-4 Loudness Targets",
+  "profiles": [
+    {
+      "id": "modern_pop",
+      "name_ko": "모던 팝 히트",
+      "name_en": "Modern Pop Hit",
+      "category": "Pop",
+      "target_lufs": -10.5,
+      "target_lra": 6.2,
+      "target_crest": 9.0,
+      "target_width": 0.34,
+      "sat_mode": "tape",
+      "target_7band_dbfs": {
+        "sub": -19,
+        "bass": -14,
+        "mud": -21,
+        "box": -22,
+        "presence": -18,
+        "sibilance": -21,
+        "air": -22
+      }
+    },
+    {
+      "id": "kpop_gloss",
+      "name_ko": "K-POP 하이글로스",
+      "name_en": "K-Pop High Gloss",
+      "category": "Pop",
+      "target_lufs": -9.5,
+      "target_lra": 5.5,
+      "target_crest": 8.2,
+      "target_width": 0.38,
+      "sat_mode": "tape",
+      "target_7band_dbfs": {
+        "sub": -18,
+        "bass": -13.5,
+        "mud": -22,
+        "box": -22.5,
+        "presence": -17.5,
+        "sibilance": -20.5,
+        "air": -20.5
+      }
+    },
+    {
+      "id": "synth_pop",
+      "name_ko": "신스팝 · 네온 웨이브",
+      "name_en": "Synth Pop Neon",
+      "category": "Pop",
+      "target_lufs": -11.0,
+      "target_lra": 6.5,
+      "target_crest": 9.2,
+      "target_width": 0.4,
+      "sat_mode": "tube",
+      "target_7band_dbfs": {
+        "sub": -18.5,
+        "bass": -14,
+        "mud": -21.5,
+        "box": -22,
+        "presence": -18.5,
+        "sibilance": -21,
+        "air": -21
+      }
+    },
+    {
+      "id": "city_pop",
+      "name_ko": "시티팝 아날로그 브리즈",
+      "name_en": "City Pop Analog Breeze",
+      "category": "Pop",
+      "target_lufs": -12.5,
+      "target_lra": 7.5,
+      "target_crest": 10.5,
+      "target_width": 0.36,
+      "sat_mode": "tape",
+      "target_7band_dbfs": {
+        "sub": -20,
+        "bass": -14.5,
+        "mud": -20.5,
+        "box": -21,
+        "presence": -18.5,
+        "sibilance": -22,
+        "air": -22
+      }
+    },
+    {
+      "id": "indie_pop",
+      "name_ko": "인디 팝 웜 테이프",
+      "name_en": "Indie Pop Warm Tape",
+      "category": "Indie",
+      "target_lufs": -12.0,
+      "target_lra": 7.8,
+      "target_crest": 10.8,
+      "target_width": 0.33,
+      "sat_mode": "tape",
+      "target_7band_dbfs": {
+        "sub": -20.5,
+        "bass": -15,
+        "mud": -20,
+        "box": -21,
+        "presence": -18.5,
+        "sibilance": -22.5,
+        "air": -23
+      }
+    },
+    {
+      "id": "ballad_cinema",
+      "name_ko": "감성 발라드 · 보컬 포커스",
+      "name_en": "Emotional Ballad Vocal",
+      "category": "Ballad",
+      "target_lufs": -13.5,
+      "target_lra": 9.2,
+      "target_crest": 12.2,
+      "target_width": 0.3,
+      "sat_mode": "tube",
+      "target_7band_dbfs": {
+        "sub": -22,
+        "bass": -16,
+        "mud": -21,
+        "box": -21.5,
+        "presence": -17.5,
+        "sibilance": -22.5,
+        "air": -22.5
+      }
+    },
+    {
+      "id": "acoustic_folk",
+      "name_ko": "어쿠스틱 포크 내추럴",
+      "name_en": "Acoustic Folk Natural",
+      "category": "Acoustic",
+      "target_lufs": -14.5,
+      "target_lra": 10.5,
+      "target_crest": 13.5,
+      "target_width": 0.28,
+      "sat_mode": "tube",
+      "target_7band_dbfs": {
+        "sub": -24,
+        "bass": -17,
+        "mud": -20.5,
+        "box": -20.5,
+        "presence": -18,
+        "sibilance": -23,
+        "air": -23
+      }
+    },
+    {
+      "id": "rnb_velvet",
+      "name_ko": "R&B 벨벳 서브",
+      "name_en": "R&B Velvet Sub",
+      "category": "R&B",
+      "target_lufs": -11.5,
+      "target_lra": 6.8,
+      "target_crest": 9.6,
+      "target_width": 0.35,
+      "sat_mode": "tube",
+      "target_7band_dbfs": {
+        "sub": -16.5,
+        "bass": -13.5,
+        "mud": -21,
+        "box": -22.5,
+        "presence": -18.5,
+        "sibilance": -22,
+        "air": -22
+      }
+    },
+    {
+      "id": "neo_soul",
+      "name_ko": "네오 소울 그루브",
+      "name_en": "Neo-Soul Warm Groove",
+      "category": "R&B",
+      "target_lufs": -12.5,
+      "target_lra": 7.6,
+      "target_crest": 10.8,
+      "target_width": 0.32,
+      "sat_mode": "tape",
+      "target_7band_dbfs": {
+        "sub": -18,
+        "bass": -14,
+        "mud": -19.5,
+        "box": -21,
+        "presence": -19,
+        "sibilance": -23,
+        "air": -23.5
+      }
+    },
+    {
+      "id": "hiphop_boom",
+      "name_ko": "힙합 붐뱁 펀치",
+      "name_en": "Hip-Hop Boom-Bap Punch",
+      "category": "Hip-Hop",
+      "target_lufs": -10.0,
+      "target_lra": 5.8,
+      "target_crest": 8.8,
+      "target_width": 0.29,
+      "sat_mode": "tape",
+      "target_7band_dbfs": {
+        "sub": -17.5,
+        "bass": -13,
+        "mud": -20,
+        "box": -21.5,
+        "presence": -18,
+        "sibilance": -21.5,
+        "air": -23
+      }
+    },
+    {
+      "id": "trap_808",
+      "name_ko": "트랩 808 헤비",
+      "name_en": "Trap 808 Heavy",
+      "category": "Hip-Hop",
+      "target_lufs": -9.0,
+      "target_lra": 5.2,
+      "target_crest": 8.0,
+      "target_width": 0.34,
+      "sat_mode": "soft_clip",
+      "target_7band_dbfs": {
+        "sub": -15.0,
+        "bass": -12.5,
+        "mud": -22.5,
+        "box": -23,
+        "presence": -18,
+        "sibilance": -20.5,
+        "air": -21
+      }
+    },
+    {
+      "id": "drill_dark",
+      "name_ko": "드릴 다크 슬라이드",
+      "name_en": "Dark Drill Sub Slide",
+      "category": "Hip-Hop",
+      "target_lufs": -9.5,
+      "target_lra": 5.4,
+      "target_crest": 8.4,
+      "target_width": 0.31,
+      "sat_mode": "soft_clip",
+      "target_7band_dbfs": {
+        "sub": -15.5,
+        "bass": -13,
+        "mud": -22,
+        "box": -22.5,
+        "presence": -18.5,
+        "sibilance": -21,
+        "air": -22
+      }
+    },
+    {
+      "id": "lofi_chill",
+      "name_ko": "로파이 칠 카세트",
+      "name_en": "Lo-Fi Chill Cassette",
+      "category": "Lo-Fi",
+      "target_lufs": -14.0,
+      "target_lra": 8.0,
+      "target_crest": 11.0,
+      "target_width": 0.3,
+      "sat_mode": "tape",
+      "target_7band_dbfs": {
+        "sub": -19.5,
+        "bass": -14.5,
+        "mud": -19,
+        "box": -20,
+        "presence": -20,
+        "sibilance": -25,
+        "air": -28
+      }
+    },
+    {
+      "id": "house_club",
+      "name_ko": "하우스 클럽 그루브",
+      "name_en": "House Club Groove",
+      "category": "EDM",
+      "target_lufs": -9.0,
+      "target_lra": 5.0,
+      "target_crest": 7.8,
+      "target_width": 0.36,
+      "sat_mode": "tape",
+      "target_7band_dbfs": {
+        "sub": -16.5,
+        "bass": -12.5,
+        "mud": -22,
+        "box": -23,
+        "presence": -18,
+        "sibilance": -20.5,
+        "air": -21
+      }
+    },
+    {
+      "id": "deep_house",
+      "name_ko": "딥 하우스 웜 펄스",
+      "name_en": "Deep House Warm Pulse",
+      "category": "EDM",
+      "target_lufs": -10.5,
+      "target_lra": 6.0,
+      "target_crest": 8.8,
+      "target_width": 0.37,
+      "sat_mode": "tube",
+      "target_7band_dbfs": {
+        "sub": -16.8,
+        "bass": -13.0,
+        "mud": -21,
+        "box": -22,
+        "presence": -18.8,
+        "sibilance": -22,
+        "air": -22.5
+      }
+    },
+    {
+      "id": "techno_peak",
+      "name_ko": "테크노 피크 타임",
+      "name_en": "Peak-Time Techno",
+      "category": "EDM",
+      "target_lufs": -8.5,
+      "target_lra": 4.6,
+      "target_crest": 7.4,
+      "target_width": 0.33,
+      "sat_mode": "soft_clip",
+      "target_7band_dbfs": {
+        "sub": -15.5,
+        "bass": -12.0,
+        "mud": -22.5,
+        "box": -23,
+        "presence": -18,
+        "sibilance": -20.5,
+        "air": -21.5
+      }
+    },
+    {
+      "id": "edm_festival",
+      "name_ko": "EDM 페스티벌 빅룸",
+      "name_en": "Festival Big-Room EDM",
+      "category": "EDM",
+      "target_lufs": -8.0,
+      "target_lra": 4.5,
+      "target_crest": 7.2,
+      "target_width": 0.42,
+      "sat_mode": "soft_clip",
+      "target_7band_dbfs": {
+        "sub": -15.5,
+        "bass": -12.0,
+        "mud": -23,
+        "box": -23.5,
+        "presence": -17.5,
+        "sibilance": -19.8,
+        "air": -20.0
+      }
+    },
+    {
+      "id": "dnb_liquid",
+      "name_ko": "드럼앤베이스 고속 클린",
+      "name_en": "Liquid Drum & Bass",
+      "category": "EDM",
+      "target_lufs": -9.0,
+      "target_lra": 5.2,
+      "target_crest": 8.0,
+      "target_width": 0.38,
+      "sat_mode": "tape",
+      "target_7band_dbfs": {
+        "sub": -15.8,
+        "bass": -12.8,
+        "mud": -22.5,
+        "box": -23,
+        "presence": -18,
+        "sibilance": -20.5,
+        "air": -21.0
+      }
+    },
+    {
+      "id": "modern_rock",
+      "name_ko": "모던 록 아레나",
+      "name_en": "Modern Arena Rock",
+      "category": "Rock",
+      "target_lufs": -10.0,
+      "target_lra": 6.0,
+      "target_crest": 8.6,
+      "target_width": 0.34,
+      "sat_mode": "tape",
+      "target_7band_dbfs": {
+        "sub": -20,
+        "bass": -14,
+        "mud": -20.5,
+        "box": -21,
+        "presence": -17.2,
+        "sibilance": -20.5,
+        "air": -22
+      }
+    },
+    {
+      "id": "alt_rock",
+      "name_ko": "얼터너티브 록 엣지",
+      "name_en": "Alternative Rock Edge",
+      "category": "Rock",
+      "target_lufs": -10.5,
+      "target_lra": 6.4,
+      "target_crest": 9.0,
+      "target_width": 0.33,
+      "sat_mode": "tube",
+      "target_7band_dbfs": {
+        "sub": -20.5,
+        "bass": -14.2,
+        "mud": -20,
+        "box": -20.8,
+        "presence": -17.5,
+        "sibilance": -20.8,
+        "air": -22.5
+      }
+    },
+    {
+      "id": "metal_tight",
+      "name_ko": "메탈 타이트 하이게인",
+      "name_en": "Tight Modern Metal",
+      "category": "Rock",
+      "target_lufs": -8.8,
+      "target_lra": 4.8,
+      "target_crest": 7.5,
+      "target_width": 0.36,
+      "sat_mode": "soft_clip",
+      "target_7band_dbfs": {
+        "sub": -19,
+        "bass": -13.5,
+        "mud": -22,
+        "box": -22.5,
+        "presence": -16.8,
+        "sibilance": -20.0,
+        "air": -21.5
+      }
+    },
+    {
+      "id": "punk_raw",
+      "name_ko": "펑크 록 라이브 펀치",
+      "name_en": "Punk Rock Live Punch",
+      "category": "Rock",
+      "target_lufs": -9.5,
+      "target_lra": 5.5,
+      "target_crest": 8.2,
+      "target_width": 0.31,
+      "sat_mode": "tape",
+      "target_7band_dbfs": {
+        "sub": -21,
+        "bass": -14.5,
+        "mud": -20.5,
+        "box": -20.5,
+        "presence": -17.0,
+        "sibilance": -20.2,
+        "air": -22
+      }
+    },
+    {
+      "id": "jazz_trio",
+      "name_ko": "재즈 트리오 레퍼런스",
+      "name_en": "Jazz Trio Reference",
+      "category": "Jazz",
+      "target_lufs": -16.0,
+      "target_lra": 12.0,
+      "target_crest": 14.5,
+      "target_width": 0.28,
+      "sat_mode": "tube",
+      "target_7band_dbfs": {
+        "sub": -22.5,
+        "bass": -15.5,
+        "mud": -20,
+        "box": -20.5,
+        "presence": -18.5,
+        "sibilance": -23,
+        "air": -23.5
+      }
+    },
+    {
+      "id": "classical_hall",
+      "name_ko": "클래식 콘서트홀 다이내믹",
+      "name_en": "Classical Concert Hall",
+      "category": "Classical",
+      "target_lufs": -18.0,
+      "target_lra": 14.5,
+      "target_crest": 16.0,
+      "target_width": 0.35,
+      "sat_mode": "clean",
+      "target_7band_dbfs": {
+        "sub": -23,
+        "bass": -17,
+        "mud": -20.5,
+        "box": -20,
+        "presence": -19,
+        "sibilance": -24,
+        "air": -24
+      }
+    },
+    {
+      "id": "cinematic_ost",
+      "name_ko": "시네마틱 OST 와이드",
+      "name_en": "Cinematic OST Wide",
+      "category": "Cinematic",
+      "target_lufs": -14.0,
+      "target_lra": 11.0,
+      "target_crest": 13.0,
+      "target_width": 0.42,
+      "sat_mode": "tube",
+      "target_7band_dbfs": {
+        "sub": -17.5,
+        "bass": -14.5,
+        "mud": -20.5,
+        "box": -21,
+        "presence": -18.5,
+        "sibilance": -22,
+        "air": -21.5
+      }
+    },
+    {
+      "id": "funk_disco",
+      "name_ko": "펑크 · 디스코 펀치",
+      "name_en": "Funk & Disco Punch",
+      "category": "Funk",
+      "target_lufs": -10.8,
+      "target_lra": 6.5,
+      "target_crest": 9.5,
+      "target_width": 0.34,
+      "sat_mode": "tape",
+      "target_7band_dbfs": {
+        "sub": -18.5,
+        "bass": -13.2,
+        "mud": -21,
+        "box": -21.5,
+        "presence": -17.8,
+        "sibilance": -21,
+        "air": -21.5
+      }
+    },
+    {
+      "id": "latin_reggaeton",
+      "name_ko": "라틴 · 레게톤 바운스",
+      "name_en": "Latin Reggaeton Bounce",
+      "category": "Latin",
+      "target_lufs": -9.5,
+      "target_lra": 5.5,
+      "target_crest": 8.5,
+      "target_width": 0.35,
+      "sat_mode": "tape",
+      "target_7band_dbfs": {
+        "sub": -16.0,
+        "bass": -12.8,
+        "mud": -22,
+        "box": -22.5,
+        "presence": -17.8,
+        "sibilance": -20.8,
+        "air": -21.5
+      }
+    },
+    {
+      "id": "ambient_space",
+      "name_ko": "앰비언트 스페이스 드림",
+      "name_en": "Ambient Space Dream",
+      "category": "Ambient",
+      "target_lufs": -15.5,
+      "target_lra": 10.0,
+      "target_crest": 13.0,
+      "target_width": 0.48,
+      "sat_mode": "tube",
+      "target_7band_dbfs": {
+        "sub": -19,
+        "bass": -15.5,
+        "mud": -20.5,
+        "box": -21.5,
+        "presence": -19.5,
+        "sibilance": -23,
+        "air": -21.5
+      }
+    },
+    {
+      "id": "broadcast_voice",
+      "name_ko": "방송 · 팟캐스트 보이스",
+      "name_en": "Broadcast Voice R128",
+      "category": "Voice",
+      "target_lufs": -16.0,
+      "target_lra": 6.0,
+      "target_crest": 10.0,
+      "target_width": 0.12,
+      "sat_mode": "clean",
+      "target_7band_dbfs": {
+        "sub": -32,
+        "bass": -17,
+        "mud": -21,
+        "box": -20.5,
+        "presence": -16.5,
+        "sibilance": -22,
+        "air": -24
+      }
+    },
+    {
+      "id": "ms_analog_signature",
+      "name_ko": "마스 시그니처 아날로그 마스터",
+      "name_en": "MS Signature Analog Master",
+      "category": "Signature",
+      "target_lufs": -11.5,
+      "target_lra": 7.2,
+      "target_crest": 10.0,
+      "target_width": 0.35,
+      "sat_mode": "tube",
+      "target_7band_dbfs": {
+        "sub": -18.5,
+        "bass": -14.0,
+        "mud": -21.2,
+        "box": -21.8,
+        "presence": -18.0,
+        "sibilance": -21.8,
+        "air": -21.2
+      }
+    }
+  ]
+}

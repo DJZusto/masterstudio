@@ -1,0 +1,50 @@
+{
+  "domain_id": "07_panning_immersive",
+  "title_ko": "시각적 패닝 · 360° 이머시브 무대",
+  "title_en": "Panning Architecture & 3D Depth Staging",
+  "standard_ref": "Constant-Power Pan Law (-3 dB Center) & Haas Precedence Safe Limits",
+  "principles_ko": [
+    "킥·베이스·리드 보컬은 중앙(C)에 고정하고, 같은 주파수 대역의 두 반주 악기는 좌/우 또는 앞/뒤 깊이로 분리합니다.",
+    "앞뒤 깊이(Depth)는 볼륨·고역 공기흡수(LPF)·리버브 Wet 비율과 프리딜레이로 자연스럽게 구축합니다."
+  ],
+  "rules": [
+    {
+      "id": "PAN_01_NARROW_STAGE",
+      "metric": "stereo_width",
+      "condition": {
+        "op": "<",
+        "value": 0.14
+      },
+      "severity": "low",
+      "symptom_ko": "스테레오 무대가 좁게 몰려 있음 (Width < 0.14)",
+      "cause_ko": "대부분의 악기가 중앙에 집중되어 공간 확장감과 입체 분리도가 부족합니다.",
+      "prescription": {
+        "plugin": "MS Stage Widener",
+        "params": {
+          "stereoWidth": 1.18,
+          "monoBelowHz": 120
+        }
+      },
+      "rationale_ko": "120 Hz 이하 모노 중심을 지킨 상태에서 중고역 사이드만 +18% 열어 안정적인 무대를 확장합니다."
+    },
+    {
+      "id": "PAN_02_OVERWIDE_HOLLOW",
+      "metric": "stereo_width",
+      "condition": {
+        "op": ">",
+        "value": 0.58
+      },
+      "severity": "medium",
+      "symptom_ko": "과도한 스테레오 확장으로 중앙 밀도 약화 (Width > 0.58)",
+      "cause_ko": "사이드 비율이 과해 중앙의 보컬과 킥 타격감이 비어 들립니다.",
+      "prescription": {
+        "plugin": "MS Stage Widener",
+        "params": {
+          "stereoWidth": 0.88,
+          "monoBelowHz": 130
+        }
+      },
+      "rationale_ko": "사이드 폭을 12% 모아 중앙 포커스와 모노 재생 안정성을 동시에 강화합니다."
+    }
+  ]
+}

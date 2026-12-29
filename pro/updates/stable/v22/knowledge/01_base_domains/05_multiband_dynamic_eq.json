@@ -1,0 +1,37 @@
+{
+  "domain_id": "05_multiband_dynamic_eq",
+  "title_ko": "멀티밴드 · 다이내믹 EQ",
+  "title_en": "Multiband Compression & Dynamic Equalization",
+  "standard_ref": "Linkwitz-Riley 4th-Order Crossover & Frequency-Selective Gain Reduction",
+  "principles_ko": [
+    "특정 구간에서만 튀는 머드(250 Hz)나 치찰음(6.5 kHz)은 정적 EQ 대신 다이내믹 EQ로 조건부 감쇄해야 평상시 톤 손실이 없습니다.",
+    "저역 멀티밴드 제어 시 위상 왜곡을 최소화하도록 크로스오버 개수를 3~4대역 이내로 유지합니다."
+  ],
+  "rules": [
+    {
+      "id": "DEQ_01_HARSH_PEAK",
+      "metric": "band_diff_sibilance_vs_presence",
+      "condition": {
+        "op": ">",
+        "value": 4.5
+      },
+      "severity": "high",
+      "symptom_ko": "3-8 kHz 거친 자극/치찰음 대역 돌출",
+      "cause_ko": "보컬 치찰음 또는 심벌/신스 고역이 특정 순간 날카롭게 튀어 귀 피로를 유발합니다.",
+      "prescription": {
+        "plugin": "MS Dynamic De-Harsh",
+        "params": {
+          "eq": [
+            {
+              "type": "peaking",
+              "freq": 5800,
+              "q": 2.2,
+              "gainDb": -3.2
+            }
+          ]
+        }
+      },
+      "rationale_ko": "5.8 kHz 중심의 정밀 감쇄로 선명도는 유지하면서 귀를 찌르는 날카로운 피크만 제어합니다."
+    }
+  ]
+}

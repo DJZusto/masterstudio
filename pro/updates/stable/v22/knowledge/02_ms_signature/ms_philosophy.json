@@ -1,0 +1,22 @@
+{
+  "priority": 100,
+  "name": "MASTER STUDIO Signature Philosophy",
+  "override_policy": "STRICT_OVERRIDE_LAYER_1",
+  "principles": [
+    {
+      "id": "MS_ORIG_FIRST",
+      "title_ko": "원본 질감 보존 우선 (최소 개입 · 병렬 처리)",
+      "max_single_eq_boost_db": 3.5,
+      "max_single_eq_cut_db": -6.0,
+      "prefer_parallel_mix": true,
+      "description_ko": "원곡의 음악적 개성과 숨결을 훼손하지 않기 위해 단일 대역 과도 부스트를 제한하고 병렬 처리를 우선합니다."
+    },
+    {
+      "id": "MS_REVERSIBLE_ONLY",
+      "title_ko": "100% 되돌릴 수 있는 이름 있는 인서트 적용",
+      "require_named_plugin": true,
+      "require_post_verify": true,
+      "description_ko": "모든 AI 처방은 숨겨진 블랙박스 처리 없이 이름 있는 인서트 플러그인으로 삽입되며 개별 바이패스·수정·즉시 원복이 가능합니다."
+    }
+  ]
+}

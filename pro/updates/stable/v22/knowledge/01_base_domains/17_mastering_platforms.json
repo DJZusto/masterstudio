@@ -1,0 +1,49 @@
+{
+  "domain_id": "17_mastering_platforms",
+  "title_ko": "전문 마스터링 · 스트리밍 플랫폼 규격",
+  "title_en": "Mastering Loudness, True Peak & Delivery Compliance",
+  "standard_ref": "ITU-R BS.1770-4, EBU R128 (-23 LUFS / -1 dBTP), Streaming Loudness Normalization (-14 to -16 LUFS / -1.0 dBTP)",
+  "principles_ko": [
+    "손실 코덱(AAC/Ogg) 인코딩 시 인터샘플 피크가 최대 +0.8~1.2 dB 상승하므로 최종 True Peak 천장은 최소 -1.0 dBTP 이하로 설정합니다.",
+    "음량 정규화 환경에서는 무조건 크게 누르기보다 충분한 PLR(8~12 dB)과 펀치를 유지한 -14 ~ -10 LUFS 구간이 실제 재생 시 더 크고 선명하게 들립니다."
+  ],
+  "rules": [
+    {
+      "id": "MST_01_TRUE_PEAK_EXCEED",
+      "metric": "true_peak_dbtp",
+      "condition": {
+        "op": ">",
+        "value": -1.0
+      },
+      "severity": "critical",
+      "symptom_ko": "스트리밍 True Peak 안전선 초과 (> -1.0 dBTP)",
+      "cause_ko": "AAC/Ogg 손실 압축 변환 시 인터샘플 왜곡과 고역 거침이 발생할 수 있습니다.",
+      "prescription": {
+        "plugin": "MS True-Peak Limiter",
+        "params": {
+          "ceilingDbtp": -1.0
+        }
+      },
+      "rationale_ko": "4x 오버샘플 True Peak 리미터 천장을 -1.0 dBTP로 고정해 모든 스트리밍 코덱에서 왜곡 없는 출력을 보장합니다."
+    },
+    {
+      "id": "MST_02_PLR_CRUSHED",
+      "metric": "plr_db",
+      "condition": {
+        "op": "<",
+        "value": 6.5
+      },
+      "severity": "high",
+      "symptom_ko": "PLR(피크 대비 평균 음량비) 과도 저하 (< 6.5 dB)",
+      "cause_ko": "지나친 리미팅으로 음량 정규화 플랫폼에서 오히려 작고 답답하게 들리는 역효과가 발생합니다.",
+      "prescription": {
+        "plugin": "MS True-Peak Limiter",
+        "params": {
+          "makeupDb": -1.5,
+          "ceilingDbtp": -1.0
+        }
+      },
+      "rationale_ko": "리미터 드라이브를 -1.5 dB 완화해 스트리밍 정규화 후에도 생생한 어택과 입체감을 유지합니다."
+    }
+  ]
+}

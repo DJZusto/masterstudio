@@ -1,0 +1,39 @@
+{
+  "domain_id": "11_drums_bass_foundation",
+  "title_ko": "드럼 · 베이스 저역 파운데이션",
+  "title_en": "Kick & Bass Low-End Architecture",
+  "standard_ref": "Sub/Punch Complementarity (45-65 Hz vs 80-120 Hz) & Sidechain Phase Alignment",
+  "principles_ko": [
+    "킥과 베이스는 둘 중 하나가 50-65 Hz 서브를, 다른 하나가 80-120 Hz 펀치를 맡아 역할을 분담합니다.",
+    "정적 EQ로 베이스를 과하게 깎기보다 킥 트리거 기반 다이내믹 덕킹(2~4 dB, 40~80 ms 릴리스)이 훨씬 음악적입니다."
+  ],
+  "rules": [
+    {
+      "id": "DB_01_LOW_CROWDING",
+      "metric": "band_diff_bass_vs_presence",
+      "condition": {
+        "op": ">",
+        "value": 11.0
+      },
+      "severity": "medium",
+      "symptom_ko": "60-200 Hz 킥·베이스 과밀 (저역 뭉침)",
+      "cause_ko": "킥과 베이스 에너지가 같은 저역대에 겹쳐 전체 믹스가 무겁고 느리게 들립니다.",
+      "prescription": {
+        "plugin": "MS Kick-Bass Pocket",
+        "params": {
+          "eq": [
+            {
+              "type": "peaking",
+              "freq": 135,
+              "q": 1.5,
+              "gainDb": -2.2
+            }
+          ],
+          "monoBelowHz": 110,
+          "sidechainDuckDb": -2.5
+        }
+      },
+      "rationale_ko": "135 Hz 겹침을 정리하고 110 Hz 이하 모노 정리 및 킥 포켓 덕킹으로 단단한 리듬감을 만듭니다."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "domain_id": "13_automation_dynamics",
+  "title_ko": "오토메이션 · 곡 전개 다이내믹스",
+  "title_en": "Dynamic Automation & Section Contrast",
+  "standard_ref": "EBU Tech 3342 LRA (Loudness Range: Pop/Rock 4-8 LU, Acoustic/Cinematic 8-14 LU)",
+  "principles_ko": [
+    "컴프레서만으로 곡의 기승전결을 만들 수 없으며, 후렴(Chorus)에서 +0.8~1.5 dB 볼륨·스테레오 폭 리프트로 감정을 극대화합니다."
+  ],
+  "rules": [
+    {
+      "id": "AUT_01_FLAT_LRA",
+      "metric": "lra_lu",
+      "condition": {
+        "op": "<",
+        "value": 2.5
+      },
+      "severity": "medium",
+      "symptom_ko": "곡 전체 다이내믹 대비가 평탄함 (LRA < 2.5 LU)",
+      "cause_ko": "벌스와 코러스 간 에너지 낙차가 작아 곡이 지루하게 들릴 수 있습니다.",
+      "prescription": {
+        "plugin": "MS Section Lift Automation",
+        "params": {
+          "chorusLiftDb": 1.0,
+          "chorusWidthBoost": 0.08
+        }
+      },
+      "rationale_ko": "후렴 구간에 +1.0 dB 미세 리프트와 공간 확장을 제안해 기승전결의 쾌감을 살립니다."
+    }
+  ]
+}
