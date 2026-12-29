@@ -45461,8 +45461,15 @@ albumTone:'Aligns each track’s tonal balance toward the album average so the r
   const m=document.createElement('div');m.id='supMenu';m.setAttribute('role','menu');m.setAttribute('translate','no');
   m.innerHTML='<div class="sm-h">'+(en?'Support MASTER STUDIO':'MASTER STUDIO 응원하기')+'</div>'+opts.map(o=>'<a role="menuitem" class="'+o.c+'" href="'+o.u+'" target="_blank" rel="noopener noreferrer"><i>'+o.ic+'</i><span><b>'+o.t+'</b><small>'+o.d+'</small></span></a>').join('')+'<div class="sm-div"></div><a role="menuitem" class="plq" href="#board-supporters"><i>★</i><span><b>'+(en?'Supporter Plaques · Leave Name':'후원자 명판 · 닉네임 남기기')+'</b><small>'+(en?'Already supported? Get engraved in Studio Credits':'후원하셨나요? 감사 명판에 정중히 올려드려요')+'</small></span></a>';
   document.body.appendChild(m);
-  const r=btn.getBoundingClientRect(),W=m.offsetWidth;
-  m.style.top=(r.bottom+8)+'px';m.style.left=Math.max(8,Math.min(innerWidth-W-8,r.right-W))+'px';
+  // The welcome dialog can trigger a footer button far outside the viewport.
+  const r=btn.getBoundingClientRect(),pad=8;
+  m.style.maxHeight='calc(100dvh - 16px)';m.style.overflowY='auto';
+  const W=m.offsetWidth,H=m.offsetHeight;
+  const onScreen=r.width>0&&r.height>0&&r.top<innerHeight&&r.bottom>0&&r.right>0&&r.left<innerWidth;
+  const top=onScreen?(r.bottom+pad+H<=innerHeight-pad?r.bottom+pad:r.top-pad-H):(innerHeight-H)/2;
+  const left=onScreen?r.right-W:(innerWidth-W)/2;
+  m.style.top=Math.max(pad,Math.min(innerHeight-H-pad,top))+'px';
+  m.style.left=Math.max(pad,Math.min(innerWidth-W-pad,left))+'px';
   btn.setAttribute('aria-expanded','true');
   m.addEventListener('click',e=>{const a=e.target.closest('a');if(a){if(a.getAttribute('href')==='#board-supporters'){closeSupport();return}setTimeout(closeSupport,0)}});
   const f=m.querySelector('a');if(f&&btn.matches(':focus-visible'))f.focus();
