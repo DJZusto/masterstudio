@@ -41850,7 +41850,8 @@ function mxDeckBind(i){const d=MX.decks[i],el=$('#mxd'+i),q=s=>el.querySelector(
     if(!c){const p=MX.q?mxSnap(d,dpos(d)):dpos(d);d.hc[k]={t:p,l:'',c:HCC[k]};mxHcKeep(d);mxDeckUI(i);return}
     let t=c.t;if(d.playing&&MX.q&&mxBl(d)){const p=dpos(d),fr=p-mxSnap(d,p,true);t=c.t+fr}d.loop.on=false;d.loop.beats=0;dSeek(d,t);if(!d.playing){d.p0=c.t}mxDeckUI(i);mxLog('hc'+i,k)}
    else if(d.padMode==='loop'){const tbl=d.padBank2?MXPL2:MXPL,bts=tbl[k],L=d.loop;
-    if(L.on&&L.beats===bts){L.on=false;L.beats=0;if(!mxSlipReturn(d)&&d.playing)dStart(d,dpos(d))}
+    // Capture the wrapped playhead before disabling repetition.
+    if(L.on&&L.beats===bts){const p=dpos(d);L.on=false;L.beats=0;if(!mxSlipReturn(d)&&d.playing)dStart(d,p)}
     else{mxSlipMark(d);const p=dpos(d);L.a=MX.q?mxSnap(d,p,true):p;L.b=Math.min(d.t.dur-.01,L.a+bl*bts);L.on=L.b>L.a+.02;L.beats=L.on?bts:0;if(L.on&&d.playing)dStart(d,dpos(d))}
     swSnd('key',L.on);mxDeckUI(i)}
    else if(d.padMode==='jump'){const tbl=d.padBank2?MXPJ2:MXPJ,p=dpos(d),np=clamp(p+tbl[k]*bl,0,d.t.dur-.01);d.loop.on=false;d.loop.beats=0;dSeek(d,np);swSnd('mini',true);mxDeckUI(i)}}
@@ -41860,7 +41861,7 @@ function mxDeckBind(i){const d=MX.decks[i],el=$('#mxd'+i),q=s=>el.querySelector(
     else{L.a=MX.q?mxSnap(d,p):p;L.on=false;L.beats=0;d.loopAdj=null}}
    else if(l==='out'){if(L.on){d.loopAdj=d.loopAdj==='out'?null:'out';prog(0,d.loopAdj?'조그를 돌려 LOOP OUT 위치를 미세 조정하세요':'LOOP OUT 조정 종료')}
     else{const b=MX.q?mxSnap(d,p):p;if(b>L.a+.05){L.b=Math.min(d.t.dur-.01,b);L.on=true;L.beats=0;d.loopAdj=null;if(d.playing)dStart(d,dpos(d))}}}
-   else if(l==='re'){d.loopAdj=null;if(L.b>L.a){L.on=!L.on;if(!L.on){if(!mxSlipReturn(d)&&d.playing)dStart(d,dpos(d))}else if(p>L.b)dSeek(d,L.a);else if(d.playing)dStart(d,dpos(d))}}
+   else if(l==='re'){d.loopAdj=null;if(L.b>L.a){L.on=!L.on;if(!L.on){if(!mxSlipReturn(d)&&d.playing)dStart(d,p)}else if(p>L.b)dSeek(d,L.a);else if(d.playing)dStart(d,dpos(d))}}
    else if((l==='half'||l==='dbl')&&L.b>L.a){const w=(L.b-L.a)*(l==='half'?.5:2);if(w>.02&&w<64*bl){L.b=Math.min(d.t.dur-.01,L.a+w);L.beats=L.beats?L.beats*(l==='half'?.5:2):0;if(L.on&&d.playing)dStart(d,dpos(d))}}
    else if(l==='del'){d.savedLoop=null;swSnd('mini',false);prog(0,`${i+1}번 덱 저장된 루프를 삭제했어요.`)}
    else if(l==='mem'){if(L.b>L.a&&L.on){d.savedLoop={a:L.a,b:L.b,beats:L.beats};swSnd('key',true);prog(0,`${i+1}번 덱 현재 루프를 MEMORY에 저장했어요.`)}
@@ -41886,7 +41887,7 @@ function mxDeckBind(i){const d=MX.decks[i],el=$('#mxd'+i),q=s=>el.querySelector(
   for(const ev of ['pointerup','pointercancel'])rb.addEventListener(ev,()=>{if(d.shift||!d.rev)return;d.rev=false;if(!mxSlipReturn(d)&&d.playing)dStart(d,dpos(d));mxDeckUI(i)})}
  /* SEARCH ◀◀ / ▶▶: 4박 점프 + 길게 누르면 연속 고속 탐색 */
  for(const dir of [-1,1]){const sb=q(`[data-a=${dir<0?'sb':'sf'}]`);let st=0;
-  const step=()=>{if(!d.t)return;const bl=mxBl(d)||.5;d.loop.on=false;d.loop.beats=0;dSeek(d,clamp(dpos(d)+dir*bl*4,0,d.t.dur-.01));mxDeckUI(i)};
+  const step=()=>{if(!d.t)return;const bl=mxBl(d)||.5,p=dpos(d);d.loop.on=false;d.loop.beats=0;dSeek(d,clamp(p+dir*bl*4,0,d.t.dur-.01));mxDeckUI(i)};
   sb.addEventListener('pointerdown',e=>{if(!d.t)return;e.preventDefault();step();st=setInterval(step,140);e.isTrusted&&sb.setPointerCapture(e.pointerId)});
   for(const ev of ['pointerup','pointercancel'])sb.addEventListener(ev,()=>{clearInterval(st);st=0})}
  /* 퍼포먼스 패드 홀드 동작: SLIP LOOP / GATE CUE / RELEASE FX */
@@ -42480,22 +42481,32 @@ function mxAutoTick(){
  if(dpos(d)>=outT){mxAutoTriggerNow()}
 }
 /* ---------- 매 프레임 ---------- */
-const mxMeterSamples=new Float32Array(512)
+const mxMeterSamples=new Float32Array(512),mxMeterLevels=new Float64Array(6)
+function mxMeterLevel(analyser){
+ analyser.getFloatTimeDomainData(mxMeterSamples);
+ let sum=0;
+ for(let i=0;i<mxMeterSamples.length;i++){const v=mxMeterSamples[i];sum+=v*v}
+ return clamp((20*Math.log10(Math.sqrt(sum/mxMeterSamples.length)*1.4+1e-9)+48)/48,0,1)
+}
 function mxTick(){MX.raf=0;if($('#pgStems').hidden||!PGP.stems)return;
  const panel=$('#mix11'),classic=!panel?.hasAttribute('data-ready')||panel.hasAttribute('data-legacy');
  if(classic)mxWave();
- const buf=mxMeterSamples,rms=a=>{a.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;return Math.sqrt(s/buf.length)},pct=r=>clamp((20*Math.log10(r+1e-9)+48)/48*100,0,100);
- for(let i=0;i<MX.nd;i++){const d=MX.decks[i],el=$('#mxd'+i);if(!el)continue;if(d.playing&&d.t&&!d.loop.on&&dpos(d)>=d.t.dur-.02){dStop(d);d.p0=d.t.dur}
+ for(let i=0;i<MX.nd;i++){const d=MX.decks[i],el=classic?$('#mxd'+i):null;if(classic&&!el)continue;if(d.playing&&d.t&&!d.loop.on&&dpos(d)>=d.t.dur-.02){dStop(d);d.p0=d.t.dur}
   if(classic&&d.t){const p=dpos(d),rem=Math.max(0,d.t.dur-p),shown=d.remain?rem:p;
    el.querySelector('[data-o=tm]').innerHTML=`${d.remain?'-':''}${fmtD(shown)}<small>.${Math.floor(shown*10)%10}</small>`;
    const jg=el.querySelector('[data-o=jog]');jg.style.setProperty('--r',(p/1.8*360%360)+'deg');jg.style.setProperty('--p',(p/d.t.dur*100)+'%');
    el.querySelector('[data-o=jb]').innerHTML=`${bpm2(d)}<small>${d.scr?'SCRATCH':d.slip?'SLIP':(d.rate*d.bend>=1?'+':'')+((d.rate*d.bend-1)*100).toFixed(1)+'%'}</small>`;
    if(d.playing||d.scr)mxOv(d);
    const sb=$(`#mxScrL [data-b="${i}"]`);if(sb){const bl=mxBl(d);if(bl){const bts=Math.max(0,(p-mxB0(d))/bl);sb.textContent=`${String(Math.floor(bts/4)+1).padStart(2,'0')}.${Math.floor(bts%4)+1} Bars`}else sb.textContent='00.0 Bars'}}
-  const lv=(d.playing||d.scr)&&d.n?pct(rms(d.n.an)*1.4):0;
+  mxMeterLevels[i]=(d.playing||d.scr)&&d.n?mxMeterLevel(d.n.an):0;
+  if(!classic)continue;
+  const lv=mxMeterLevels[i]*100;
   const m=$('#mxc'+i+' .mxmtr i');if(m)m.style.height=lv+'%';
   const cm=$('#mxM'+i+' i');if(cm)cm.style.height=lv+'%'}
- if(MX.mAn){if($('#mxML i'))$('#mxML i').style.height=pct(rms(MX.mAn[0])*1.4)+'%';if($('#mxMR i'))$('#mxMR i').style.height=pct(rms(MX.mAn[1])*1.4)+'%'}
+ for(let side=0;side<2;side++){
+  const level=mxMeterLevels[4+side]=MX.mAn?mxMeterLevel(MX.mAn[side]):0;
+  if(classic){const led=$(side?'#mxMR i':'#mxML i');if(led)led.style.height=level*100+'%'}
+ }
  const R=MX.rec;if(R&&R.on){const s=R.n/(MX.ctx.sampleRate||48000);$('#mxRecT').textContent=`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`}
  const F=MX.fx;if(F.on){const b=$('#mxFxOn'),m=mxMaster();if(b&&m&&m.playing&&mxBl(m)){const ph=(((dpos(m)-mxB0(m))/(mxBl(m)*MXB[F.bi]))%1+1)%1;b.style.opacity=ph<.5?1:.55}}else if($('#mxFxOn'))$('#mxFxOn').style.opacity=1;
  MX.raf=requestAnimationFrame(mxTick)}
@@ -42630,9 +42641,9 @@ document.addEventListener('keydown',e=>{keyDone=false;if(keyBlocked(e))return;co
   if(e.key==='['||e.key===']'){e.preventDefault();mxAutoSetXf(MX.xf+(e.key===']'?.08:-.08),true);return}
   const d=MX.decks[MX.sel];if(!d||!d.t)return;
   if(sp){e.preventDefault();keyDone=true;$('#mxd'+d.i).querySelector('[data-a=play]').click()}
-  else if(lr){e.preventDefault();const bl=mxBl(d),st=bl?bl*(e.shiftKey?1:4):(e.shiftKey?1:5);d.loop.on=false;d.loop.beats=0;dSeek(d,dpos(d)+dir*st);mxDeckUI(d.i)}
+  else if(lr){e.preventDefault();const bl=mxBl(d),st=bl?bl*(e.shiftKey?1:4):(e.shiftKey?1:5),p=dpos(d);d.loop.on=false;d.loop.beats=0;dSeek(d,p+dir*st);mxDeckUI(d.i)}
   else if(['q','w','e','r'].includes(kl)){const idx=['q','w','e','r'].indexOf(kl);const b=$('#mxd'+d.i).querySelector(`[data-h="${idx}"]`);if(b){e.preventDefault();b.click()}}
-  else if(kl==='l'){e.preventDefault();const bl=mxBl(d)||.5,p=dpos(d),L=d.loop;if(L.on){L.on=false;L.beats=0;if(d.playing)dStart(d,dpos(d))}else{L.a=MX.q?mxSnap(d,p,true):p;L.b=Math.min(d.t.dur-.01,L.a+4*bl);L.on=L.b>L.a+.02;L.beats=L.on?4:0;if(L.on&&d.playing)dStart(d,dpos(d))}mxDeckUI(d.i)}
+  else if(kl==='l'){e.preventDefault();const bl=mxBl(d)||.5,p=dpos(d),L=d.loop;if(L.on){L.on=false;L.beats=0;if(d.playing)dStart(d,p)}else{L.a=MX.q?mxSnap(d,p,true):p;L.b=Math.min(d.t.dur-.01,L.a+4*bl);L.on=L.b>L.a+.02;L.beats=L.on?4:0;if(L.on&&d.playing)dStart(d,dpos(d))}mxDeckUI(d.i)}
   else if(kl==='k'){e.preventDefault();const b=$('#mxd'+d.i).querySelector('[data-a=ksync]');if(b)b.click()}
   return}
  if(!$('#pgTools').hidden){if(!PGP.tools)return;const vis=id=>{const b=$(id);return b&&b.offsetParent!==null&&!b.disabled?b:null};
@@ -45656,17 +45667,35 @@ function thumb(long,v,thick){
  rect(-thick*.5,f-1.3,thick,2.6,'#f7f6ed')
 }
 function brand(x,y,size){tx('AVANTEK',x,y,size,white,'italic 950','center',size*5.8,'Helvetica Neue,Arial')}
+// Two colours of each miniature waveform, bounded by the four visible strips.
+const miniWaves=Array.from({length:4},()=>({canvas:document.createElement('canvas')}))
 function wave(x,y,w,h,d,mini=false){
- const t=D(d).t;if(!t)return
+ const t=D(d).t
+ if(!t){miniWaves[d*2].source=miniWaves[d*2+1].source=null;return}
  if(!mini){paintLane(c,x,y,w,h,d,state.span,1);rect(x+w/2,y,1,h,'#ff6948');return}
- for(let i=0;i<w;i++){
-  const a=(t.ov[Math.floor(i/w*t.ov.length)]||0)*h*.48
-  c.fillStyle=i/w<state.time[d]?grey:d?amber:ice;c.fillRect(x+i,y+h/2-a,1,2*a+.6)
+ const cache=miniWaves[d*2+Number(h>22)],image=cache.canvas
+ const width=Math.ceil(w*scale),height=Math.ceil(h*scale)
+ if(cache.source!==t.ov||cache.len!==t.ov.length||image.width!==width||image.height!==2*height){
+  image.width=width;image.height=2*height
+  const pen=image.getContext('2d')
+  pen.setTransform(width/w,0,0,height/h,0,0)
+  for(let row=0;row<2;row++){
+   pen.fillStyle=row?(d?amber:ice):grey
+   for(let i=0;i<w;i++){
+    const a=(t.ov[Math.floor(i/w*t.ov.length)]||0)*h*.48
+    pen.fillRect(i,row*h+h/2-a,1,2*a+.6)
+   }
+  }
+  cache.source=t.ov;cache.len=t.ov.length
  }
+ const split=Math.max(0,Math.min(w,Math.ceil(w*state.time[d]))),u=width*split/w
+ if(split)c.drawImage(image,0,0,u,height,x,y,split,h)
+ if(split<w)c.drawImage(image,u,height,width-u,height,x+split,y,w-split,h)
  rect(x+w*state.time[d],y,1,h,'#ff593e')
 }
-function screen(d,col){
- const x=103,w=326,sec=remaining(d)
+function screen(d,col,live=false){
+ const x=103,w=326
+ if(!live){
  rect(79,0,382,255,line(79,0,461,199,'#57595c','#151618','#070708','#242527'),5)
  rect(81,2,378,249,line(95,0,394,251,'#28292c','#070708','#171719','#050506'),4)
  stroke(84,3,455,3,'#535458');rect(242,9,56,2,d?'#ffab48':'#42a0ff')
@@ -45675,12 +45704,14 @@ function screen(d,col){
  rect(x,53,w,26,'#141b22')
  rect(x+2,55,21,21,col,1);tx(banks[d]+1,x+12,66,16,'#091119',900)
  tx(state.browse[d]?'COLLECTION':assigned(d).name,x+30,66,13,white,700,'left',183)
+ }
  if(state.browse[d]){
   tx('BPM      KEY',393,66,9,col);const list=visible(),start=Math.max(0,Math.min(list.length-5,cursor[d]-2));list.slice(start,start+5).forEach((t,j)=>{
    const Y=95+j*30;rect(103,Y-13,w,28,j+start===cursor[d]?'#184663':'#14171b');tx(t.name,119,Y,11,white,600,'left',209);tx(t.tempo,366,Y,10);tx(t.key,408,Y,10,col)
   })
  }else{
-  tx(['±'+Math.round(D(d).range*100)+'%',D(d).kl?'MT':'',D(d).sync?'SYNC':''].join('  '),421,66,8,grey,700,'right')
+  if(live)rect(103,80,326,155,'#080a0d')
+  else tx(['±'+Math.round(D(d).range*100)+'%',D(d).kl?'MT':'',D(d).sync?'SYNC':''].join('  '),421,66,8,grey,700,'right')
   wave(104,82,324,22,1-d,true);wave(104,107,324,63,d)
   ;['BEAT','KEY',D(d).remain?'REMAIN':'ELAPSED','TEMPO','BPM'].forEach((v,i)=>tx(v,[120,156,222,314,394][i],178,7,grey))
   tx(D(d).loop.on?D(d).loop.beats||'LOOP':'—',120,192,14);tx(assigned(d).key,156,192,13,col)
@@ -45708,9 +45739,10 @@ function jog(d,col){
  }
  jogDial(d,col);c.restore()
 }
-function jogDial(d,col){
+function jogDial(d,col,live=false){
  circle(0,0,42,'#050709');circle(0,0,39,'#c2c4c7');circle(0,0,36,'#1b2228')
  c.save();c.rotate(state.time[d]*50);rect(-2,-40,4,8,'#f65e43');c.restore()
+ if(live)return
  circle(0,0,30,cone(0,0,'#17191b',col,'#0a0b0d','#222429',col,'#141618'));circle(0,0,23,'#090c11')
  tx('DECK',0,-8,6.7,grey);tx('0'+(banks[d]+1),0,5,20,white,850);tx(D(d).vinyl?'VINYL':'JOG',0,-50,7.4);tx(D(d).playing?'PLAY':'STOP',0,50,7.2,'#f77956')
 }
@@ -45764,7 +45796,30 @@ function deck(d){
  })
  brand(270,717,23);tx('MULTI PLAYER',525,729,7.4,grey,750,'right')
 }
+// The 24 segments have 25 distinct states. Reuse the glowing artwork.
+const meterStrips=new Map(),lastMeter=new Int8Array(6)
+function updateMeter(slot,x,y,h,v,w){
+ const lit=Math.ceil(v*24)
+ if(lastMeter[slot]===lit)return
+ meter(x,y,h,v,w);lastMeter[slot]=lit
+}
 function meter(x,y,h,v,w=5){
+ const n=Math.ceil(v*24),key=h*32+n
+ let image=meterStrips.get(key)
+ if(!image){
+  image=document.createElement('canvas')
+  image.width=Math.ceil((w+8)*scale);image.height=Math.ceil((h+12)*scale)
+  const panel=c
+  c=image.getContext('2d')
+  try{
+   c.setTransform(scale,0,0,scale,image.width/2,6*scale)
+   drawMeter(0,0,h,n/24,w)
+  }finally{c=panel}
+  meterStrips.set(key,image)
+ }
+ c.drawImage(image,x-image.width/(2*scale),y-6,image.width/scale,image.height/scale)
+}
+function drawMeter(x,y,h,v,w){
  rect(x-w/2-2,y-3,w+4,h+6,'#07080a',1)
  for(let i=0;i<24;i++){
   let Y=y+h-i*h/24-h/24,active=i<v*24
@@ -45785,7 +45840,7 @@ function strip(k){
  tx(k+1,x-20,89,22,col,700);tx('TRIM',x+5,89,8)
  if(active)lamp(x-21,106,col)
  knob(x+5,115,13,id+' TRIM',active?(k===1?-.06:.08):0)
- meter(x-24,132,206,meterValue('#mxc'+ch[k]+' .mxmtr'),5.7)
+ meter(x-24,132,206,meterValue(ch[k]),5.7)
  ;['HI','MID','LOW'].forEach((v,j)=>{
   const Y=169+j*61
   tx(v,x+6,Y-24,8.5);knob(x+6,Y,16,id+' '+v,k===2&&j===2?-.45:0)
@@ -45835,7 +45890,7 @@ function mixer(){
  for(let k=0;k<4;k++)strip(k)
  stroke(442,36,442,638,'#838486',.7);stroke(518,36,518,665,'#838486',.7)
  tx('MASTER',480,41,9);knob(480,68,14,'MASTER',-.2)
- tx('LEVEL',480,94,7);meter(463,111,157,meterValue("#mxML"));meter(497,111,157,meterValue("#mxMR"))
+ tx('LEVEL',480,94,7);meter(463,111,157,meterValue(4));meter(497,111,157,meterValue(5))
  ;[12,9,6,3,0,-3,-6,-9,-12,-15,-18,-21,-24].forEach((v,i)=>tx(v,480,116+i*12,7.1,grey))
  tx('L',463,102,7);tx('R',497,102,7)
  ;['BOOTH EQ HI','BOOTH LOW','BOOTH LEVEL'].forEach((v,i)=>{tx(v,480,282+i*42,7.5);knob(480,303+42*i,12,v,i===2?-.3:0)})
@@ -45882,23 +45937,23 @@ function motion(i){
   c.beginPath()
   for(let k=0;k<4;k++)c.rect(173+70*k-4,130,8,210)
   c.rect(459,109,8,161);c.rect(493,109,8,161);c.clip()
-  for(let k=0;k<4;k++)meter(173+70*k,132,206,meterValue('#mxc'+ch[k]+' .mxmtr'),5.7)
-  meter(463,111,157,meterValue('#mxML'));meter(497,111,157,meterValue('#mxMR'))
+  for(let k=0;k<4;k++)updateMeter(k,173+70*k,132,206,meterValue(ch[k]),5.7)
+  updateMeter(4,463,111,157,meterValue(4));updateMeter(5,497,111,157,meterValue(5))
  }else{
   const d=i/2,col=d?amber:ice
   if(!state.browse[d]){
-   c.save();c.beginPath();c.rect(103,80,326,155);c.clip();screen(d,col)
+   c.save();c.beginPath();c.rect(103,80,326,155);c.clip();screen(d,col,true)
    if(teach||selected)lights()
    c.restore()
   }
-  c.translate(270,514);c.beginPath();c.arc(0,0,41,0,Math.PI*2);c.clip();jogDial(d,col)
+  c.translate(270,514);c.beginPath();c.arc(0,0,41,0,Math.PI*2);c.moveTo(30,0);c.arc(0,0,30,0,Math.PI*2);c.clip('evenodd');jogDial(d,col,true)
  }
  c.restore()
 }
 function draw(i){
  c=canvases[i].getContext('2d');index=i;hits[i]=[]
  c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,widths[i],heights[i])
- if(i===1){mixer();mixKeys()}else{deck(i/2);deckKeys(i/2)};lights()
+ if(i===1){lastMeter.fill(-1);mixer();mixKeys()}else{deck(i/2);deckKeys(i/2)};lights()
 }
 const buttons=Array.from({length:4},(_,i)=>{
  const b=document.createElement('button')
@@ -46087,9 +46142,9 @@ function resetLibrary(){
  }
 
 const E=bridge,M=E.MX,F=M.fx,ch=[2,0,1,3],banks=[0,1],D=d=>M.decks[banks[d]],playlist=MX.playlist
-const native=s=>document.body.querySelector(s),enabled=()=>E.PGP.stems&&!native('#pgStems').hidden
+const native=s=>document.body.querySelector(s),mixPage=native('#pgStems'),enabled=()=>E.PGP.stems&&!mixPage.hidden
 const colors=['space','dub','crush','sweep','noise','filter'],types=Object.keys(E.MXFX)
-const meterValue=s=>enabled()?(parseFloat(native(s+' i')?.style.height)||0)/100:0
+const meterValue=i=>enabled()&&(i>=4||i<M.nd)?mxMeterLevels[i]:0
 const tell=t=>$('#feedback').textContent=t,limit=v=>Math.min(1,Math.max(0,v))
 let teach=false,centerLock=false,sig='',busy=false,destination=null,dirty=true
 function tellStatus(){tell(label('전원을 켠 뒤 테스트 신호 또는 음원을 선택해요. 재생 전 출력 음량을 확인해 주세요.','Power on, check output volume and select test signals or local files.'))}
@@ -46149,9 +46204,15 @@ function render(){
  sync();[0,1,2].forEach(draw);paintScope();dirty=false
  panelKey=controlKey();lastSync=performance.now()
 }
-let playingMask=0
+let playingMask=0,previousFrame=0,auxFrame=0,recoverUntil=0
 function playMask(){return M.decks.reduce((mask,d)=>mask|(Number(d.playing)<<d.i),0)}
 function animate(now){
+ // If the display stalls, resume at the current audio position. Leave the main
+ // scope, transport and fader at display cadence. Throttle only duplicate deck
+ // displays during recovery, and never while the user is manipulating a deck.
+ const gap=now-previousFrame
+ if(previousFrame&&moving&&gap>42)recoverUntil=now+700
+ previousFrame=now
  const active=M.decks.some(a=>a.playing||a.scr)
  const changed=active!==moving||playingMask!==playMask()
  moving=active;playingMask=playMask()
@@ -46162,6 +46223,7 @@ function animate(now){
  }
  const mixerVisible=!touchPanel?.panel.hasAttribute('data-browser')&&(view==='all'||view==='mix')
  if(!active&&!positionDirty&&state.xf===M.xf&&(!mixerVisible||lastXf===M.xf))return
+ const deferAux=active&&!positionDirty&&!holds.size&&now<recoverUntil&&now-auxFrame<32
  positionDirty=false
  for(let d=0;d<2;d++){
   const deck=D(d)
@@ -46171,7 +46233,11 @@ function animate(now){
  if(touchPanel&&touchPanel.cross.valueAsNumber!==M.xf&&!touchPanel.cross.matches(':active'))touchPanel.cross.value=M.xf
  paintScope()
  if(touchPanel?.panel.hasAttribute('data-browser'))return
- for(let i=0;i<3;i++)if(view==='all'||view===panels[i])motion(i)
+ if(!deferAux)auxFrame=now
+ for(let i=0;i<3;i++){
+  if(i!==1&&deferAux&&!D(i/2).scr)continue
+  if(view==='all'||view===panels[i])motion(i)
+ }
 }
 function language(){
  en=document.documentElement.lang==='en';host.lang=en?'en':'ko'
@@ -46652,7 +46718,11 @@ function stamp(s){
  return '−'+String(Math.floor(ms/60000)).padStart(2,'0')+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0')
 }
 const scope=$('#scope')
-let activeLane=0
+const lcdReadouts=['.readout.a','.readout.b'].map(sel=>{
+ const display=$(sel)
+ return {tempo:display.querySelector('strong'),time:display.querySelector('time')}
+})
+let activeLane=0,scopeBounds
 function refresh(){
  positionDirty=true
 }
@@ -46674,17 +46744,19 @@ function setSpan(sec){
  paintScope()
 }
 function paintScope(){
- const {width:W,height:H}=scope.getBoundingClientRect()
+ const {width:W,height:H}=scopeBounds||(scopeBounds=scope.getBoundingClientRect())
  if(W<=0||H<=0)return
  const k=Math.min(3,Math.max(2,devicePixelRatio))
  const w=Math.round(W*k),h=Math.round(H*k)
  if(scope.width!==w||scope.height!==h){scope.width=w;scope.height=h}
  const g=scope.getContext('2d');g.setTransform(w/W,0,0,h/H,0,0)
  for(let d=0;d<2;d++){
-  const display=root.querySelector(d?'.readout.b':'.readout.a')
-  const tempo=display.querySelector('strong'),value=bpm(d).toFixed(1)
+  const {tempo,time}=lcdReadouts[d],value=bpm(d).toFixed(1),clock=clockText(d)
   if(tempo.textContent!==value)tempo.textContent=value
-  display.querySelector('time').textContent=clockText(d)
+  if(time.textContent!==clock){
+   if(time.firstChild?.nodeType===3)time.firstChild.data=clock
+   else time.textContent=clock
+  }
   paintLane(g,0,d*H/2,W,H/2,d,state.span,k)
  }
  g.fillStyle='#50565e';g.fillRect(0,H/2-.5,W,1)
@@ -46695,26 +46767,32 @@ function paintScope(){
  }
 }
 const waveBands=Array.from({length:4},()=>({canvas:document.createElement('canvas')}))
-function paintBand(g,x,y,W,H,d,span,k,pos,track,wf,palette){
+function paintBand(g,x,y,W,H,d,span,k,pos,track,wf,palette,loop){
  const steps=Math.ceil(W*k),len=wf?.lo.length||track.ov.length,div=wf?.lo instanceof Uint8Array?255:1
  const seconds=span*rate(d),bucket=Math.ceil(seconds*len/(steps*track.dur))
  // Keep one overscanned strip per LCD lane. Do not retain the audio buffer.
  const id=g.canvas===scope?d:d+2
  const band=waveBands[id],source=wf?.lo||track.ov
- const pad=Math.ceil(steps/5),columns=steps+2*pad
  const h=Math.ceil(H*k),origin=pos*steps/seconds
- let shift=origin-band.anchor
  if(!(seconds>0)||!Number.isFinite(origin))return
- if(band.source!==source||band.seconds!==seconds||band.steps!==steps||band.H!==H||band.k!==k||band.len!==len||Math.abs(shift)>pad){
+ // Anchor short loops once. Both ends stay inside one bounded strip, including after wrap.
+ const range=loop?.on?loop.b-loop.a:0
+ const pinned=range>0&&range<=seconds&&steps+2*(1+Math.ceil(steps*range/(2*seconds)))<=12288&&pos>=loop.a&&pos<=loop.b
+ const mid=pinned?loop.a+range/2:null
+ const pad=pinned?Math.ceil(steps*range/(2*seconds))+1:Math.ceil(steps/5)
+ const columns=steps+2*pad
+ let shift=origin-band.anchor
+ if(band.source!==source||band.seconds!==seconds||band.steps!==steps||band.H!==H||band.k!==k||band.len!==len||band.mid!==mid||band.pad!==pad||Math.abs(shift)>pad){
   if(band.canvas.width!==columns||band.canvas.height!==h){
    band.canvas.width=columns;band.canvas.height=h
   }
   const pen=band.canvas.getContext('2d')
   pen.clearRect(0,0,columns,h)
-  Object.assign(band,{source,anchor:origin,seconds,steps,H,k,len})
-  shift=0
+  const center=mid??pos
+  Object.assign(band,{source,anchor:center*steps/seconds,seconds,steps,H,k,len,mid,pad})
+  shift=origin-band.anchor
   for(let i=-pad;i<steps+pad;i++){
-   const t=pos+(i/steps-.5)*seconds
+   const t=center+(i/steps-.5)*seconds
    if(t<0||t>=track.dur)continue
    const j=Math.floor(t*len/track.dur),x0=i+pad
    let a=0,b=0,c=0
@@ -46749,7 +46827,7 @@ function paintLane(g,x,y,W,H,d,span,k){
  g.fillStyle='#657d984d';g.fillRect(x,center-.5,W,1)
  const track=D(d).t, wf=track?.wf
  if(!track){waveBands[d].source=waveBands[d+2].source=null;g.restore();return}
- paintBand(g,x,y,W,H,d,span,k,pos,track,wf,palette)
+ paintBand(g,x,y,W,H,d,span,k,pos,track,wf,palette,D(d).loop)
  g.fillStyle='#adc1d60b';g.fillRect(x,y,W/2,H)
  for(let a=0;a<8;a++){
   if(!D(d).hc[a])continue;const X=x+W/2+(D(d).hc[a].t-pos)*W/(span*rate(d))
@@ -46783,7 +46861,7 @@ function wireScope(){
   if(e.key==='ArrowLeft'||e.key==='ArrowRight')seek(activeLane,state.time[activeLane]*lengthSec[activeLane]);$('#message').textContent='PLAYER '+(1+banks[activeLane])+'   /   '+stamp(remaining(activeLane));refresh()
  }
  for(const btn of root.querySelectorAll('#zoom button'))btn.onclick=()=>setSpan(+btn.dataset.seconds)
- new ResizeObserver(()=>setSpan(state.span)).observe(scope)
+ new ResizeObserver(()=>{scopeBounds=scope.getBoundingClientRect();setSpan(state.span)}).observe(scope)
  setSpan(8)
 }
 

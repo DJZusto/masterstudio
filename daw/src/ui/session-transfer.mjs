@@ -44,7 +44,7 @@ nav button{width:44px;height:44px;margin:-7px -9px -7px auto}
 
 // A compact source overview, aligned to each clip's timeline position.
 // Reuse the DAW peak pyramid and bound work even when the cache is still building.
-function waveform(track,engine,ui){
+export function waveform(track,engine,ui){
   const bins=new Float32Array(155);
   const source=track.frozen&&track.frozenBuffers||track.buffers;
   const [left,right=left]=source;

@@ -3756,7 +3756,7 @@
       if(task.signal.aborted||projectBusy||bouncing||button.disabled)return;
       button.disabled=true;
       try{
-        const {openReview}=await import('./session-transfer.mjs?v=04');
+        const {openReview}=await import('./session-transfer.mjs?v=05');
         if(task.signal.aborted||!dialog.classList.contains('open')||projectBusy||bouncing)return;
         const action=await openReview({engine,ui,tr,amount,projectTitle,signal:task.signal});
         if(task.signal.aborted||!dialog.classList.contains('open'))return;

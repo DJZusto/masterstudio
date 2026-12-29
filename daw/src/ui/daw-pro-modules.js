@@ -537,6 +537,7 @@
     if(!viWeb)return;
     const current=SYNTH.sharedPreset(pro);
     const panel=$('viTry'),list=$('viResume');
+    $('viCompare').textContent=viText('음색 비교 ↗','Compare sounds ↗');
     panel.previousElementSibling.textContent=viText('가상악기 · PRO 음색 체험','Instruments · Try PRO sounds');
     for(const button of panel.querySelectorAll('[data-voice]')){
       const active=current?.id===button.dataset.voice&&pro.viView==='piano';
@@ -569,6 +570,32 @@
   }
   if(viWeb){
     viWeb.replaceWith(viWeb.content);
+    const compare=$('viCompare');
+    compare.onclick=async()=>{
+      if(compare.disabled||document.querySelector('dialog[open]'))return;
+      if(engine.playing||engine.recording||window.MS_RECORDER?.isRecording()){
+        QA.showToast(viText('재생이나 녹음을 멈춘 뒤 비교해 주세요.','Stop playback or recording to compare sounds.'));
+        return;
+      }
+      compare.disabled=true;
+      try{
+        stopVoicePreview();
+        const {openSoundCheck}=await import('./sound-check.mjs?v=05');
+        if(!compare.isConnected||!compare.getClientRects().length||engine.playing||engine.recording||
+            document.querySelector('dialog[open],.modal.open')||document.body.inert)return;
+        const action=await openSoundCheck({engine,ui,initial:SYNTH.sharedPreset(pro)?.id});
+        if(action==='check'&&engine.tracks.length){
+          openBounce();
+          // The bounce dialog updates its summary in a mutation observer.
+          queueMicrotask(()=>{if($('bounceModal').classList.contains('open'))$('projectCheck').click()});
+        }
+      }catch{
+        QA.showToast(viText('음색 비교를 열지 못했어요. 다시 시도해 주세요.','Could not open sound comparison. Please try again.'));
+      }finally{
+        compare.disabled=false;
+        if(!$('bounceModal').classList.contains('open'))compare.focus({preventScroll:true});
+      }
+    };
     $('viTry').addEventListener('click',event=>{
       const id=event.target.closest('[data-voice]')?.dataset.voice;
       if(id)selectVoice(id);
