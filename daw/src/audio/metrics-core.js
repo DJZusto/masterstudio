@@ -133,41 +133,56 @@
   // -------------------------------------------------------------------------
   // 2. 4x Oversampled True Peak Detector (Polyphase Windowed-Sinc FIR)
   // -------------------------------------------------------------------------
-  const TP_PHASES = (function () {
-    const taps = 12;
-    const phases = [];
-    for (let p = 0; p < 4; p++) {
-      const h = new Float64Array(taps);
-      const frac = p / 4;
-      let sum = 0;
-      for (let k = 0; k < taps; k++) {
-        const n = k - (taps / 2 - 1) - frac;
-        const sinc = Math.abs(n) < 1e-9 ? 1 : Math.sin(Math.PI * n) / (Math.PI * n);
-        const win = 0.54 - 0.46 * Math.cos((2 * Math.PI * (k + 0.5)) / taps);
-        h[k] = sinc * win;
-        sum += h[k];
-      }
-      for (let k = 0; k < taps; k++) h[k] /= sum;
-      phases.push(h);
+  // Same four phases (original + three interpolated) and zero boundary
+  // extension as the main mastering worker. Keep the standalone meter local.
+  const TP_PHASES = new Float64Array(72);
+  let tpNegative = 0;
+  for (let phase = 1; phase <= 3; phase++) {
+    const base = (phase - 1) * 24;
+    let sum = 0, neg = 0;
+    for (let k = 0; k < 24; k++) {
+      const t = k - 11 - phase / 4;
+      sum += TP_PHASES[base+k] = Math.sin(Math.PI*t) / (Math.PI*t) * (0.5 + 0.5*Math.cos(Math.PI*t/12.5));
     }
-    return phases;
-  })();
+    for (let k = base; k < base+24; k++) {
+      TP_PHASES[k] /= sum;
+      neg += Math.max(0, -TP_PHASES[k]);
+    }
+    tpNegative = Math.max(tpNegative, neg);
+  }
+
+  function interPeak(x, i) {
+    let a = 0, b = 0, c = 0;
+    const start = i-11, end = Math.min(24, x.length-start);
+    for (let k = Math.max(0,-start); k < end; k++) {
+      const v = x[start+k];
+      a += v*TP_PHASES[k];
+      b += v*TP_PHASES[k+24];
+      c += v*TP_PHASES[k+48];
+    }
+    return Math.max(Math.abs(a), Math.abs(b), Math.abs(c));
+  }
+
+  // With unit DC gain, negative taps can add at most their absolute
+  // sum times the range of the entire support of the 32 intervals.
+  function tpBound(x, i) {
+    const end = Math.min(x.length-1,i+32)+12;
+    let lo = i < 11 || end > x.length ? 0 : x[i], hi = lo;
+    for (let j = Math.max(0,i-11), n = Math.min(x.length,end); j < n; j++) {
+      if (x[j] > hi) hi = x[j];
+      if (x[j] < lo) lo = x[j];
+    }
+    return Math.max(hi,-lo) + (hi-lo)*tpNegative + 1e-12;
+  }
 
   function measureTruePeakLinear(ch) {
     let peak = 0;
-    const n = ch.length;
-    for (let i = 0; i < n; i++) {
-      const a = Math.abs(ch[i]);
-      if (a > peak) peak = a;
-      if (i >= 6 && i + 6 < n) {
-        for (let p = 1; p < 4; p++) {
-          const h = TP_PHASES[p];
-          let acc = 0;
-          for (let k = 0; k < 12; k++) acc += ch[i - 5 + k] * h[k];
-          const ap = Math.abs(acc);
-          if (ap > peak) peak = ap;
-        }
-      }
+    for (let i = 0; i < ch.length; i++) peak = Math.max(peak,Math.abs(ch[i]));
+    if (peak === 0) return 0;
+    for (let start = 0; start < ch.length-1; start += 32) {
+      if (tpBound(ch,start) < peak) continue;
+      for (let i = start, end = Math.min(start+32,ch.length-1); i < end; i++)
+        peak = Math.max(peak,interPeak(ch,i));
     }
     return peak;
   }
@@ -508,34 +523,27 @@
         tmpR[i] = bufR[i] * preGain;
       }
 
-      // 4x oversampled inter-sample peak envelope
+      // An inter-sample peak constrains both adjacent samples.
       for (let i = 0; i < n; i++) {
-        let pk = Math.max(Math.abs(tmpL[i]), Math.abs(tmpR[i]));
-        if (i >= 6 && i + 6 < n) {
-          for (let ph = 1; ph < 4; ph++) {
-            const h = TP_PHASES[ph];
-            let accL = 0, accR = 0;
-            for (let k = 0; k < 12; k++) {
-              accL += tmpL[i - 5 + k] * h[k];
-              accR += tmpR[i - 5 + k] * h[k];
-            }
-            const ap = Math.max(Math.abs(accL), Math.abs(accR));
-            if (ap > pk) pk = ap;
-          }
-        }
-        peakEnv[i] = pk;
+        const between = i+1 < n ? Math.max(interPeak(tmpL,i),interPeak(tmpR,i)) : 0;
+        peakEnv[i] = Math.max(peakEnv[i],Math.abs(tmpL[i]),Math.abs(tmpR[i]),between);
+        if (i+1 < n) peakEnv[i+1] = between;
       }
 
-      // Forward lookahead max-hold + smooth release gain reduction
+      // Monotonic queues keep the two sliding extrema linear in file length.
+      const sm = Math.max(1, Math.round(sr * 0.0015));
+      const queue = new Int32Array(Math.max(lookahead+1,2*sm+1));
+      const cap = queue.length;
       const gainCurve = new Float32Array(n);
-      let gr = 1.0;
+      let gr = 1, head = 0, tail = 0, next = 0;
       const rel = Math.exp(-1 / (sr * 0.09));
       for (let i = 0; i < n; i++) {
-        const end = Math.min(n - 1, i + lookahead);
-        let winPk = peakEnv[i];
-        for (let j = i + 1; j <= end; j++) {
-          if (peakEnv[j] > winPk) winPk = peakEnv[j];
+        while (head < tail && queue[head%cap] < i) head++;
+        while (next < n && next <= i+lookahead) {
+          while (head < tail && peakEnv[queue[(tail-1)%cap]] <= peakEnv[next]) tail--;
+          queue[tail++%cap] = next++;
         }
+        const winPk = peakEnv[queue[head%cap]];
         const needed = winPk > ceilLin ? ceilLin / winPk : 1.0;
         if (needed < gr) {
           gr = needed; // instant lookahead catch prevents overshoot
@@ -545,22 +553,24 @@
         gainCurve[i] = gr;
       }
 
-      // Zero-phase short smoothing (2ms moving average) to eliminate sharp gain edges
-      const sm = Math.max(1, Math.round(sr * 0.0015));
-      const resL = new Float32Array(n);
-      const resR = new Float32Array(n);
+      // Apply the local minimum in-place to the private working copy.
+      head = tail = next = 0;
       for (let i = 0; i < n; i++) {
-        // Use minimum in local smoothing neighborhood to strictly preserve ceiling
-        let gMin = gainCurve[i];
-        const s0 = Math.max(0, i - sm);
-        const s1 = Math.min(n - 1, i + sm);
-        for (let j = s0; j <= s1; j++) {
-          if (gainCurve[j] < gMin) gMin = gainCurve[j];
+        while (head < tail && queue[head%cap] < i-sm) head++;
+        while (next < n && next <= i+sm) {
+          while (head < tail && gainCurve[queue[(tail-1)%cap]] >= gainCurve[next]) tail--;
+          queue[tail++%cap] = next++;
         }
-        resL[i] = tmpL[i] * gMin;
-        resR[i] = tmpR[i] * gMin;
+        const gMin = gainCurve[queue[head%cap]];
+        tmpL[i] *= gMin;
+        tmpR[i] *= gMin;
       }
-      return { L: resL, R: resR };
+      const peak = Math.max(measureTruePeakLinear(tmpL),measureTruePeakLinear(tmpR));
+      if (peak > ceilLin) {
+        const scale = ceilLin/peak;
+        for (let i = 0; i < n; i++) { tmpL[i] *= scale; tmpR[i] *= scale; }
+      }
+      return { L: tmpL, R: tmpR };
     }
 
     if (p.ceilingDbtp !== undefined) {
@@ -752,17 +762,14 @@
     }
 
     // Pass 2: exact 4x polyphase True Peak + overload event localization
-    // Threshold guarantees exact 4x True Peak (max oversample gain of 12-tap windowed sinc is <= 1.65x)
     const ceil = ceilingLin || fromDb(-0.95);
-    const tpGate = n <= 480000
-      ? 0
-      : Math.min(ceil * 0.55, Math.max(0.05, samplePeakLin * 0.55));
+    let scanL = false, scanR = false;
     let truePeakLin = samplePeakLin, truePeakSample = samplePeakSample, truePeakChannel = samplePeakChannel;
 
     const mergeGap = Math.max(1, Math.round(sampleRate * 0.12)); // merge hits within 120ms
     const events = [];
     let curEv = null;
-    const h1 = TP_PHASES[1], h2 = TP_PHASES[2], h3 = TP_PHASES[3];
+
 
     for (let i = 0; i < n; i++) {
       const al = Math.abs(L[i]);
@@ -772,27 +779,16 @@
       let isClip = (al >= 0.999) || (hasR && ar >= 0.999);
       let tpAtI = maxAtI;
 
-      if (i >= 6 && i + 6 < n && (maxAtI >= tpGate || isClip)) {
-        // Check L channel 3 fractional phases
-        if (al >= tpGate || al >= 0.999) {
-          let a1 = 0, a2 = 0, a3 = 0;
-          for (let k = 0; k < 12; k++) {
-            const v = L[i - 5 + k];
-            a1 += v * h1[k]; a2 += v * h2[k]; a3 += v * h3[k];
-          }
-          const mL = Math.max(Math.abs(a1), Math.abs(a2), Math.abs(a3));
-          if (mL > tpAtI) { tpAtI = mL; chAtI = 'L'; }
-        }
-        // Check R channel 3 fractional phases
-        if (hasR && (ar >= tpGate || ar >= 0.999)) {
-          let a1 = 0, a2 = 0, a3 = 0;
-          for (let k = 0; k < 12; k++) {
-            const v = R[i - 5 + k];
-            a1 += v * h1[k]; a2 += v * h2[k]; a3 += v * h3[k];
-          }
-          const mR = Math.max(Math.abs(a1), Math.abs(a2), Math.abs(a3));
-          if (mR > tpAtI) { tpAtI = mR; chAtI = 'R'; }
-        }
+      if ((i & 31) === 0) {
+        const limit = Math.min(ceil,truePeakLin);
+        scanL = tpBound(L,i) >= limit;
+        scanR = hasR && tpBound(R,i) >= limit;
+      }
+      if (i+1 < n) {
+        const left = scanL ? interPeak(L,i) : 0;
+        const right = scanR ? interPeak(R,i) : 0;
+        if (left > tpAtI) { tpAtI = left; chAtI = 'L'; }
+        if (right > tpAtI) { tpAtI = right; chAtI = 'R'; }
       }
 
       if (tpAtI > truePeakLin) {

@@ -108,6 +108,7 @@
   function duplicateTrack(trackId) {
     const t = engine.getTrack(trackId || engine.selectedTrackId);
     if (!t) return;
+    const left = new Float32Array(t.buffers[0]);
     const clone = {
       ...t,
       id: 'trk_' + Date.now() + '_' + Math.floor(Math.random() * 999),
@@ -117,7 +118,7 @@
       inserts: (t.inserts || []).map((ins) => ({ ...ins, id: 'ins_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) })),
       automation: JSON.parse(JSON.stringify(t.automation || { volume: [], pan: [], auxReverb: [], auxDelay: [] })),
       sidechain: JSON.parse(JSON.stringify(t.sidechain || { enabled: false, sourceTrackId: null, thresholdDb: -24, depthDb: 6, attackMs: 8, releaseMs: 140, hpfHz: 60 })),
-      buffers: [new Float32Array(t.buffers[0]), new Float32Array(t.buffers[1])],
+      buffers: [left, t.buffers[0] === t.buffers[1] ? left : new Float32Array(t.buffers[1])],
       clips: (t.clips || []).map((c, idx) => ({ ...c, id: 'c_' + Date.now() + '_' + idx, gainPoints: (c.gainPoints || []).map((p) => ({ ...p })) })),
       frozen: false,
       frozenBuffers: null,

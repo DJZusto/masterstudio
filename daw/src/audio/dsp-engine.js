@@ -719,7 +719,7 @@
       if (role) return roleEnvelope(engine,targetTrack,role,sr,duration);
     }
     if (!sc || !sc.enabled || !sc.sourceTrackId || sc.sourceTrackId === targetTrack.id) return null;
-    const srcTrack = engine.tracks.find((x) => x.id === sc.sourceTrackId);
+    const srcTrack = (engine.roleSources || engine.tracks).find((x) => x.id === sc.sourceTrackId);
     if (!srcTrack || !srcTrack.buffers || !srcTrack.buffers[0] || !srcTrack.clips || !srcTrack.clips.length) return null;
     const dur = Math.max(0.05, duration || engine.duration || 0.1);
     const hopSec = 0.004; // 4ms control rate (250 Hz), zero latency
@@ -790,28 +790,25 @@
     const lookSamp = Math.max(8, Math.round(sr * 0.002)); // 2ms transparent lookahead
     const relCoeff = Math.exp(-1 / Math.max(1, sr * 0.065)); // 65ms smooth release
     const atkCoeff = Math.exp(-1 / Math.max(1, lookSamp * 0.5));
-    const reqGain = new Float32Array(n);
+    // The queue only holds samples in [i, i+lookSamp]. Preserve Float32
+    // rounding and the original linked attack/release without three file-sized arrays.
+    const cap = lookSamp + 1;
+    const indices = new Int32Array(cap), gains = new Float32Array(cap);
+    let head = 0, tail = 0, next = 0, g = 1, minG = 1;
     for (let i = 0; i < n; i++) {
-      const a = Math.max(Math.abs(L[i]), Math.abs(R[i]));
-      reqGain[i] = a > ceilingLin ? (ceilingLin / a) : 1.0;
-    }
-    // Backward lookahead minimum window so gain ramps down BEFORE the transient peak hits
-    const minWin = new Float32Array(n);
-    const deque = new Int32Array(n);
-    let head = 0, tail = 0;
-    for (let i = n - 1; i >= 0; i--) {
-      const v = reqGain[i];
-      while (tail > head && reqGain[deque[tail - 1]] >= v) tail--;
-      deque[tail++] = i;
-      while (head < tail && deque[head] > i + lookSamp) head++;
-      minWin[i] = reqGain[deque[head]];
-    }
-    let g = 1.0, minG = 1.0;
-    for (let i = 0; i < n; i++) {
-      const target = minWin[i];
+      while (head < tail && indices[head%cap] < i) head++;
+      while (next < n && next <= i+lookSamp) {
+        const a = Math.max(Math.abs(L[next]), Math.abs(R[next]));
+        const v = a > ceilingLin ? Math.fround(ceilingLin/a) : 1;
+        while (tail > head && gains[(tail-1)%cap] >= v) tail--;
+        indices[tail%cap] = next++;
+        gains[tail++%cap] = v;
+      }
+      const target = gains[head%cap];
       if (target < g) g = target + (g - target) * atkCoeff;
       else g = target + (g - target) * relCoeff;
-      if (g > reqGain[i]) g = reqGain[i];
+      const peak = Math.max(Math.abs(L[i]), Math.abs(R[i]));
+      if (peak > ceilingLin) g = Math.min(g,Math.fround(ceilingLin/peak));
       if (g < minG) minG = g;
       L[i] *= g;
       R[i] *= g;
@@ -888,7 +885,7 @@
     releaseCachedBuffers() {
       for (const t of this.tracks) {
         t._audioBuf = null;
-        t._audioBufSrc = null;
+        t._audioBufSrc = null; t._audioBufRight = null;
         if (Array.isArray(t.clips)) {
           for (const c of t.clips) clipCache.delete(c);
           lastTransform.delete(t.buffers?.[0]);
@@ -1043,7 +1040,7 @@
           synthMeta: null,
           buffers: [L, R],
           _audioBuf: decoded,
-          _audioBufSrc: L,
+          _audioBufSrc: L, _audioBufRight: R,
           clips: [{ id: id + '_c1', start: 0, offset: 0, duration: decoded.duration, fadeIn: 0.005, fadeOut: 0.04, fadeCurve: 'exp', gainDb: 0, gainPoints: [], invertPhase: false, reversed: false }],
           vuLevel: 0,
           vuPeak: 0,
@@ -1584,7 +1581,7 @@
         t.frozenIncludesTrim = false;
         t.frozenTrimDb = 0;
         t._audioBuf = null;
-        t._audioBufSrc = null;
+        t._audioBufSrc = null; t._audioBufRight = null;
         this.pushHistory('Unfreeze ' + t.name);
         if (this.playing) this.restartPlayback();
         return false;
@@ -1615,7 +1612,7 @@
       t.frozenIncludesTrim = false;
       t.frozenTrimDb = 0;
       t._audioBuf = null;
-      t._audioBufSrc = null;
+      t._audioBufSrc = null; t._audioBufRight = null;
       this.pushHistory('Freeze Track ' + t.name);
       if (this.playing) this.restartPlayback();
       return true;
@@ -1704,7 +1701,7 @@
       t.frozenIncludesTrim = true;
       t.frozenTrimDb = t.trimDb;
       t._audioBuf = null;
-      t._audioBufSrc = null;
+      t._audioBufSrc = null; t._audioBufRight = null;
       this.pushHistory('Freeze Track (Full DSP) ' + t.name);
       if (this.playing) this.restartPlayback();
       return true;
@@ -1714,6 +1711,7 @@
       const t = this.getTrack(trackId);
       if (!t) return null;
       const id = 'trk_dup_' + Date.now();
+      const left = new Float32Array(t.buffers[0]);
       const copy = {
         id, name: t.name + ' Copy', role: t.role, color: t.color,
         pan: t.pan, depth: t.depth, faderDb: t.faderDb, trimDb: t.trimDb,
@@ -1727,7 +1725,7 @@
         automation: JSON.parse(JSON.stringify(t.automation || defaultTrackAutomation())),
         sidechain: JSON.parse(JSON.stringify(t.sidechain || defaultTrackSidechain())),
         frozen: false, frozenBuffers: null, synthMeta: t.synthMeta,
-        buffers: [new Float32Array(t.buffers[0]), new Float32Array(t.buffers[1])],
+        buffers: [left, t.buffers[0] === t.buffers[1] ? left : new Float32Array(t.buffers[1])],
         clips: JSON.parse(JSON.stringify(t.clips)).map((c, idx) => Object.assign(c, { id: id + '_c' + idx })),
         vuLevel: 0, vuPeak: 0, scGrDb: 0,
       };
@@ -2519,29 +2517,34 @@
       masterIn.gain.value = dbToLin(this.master.trimDb);
 
       // AUX Studio Convolution Reverb (6 Acoustic Spaces + Custom WAV IR, cached per IR key!)
-      const revSend = ctx.createGain();
-      const irPreset = root.MS_STUDIO_IR ? root.MS_STUDIO_IR.getPreset(this.aux.irId) : null;
-      const revHpf = ctx.createBiquadFilter(); revHpf.type = 'highpass'; revHpf.frequency.value = irPreset ? irPreset.hpfHz : 280;
-      const revLpf = ctx.createBiquadFilter(); revLpf.type = 'lowpass'; revLpf.frequency.value = irPreset ? Math.min(12000, irPreset.dampHz + 2400) : 8500;
-      const conv = ctx.createConvolver();
-      const irCacheKey = `${ctx.sampleRate}|${this.aux.irId || 'studio_plate'}|${this.aux.preDelayMs ?? 14}|${this.aux.customIrName || ''}`;
-      if (!this._reverbIr || this._reverbIrKey !== irCacheKey) {
-        this._reverbIr = root.MS_STUDIO_IR
-          ? root.MS_STUDIO_IR.buildStudioIrAudioBuffer(ctx, this.aux.irId, this.aux.preDelayMs, this._customIrPCM)
-          : buildImpulseResponse(ctx, 1.8, 2.4);
-        this._reverbIrKey = irCacheKey;
-      }
-      conv.buffer = this._reverbIr;
-      const revRet = ctx.createGain(); revRet.gain.value = this.aux.mute ? 0 : dbToLin(this.aux.reverbDb);
-      revSend.connect(revHpf).connect(revLpf).connect(conv).connect(revRet).connect(masterIn);
+      let revSend, revRet, dlySend, dlyRet;
+      const useReturns = !this.printing || (!this.aux.mute && this.tracks.some(t =>
+        t.auxReverb || t.auxDelay || this.hasTrackAutomation(t,'auxReverb') || this.hasTrackAutomation(t,'auxDelay')));
+      if (useReturns) {
+        revSend = ctx.createGain();
+        const irPreset = root.MS_STUDIO_IR ? root.MS_STUDIO_IR.getPreset(this.aux.irId) : null;
+        const revHpf = ctx.createBiquadFilter(); revHpf.type = 'highpass'; revHpf.frequency.value = irPreset ? irPreset.hpfHz : 280;
+        const revLpf = ctx.createBiquadFilter(); revLpf.type = 'lowpass'; revLpf.frequency.value = irPreset ? Math.min(12000, irPreset.dampHz + 2400) : 8500;
+        const conv = ctx.createConvolver();
+        const irCacheKey = `${ctx.sampleRate}|${this.aux.irId || 'studio_plate'}|${this.aux.preDelayMs ?? 14}|${this.aux.customIrName || ''}`;
+        if (!this._reverbIr || this._reverbIrKey !== irCacheKey) {
+          this._reverbIr = root.MS_STUDIO_IR
+            ? root.MS_STUDIO_IR.buildStudioIrAudioBuffer(ctx, this.aux.irId, this.aux.preDelayMs, this._customIrPCM)
+            : buildImpulseResponse(ctx, 1.8, 2.4);
+          this._reverbIrKey = irCacheKey;
+        }
+        conv.buffer = this._reverbIr;
+        revRet = ctx.createGain(); revRet.gain.value = this.aux.mute ? 0 : dbToLin(this.aux.reverbDb);
+        revSend.connect(revHpf).connect(revLpf).connect(conv).connect(revRet).connect(masterIn);
 
-      const dlySend = ctx.createGain();
-      const dlyNode = ctx.createDelay(2.0); dlyNode.delayTime.value = (60 / this.bpm) * 0.5;
-      const dlyFb = ctx.createGain(); dlyFb.gain.value = 0.32;
-      const dlyFilter = ctx.createBiquadFilter(); dlyFilter.type = 'lowpass'; dlyFilter.frequency.value = 4500;
-      const dlyRet = ctx.createGain(); dlyRet.gain.value = this.aux.mute ? 0 : dbToLin(this.aux.delayDb);
-      dlySend.connect(dlyNode); dlyNode.connect(dlyFilter).connect(dlyFb).connect(dlyNode);
-      dlyNode.connect(dlyRet).connect(masterIn);
+        dlySend = ctx.createGain();
+        const dlyNode = ctx.createDelay(2.0); dlyNode.delayTime.value = (60 / this.bpm) * 0.5;
+        const dlyFb = ctx.createGain(); dlyFb.gain.value = 0.32;
+        const dlyFilter = ctx.createBiquadFilter(); dlyFilter.type = 'lowpass'; dlyFilter.frequency.value = 4500;
+        dlyRet = ctx.createGain(); dlyRet.gain.value = this.aux.mute ? 0 : dbToLin(this.aux.delayDb);
+        dlySend.connect(dlyNode); dlyNode.connect(dlyFilter).connect(dlyFb).connect(dlyNode);
+        dlyNode.connect(dlyRet).connect(masterIn);
+      }
 
       busHead.connect(mixBusGain).connect(masterIn);
 
@@ -2577,61 +2580,62 @@
       }
 
       const {masterFader,limiter,monFilter}=this._masterChain(ctx,masterIn);
-      const splitter = ctx.createChannelSplitter(2);
-      const anaL = ctx.createAnalyser(); anaL.fftSize = 2048; anaL.smoothingTimeConstant = 0.78;
-      const anaR = ctx.createAnalyser(); anaR.fftSize = 2048; anaR.smoothingTimeConstant = 0.78;
-      this.masterAnalyserL = anaL;
-      this.masterAnalyserR = anaR;
-
-
-      let monitor = monFilter;
-      if (this.master.monitorMode === 'mono') {
-        monitor = ctx.createGain();
-        monitor.channelCount = 1; monitor.channelCountMode = 'explicit';
-        monFilter.connect(monitor);
-      } else if (this.master.monitorMode === 'side') {
-        monitor = stereoMatrix(ctx,monFilter,1,0,true);
-      }
-      // The monitor can overshoot during compressor attack. Preserve unity up to
-      // -0.5 dBFS, then bend smoothly below full scale at the device boundary.
-      // The offline print uses measured whole-file true-peak scaling instead.
       if (!this.printing) {
-        const range = ctx.createGain(), guard = ctx.createWaveShaper();
-        range.gain.value = 0.25;
-        const curve = new Float32Array(16385), knee = dbToLin(-0.5), span = 0.99-knee;
-        for (let i=0; i<curve.length; i++) {
-          const v=(i-8192)/2048;
-          curve[i]=Math.abs(v)<=knee?v:Math.sign(v)*(knee+span*Math.tanh((Math.abs(v)-knee)/span));
+        const splitter = ctx.createChannelSplitter(2);
+        const anaL = ctx.createAnalyser(); anaL.fftSize = 2048; anaL.smoothingTimeConstant = 0.78;
+        const anaR = ctx.createAnalyser(); anaR.fftSize = 2048; anaR.smoothingTimeConstant = 0.78;
+        this.masterAnalyserL = anaL;
+        this.masterAnalyserR = anaR;
+
+
+        let monitor = monFilter;
+        if (this.master.monitorMode === 'mono') {
+          monitor = ctx.createGain();
+          monitor.channelCount = 1; monitor.channelCountMode = 'explicit';
+          monFilter.connect(monitor);
+        } else if (this.master.monitorMode === 'side') {
+          monitor = stereoMatrix(ctx,monFilter,1,0,true);
         }
-        guard.curve = curve;
-        monitor.connect(range).connect(guard);
-        monitor = guard;
+        // The monitor can overshoot during compressor attack. Preserve unity up to
+        // -0.5 dBFS, then bend smoothly below full scale at the device boundary.
+        // The offline print uses measured whole-file true-peak scaling instead.
+        {
+          const range = ctx.createGain(), guard = ctx.createWaveShaper();
+          range.gain.value = 0.25;
+          const curve = new Float32Array(16385), knee = dbToLin(-0.5), span = 0.99-knee;
+          for (let i=0; i<curve.length; i++) {
+            const v=(i-8192)/2048;
+            curve[i]=Math.abs(v)<=knee?v:Math.sign(v)*(knee+span*Math.tanh((Math.abs(v)-knee)/span));
+          }
+          guard.curve = curve;
+          monitor.connect(range).connect(guard);
+          monitor = guard;
+        }
+        monitor.connect(splitter);
+        monitor.connect(ctx.destination);
+        splitter.connect(anaL, 0);
+        splitter.connect(anaR, 1);
+      } else {
+        (this.captureBus ? masterIn : monFilter).connect(ctx.destination);
       }
-      monitor.connect(splitter);
-      if(this.printing && this.captureBus) masterIn.connect(ctx.destination);
-      else monitor.connect(ctx.destination);
-      splitter.connect(anaL, 0);
-      splitter.connect(anaR, 1);
 
       const sources = [];
       const trackHandles = new Map();
       const anySolo = this.tracks.some((t) => t.solo);
 
       for (const t of this.tracks) {
+        // Keep keys available to sidechains, but skip inaudible print graphs.
+        // Live graphs retain every channel for instantaneous solo and unmute.
+        if (this.printing && (t.mute || (anySolo && !t.solo))) continue;
         const useFrozen = t.frozen && t.frozenBuffers && !this.master.abBypass;
         const srcBufL = useFrozen ? t.frozenBuffers[0] : t.buffers[0];
         const srcBufR = useFrozen ? t.frozenBuffers[1] : t.buffers[1];
-        // Reuse cached AudioBuffer (ZERO ~100MB/track copy allocation on every Play/Seek!)
-        let audioBuf = (t._audioBuf && t._audioBufSrc === srcBufL && t._audioBuf.sampleRate === ctx.sampleRate)
-          ? t._audioBuf
-          : null;
-        if (!audioBuf) {
-          audioBuf = ctx.createBuffer(2, srcBufL.length, ctx.sampleRate);
-          audioBuf.getChannelData(0).set(srcBufL);
-          audioBuf.getChannelData(1).set(srcBufR);
-          t._audioBuf = audioBuf;
-          t._audioBufSrc = srcBufL;
-        }
+        // Restored mono channels share a PCM view. Preserve the same panner
+        // input layout across import, seek, reverse, pitch processing and print.
+        const channels = srcBufL === srcBufR ? 1 : 2;
+        let audioBuf = t._audioBuf && t._audioBufSrc === srcBufL &&
+          t._audioBufRight === srcBufR && t._audioBuf.numberOfChannels === channels &&
+          t._audioBuf.sampleRate === sr ? t._audioBuf : null;
 
         let bypassTrimUndoDb = 0;
         if (this.master.abBypass && Array.isArray(t.inserts)) {
@@ -2716,37 +2720,43 @@
         const muted = t.mute || (anySolo && !t.solo);
         muteGate.gain.value = muted ? 0 : 1;
 
-        const tAna = ctx.createAnalyser(); tAna.fftSize = 512; tAna.smoothingTimeConstant = 0.72;
         head.connect(panNode).connect(faderNode).connect(muteGate);
-        muteGate.connect(tAna);
+        let tAna;
+        if (!this.printing) {
+          tAna = ctx.createAnalyser(); tAna.fftSize = 512; tAna.smoothingTimeConstant = 0.72;
+          muteGate.connect(tAna);
+        }
         const grpNode = groupBusNodes.get(t.bus);
         const busDest = grpNode ? grpNode.input : (t.bus === 'MixBus 1' ? mixBusIn : masterIn);
         muteGate.connect(busDest);
 
         const tBusFrames = plan.trackBusFrames ? (plan.trackBusFrames.get(t.id) || 0) : (t.bus === 'MixBus 1' ? plan.bus : 0);
-        const sRev = ctx.createGain(); sRev.gain.value = t.auxReverb || 0;
-        const sDly = ctx.createGain(); sDly.gain.value = t.auxDelay || 0;
-        const sendGate = ctx.createGain();
-        const grpCfg = this.groupBuses && this.groupBuses[t.bus];
-        const busMutedNow = t.bus === 'MixBus 1' ? !!this.mixBus.mute : (grpCfg ? (!!grpCfg.mute || (grpCfg.out === 'MixBus 1' && !!this.mixBus.mute)) : false);
-        sendGate.gain.value = busMutedNow ? 0 : 1;
-        if (tBusFrames > 0) {
-          const sendAlign = ctx.createDelay(Math.max(0.05, tBusFrames / sr + 0.01));
-          sendAlign.delayTime.value = tBusFrames / sr;
-          muteGate.connect(sendAlign).connect(sendGate);
-        } else {
-          muteGate.connect(sendGate);
+        let sRev, sDly, sendGate;
+        if (useReturns) {
+          sRev = ctx.createGain(); sRev.gain.value = t.auxReverb || 0;
+          sDly = ctx.createGain(); sDly.gain.value = t.auxDelay || 0;
+          sendGate = ctx.createGain();
+          const grpCfg = this.groupBuses && this.groupBuses[t.bus];
+          const busMutedNow = t.bus === 'MixBus 1' ? !!this.mixBus.mute : (grpCfg ? (!!grpCfg.mute || (grpCfg.out === 'MixBus 1' && !!this.mixBus.mute)) : false);
+          sendGate.gain.value = busMutedNow ? 0 : 1;
+          if (tBusFrames > 0) {
+            const sendAlign = ctx.createDelay(Math.max(0.05, tBusFrames / sr + 0.01));
+            sendAlign.delayTime.value = tBusFrames / sr;
+            muteGate.connect(sendAlign).connect(sendGate);
+          } else {
+            muteGate.connect(sendGate);
+          }
+          sendGate.connect(sRev).connect(revSend);
+          sendGate.connect(sDly).connect(dlySend);
         }
-        sendGate.connect(sRev).connect(revSend);
-        sendGate.connect(sDly).connect(dlySend);
 
-        trackHandles.set(t.id, { sendGate, trimNode, faderNode, muteGate, panNode, sRev, sDly, scGain, scEnv, tBusFrames, analyser: tAna, timeBuf: new Float32Array(256) });
+        if (!this.printing) trackHandles.set(t.id, { sendGate, trimNode, faderNode, muteGate, panNode, sRev, sDly, scGain, scEnv, tBusFrames, analyser: tAna, timeBuf: new Float32Array(256) });
 
         // Schedule Track Automation Lanes & Sidechain Envelope aligned to exact track-output clock
         const hasAutoVol = !this.master.abBypass && this.hasTrackAutomation(t, 'volume');
         const hasAutoPan = !this.master.abBypass && this.hasTrackAutomation(t, 'pan');
-        const hasAutoRev = !this.master.abBypass && this.hasTrackAutomation(t, 'auxReverb');
-        const hasAutoDly = !this.master.abBypass && this.hasTrackAutomation(t, 'auxDelay');
+        const hasAutoRev = useReturns && !this.master.abBypass && this.hasTrackAutomation(t, 'auxReverb');
+        const hasAutoDly = useReturns && !this.master.abBypass && this.hasTrackAutomation(t, 'auxDelay');
         const postFrames = tBusFrames + plan.master;
         if (hasAutoVol || hasAutoPan || hasAutoRev || hasAutoDly || scEnv) {
           schedulers.push((origin, from) => {
@@ -2787,27 +2797,44 @@
 
         const xf = this.getTrackCrossfades(t);
         const pathFrames=plan.master+plan.tracks.get(t.id);
+        let reversedBuffers;
         for (const c of t.clips) {
           let buffer=audioBuf;
           let zeroBased = false;
           if (hasClipPitchOrStretch(c)) {
             const [ptL, ptR] = getClipProcessedPCM(t, c, srcBufL, srcBufR, sr);
             if (!ptL.length) continue;
-            buffer = ctx.createBuffer(2, ptL.length, sr);
+            buffer = ctx.createBuffer(channels, ptL.length, sr);
             buffer.getChannelData(0).set(ptL);
-            buffer.getChannelData(1).set(ptR);
+            if (channels === 2) buffer.getChannelData(1).set(ptR);
             zeroBased = true;
           } else if(c.reversed){
             const count=Math.max(1,Math.round(c.duration*sr));
-            buffer=ctx.createBuffer(2,count,sr);
+            // Repeated reversed regions of one track use the same immutable
+            // samples. Keep this lookup local to the current graph and PCM.
+            reversedBuffers ??= new Map();
             const last=Math.floor(c.offset*sr)+count-1;
-            for(let k=0;k<2;k++){
-              const input=k?srcBufR:srcBufL,dst=buffer.getChannelData(k);
-              for(let i=0;i<count;i++)dst[i]=input[last-i]||0;
+            const key=last+'/'+count;
+            buffer=reversedBuffers.get(key);
+            if (!buffer) {
+              buffer=ctx.createBuffer(channels,count,sr);
+              for(let k=0;k<channels;k++){
+                const input=k?srcBufR:srcBufL,dst=buffer.getChannelData(k);
+                for(let i=0;i<count;i++)dst[i]=input[last-i]||0;
+              }
+              reversedBuffers.set(key,buffer);
             }
             zeroBased = true;
+          } else if (!buffer) {
+            // Avoid a second, unused full-track copy for processed-only clips.
+            buffer = audioBuf = ctx.createBuffer(channels, srcBufL.length, sr);
+            buffer.getChannelData(0).set(srcBufL);
+            if (channels === 2) buffer.getChannelData(1).set(srcBufR);
+            t._audioBuf = buffer;
+            t._audioBufSrc = srcBufL;
+            t._audioBufRight = srcBufR;
           }
-          schedulers.push((origin,from)=>{
+          const scheduleClip=(origin,from)=>{
             const shift=Math.max(0,from-c.start);
             const dur=c.duration-shift;
             if(dur<=0)return;
@@ -2824,7 +2851,9 @@
               if(index>=0)sources.splice(index,1);
               src.disconnect();gain.disconnect();
             };
-          });
+          };
+          scheduleClip.startSec = c.start;
+          schedulers.push(scheduleClip);
         }
       }
 
@@ -2832,7 +2861,11 @@
       // Align live start to an exact 128-sample Web Audio render quantum offset from plan.total
       // so k-rate StereoPanner / Compressor / Automation nodes match printMix() to the sample!
       const preRoll=plan.total/sr;
-      const minLiveFrames=Math.ceil((ctx.currentTime+Math.max(0.03,preRoll+0.01))*sr);
+      // Prepare automation first and start the earliest clips from every
+      // track before distant events. A large session can take several render
+      // quanta to schedule. Warm the last compressor as long as the first.
+      if (!this.printing) schedulers.sort((a,b)=>(a.startSec ?? -1)-(b.startSec ?? -1));
+      const minLiveFrames=Math.ceil(ctx.currentTime*sr)+plan.total+compressorWarmup(sr);
       const qSteps=Math.max(0,Math.ceil((minLiveFrames-plan.total)/128));
       const now=this.printing ? (plan.total+(this.printWarmupFrames||0))/sr : (plan.total+qSteps*128)/sr;
       for(const schedule of schedulers)schedule(now,offset);
@@ -3110,12 +3143,15 @@
       const sr=this.sampleRate;
       let span=0;
       // Use the full session for every stem, even a dry one, to keep lengths equal.
-      if(this.tracks.some(t=>t.auxReverb>0) && this.aux.reverbDb>-59.9){
+      // A zero send knob can still feed the return through automation.
+      const hasSend = name => this.tracks.some(t => t[name] > 0 ||
+        (this.hasTrackAutomation(t,name) && t.automation[name].some(point => point.value > 0)));
+      if(hasSend('auxReverb') && this.aux.reverbDb>-59.9){
         const preset=root.MS_STUDIO_IR?.getPreset(this.aux.irId);
         span=this._customIrPCM ? this._customIrPCM.L.length/sr :
           (preset?.seconds || 1.8)+Math.max(0,this.aux.preDelayMs??14)/1000;
       }
-      if(this.tracks.some(t=>t.auxDelay>0) && this.aux.delayDb>-59.9){
+      if(hasSend('auxDelay') && this.aux.delayDb>-59.9){
         // At 0.32 feedback the tenth repeat is about 89 dB below the first.
         span=Math.max(span,10*Math.min(2,30/Math.max(1,this.bpm)));
       }
@@ -3145,13 +3181,18 @@
       Object.assign(print.master,{monitorMode:'full',abBypass:false,lufsMatchEnabled:false,dim:false});
       const offsets=prepareTiming(sr);
       print._customIrPCM = this._customIrPCM;
+      const originals = new Map(this.tracks.map(t => [t.id, t]));
       for (const t of print.tracks) {
-        const src=this.getTrack(t.id);
-        if(src){t._audioBuf=src._audioBuf; t._audioBufSrc=src._audioBufSrc;}
+        const src = originals.get(t.id);
+        if (src) {
+          t._audioBuf = src._audioBuf;
+          t._audioBufSrc = src._audioBufSrc;
+          t._audioBufRight = src._audioBufRight;
+        }
       }
       const latency=timingPlan(print,await offsets).total;
       // 152ms quantum-aligned warm-up eliminates WebKit DynamicsCompressorNode t=0 startup attenuation on Beat 1
-      const warmup=(n+latency+Math.ceil((0.15*sr)/128)*128 <= 0x7ffffff0) ? Math.ceil((0.15*sr)/128)*128 : 0;
+      const warmup=(n+latency+compressorWarmup(sr) <= 0x7ffffff0) ? compressorWarmup(sr) : 0;
       const totalOffset=latency+warmup;
       // The two consecutive safety prints differ only in master inserts. Reuse
       // the stereo input including warm-up, never the final mix or an earlier run.
@@ -3245,8 +3286,7 @@
         if (pre.integrated_lufs > -60) {
           appliedGainDb = Number(Math.max(-18, Math.min(18, targetLufs - pre.integrated_lufs)).toFixed(2));
           const linG = dbToLin(appliedGainDb);
-          outL = new Float32Array(printed.L.length);
-          outR = new Float32Array(printed.R.length);
+          // printMix returns a private render, independent of the session PCM.
           for (let i = 0; i < printed.L.length; i++) {
             outL[i] = printed.L[i] * linG;
             outR[i] = printed.R[i] * linG;
@@ -3267,9 +3307,13 @@
 
       let finalLufs = -70, finalTpDbtp = -99, clipCount = 0;
       if (CORE) {
-        const chkL = safetyScale < 0.999999 ? outL.map((v) => v * safetyScale) : outL;
-        const chkR = safetyScale < 0.999999 ? outR.map((v) => v * safetyScale) : outR;
-        const m = CORE.analyzeStereoBuffer(chkL, chkR, sr, chkL===outL ? pkFinal : undefined);
+        if (safetyScale < 1) {
+          for (let i=0; i<outL.length; i++) {
+            outL[i] *= safetyScale;
+            outR[i] *= safetyScale;
+          }
+        }
+        const m = CORE.analyzeStereoBuffer(outL, outR, sr, pkFinal*safetyScale);
         finalLufs = m.integrated_lufs;
         finalTpDbtp = m.true_peak_dbtp;
         clipCount = m.clipping_count;
@@ -3405,6 +3449,10 @@
       if (!sideOnly) mid.connect(join,0,ch);
     }
     return join;
+  }
+
+  function compressorWarmup(sr) {
+    return Math.ceil(0.15 * sr / 128) * 128;
   }
 
   // Piecewise envelopes keep long flat regions at constant cost.
