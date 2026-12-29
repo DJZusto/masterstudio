@@ -6,7 +6,7 @@
   "releasedAt": "2026-12-27T00:14:23+09:00",
   "notes": "PHASE 07: 승인제 PRO 다운로드 게이트, 라이선스 모달, MASTER STUDIO DAW 브랜드 통일, MARS-01 기본 OFF, 리포트 PNG 카드, 모바일 심플 모드",
   "minNativeVersion": "1.0.0",
-  "baseUrl": "https://masterstudio.work/daw/",
+  "baseUrl": "https://masterstudio.work/pro/updates/stable/v22/",
   "files": [
     {
       "path": "index.html",

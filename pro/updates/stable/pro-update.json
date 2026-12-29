@@ -1,0 +1,237 @@
+{
+  "schema": 1,
+  "channel": "stable",
+  "appVersion": "1.0.1",
+  "webVersion": 22,
+  "releasedAt": "2026-12-27T00:14:23+09:00",
+  "notes": "PHASE 07: 승인제 PRO 다운로드 게이트, 라이선스 모달, MASTER STUDIO DAW 브랜드 통일, MARS-01 기본 OFF, 리포트 PNG 카드, 모바일 심플 모드",
+  "minNativeVersion": "1.0.0",
+  "baseUrl": "https://masterstudio.work/pro/updates/stable/v22/",
+  "files": [
+    {
+      "path": "index.html",
+      "sha256": "0ac83b29d591209d1106d65a2db195b1cdcbfc129fc488c048b7234a75c9dd9e",
+      "bytes": 86036
+    },
+    {
+      "path": "manifest.webmanifest",
+      "sha256": "d77c12023354f249d7c1d3ce15db57afc5db30126986201019707a29a9000438",
+      "bytes": 345
+    },
+    {
+      "path": "src/ai/ai-engine-v2.js",
+      "sha256": "6b0e1fdb14dacbe95a8860d6dd6653a4c9ecc0d4810a9ad329a8ac5384f10d7e",
+      "bytes": 45142
+    },
+    {
+      "path": "src/ai/inference-engine.js",
+      "sha256": "8dfc665235c8080dcb6ce17a235bb34eb266e15650e86121e96683f937520977",
+      "bytes": 65400
+    },
+    {
+      "path": "src/audio/dsp-engine.js",
+      "sha256": "c70ca7fabba32bddb3ce1e4f9a949fffc01bcb0f9527d5042a8b9455e0262528",
+      "bytes": 139460
+    },
+    {
+      "path": "src/audio/input-recorder.js",
+      "sha256": "bbe0e51db4489707c2fc060f62c2b9a10a737485bd58d3ba1a7d4b0aff0d548a",
+      "bytes": 19117
+    },
+    {
+      "path": "src/audio/instruments.js",
+      "sha256": "d5d2591fdf4650ce739045a643e1bf325887d7984b744af4afb098e837348ed6",
+      "bytes": 34199
+    },
+    {
+      "path": "src/audio/metrics-core.js",
+      "sha256": "10c110ecb540a1d72e91bb029cf33c0baa8fef9406bb23c8156d18f8d13caa9f",
+      "bytes": 50072
+    },
+    {
+      "path": "src/audio/pitch-lyric-engine.js",
+      "sha256": "753ab043500f5c29339ccf9848f6d70a0064ee257b290e657ce606f1196c7a1b",
+      "bytes": 18715
+    },
+    {
+      "path": "src/audio/studio-ir-engine.js",
+      "sha256": "66343a43e5997412c64d56f4bb47a8cb0c3af8e1b1851a5bb9e6008c1ae24cf4",
+      "bytes": 10638
+    },
+    {
+      "path": "src/ui/daw-ai-v2-ui.js",
+      "sha256": "32d0356b8dbf434910f159df1485fdef238d142f0c3f55af54a2192a0b458496",
+      "bytes": 19267
+    },
+    {
+      "path": "src/ui/daw-app.js",
+      "sha256": "7ee1e4eedbde19ad078e583d866596b42d8a28e7371512985c48f235c972bd64",
+      "bytes": 152987
+    },
+    {
+      "path": "src/ui/daw-license.js",
+      "sha256": "7a9e6fc639c60f3206aa01195f363b95679712a65890853f5469254d813fe847",
+      "bytes": 38398
+    },
+    {
+      "path": "src/ui/daw-mars-pet.js",
+      "sha256": "0d0f0c11b438cbfb6e148e2ca432fd44fb1fb35adcf7eaecd7f60d776869f14f",
+      "bytes": 19411
+    },
+    {
+      "path": "src/ui/daw-micro-edit.js",
+      "sha256": "dedf59a6e9fa5b26917b3487626dab6454fec42cccfaef67b1128c831892f7c5",
+      "bytes": 68424
+    },
+    {
+      "path": "src/ui/daw-pro-modules.js",
+      "sha256": "7b16d65863014e23b86a09e330347405ed5c4e4fb552560f7b855b58dde28fda",
+      "bytes": 55832
+    },
+    {
+      "path": "src/ui/daw-shortcuts.js",
+      "sha256": "32863609f3f0873a5850c71376abb6ed52550979aa28f0e0c56c7c43b10d5857",
+      "bytes": 39525
+    },
+    {
+      "path": "src/ui/daw.css",
+      "sha256": "8cf178824ade9b4b3d2f1b798d7af344183fba47c1638cb11665244c6d2a2606",
+      "bytes": 78160
+    },
+    {
+      "path": "src/ui/kronix-console.css",
+      "sha256": "5e8f67bce0b056d29fbe939dd1bb605493fde781f23ecb45f2723ad685bc0ff7",
+      "bytes": 22883
+    },
+    {
+      "path": "src/ui/kronix-console.js",
+      "sha256": "3a915a5bd6144ed8fecfc4b287c70e307b3f5773a67157c03732bec2b40bf6a9",
+      "bytes": 46559
+    },
+    {
+      "path": "knowledge/01_base_domains/01_gain_staging.json",
+      "sha256": "137f5516abb6b2a142dd94519cea8279606305796c3f9cc78c7b87f56bde05d6",
+      "bytes": 2678
+    },
+    {
+      "path": "knowledge/01_base_domains/02_six_band_balance.json",
+      "sha256": "0ad642b22d7625defdf41b9d077f511de31465d6eb9b876100c17f4e7060873f",
+      "bytes": 2981
+    },
+    {
+      "path": "knowledge/01_base_domains/03_eq_masking.json",
+      "sha256": "c139d14937df52b2c4add7e08ac7a929f02dd9ebc5840e834a848e2e0c391d13",
+      "bytes": 2022
+    },
+    {
+      "path": "knowledge/01_base_domains/04_compressors_topology.json",
+      "sha256": "bb44172690768e57dd0cc18ee09c411c9c84d0fbe5fcc0547a556ff8bc279871",
+      "bytes": 2155
+    },
+    {
+      "path": "knowledge/01_base_domains/05_multiband_dynamic_eq.json",
+      "sha256": "1e9c77a3a6ba06b6faa9e1e4c8053393d831518e6ad60c06e9d61260b7f74fd3",
+      "bytes": 1418
+    },
+    {
+      "path": "knowledge/01_base_domains/06_phase_mono_compat.json",
+      "sha256": "6563a63dcf92b1efa18417aa568366a3a5009f92d79d3abdb4d7dfc91cd8d766",
+      "bytes": 2017
+    },
+    {
+      "path": "knowledge/01_base_domains/07_panning_immersive.json",
+      "sha256": "9eb0333554532bdcc391bbd4de1ebdc652ddd52887b0eeb431284b66e44a69c6",
+      "bytes": 1961
+    },
+    {
+      "path": "knowledge/01_base_domains/08_reverb_delay_bpm.json",
+      "sha256": "47f0548b3e11bbf3aa2856f9330d3a688c7e681d095be80262bc35ae1dd5df51",
+      "bytes": 1325
+    },
+    {
+      "path": "knowledge/01_base_domains/09_harmonics_saturation.json",
+      "sha256": "80edf5ee8694061a3aed81472e6ebd1ac542e9190b101cdb87eb9730e0c439ff",
+      "bytes": 1394
+    },
+    {
+      "path": "knowledge/01_base_domains/10_vocal_deesser.json",
+      "sha256": "55f0a87b1f5ac2d0880719f5124a14a5ddad595f10c824a5571968cdf608d0fb",
+      "bytes": 1372
+    },
+    {
+      "path": "knowledge/01_base_domains/11_drums_bass_foundation.json",
+      "sha256": "f2338c829e03780ea5b36fc2ae63f6afcf06051f54475d647060996b921d1426",
+      "bytes": 1466
+    },
+    {
+      "path": "knowledge/01_base_domains/12_source_restoration.json",
+      "sha256": "83dfff05507fa1569d8d22415ed211b7ffab434243d166906921687820378493",
+      "bytes": 2039
+    },
+    {
+      "path": "knowledge/01_base_domains/13_automation_dynamics.json",
+      "sha256": "c797a9588fdd0e62491309fb9f730ba4b1c5def0cb9b177cf117086a11475d4a",
+      "bytes": 1159
+    },
+    {
+      "path": "knowledge/01_base_domains/14_mixbus_aux_routing.json",
+      "sha256": "cebed6b596bec648cfda75424f616714be862837bd9ffb223f889c6126e99538",
+      "bytes": 1330
+    },
+    {
+      "path": "knowledge/01_base_domains/15_genre_master_targets.json",
+      "sha256": "cb94fcc22b85f5d98104c5edf69ef5d189fc333289a59723d5deb928b2c4f4cf",
+      "bytes": 1408
+    },
+    {
+      "path": "knowledge/01_base_domains/16_ai_audio_restoration.json",
+      "sha256": "1f04a22514219fb26efdfce35ba95bc1a874f4583a6539cc2ca8c27d68096f22",
+      "bytes": 2450
+    },
+    {
+      "path": "knowledge/01_base_domains/17_mastering_platforms.json",
+      "sha256": "ae5f241e062b73e7f0b3ab2e8239f62000a240fbfa93297fecd3a1465a1bdc88",
+      "bytes": 2134
+    },
+    {
+      "path": "knowledge/02_ms_signature/ai_audio_rescue.json",
+      "sha256": "d5fd5a171287217fd1597d5dfe1b47513acd5f48256e35889a163ef454c9a875",
+      "bytes": 479
+    },
+    {
+      "path": "knowledge/02_ms_signature/ear_fatigue_guardrails.json",
+      "sha256": "eaa68136ba9b50b8416a2bb76105f3a6c5cdb5ef82812dca808eb4f897695139",
+      "bytes": 368
+    },
+    {
+      "path": "knowledge/02_ms_signature/lufs_ab_policy.json",
+      "sha256": "bd19f9addc2b718180ac9eb30e2e830bd10bac26b9fe6f738ec3b4f36f68203a",
+      "bytes": 306
+    },
+    {
+      "path": "knowledge/02_ms_signature/ms_philosophy.json",
+      "sha256": "fcf90ce60764741613063bcde7ef26daada33b30eaaccba74bc064cc30265d5b",
+      "bytes": 943
+    },
+    {
+      "path": "knowledge/02_ms_signature/user_taste_memory.json",
+      "sha256": "02a229ea96bd37ceb9e299f73432d06a4e9a91292ffeda85ea598ae4900536ff",
+      "bytes": 530
+    },
+    {
+      "path": "knowledge/03_master_profiles/master_profiles_30.json",
+      "sha256": "b0f2b515509105aa07d58ef96528a3589f2ba5fd9bd368ac1865c8c0e7ab2c7e",
+      "bytes": 14710
+    },
+    {
+      "path": "knowledge/04_quick_actions/quick_actions_60.json",
+      "sha256": "077585508e7dd8b01fe714e7a6eb23d053fa428904ee821d290f39b459329c28",
+      "bytes": 22624
+    },
+    {
+      "path": "knowledge/knowledge-bundle.js",
+      "sha256": "a3b791f59a252e734e1bcaaab661fe068a337ec49413890f88a9434f09e46926",
+      "bytes": 53855
+    }
+  ]
+}
