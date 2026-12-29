@@ -3879,6 +3879,9 @@
       try{
         while(writing)await writing;
         if(!engine.tracks.length&&!revision&&!scoreEdits())return true;
+        // A/B listening temporarily plays the pre-edit settings. They must
+        // never replace the committed edit in the web recovery store.
+        if(ui.lessonPreview)return false;
         const snap=capture();
         if(!verify&&snap.body===saved)return true;
         writing=commit(snap).finally(()=>{writing=null});
@@ -3965,7 +3968,8 @@
         };
         const local=previous?await request(store.get(previous)):null;
         const incoming=new URLSearchParams(location.search).get('from')==='mastering';
-        const recent=local||(!incoming&&(await request(db.transaction('sessions').objectStore('sessions')
+        const freshLesson=new URLSearchParams(location.search).get('lesson')==='1';
+        const recent=local||(!incoming&&!freshLesson&&(await request(db.transaction('sessions').objectStore('sessions')
           .index('at').openCursor(null,'prev')))?.value);
         if((recent?.count||recent?.hasScore)&&recent.at>Date.now()-lifetime&&!engine.tracks.length&&!ui.importing){
           const resume=local&&!incoming||confirm(incoming

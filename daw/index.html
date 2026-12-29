@@ -1227,7 +1227,7 @@
   <script src="src/ai/ai-engine-v2.js?v=24w1"></script>
   <script src="src/ui/workspace-language.js?v=labels01"></script>
   <script src="src/ui/web-stage.js?v=23w2"></script>
-  <script src="src/ui/daw-app.js?v=exchange05"></script>
+  <script src="src/ui/daw-app.js?v=lesson08"></script>
   <script src="src/ui/daw-pro-modules.js?v=exchange05"></script>
   <script src="src/ui/daw-wave.js?v=integrity01"></script>
   <script src="src/ui/daw-micro-edit.js?v=labels01"></script>
@@ -1247,5 +1247,43 @@
   </script>
   <script src="src/ui/daw-license.js?v=23w2"></script>
   <script src="src/ui/daw-shortcuts.js?v=labels01"></script>
+  <script data-product="web">
+  if (!window.KRONIX_DESKTOP) {
+    const launch=document.createElement('button');
+    launch.id='btnStudioClass';
+    launch.type='button';
+    launch.className='btn';
+    launch.style.flex='none';
+    const strip=document.getElementById('guideStrip');
+    strip.prepend(launch);
+    const label=()=>{launch.textContent=document.body.dataset.lang==='en'?'Personal lessons':'개인별 레슨'};
+    new MutationObserver(label).observe(document.body,{attributes:true,attributeFilter:['data-lang']});
+    label();
+    let loaded=false,style;
+    launch.onclick=async()=>{
+      const api=window.MS_DAW_QA;
+      if(!api||api.ui.importing||window.MS_RECORDER?.isRecording())return;
+      if(loaded){document.dispatchEvent(new Event('studio-class-open'));return}
+      launch.disabled=true;
+      try{
+        if(!style)await new Promise((resolve,reject)=>{
+          const link=document.createElement('link');
+          link.rel='stylesheet';link.href='src/ui/studio-class.css?v=08';
+          link.onload=()=>{style=link;resolve()};
+          link.onerror=()=>{link.remove();reject(Error('Styles unavailable'))};
+          document.head.append(link);
+        });
+        await import('./src/ui/studio-class.js?v=08');
+        loaded=true;
+      }catch(err){
+        api.showToast(api.ui.lang==='en'?'Could not load lessons. Reload and try again.':'레슨을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');
+        console.error(err);
+      }finally{launch.disabled=false}
+    };
+    if(new URLSearchParams(location.search).get('lesson')==='1'){
+      window.addEventListener('load',()=>launch.click(),{once:true});
+    }
+  }
+  </script>
 </body>
 </html>
