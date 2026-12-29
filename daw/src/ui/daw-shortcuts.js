@@ -228,7 +228,7 @@
       t.arm = !t.arm; QA.renderTrackHeaders();
     } },
     { id: 'link_track', cat: '트랙 · 믹서', label: '선택 트랙 링크 토글', key: 'Mod+L', run: () => $('btnLinkSel')?.click() },
-    { id: 'freeze_track', cat: '트랙 · 믹서', label: '선택 트랙 프리즈 (오프라인 캐시 ❄)', key: 'F', run: () => $('btnTrackFreeze')?.click() },
+    { id: 'freeze_track', cat: '트랙 · 믹서', label: '선택 트랙 프리즈 (오프라인 캐시)', key: 'F', run: () => $('btnTrackFreeze')?.click() },
     { id: 'rename_track', cat: '트랙 · 믹서', label: '선택 트랙 이름 변경', key: 'F2', run: () => renameTrackPrompt() },
     { id: 'dup_track', cat: '트랙 · 믹서', label: '선택 트랙 복제', key: 'Mod+Shift+D', run: () => duplicateTrack() },
     { id: 'toggle_sat', cat: '트랙 · 믹서', label: '선택 트랙 SAT 새츄레이션 토글', key: 'Shift+S', run: () => {
@@ -508,7 +508,7 @@
       { label: t.solo ? '솔로 해제 (Solo OFF)' : '솔로 (Solo)', actionId: 'solo_track', onClick: () => { engine.toggleTrackSolo(t.id); QA.renderTrackHeaders(); QA.renderMixer(); } },
       { label: t.arm ? '녹음 대기 해제 (Arm OFF)' : '녹음 대기 (Arm)', actionId: 'arm_track', onClick: () => { t.arm = !t.arm; QA.renderTrackHeaders(); } },
       { label: engine.linkedTrackIds.has(t.id) ? '트랙 링크 해제' : '트랙 링크 묶기', actionId: 'link_track', onClick: () => { engine.toggleTrackLink(t.id); QA.renderTrackHeaders(); } },
-      { label: t.frozen ? '트랙 프리즈 해제' : '트랙 프리즈 (오프라인 캐시 ❄)', actionId: 'freeze_track', onClick: () => $('btnTrackFreeze')?.click() },
+      { label: t.frozen ? '트랙 프리즈 해제' : '트랙 프리즈 (오프라인 캐시)', actionId: 'freeze_track', onClick: () => $('btnTrackFreeze')?.click() },
       { sep: true },
       { label: t.satOn ? 'SAT 새츄레이션 끄기' : 'SAT 새츄레이션 켜기', actionId: 'toggle_sat', onClick: () => { t.satOn = !t.satOn; if (t.satOn && t.sat < 0.1) t.sat = 0.22; engine.restartPlayback(); QA.renderTrackHeaders(); QA.renderMixer(); } },
       { label: '8-Band EQ / 컴프레서 열기', actionId: 'open_eq', onClick: () => openBottomTab('plugins') },

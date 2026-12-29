@@ -1,4 +1,4 @@
-import { directorPrompt, displayPrompt } from './language.js?v=111';
+import { directorPrompt, displayPrompt } from './language.js?v=112';
 /**
  * MASTER STUDIO® RESTORATION LAB — Phase 4 Research UI Controller
  *
@@ -1274,7 +1274,7 @@ async function runQuickPreview() {
   const lifeMode = Boolean($('#chkLifeMode')?.checked ?? true);
   const focus = state.focus || 'studio_life';
   const modeLabel = stemMode ? `V1.0 3-스템${lifeMode ? '+실녹음생동감' : ''}(${focus})` : 'V1.0 HYBRID';
-  setStatus(`⚡ 5초 핵심 구간 고속 미리듣기 생성 중 (${tier === 'active' ? '강하게' : '표준'} · ${modeLabel})…`, 30);
+  setStatus(`5초 핵심 구간 고속 미리듣기 생성 중 (${tier === 'active' ? '강하게' : '표준'} · ${modeLabel})…`, 30);
   try {
     const res = await runWorkerJob(stemMode ? 'preview_stem' : 'preview_phase_a', {
       channels: state.origChannels,
@@ -1306,14 +1306,14 @@ async function runQuickPreview() {
     state.loop = { a: startSec, b: endSec, preview:true };
     state.offsetSec = startSec;
     state.srcKey = out.modified ? 'B' : 'A';
-    $('#loopInfo').textContent = `⚡ ${previewDuration}s · 미리듣기 반복 ${fmtTime(startSec)} – ${fmtTime(endSec)}`;
+    $('#loopInfo').textContent = `${previewDuration}s · 미리듣기 반복 ${fmtTime(startSec)} – ${fmtTime(endSec)}`;
     $('#playTime').textContent = `${fmtTime(startSec)} / ${fmtTime(durationSec())}`;
     const box = $('#gateSummary');
     if (box) {
       const stemInfo = out.stats?.processor?.startsWith('S01_STEM')
         ? ` · 보컬 ${out.stats.meanVocalMaskPct}% · WPE 잔향 -${out.stats.meanWpeSubDb ?? 0}dB · 거침 -${out.stats.peakVocalHarshCutDb}dB · 반주 포켓 -${out.stats.peakInstPocketDb}dB`
         : '';
-      box.textContent = `⚡ ${previewDuration}s · 미리듣기 준비 완료 (${out.timingMs.toFixed(0)} ms · ${modeLabel}${stemInfo}). [Space] 재생 후 A 원본 / B 복원본 / Δ 차이만 / 🎤 보컬만 / 🎸 반주만을 바로 비교하세요.`;
+      box.textContent = `${previewDuration}s · 미리듣기 준비 완료 (${out.timingMs.toFixed(0)} ms · ${modeLabel}${stemInfo}). [Space] 재생 후 A 원본 / B 복원본 / Δ 차이만 / 보컬만 / 반주만을 바로 비교하세요.`;
     }
     const gBadge = $('#gateBadge');
     if (gBadge) {
@@ -1321,7 +1321,7 @@ async function runQuickPreview() {
       gBadge.textContent = `PREVIEW · ${out.timingMs.toFixed(0)}ms`;
     }
     setStatus(
-      `⚡ ${previewDuration}s · 미리듣기 준비 완료 (${out.timingMs.toFixed(0)} ms · ${modeLabel}) · ${fmtTime(startSec)}–${fmtTime(endSec)} 반복 설정됨 · [Space]로 비교하세요!`,
+      `${previewDuration}s · 미리듣기 준비 완료 (${out.timingMs.toFixed(0)} ms · ${modeLabel}) · ${fmtTime(startSec)}–${fmtTime(endSec)} 반복 설정됨 · [Space]로 비교하세요!`,
       100
     );
     syncAbButtons();
@@ -1353,7 +1353,7 @@ async function runRestore() {
   const focus = state.focus || 'studio_life';
   setStatus(
     useUnified
-      ? `Web Worker에서 ${TIER_COPY[tier].title.replace(' 시작', '')}${webgpu4Stem && tier !== 'conservative' ? ' (⚡ WebGPU 4-스템 DAW v3)' : stemMode && tier !== 'conservative' ? ` (3-스템${lifeMode ? '+DAW L01~L04' : ''})` : ''} 실행 중…`
+      ? `Web Worker에서 ${TIER_COPY[tier].title.replace(' 시작', '')}${webgpu4Stem && tier !== 'conservative' ? ' (WebGPU 4-스템 DAW v3)' : stemMode && tier !== 'conservative' ? ` (3-스템${lifeMode ? '+DAW L01~L04' : ''})` : ''} 실행 중…`
       : `Web Worker에서 복원 오케스트레이터 실행 중 (${mode})…`,
     15
   );
@@ -1487,7 +1487,7 @@ function labShowThanksToast() {
     d.id = 'msLabThanksToast';
     d.setAttribute('role', 'status');
     d.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:99990;display:flex;align-items:center;gap:12px;max-width:min(460px,calc(100vw - 32px));padding:11px 14px;border-radius:8px;background:#09090b;border:1px solid rgba(232,184,86,.45);box-shadow:0 16px 40px rgba(0,0,0,.72);font:500 12.5px/1.45 "SUIT Variable",sans-serif;color:#dedad2';
-    d.innerHTML = '<span><b style="color:#fce19b">복원 파일 저장 완료</b> · 무료로 운영되는 스튜디오예요.</span><a href="../../#board-supporters" style="color:#f7d27e;font-weight:700;text-decoration:none;white-space:nowrap;padding:4px 9px;border-radius:4px;border:1px solid rgba(232,184,86,.4);background:rgba(232,184,86,.1)">★ 응원 · 명판</a><button type="button" aria-label="닫기" style="border:0;background:transparent;color:#8a909e;cursor:pointer;font-size:15px;padding:0 2px">×</button>';
+    d.innerHTML = '<span><b style="color:#fce19b">복원 파일 저장 완료</b> · 무료로 운영되는 스튜디오예요.</span><a href="../../#board-supporters" style="color:#f7d27e;font-weight:700;text-decoration:none;white-space:nowrap;padding:4px 9px;border-radius:4px;border:1px solid rgba(232,184,86,.4);background:rgba(232,184,86,.1)">응원 · 명판</a><button type="button" aria-label="닫기" style="border:0;background:transparent;color:#8a909e;cursor:pointer;font-size:15px;padding:0 2px">×</button>';
     d.querySelector('button').onclick = () => d.remove();
     document.body.appendChild(d);
     setTimeout(() => { if (d.isConnected) d.remove(); }, 11000);
@@ -1987,7 +1987,7 @@ $('#btnQuickGuide')?.addEventListener('click', () => {
   const opening = box.hasAttribute('hidden');
   box.toggleAttribute('hidden', !opening);
   $('#btnQuickGuide').setAttribute('aria-expanded', String(opening));
-  $('#btnQuickGuide').textContent = opening ? '✕ 사용법 닫기' : '? 30초 사용법';
+  $('#btnQuickGuide').textContent = opening ? '가이드 닫기' : '사용 가이드';
 });
 
 $$('#scopeTabs [role="tab"]').forEach(tab => tab.addEventListener('click', () => {
@@ -2061,13 +2061,13 @@ $('#btnPrep4Stem')?.addEventListener('click', async () => {
   const btn = $('#btnPrep4Stem');
   setBusy(true);
   if (btn) btn.disabled = true;
-  setStatus('⚡ WebGPU 4-스템 모델 1회 로컬 캐시 다운로드 준비 중…', 8);
+  setStatus('WebGPU 4-스템 모델 1회 로컬 캐시 다운로드 준비 중…', 8);
   try {
     const res = await runWorkerJob('webgpu_4stem_prepare', {});
     if (res.result?.ok) {
       try { localStorage.setItem('ms.lab.webgpu4', '1'); } catch (_) {}
       applyWebgpu4Status(res.status);
-      setStatus(`⚡ WebGPU 4-스템 AI 모델 캐시 완료 (${res.result.variant?.label || 'GPU'}) · 이제 바로 실행할 수 있어요!`, 100);
+      setStatus(`WebGPU 4-스템 AI 모델 캐시 완료 (${res.result.variant?.label || 'GPU'}) · 이제 바로 실행할 수 있어요!`, 100);
     } else {
       setStatus(`WebGPU 4-스템 준비 실패: ${res.result?.error || '알 수 없는 오류'}`, 0);
     }
@@ -2112,18 +2112,18 @@ window.RESTORATION_LAB = { state, runAnalyze, runRestore, runQuickPreview, runNe
       <div class="gp-ctx"><b>현재 화면: 음원 복원실 (RL-05 MK II · V1.0)</b>AI 음원의 쇳소리·인공 잔향·보컬 번짐을 원음 손상 없이 정리하는 곳이에요. 정리가 끝나면 버튼 한 번으로 마스터링까지 무손실로 이어집니다.</div>
       <div class="gp-steps">
         <div class="gp-st"><b>1. STEP 1에 파일 넣기</b>곡을 올리면 기기 안에서 문제를 자동 진단하고 추천을 띄워줘요.</div>
-        <div class="gp-st"><b>2. 고민 고르고 실행</b>모르면 ‘전체 균형 정리’ 그대로 두고 [AI 안전 복원 시작]만 누르세요.</div>
-        <div class="gp-st"><b>3. 비교 후 마스터링</b>A 원본·B 복원본을 비교한 뒤 [⚡ 퀵 마스터로] 누르면 바로 마무리돼요.</div>
+        <div class="gp-st"><b>2. 복원 설정 및 실행</b>복원 유형과 강도를 고른 뒤 복원 시작 버튼을 누르세요. 표준 강도에서는 [AI 안전 복원 시작]으로 표시돼요.</div>
+        <div class="gp-st"><b>3. 비교 후 마스터링</b>A 원본·B 복원본을 비교한 뒤 [퀵 마스터로] 누르면 바로 마무리돼요.</div>
       </div>
       <div class="gp-grid">
         <a class="gp-card is-q" href="../../#quick">
           <span>잡음은 괜찮고 음량만 키우고 싶다면</span>
-          <strong>⚡ 퀵 마스터로 이동</strong>
+          <strong>퀵 마스터로 이동</strong>
           <small>파일만 올리면 음량·선명도 자동 완성</small>
         </a>
         <a class="gp-card" href="../../#master">
           <span>EQ · 컴프레서 직접 세밀 조정</span>
-          <strong>🎛 프로 마스터링으로 이동</strong>
+          <strong>프로 마스터링으로 이동</strong>
           <small>진공관·EQ·리미터 풀 아웃보드 콘솔</small>
         </a>
       </div>

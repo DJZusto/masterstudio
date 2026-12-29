@@ -63,7 +63,8 @@
   const trailer=32;
   const checksum=async blob=>new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()));
 
-  async function encode(e,vi,dials){
+  // The check and writer share validation and channel deduplication.
+  function prepare(e,vi,dials){
     const arrays=[],ids=new Map();
     function index(a){
       valid(a instanceof Float32Array);
@@ -83,6 +84,30 @@
     const manifest=enc.encode(text),bytes=arrays.reduce((sum,a)=>sum+a.byteLength,0);
     valid(manifest.length<=maxJSON&&headerSize+manifest.length+bytes<=maxBytes);
     validate(parse(text),bytes);
+    return {manifest,arrays,size:headerSize+manifest.length+bytes+trailer};
+  }
+
+  // Read immutable PCM in place, yielding between blocks on longer projects.
+  // A preview never builds a file, requests a license or starts a download.
+  async function inspect(e,vi,dials,signal){
+    const {arrays,size}=prepare(e,vi,dials);
+    let last=performance.now();
+    for(const samples of arrays){
+      for(let pos=0;pos<samples.length;pos+=262144){
+        if(signal?.aborted)throw new DOMException('Cancelled','AbortError');
+        const end=Math.min(samples.length,pos+262144);
+        for(let i=pos;i<end;i++)valid(finite(samples[i]));
+        if(performance.now()-last>=8){
+          await new Promise(resolve=>setTimeout(resolve,0));
+          last=performance.now();
+        }
+      }
+    }
+    return {size};
+  }
+
+  async function encode(e,vi,dials){
+    const {manifest,arrays}=prepare(e,vi,dials);
     const header=new Uint8Array(headerSize);
     header.set(enc.encode(magic));new DataView(header.buffer).setUint32(8,manifest.length,true);
     const payload=new Blob([header,manifest,...arrays]);
@@ -122,6 +147,6 @@
     const ir=meta.irChannels?{L:load(meta.irChannels[0]),R:load(meta.irChannels[1]),sr:meta.rate}:null;
     return {params:JSON.stringify(meta.params),media,ir,loop:meta.loop,vi:meta.vi,dials:meta.webDials};
   }
-  window.MS_WEB_PROJECT={encode,decode};
+  window.MS_WEB_PROJECT={encode,decode,inspect};
 })();
 

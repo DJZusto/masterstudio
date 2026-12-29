@@ -622,7 +622,7 @@
       { key: 'backing', title: '반주', sub: '악기·리듬 그룹 밸런스', min: -6, max: 6, def: 0, unit: ' dB', magic: false },
       { key: 'bright', title: '밝기', sub: '에어감 개방 (4-8kHz 보호)', min: -4, max: 4, def: 0, unit: ' dB', magic: false },
       { key: 'space', title: '공간', sub: '스튜디오 룸 AUX 잔향', min: 0, max: 50, def: 16, unit: '%', magic: false },
-      { key: 'magic', title: '✦ 매직', sub: '마스 시그니처 종합 밸런스', min: 0, max: 100, def: 0, unit: '%', magic: true },
+      { key: 'magic', title: '매직', sub: '마스 시그니처 종합 밸런스', min: 0, max: 100, def: 0, unit: '%', magic: true },
     ];
     for (const sp of specs) {
       const slot = document.createElement('div');
@@ -729,7 +729,7 @@
       tNum.textContent = String(idx + 1).padStart(2, '0');
       const nm = document.createElement('span');
       nm.className = 'trk-name';
-      nm.title=t.name;nm.textContent=t.name;nm.insertAdjacentHTML('beforeend',`${t.inserts.length ? ` <small style="color:var(--accent-hi);">(${t.inserts.length})</small>` : ''}${t.frozen ? ' <span class="frozen-tag">❄</span>' : ''}`);
+      nm.title=t.name;nm.textContent=t.name;nm.insertAdjacentHTML('beforeend',`${t.inserts.length ? ` <small style="color:var(--accent-hi);">(${t.inserts.length})</small>` : ''}${t.frozen ? ' <span class="frozen-tag" title="Freeze">F</span>' : ''}`);
 
       const msr = document.createElement('div');
       msr.className = 'trk-btns';
@@ -1871,7 +1871,7 @@
       if (!m.stage_clashes.length) {
         sc.innerHTML = '<span style="color:var(--ok);">무대 내 동일 위치·동일 주파수 충돌 0건 (안전)</span>';
       } else {
-        sc.innerHTML = m.stage_clashes.map((c) => `<div style="color:var(--coral);">⚠ 붉은 파동 경고: <b>${c.trackA}</b> ↔ <b>${c.trackB}</b> (${c.band} 대역 겹침 — 좌/우 또는 앞/뒤로 분리 권장)</div>`).join('');
+        sc.innerHTML = m.stage_clashes.map((c) => `<div style="color:var(--coral);">붉은 파동 경고: <b>${c.trackA}</b> ↔ <b>${c.trackB}</b> (${c.band} 대역 겹침 — 좌/우 또는 앞/뒤로 분리 권장)</div>`).join('');
       }
     }
 
@@ -1981,7 +1981,7 @@
       const audit = await ai.runFullSongSafetyAudit({ includeTail: !!engine.includeBounceTail });
       renderFullSafetyStrip(audit);
       if (updateBounceBox && $('bouncePreviewMetrics')) {
-        const tag = audit.verdict === 'OVERLOAD' ? '⚠ 과부하 검출' : (audit.verdict === 'HEADROOM_WARN' ? '△ 헤드룸/위상 주의' : '✓ 전곡 출력 안전');
+        const tag = audit.verdict === 'OVERLOAD' ? '과부하 검출' : (audit.verdict === 'HEADROOM_WARN' ? '△ 헤드룸/위상 주의' : '✓ 전곡 출력 안전');
         $('bouncePreviewMetrics').textContent = `${tag} · ${audit.analyzedTracks}/${audit.activeTracks}트랙 · Peak ${audit.samplePeakDbfs.toFixed(2)} dBFS (${audit.samplePeakSec.toFixed(2)}s) · TP ${audit.truePeakDbtp.toFixed(2)} dBTP · Clip ${audit.clippingSamples}`;
       }
       showToast(ui.lang==='en'?audit.verdict+' · TP '+audit.truePeakDbtp.toFixed(2)+' dBTP · Clips '+audit.clippingSamples:audit.summaryKo);
@@ -2874,6 +2874,7 @@
     renderTrackHeaders();updateGuideStrip();
     if(ui.mode==='console')window.MS_KX_CONSOLE?.render();
     if (handoff) showHandoff();
+    if ($('bounceModal')?.classList.contains('open')) recovery?.projectSummary();
   }
 
   function revealChannel(){
@@ -3596,7 +3597,7 @@
       ui.simpleDials.magic = 55;
       applySimpleDialValue('magic', 55);
       renderSimpleDials(); renderInserts(); refreshAllDiagnostics();
-      showToast('✦ 5단계 자동 세팅 및 LUFS 매칭 완료!');
+      showToast('5단계 자동 세팅 및 LUFS 매칭 완료!');
     };
   }
 
@@ -3685,7 +3686,7 @@
     function codec(){
       if(!codecTask)codecTask=new Promise((resolve,reject)=>{
         const script=document.createElement('script');
-        script.src='src/ui/project-file.js?v=1.1';
+        script.src='src/ui/project-file.js?v=1.2';
         script.onload=()=>resolve(window.MS_WEB_PROJECT);
         script.onerror=()=>{codecTask=null;reject(Error('Project module'))};
         document.head.append(script);
@@ -3748,8 +3749,50 @@
           tr('저장하지 못했어요. 프로젝트 길이와 이름, 저장 공간을 확인해 주세요.','Could not save the project. Check names, duration and storage.'));
       }finally{document.body.inert=wasInert;projectBusy=false}
     }
+    // The project check is optional. Closing the dialog cancels an active scan.
+    const summary=$('projectSummary'),status=$('projectStatus'),check=$('projectCheck');
+    let scan;
+    function projectSummary(){
+      scan?.abort();
+      scan=null;
+      const count=engine.tracks.length;
+      const clips=engine.tracks.reduce((n,t)=>n+t.clips.length,0);
+      const time=formatTime(Math.floor(engine.duration)).split('.')[0];
+      summary.textContent=count?tr(count+'트랙 · '+clips+'클립 · ',count+(count===1?' track':' tracks')+' · '+clips+(clips===1?' clip':' clips')+' · ')+time:
+        tr('PRO 프로젝트 열기','Open a PRO project');
+      status.textContent=count?tr('원본 음원과 편집 설정을 함께 저장해요.','Keep source audio and edits together.'):
+        tr('파일을 열거나 트랙을 추가해 주세요.','Open a file or add a track.');
+      check.disabled=!count;
+      check.textContent=tr('저장 전 점검','Check project');
+    }
+    const dialog=$('bounceModal');
+    new MutationObserver(()=>{
+      if(dialog.classList.contains('open'))projectSummary();
+      else scan?.abort();
+    }).observe(dialog,{attributes:true,attributeFilter:['class']});
+    check.onclick=async()=>{
+      if(check.disabled||projectBusy||ui.importing||engine.recording||bouncing)return;
+      check.disabled=true;
+      const task=scan=new AbortController();
+      status.textContent=tr('파일 구조와 음원을 확인하고 있어요.','Checking project data and audio…');
+      try{
+        const adapter=await codec();
+        if(task.signal.aborted)return;
+        const vi=projectVI();
+        const {size}=await adapter.inspect(engine,vi,ui.simpleDials,task.signal);
+        if(task.signal.aborted)return;
+        const amount=size<1000000?Math.ceil(size/1000)+' KB':(size/1000000).toFixed(1)+' MB';
+        status.textContent=tr('파일 점검 완료 · 약 ','Check complete · ~')+amount+
+          (webInstrument(vi)?'':tr(' · 이 악기의 설정은 PRO에서 이어서 편집해요.',' · Edit this instrument in PRO.'));
+      }catch{
+        if(!task.signal.aborted)status.textContent=tr('점검을 마치지 못했어요. 음원과 편집 설정을 확인해 주세요.','Check incomplete. Review the source audio and edits.');
+      }finally{
+        if(scan===task)check.disabled=false;
+      }
+    };
+
     const picker=$('projectInput');
-    $('projectOpen').onclick=()=>picker.click();
+    $('projectOpen').onclick=()=>{if(scan)projectSummary();picker.click()};
     picker.onchange=()=>{const file=picker.files[0];picker.value='';if(file)void project(file)};
     $('projectSave').onclick=()=>void project();
     function capture(){
@@ -3935,7 +3978,7 @@
         setInterval(()=>{if(!document.hidden&&!engine.playing&&!ui.importing&&!warned)void save()},2500);
       }
     }
-    return {boot,save,project};
+    return {boot,save,project,projectSummary};
   }
 
   // P0-3: Receive 1-Click Audio Handoff from MASTER STUDIO Mastering Room (IndexedDB)

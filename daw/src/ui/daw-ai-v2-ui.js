@@ -137,7 +137,7 @@
         const res = aiV2.applySectionAutomation(null, 1.2, -0.25);
         if (!res) return '기존 편집을 유지했어요. 추가로 보정할 구간이 없어요.';
         QA.refreshAllDiagnostics();
-        QA.showToast(`✦ ${res.trackName} 코러스 +1.2 dB 다점 오토메이션 적용 (${res.points}노드)`);
+        QA.showToast(`${res.trackName} 코러스 +1.2 dB 다점 오토메이션 적용 (${res.points}노드)`);
         return `${res.trackName} · +1.2 dB (${res.points}노드 적용)`;
       });
     };
@@ -207,7 +207,7 @@
           QA.showToast('전곡 출력/타격감 저하가 감지되어 원본으로 자동 복구했어요.');
         } else {
           aiProgress.finish(`AI 정밀 수렴 · 검증 완료 (${trace.elapsedSec}초)`, `LUFS ${fin.lufs} · TP ${fin.tp} dBTP · Punch ${fin.punch ?? 0} dB · Clip ${fin.clip}`, false);
-          QA.showToast(`✦ AI 정밀 수렴 완료 (${trace.elapsedSec}초) · LUFS ${fin.lufs} · TP ${fin.tp} dBTP · Clip ${fin.clip}`);
+          QA.showToast(`AI 정밀 수렴 완료 (${trace.elapsedSec}초) · LUFS ${fin.lufs} · TP ${fin.tp} dBTP · Clip ${fin.clip}`);
         }
       } catch (err) {
         aiProgress.finish('자율 3단계 실행 오류', err && err.message ? err.message : '알 수 없는 오류', true);

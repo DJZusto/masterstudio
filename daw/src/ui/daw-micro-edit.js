@@ -143,7 +143,7 @@
         const el=$(key); if(document.activeElement!==el && Number(el.value)!==val)el.value=val;
       }
     }
-    if ($('microTrackTitle')) $('microTrackTitle').textContent = t.name + (t.frozen ? ' [❄]' : '');
+    if ($('microTrackTitle')) $('microTrackTitle').textContent = t.name + (t.frozen ? ' [F]' : '');
     if ($('microClipCount')) $('microClipCount').textContent = `${t.clips.length} 클립 · XF ${xfs.length}`;
     if ($('miCursorMs')) $('miCursorMs').textContent = (pos * 1000).toFixed(1) + ' ms';
     if (c) {
@@ -1186,7 +1186,7 @@
     if (!ok) return QA.showToast(en ? 'Move the playhead inside the clip.' : '클립 안쪽으로 플레이헤드를 이동해 주세요.');
     const { time, snapped } = engine.lastSplit;
     const label = en ? 'Clip split' : '클립을 분할했어요';
-    QA.showToast(`✂ ${label} (${(time * 1000).toFixed(1)}ms · 5ms ${en ? 'fade' : '페이드'}${snapped ? ' · ZC' : ''})`);
+    QA.showToast(`${label} (${(time * 1000).toFixed(1)}ms · 5ms ${en ? 'fade' : '페이드'}${snapped ? ' · ZC' : ''})`);
   }
   if ($('btnSplitClip')) $('btnSplitClip').onclick = () => reportSplit(engine.splitSelectedAtPlayhead(me.zeroCross));
 
@@ -1196,7 +1196,7 @@
     if (engine.silenceRangeOnTrack(me.selRange.trackId, me.selRange.start, me.selRange.end)) {
       QA.buildWaveCache();
       QA.refreshAllDiagnostics();
-      QA.showToast(`🔇 선택 구간 (${((me.selRange.end - me.selRange.start) * 1000).toFixed(0)}ms) 5ms 부드러운 무음 처리 완료!`);
+      QA.showToast(`선택 구간 (${((me.selRange.end - me.selRange.start) * 1000).toFixed(0)}ms) 5ms 부드러운 무음 처리 완료!`);
     }
   };
   if ($('btnRangeSilence')) $('btnRangeSilence').onclick = doRangeSilence;
@@ -1255,7 +1255,7 @@
   if ($('btnMicroNormalize')) $('btnMicroNormalize').onclick = () => {
     const db = engine.normalizeSelectedClip(-1.0);
     QA.refreshAllDiagnostics();
-    QA.showToast(`📈 클립 피크 노멀라이즈 완료 (${db >= 0 ? '+' : ''}${db} dB → -1.0 dBFS)`);
+    QA.showToast(`클립 피크 노멀라이즈 완료 (${db >= 0 ? '+' : ''}${db} dB → -1.0 dBFS)`);
   };
   if ($('btnMicroPhase')) $('btnMicroPhase').onclick = () => {
     const t = engine.getTrack(engine.selectedTrackId);

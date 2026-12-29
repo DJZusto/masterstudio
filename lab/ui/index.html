@@ -33,9 +33,9 @@
   <button type="button" class="ms-top-link" id="labLang">EN</button>
   <div class="ms-top-meta">
     <span class="ms-top-pill"><i></i>LOCAL ENGINE · 0 MB UPLOAD</span>
-    <a class="ms-top-link" href="../../#board-supporters" style="color:#f6cf7c;border-color:rgba(232,184,86,.42);background:rgba(232,184,86,.09)" title="MASTER STUDIO 후원자 명판 및 응원하기">★ 후원</a>
+    <a class="ms-top-link" href="../../#board-supporters" style="color:#f6cf7c;border-color:rgba(232,184,86,.42);background:rgba(232,184,86,.09)" title="MASTER STUDIO 후원자 명판 및 응원하기">후원</a>
     <a class="ms-top-link" href="../../#board-community" title="공개 게시판 · 작업 팁 · 소식">커뮤니티</a>
-    <button type="button" class="ms-top-link ms-guide-btn" id="btnLabGuidePop" title="초보자 길잡이 팝업 열기">🧭 길잡이</button>
+    <button type="button" class="ms-top-link ms-guide-btn" id="btnLabGuidePop" title="초보자 길잡이 팝업 열기">길잡이</button>
     <a class="ms-top-link" href="../../#quick">스튜디오로</a>
   </div>
 </header>
@@ -45,7 +45,7 @@
   <h1>음원 복원</h1>
   <span class="ms-ph-m">RL-05 MK II · RESTORATION LAB</span>
   <span class="ms-ph-ver">V1.0 HYBRID · ISOLATED PRECISION ENGINE</span>
-  <p>음원을 넣으면 이상 구간을 자동으로 찾아요. 문제 구간을 직접 들어본 뒤 원클릭 안전 복원으로 정리하세요.</p>
+  <p>음원을 넣으면 이상 구간을 자동으로 찾아요. 해당 구간을 듣고 복원 유형과 강도를 선택하세요.</p>
 </div>
 
 <div class="lab-app">
@@ -74,11 +74,11 @@
       <div class="rl-steps" aria-label="복원 진행 단계">
         <button type="button" class="rl-step is-active" id="step1Badge"><i>1</i>음원 넣기</button>
         <span class="rl-step-arrow" aria-hidden="true">→</span>
-        <button type="button" class="rl-step" id="step2Badge"><i>2</i>고민 고르고 자동 복원</button>
+        <button type="button" class="rl-step" id="step2Badge"><i>2</i>유형·강도 선택 후 복원</button>
         <span class="rl-step-arrow" aria-hidden="true">→</span>
         <button type="button" class="rl-step" id="step3Badge"><i>3</i>원본 비교 · WAV/FLAC 저장</button>
         <span class="rl-steps-sp"></span>
-        <button type="button" class="lab-btn ghost sm" id="btnQuickGuide" aria-expanded="false">? 30초 사용법</button>
+        <button type="button" class="lab-btn ghost sm" id="btnQuickGuide" aria-controls="quickGuideBox" aria-expanded="false">사용 가이드</button>
       </div>
 
       <!-- Compact 30-Second Guide Drawer (Collapsed by default, toggleable) -->
@@ -89,11 +89,11 @@
         </div>
         <div class="rl-guide-item">
           <b>2</b>
-          <p><strong>듣고 복원하기:</strong> 오른쪽 <strong>▶ 구간 반복 듣기</strong>로 문제를 확인한 뒤, <strong>자동 안전 복원</strong> 또는 <strong>문제 구간만 국소 복원</strong>을 누르세요.</p>
+          <p><strong>복원 설정 및 실행:</strong> 복원 유형과 강도를 고른 뒤 복원 시작 버튼을 누르세요. 표준 강도에서는 [AI 안전 복원 시작]으로 표시돼요.</p>
         </div>
         <div class="rl-guide-item">
           <b>3</b>
-          <p><strong>비교 후 저장:</strong> <strong>A 원본</strong>과 <strong>B 복원본</strong>을 같은 음량으로 비교해 보고 마음에 들면 WAV로 저장해요.</p>
+          <p><strong>비교 후 저장:</strong> <strong>A 원본</strong>과 <strong>B 복원본</strong>을 같은 음량으로 비교한 뒤 WAV 또는 FLAC으로 저장해요.</p>
         </div>
       </div>
 
@@ -162,15 +162,15 @@
           </div>
 
           <div class="rl-simple-lbl">
-            <span>어떻게 살려드릴까요?</span>
-            <small>모르면 ‘실녹음·생동감’ 그대로</small>
+            <span>복원 유형 선택</span>
+            <small>기본값 · 생동감 복원</small>
           </div>
 
           <div class="rl-focus-grid rl-focus-easy" role="group" aria-label="복원 목적 선택" id="focusSeg">
-            <button type="button" data-focus="studio_life" aria-pressed="true"><b>🎙️ DAW 믹싱 · 생동감 복원</b><small>AI 치찰·샤함 제거 + 보컬·악기 실녹음 생동감</small></button>
-            <button type="button" data-focus="vocal_clean" aria-pressed="false"><b>🎤 보컬 치찰 제거·선명하게</b><small>거친 치찰음·샤함 억제 + 또렷한 스튜디오 보컬</small></button>
-            <button type="button" data-focus="dereverb" aria-pressed="false"><b>🌫️ 플라스틱 잔향 걷어내기</b><small>인공 울림·안개 걷어내고 선명한 무대로</small></button>
-            <button type="button" data-focus="punch_clear" aria-pressed="false"><b>🥁 드럼·악기 타격감 살리기</b><small>뭉개진 킥·스네어·피킹을 미디처럼 쫀득하게</small></button>
+            <button type="button" data-focus="studio_life" aria-pressed="true"><b>DAW 믹싱 · 생동감 복원</b><small>AI 치찰·샤함 제거 + 보컬·악기 실녹음 생동감</small></button>
+            <button type="button" data-focus="vocal_clean" aria-pressed="false"><b>보컬 치찰 제거·선명하게</b><small>거친 치찰음·샤함 억제 + 또렷한 스튜디오 보컬</small></button>
+            <button type="button" data-focus="dereverb" aria-pressed="false"><b>플라스틱 잔향 걷어내기</b><small>인공 울림·안개 걷어내고 선명한 무대로</small></button>
+            <button type="button" data-focus="punch_clear" aria-pressed="false"><b>드럼·악기 타격감 살리기</b><small>뭉개진 킥·스네어·피킹을 미디처럼 쫀득하게</small></button>
           </div>
           <div class="rl-rec-box" id="autoRecBox" hidden>
             <span class="rl-rec-txt" id="autoRecTxt"></span>
@@ -187,7 +187,7 @@
             <label class="rl-wgpu-top" for="chkWebgpu4Stem">
               <input type="checkbox" id="chkWebgpu4Stem" disabled>
               <span class="rl-stem-txt">
-                <b>⚡ WebGPU 4-스템 AI 분리 + DAW 믹싱</b>
+                <b>WebGPU 4-스템 AI 분리 + DAW 믹싱</b>
                 <small id="webgpu4Desc">보컬·드럼·베이스·악기 4트랙 독립 복원 (로컬 PC GPU 전용)</small>
               </span>
               <span class="rl-cta-badge rl-wgpu-badge" id="webgpu4Badge">GPU 확인 중</span>
@@ -199,7 +199,7 @@
           </div>
 
           <div class="rl-simple-lbl" style="margin-top:2px">
-            <span>체감 강도 선택</span>
+            <span>복원 강도</span>
             <small>확실한 차이는 ‘표준’ 또는 ‘강하게’</small>
           </div>
           <div class="rl-tier-seg" role="group" aria-label="복원 강도 선택" id="tierSeg">
@@ -215,14 +215,14 @@
               <span class="cta-sub" id="restoreCtaSub">AI 치찰·샤함 제거 후 보컬·악기를 실제 DAW 믹스처럼 살려요</span>
             </button>
             <button type="button" class="lab-btn ghost rl-cta-btn" id="btnQuickPreview" disabled style="min-height:44px;padding:8px 12px">
-              <span class="cta-title">⚡ 후렴 5초만 먼저 들어보기 <span class="rl-cta-badge">즉시 비교</span></span>
+              <span class="cta-title">후렴 5초만 먼저 들어보기 <span class="rl-cta-badge">즉시 비교</span></span>
               <span class="cta-sub">전곡 대기 없이 핵심 5초만 즉시 복원해 A/B로 먼저 확인해요</span>
             </button>
           </div>
 
           <button type="button" class="lab-btn ghost" id="jumpMonitor" hidden>비교 모니터로 이동 ↓</button>
           <div class="rl-safe-banner">
-            <b>🛡️ 원음 자동 보호 켜짐:</b> 처리 후 소리가 부자연스러워지면 자동으로 원래 소리를 지켜요.
+            <b>원음 자동 보호 켜짐:</b> 처리 후 소리가 부자연스러워지면 자동으로 원래 소리를 지켜요.
           </div>
 
           <!-- Collapsed by default: Hybrid 3-Stem Engine Toggle (Default ON), Precision-Only Repair -->
@@ -310,14 +310,14 @@
             <button type="button" class="lab-btn pri" id="btnExportWav" disabled>복원 저장</button>
           </div>
           <div class="rl-export-sub" style="margin-top:6px">
-            <button type="button" class="lab-btn ghost sm" id="btnExportVocWav" disabled>🎤 보컬 스템 WAV</button>
-            <button type="button" class="lab-btn ghost sm" id="btnExportInstWav" disabled>🎸 반주 스템 WAV</button>
+            <button type="button" class="lab-btn ghost sm" id="btnExportVocWav" disabled>보컬 스템 WAV</button>
+            <button type="button" class="lab-btn ghost sm" id="btnExportInstWav" disabled>반주 스템 WAV</button>
           </div>
           <div class="rl-handoff-box">
             <span class="rl-handoff-lbl">복원 완료 음원 → 바로 마스터링 (24-bit 무손실 전송)</span>
             <div class="rl-handoff-row">
-              <button type="button" class="lab-btn teal sm" id="btnSendQuick" disabled>⚡ 퀵 마스터로</button>
-              <button type="button" class="lab-btn sm" id="btnSendPro" disabled>🎛 프로 마스터링으로</button>
+              <button type="button" class="lab-btn teal sm" id="btnSendQuick" disabled>퀵 마스터로</button>
+              <button type="button" class="lab-btn sm" id="btnSendPro" disabled>프로 마스터링으로</button>
             </div>
           </div>
           <div class="rl-export-sub">
@@ -346,11 +346,11 @@
               <button type="button" data-src="A" aria-pressed="true" disabled>A 원본</button>
               <button type="button" data-src="B" aria-pressed="false" disabled>B 복원본</button>
               <button type="button" data-src="DIFF" aria-pressed="false" disabled>Δ 차이만</button>
-              <button type="button" data-src="VOC" aria-pressed="false" disabled>🎤 보컬만</button>
-              <button type="button" data-src="DRUMS" aria-pressed="false" disabled hidden>🥁 드럼만</button>
-              <button type="button" data-src="BASS" aria-pressed="false" disabled hidden>🎸 베이스만</button>
-              <button type="button" data-src="OTHER" aria-pressed="false" disabled hidden>🎹 악기만</button>
-              <button type="button" data-src="INST" aria-pressed="false" disabled>🎸 반주만</button>
+              <button type="button" data-src="VOC" aria-pressed="false" disabled>보컬만</button>
+              <button type="button" data-src="DRUMS" aria-pressed="false" disabled hidden>드럼만</button>
+              <button type="button" data-src="BASS" aria-pressed="false" disabled hidden>베이스만</button>
+              <button type="button" data-src="OTHER" aria-pressed="false" disabled hidden>악기만</button>
+              <button type="button" data-src="INST" aria-pressed="false" disabled>반주만</button>
               <button type="button" data-src="C" aria-pressed="false" disabled>C 마스터</button>
               <button type="button" data-src="D" aria-pressed="false" disabled>D 복원+마스터</button>
             </div>
@@ -521,6 +521,6 @@
     </footer>
   </div>
 </div>
-<script type="module" src="./lab.js?v=116-05"></script>
+<script type="module" src="./lab.js?v=116-06"></script>
 </body>
 </html>

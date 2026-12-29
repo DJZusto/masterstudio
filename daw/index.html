@@ -971,6 +971,10 @@
 <div id="projectTransfer" class="studio-card" style="display:flex;flex-direction:row;gap:8px;align-items:center;flex-wrap:wrap">
   <div style="margin-right:auto"><strong style="color:var(--accent-hi);font-size:12px">MASTER STUDIO PRO</strong><div data-i18n="project_copy" style="font-size:11px;margin-top:3px;color:var(--tx-2)">편집 가능한 프로젝트 · .kronix</div></div>
   <div style="display:flex;gap:6px"><button type="button" class="btn" style="height:36px;padding:0 12px" data-i18n="project_open" id="projectOpen">열기</button><button type="button" class="btn" style="height:36px;padding:0 12px" data-i18n="project_save" id="projectSave">저장 · PRO</button></div>
+<div id="projectDetails" style="flex-basis:100%;border-top:1px solid var(--line);padding-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+ <div style="flex:1 1 168px;font-size:12px;line-height:1.6;overflow-wrap:anywhere"><strong id="projectSummary"></strong><div id="projectStatus" role="status" style="color:var(--tx-2)"></div></div>
+ <button class="btn" type="button" id="projectCheck" style="height:36px;padding:0 10px">저장 전 점검</button>
+</div>
 </div>
 <input id="projectInput" type="file" accept=".kronix" hidden>
         </template>
@@ -1208,14 +1212,14 @@
   <script src="knowledge/knowledge-bundle.js?v=23"></script>
   <script src="src/ai/inference-engine.js?v=24w1"></script>
   <script src="src/ai/ai-engine-v2.js?v=24w1"></script>
-  <script src="src/ui/workspace-language.js?v=23w2"></script>
+  <script src="src/ui/workspace-language.js?v=labels01"></script>
   <script src="src/ui/web-stage.js?v=23w2"></script>
-  <script src="src/ui/daw-app.js?v=exchange01"></script>
-  <script src="src/ui/daw-pro-modules.js?v=23w2"></script>
+  <script src="src/ui/daw-app.js?v=exchange02"></script>
+  <script src="src/ui/daw-pro-modules.js?v=labels01"></script>
   <script src="src/ui/daw-wave.js?v=integrity01"></script>
-  <script src="src/ui/daw-micro-edit.js?v=light02"></script>
+  <script src="src/ui/daw-micro-edit.js?v=labels01"></script>
   <script data-product="web" src="src/ui/daw-pcm.js?v=wave09"></script>
-  <script src="src/ui/daw-ai-v2-ui.js?v=24w1"></script>
+  <script src="src/ui/daw-ai-v2-ui.js?v=labels01"></script>
   <script src="src/ui/daw-mars-pet.js?v=23"></script>
   <script src="src/audio/input-recorder.js?v=23"></script>
   <script>
@@ -1229,6 +1233,6 @@
     }
   </script>
   <script src="src/ui/daw-license.js?v=23w2"></script>
-  <script src="src/ui/daw-shortcuts.js?v=parity02"></script>
+  <script src="src/ui/daw-shortcuts.js?v=labels01"></script>
 </body>
 </html>

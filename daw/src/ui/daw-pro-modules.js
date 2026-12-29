@@ -5,7 +5,7 @@
  *   2. Interactive Draggable 8-Band Parametric EQ + VCA/FET/Opto/Tube Comp + 4x SAT Rack
  *   3. True 3D Orbit Camera Panning Stage (Drag background/listener to orbit Yaw/Pitch without changing sound)
  *   4. Right-Click Track Context Menu + Animated 3-Step Watch Mode («체인 AI 조율 — 보면서»)
- *   5. «✦ 믹스 다 해줘» Full Auto-Mix w/ Elapsed Time & 1-Click Pre-Mix Restore
+ *   5. «믹스 다 해줘» Full Auto-Mix w/ Elapsed Time & 1-Click Pre-Mix Restore
  *   6. 5 Color Themes, Interactive Lyrics Ribbon (Click Play / DblClick Edit), Clip Gain Drag, Snap Grid, Bounce Modal (Cmd+B)
  */
 (function () {
@@ -166,7 +166,7 @@
   }
 
   // =========================================================================
-  // 4. «✦ 믹스 다 해줘» FULL AUTO-MIX + 1-CLICK REVERT
+  // 4. «믹스 다 해줘» FULL AUTO-MIX + 1-CLICK REVERT
   // =========================================================================
   if ($('btnFullAutoMix')) {
     $('btnFullAutoMix').onclick = () => {
@@ -219,7 +219,7 @@
     function execStep() {
       if (idx >= plan.length) {
         clearInterval(pro.watchTimer);
-        if (txt) txt.textContent = '✦ 보면서 AI 체인 조율 완료 — 모든 단계가 되돌릴 수 있는 인서트로 기록되었습니다.';
+        if (txt) txt.textContent = '보면서 AI 체인 조율 완료 — 모든 단계가 되돌릴 수 있는 인서트로 기록되었습니다.';
         return;
       }
       const st = plan[idx++];
