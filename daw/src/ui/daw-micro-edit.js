@@ -128,12 +128,11 @@
     if ($('btnMiIsolate')) $('btnMiIsolate').disabled = !hasRng;
   }
 
-  function updateMicroInspector() {
+  function updateMicroInspector(pos=wave.cursor()) {
     const t = engine.getTrack(engine.selectedTrackId);
     if (!t) return;
     const c = t.clips[0];
     const xfs = engine.getTrackCrossfades(t);
-    const pos=engine.getCurrentTime();
     const en=document.body.dataset.lang==='en';
     const focus=t.clips.find(v=>v.start<=pos&&pos<v.start+v.duration)||c;
     $('microScopeInfo').textContent=t.name+'  ·  '+pos.toFixed(3)+' s';
@@ -146,7 +145,7 @@
     }
     if ($('microTrackTitle')) $('microTrackTitle').textContent = t.name + (t.frozen ? ' [❄]' : '');
     if ($('microClipCount')) $('microClipCount').textContent = `${t.clips.length} 클립 · XF ${xfs.length}`;
-    if ($('miCursorMs')) $('miCursorMs').textContent = (engine.getCurrentTime() * 1000).toFixed(1) + ' ms';
+    if ($('miCursorMs')) $('miCursorMs').textContent = (pos * 1000).toFixed(1) + ' ms';
     if (c) {
       const g = c.gainDb || 0;
       if ($('miClipGain')) $('miClipGain').textContent = (g >= 0 ? '+' : '') + g.toFixed(1) + ' dB';
@@ -175,352 +174,9 @@
   }
 
 
-  // Display-only approximate band energy, memoized by PCM channel and sample rate.
-  const colors = new WeakMap();
-  function bands(buf,sr) {
-    let cache=colors.get(buf);
-    if(cache?.sr===sr)return cache;
-    const a=1-Math.exp(-2*Math.PI*250/sr), b=1-Math.exp(-2*Math.PI*4000/sr);
-    const bins=new Uint8Array(Math.ceil(buf.length/512));
-    cache={sr,at(i){
-      const k=Math.floor(i/512);
-      if(bins[k])return bins[k];
-      let low=0,wide=0,L=0,M=0,H=0;
-      const start=k*512,end=Math.min(buf.length,start+512);
-      for(let j=Math.max(0,start-128);j<end;j++){
-        const x=buf[j];low+=a*(x-low);wide+=b*(x-wide);
-        if(j>=start){L+=low*low;M+=(wide-low)**2;H+=(x-wide)**2}
-      }
-      return bins[k]=L>M&&L>H?1:H>M?3:2;
-    }};
-    colors.set(buf,cache);return cache;
-  }
-  function drawClipWaveform(ctx, t, c, cx, cy, cw, ch, viewStartSec, pxPerSec, splitStereo) {
-    const webWave = !window.KRONIX_DESKTOP;
-    const sr = engine.sampleRate;
-    const srcL = t.buffers[0], srcR = t.buffers[1] || srcL;
-    const mip = ui.waveMipmaps ? ui.waveMipmaps.get(t.id) : null;
-    const scaleX = (typeof ctx.getTransform === 'function' ? ctx.getTransform().a : 1) || 1;
-    const dpr = scaleX;
-    const viewW = ctx.canvas.width / dpr;
-    const visX0 = Math.max(0, Math.floor(cx));
-    const visX1 = Math.min(Math.ceil(viewW), Math.ceil(cx + cw));
-    if (visX1 <= visX0 || ch < 6) return;
-
-    const hasPts = Array.isArray(c.gainPoints) && c.gainPoints.length > 0;
-    const baseLin = window.MS_AUDIO.dbToLin(c.gainDb || 0);
-    const ampScale = me.waveAmp;
-
-    // Robust visual calibration: 98.5th-percentile reference so quiet stems shine cleanly without hiding transients
-    const peakRef = mip ? Math.max(mip.p99Peak || 0, mip.maxAbs * 0.54) : 0.7;
-    const visScale = peakRef > 0.008 ? Math.max(1.04, Math.min(3.8, 0.90 / peakRef)) : 1.0;
-    const shapeAmp = (v) => {
-      const a = Math.min(1, Math.abs(v));
-      return (v < 0 ? -1 : 1) * (a > 0.0005 ? Math.pow(a, 0.80) : 0);
-    };
-
-    // Auto Dual-Lane Stereo L/R when audio is genuine stereo & lane has comfortable height
-    const isGenuineStereo = mip ? !!mip.isStereo : (srcL !== srcR);
-    const useDualStereo = splitStereo || (me.waveView !== 'mono' && isGenuineStereo && ch >= 38);
-    const isSpectral = !splitStereo && me.waveView === 'spectral';
-
-    const colStep = 1 / dpr; // Exact 1 physical Retina pixel column (0.5 CSS px on 2x display!)
-    const samplesPerCol = (sr / pxPerSec) * colStep;
-    const lanes = useDualStereo
-      ? [
-          { chIdx: 0, label: 'L', buf: srcL, pyr: mip ? mip.L : null, y0: cy, h: ch * 0.5 },
-          { chIdx: 1, label: 'R', buf: srcR, pyr: mip ? mip.R : null, y0: cy + ch * 0.5, h: ch * 0.5 },
-        ]
-      : [
-          { chIdx: -1, label: '', buf: srcL, bufR: srcR, pyr: mip ? mip.L : null, pyrR: mip ? mip.R : null, y0: cy, h: ch },
-        ];
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(cx, cy, cw, ch);
-    ctx.clip();
-    ctx.globalAlpha = t.mute ? 0.24 : 1;
-
-    // Subtle Stereo L / R Divider Hairline
-    if (useDualStereo) {
-      const divY = Math.round((cy + ch * 0.5) * dpr) / dpr;
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.30)';
-      ctx.fillRect(visX0, divY, visX1 - visX0, colStep);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
-      ctx.fillRect(visX0, divY + colStep, visX1 - visX0, colStep);
-    }
-
-    for (let li = 0; li < lanes.length; li++) {
-      const lane = lanes[li];
-      const midY = lane.y0 + lane.h * 0.5;
-      const halfH = Math.max(3, lane.h * 0.455);
-
-      // Subtle Studio Reference Guides: -6 dB hairlines (tall lanes) + crisp 0 axis
-      if (lane.h >= 34) {
-        const g6 = halfH * 0.56;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.055)';
-        ctx.fillRect(visX0, midY - g6, visX1 - visX0, colStep);
-        ctx.fillRect(visX0, midY + g6, visX1 - visX0, colStep);
-      }
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-      ctx.fillRect(visX0, Math.round(midY * dpr) / dpr, visX1 - visX0, colStep);
-
-      if (useDualStereo && cw > 64 && !splitStereo) {
-        ctx.fillStyle = lane.chIdx === 0 ? 'rgba(226, 232, 240, 0.50)' : 'rgba(147, 197, 253, 0.50)';
-        ctx.font = '700 8px "SF Mono", ui-monospace, monospace';
-        ctx.fillText(lane.label, Math.max(cx + 4, visX0 + 3), lane.y0 + 9);
-      }
-
-      // TIER 2: SMOOTH ANTIALIASED OSCILLOSCOPE + ZERO-CROSSING TICKS + PCM SAMPLE DOTS (Micro-Zoom!)
-      if (!isSpectral && samplesPerCol < 3.2) {
-        const buf = lane.buf;
-        const bufR = lane.bufR || buf;
-        const combineMono = lane.chIdx === -1 && buf !== bufR;
-        const t0 = Math.max(c.start, viewStartSec);
-        const t1 = Math.min(c.start + c.duration, viewStartSec + viewW / pxPerSec);
-        const s0 = Math.max(0, Math.floor((t0-c.start)*sr));
-        const s1 = Math.min(Math.floor(c.duration*sr)-1,Math.ceil((t1-c.start)*sr));
-        if (s1 < s0) continue;
-
-        const step = 1;
-        const ptsX = [];
-        const ptsY = [];
-        const zcXs = [];
-        let prevS = 0;
-
-        for (let j=s0; j<=s1; ++j) {
-          const localSec=j/sr;
-          const s=Math.floor(c.offset*sr)+(c.reversed?Math.floor(c.duration*sr)-1-j:j);
-          if(s<0||s>=buf.length)continue;
-          const x = (c.start + localSec - viewStartSec) * pxPerSec;
-          const raw = combineMono ? (buf[s] + bufR[s]) * 0.5 : buf[s];
-          const g = (hasPts ? window.MS_AUDIO.dbToLin(engine.evalClipGainDb(c, localSec)) : baseLin) * ampScale * visScale * (c.invertPhase ? -1 : 1);
-          const v = Math.max(-1, Math.min(1, raw * g));
-          const y = midY - v * halfH;
-          if (ptsX.length && ((prevS < 0 && raw >= 0) || (prevS > 0 && raw <= 0))) {
-            const frac = Math.abs(prevS) / Math.max(1e-9, Math.abs(prevS) + Math.abs(raw));
-            zcXs.push(ptsX[ptsX.length - 1] + (x - ptsX[ptsX.length - 1]) * frac);
-          }
-          prevS = raw;
-          ptsX.push(x);
-          ptsY.push(y);
-        }
-
-        if (ptsX.length > 0) {
-          // Soft area under oscilloscope curve
-          ctx.beginPath();
-          ctx.moveTo(ptsX[0], midY);
-          for (let i = 0; i < ptsX.length; i++) ctx.lineTo(ptsX[i], ptsY[i]);
-          ctx.lineTo(ptsX[ptsX.length - 1], midY);
-          ctx.closePath();
-          ctx.fillStyle = lane.chIdx === 1 ? 'rgba(147, 197, 253, 0.22)' : 'rgba(241, 246, 255, 0.24)';
-          ctx.fill();
-
-          // Razor-sharp oscilloscope trace
-          ctx.strokeStyle = lane.chIdx === 1 ? '#bae6fd' : '#f8fafc';
-          ctx.lineWidth = 1.3;
-          ctx.lineJoin = 'round';
-          ctx.beginPath();
-          ctx.moveTo(ptsX[0], ptsY[0]);
-          for (let i = 1; i < ptsX.length; i++) ctx.lineTo(ptsX[i], ptsY[i]);
-          ctx.stroke();
-
-          // Zero-crossing micro-ticks along unity axis when zoomed in (> 2400 px/s)
-          if (pxPerSec >= 2400 && zcXs.length) {
-            ctx.fillStyle = 'rgba(56, 217, 200, 0.72)';
-            for (let zi = 0; zi < zcXs.length; zi++) {
-              ctx.fillRect(zcXs[zi] - 0.5, midY - 3, 1, 6);
-            }
-          }
-
-          // Individual PCM sample nodes at detail zoom
-          if (pxPerSec / sr >= 5 && step === 1) {
-            ctx.fillStyle = '#ffffff';
-            ctx.strokeStyle = '#111318';
-            ctx.lineWidth = 0.8;
-            for (let i = 0; i < ptsX.length; i++) {
-              ctx.beginPath();
-              ctx.arc(ptsX[i], ptsY[i], 2.0, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.stroke();
-            }
-          }
-        }
-        continue;
-      }
-
-      // TIER 1: BATCHED 1-PHYSICAL-PIXEL VERTICAL PEAK NEEDLE + TRUE RMS CORE + EDGE TIPS + CLIP LED
-      // Zero diagonal zigzag smearing -> razor-sharp transient valleys at every zoom level!
-      const buf = lane.buf;
-      const bufR = lane.bufR || buf;
-      const combineMono = lane.chIdx === -1 && mip && mip.isStereo;
-      const pyr = lane.pyr;
-      const pyrR = lane.pyrR || pyr;
-      const bufLen = buf.length;
-
-      const useDirect = !pyr || samplesPerCol <= 96;
-      const lvl = pyr
-        ? (samplesPerCol <= 384 ? pyr.l0 : (samplesPerCol <= 1536 ? pyr.l1 : (samplesPerCol <= 6144 ? pyr.l2 : pyr.l3)))
-        : null;
-      const lvlR = (combineMono && pyrR)
-        ? (samplesPerCol <= 384 ? pyrR.l0 : (samplesPerCol <= 1536 ? pyrR.l1 : (samplesPerCol <= 6144 ? pyrR.l2 : pyrR.l3)))
-        : null;
-
-      // Batch paths into minimal GPU draw calls for blazing fast Retina rendering
-      const pPeak = new Path2D();
-      const pRms = new Path2D();
-      const pTips = new Path2D();
-      const pClip = new Path2D();
-      // Optional 3-band spectral tint paths (Low / Mid / High)
-      const pSpecLow = isSpectral ? new Path2D() : null;
-      const pSpecMid = isSpectral ? new Path2D() : null;
-      const pSpecHi = isSpectral ? new Path2D() : null;
-      const pSpecLowRms = isSpectral ? new Path2D() : null;
-      const pSpecMidRms = isSpectral ? new Path2D() : null;
-      const pSpecHiRms = isSpectral ? new Path2D() : null;
-
-      const tint=isSpectral?bands(buf,sr):null;
-      const startPix = Math.floor(visX0 * dpr);
-      const endPix = Math.ceil(visX1 * dpr);
-      const tipH = colStep;
-
-      for (let ip = startPix; ip <= endPix; ip++) {
-        const px = ip / dpr;
-        const globalSec = viewStartSec + px / pxPerSec;
-        const localSec = globalSec - c.start;
-        if (localSec < 0 || localSec > c.duration) continue;
-
-        const srcSec = c.offset + (c.reversed ? Math.max(0,c.duration-localSec-colStep/pxPerSec) : localSec);
-        const sStart = Math.max(0, Math.floor(srcSec * sr));
-        const sEnd = Math.min(bufLen - 1, Math.max(sStart, Math.floor((srcSec + colStep / pxPerSec) * sr)));
-
-        let mn = 0, mx = 0, rm = 0;
-        if (webWave && !useDirect && (!combineMono || samplesPerCol<=384)) {
-          // Only aggregate complete buckets. Partial buckets at the two ends
-          // are read from the PCM so a hit cannot smear into adjacent columns.
-          if(sStart>=bufLen)continue;
-          const end=Math.min(bufLen, Math.max(sStart+1,Math.floor((srcSec+colStep/pxPerSec)*sr)));
-          let j=sStart,sq=0;
-          const fine=pyr.l0, step=fine.block;
-          while(j<end){
-            if(!combineMono && j%step===0 && j+step<=end){
-              const block=(j%lvl.block===0 && j+lvl.block<=end)?lvl:fine;
-              const k=j/block.block;
-              mn=Math.min(mn,block.min[k]);mx=Math.max(mx,block.max[k]);
-              sq+=block.rms[k]*block.rms[k]*block.block;j+=block.block;
-            }else{
-              const v=combineMono?(buf[j]+bufR[j])*.5:buf[j];
-              mn=Math.min(mn,v);mx=Math.max(mx,v);sq+=v*v;j++;
-            }
-          }
-          rm=Math.sqrt(sq/Math.max(1,end-sStart));
-        } else if (useDirect) {
-          let sq = 0, cnt = 0;
-
-          for (let s = sStart; s <= sEnd; s++) {
-            const v = combineMono ? (buf[s] + bufR[s]) * 0.5 : buf[s];
-            if (v < mn) mn = v;
-            if (v > mx) mx = v;
-            sq += v * v;
-            cnt++;
-                      }
-          rm = cnt ? Math.sqrt(sq / cnt) : 0;
-
-        } else {
-          const b0 = Math.max(0, Math.floor(sStart / lvl.block));
-          const b1 = Math.min(lvl.max.length - 1, Math.max(b0, Math.floor(sEnd / lvl.block)));
-          let rSq = 0, cnt = 0;
-          for (let b = b0; b <= b1; b++) {
-            let bMn = lvl.min[b], bMx = lvl.max[b], bRm = lvl.rms[b];
-            if (lvlR) {
-              if (lvlR.min[b] < bMn) bMn = lvlR.min[b];
-              if (lvlR.max[b] > bMx) bMx = lvlR.max[b];
-              bRm = Math.max(bRm, lvlR.rms[b]);
-            }
-            if (bMn < mn) mn = bMn;
-            if (bMx > mx) mx = bMx;
-            rSq += bRm * bRm;
-
-            cnt++;
-          }
-          rm = cnt ? Math.sqrt(rSq / cnt) : 0;
-
-        }
-
-        const rawPeak = Math.max(Math.abs(mn), Math.abs(mx));
-        const gRaw = (hasPts ? window.MS_AUDIO.dbToLin(engine.evalClipGainDb(c, localSec)) : baseLin);
-        const isClipped = rawPeak * gRaw >= 0.992;
-        const g = gRaw * ampScale * visScale * (c.invertPhase ? -1 : 1);
-
-        const hi = shapeAmp(g >= 0 ? mx * g : mn * g);
-        const lo = shapeAmp(g >= 0 ? mn * g : mx * g);
-        const rAmp = Math.min(0.95, Math.abs(shapeAmp(rm * g * (webWave ? 1 : 1.12))));
-
-        const topY = midY - hi * halfH;
-        const botY = midY - lo * halfH;
-        const peakH = Math.max(colStep, botY - topY);
-
-        const rTopY = Math.max(topY, midY - rAmp * halfH);
-        const rBotY = Math.min(botY, midY + rAmp * halfH);
-        const rmsH = Math.max(0, rBotY - rTopY);
-
-        if (isSpectral) {
-          const band=tint.at((sStart+sEnd)>>>1);
-          if (band===1) {
-            pSpecLow.rect(px, topY, colStep, peakH);
-            if (rmsH >= colStep) pSpecLowRms.rect(px, rTopY, colStep, rmsH);
-          } else if (band===3) {
-            pSpecHi.rect(px, topY, colStep, peakH);
-            if (rmsH >= colStep) pSpecHiRms.rect(px, rTopY, colStep, rmsH);
-          } else {
-            pSpecMid.rect(px, topY, colStep, peakH);
-            if (rmsH >= colStep) pSpecMidRms.rect(px, rTopY, colStep, rmsH);
-          }
-        } else {
-          pPeak.rect(px, topY, colStep, peakH);
-          if (rmsH >= colStep) pRms.rect(px, rTopY, colStep, rmsH);
-        }
-
-        // Razor-sharp 1 physical pixel peak-envelope micro-tips (zero zigzag smearing!)
-        if (peakH >= 2.0) {
-          pTips.rect(px, topY, colStep, tipH);
-          pTips.rect(px, botY - tipH, colStep, tipH);
-        }
-        // True 0 dBFS digital clip warning caps
-        if (isClipped) {
-          pClip.rect(px, lane.y0 + 1, colStep, Math.max(2, tipH * 2.5));
-          pClip.rect(px, lane.y0 + lane.h - Math.max(3, tipH * 2.5), colStep, Math.max(2, tipH * 2.5));
-        }
-      }
-
-      if (isSpectral) {
-        // Low (Sub/Bass Warm Amber-Coral), Mid (Vocal/Body Crisp Pearl), High (Sibilance/Hi-Hat Ice Cyan)
-        if(webWave){
-          ctx.fillStyle=t.color;ctx.fill(pSpecLow);ctx.fill(pSpecMid);ctx.fill(pSpecHi);
-          ctx.globalAlpha*=.66;
-        }
-        ctx.fillStyle = webWave?'#eea95c55':'rgba(251, 146, 60, 0.44)'; ctx.fill(pSpecLow);
-        ctx.fillStyle = webWave?'#ffdfab':'rgba(253, 186, 116, 0.90)'; ctx.fill(pSpecLowRms);
-        ctx.fillStyle = webWave?'#d9faff18':'rgba(232, 242, 255, 0.42)'; ctx.fill(pSpecMid);
-        ctx.fillStyle = 'rgba(248, 251, 255, 0.88)'; ctx.fill(pSpecMidRms);
-        ctx.fillStyle = webWave?'#37dcebaf':'rgba(103, 232, 249, 0.48)'; ctx.fill(pSpecHi);
-        ctx.fillStyle = 'rgba(165, 243, 252, 0.92)'; ctx.fill(pSpecHiRms);
-        if(webWave)ctx.globalAlpha=t.mute ? .24 : 1;
-      } else {
-        // Native Studio Dual-Tone Matte White/Ice Waveform (Subtle L/R tint distinction)
-        ctx.fillStyle = splitStereo ? '#a0daf9a0' : t.color;
-        ctx.fill(pPeak);
-        ctx.fillStyle = lane.chIdx === 1 ? '#d7f6ffd9' : '#ffffffdc';
-        ctx.fill(pRms);
-      }
-      ctx.fillStyle = webWave?'#ffffff55':'rgba(255, 255, 255, 0.94)';
-      ctx.fill(pTips);
-      ctx.fillStyle = '#ff5a67';
-      ctx.fill(pClip);
-    }
-
-    ctx.restore();
-  }
+  const wave = QA.wave = window.MS_WAVE.create({engine,ui,me});
+  const drawClipWaveform = wave.drawPrecise;
+  const preciseX = window.MS_WAVE.bindEditor({engine,me,wave,setScope});
 
   // Offscreen Static Waveform Layer Cache (Eliminates 60fps redraw of all waveforms -> ~0.08ms GPU blit!)
   const waveLayer = document.createElement('canvas');
@@ -705,7 +361,7 @@
         const ink=sel?'#11151b':(window.KRONIX_DESKTOP?t.color:'#e2edf4');
         ctx.fillStyle=ink;
         const title=t.name+tags;
-        const meta=(t.buffers.length>1?'ST':'MONO')+'   '+c.duration.toFixed(2)+' s';
+        const meta=(wave.stereo(t)?'ST':'MONO')+'   '+c.duration.toFixed(2)+' s';
         if(right-left>ctx.measureText(title).width+130){
           ctx.save();ctx.textAlign='right';ctx.font='600 10px monospace';
           ctx.fillText(meta,right,ry+hdrH*.72);ctx.restore();
@@ -877,7 +533,7 @@
     ctx.restore();
   }
 
-  function drawTimelineFrame() {
+  function drawTimelineFrame(displayTime) {
     const canvas = $('timelineCanvas');
     const wrap = $('timelineWrap');
     if (!canvas || !wrap || ui.mode === 'simple') return;
@@ -893,7 +549,7 @@
     const startSec = ui.scrollSec;
     const endSec = startSec + w / ui.pxPerSec;
     const scrollY = $('trackHeaderList') ? $('trackHeaderList').scrollTop : 0;
-    const cur = engine.getCurrentTime();
+    const cur = displayTime ?? wave.cursor();
 
     // Compact structural fingerprint to detect any visual change without redrawing needlessly
     let trkSig = `${ui.waveMipmaps ? ui.waveMipmaps.size : 0}|`;
@@ -901,14 +557,14 @@
       const tr = engine.tracks[i];
       const ap = (me.autoLane !== 'off' && tr.automation && Array.isArray(tr.automation[me.autoLane])) ? tr.automation[me.autoLane] : null;
       const autoSig = ap ? ap.map((p) => `${p.time}:${p.value}`).join(',') : '';
-      trkSig += `${tr.id}:${tr.name}:${tr.mute ? 1 : 0}:${tr.color}:${tr.clips.length}:A[${autoSig}]`;
+      trkSig += `${wave.signature(tr)}:${tr.id}:${tr.name}:${tr.mute ? 1 : 0}:${tr.color}:${tr.clips.length}:A[${autoSig}]`;
       for (let j = 0; j < tr.clips.length; j++) {
         const cl = tr.clips[j];
-        trkSig += `[${cl.start},${cl.duration},${cl.offset},${cl.gainDb || 0},${cl.fadeIn || 0},${cl.fadeOut || 0},${cl.invertPhase ? 1 : 0},${cl.reversed ? 1 : 0},${cl.pitchSemitones || 0},${cl.timeStretch || 1},${JSON.stringify(cl.gainPoints||[])}]`;
+        trkSig += `[${cl.start},${cl.duration},${cl.offset},${cl.gainDb || 0},${cl.fadeIn || 0},${cl.fadeOut || 0},${cl.fadeCurve},${cl.baseDuration},${cl.id},${cl.invertPhase ? 1 : 0},${cl.reversed ? 1 : 0},${cl.pitchSemitones || 0},${cl.timeStretch || 1},${JSON.stringify(cl.gainPoints||[])}]`;
       }
       trkSig += ';';
     }
-    const staticKey = `${w}|${h}|${dpr}|${startSec}|${scrollY}|${ui.pxPerSec.toFixed(2)}|${ui.trackHeight}|${engine.selectedTrackId}|${me.waveAmp}|${me.waveView}|${me.autoLane}|${engine.loop ? 1 : 0}|${engine.bpm}|${engine.duration.toFixed(2)}|${me.tool === 'gain' ? 1 : 0}|${trkSig}`;
+    const staticKey = `${engine.sampleRate}|${w}|${h}|${dpr}|${startSec}|${scrollY}|${ui.pxPerSec}|${ui.trackHeight}|${engine.selectedTrackId}|${me.waveAmp}|${me.waveView}|${me.autoLane}|${engine.loop ? 1 : 0}|${engine.bpm}|${engine.duration.toFixed(2)}|${me.tool === 'gain' ? 1 : 0}|${trkSig}`;
     const rangeKey = me.selRange ? `${me.selRange.start.toFixed(3)}:${me.selRange.end.toFixed(3)}` : '';
     const hoverKey = me.tool === 'razor' ? Math.round(me.hoverX) : -1;
     const scope=ui.bottomOpen&&ui.activeBTab==='microedit'?$('microWaveCanvas'):null;
@@ -919,10 +575,11 @@
     if (frameKey === lastFrameKey && !me.drag) return;
     lastFrameKey = frameKey;
 
-    if (staticKey !== lastStaticKey) {
+    const rebuilt = staticKey !== lastStaticKey;
+    if (rebuilt) {
       buildStaticWaveLayer(w, h, dpr, startSec, endSec, rulerH, barRulerH, markerH, uiScale, scrollY);
       lastStaticKey = staticKey;
-      drawMinimap(w);
+      drawMinimap(w,cur,trkSig);
     }
 
     const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
@@ -973,10 +630,10 @@
 
     ctx.restore();
 
-    if (engine.playing && ui.frameCount % 6 === 0) drawMinimap(w);
+    if (!rebuilt) drawMinimap(w,cur,trkSig);
     if (ui.bottomOpen && ui.activeBTab === 'microedit') {
-      drawMicroScope();
-      updateMicroInspector();
+      drawMicroScope(cur,staticKey);
+      updateMicroInspector(cur);
     }
 
     // Live Playback Real-Time Momentary LUFS & Phase Correlation update (throttled to ~10Hz)
@@ -989,7 +646,8 @@
   // =========================================================================
   // 2. OVERVIEW MINIMAP BAR
   // =========================================================================
-  function drawMinimap(timelineW) {
+  function drawMinimap(timelineW,cur,trkSig) {
+    const overviewKey=[engine.selectedTrackId,engine.sampleRate,me.waveAmp,trkSig].join("|");
     const canvas = $('minimapCanvas');
     const bar = $('minimapBar');
     if (!canvas || !bar) return;
@@ -1006,19 +664,7 @@
 
     const dur = Math.max(1, engine.duration);
     const sel = engine.getTrack(engine.selectedTrackId);
-    const peaks = sel ? ui.wavePeaks.get(sel.id) : null;
-    if (peaks) {
-      const col = 1 / dpr;
-      const pPath = new Path2D();
-      const maxP = Math.max(0.05, ui.waveMipmaps.get(sel.id)?.maxAbs || 1);
-      for (let x = 0; x < w; x += col) {
-        const idx = Math.min(peaks.length - 1, Math.floor((x / w) * peaks.length));
-        const bh = Math.max(col, Math.min(1, peaks[idx] / maxP) * (h - 2));
-        pPath.rect(x, (h - bh) * 0.5, col, bh);
-      }
-      ctx.fillStyle = 'rgba(125, 211, 252, 0.52)';
-      ctx.fill(pPath);
-    }
+    wave.overview(ctx,sel,dur,w,h,dpr,overviewKey);
     // Gold viewport window bracket
     const visDur = Math.min(dur, (timelineW || w) / ui.pxPerSec);
     const vx0 = (ui.scrollSec / dur) * w;
@@ -1030,7 +676,7 @@
     ctx.strokeRect(vx0 + 0.5, 0.5, vw - 1, h - 1);
 
     // Playhead dot
-    const px = (engine.getCurrentTime() / dur) * w;
+    const px = (cur / dur) * w;
     ctx.fillStyle = '#f06578';
     ctx.fillRect(px, 0, 1.5, h);
     ctx.restore();
@@ -1055,7 +701,9 @@
   // =========================================================================
   // 3. MAGNIFIED STEREO L/R PRECISION WAVEFORM EDITOR (#btab-microedit)
   // =========================================================================
-  function drawMicroScope() {
+  const detailLayer=document.createElement('canvas');
+  let detailKey='';
+  function drawMicroScope(cur=wave.cursor(),key) {
     if (!ui.bottomOpen || ui.activeBTab !== 'microedit') return;
     const canvas = $('microWaveCanvas');
     if (!canvas) return;
@@ -1064,48 +712,60 @@
     if (w < 20 || h < 20) return;
     const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
     if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
-    const ctx = canvas.getContext('2d');
+    const startSec=me.microScrollSec;
+    const next=[key,pw,ph,dpr,startSec,me.microPxPerSec].join('|');
+    if (!key || next!==detailKey) {
+      if (detailLayer.width!==pw || detailLayer.height!==ph) {
+        detailLayer.width=pw;detailLayer.height=ph;
+      }
+      const ctx = detailLayer.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = '#09131a';
+      ctx.fillRect(0, 0, w, h);
+
+      const t = engine.getTrack(engine.selectedTrackId);
+      if (!t) { ctx.restore(); canvas.getContext('2d').drawImage(detailLayer,0,0); return; }
+
+      // L / R Channel Divider & Labels
+      ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+      ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+
+
+
+      // Millisecond Grid
+      const endSec = startSec + w / me.microPxPerSec;
+
+      const samples=me.microPxPerSec>=engine.sampleRate;
+      const step=samples?Math.ceil(84*engine.sampleRate/me.microPxPerSec)/engine.sampleRate:
+        [.0001,.0002,.0005,.001,.002,.005,.01,.02,.05,.1,.2,.5,1,2,4].find(delta=>delta*me.microPxPerSec>=78)||4;
+      ctx.fillStyle='#acb9cb';ctx.font='10px monospace';
+      for (let s = Math.floor(startSec / step) * step; s <= endSec + step; s += step) {
+        const x = (s - startSec) * me.microPxPerSec;
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        const label=samples?'#'+Math.round(s*engine.sampleRate):(s*1000).toFixed(step<.001?1:0)+'ms';
+        if(x>=0 && x+ctx.measureText(label).width+4<w)ctx.fillText(label,x+3,h-4);
+      }
+
+      for (const c of t.clips) {
+        const cx = (c.start - startSec) * me.microPxPerSec;
+        const cw = c.duration * me.microPxPerSec;
+        if (cx + cw < 0 || cx > w) continue;
+        drawClipWaveform(ctx, t, c, cx, 4, cw, h - 18, startSec, me.microPxPerSec, true);
+      }
+
+      for(const [name,y] of [['L',6],['R',h/2+2]]){
+        ctx.fillStyle='#030b12dc';ctx.fillRect(4,y,18,16);ctx.fillStyle=name==='L'?'#f0f6ff':'#92ddff';
+        ctx.font='bold 11px monospace';ctx.fillText(name,10,y+12);
+      }
+      ctx.restore();
+      detailKey=next;
+    }
+    const ctx=canvas.getContext('2d');
+    ctx.drawImage(detailLayer,0,0);
     ctx.save();
-    ctx.scale(dpr, dpr);
-    ctx.fillStyle = '#09131a';
-    ctx.fillRect(0, 0, w, h);
-
-    const t = engine.getTrack(engine.selectedTrackId);
-    if (!t) { ctx.restore(); return; }
-
-    // L / R Channel Divider & Labels
-    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
-    ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
-
-
-
-    // Millisecond Grid
-    const startSec = me.microScrollSec;
-    const endSec = startSec + w / me.microPxPerSec;
-
-    const samples=me.microPxPerSec>=5*engine.sampleRate;
-    const step=samples?Math.ceil(84*engine.sampleRate/me.microPxPerSec)/engine.sampleRate:
-      [.0001,.0002,.0005,.001,.002,.005,.01,.02,.05,.1,.2,.5,1,2,4].find(delta=>delta*me.microPxPerSec>=78)||4;
-    ctx.fillStyle='#acb9cb';ctx.font='10px monospace';
-    for (let s = Math.floor(startSec / step) * step; s <= endSec + step; s += step) {
-      const x = (s - startSec) * me.microPxPerSec;
-      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-      const label=samples?'#'+Math.round(s*engine.sampleRate):(s*1000).toFixed(step<.001?1:0)+'ms';
-      if(x>=0 && x+ctx.measureText(label).width+4<w)ctx.fillText(label,x+3,h-4);
-    }
-
-    for (const c of t.clips) {
-      const cx = (c.start - startSec) * me.microPxPerSec;
-      const cw = c.duration * me.microPxPerSec;
-      if (cx + cw < 0 || cx > w) continue;
-      drawClipWaveform(ctx, t, c, cx, 4, cw, h - 18, startSec, me.microPxPerSec, true);
-    }
-
-    for(const [name,y] of [['L',6],['R',h/2+2]]){
-      ctx.fillStyle='#030b12dc';ctx.fillRect(4,y,18,16);ctx.fillStyle=name==='L'?'#f0f6ff':'#92ddff';
-      ctx.font='bold 11px monospace';ctx.fillText(name,10,y+12);
-    }
+    ctx.scale(dpr,dpr);
     // Selected Range Overlay
     if (me.selRange && me.selRange.end > me.selRange.start) {
       const rx0 = (me.selRange.start - startSec) * me.microPxPerSec;
@@ -1116,7 +776,7 @@
     }
 
     // Playhead
-    const px = (engine.getCurrentTime() - startSec) * me.microPxPerSec;
+    const px = (cur - startSec) * me.microPxPerSec;
     if (px >= 0 && px <= w) {
       ctx.strokeStyle = '#f06578'; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
@@ -1229,9 +889,7 @@
       // RAZOR TOOL (C): Instant Zero-Crossing 5ms Split
       if (me.tool === 'razor' && hit.track) {
         const splitPos = me.zeroCross ? hit.sec : snapSec(hit.sec);
-        if (engine.splitAtTime(hit.track.id, splitPos, me.zeroCross)) {
-          QA.showToast(`✂ 정밀 분할 완료 (${(splitPos * 1000).toFixed(1)}ms · 5ms 페이드${me.zeroCross ? ' · ZC' : ''})`);
-        }
+        reportSplit(engine.splitAtTime(hit.track.id, splitPos, me.zeroCross));
         return;
       }
 
@@ -1486,13 +1144,14 @@
     ui.pxPerSec = Math.max(20, ui.pxPerSec * 0.7);
     $('zoomReadout').textContent = Math.round((ui.pxPerSec / 64) * 100) + '%';
   };
-  if ($('btnSplitClip')) $('btnSplitClip').onclick = () => {
-    if (engine.splitSelectedAtPlayhead(me.zeroCross)) {
-      QA.showToast('✂ 5ms 페이드 정밀 분할 완료' + (me.zeroCross ? ' (ZC)' : ''));
-    } else {
-      QA.showToast('클립 내부 위치로 플레이헤드를 이동한 뒤 분할해 주세요.');
-    }
-  };
+  function reportSplit(ok) {
+    const en = document.body.dataset.lang === 'en';
+    if (!ok) return QA.showToast(en ? 'Move the playhead inside the clip.' : '클립 안쪽으로 플레이헤드를 이동해 주세요.');
+    const { time, snapped } = engine.lastSplit;
+    const label = en ? 'Clip split' : '클립을 분할했어요';
+    QA.showToast(`✂ ${label} (${(time * 1000).toFixed(1)}ms · 5ms ${en ? 'fade' : '페이드'}${snapped ? ' · ZC' : ''})`);
+  }
+  if ($('btnSplitClip')) $('btnSplitClip').onclick = () => reportSplit(engine.splitSelectedAtPlayhead(me.zeroCross));
 
   // Range Actions
   const doRangeSilence = () => {
@@ -1521,7 +1180,7 @@
     me.microPxPerSec=Math.max(40,Math.min(zoomMax(),value));
     me.microScrollSec=Math.max(0,anchor-x/me.microPxPerSec);
     const span=me.microPxPerSec/engine.sampleRate;
-    $('microScopeZoom').textContent=span>=1?span.toFixed(1)+' px/smp':Math.round(me.microPxPerSec/64*100)+'%';
+    $('microScopeZoom').textContent=span>=1?span.toFixed(1)+' px/smp':(1/span).toFixed(1)+' smp/px';
     $('btnMicroSample').setAttribute('aria-pressed',String(span>=5));
   }
   $('btnMicroZoomIn').onclick=()=>setScope(me.microPxPerSec*2);
@@ -1540,19 +1199,17 @@
   }, { passive: false });
   $('microWaveCanvas')?.addEventListener('click', (e) => {
     const rect = e.target.getBoundingClientRect();
-    const sec = Math.max(0, me.microScrollSec + ((e.clientX - rect.left)*e.target.clientWidth/rect.width) / me.microPxPerSec);
+    const pos = (preciseX(e)-rect.left)*e.target.clientWidth/rect.width;
+    let sec = Math.max(0,me.microScrollSec + pos/me.microPxPerSec);
+    if(me.microPxPerSec>=engine.sampleRate)sec=Math.round(sec*engine.sampleRate)/engine.sampleRate;
     if (me.tool === 'razor') {
-      engine.splitAtTime(engine.selectedTrackId, sec, me.zeroCross);
-      QA.showToast(`✂ 정밀 파형 분할 (${(sec * 1000).toFixed(1)}ms)`);
+      reportSplit(engine.splitAtTime(engine.selectedTrackId, sec, me.zeroCross));
     } else {
       engine.seek(sec);
     }
   });
 
-  if ($('btnMiZcSplit')) $('btnMiZcSplit').onclick = () => {
-    if (engine.splitSelectedAtPlayhead(true)) QA.showToast('✂ 제로크로싱(ZC) 5ms 무클릭 분할 완료');
-    else QA.showToast('플레이헤드를 클립 안쪽으로 이동해 주세요.');
-  };
+  if ($('btnMiZcSplit')) $('btnMiZcSplit').onclick = () => reportSplit(engine.splitSelectedAtPlayhead(true));
   if ($('btnMiIsolate')) $('btnMiIsolate').onclick = () => {
     if (me.selRange && engine.isolateRangeOnTrack(me.selRange.trackId, me.selRange.start, me.selRange.end, me.zeroCross)) {
       QA.showToast('◫ 선택 구간을 독립 클립으로 분리 추출했어요.');
@@ -1656,6 +1313,7 @@
 
   window.MS_MICRO_EDIT = {
     state: me,
+    setScope,
     setTool,
     setAutoLane,
     hitTest: hitTestTimeline,

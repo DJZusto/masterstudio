@@ -298,6 +298,16 @@
   // -------------------------------------------------------------------------
   // 4. Full Stereo Buffer Analysis (Ear Telemetry JSON)
   // -------------------------------------------------------------------------
+  // Full 3 s windows, 100 ms hop. Input is absolute-gated short-term energy.
+  function loudnessRange(energies) {
+    if (energies.length < 2) return 0;
+    const gate = 0.01 * energies.reduce((sum, z) => sum + z, 0) / energies.length;
+    const v = energies.filter(z => z > gate).sort((a, b) => a - b);
+    const last = v.length - 1;
+    if (last < 1) return 0;
+    return 10 * Math.log10(v[Math.round(.95 * last)] / v[Math.round(.10 * last)]);
+  }
+
   function analyzeStereoBuffer(L, R, sr, measuredPeak) {
     const sampleRate = sr || 48000;
     const n = L.length;
@@ -387,7 +397,7 @@
     }
 
     const block3s = Math.round(sampleRate * 3.0);
-    const stLufs = [];
+    const stEnergy = [];
     if (n >= block3s) {
       // Reuse the overlap of consecutive 3-second loudness windows.
       let eL=0,eR=0;
@@ -400,26 +410,13 @@
         }
         const z = (eL + eR) / block3s;
         const lu = -0.691 + 10 * Math.log10(Math.max(EPS, z));
-        if (lu > -70) stLufs.push(lu);
+        if (lu > -70) stEnergy.push(z);
       }
     }
-    let lra = 0;
-    let shortTermMax = integratedLufs;
-    if (stLufs.length > 0) {
-      shortTermMax = stLufs[0];
-      let stSum = 0;
-      for (let i = 0; i < stLufs.length; i++) {
-        if (stLufs[i] > shortTermMax) shortTermMax = stLufs[i];
-        stSum += stLufs[i];
-      }
-      const stMean = stSum / stLufs.length;
-      const relSt = stLufs.filter((v) => v >= stMean - 20).sort((a, b) => a - b);
-      if (relSt.length >= 2) {
-        const p10 = relSt[Math.floor(relSt.length * 0.1)];
-        const p95 = relSt[Math.min(relSt.length - 1, Math.floor(relSt.length * 0.95))];
-        lra = Math.max(0, p95 - p10);
-      }
-    }
+    const lra = loudnessRange(stEnergy);
+    const shortTermMax = stEnergy.length
+      ? -0.691 + 10 * Math.log10(stEnergy.reduce((a, b) => Math.max(a, b)))
+      : integratedLufs;
 
     const tpLin = Number.isFinite(measuredPeak) ? measuredPeak : Math.max(measureTruePeakLinear(L), measureTruePeakLinear(R));
     const truePeakDbtp = toDb(tpLin);
@@ -1035,7 +1032,7 @@
       integratedLufs = -0.691 + 10 * Math.log10(Math.max(EPS, mean2));
     }
 
-    const stLufs = [];
+    const stEnergy = [];
     let shortTermMax = integratedLufs, shortTermMaxSec = 0;
     if (n100 >= 30) {
       let winSum = 0;
@@ -1044,20 +1041,12 @@
         if (b > 0) winSum += e100[b + 29] - e100[b - 1];
         const lu = -0.691 + 10 * Math.log10(Math.max(EPS, winSum / 30));
         if (lu > -70) {
-          stLufs.push(lu);
+          stEnergy.push(winSum / 30);
           if (lu > shortTermMax) { shortTermMax = lu; shortTermMaxSec = Number((b * 0.1).toFixed(2)); }
         }
       }
     }
-    let lra = 0;
-    if (stLufs.length >= 2) {
-      let stSum = 0; for (let i = 0; i < stLufs.length; i++) stSum += stLufs[i];
-      const stMean = stSum / stLufs.length;
-      const relSt = stLufs.filter((v) => v >= stMean - 20).sort((a, b) => a - b);
-      if (relSt.length >= 2) {
-        lra = Math.max(0, relSt[Math.floor(relSt.length * 0.95)] - relSt[Math.floor(relSt.length * 0.1)]);
-      }
-    }
+    const lra = loudnessRange(stEnergy);
 
     const spec = computeFullSpectralSampled(L, rCh, sampleRate);
     const transientPunchDb = measureTransientPunchDb(L, rCh, sampleRate);

@@ -1,0 +1,46 @@
+#pcm-precision{margin:auto;width:96vw;max-width:1780px;height:min(92dvh,1040px);max-height:96dvh;padding:0;background:#1e201f;color:#f2f1ec;box-shadow:0 16px 75px #000b;border:1px solid #090a0a;border-radius:7px;overflow:auto;font:500 13px/1.3 -apple-system,BlinkMacSystemFont,sans-serif}
+#pcm-precision::backdrop{background:#070808bf;backdrop-filter:blur(5px)}
+#pcm-precision[open]{display:grid;grid-template-rows:auto 1fr}
+#pcm-precision *{box-sizing:border-box}
+#pcm-precision header,#pcm-precision .wave-tools,#pcm-precision .wave-values,#pcm-precision footer{display:flex;align-items:center;gap:12px}
+#pcm-precision header{padding:11px 17px;background:linear-gradient(121deg,#bfbbb4,#f2f1eb 34%,#cecec8 85%,#aaa9a1);border-bottom:2px solid #0a0b0b;color:#121312}
+#pcm-precision header strong{border-left:10px solid #ff5e19;padding-left:8px;font-weight:900;letter-spacing:-.045em;font-size:16px}
+#pcm-precision header span{font:700 12px monospace;letter-spacing:.12em}
+#pcm-precision main{padding:0 16px;display:grid;grid-template-rows:auto clamp(48px,8vh,86px) minmax(208px,1fr) auto auto;gap:9px}
+#pcm-precision button,#pcm-precision select{appearance:auto;font:650 12px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:0;background:linear-gradient(#404340,#262725);box-shadow:inset 0 1px #fff3,0 1px 1px #0006;border:1px solid #111210;border-radius:4px;padding:6px 12px;height:31px;color:#f2f2ee;cursor:pointer}
+#pcm-precision button:hover{filter:brightness(1.24)}
+#pcm-precision :focus-visible{outline:2px solid #ff8044;outline-offset:-2px}
+#pcm-precision button[aria-pressed=true]{background:#ff712f;color:#171712}
+#pcm-precision select{margin-left:auto;max-width:32%;min-width:110px}
+#pcm-precision .wave-tools{padding-top:4px;flex-wrap:wrap}
+#pcm-precision .wave-tools div,#pcm-precision .jump{display:flex;gap:2px}
+#pcm-precision .wave-over,#pcm-scopeBox{position:relative;background:#101513;box-shadow:0 1px #ffffff21;border:1px solid #060909;border-radius:4px;overflow:hidden}
+#pcm-precision canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+#pcm-precision .wave-values{padding:9px 15px 11px;border-radius:4px;background:#101312;gap:24px;box-shadow:inset 0 2px 6px #0009}
+#pcm-precision .wave-values small{font:600 10px/1.5 monospace;letter-spacing:.09em;color:#c6c8c5;display:block}
+#pcm-precision output{font:600 13px/1.45 'SF Mono',Menlo,monospace}
+#pcm-precision #pcm-pos{color:#ff9658}#pcm-precision #pcm-left{color:#8ce6ce}#pcm-precision #pcm-right{color:#92c8ff}
+#pcm-precision .jump,#pcm-scale,#pcm-rate{margin-left:auto}
+#pcm-scale,#pcm-rate{color:#e1dfd8;white-space:nowrap}
+#pcm-precision footer{padding:2px 2px 11px;color:#c4c6c2;font-size:12px}
+@media(max-width:890px){
+ #pcm-precision .wave-values{flex-wrap:wrap;gap:9px 19px}
+ #pcm-precision header strong,#pcm-precision header span{display:none}
+ #pcm-precision select{margin-left:0;max-width:45%}#pcm-closeScope{margin-left:auto}
+ #pcm-precision .wave-tools{gap:5px}
+ #pcm-precision button,#pcm-precision select{padding-inline:9px}
+}
+@media(max-width:640px){
+ #pcm-precision{width:99vw;height:98dvh;max-height:98dvh;max-width:99vw}
+ #pcm-precision main{padding:0 8px}
+ #pcm-precision header{gap:6px;padding:9px}
+ #pcm-precision .wave-values{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+ #pcm-precision .jump{grid-column:1/-1;justify-self:end}
+ #pcm-precision output{font-size:11px}
+ #pcm-precision footer{flex-wrap:wrap;gap:5px;font-size:10px}
+}
+#pcm-precision:not([open]){display:none}
+#pcm-precision [hidden]{display:none}
+#pcm-precision header,#pcm-precision main,#pcm-precision footer{position:static;width:auto;height:auto}
+#microWaveCanvas:focus-visible{outline:1px solid #ff7835;outline-offset:-1px}
+

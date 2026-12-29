@@ -392,12 +392,12 @@
     const outLen = Math.max(1, Math.ceil(srcMax.length / factor));
     const min = new Float32Array(outLen);
     const max = new Float32Array(outLen);
-    const rms = new Float32Array(outLen);
+    const rms = new Float64Array(outLen);
     const zcr = new Uint8Array(outLen);
     for (let i = 0; i < outLen; i++) {
       const s0 = i * factor;
       const s1 = Math.min(srcMax.length, s0 + factor);
-      let mn = 1, mx = -1, rSum = 0, zSum = 0;
+      let mn = Infinity, mx = -Infinity, rSum = 0, zSum = 0;
       for (let j = s0; j < s1; j++) {
         if (srcMin[j] < mn) mn = srcMin[j];
         if (srcMax[j] > mx) mx = srcMax[j];
@@ -417,7 +417,7 @@
     const n0 = Math.max(1, Math.ceil(len / b0));
     const min0 = new Float32Array(n0);
     const max0 = new Float32Array(n0);
-    const rms0 = new Float32Array(n0);
+    const rms0 = new Float64Array(n0);
     const zcr0 = new Uint8Array(n0);
     let globalMax = 0.001;
 
@@ -426,7 +426,7 @@
     for (let b = 0; b < n0; b++) {
       const s0 = b * b0;
       const s1 = Math.min(len, s0 + b0);
-      let mn = 0, mx = 0, sq = 0, zc = 0;
+      let mn = Infinity, mx = -Infinity, sq = 0, zc = 0;
       for (let i = s0; i < s1; i++) {
         const v = buf[i];
         if (v < mn) mn = v;
@@ -495,9 +495,10 @@
       }
       for(const t of [...engine.tracks]){
         const [L,R]=t.buffers;
-        if(ui.waveMipmaps.get(t.id)?.srcRef===L) continue;
+        const cached=ui.waveMipmaps.get(t.id);
+        if(cached?.srcRef===L && cached.srcRefR===R) continue;
         const a=await channel(L),b=L===R?a:await channel(R);
-        if(engine.tracks.includes(t)&&t.buffers[0]===L) buildWaveCache(false,{t,a,b});
+        if(engine.tracks.includes(t)&&t.buffers[0]===L&&t.buffers[1]===R) buildWaveCache(false,{t,a,b});
       }
       ui.waveBackend='worker';
     } catch(err) {ui.waveBackend='local';}
@@ -506,6 +507,7 @@
   }
 
   function buildWaveCache(force,prepared) {
+    if(force) window.MS_DAW_QA?.wave?.reset()
     // Prune deleted tracks from cache; keep existing tracks cached (incremental build!)
     const activeIds = new Set(engine.tracks.map((t) => t.id));
     for (const k of Array.from(ui.waveMipmaps.keys())) {
@@ -519,16 +521,10 @@
       if (!force && existing && existing.srcRef === L && existing.srcRefR === R) continue;
       const len = L.length;
 
-      // Fast true-stereo detection (96 probe points) -> dual-mono stems use 1/2 RAM & full lane height!
-      let isStereo = L !== R;
-      if (isStereo && len > 0) {
-        const probeStep = Math.max(1, Math.floor(len / 96));
-        let maxDiff = 0;
-        for (let i = 0; i < len; i += probeStep) {
-          const d = Math.abs(L[i] - R[i]);
-          if (d > maxDiff) { maxDiff = d; if (maxDiff > 0.002) break; }
-        }
-        isStereo = maxDiff > 0.002;
+      // A single non-identical frame can carry a transient on the right.
+      let isStereo = L.length !== R.length;
+      if (L !== R && !isStereo) {
+        for (let i=0;i<len;i++) if (L[i] !== R[i]) {isStereo=true;break;}
       }
 
       const chL = prepared?.a || buildChannelPyramid(L, b0);
@@ -2182,9 +2178,9 @@
   // =========================================================================
   // 5. 60FPS CANVAS ISOLATED RENDERING (Timeline, VU Needles, Spectrum, Stage)
   // =========================================================================
-  function drawTimeline() {
+  function drawTimeline(displayTime) {
     if (window.MS_MICRO_EDIT && window.MS_MICRO_EDIT.drawFrame) {
-      window.MS_MICRO_EDIT.drawFrame();
+      window.MS_MICRO_EDIT.drawFrame(displayTime);
       return;
     }
     const canvas = $('timelineCanvas');
@@ -2658,13 +2654,13 @@
     ui.frameCount++;
     const step = ui.liteMode ? 3 : 1;
     if (ui.frameCount % step === 0) {
-      const curT = engine.getCurrentTime();
+      const curT = window.MS_DAW_QA?.wave?.cursor() ?? engine.getCurrentTime();
       const sTxt = formatTime(curT);
       if (sTxt !== lastOledSec) { lastOledSec = sTxt; if ($('oledTime')) $('oledTime').textContent = sTxt; }
       const bTxt = formatBarBeat(curT, engine.bpm);
       if (bTxt !== lastOledBar) { lastOledBar = bTxt; if ($('oledBar')) $('oledBar').textContent = bTxt; }
 
-      drawTimeline();
+      drawTimeline(curT);
 
       // Zero-Idle-CPU Metering: animate meters/goniometer at crisp 30fps ONLY during playback (plus 1 resting frame on stop)
       if (engine.playing) {

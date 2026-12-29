@@ -302,26 +302,52 @@
     return !!(c && (Math.abs(c.pitchSemitones || 0) > 0.01 || Math.abs((c.timeStretch || 1) - 1) > 0.002));
   }
 
+  // Timeline reads use floor. Keep integer frame boundaries through seconds and JSON.
+  function frameTime(n, sr) {
+    const s = n / sr;
+    return Math.floor(s * sr) < n ? s + Number.EPSILON * Math.max(1, s) : s;
+  }
+
+  // A split is a view into the original transform. Restarting the time stretcher
+  // at a cut changes its overlap and phase. Persist frame coordinates only.
+  const clipCache = new WeakMap();
+  const lastTransform = new WeakMap();
+  function transformRegion(c, sr) {
+    const offset = Math.floor((c.offset || 0) * sr);
+    const length = Math.floor(c.duration * sr);
+    const pitch = c.pitchSemitones || 0, speed = c.timeStretch || 1;
+    const reverse = !!c.reversed;
+    const w = c.ptWindow;
+    if (w && w.sr === sr && w.pitch === pitch && w.speed === speed && w.reverse === reverse &&
+        w.offset === offset && w.length === length && w.base === c.baseDuration &&
+        Number.isSafeInteger(w.first) && w.first >= 0 && Number.isSafeInteger(w.count) && w.count > 0 &&
+        Number.isSafeInteger(w.from) && w.from >= 0 && w.from < Math.round(w.count / speed)) return w;
+    const count = Math.round((c.baseDuration || c.duration * speed) * sr);
+    return { sr, pitch, speed, reverse, first: offset, count, from: 0, offset, length };
+  }
+
   function getClipProcessedPCM(t, c, srcL, srcR, sr) {
-    const pitch = Number(c.pitchSemitones || 0);
-    const stretch = Number(c.timeStretch || 1.0);
-    const baseDur = c.baseDuration || (c.duration * stretch);
-    const off0 = Math.max(0, Math.floor((c.offset || 0) * sr));
-    const srcLen = Math.max(64, Math.min(srcL.length - off0, Math.round(baseDur * sr)));
-    const key = `${pitch.toFixed(2)}|${stretch.toFixed(4)}|${off0}|${srcLen}|${c.reversed ? 1 : 0}|${sr}|${t.frozen ? 1 : 0}`;
-    if (c._ptCache && c._ptCache.key === key && c._ptCache.srcRef === srcL) {
-      return c._ptCache.pcm;
+    if (!hasClipPitchOrStretch(c)) return null;
+    const { first, count, from, length, pitch, speed, reverse } = transformRegion(c, sr);
+    const key = [sr, first, count, pitch, speed, reverse].join('/');
+    const hit = clipCache.get(c);
+    if (hit && hit.key === key && hit.L === srcL && hit.R === srcR &&
+        hit.from === from && hit.length === length) return hit.data;
+    let parent = lastTransform.get(srcL);
+    if (!parent || parent.key !== key || parent.R !== srcR) {
+      const end = Math.min(srcL.length, srcR.length, first + count);
+      const read = x => {
+        const chunk = x.subarray(Math.max(0, first), end);
+        return reverse ? chunk.slice().reverse() : chunk;
+      };
+      const pcm = end > first ? processClipPitchTime(read(srcL), read(srcR), sr, pitch, speed)
+                              : [new Float32Array(0), new Float32Array(0)];
+      parent = { key, R: srcR, pcm };
+      lastTransform.set(srcL, parent);
     }
-    let sliceL = srcL.subarray(off0, off0 + srcLen);
-    let sliceR = srcR.subarray(off0, off0 + srcLen);
-    if (c.reversed) {
-      const rL = new Float32Array(srcLen), rR = new Float32Array(srcLen);
-      for (let i = 0; i < srcLen; i++) { rL[i] = sliceL[srcLen - 1 - i]; rR[i] = sliceR[srcLen - 1 - i]; }
-      sliceL = rL; sliceR = rR;
-    }
-    const pcm = processClipPitchTime(sliceL, sliceR, sr, pitch, stretch);
-    c._ptCache = { key, srcRef: srcL, pcm };
-    return pcm;
+    const data = parent.pcm.map(x => x.subarray(from, from + length));
+    clipCache.set(c, { key, L: srcL, R: srcR, from, length, data });
+    return data;
   }
 
   const AUTO_RANGES = {
@@ -374,7 +400,7 @@
   const roleBands = new WeakMap();
   function roleBand(engine, t, low, sr, n, freq, changes=[]) {
     const [L,R=L] = t.buffers;
-    const key = JSON.stringify([low,sr,n,freq,changes,t.clips.map(c=>[c.start,c.duration,c.offset,c.gainDb,c.reversed,c.fadeIn,c.fadeOut,c.fadeCurve,c.gainPoints,c.pitchSemitones,c.timeStretch,c.baseDuration])]);
+    const key = JSON.stringify([low,sr,n,freq,changes,t.clips.map(c=>[c.start,c.duration,c.offset,c.gainDb,c.reversed,c.fadeIn,c.fadeOut,c.fadeCurve,c.gainPoints,c.pitchSemitones,c.timeStretch,c.baseDuration,c.ptWindow])]);
     let cache=roleBands.get(L);
     if (!cache || cache.right!==R) {
       cache={right:R,entries:new Map()};
@@ -704,6 +730,7 @@
 
     const srcL = (srcTrack.frozen && srcTrack.frozenBuffers) ? srcTrack.frozenBuffers[0] : srcTrack.buffers[0];
     const srcR = (srcTrack.frozen && srcTrack.frozenBuffers) ? srcTrack.frozenBuffers[1] : (srcTrack.buffers[1] || srcL);
+    const rendered = srcTrack.clips.map(c => getClipProcessedPCM(srcTrack, c, srcL, srcR, sr));
     const trimLin = dbToLin(srcTrack.trimDb || 0);
     const hpfHz = Math.max(20, Math.min(500, sc.hpfHz || 60));
     const dt = 1 / sr;
@@ -727,10 +754,12 @@
         const off0 = Math.floor((c.offset || 0) * sr);
         const cLen = Math.floor(c.duration * sr);
         const baseLin = dbToLin(c.gainDb || 0) * trimLin;
+        const pcm = rendered[ci], left = pcm ? pcm[0] : srcL, right = pcm ? pcm[1] : srcR;
         for (let i = sStart; i < sEnd; i += 2) {
-          const idx = c.reversed ? (off0 + cLen - 1 - i) : (off0 + i);
-          if (idx < 0 || idx >= srcL.length) continue;
-          const mono = 0.5 * (srcL[idx] + srcR[idx]) * baseLin;
+          const idx = pcm ? i : c.reversed ? (off0 + cLen - 1 - i) : (off0 + i);
+          if (idx < 0 || idx >= left.length) continue;
+          const gain = c.gainPoints?.length ? dbToLin(engine.evalClipGainDb(c, i / sr)) * trimLin : baseLin;
+          const mono = 0.5 * (left[idx] + right[idx]) * gain;
           hpY = hpfAlpha * (hpY + mono - hpPrevX);
           hpPrevX = mono;
           const a = Math.abs(hpY);
@@ -861,7 +890,9 @@
         t._audioBuf = null;
         t._audioBufSrc = null;
         if (Array.isArray(t.clips)) {
-          for (const c of t.clips) { c._ptCache = null; }
+          for (const c of t.clips) clipCache.delete(c);
+          lastTransform.delete(t.buffers?.[0]);
+          lastTransform.delete(t.frozenBuffers?.[0]);
         }
       }
       this._reverbIr = null;
@@ -1269,12 +1300,14 @@
       const nextStretch = Number(Math.max(0.5, Math.min(2.0, Number(timeStretch ?? c.timeStretch ?? 1.0))).toFixed(2));
       if (c.baseDuration == null) {
         const prevStretch = Number(c.timeStretch || 1.0);
-        c.baseDuration = Number((c.duration * prevStretch).toFixed(4));
+        c.baseDuration = Math.round(c.duration * prevStretch * this.sampleRate) / this.sampleRate;
       }
+      const speedChanged = nextStretch !== (c.timeStretch || 1);
+      if (speedChanged || nextPitch !== (c.pitchSemitones || 0)) delete c.ptWindow;
       c.pitchSemitones = nextPitch;
       c.timeStretch = nextStretch;
-      c.duration = Number(Math.max(0.05, c.baseDuration / nextStretch).toFixed(4));
-      c._ptCache = null;
+      if (speedChanged) c.duration = frameTime(Math.round(c.baseDuration * this.sampleRate / nextStretch), this.sampleRate);
+      clipCache.delete(c);
       if (c.start + c.duration > this.duration) this.duration = c.start + c.duration;
       if (!skipHistory) this.pushHistory(`Clip Pitch/Stretch (${t.name})`);
       if (this.playing && !skipHistory) this.restartPlayback();
@@ -1297,23 +1330,52 @@
       this.pushHistory('Apply 5-Track Stem Layering Preset');
     }
 
-    // Zero-Crossing Sample Finder (Prevents clicks on micro-splits within ±12 ms window)
-    findZeroCrossing(trackId, targetSec) {
-      const t = this.getTrack(trackId);
-      if (!t || !t.buffers || !t.buffers[0]) return targetSec;
-      const L = t.buffers[0];
+    // Locate the clip before snapping. A gap or an invalid track must never
+    // redirect an edit to a different clip, even when another clip is close.
+    splitTarget(trackId, sec) {
+      const t = this.tracks.find(x => x.id === (trackId ?? this.selectedTrackId));
+      if (!t || !Number.isFinite(sec)) return null;
+      const sr = this.sampleRate, frame = Math.round(sec * sr);
+      const margin = Math.floor(sr * 0.015) + 1;
+      for (const c of t.clips) {
+        const start = Math.floor(c.start * sr), length = Math.floor(c.duration * sr);
+        const at = frame - start;
+        if (at >= margin && length - at >= margin) return { t, c, start, length, at, margin };
+      }
+      return null;
+    }
+
+    zeroFrame(target) {
+      const { t, c, length, at, margin } = target;
       const sr = this.sampleRate;
-      const center = Math.max(1, Math.min(L.length - 2, Math.round(targetSec * sr)));
-      const maxWin = Math.min(Math.round(sr * 0.012), 600);
-      for (let d = 0; d < maxWin; d++) {
-        for (const dir of [1, -1]) {
-          const i = center + d * dir;
-          if (i > 1 && i < L.length - 1 && ((L[i - 1] <= 0 && L[i] >= 0) || (L[i - 1] >= 0 && L[i] <= 0))) {
-            return i / sr;
-          }
+      const src = (t.frozen && t.frozenBuffers) || t.buffers;
+      if (!src?.[0]) return null;
+      const pcm = getClipProcessedPCM(t, c, src[0], src[1] || src[0], sr);
+      const [L, R = L] = pcm || src;
+      const offset = pcm ? 0 : Math.floor((c.offset || 0) * sr);
+      const step = !pcm && c.reversed ? -1 : 1;
+      const base = offset + (step < 0 ? length - 1 : 0);
+      const radius = Math.floor(sr * 0.012);
+      const crosses = (a, b) => (a < 0 && b >= 0) || (a > 0 && b <= 0) || (a === 0 && b !== 0);
+      let single = null;
+      for (let d = 0; d <= radius; d++) {
+        for (let side = 0; side < (d ? 2 : 1); side++) {
+          const i = side ? at - d : at + d;
+          if (i < margin || i > length - margin) continue;
+          const j = base + step * i, prev = j - step;
+          if (Math.min(j, prev) < 0 || Math.max(j, prev) >= Math.min(L.length, R.length)) continue;
+          const left = crosses(L[prev], L[j]), right = crosses(R[prev], R[j]);
+          if (left && right) return i;
+          if ((left || right) && single === null) single = i;
         }
       }
-      return targetSec;
+      return single;
+    }
+
+    findZeroCrossing(trackId, targetSec) {
+      const target = this.splitTarget(trackId, targetSec);
+      const frame = target && this.zeroFrame(target);
+      return frame == null ? targetSec : frameTime(target.start + frame, this.sampleRate);
     }
 
     // Evaluate per-clip time-varying multi-point gain envelope (dB) at local clip time sec
@@ -1355,40 +1417,56 @@
 
     // Split clip at exact time (with optional zero-crossing snap & auto 5ms seam fade)
     splitAtTime(trackId, sec, useZeroCross) {
-      const t = this.getTrack(trackId || this.selectedTrackId);
-      if (!t) return false;
-      const pos = useZeroCross ? this.findZeroCrossing(t.id, sec) : sec;
-      for (let i = 0; i < t.clips.length; i++) {
-        const c = t.clips[i];
-        if (pos > c.start + 0.015 && pos < c.start + c.duration - 0.015) {
-          const leftDur = pos - c.start;
-          const rightDur = c.duration - leftDur;
-          const pts = Array.isArray(c.gainPoints) ? c.gainPoints : [];
-          const leftPts = pts.filter((p) => p.t <= leftDur).map((p) => Object.assign({}, p));
-          const rightPts = pts.filter((p) => p.t >= leftDur).map((p) => ({ t: Number((p.t - leftDur).toFixed(4)), db: p.db }));
-          const right = {
-            id: c.id + '_s' + Date.now(),
-            start: pos,
-            offset: c.offset + leftDur,
-            duration: rightDur,
-            fadeIn: 0.005, // Auto 5ms de-click fade
-            fadeOut: c.fadeOut,
-            fadeCurve: c.fadeCurve || 'exp',
-            gainDb: c.gainDb || 0,
-            gainPoints: rightPts,
-            invertPhase: !!c.invertPhase,
-            reversed: !!c.reversed,
-          };
-          c.duration = leftDur;
-          c.fadeOut = 0.005;
-          c.gainPoints = leftPts;
-          t.clips.splice(i + 1, 0, right);
-          this.pushHistory('Micro Split (5ms' + (useZeroCross ? ' ZC' : '') + ') ' + t.name);
-          if (this.playing) this.restartPlayback();
-          return true;
+      this.lastSplit = null;
+      const target = this.splitTarget(trackId, sec);
+      if (!target) return false;
+      const { t, c, start, length, at } = target;
+      const sr = this.sampleRate, snap = useZeroCross ? this.zeroFrame(target) : null;
+      const cut = snap ?? at;
+      const leftDur = frameTime(cut, sr), pos = frameTime(start + cut, sr);
+      const points = c.gainPoints || [];
+      const leftPts = [], rightPts = [];
+      if (points.length) {
+        const db = this.evalClipGainDb(c, cut / sr) - (c.gainDb || 0);
+        rightPts.push({ t: 0, db });
+        for (const p of points) {
+          if (p.t < cut / sr) leftPts.push({ ...p });
+          if (p.t > cut / sr) rightPts.push({ ...p, t: p.t - cut / sr });
         }
+        leftPts.push({ t: cut / sr, db });
       }
-      return false;
+
+      const transformed = hasClipPitchOrStretch(c);
+      const w = transformRegion(c, sr);
+      const offset = w.offset;
+      const count = transformed ? (w.base == null ? w.count : Math.round(w.base * sr)) : length;
+      // Round the shared source boundary once, including on repeated cuts.
+      const split = transformed ? Math.round((w.from + cut) * w.speed) : cut;
+      const middle = transformed ? w.first + (c.reversed ? w.count - split : split)
+                                 : offset + (c.reversed ? length - cut : cut);
+      if (middle <= offset || middle >= offset + count) return false;
+      const id = c.id + '_s' + (start + cut);
+      let suffix = 0, unique = id;
+      while (t.clips.some(x => x.id === unique)) unique = id + '_' + (++suffix);
+      const right = { ...c, id: unique, start: pos, fadeIn: 0.005, gainPoints: rightPts };
+      const assignPart = (part, lo, hi, from, frames) => {
+        part.offset = frameTime(lo, sr);
+        part.duration = frameTime(frames, sr);
+        if (transformed || c.baseDuration != null) part.baseDuration = (hi - lo) / sr;
+        if (transformed) {
+          part.ptWindow = { ...w, from, offset: lo, length: frames, base: part.baseDuration };
+        } else delete part.ptWindow;
+      };
+      const end = offset + count;
+      assignPart(c, c.reversed ? middle : offset, c.reversed ? end : middle, w.from, cut);
+      assignPart(right, c.reversed ? offset : middle, c.reversed ? middle : end, w.from + cut, length - cut);
+      c.fadeOut = 0.005;
+      c.gainPoints = leftPts;
+      t.clips.splice(t.clips.indexOf(c) + 1, 0, right);
+      this.lastSplit = { time: pos, snapped: snap != null };
+      this.pushHistory('Micro Split (5ms' + (snap != null ? ' ZC' : '') + ') ' + t.name);
+      if (this.playing) this.restartPlayback();
+      return true;
     }
 
     // Clip Editing (Auto 5ms De-Click Split, Duplicate, Copy/Cut/Paste, Clip Gain ±24dB)
@@ -2196,13 +2274,15 @@
           const baseLin = dbToLin(c.gainDb || 0);
           const startSamp = Math.floor(cStart * sr);
 
+          const pcm = getClipProcessedPCM(t, c, srcL, srcR, sr);
+          const left = pcm ? pcm[0] : srcL, right = pcm ? pcm[1] : srcR;
           for (let i = 0; i < sLen; i += stride) {
-            const srcIdx = c.reversed ? (off0 + sLen - 1 - i) : (off0 + i);
-            if (srcIdx < 0 || srcIdx >= srcL.length) continue;
+            const srcIdx = pcm ? i : c.reversed ? (off0 + Math.floor(cDur * sr) - 1 - i) : (off0 + i);
+            if (srcIdx < 0 || srcIdx >= left.length) continue;
             const gClip = hasPts ? dbToLin(this.evalClipGainDb(c, i / sr)) : baseLin;
             const scale = gBase * gClip;
-            const l = srcL[srcIdx] * scale;
-            const r = srcR[srcIdx] * scale;
+            const l = left[srcIdx] * scale;
+            const r = right[srcIdx] * scale;
             const ap = Math.max(Math.abs(l), Math.abs(r));
             const bi = Math.min(blockCount - 1, Math.floor((startSamp + i) / (sr * blockSec)));
             if (ap > tBlkPeak[bi]) tBlkPeak[bi] = ap;
@@ -2712,6 +2792,7 @@
           let zeroBased = false;
           if (hasClipPitchOrStretch(c)) {
             const [ptL, ptR] = getClipProcessedPCM(t, c, srcBufL, srcBufR, sr);
+            if (!ptL.length) continue;
             buffer = ctx.createBuffer(2, ptL.length, sr);
             buffer.getChannelData(0).set(ptL);
             buffer.getChannelData(1).set(ptR);
@@ -3533,7 +3614,7 @@
     GROUP_BUS_IDS,
     computeSidechainEnvelope, roleEnvelope, vocalPart, applyRoleEq,
     applyTransparentCeilingLimiter,
-    processClipPitchTime,
+    processClipPitchTime, getClipProcessedPCM,
     wsolaStretchStereo,
     encodeWav,
   };
