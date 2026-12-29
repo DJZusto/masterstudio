@@ -14030,6 +14030,14 @@ html:root body[data-pg=stems] #appView #pgStems:has(#mix11[data-mobile]) .devbod
 #msWelcomeDual .mw-extra{width:100%;overflow-wrap:anywhere;padding-bottom:10px}
 #msWelcomeDual .mw-links a, #msWelcomeDual footer button{display:inline-flex;align-items:center;min-height:40px}
 #msWelcomeDual footer button[hidden]{display:none}
+#msWelcomeDual #msNews footer{padding-top:12px;gap:8px;flex-wrap:wrap}
+#msWelcomeDual #msNews footer button:not([hidden]){background:#ff601f;color:#15130f;font-size:15px;line-height:1.2;font-weight:850;letter-spacing:-.025em;gap:9px;padding:0 19px;min-height:44px;justify-content:center;white-space:nowrap}
+#msWelcomeDual #msNews footer button::before{content:"";width:17px;height:17px;background:currentColor;clip-path:path("M8.5 15.5L2 9C-3 3.5 4 -1.8 8.5 3.4C13 -1.8 20 3.5 15 9Z")}
+#msWelcomeDual #msNews footer button:hover{background:#161613;color:#fff}
+#msWelcomeDual #msNews footer button:hover::before{background:#ff601f}
+@media(max-width:680px){
+ #msWelcomeDual #msNews footer button:not([hidden]){font-size:14px;gap:7px;padding:0 14px}
+}
 @media(max-width:680px){
  #msWelcomeDual .mw-tabs{gap:20px}
  #msWelcomeDual .mw-close{z-index:1}

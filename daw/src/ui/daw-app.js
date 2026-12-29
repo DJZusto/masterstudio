@@ -10,6 +10,9 @@
 
   const web = !window.KRONIX_DESKTOP;
   if (web) {
+    const row=document.getElementById('projectRow');
+    row.replaceWith(row.content);
+    document.getElementById('audioFileInput').accept='audio/*,.kronix';
     document.querySelectorAll('[data-set-mode="console"],#kxConsoleView').forEach(el=>el.remove());
     document.querySelectorAll('[data-i18n="mode_pro"]').forEach(el=>el.textContent='믹스');
     document.querySelectorAll('[data-i18n="simple_mixer"]').forEach(el=>el.textContent='믹스 열기 →');
@@ -78,6 +81,7 @@
       btn_fader_reset: '0dB', btn_fader_fold: '→게인',
       btn_snap: '스냅샷 저장', btn_report: '리포트', btn_add_audio: '+ 음원',
       btn_ai_demo: 'AI구원 데모', btn_lite: '가벼운 화면',
+      project_copy:'편집 가능한 프로젝트 · .kronix', project_open:'열기', project_save:'저장 · PRO',
       send_master: '마스터링 ↗', simple_load: '음원 불러오기', simple_setup: '자동 세팅', simple_mixer: web ? '믹스 열기 →' : '믹서 열기 →', simple_export: 'WAV 내보내기',
       simple_title: '다섯 개의 다이얼로 믹스 조절', simple_sub: '음원을 불러온 뒤 보컬과 반주의 균형을 맞추고 밝기와 공간감을 조절하세요.',
       hdr_tracks: '트랙 헤더', tl_hint: 'Ctrl+휠 줌 · Shift+휠 스크롤 · Alt+휠 높이',
@@ -90,6 +94,7 @@
       btn_fader_reset: '0 dB', btn_fader_fold: '→ Trim',
       btn_snap: 'Snapshot', btn_report: 'Report', btn_add_audio: '+ Audio',
       btn_ai_demo: 'AI Rescue Demo', btn_lite: 'Lite View',
+      project_copy:'Editable project · .kronix', project_open:'Open', project_save:'Save · PRO',
       send_master: 'Master ↗', simple_load: 'Load audio', simple_setup: 'Auto setup', simple_mixer: web ? 'Open Mix →' : 'Open mixer →', simple_export: 'Export WAV',
       simple_title: 'Mix with five dials', simple_sub: 'Load audio, balance vocals against instruments, then adjust brightness and space.',
       hdr_tracks: 'TRACKS', tl_hint: 'Ctrl+Wheel Zoom · Shift+Wheel Scroll · Alt+Wheel Height',
@@ -102,7 +107,7 @@
   const $ = (id) => document.getElementById(id);
 
   function showToast(msg) {
-    displayNotice($('msToast'), msg, 2200);
+    displayNotice($('msToast') || (web && !handoff ? $('toast') : null), msg, 2200);
   }
 
   function displayNotice(el, msg, duration) {
@@ -3100,6 +3105,10 @@
     // Audio Load & Drag-and-Drop Import
     async function importUserFiles(files) {
       if (!files || !files.length || ui.importing) return;
+      if(web&&Array.from(files).some(f=>/\.kronix$/i.test(f.name))){
+        if(files.length!==1)return showToast(ui.lang==='en'?'Open one project at a time.':'프로젝트는 한 개씩 열어 주세요.');
+        return recovery?.project(files[0]);
+      }
       ui.importing=true;
       try {
         if (typeof ai.resetDismissed === 'function') ai.resetDismissed();
@@ -3641,6 +3650,108 @@
         'Could not save recovery data. Keep this tab open and check storage or other tabs.'));
       warned=true;
     }
+    // Give the imported document a new recovery session only after a successful install.
+    let projectBusy=false, codecTask, viExtras={};
+    function projectVI(){
+      return {...viExtras,...window.MS_PRO_UI.projectState()};
+    }
+    function webInstrument(vi){
+      return !(vi.viSoundVersion>1)&&window.MS_SYNTH.INSTRUMENTS.some(i=>i.id===vi.viEngineId&&i.presets[vi.viPresetIdx]);
+    }
+    // A desktop preset may have the same slot name as a different web synth.
+    // Never let the browser's preview fallback replace the rendered track.
+    for(const id of ['selViPreset','selViEngine'])$(id)?.addEventListener('change',()=>{
+      delete viExtras.viSoundVersion;
+    });
+    $('btnViRenderTrack')?.addEventListener('click',ev=>{
+      const vi=projectVI();
+      const original=engine.tracks.find(t=>t.synthMeta?.slotKey===vi.viEngineId+'_'+vi.viView);
+      if(!webInstrument(vi)){
+        ev.stopImmediatePropagation();
+        showToast(tr('원래 음원을 보존했어요. 렌더링하려면 웹 악기를 선택해 주세요.',
+          'Original audio retained. Choose a web instrument to render.'));
+      }else if(original?.synthMeta?.presetId&&!window.MS_SYNTH.INSTRUMENTS.some(i=>i.id===vi.viEngineId&&
+          i.presets.some(p=>p.id===original.synthMeta.presetId))&&
+          !confirm(tr('PRO 악기의 원래 트랙을 새 렌더링으로 교체할까요?','Replace the original PRO track with a new render?'))){
+        ev.stopImmediatePropagation();
+      }
+    },true);
+    function loadVI(state){
+      const vi=window.MS_PRO_UI;
+      const known=vi.projectState();
+      viExtras=Object.fromEntries(Object.entries(state).filter(([k])=>!Object.hasOwn(known,k)));
+      vi.loadProjectState(state);
+    }
+    function codec(){
+      if(!codecTask)codecTask=new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src='src/ui/project-file.js?v=1.1';
+        script.onload=()=>resolve(window.MS_WEB_PROJECT);
+        script.onerror=()=>{codecTask=null;reject(Error('Project module'))};
+        document.head.append(script);
+      });
+      return codecTask;
+    }
+    function installProject(next){
+      const prev={params:engine.serializeParams(),media:engine.mediaState(),ir:engine._customIrPCM,
+        loop:engine.loop,vi:projectVI(),dials:{...ui.simpleDials},mode:ui.mode,scroll:ui.scrollSec};
+      function apply(s){
+        engine._customIrPCM=s.ir;engine._reverbIr=null;engine._reverbIrKey='';
+        engine.restoreParams(s.params,s.media);engine.loop=s.loop;
+        ui.scrollSec=s.scroll||0;
+        const values={backing:engine.mixBus.faderDb,vocal:engine.tracks.find(t=>t.role==='vocal')?.faderDb||0,
+          bright:0,space:16,magic:0};
+        for(const name of Object.keys(values))
+          ui.simpleDials[name]=Number.isFinite(s.dials?.[name])?s.dials[name]:values[name];
+        loadVI(s.vi);setMode(s.mode||'pro');redraw();
+      }
+      engine.stop();engine.onTransportEnd?.();
+      try{apply(next)}catch(err){apply(prev);throw err}
+      engine.history=[];engine.historyIdx=-1;engine.snapshots=[];engine.clipboardClip=null;
+      engine.referenceMetrics=null;engine.referenceName=null;ui.stageBackup=null;
+      Object.assign(ai,{lastTelemetry:null,lastDiagnostics:[],lastSafetyAudit:null,lastSafetyParamSig:'',lastReport:null,chatLog:[]});
+      ai.resetDismissed?.();
+      if(window.MS_AI_V2_UI)Object.assign(window.MS_AI_V2_UI.aiV2,{sections:[],lastPitchReport:null,lastIterativeTrace:null});
+      remember(key());revision=0;channelKeys=[];saved='';
+      engine.pushHistory('Open project');
+    }
+    async function project(file){
+      if(projectBusy||!ready||engine.recording||ui.importing||bouncing||handoff||window.MS_AI_V2_UI?.aiProgress.isBusy()){
+        showToast(tr('진행 중인 작업이 끝나면 다시 시도해 주세요.','Wait for the current operation to finish.'));return;
+      }
+      if(!file&&!engine.tracks.length){showToast(tr('먼저 트랙을 추가해 주세요.','Add a track first.'));return}
+      projectBusy=true;
+      const wasInert=document.body.inert;
+      try{
+        if(!file&&!await window.MS_LICENSE?.requirePro(tr('멀티트랙 프로젝트 저장','Multitrack project save'))){
+          $('btnCloseBounce').click();return;
+        }
+        document.body.inert=true;
+        const adapter=await codec();
+        if(file){
+          const next=await adapter.decode(file);
+          if(engine.tracks.length&&!confirm(tr('현재 작업을 새 프로젝트로 교체할까요?','Replace the current session with this project?')))return;
+          if((engine.tracks.length||revision)&&!await save())return;
+          installProject(next);
+          $('btnCloseBounce').click();
+          const supported=webInstrument(next.vi);
+          showToast(supported?tr('프로젝트를 열었어요.','Project opened.'):
+            tr('웹에 없는 악기의 설정과 트랙 음원을 보존했어요.','Unavailable instrument settings and track audio were retained.'));
+        }else{
+          const blob=await adapter.encode(engine,projectVI(),ui.simpleDials);
+          downloadBlob(blob,'MASTER STUDIO DAW.kronix');
+          $('btnCloseBounce').click();
+          showToast(tr('프로젝트 다운로드를 요청했어요.','Project download requested.'));
+        }
+      }catch{
+        showToast(file?tr('프로젝트를 열지 못했어요. 형식과 파일 상태를 확인해 주세요.','Could not open the project. Check the file and format.'):
+          tr('저장하지 못했어요. 프로젝트 길이와 이름, 저장 공간을 확인해 주세요.','Could not save the project. Check names, duration and storage.'));
+      }finally{document.body.inert=wasInert;projectBusy=false}
+    }
+    const picker=$('projectInput');
+    $('projectOpen').onclick=()=>picker.click();
+    picker.onchange=()=>{const file=picker.files[0];picker.value='';if(file)void project(file)};
+    $('projectSave').onclick=()=>void project();
     function capture(){
       const channels=new Map();
       function store(a){
@@ -3659,7 +3770,7 @@
         frozenBuffers:m.frozen?m.frozenBuffers.map(store):null}));
       const ir=engine.aux.irId==='custom'?engine._customIrPCM:null;
       const body=JSON.stringify({params,media,rate:engine.sampleRate,loop:engine.loop,mode:ui.mode,simpleDials:ui.simpleDials,
-        vi:window.MS_PRO_UI?.projectState(),ir:ir?[store(ir.L),store(ir.R)]:null});
+        vi:projectVI(),ir:ir?[store(ir.L),store(ir.R)]:null});
       return {body,channels,count:media.length};
     }
     function commit({body,channels,count}){
@@ -3749,14 +3860,14 @@
         for(const name of Object.keys(ui.simpleDials)) {
           if(Number.isFinite(values[name])) ui.simpleDials[name]=values[name];
         }
-        if(st.vi)window.MS_PRO_UI?.loadProjectState(st.vi);
+        if(st.vi)loadVI(st.vi);
         if(['simple','guide','pro'].includes(st.mode))setMode(st.mode);
         redraw();
         engine.pushHistory('Restore session');
       }catch(err){
         engine._customIrPCM=null;engine.restoreParams(initial,[]);engine.loop=loop;
         Object.assign(ui.simpleDials,previousDials);
-        if(vi)window.MS_PRO_UI.loadProjectState(vi);
+        if(vi)loadVI(vi);
         redraw();throw err;
       }
       remember(row.id);revision=row.rev;saved=row.body;channelKeys=row.channels;
@@ -3824,7 +3935,7 @@
         setInterval(()=>{if(!document.hidden&&!engine.playing&&!ui.importing&&!warned)void save()},2500);
       }
     }
-    return {boot,save};
+    return {boot,save,project};
   }
 
   // P0-3: Receive 1-Click Audio Handoff from MASTER STUDIO Mastering Room (IndexedDB)
