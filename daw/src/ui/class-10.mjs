@@ -1,4 +1,4 @@
-import {journal,recommend} from './class-log.mjs?v=10';
+import {journal,recommend} from './class-log.mjs?v=11';
 
 const asset=path=>new URL('../../../intro/'+path,import.meta.url).href;
 const art={face:asset('studio/covers/responsive/9-1600.webp'),room:asset('studio/covers/13.webp'),logo:asset('v8/logo.svg')};
@@ -27,6 +27,7 @@ export async function openClass({lang,gear=null,hasTrack=()=>false,begin,onDaw,s
  const demo=()=>tour;
  const setStepText=()=>['입문','실전','전문가'].map((label,i)=>en?['Beginner','Practice','Expert'][i]:label);
  const lessonName=id=>({
+   vocal:ko('보컬 믹스','Vocal Mix'),'vocal-solo':ko('보컬 믹스 · 힌트 없이','Vocal Mix · No hints'),
    metal:ko('금속성 정밀 복원','Metallic repair'),room:ko('리버브 전송','Reverb send'),
    echo:ko('딜레이 전송','Delay send'),pan:ko('좌우 배치','Panning'),
    margin:ko('출력 여유','Headroom'),mud:ko('중저음 정리','Low mids'),
@@ -59,7 +60,7 @@ function home(){
  <h2>${ko('내 곡이 첫 번째 교재가 됩니다.','Your track. Your first lesson.')}</h2>
  <p>${[ko('거슬리는 소리를 찾고, 장비에서 어디를 어떻게 조절하는지 직접 배워요.','Find a distracting sound and learn exactly which control to move.'),ko('필요한 만큼만 보정하고 같은 구간에서 원음과 비교해요.','Repair a passage and compare it with the original.'),ko('화면의 단서를 가리고 금속성 떨림이 줄어든 쪽을 찾아요.','Identify the clip with less metallic flutter by ear.')][level]}</p>
  <div class="actions">${next(hasAudio()?ko('현재 음원으로 시작','Use current audio'):ko('내 음원으로 시작','Open my audio'),'upload','hot','↗')}${gear?next(ko('장비로 돌아가기','Back to repair'),'close','ghost'):next(ko('예시로 둘러보기','Explore preview'),'tour','ghost')}</div>
- <div class="shortcuts"><button id="manual06" data-do="manual">${ko('DAW 실습 18개','18 DAW lessons')} ↗</button>
+ <div class="shortcuts">${daw&&!gear?`<button data-do="vocal"><em>11</em>　${ko('보컬 믹스 실습','Vocal Mix')} ↗</button>`:''}<button id="manual06" data-do="manual">${ko('DAW 실습 18개','18 DAW lessons')} ↗</button>
  <button data-do="personal">${ko('내 곡 맞춤 분석','Track analysis')} ↗</button>
  ${saved().length?`<button data-do="more">${ko('다음','Next')} · ${lessonName(suggestion())} →</button>`:''}</div></section>
  <div class="cover"><img src="${art.face}" alt=""><div class="over"><small class="tag">VOL. 10</small><small>LISTENING SERIES　/　01</small></div>
@@ -113,6 +114,8 @@ function listen(){
 
 function protectedAt(i){return tour||!!gear?.protect[['breath','harmonics','drums'][i]]}
 function resultLabel(x){
+ if(x.id==='vocal')return (x.solo?ko('힌트 없이','No hints'):ko('안내 실습','Guided'))+' · '+[ko('A 선택','Chose A'),ko('B 선택','Chose B'),ko('비슷해요','Similar')][x.choice]
+
  return ({yes:ko('구별 성공','Correct'),no:ko('다시 듣기','Retry'),unsure:ko('보류','Unsure'),compared:ko('전후 비교 완료','Compared')})[x.result]
 }
 function suggestion(){
@@ -127,6 +130,8 @@ function historyView(){
  const field=(k,v)=>`<div class="record"><span>${k}</span><b>${v}</b></div>`
  const retry=code===last?.id&&['no','unsure'].includes(last.result)
  const why=retry?ko('지난번에 구별하기 어려웠던 소리예요. 순서를 섞어 한 번 더 들어요.','Try the last listening challenge in a different order.'):
+   code==='vocal-solo'?ko('연습값을 가리고 귀로 반주 음량과 잔향을 다시 맞춰요.','Repeat the vocal mix by ear without target values.'):
+   code==='mix'?ko('두 트랙을 하나씩 들어 보고 반주 음량부터 다시 맞춰요.','Listen to each part and revisit the balance.'):
    code==='room'?ko('믹서에서 리버브 전송을 조절하고 목소리 뒤에 남는 잔향을 들어요.','Move the mixer reverb send and listen to the tail.'):
    code==='echo'?ko('딜레이 전송을 움직여 잔향과 반복음의 차이를 들어요.','Compare a repeating echo with a reverb tail.'):
    code==='pan'?ko('두 트랙의 위치를 바꾸며 중심이 어떻게 달라지는지 들어요.','Place two tracks and check the center.'):
@@ -140,12 +145,13 @@ function historyView(){
  <button data-do="erase">${ko('기록 지우기','Clear history')}</button>
  <small>${ko('최근 60회 · 이 브라우저에만 저장해요. 음원과 파일명은 남기지 않아요.','Last 60 attempts in this browser. No audio or filenames.')}</small></div>
  ${last?field(ko('최근 레슨','Last lesson'),setStepText()[last.level]+' · '+resultLabel(last)):''}
+ ${last?.id==='vocal'?field(ko('반주 음량','Backing'),last.backing+' dB')+field(ko('보컬 리버브','Vocal send'),last.send+'%')+field(ko('연습 구간','Region'),time(last.start)+' – '+time(last.end)):''}
  ${last?.id==='metal'?field(ko('연습 구간','Region'),time(last.start)+' – '+time(last.end))+field(ko('제거 강도','Amount'),last.from+'%　→　'+last.to+'%'):''}
  ${field(ko('다음 추천','Up next'),lessonName(code))}
  <p>${why}</p>
  <div class="actions">${next(ko('다음 연습','Next practice'),'more')}${active?next(ko('테이크 비교','Compare takes'),'takes','ghost'):!gear?next(ko('DAW 실습 18개','18 DAW lessons'),'manual','ghost'):''}
  ${gear&&reg()?next(daw?ko('PRO 이어가기','Continue in PRO'):ko('DAW로 전송','Send to DAW'),'pro','ghost','↗'):''}</div>
- <details><summary>${ko('전체 기록','History')}　/　${rows.length}</summary><div class="history">${rows.map(r=>field(new Date(r.time).toLocaleDateString(en?'en-US':'ko-KR')+' · '+lessonName(r.id),setStepText()[r.level]+' · '+resultLabel(r)+(r.id==='metal'?' · '+r.from+' → '+r.to+'%':''))).join('')}</div></details>
+ <details><summary>${ko('전체 기록','History')}　/　${rows.length}</summary><div class="history">${rows.map(r=>field(new Date(r.time).toLocaleDateString(en?'en-US':'ko-KR')+' · '+lessonName(r.id),setStepText()[r.level]+' · '+resultLabel(r)+(r.id==='vocal'?' · '+r.backing+' dB / '+r.send+'%':'')+(r.id==='metal'?' · '+r.from+' → '+r.to+'%':''))).join('')}</div></details>
  </section></div>`
 }
 function empty(){
@@ -366,6 +372,12 @@ function exit(){
 
 async function toDaw(id){
  if(!daw){
+   if(id==='vocal-solo'||id==='mix'){
+     const url=new URL('../../',import.meta.url)
+     url.search=new URLSearchParams({lesson:1,course:id,student:journal.slot})
+     window.open(url.href,'_blank','noopener')
+     return
+   }
    if(gear?.send){
      stop()
      busy=true
@@ -411,6 +423,7 @@ root.addEventListener('click',async e=>{
    if(!daw&&(document.documentElement.lang==='en')!==en)document.getElementById('labLang')?.click()
    go(step);return
  }
+ if(cmd==='vocal'){await toDaw('vocal');return}
  if(cmd==='upload'){await startFile();return}
  if(cmd==='tour'&&!gear){
    tour=true;regions=demoRegions;idx=1;sr=1;duration=143.6;offset=0;pcm=null;baseline=50

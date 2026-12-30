@@ -1087,6 +1087,11 @@
         value:last * 100, format:v => Number(v.toFixed(1)) + '%',
         onChange:change, onCommit:commit
       });
+      // Keep the next native commit distinct even after a lesson reset.
+      control._syncSend = () => {
+        last = t[key] || 0;
+        control._setValue(last * 100);
+      };
       control.setAttribute('aria-label', t.name + ' · ' + label);
       control.setAttribute('aria-orientation', 'vertical');
       control.addEventListener('keydown', ev => {
@@ -3679,7 +3684,7 @@
     sendMixToMastering: (h) => window.MS_DAW_SEND_MASTER && window.MS_DAW_SEND_MASTER(h),
     showToast,
     downloadBlob, bounceFile,
-    createKnob,
+    createKnob, createVerticalFader,
     openReportModal,
     runFullSongSafetyAudit: executeFullSongSafetyAudit,
     renderFullSafetyStrip,

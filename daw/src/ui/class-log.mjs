@@ -7,9 +7,14 @@ try {
   if(slots.includes(saved))slot=saved;
 } catch {}
 const memory=new Map();
-const allowed=new Set(['metal','room','echo','pan','mix','fade','cut','intro','reverse','ride','low','mud','air','comp','sat','duck','width','margin','sweep','throw']);
+const allowed=new Set(['vocal','metal','room','echo','pan','mix','fade','cut','intro','reverse','ride','low','mud','air','comp','sat','duck','width','margin','sweep','throw']);
+const vocalKeys=['backing','send','start','end'];
+const validVocal=x=>x.result==='compared'&&typeof x.solo==='boolean'&&[0,1,2].includes(x.choice)&&
+  vocalKeys.every(k=>Number.isFinite(x[k]))&&x.backing>=-60&&x.backing<=6&&x.send>=0&&x.send<=100&&
+  x.start>=0&&x.end>x.start&&x.end-x.start<=8.01;
 const valid=x=>x&&allowed.has(x.id)&&['yes','no','unsure','compared'].includes(x.result)&&
   [0,1,2].includes(x.level)&&Number.isSafeInteger(x.time)&&x.time>=0&&x.time<8640000000000000&&
+  (x.id!=='vocal'||validVocal(x))&&
   (x.id!=='metal'||[x.from,x.to,x.start,x.end].every(Number.isFinite));
 function read(){
   const key=prefix+slot;
@@ -55,6 +60,11 @@ export const journal={
   clear(){save(state().keep,[])},
   record(id,level,result,details={}){
     const entry={id,level,result,time:Date.now()};
+    if(id==='vocal'){
+      entry.solo=details.solo;
+      entry.choice=details.choice;
+      for(const key of vocalKeys)if(Number.isFinite(details[key]))entry[key]=Math.round(details[key]*100)/100;
+    }
     if(id==='metal'){
       for(const k of ['from','to','start','end']){
         const v=details[k];
@@ -72,6 +82,10 @@ export const journal={
 export function recommend(rows){
   const recent=rows[0];
   if(recent&&['no','unsure'].includes(recent.result))return recent.id;
+  if(recent?.id==='vocal'){
+    if(recent.choice!==1)return 'mix';
+    return recent.solo?'pan':'vocal-solo';
+  }
   const order=['metal','room','echo','pan'];
   const untried=order.find(id=>!rows.some(r=>r.id===id));
   if(untried)return untried;

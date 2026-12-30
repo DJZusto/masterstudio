@@ -1,5 +1,5 @@
-import {openClass} from './class-10.mjs?v=10';
-import {journal} from './class-log.mjs?v=10';
+import {openClass} from './class-10.mjs?v=11';
+import {journal} from './class-log.mjs?v=11';
 (()=>{
 'use strict';
 // Loaded only when the web user opens Studio Class. Keep the normal project,
@@ -1846,7 +1846,15 @@ $('courses').onclick=hub;
 dialog.oncancel=ev=>{ev.preventDefault();hide()};
 $('resume').onclick=()=>{if(!route)menu();else{show();showStation();paint()}};
 all('.locale').forEach(b=>b.onclick=()=>{en=!en;if((ui.lang==='en')!==en)$('btnLang').click();all('.locale').forEach(x=>x.textContent=en?'KO':'EN');catalogue();if(!panel.hidden)paint()});
+async function launchVocal(solo){
+ if(ui.importing||e.recording||window.MS_RECORDER?.isRecording())return;
+ try{
+   const {openVocal}=await import('./class-11.mjs?v=11');
+   await openVocal({qa:QA,solo,hub,onCourse:enterCourse});
+ }catch{QA.showToast(T('보컬 믹스를 열지 못했어요.','Could not open Vocal Mix.'))}
+}
 function enterCourse(id,selectedLevel){
+ if(id==='vocal'||id==='vocal-solo')return launchVocal(id==='vocal-solo');
  level=selectedLevel;panel.dataset.level=level;
  personalView=id==='personal';
  menu();
@@ -1858,7 +1866,16 @@ async function hub(page){
  delete entry.dataset.nextLesson;
  if(!panel.hidden)hide();
  stopOriginal();stopTest();stop();
- if(course){enterCourse(course,Number(entry.dataset.level)||0);return}
+ if(course){
+   const url=new URL(location.href);
+   if(url.searchParams.get('course')===course){
+     const student=url.searchParams.get('student');
+     if(student)journal.select(student);
+     url.searchParams.delete('student');url.searchParams.delete('course');
+     history.replaceState(history.state,'',url);
+   }
+   enterCourse(course,Number(entry.dataset.level)||0);return
+ }
  try{
   await openClass({lang:ui.lang,showHistory:page==='history',hasTrack:()=>!!tracks().length,
    onDaw:enterCourse,
@@ -1867,7 +1884,7 @@ async function hub(page){
      await $('audioFileInput').onchange({target:{files:[file],value:''}});
     }
     if(!tracks().length)throw Error('No audio');
-    const {repair}=await import('./metal-03.mjs?v=10');
+    const {repair}=await import('./metal-03.mjs?v=11');
     await repair({},lesson);
    }
   });
