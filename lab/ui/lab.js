@@ -2256,7 +2256,7 @@ $('#btnClass10').onclick=async()=>{
   if(state.busy)return;
   stopAudio(false);
   try{
-    const {openClass}=await import('../../daw/src/ui/class-10.mjs?v=11');
+    const {openClass}=await import('../../daw/src/ui/class-10.mjs?v=12');
     await openClass({lang:document.documentElement.lang,hasTrack:()=>!!state.origChannels,
       async begin(file,lesson){
         if(file&&!state.origChannels){
@@ -2276,7 +2276,7 @@ async function openRepair(lesson){
   const lang=document.documentElement.lang, en=lang==='en';
   try {
     const [{openMetal},{openDAW}] = await Promise.all([
-      import('./metal-03.mjs?v=11'),import('./metal-send.mjs?v=03')
+      import('./metal-03.mjs?v=12'),import('./metal-send.mjs?v=03')
     ]);
     if (channels!==state.origChannels || state.busy) return;
     await openMetal({channels,sr,label,lang,lesson,

@@ -265,12 +265,16 @@
   const eqDbToY = (db, h) => h / 2 - (Math.max(-12, Math.min(12, db)) / 12) * (h * 0.40);
   const eqYToDb = (y, h) => Math.max(-12, Math.min(12, ((h / 2 - y) / Math.max(1, h * 0.40)) * 12));
 
+  // The coach borrows this exact canvas. Keep the reference while it is in the lesson shadow root.
+  const eqCanvas = $('eq8Canvas');
   function renderEq8Canvas() {
-    const canvas = $('eq8Canvas');
+    const canvas = eqCanvas;
     if (!canvas) return;
     const t = engine.getTrack(engine.selectedTrackId);
     if (!t) return;
     if ($('eqTrackName')) $('eqTrackName').textContent = t.name + (t.frozen ? ' [FROZEN]' : '');
+    const lesson = canvas._lesson;
+    const bands = lesson ? t.eq.map((b,i)=>i===5 ? {...b,gainDb:lesson.value()} : b) : t.eq;
     const w = canvas.clientWidth || 420, h = canvas.clientHeight || 165;
     if (w < 20 || h < 20) return;
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -284,10 +288,20 @@
     ctx.fillStyle = '#6f7c91';
     ctx.font = '9px ui-monospace, monospace';
     ctx.textAlign = 'center';
+    if (lesson) {
+      ctx.strokeStyle='#333936';ctx.fillStyle='#c5c8be';
+      ctx.font=(w>460?'12':'10')+'px ui-monospace,monospace';
+      for (const db of [-9,-6,-3,0,3,6,9]) {
+        const y=eqDbToY(db,h);
+        ctx.beginPath();ctx.moveTo(22,y);ctx.lineTo(w-12,y);ctx.stroke();
+        if (w>460||db%6===0)ctx.fillText((db>0?'+':'')+db,12,y+3);
+      }
+    }
     for (const f of gridHz) {
+      if (lesson && w<460 && [100,500,2000,8000].includes(f))continue;
       const x = eqFreqToX(f, w);
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-      ctx.fillText(f >= 1000 ? (f / 1000) + 'k' : String(f), x, h - 4);
+      ctx.fillText(f >= 1000 ? (f / 1000) + 'k' : String(f), x, h - (lesson?7:4));
     }
     // 0 dB center line
     ctx.strokeStyle = 'rgba(232,184,86,0.28)';
@@ -301,7 +315,7 @@
       const f = eqXToFreq(px, w);
       let dbSum = 0;
       if (f < t.hpfHz) dbSum -= Math.min(18, 12 * Math.log2(t.hpfHz / Math.max(10, f)));
-      for (const b of t.eq) {
+      for (const b of bands) {
         if (Math.abs(b.gainDb) < 0.05) continue;
         const oct = Math.log2(f / b.freq);
         if (b.type === 'lowshelf') dbSum += b.gainDb / (1 + Math.exp(oct * 3.5));
@@ -314,14 +328,25 @@
     ctx.stroke();
 
     // 8 Draggable EQ Band Nodes
-    for (let i = 0; i < t.eq.length; i++) {
-      const b = t.eq[i];
+    for (let i = 0; i < bands.length; i++) {
+      const b = bands[i];
       const bx = eqFreqToX(b.freq, w);
       const by = eqDbToY(b.gainDb, h);
-      ctx.fillStyle = Math.abs(b.gainDb) > 0.1 ? '#e8b856' : '#58647a';
-      ctx.beginPath(); ctx.arc(bx, by, 6.5, 0, Math.PI * 2); ctx.fill();
+      if (lesson && i===5) {
+        if (lesson.hints()) {
+          ctx.strokeStyle='#ff7829';
+          ctx.beginPath();ctx.moveTo(bx,0);ctx.lineTo(bx,h);ctx.stroke();
+        }
+        continue; // The larger numbered label is drawn above this exact hit point.
+      }
+      ctx.fillStyle = lesson ? '#353f40' : Math.abs(b.gainDb) > 0.1 ? '#e8b856' : '#58647a';
+      ctx.beginPath(); ctx.arc(bx, by, lesson?(w>460?10:8):6.5, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#0b0d11'; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.fillStyle = '#0b0d11'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center';
+      if (lesson) {
+        ctx.fillStyle='#e3eae5';
+        ctx.font=w>460?'bold 12px monospace':'bold 10px monospace';
+      }
       ctx.fillText(String(i + 1), bx, by + 3);
     }
   }
@@ -329,12 +354,30 @@
   (function bindEq8Drag() {
     const canvas = $('eq8Canvas');
     if (!canvas) return;
-    let activeBand = -1;
+    let activeBand = -1, pointer = null, anchor = 0;
+    function finishEdit(e) {
+      if (activeBand < 0 || (pointer!==null && e && e.pointerId!==pointer)) return;
+      activeBand = -1;
+      pointer = null;
+      if (canvas._lesson) return canvas._lesson.commit();
+      if (engine.playing) engine.restartPlayback();
+      engine.pushHistory('8-Band EQ Edit');
+      QA.refreshAllDiagnostics();
+    }
+    canvas.finishBandEdit = finishEdit;
     canvas.addEventListener('pointerdown', (e) => {
       const t = engine.getTrack(engine.selectedTrackId);
       if (!t) return;
       const rect = canvas.getBoundingClientRect();
       const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      if (canvas._lesson) {
+        const b=t.eq[5], by=eqDbToY(b.gainDb,rect.height);
+        if (pointer===null && !canvas.inert && Math.hypot(eqFreqToX(b.freq,rect.width)-x,by-y)<24) {
+          activeBand=5; pointer=e.pointerId; anchor=y-by;
+          canvas.setPointerCapture(pointer);
+        }
+        return;
+      }
       for (let i = 0; i < t.eq.length; i++) {
         if (Math.hypot(eqFreqToX(t.eq[i].freq, rect.width) - x, eqDbToY(t.eq[i].gainDb, rect.height) - y) < 14) {
           activeBand = i;
@@ -348,19 +391,20 @@
       if (!t) return;
       const rect = canvas.getBoundingClientRect();
       const b = t.eq[activeBand];
+      if (canvas._lesson) {
+        if (pointer!==e.pointerId) return;
+        b.gainDb=Number(eqYToDb(e.clientY-rect.top-anchor,rect.height).toFixed(1));
+        canvas._lesson.change(b.gainDb);
+        return;
+      }
       b.freq = Math.round(eqXToFreq(e.clientX - rect.left, rect.width));
       b.gainDb = Number(eqYToDb(e.clientY - rect.top, rect.height).toFixed(1));
       renderEq8Canvas();
     });
-    window.addEventListener('pointerup', () => {
-      if (activeBand >= 0) {
-        activeBand = -1;
-        if (engine.playing) engine.restartPlayback();
-        engine.pushHistory('8-Band EQ Edit');
-        QA.refreshAllDiagnostics();
-      }
-    });
+    window.addEventListener('pointerup', finishEdit);
+    window.addEventListener('pointercancel', finishEdit);
     canvas.addEventListener('dblclick', (e) => {
+      if (canvas._lesson) return canvas._lesson.reset();
       const t = engine.getTrack(engine.selectedTrackId);
       if (!t) return;
       const rect = canvas.getBoundingClientRect();
@@ -415,11 +459,12 @@
       { id: 'plg_sat', label: 'SAT', min: 0, max: 100, value: Math.round(t.sat * 100), def: 15, step: 1, unit: '%', fmt: (v) => Math.round(v) + '%', set: (v) => { t.sat = v / 100; t.satOn = v > 1; } },
     ];
     for (const k of knobs) {
-      box.appendChild(QA.createKnob({
+      const knob=QA.createKnob({
         id: k.id, label: k.label, min: k.min, max: k.max, value: k.value, defaultValue: k.def, step: k.step, format: k.fmt,
-        onChange: (v) => { k.set(v); renderEq8Canvas(); },
-        onCommit: () => { if (engine.playing) engine.restartPlayback(); QA.refreshAllDiagnostics(); },
-      }));
+        onChange: (v) => { if(!knob.isConnected)return; k.set(v); if(knob._lesson) knob._lesson.change(v); else renderEq8Canvas(); },
+        onCommit: () => { if(knob._lesson) return knob._lesson.commit(); if (engine.playing) engine.restartPlayback(); QA.refreshAllDiagnostics(); },
+      });
+      box.appendChild(knob);
     }
     if ($('btnTrackCompToggle')) {
       $('btnTrackCompToggle').textContent = `컴프레서 (${t.comp.topology || 'VCA'}): ${t.comp.on ? 'ON' : 'OFF'}`;

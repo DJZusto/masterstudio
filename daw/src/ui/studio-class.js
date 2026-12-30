@@ -1,5 +1,5 @@
-import {openClass} from './class-10.mjs?v=11';
-import {journal} from './class-log.mjs?v=11';
+import {openClass} from './class-10.mjs?v=12';
+import {journal} from './class-log.mjs?v=12';
 (()=>{
 'use strict';
 // Loaded only when the web user opens Studio Class. Keep the normal project,
@@ -1849,11 +1849,16 @@ all('.locale').forEach(b=>b.onclick=()=>{en=!en;if((ui.lang==='en')!==en)$('btnL
 async function launchVocal(solo){
  if(ui.importing||e.recording||window.MS_RECORDER?.isRecording())return;
  try{
-   const {openVocal}=await import('./class-11.mjs?v=11');
+   const {openVocal}=await import('./class-11.mjs?v=12');
    await openVocal({qa:QA,solo,hub,onCourse:enterCourse});
  }catch{QA.showToast(T('보컬 믹스를 열지 못했어요.','Could not open Vocal Mix.'))}
 }
 function enterCourse(id,selectedLevel){
+ if(id.startsWith('coach')){
+   if(ui.importing||e.recording||window.MS_RECORDER?.isRecording())return;
+   return import('./class-12.mjs?v=12').then(({openCoach})=>openCoach({qa:QA,hub,course:id}))
+     .catch(()=>QA.showToast(T('믹스 코치를 열지 못했어요.','Could not open Mix Coach.')));
+ }
  if(id==='vocal'||id==='vocal-solo')return launchVocal(id==='vocal-solo');
  level=selectedLevel;panel.dataset.level=level;
  personalView=id==='personal';
@@ -1884,7 +1889,7 @@ async function hub(page){
      await $('audioFileInput').onchange({target:{files:[file],value:''}});
     }
     if(!tracks().length)throw Error('No audio');
-    const {repair}=await import('./metal-03.mjs?v=11');
+    const {repair}=await import('./metal-03.mjs?v=12');
     await repair({},lesson);
    }
   });

@@ -1229,7 +1229,7 @@
   <script src="src/ui/workspace-language.js?v=metal03"></script>
   <script src="src/ui/web-stage.js?v=23w2"></script>
   <script src="src/ui/daw-app.js?v=class11"></script>
-  <script src="src/ui/daw-pro-modules.js?v=exchange05"></script>
+  <script src="src/ui/daw-pro-modules.js?v=class12"></script>
   <script src="src/ui/daw-wave.js?v=integrity01"></script>
   <script src="src/ui/daw-micro-edit.js?v=labels01"></script>
   <script data-product="web" src="src/ui/daw-pcm.js?v=wave09"></script>
@@ -1248,7 +1248,7 @@
   </script>
   <script src="src/ui/daw-license.js?v=23w2"></script>
   <script src="src/ui/daw-shortcuts.js?v=labels01"></script>
-  <script type="module" data-product="web" src="src/ui/metal-03.mjs?v=11"></script>
+  <script type="module" data-product="web" src="src/ui/metal-03.mjs?v=12"></script>
   <script data-product="web">
   if (!window.KRONIX_DESKTOP) {
     const launch=document.createElement('button');
@@ -1275,7 +1275,7 @@
           link.onerror=()=>{link.remove();reject(Error('Styles unavailable'))};
           document.head.append(link);
         });
-        await import('./src/ui/studio-class.js?v=11');
+        await import('./src/ui/studio-class.js?v=12');
         loaded=true;
       }catch(err){
         api.showToast(api.ui.lang==='en'?'Could not load lessons. Reload and try again.':'레슨을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');
@@ -1285,7 +1285,7 @@
     if(new URLSearchParams(location.search).get('lesson')==='1'){
       window.addEventListener('load',()=>{
         const params=new URLSearchParams(location.search);
-        if(['vocal','vocal-solo','mix','manual','personal','room','echo','pan','mud','fade','ride','margin'].includes(params.get('course'))){
+        if(['coach','coach-eq','coach-comp','coach-eq-solo','coach-comp-solo','vocal','vocal-solo','mix','manual','personal','room','echo','pan','mud','fade','ride','margin'].includes(params.get('course'))){
           launch.dataset.nextLesson=params.get('course');
           launch.dataset.level=[1,2].includes(+params.get('level'))?params.get('level'):'0';
         }

@@ -7,13 +7,18 @@ try {
   if(slots.includes(saved))slot=saved;
 } catch {}
 const memory=new Map();
-const allowed=new Set(['vocal','metal','room','echo','pan','mix','fade','cut','intro','reverse','ride','low','mud','air','comp','sat','duck','width','margin','sweep','throw']);
+const coachIds=['coach-eq','coach-comp'];
+const allowed=new Set([...coachIds,'vocal','metal','room','echo','pan','mix','fade','cut','intro','reverse','ride','low','mud','air','comp','sat','duck','width','margin','sweep','throw']);
 const vocalKeys=['backing','send','start','end'];
 const validVocal=x=>x.result==='compared'&&typeof x.solo==='boolean'&&[0,1,2].includes(x.choice)&&
   vocalKeys.every(k=>Number.isFinite(x[k]))&&x.backing>=-60&&x.backing<=6&&x.send>=0&&x.send<=100&&
   x.start>=0&&x.end>x.start&&x.end-x.start<=8.01;
 const valid=x=>x&&allowed.has(x.id)&&['yes','no','unsure','compared'].includes(x.result)&&
   [0,1,2].includes(x.level)&&Number.isSafeInteger(x.time)&&x.time>=0&&x.time<8640000000000000&&
+  (!coachIds.includes(x.id)||(x.result==='compared'&&[0,1,2].includes(x.choice)&&[0,1].includes(x.order)&&
+    typeof x.solo==='boolean'&&typeof x.warn==='boolean'&&Number.isFinite(x.start)&&Number.isFinite(x.end)&&
+    x.start>=0&&x.end>x.start&&x.end-x.start<=8.01&&['from','to'].every(k=>Number.isFinite(x[k])&&
+      (x.id==='coach-eq'?x[k]>=-12&&x[k]<=12:x[k]>=-36&&x[k]<=0))))&&
   (x.id!=='vocal'||validVocal(x))&&
   (x.id!=='metal'||[x.from,x.to,x.start,x.end].every(Number.isFinite));
 function read(){
@@ -60,6 +65,9 @@ export const journal={
   clear(){save(state().keep,[])},
   record(id,level,result,details={}){
     const entry={id,level,result,time:Date.now()};
+    if(coachIds.includes(id)){
+      for(const k of ['order','choice','solo','warn','start','end','from','to'])entry[k]=details[k];
+    }
     if(id==='vocal'){
       entry.solo=details.solo;
       entry.choice=details.choice;
@@ -82,6 +90,10 @@ export const journal={
 export function recommend(rows){
   const recent=rows[0];
   if(recent&&['no','unsure'].includes(recent.result))return recent.id;
+  if(coachIds.includes(recent?.id)){
+    if(recent.id==='coach-eq'&&recent.choice===recent.order&&!recent.warn)return 'coach-comp';
+    return recent.id+'-solo';
+  }
   if(recent?.id==='vocal'){
     if(recent.choice!==1)return 'mix';
     return recent.solo?'pan':'vocal-solo';
