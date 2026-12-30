@@ -24,6 +24,7 @@ export function evaluateQualityGate({
   beforeChannels,
   afterChannels,
   targetDefectIds = [],
+  pairedAM = null,
   processorId = null,
   processorIds = null,
   allowDawReshape = false,
@@ -223,6 +224,13 @@ export function evaluateQualityGate({
     } else if (id === 'D08') {
       const improved = aS.hfFlutter.corrStd < bS.hfFlutter.corrStd - 0.03 || aS.hfFlutter.frameDiffMean < bS.hfFlutter.frameDiffMean - 0.03;
       targetImprovements.push({ defectId: id, improved, metric: 'hfCorrStd/frameDiff', before: `${bS.hfFlutter.corrStd}/${bS.hfFlutter.frameDiffMean}`, after: `${aS.hfFlutter.corrStd}/${aS.hfFlutter.frameDiffMean}` });
+    } else if (id === 'D02' && pairedAM) {
+      // Measure the same locked pairs again, independent of broad spectral flatness.
+      for (const {ch, depthDb, carrierDb, beforeDb, afterDb} of pairedAM) {
+        targetImprovements.push({defectId:id, metric:'AM depth dB · '+(ch+1),
+          before:beforeDb.toFixed(2)+' dB', after:afterDb.toFixed(2)+' dB',
+          improved:depthDb <= -0.6 && Math.abs(carrierDb) <= 0.3});
+      }
     } else if (id === 'D02') {
       const bProm = bSp.combArtifacts.prominenceDb ?? 0;
       const aProm = aSp.combArtifacts.prominenceDb ?? 0;

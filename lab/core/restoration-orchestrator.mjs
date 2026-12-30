@@ -24,7 +24,8 @@
 
 import { analyzeAudio } from './analysis-engine.mjs';
 import { detectDefects } from './defect-detector.mjs';
-import { evaluateQualityGate } from './quality-gate.mjs';
+import { evaluateQualityGate } from './quality-gate.mjs?v=117';
+import { reduceMetallicAM } from '../processors/metallic-guard.mjs?v=117';
 import { RollbackManager } from './rollback-manager.mjs';
 import { clamp } from './dsp-math.mjs';
 
@@ -162,7 +163,25 @@ export function orchestrateRestoration(input, options = {}) {
   }
 
   const initialDetection = detectDefects(initialAnalysis);
-  const plan = buildExecutionPlan(initialDetection, { ...options, mode });
+  let plan = buildExecutionPlan(initialDetection, { ...options, mode });
+  const dedicated = mode === 'manual' && plan.length === 1 && plan[0].processorId === 'R01'
+    && options.modules.R01.metalOnly;
+  const hf = initialAnalysis.analysis.timeFreq?.hfModulation;
+  const candidate = mode === 'conservative' && !options.processorOverrides
+    && plan.every(step => ['R03', 'R01', 'R02'].includes(step.processorId)
+      && step.targetDefectIds.every(id => id === 'D02' || id === 'D03'))
+    && ((hf?.roughness >= 0.3 && hf.bandShareDb >= -24)
+      || initialDetection.findings.some(f => f.defectId === 'D02' && f.detected));
+  // Prefer a confirmed narrow correction to broad HF attenuation. Keep other repair
+  // recipes intact, and never fall back to tone shaping for a dedicated request.
+  let firstPass;
+  if (dedicated || candidate) {
+    const strength = dedicated ? Math.min(0.55, plan[0].strength) : 0.5;
+    firstPass = reduceMetallicAM(input.channels, input.sampleRate, strength);
+    if (dedicated || firstPass.applied || firstPass.stats.frames) {
+      plan = [{processorId: 'R01', targetDefectIds: ['D02'], strength, metalOnly: true}];
+    }
+  }
 
 
   // Zero eligible defects or analysis_only -> exact bit-identical passthrough!
@@ -209,7 +228,9 @@ export function orchestrateRestoration(input, options = {}) {
 
     const preSnapshot = rollback.snapshot();
     const runAttempt = (attemptStrength) => {
-      const procOut = fn(preSnapshot, input.sampleRate, curAnalysis.analysis, step.finding, {
+      const procOut = step.metalOnly
+        ? (attemptStrength === step.strength ? firstPass : reduceMetallicAM(preSnapshot, input.sampleRate, attemptStrength))
+        : fn(preSnapshot, input.sampleRate, curAnalysis.analysis, step.finding, {
         strength: attemptStrength,
         conservative: mode === 'conservative',
         allowExperimental: step.allowExperimental,
@@ -224,6 +245,7 @@ export function orchestrateRestoration(input, options = {}) {
         label: `${input.label || 'track'}_${step.processorId}`,
       });
       const gate = evaluateQualityGate({
+        pairedAM: step.metalOnly ? procOut.stats.channels : null,
         beforeAnalysis: curAnalysis,
         afterAnalysis: postAnalysis,
         beforeChannels: preSnapshot,
@@ -264,6 +286,7 @@ export function orchestrateRestoration(input, options = {}) {
 
     // Decision rules
     const mustRollback =
+      (step.metalOnly && attempt.gate.status !== 'PASS') ||
       attempt.gate.status === 'FAIL' ||
       (mode === 'conservative' && attempt.gate.status === 'UNKNOWN');
 
@@ -316,6 +339,7 @@ export function orchestrateRestoration(input, options = {}) {
   const acceptedProcIds = stageReports.filter(s => s.decision.startsWith('accepted')).map(s => s.processorId);
   const finalQualityGate = anyAccepted
     ? evaluateQualityGate({
+        pairedAM: plan[0].metalOnly ? stageReports[0].stats.channels : null,
         beforeAnalysis: initialAnalysis,
         afterAnalysis: finalAnalysis,
         beforeChannels: input.channels,

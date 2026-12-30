@@ -34,7 +34,7 @@ export function planRestorationDirective(promptText, analysisResult, detectionRe
     clipAndClick: hasAny(q, [/클리핑/, /찌그러/, /찢어/, /클릭/, /틱.*노이즈/, /잡음.*끊/, /clip/, /click/, /glitch/]),
     phaseAndMono: hasAny(q, [/위상/, /모노/, /저역.*사라/, /지연/, /phase/, /mono/, /delay/]),
     hissAndComb: hasAny(q, [/히스/, /화이트.*노이즈/, /잡음/, /노이즈/, /험/, /빗살/, /치찰/, /hiss/, /noise/, /hum/, /comb/]),
-    metallicShimmer: hasAny(q, [/금속/, /보코더/, /인공/, /로봇/, /철.*소리/, /거친.*고역/, /metallic/, /vocoder/, /shimmer/, /harsh/]),
+    metallicShimmer: hasAny(q, [/금속/, /[쇠쇳]\s*소리/, /보코더/, /인공/, /로봇/, /철.*소리/, /거친.*고역/, /metallic/, /vocoder/, /shimmer/, /harsh/]),
     vocalFocus: hasAny(q, [/보컬/, /목소리/, /치찰/, /시빌/, /먹먹.*보컬/, /vocal/, /voice/, /sibilan/, /de-?ess/]),
     bandwidthExtend: hasAny(q, [/고역.*(열어|확장|살려|복원|답답|막혔|먹먹)/, /공기감/, /컷오프/, /대역.*확장/, /air/, /bandwidth/, /bwe/, /cutoff/, /open.*high/]),
     dynamics: hasAny(q, [/다이내믹.*(살려|복원|확장)/, /과압축/, /답답.*압축/, /dynamic.*recover/, /expand/]),
@@ -71,6 +71,21 @@ export function planRestorationDirective(promptText, analysisResult, detectionRe
     R02: { enabled: false, strength: 0.40, reason: '' },
     R06: { enabled: false, strength: 0.30, reason: '' },
   };
+
+  // A request to preserve a voice is not a request to process a vocal stem.
+  const narrow = /[쇠쇳]\s*소리|금속[^\n,]{0,12}만|금속성\s*(?:소리|떨림|고역)?\s*(?:제거|줄|완화)|(?:reduce|remove)\s+metallic|only\s+(?:the\s+)?metallic|metallic.*(?:only|keep|preserv)/.test(q);
+  if (narrow && intents.metallicShimmer && !intents.clipAndClick && !intents.phaseAndMono &&
+      !intents.hissAndComb && !intents.dynamics && !/확장|열어|bandwidth|bwe/.test(q)) {
+    const strength = intents.strong ? 0.55 : intents.onlySafe ? 0.45 : 0.5;
+    const summary = '고역의 금속성 떨림만 점검해요.';
+    modules.R01 = { enabled: true, strength, metalOnly: true, reason: summary };
+    return {
+      ok: true, prompt: raw, actionMode: 'manual_dsp', locks, intents, modules, summary,
+      neural: { enabled: false, strength: 0, enableBwe: false, vocalEnabled: false, vocalStrength: 0 },
+      rationale: ['반복되는 떨림이 뚜렷한 구간만 줄이고 불확실하면 원음을 유지해요.'],
+      honestWarnings: [],
+    };
+  }
 
   let useNeuralN01 = false;
   let neuralStrength = 0.55;

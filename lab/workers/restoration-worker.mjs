@@ -8,10 +8,11 @@
 
 import { analyzeAudio } from '../core/analysis-engine.mjs';
 import { detectDefects } from '../core/defect-detector.mjs';
-import { orchestrateRestoration } from '../core/restoration-orchestrator.mjs?v=115';
+import { orchestrateRestoration } from '../core/restoration-orchestrator.mjs?v=117';
 import { evaluateQualityGate } from '../core/quality-gate.mjs';
 import { measureLoudness, measureTruePeak } from '../core/dsp-math.mjs';
 import { NeuralInferenceAdapter } from '../neural/inference-adapter.mjs';
+import { REPAIR_REGISTRY } from '../core/precision/processors.mjs';
 import { runPrecisionScan, runPrecisionRepair } from '../core/precision/index.mjs?v=114';
 import { phaseA3 } from '../processors/phase-a3.mjs';
 import { processStemSeparatedRestoration } from '../processors/stem-restorer.mjs';
@@ -310,6 +311,8 @@ async function runUnifiedRestoration(msg, myJob) {
   if (myJob !== activeJobId) return null;
   self.postMessage({ type: 'progress', id, stage: 'RL-08 국소 정밀 복원', pct: 38 });
   const pRes = runPrecisionRepair(curChannels, sampleRate, {
+    allowKinds: baseRes.stageReports.some(s => s.stats?.method === 'paired-am')
+      ? Object.keys(REPAIR_REGISTRY).filter(kind => kind !== 'metallic-am') : null,
     sourceSnapshot: {channels:curChannels, sampleRate, analysis:curAnalysis,
       groups: cached && !baseRes.modified ? lastInput.groups : undefined},
     compact: true,

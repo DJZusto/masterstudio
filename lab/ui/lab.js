@@ -1,4 +1,4 @@
-import { directorPrompt, displayPrompt } from './language.js?v=112';
+import { directorPrompt, displayPrompt } from './language.js?v=117';
 /**
  * MASTER STUDIO® RESTORATION LAB — Phase 4 Research UI Controller
  *
@@ -19,7 +19,7 @@ import {
   injectFractionalPhaseDelay,
   injectBandwidthCutoff,
 } from '../evaluation/synth-signals.mjs';
-import { planRestorationDirective, recommendRestorationPreset } from '../core/restoration-director.mjs';
+import { planRestorationDirective, recommendRestorationPreset } from '../core/restoration-director.mjs?v=117';
 import { NeuralInferenceAdapter } from '../neural/inference-adapter.mjs';
 import { encodeWav, sniffAudioSampleRate } from './wav-codec.mjs';
 import { encodeFlac24 } from '../core/flac-encoder.mjs';
@@ -98,7 +98,7 @@ function setBusy(on) {
 
 function ensureWorker() {
   if (state.worker) return state.worker;
-  const url = new URL('../workers/restoration-worker.mjs?v=116', import.meta.url);
+  const url = new URL('../workers/restoration-worker.mjs?v=117', import.meta.url);
   state.worker = new Worker(url, { type: 'module' });
   return state.worker;
 }
@@ -1201,10 +1201,14 @@ async function runWithDirector(promptOverride = null) {
     const out = res.result;
     state.restoreResult = out;
     state.restChannels = out.channels;
+    state.vocalChannels = state.instChannels = null;
+    state.drumsChannels = state.bassChannels = state.otherChannels = null;
     finishPreview();
     state.slotLufs.B = out.finalAnalysis?.analysis?.dynamics?.integratedLufs ?? null;
     state.srcKey = out.modified ? 'B' : 'A';
-    setStatus(`AI 디렉터 DSP 복원 완료 (${out.timingMs} ms) · Quality Gate: ${out.qualityGate.status}`, 100);
+    if (plan.modules.R01.metalOnly && !out.modified) {
+      setStatus(displayPrompt('안전하게 줄일 수 있는 떨림이 없어 원음을 유지했어요.'), 100);
+    } else setStatus(`AI 디렉터 DSP 복원 완료 (${out.timingMs} ms) · Quality Gate: ${out.qualityGate.status}`, 100);
     renderMetrics();
     renderQualityGate();
     renderDefects();
