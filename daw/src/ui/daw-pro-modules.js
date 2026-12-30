@@ -456,6 +456,7 @@
       { id: 'plg_thr', label: 'THR', min: -36, max: 0, value: t.comp.thresholdDb, def: -16, step: 0.5, unit: 'dB', fmt: (v) => v.toFixed(1), set: (v) => { t.comp.thresholdDb = v; t.comp.on = true; } },
       { id: 'plg_rat', label: 'RATIO', min: 1, max: 12, value: t.comp.ratio, def: 2.5, step: 0.1, unit: ':1', fmt: (v) => v.toFixed(1) + ':1', set: (v) => { t.comp.ratio = v; t.comp.on = true; } },
       { id: 'plg_atk', label: 'ATK', min: 1, max: 80, value: t.comp.attackMs, def: 18, step: 1, unit: 'ms', fmt: (v) => Math.round(v) + 'ms', set: (v) => { t.comp.attackMs = v; } },
+      { id: 'plg_rel', label: 'REL', min: 25, max: 500, value: t.comp.releaseMs ?? 100, def: 100, step: 5, unit: 'ms', fmt: v => Math.round(v) + 'ms', set: v => { t.comp.releaseMs = v; } },
       { id: 'plg_sat', label: 'SAT', min: 0, max: 100, value: Math.round(t.sat * 100), def: 15, step: 1, unit: '%', fmt: (v) => Math.round(v) + '%', set: (v) => { t.sat = v / 100; t.satOn = v > 1; } },
     ];
     for (const k of knobs) {

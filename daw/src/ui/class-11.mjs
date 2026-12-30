@@ -1,4 +1,4 @@
-import {journal,recommend} from './class-log.mjs?v=12'
+import {journal,recommend} from './class-log.mjs?v=13'
 import {decodePart,startPair,excerpt,matchedPair} from './class-11-audio.mjs?v=11'
 
 const logo=new URL('../../../intro/v8/logo.svg',import.meta.url)

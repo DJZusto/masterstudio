@@ -1,5 +1,5 @@
-import {openClass} from './class-10.mjs?v=12';
-import {journal} from './class-log.mjs?v=12';
+import {openClass} from './class-10.mjs?v=13';
+import {journal} from './class-log.mjs?v=13';
 (()=>{
 'use strict';
 // Loaded only when the web user opens Studio Class. Keep the normal project,
@@ -1849,14 +1849,19 @@ all('.locale').forEach(b=>b.onclick=()=>{en=!en;if((ui.lang==='en')!==en)$('btnL
 async function launchVocal(solo){
  if(ui.importing||e.recording||window.MS_RECORDER?.isRecording())return;
  try{
-   const {openVocal}=await import('./class-11.mjs?v=12');
+   const {openVocal}=await import('./class-11.mjs?v=13');
    await openVocal({qa:QA,solo,hub,onCourse:enterCourse});
  }catch{QA.showToast(T('보컬 믹스를 열지 못했어요.','Could not open Vocal Mix.'))}
 }
 function enterCourse(id,selectedLevel){
+ if(['ear','ear-comp','ear-solo'].includes(id)){
+   if(ui.importing||e.recording||window.MS_RECORDER?.isRecording())return;
+   return import('./class-13.mjs?v=13').then(({openEar})=>openEar({qa:QA,hub,course:id}))
+     .catch(()=>QA.showToast(T('청취 실습을 열지 못했어요.','Could not open By Ear.')));
+ }
  if(id.startsWith('coach')){
    if(ui.importing||e.recording||window.MS_RECORDER?.isRecording())return;
-   return import('./class-12.mjs?v=12').then(({openCoach})=>openCoach({qa:QA,hub,course:id}))
+   return import('./class-12.mjs?v=13').then(({openCoach})=>openCoach({qa:QA,hub,course:id}))
      .catch(()=>QA.showToast(T('믹스 코치를 열지 못했어요.','Could not open Mix Coach.')));
  }
  if(id==='vocal'||id==='vocal-solo')return launchVocal(id==='vocal-solo');
@@ -1889,7 +1894,7 @@ async function hub(page){
      await $('audioFileInput').onchange({target:{files:[file],value:''}});
     }
     if(!tracks().length)throw Error('No audio');
-    const {repair}=await import('./metal-03.mjs?v=12');
+    const {repair}=await import('./metal-03.mjs?v=13');
     await repair({},lesson);
    }
   });

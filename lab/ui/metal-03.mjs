@@ -381,7 +381,7 @@ export async function openMetal({channels,sr,label,lang,offset=0,initial={},appl
   $('learn10').onclick=async()=>{
     if(busy||coach)return;
     try{
-      const {openClass}=await import('../../daw/src/ui/class-10.mjs?v=12');
+      const {openClass}=await import('../../daw/src/ui/class-10.mjs?v=13');
       if(!busy&&!detached&&!coach)await openClass({lang,gear:instrument()});
     }catch{notice(t('수업을 열 수 없어요.','Could not open class.'))}
   };

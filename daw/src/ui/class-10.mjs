@@ -1,4 +1,4 @@
-import {journal,recommend} from './class-log.mjs?v=12';
+import {journal,recommend} from './class-log.mjs?v=13';
 
 const asset=path=>new URL('../../../intro/'+path,import.meta.url).href;
 const art={face:asset('studio/covers/responsive/9-1600.webp'),room:asset('studio/covers/13.webp'),logo:asset('v8/logo.svg')};
@@ -27,6 +27,7 @@ export async function openClass({lang,gear=null,hasTrack=()=>false,begin,onDaw,s
  const demo=()=>tour;
  const setStepText=()=>['입문','실전','전문가'].map((label,i)=>en?['Beginner','Practice','Expert'][i]:label);
  const lessonName=id=>({
+   ear:ko('주파수 훈련','Ear training'),'ear-comp':ko('압축 실습','Dynamics'),'ear-solo':ko('압축 · 힌트 없이','Dynamics · By ear'),
    'coach-eq':ko('반주 EQ','Backing EQ'),'coach-comp':ko('보컬 압축','Vocal compression'),
    'coach-eq-solo':ko('반주 EQ · 힌트 없이','Backing EQ · By ear'),
    'coach-comp-solo':ko('보컬 압축 · 힌트 없이','Compression · By ear'),
@@ -63,7 +64,7 @@ function home(){
  <h2>${ko('내 곡이 첫 번째 교재가 됩니다.','Your track. Your first lesson.')}</h2>
  <p>${[ko('거슬리는 소리를 찾고, 장비에서 어디를 어떻게 조절하는지 직접 배워요.','Find a distracting sound and learn exactly which control to move.'),ko('필요한 만큼만 보정하고 같은 구간에서 원음과 비교해요.','Repair a passage and compare it with the original.'),ko('화면의 단서를 가리고 금속성 떨림이 줄어든 쪽을 찾아요.','Identify the clip with less metallic flutter by ear.')][level]}</p>
  <div class="actions">${next(hasAudio()?ko('현재 음원으로 시작','Use current audio'):ko('내 음원으로 시작','Open my audio'),'upload','hot','↗')}${gear?next(ko('장비로 돌아가기','Back to repair'),'close','ghost'):next(ko('예시로 둘러보기','Explore preview'),'tour','ghost')}</div>
- <div class="shortcuts">${daw&&!gear?`<button data-do="coach"><em>12</em>　${ko("믹스 코치","Mix Coach")} ↗</button><button data-do="vocal"><em>11</em>　${ko('보컬 믹스 실습','Vocal Mix')} ↗</button>`:''}<button id="manual06" data-do="manual">${ko('DAW 실습 18개','18 DAW lessons')} ↗</button>
+ <div class="shortcuts">${daw&&!gear?`<button data-do="ear"><em>13</em>　${ko("청취 실습","By Ear")} ↗</button><button data-do="coach"><em>12</em>　${ko("믹스 코치","Mix Coach")} ↗</button><button data-do="vocal"><em>11</em>　${ko('보컬 믹스 실습','Vocal Mix')} ↗</button>`:''}<button id="manual06" data-do="manual">${ko('DAW 실습 18개','18 DAW lessons')} ↗</button>
  <button data-do="personal">${ko('내 곡 맞춤 분석','Track analysis')} ↗</button>
  ${saved().length?`<button data-do="more">${ko('다음','Next')} · ${lessonName(suggestion())} →</button>`:''}</div></section>
  <div class="cover"><img src="${art.face}" alt=""><div class="over"><small class="tag">VOL. 10</small><small>LISTENING SERIES　/　01</small></div>
@@ -117,6 +118,8 @@ function listen(){
 
 function protectedAt(i){return tour||!!gear?.protect[['breath','harmonics','drums'][i]]}
 function resultLabel(x){
+ if(x.id==='ear')return [110,280,3200][x.band]+' Hz · '+(x.result==='yes'?ko('구별 성공','Correct'):ko('다시 듣기','Retry'))
+ if(x.id==='ear-comp')return x.attack+' / '+x.release+' ms · '+(x.choice===2?ko('비슷해요','Similar'):x.choice===x.order?ko('압축 후','Processed'):ko('압축 전','Original'))
  if(x.id.startsWith('coach-'))return (x.solo?ko('힌트 없이','By ear'):ko('안내 실습','Guided'))+' · '+
    (x.choice===2?ko('비슷해요','Similar'):(x.choice?'B':'A')+' / '+(x.choice===x.order?ko('조절 후','Edited'):ko('조절 전','Original')))
  if(x.id==='vocal')return (x.solo?ko('힌트 없이','No hints'):ko('안내 실습','Guided'))+' · '+[ko('A 선택','Chose A'),ko('B 선택','Chose B'),ko('비슷해요','Similar')][x.choice]
@@ -135,6 +138,7 @@ function historyView(){
  const field=(k,v)=>`<div class="record"><span>${k}</span><b>${v}</b></div>`
  const retry=code===last?.id&&['no','unsure'].includes(last.result)
  const why=retry?ko('지난번에 구별하기 어려웠던 소리예요. 순서를 섞어 한 번 더 들어요.','Try the last listening challenge in a different order.'):
+   code.startsWith('ear')?(code==='ear'?ko('강조된 대역을 다시 들어요.','Listen for the boosted band again.'):ko('보컬의 첫소리와 끝맺음을 조절해요.','Shape the attack and release.')):
    code.startsWith('coach-')?(last?.warn?ko('조절 폭을 줄이고 다시 비교해요.','Try a gentler change.'):
      code.endsWith('-solo')?ko('같은 장비를 힌트 없이 다시 조절해요.','Practice again by ear.'):ko('이제 보컬의 큰 음절을 다듬어요.','Shape louder syllables next.')):
    code==='vocal-solo'?ko('연습값을 가리고 귀로 반주 음량과 잔향을 다시 맞춰요.','Repeat the vocal mix by ear without target values.'):
@@ -380,7 +384,7 @@ function exit(){
 
 async function toDaw(id){
  if(!daw){
-   if(id.startsWith('coach')||id==='vocal-solo'||id==='mix'){
+   if(id.startsWith('ear')||id.startsWith('coach')||id==='vocal-solo'||id==='mix'){
      const url=new URL('../../',import.meta.url)
      url.search=new URLSearchParams({lesson:1,course:id,student:journal.slot})
      window.open(url.href,'_blank','noopener')
@@ -431,6 +435,7 @@ root.addEventListener('click',async e=>{
    if(!daw&&(document.documentElement.lang==='en')!==en)document.getElementById('labLang')?.click()
    go(step);return
  }
+ if(cmd==='ear'){await toDaw('ear');return}
  if(cmd==='coach'){await toDaw('coach');return}
  if(cmd==='vocal'){await toDaw('vocal');return}
  if(cmd==='upload'){await startFile();return}
