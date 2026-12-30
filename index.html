@@ -24264,6 +24264,20 @@ function startAt(t){S.delta85?.stop();
  if(!AC){AC=new AudioContext();AN=AC.createAnalyser();AN.fftSize=8192;AN.smoothingTimeConstant=0.78;FB=new Float32Array(AN.frequencyBinCount);
   MN=AC.createGain();MN.channelCount=1;MN.channelCountMode='explicit';MN.channelInterpretation='speakers';MN.connect(AC.destination);route()}
  AC.resume();
+ // A cold live processor can take longer than the lead-in. Hold only region
+ // auditions at the anchor, and discard a stopped or superseded comparison.
+ if(S.audition19&&!LIVE.ready){
+  const audition=S.audition19,source=S.orig,request={};
+  audition.pending=request;
+  const ready=error=>{
+   if(S.audition19!==audition||S.orig!==source||audition.pending!==request)return;
+   delete audition.pending;
+   if(!LIVE.ready){ai04StopAudition(true);ai04Render();audioNotice('engine',error);return}
+   startAt(t);
+  };
+  liveEnsure().then(()=>ready(),ready);
+  return;
+ }
  lp=!S.audition19&&S.loop?{...S.loop}:null;if(lp&&(t<lp.a||t>=lp.b))t=lp.a;
  const mk=buf=>{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;if(lp){s.loop=true;s.loopStart=lp.a;s.loopEnd=lp.b}g.gain.value=0;s.connect(g).connect(AN);s.start(0,t);return [s,g]};
  [sA,gA]=mk(S.orig);VS=[];const nb=curN();if(nb)[sN,gN]=mk(nb);else sN=gN=null;const tv=T[cur]&&T[cur].vers||[];for(const v of tv)if(v.mbuf){const [s,g]=mk(v.mbuf);VS.push({v,s,g})}
