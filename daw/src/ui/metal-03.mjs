@@ -24,7 +24,7 @@ export async function repair(initial={},lesson){
   const clip=track.clips.length===1?track.clips[0]:hits.length===1?hits[0]:null;
   if(!clip)return showToast(t('복원할 클립 하나에 재생선을 놓아 주세요.','Place the playhead inside one clip.'));
   engine.pause();
-  const {openMetal}=await import('../../../lab/ui/metal-03.mjs?v=13');
+  const {openMetal}=await import('../../../lab/ui/metal-03.mjs?v=18');
   const sr=engine.sampleRate,pcm=track.buffers,stamp=JSON.stringify(clip);
   const start=Math.floor(clip.offset*sr),count=Math.floor(clip.duration*sr);
   const transformed=window.MS_AUDIO.getClipProcessedPCM(track,clip,pcm[0],pcm[1],sr);
@@ -88,7 +88,7 @@ if(newTab){
         if(engine.tracks.length!==1)throw Error('Import');
         const opts=e.data.options;
         if(opts?.course&&['manual','personal','room','echo','pan','mud','fade','ride','margin'].includes(opts.course)){
-          const {journal}=await import('./class-log.mjs?v=13');
+          const {journal}=await import('./class-log.mjs?v=18');
           journal.select(opts.student);
           const launch=document.getElementById('btnStudioClass');
           launch.dataset.nextLesson=opts.course;launch.dataset.level=opts.level;

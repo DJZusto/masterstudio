@@ -1,4 +1,4 @@
-import {journal} from './class-log.mjs?v=13'
+import {journal} from './class-log.mjs?v=18'
 import {decodePart,startPair} from './class-11-audio.mjs?v=11'
 import {findPassage,diagnose,pairBuffers,printComparison} from './class-12-audio.mjs?v=12'
 

@@ -1,4 +1,4 @@
-import {journal} from './class-log.mjs?v=13'
+import {journal} from './class-log.mjs?v=18'
 import {decodePart,startPair,excerpt,measure} from './class-11-audio.mjs?v=11'
 import {findPassage,diagnose,pairBuffers} from './class-12-audio.mjs?v=12'
 
@@ -10,7 +10,7 @@ export async function openEar({qa,hub,course='ear'}){
  const root=host.attachShadow({mode:'open'})
  const $=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)]
  const logo=new URL('../../../intro/v8/logo.svg',import.meta.url)
- const css=new URL('./class-13.css?v=13',import.meta.url)
+ const css=new URL('./class-13.css?v=18',import.meta.url)
  root.innerHTML=`<link rel="stylesheet" href="${css}"><dialog class="shell" aria-label="By Ear">
  <div class="page"><header><button id="logo" aria-label="Studio Class"><img src="${logo}" alt="Master Studio"><b>STUDIO CLASS</b></button>
  <nav></nav><aside><small>VOL. 13</small><button id="files"></button><button id="lang"></button><button id="quit">×</button></aside></header>
@@ -23,6 +23,7 @@ export async function openEar({qa,hub,course='ear'}){
  engine.stop()
 
  const listeners=new AbortController(),opts={signal:listeners.signal}
+ let series,cover
  let busy=false,initial=null,dirty=false,controls=[]
  const keys=['thresholdDb','ratio','attackMs','releaseMs']
  const ids=['plg_thr','plg_rat','plg_atk','plg_rel']
@@ -76,6 +77,7 @@ const record=(k,v)=>`<div class="row"><span>${k}</span><b>${v}</b></div>`
 const label=i=>[t('저음의 울림','Low rumble'),t('답답한 소리','Boxy tone'),t('날카로운 소리','Sharp edge')][i]
 const tip=i=>[t('베이스의 끝이 길게 번지는지 들어요.','Listen for the tail of the bass.'),t('소리가 작은 방 안에 갇힌 듯한지 들어요.','Listen for a small-room resonance.'),t('목소리 앞에서 반주가 날카롭게 튀는지 들어요.','Listen for an edge in front of the voice.')][i]
 function invalidate(){
+ series?.changed()
  stop();pair=null;heard=[false,false];winner=-1;edited=Math.random()<.5?0:1
 }
 function nextBand(){
@@ -85,8 +87,8 @@ function nextBand(){
 }
 function go(n){
  stop()
- if(n===3&&actual()&&!engine.tracks[0].comp.on)n=2
- if(n===4&&actual()&&!last.length)n=2
+ if(!series&&n===3&&actual()&&!engine.tracks[0].comp.on)n=2
+ if(!series&&n===4&&actual()&&!last.length)n=2
  if(n!==step){
    pair=null
    if(n===3)invalidate()
@@ -96,13 +98,21 @@ function go(n){
 }
 function draw(){
  unmount()
+ if(step===2&&!cover){
+   cover=new Image()
+   cover.decoding='async'
+   cover.src=new URL('../../../intro/studio/covers/responsive/2-1600.webp',import.meta.url)
+ }
  shell.lang=en?'en':'ko'
  $('#files').textContent=t('내 음원','My tracks')
  $('#lang').textContent=t('EN','KO')
  $('footer span').textContent='STUDIO CLASS　/　13　·　'+(actual()?(journal.state().keep&&!journal.state().temporary?t('기기 내 학습 기록','Local journal'):t('이 창에서만','This tab only')):t('예시 화면 · 무음 체험','Sample session · Silent'))
  $('nav').innerHTML=[t('오늘의 수업','Session'),t('주파수 훈련','Ear Training'),t('압축 실습','Dynamics'),t('실전 비교','Blind Mix'),t('연습 노트','Review')].map((s,i)=>`<button data-tab="${i}" class="${step===i?'on':''}"><small>0${i+1}</small>${s}</button>`).join('')
  all('nav button').forEach((b,i)=>b.onclick=()=>go(i))
- ;[home,ear,rack,blind,review][step]()
+ if(series){
+   if(step===0)home()
+   series.show(step)
+ }else [home,ear,rack,blind,review][step]()
  all('[data-audio]').forEach(b=>b.onclick=()=>play(+b.dataset.audio,b))
 }
 function home(){
@@ -121,6 +131,7 @@ function home(){
   offset=Math.min(Math.max(0,Math.round(s*4)/4),span()-length())
   field.setAttribute('aria-valuenow',offset)
   $('#region').textContent=region()
+  if(series)series.home()
   $('#sel').style.cssText='left:'+offset/span()*100+'%;width:'+length()/span()*100+'%'
  }
  mark(offset)
@@ -129,6 +140,7 @@ function home(){
  $('#go').onclick=()=>actual()?go(1):files()
  $('#back').onclick=()=>{byEar=actual();go(1)}
  $('#other').onclick=()=>go(2)
+ if(series)series.home()
 }
 const strip=label=>`<div class="chrome"><i></i><b>KX-16</b><small>MASTER STUDIO DAW</small><small>${label}</small><i></i></div>`
 const lanes=()=>`<div class="lanes">${[t('보컬','Vocal'),t('반주','Backing')].map((n,i)=>`<div class="track ${i===(step===1?1:0)?'mark':''}"><small>0${i+1}</small>${n}</div><div class="panel">${wave(i)}</div>`).join('')}</div>`
@@ -176,6 +188,7 @@ function ear(){
 
 
 function rack(){
+ if(series)params=keys.map((k,i)=>engine.tracks[0].comp[k]??defaults[i])
  $('main').innerHTML=`<div class="bench mix"><section class="desk">
  ${strip('01　/　VOCAL')}${lanes()}${transport(t('압축 전','Bypass'),t('압축 후','Processed'))}
  <div class="rack">
@@ -240,6 +253,7 @@ function meter(){
  $('#status').textContent=byEar?t('힌트 없이 실전 믹스','Practice without hints'):heads[focus]?warnings[focus]:t('노브를 위아래로 끌고 압축 전후를 비교해요.','Drag vertically, then compare both versions.')
  $('#go').disabled=actual()&&!engine.tracks[0].comp.on
  if($('#go').disabled)$('#status').textContent=t('노브를 직접 움직여 압축을 켜세요.','Move a knob to enable compression.')
+ if(series)series.gate()
  let a='',b='',gr=0
  for(let j=0;j<=640;j++){
    const pos=j%210,env=[1,.69,.84,.48][Math.floor(j/210)]
@@ -262,6 +276,7 @@ function blind(){
  all('[data-vote]').forEach((b,i)=>b.onclick=()=>{
   if(!heard.every(Boolean))return
   winner=i
+  if(series){series.vote(winner,edited);go(4);return}
   if(actual()){
    last.push({v:params.slice(),winner,edited,byEar})
    journal.record('ear-comp',byEar?2:1,'compared',{attack:params[2],release:params[3],choice:winner,order:edited})
@@ -342,7 +357,10 @@ async function render(token){
    if(step===1&&changed){
      graph.tracks[1].eq=[...graph.tracks[1].eq,{freq:hz[band],type:'peaking',q:2,gainDb:6}]
    }
-   if(step===2||step===3)graph.tracks[0].comp.on=changed
+   if(step===2||step===3){
+     if(series)series.apply(graph,changed)
+     else graph.tracks[0].comp.on=changed
+   }
    const pcm=await graph.printMix()
    if(serial!==token)return null
    const {rms,peak}=measure(pcm)
@@ -397,6 +415,7 @@ async function play(i,b){
 
 function adopt(data,position=findPassage(data)){
  inputs=data;offset=position;ctx=engine.ensureContext()
+ series?.ready()
  initial={...engine.tracks[0].comp}
  params=keys.map((k,i)=>initial[k]??defaults[i])
  attempts=[];last=[]
@@ -447,15 +466,16 @@ function mount(){
      change(Math.max(min,Math.min(max,params[i]+(['ArrowUp','ArrowRight'].includes(e.key)?inc:-inc))))
      commit()
    }
-   k.onfocus=k.onpointerdown=()=>{focus=i;meter()}
+   k.onfocus=()=>{focus=i;meter()}
    k.addEventListener('pointerdown',k.onfocus,true)
  })
 }
 function unmount(){
+ series?.clean()
  commit()
  for(const {k,mark} of controls){
    k.removeEventListener('pointerdown',k.onfocus,true)
-   k.onpointerdown=k.onfocus=k.onkeydown=null
+   k.onfocus=k.onkeydown=null
    k.classList.remove('dial','active')
    delete k._lesson
    mark.replaceWith(k)
@@ -526,9 +546,10 @@ function release(where){
  if(actual()){
    if(qa.ui.mode==='simple')qa.setMode('guide')
    qa.toggleBottom(true)
-   document.querySelector('[data-btab="plugins"]')?.click()
+   const mixer=series?.number>=16&&series.number<=17
+   document.querySelector(mixer?'[data-btab="mixer"]':'[data-btab="plugins"]')?.click()
    pro.renderEq8Canvas()
-   const selector='[data-knob="'+ids[focus]+'"]'
+   const selector=series?.number===14?'#eq8Canvas':mixer?'#mixerRack':'[data-knob="'+ids[focus]+'"]'
    requestAnimationFrame(()=>document.querySelector(selector)?.scrollIntoView({block:'nearest',inline:'center'}))
  }
 }
@@ -549,10 +570,18 @@ $('#logo').onclick=()=>release('hub')
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('#tracks').open)stop()},opts)
 window.addEventListener('pagehide',stop,opts)
 try{
+ if(/^mix1[4-8]$/.test(course)){
+   const {mixSeries}=await import('./class-series.mjs?v=18')
+   series=mixSeries({course,qa,pro,journal,$,all,t,arrow,action,links,guide,strip,lanes,transport,cap,poster,record,region,
+     open:files,stop,invalidate,leave:release,solo:()=>byEar,toggle:()=>{byEar=!byEar;stop();draw()},
+     redraw:draw,hasPair:actual,go,lock:v=>{busy=v;$('.page').inert=v},rack,blind,
+     checkRegion:()=>!diagnose(inputs,offset,length(),engine.tracks[1].eq[5],engine.tracks).quiet})
+   shell.ariaLabel='Mix Lab'
+ }
  const pair=pairBuffers(engine)
  if(pair)adopt(pair)
  $('#quit').ariaLabel='DAW'
- if(course!=='ear')step=2
+ if(!series&&course!=='ear')step=2
  shell.showModal();draw()
 }catch(err){release('edit');throw err}
 }

@@ -274,7 +274,7 @@
     if (!t) return;
     if ($('eqTrackName')) $('eqTrackName').textContent = t.name + (t.frozen ? ' [FROZEN]' : '');
     const lesson = canvas._lesson;
-    const bands = lesson ? t.eq.map((b,i)=>i===5 ? {...b,gainDb:lesson.value()} : b) : t.eq;
+    const bands = lesson ? t.eq.map((b,i)=>i===(lesson.band?.()??5) ? {...b,gainDb:lesson.value()} : b) : t.eq;
     const w = canvas.clientWidth || 420, h = canvas.clientHeight || 165;
     if (w < 20 || h < 20) return;
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -332,7 +332,7 @@
       const b = bands[i];
       const bx = eqFreqToX(b.freq, w);
       const by = eqDbToY(b.gainDb, h);
-      if (lesson && i===5) {
+      if (lesson && i===(lesson.band?.()??5)) {
         if (lesson.hints()) {
           ctx.strokeStyle='#ff7829';
           ctx.beginPath();ctx.moveTo(bx,0);ctx.lineTo(bx,h);ctx.stroke();
@@ -371,9 +371,9 @@
       const rect = canvas.getBoundingClientRect();
       const x = e.clientX - rect.left, y = e.clientY - rect.top;
       if (canvas._lesson) {
-        const b=t.eq[5], by=eqDbToY(b.gainDb,rect.height);
+        const index=canvas._lesson.band?.()??5, b=t.eq[index], by=eqDbToY(b.gainDb,rect.height);
         if (pointer===null && !canvas.inert && Math.hypot(eqFreqToX(b.freq,rect.width)-x,by-y)<24) {
-          activeBand=5; pointer=e.pointerId; anchor=y-by;
+          activeBand=index; pointer=e.pointerId; anchor=y-by;
           canvas.setPointerCapture(pointer);
         }
         return;

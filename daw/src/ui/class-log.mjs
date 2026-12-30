@@ -8,7 +8,7 @@ try {
 } catch {}
 const memory=new Map();
 const coachIds=['coach-eq','coach-comp'];
-const allowed=new Set(['ear','ear-comp',...coachIds,'vocal','metal','room','echo','pan','mix','fade','cut','intro','reverse','ride','low','mud','air','comp','sat','duck','width','margin','sweep','throw']);
+const allowed=new Set(['mix14','mix15','mix16','mix17','mix18','ear','ear-comp',...coachIds,'vocal','metal','room','echo','pan','mix','fade','cut','intro','reverse','ride','low','mud','air','comp','sat','duck','width','margin','sweep','throw']);
 const vocalKeys=['backing','send','start','end'];
 const validVocal=x=>x.result==='compared'&&typeof x.solo==='boolean'&&[0,1,2].includes(x.choice)&&
   vocalKeys.every(k=>Number.isFinite(x[k]))&&x.backing>=-60&&x.backing<=6&&x.send>=0&&x.send<=100&&
@@ -19,6 +19,8 @@ const valid=x=>x&&allowed.has(x.id)&&['yes','no','unsure','compared'].includes(x
     typeof x.solo==='boolean'&&typeof x.warn==='boolean'&&Number.isFinite(x.start)&&Number.isFinite(x.end)&&
     x.start>=0&&x.end>x.start&&x.end-x.start<=8.01&&['from','to'].every(k=>Number.isFinite(x[k])&&
       (x.id==='coach-eq'?x[k]>=-12&&x[k]<=12:x[k]>=-36&&x[k]<=0))))&&
+  (!/^mix1[4-7]$/.test(x.id)||(x.result==='compared'&&[0,1,2].includes(x.choice)&&[0,1].includes(x.order)))&&
+  (x.id!=='mix18'||(x.result==='compared'&&['SAFE','HEADROOM_WARN','OVERLOAD'].includes(x.verdict)))&&
   (x.id!=='ear'||([0,1,2].includes(x.band)&&[0,1,2].includes(x.pick)&&x.result===(x.band===x.pick?'yes':'no')))&&
   (x.id!=='ear-comp'||(x.result==='compared'&&[0,1,2].includes(x.choice)&&[0,1].includes(x.order)&&
     Number.isFinite(x.attack)&&x.attack>=1&&x.attack<=1000&&Number.isFinite(x.release)&&x.release>=1&&x.release<=1000))&&
@@ -68,6 +70,8 @@ export const journal={
   clear(){save(state().keep,[])},
   record(id,level,result,details={}){
     const entry={id,level,result,time:Date.now()};
+    if(/^mix1[4-7]$/.test(id)){entry.choice=details.choice;entry.order=details.order}
+    if(id==='mix18')entry.verdict=details.verdict
     if(id==='ear'){entry.band=details.band;entry.pick=details.pick}
     if(id==='ear-comp')for(const k of ['attack','release','choice','order'])entry[k]=details[k];
     if(coachIds.includes(id)){
@@ -95,6 +99,8 @@ export const journal={
 export function recommend(rows){
   const recent=rows[0];
   if(recent&&['no','unsure'].includes(recent.result))return recent.id;
+  if(/^mix1[4-7]$/.test(recent?.id))return 'mix'+(Number(recent.id.slice(3))+1)
+  if(recent?.id==='mix18')return recent.verdict!=='SAFE'?'mix17':(rows.find(x=>/^mix1[4-7]$/.test(x.id)&&x.choice!==x.order)?.id||'ear-solo')
   if(recent?.id==='ear')return 'ear-comp'
   if(recent?.id==='ear-comp')return rows.find(r=>r.id==='ear')?.result==='no'?'ear':'ear-solo'
   if(coachIds.includes(recent?.id)){
