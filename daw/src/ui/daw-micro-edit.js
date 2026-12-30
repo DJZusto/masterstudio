@@ -16,6 +16,7 @@
   const QA = window.MS_DAW_QA;
   if (!QA) return;
   const { engine, ui } = QA;
+  const web = !window.KRONIX_DESKTOP;
   const $ = (id) => document.getElementById(id);
 
   function syncScopeLabels() {
@@ -878,10 +879,46 @@
     return { kind: 'track_empty', track, sec };
   }
 
+  function syncZoom() {
+    $('zoomReadout').textContent = Math.round((ui.pxPerSec / 64) * 100) + '%';
+    if (web && $('rngTlZoom')) $('rngTlZoom').value = String(Math.round(ui.pxPerSec));
+  }
+
+  // Keep the playhead in place for buttons and shortcuts. When it is
+  // outside the visible timeline, preserve the middle of the current view.
+  function zoomTimeline(next, anchorX) {
+    if (web && anchorX == null) {
+      const width = $('timelineCanvas').clientWidth;
+      const x = (engine.getCurrentTime() - ui.scrollSec) * ui.pxPerSec;
+      anchorX = x >= 0 && x <= width ? x : width / 2;
+    }
+    if (anchorX != null) {
+      ui.scrollSec = Math.max(0, ui.scrollSec + anchorX * (1 / ui.pxPerSec - 1 / next));
+    }
+    ui.pxPerSec = next;
+    syncZoom();
+  }
+
   (function bindMicroTimelineEvents() {
     const canvas = $('timelineCanvas');
     const wrap = $('timelineWrap');
     if (!canvas || !wrap) return;
+
+    // Keep a single edit in progress across viewport boundaries. Touch still
+    // uses the browser's vertical pan and the existing mobile selection path.
+    function beginEdit(e, drag) {
+      me.drag = drag;
+      if (web && e.pointerType === 'mouse') {
+        drag.pointer = e.pointerId;
+        drag.originScroll = ui.scrollSec;
+        drag.startX = e.clientX;
+        drag.before = drag.clip && {
+          start: drag.clip.start, duration: drag.clip.duration, offset: drag.clip.offset,
+          fadeIn: drag.clip.fadeIn, fadeOut: drag.clip.fadeOut
+        };
+      }
+      if (drag.pointer != null) canvas.setPointerCapture(drag.pointer);
+    }
 
     canvas.style.touchAction = 'pan-y';
     const moveTool = document.querySelector('#tlToolSeg [data-tool="select"]');
@@ -892,7 +929,7 @@
       const x = (e.clientX - rect.left)*canvas.clientWidth/rect.width, y = (e.clientY - rect.top)*canvas.clientHeight/rect.height;
       const hit = hitTestTimeline(x, y);
 
-      if (hit.track) {
+      if (hit.track && (!web || hit.track.id !== engine.selectedTrackId)) {
         engine.selectedTrackId = hit.track.id;
         QA.renderTrackHeaders();
         QA.renderMixer();
@@ -933,8 +970,8 @@
       // RANGE TOOL (R) or Shift+Drag
       if (me.tool === 'range' || e.shiftKey) {
         const s0 = snapSec(hit.sec);
+        beginEdit(e, {type:'range', anchorSec:s0, previous:me.selRange});
         me.selRange = { trackId: hit.track?.id || engine.selectedTrackId, start: s0, end: s0 };
-        me.drag = { type: 'range', anchorSec: s0 };
         updateHud();
         return;
       }
@@ -958,18 +995,17 @@
 
       // SELECT/MOVE TOOL (V): Fade Handles, Edge Trim, Clip Drag Move (w/ Auto Crossfade!)
       if (hit.kind === 'fade_in') {
-        me.drag = { type: 'fade_in', clip: hit.clip };
+        beginEdit(e, { type: 'fade_in', clip: hit.clip });
       } else if (hit.kind === 'fade_out') {
-        me.drag = { type: 'fade_out', clip: hit.clip };
+        beginEdit(e, { type: 'fade_out', clip: hit.clip });
       } else if (hit.kind === 'trim_l') {
-        me.drag = { type: 'trim_l', clip: hit.clip, origStart: hit.clip.start, origOff: hit.clip.offset, origDur: hit.clip.duration };
+        beginEdit(e, { type: 'trim_l', clip: hit.clip, origStart: hit.clip.start, origOff: hit.clip.offset, origDur: hit.clip.duration });
       } else if (hit.kind === 'trim_r') {
-        me.drag = { type: 'trim_r', clip: hit.clip, origDur: hit.clip.duration };
+        beginEdit(e, { type: 'trim_r', clip: hit.clip, origDur: hit.clip.duration });
       } else if (hit.kind === 'clip') {
         engine.seek(snapSec(hit.sec));
-        me.drag = { type: 'move_clip', track: hit.track, clip: hit.clip, startX: e.clientX, origStart: hit.clip.start,
-          pointer: e.pointerId, origDuration: engine.duration, moved: false };
-        canvas.setPointerCapture(e.pointerId);
+        beginEdit(e, { type: 'move_clip', track: hit.track, clip: hit.clip, startX: e.clientX, origStart: hit.clip.start,
+          pointer: e.pointerId, origDuration: engine.duration, moved: false, grabSec: hit.sec });
       } else {
         engine.seek(snapSec(hit.sec));
       }
@@ -993,8 +1029,45 @@
       }
     });
 
+    // Follow the pointer at a speed in CSS pixels per second, independent
+    // of zoom or display refresh rate. Stop as soon as it leaves the edge.
+    let edgeFrame = 0;
+    function stopEdge() {
+      cancelAnimationFrame(edgeFrame);
+      edgeFrame = 0;
+    }
+    function edgeStep(now) {
+      edgeFrame = 0;
+      const d = me.drag;
+      if (!d?.speed || !canvas.clientWidth) return;
+      const elapsed = Math.min(40, Math.max(0, now - d.lastTick));
+      d.lastTick = now;
+      const limit = d.type === 'move_clip' ? engine.duration :
+        Math.max(0, engine.duration - canvas.clientWidth / ui.pxPerSec);
+      if (d.speed < 0 ? ui.scrollSec <= 0 : ui.scrollSec >= limit) return;
+      const shift = d.speed * elapsed / 1000 / ui.pxPerSec;
+      ui.scrollSec = Math.max(0, Math.min(Math.max(limit, ui.scrollSec), ui.scrollSec + shift));
+      me.hoverSec = ui.scrollSec + d.x / ui.pxPerSec;
+      updateDrag(d, d.lastEvent, d.x, 0);
+      edgeFrame = requestAnimationFrame(edgeStep);
+    }
+    function followEdge(d, e, x) {
+      const width = canvas.clientWidth, margin = Math.min(48, width / 8);
+      d.lastEvent = e;
+      d.x = Math.max(0, Math.min(width, x));
+      const edge = d.x < margin ? d.x / margin - 1 : Math.max(0, 1 - (width - d.x) / margin);
+      d.speed = Math.abs(e.clientX - d.startX) > 3 ? edge * Math.abs(edge) * 880 : 0;
+      if (!d.speed) stopEdge();
+      else if (!edgeFrame) {
+        d.lastTick = performance.now();
+        edgeFrame = requestAnimationFrame(edgeStep);
+      }
+    }
     window.addEventListener('pointermove', (e) => {
+      if (me.drag?.pointer != null && e.pointerId !== me.drag.pointer) return;
+      if (!me.drag && e.target !== canvas) return;
       const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
       const x = (e.clientX - rect.left)*canvas.clientWidth/rect.width, y = (e.clientY - rect.top)*canvas.clientHeight/rect.height;
       if (x >= 0 && x <= canvas.clientWidth && y >= 0 && y <= canvas.clientHeight) {
         me.hoverX = x; me.hoverY = y;
@@ -1009,8 +1082,12 @@
         updateHud();
       }
       if (!me.drag) return;
-      const curSec = Math.max(0, ui.scrollSec + ((e.clientX - rect.left)*canvas.clientWidth/rect.width) / ui.pxPerSec);
       const d = me.drag;
+      if (d.originScroll != null && ['range', 'move_clip', 'trim_l', 'trim_r'].includes(d.type)) followEdge(d, e, x);
+      updateDrag(d, e, d.x ?? x, y);
+    });
+    function updateDrag(d, e, x, y) {
+      const curSec = Math.max(0, ui.scrollSec + x / ui.pxPerSec);
       if (d.type === 'range') {
         const s = snapSec(curSec);
         me.selRange.start = Math.min(d.anchorSec, s);
@@ -1018,7 +1095,7 @@
         updateHud();
       } else if (d.type === 'move_clip') {
         if (e.pointerId !== d.pointer) return;
-        const deltaSec = (e.clientX - d.startX)*canvas.clientWidth/rect.width / ui.pxPerSec;
+        const deltaSec = ui.scrollSec + x / ui.pxPerSec - d.grabSec;
         if (Math.abs(e.clientX - d.startX) > (e.metaKey || e.ctrlKey ? 0 : 3)) d.moved = true;
         if (d.moved) {
           const raw = d.origStart + deltaSec;
@@ -1055,22 +1132,40 @@
         d.pt.db = Number(((norm * 48 - 24) - (d.clip.gainDb || 0)).toFixed(1));
         d.clip.gainPoints.sort((a, b) => a.t - b.t);
       }
-    });
-
-    function cancelMove(e) {
-      const d = me.drag;
-      if (d?.type !== 'move_clip' || d.pointer !== e.pointerId) return;
-      d.clip.start = d.origStart;
-      engine.duration = d.origDuration;
-      me.drag = null;
-      canvas.style.cursor = 'grab';
     }
-    canvas.addEventListener('lostpointercapture', cancelMove);
-    canvas.addEventListener('pointercancel', cancelMove);
+
+    function cancelEdit(e) {
+      const d = me.drag;
+      if (!d || d.pointer == null || (e.pointerId != null && d.pointer !== e.pointerId)) return;
+      stopEdge();
+      me.drag = null;
+      if (d.type === 'move_clip') {
+        d.clip.start = d.origStart;
+        engine.duration = d.origDuration;
+      }
+      if (d.before) Object.assign(d.clip, d.before);
+      if (d.type === 'range') me.selRange = d.previous;
+      if (d.originScroll != null) ui.scrollSec = d.originScroll;
+      if (canvas.hasPointerCapture(d.pointer)) canvas.releasePointerCapture(d.pointer);
+      canvas.style.cursor = d.type === 'move_clip' ? 'grab' : '';
+      updateHud();
+    }
+    canvas.addEventListener('lostpointercapture', cancelEdit);
+    canvas.addEventListener('pointercancel', cancelEdit);
+    if (web) {
+      window.addEventListener('blur', cancelEdit);
+      window.addEventListener('keydown', e => {
+        if (e.key !== 'Escape' || me.drag?.originScroll == null) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        cancelEdit(e);
+      }, true);
+    }
     window.addEventListener('pointerup', (e) => {
       if (!me.drag) return;
       const d = me.drag;
-      if (d.type === 'move_clip' && e.pointerId !== d.pointer) return;
+      if (d.pointer != null && e.pointerId !== d.pointer) return;
+      stopEdge();
       me.drag = null;
       if (d.type === 'move_clip') canvas.style.cursor = 'grab';
       if (d.type === 'move_clip' && d.moved && d.clip.start !== d.origStart) {
@@ -1093,27 +1188,33 @@
 
     // High-Range Cursor-Anchored Wheel Zoom (20 -> 8,000 px/sec = 12,500%!)
     wrap.addEventListener('wheel', (e) => {
+      if (me.drag?.originScroll != null) { e.preventDefault(); return; }
+      const unit = !web ? 1 : e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? wrap.clientHeight : 1;
+      const dx = e.deltaX * unit, dy = e.deltaY * unit;
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
+        if (!dy) return;
         const rect = canvas.getBoundingClientRect();
         const cursorX = (e.clientX - rect.left)*canvas.clientWidth/rect.width;
-        const anchorSec = ui.scrollSec + cursorX / ui.pxPerSec;
-        const factor = e.deltaY < 0 ? 1.28 : 0.78;
-        ui.pxPerSec = Math.max(20, Math.min(8000, ui.pxPerSec * factor));
-        ui.scrollSec = Math.max(0, anchorSec - cursorX / ui.pxPerSec);
-        $('zoomReadout').textContent = Math.round((ui.pxPerSec / 64) * 100) + '%';
+        // Small trackpad deltas should be reversible, not a full wheel notch.
+        const factor = web ? Math.pow(1.28, Math.max(-1, Math.min(1, -dy / 100))) : dy < 0 ? 1.28 : 0.78;
+        zoomTimeline(Math.max(20, Math.min(8000, ui.pxPerSec * factor)), cursorX);
       } else if (e.altKey) {
         e.preventDefault();
         ui.trackHeight = Math.max(54, Math.min(130, ui.trackHeight + (e.deltaY < 0 ? 8 : -8)));
         QA.renderTrackHeaders();
       } else if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
         e.preventDefault();
-        const delta = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
+        const delta = e.shiftKey && (!dx || (web && Math.abs(dy) > Math.abs(dx))) ? dy : dx;
         ui.scrollSec = Math.max(0, Math.min(Math.max(0, engine.duration - 0.1), ui.scrollSec + delta / ui.pxPerSec));
       } else {
         // Plain vertical wheel scrolls track headers + timeline lanes in 1:1 pixel lock!
         const list = $('trackHeaderList');
-        if (list) list.scrollTop += e.deltaY;
+        if (list) {
+          const before = list.scrollTop;
+          list.scrollTop += dy;
+          if (web && list.scrollTop !== before) e.preventDefault();
+        }
       }
     }, { passive: false });
   })();
@@ -1169,17 +1270,16 @@
         ui.pxPerSec = 64;
         ui.scrollSec = 0;
       }
-      $('zoomReadout').textContent = Math.round((ui.pxPerSec / 64) * 100) + '%';
+      syncZoom();
     };
   }
+  if (web && $('rngTlZoom')) $('rngTlZoom').oninput = e => zoomTimeline(Number(e.target.value) || 64);
   // Override Zoom In/Out for full 8,000 px/sec micro-zoom range
   if ($('btnZoomIn')) $('btnZoomIn').onclick = () => {
-    ui.pxPerSec = Math.min(8000, ui.pxPerSec * 1.45);
-    $('zoomReadout').textContent = Math.round((ui.pxPerSec / 64) * 100) + '%';
+    zoomTimeline(Math.min(8000, ui.pxPerSec * 1.45));
   };
   if ($('btnZoomOut')) $('btnZoomOut').onclick = () => {
-    ui.pxPerSec = Math.max(20, ui.pxPerSec * 0.7);
-    $('zoomReadout').textContent = Math.round((ui.pxPerSec / 64) * 100) + '%';
+    zoomTimeline(Math.max(20, ui.pxPerSec * 0.7));
   };
   function reportSplit(ok) {
     const en = document.body.dataset.lang === 'en';
@@ -1207,7 +1307,7 @@
     const span = me.selRange.end - me.selRange.start;
     ui.pxPerSec = Math.max(64, Math.min(8000, (wrap.clientWidth * 0.85) / span));
     ui.scrollSec = Math.max(0, me.selRange.start - span * 0.08);
-    $('zoomReadout').textContent = Math.round((ui.pxPerSec / 64) * 100) + '%';
+    syncZoom();
   };
 
   // Precision Stereo Scope Tab Controls
