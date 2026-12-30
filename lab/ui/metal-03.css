@@ -116,3 +116,11 @@ button:disabled{opacity:.52;cursor:default}
  .listen .key{min-height:42px}
  .meter{min-height:34px}
 }
+
+@media(max-width:720px){
+ nav:has(#learn10){height:auto;flex-wrap:wrap;gap:6px;padding-block:4px}
+ nav:has(#learn10) .line{order:4;flex-basis:100%;justify-content:center}
+ nav:has(#learn10) button{height:40px}
+}
+
+#dial:focus{outline:3px solid var(--o);outline-offset:5px}

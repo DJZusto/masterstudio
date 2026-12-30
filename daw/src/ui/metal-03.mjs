@@ -14,7 +14,7 @@ function refresh(){
 function blocked(){
   return engine.recording||ui.importing||window.MS_AI_V2_UI?.aiProgress?.isBusy?.();
 }
-async function repair(initial={}){
+export async function repair(initial={},lesson){
   if(blocked())return showToast(t('진행 중인 작업이 끝나면 열어 주세요.','Wait for the current operation.'));
   const track=engine.getTrack(engine.selectedTrackId);
   if(!track?.clips.length)return showToast(t('음원을 넣고 트랙을 선택해 주세요.','Load audio and select a track.'));
@@ -24,7 +24,7 @@ async function repair(initial={}){
   const clip=track.clips.length===1?track.clips[0]:hits.length===1?hits[0]:null;
   if(!clip)return showToast(t('복원할 클립 하나에 재생선을 놓아 주세요.','Place the playhead inside one clip.'));
   engine.pause();
-  const {openMetal}=await import('../../../lab/ui/metal-03.mjs?v=03');
+  const {openMetal}=await import('../../../lab/ui/metal-03.mjs?v=10');
   const sr=engine.sampleRate,pcm=track.buffers,stamp=JSON.stringify(clip);
   const start=Math.floor(clip.offset*sr),count=Math.floor(clip.duration*sr);
   const transformed=window.MS_AUDIO.getClipProcessedPCM(track,clip,pcm[0],pcm[1],sr);
@@ -33,7 +33,7 @@ async function repair(initial={}){
     return clip.reversed?span.slice().reverse():span;
   });
   if(channels.some(c=>!c.length))return showToast(t('빈 클립이에요.','This clip is empty.'));
-  await openMetal({channels,sr,offset:clip.start,label:track.name,lang:ui.lang,initial,
+  await openMetal({channels,sr,lesson,offset:clip.start,label:track.name,lang:ui.lang,initial,
     apply(out,region){
       if(blocked()||engine.sampleRate!==sr||!engine.tracks.includes(track)||!track.clips.includes(clip)||
           track.buffers!==pcm||track.frozen||stamp!==JSON.stringify(clip))
@@ -86,7 +86,17 @@ if(newTab){
         if(engine.tracks.length||blocked()||!(e.data.file instanceof File))throw Error('Busy');
         await document.getElementById('audioFileInput').onchange({target:{files:[e.data.file],value:''}});
         if(engine.tracks.length!==1)throw Error('Import');
-        await repair(e.data.options);
+        const opts=e.data.options;
+        if(opts?.course&&['manual','personal','room','echo','pan','mud','fade','ride','margin'].includes(opts.course)){
+          const {journal}=await import('./class-log.mjs?v=10');
+          journal.select(opts.student);
+          const launch=document.getElementById('btnStudioClass');
+          launch.dataset.nextLesson=opts.course;launch.dataset.level=opts.level;
+          await launch.onclick();
+          if(!document.querySelector('#catalogue[open],#lesson:not([hidden])'))throw Error('Lesson');
+          send('metal-opened');return;
+        }
+        await repair(opts);
         if(!document.getElementById('metal03'))throw Error('Repair');
         send('metal-opened');
       }catch{

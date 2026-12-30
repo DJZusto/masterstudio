@@ -5,7 +5,7 @@ const time = seconds => {
 };
 const percent = x => Math.min(100,Math.max(0,Math.round(x)));
 
-export async function openMetal({channels,sr,label,lang,offset=0,initial={},apply,send}){
+export async function openMetal({channels,sr,label,lang,offset=0,initial={},apply,send,lesson}){
   if(document.getElementById('metal03'))return;
   const t=(ko,en)=>lang==='en'?en:ko;
   const host=document.createElement('div');
@@ -17,13 +17,15 @@ export async function openMetal({channels,sr,label,lang,offset=0,initial={},appl
   const length=channels[0].length;
   let amount=percent(initial.amount??50),regions=[],pick=0,mode=1,match=true,loop=true,busy=false;
   let worker,ctx,source,clock,animation,detached=false;
+  let openProject=false,playId=0,coach=null,analysis='pending',onEnd=null;
   const listen=()=>`<button class="key play" aria-label="${t('구간 재생','Play region')}">▶</button>
     ${[t('A　원본','A　Original'),t('B　복원','B　Repair'),t('Δ　차이만','Δ　Difference')].map((s,i)=>`<button class="key" data-monitor="${i}">${s}</button>`).join('')}`;
   const track=(id,color,caption)=>`<div class="track ${id==='original'?'picked':''}" style="--track:${color}"><div><time>${caption}</time><strong id="${id}Name"></strong></div><canvas id="${id}"></canvas></div>`;
-  root.innerHTML=`<link rel="stylesheet" href="${new URL('./metal-03.css?v=03',import.meta.url)}">
+  root.innerHTML=`<link rel="stylesheet" href="${new URL('./metal-03.css?v=10',import.meta.url)}">
    <dialog aria-label="${title}" data-mode="lab">
     <nav><img src="${new URL('../../intro/v8/logo.svg',import.meta.url)}" alt="Master Studio">
     <div class="line"><button id="labTab">01　${t('정밀 복원','Repair')}</button><button id="dawTab">02　${t('테이크 비교','Takes')}</button></div>
+    <button id="learn10" style="color:#171715;border-bottom:3px solid #ff5c19;font:800 12px monospace">STUDIO CLASS</button>
     <button id="exit" aria-label="${t('닫기','Close')}">×</button></nav>
     <main><div id="lab">
     <header><h1>${title}<span>.</span></h1><p>${t('표시된 구간을 듣고, 남기고 싶은 소리를 확인하세요.','Listen to the marked passages before applying a change.')}</p></header>
@@ -74,9 +76,10 @@ export async function openMetal({channels,sr,label,lang,offset=0,initial={},appl
     }
     for(const b of all('.play')){b.textContent=source?'Ⅱ':'▶';b.setAttribute('aria-label',source?t('정지','Stop'):t('구간 재생','Play region'))}
     for(const b of all('#apply,#send,#choose,#dawTab,.listen button'))b.disabled=busy||!reg()||(!amount&&['send','apply'].includes(b.id));
-    for(const b of all('.switch,#power,#back,#labTab,#exit'))b.disabled=busy;
+    for(const b of all('.switch,#power,#back,#labTab,#exit,#learn10'))b.disabled=busy;
   }
   function setView(takes){
+    if(!takes)openProject=false;
     dlg.dataset.mode=takes?'daw':'lab';
     $('labTab').classList.toggle('active',!takes);
     $('dawTab').classList.toggle('active',takes);
@@ -135,6 +138,7 @@ export async function openMetal({channels,sr,label,lang,offset=0,initial={},appl
     $('current').textContent=stamp(frame);
   }
   function stop(){
+    playId++;onEnd=null;
     cancelAnimationFrame(animation);
     const nodes=source;source=null;
     if(nodes)for(const {node,gain} of nodes){
@@ -154,13 +158,14 @@ export async function openMetal({channels,sr,label,lang,offset=0,initial={},appl
     });
   }
   async function play(){
+    const ticket=++playId;
     if(source){stop();return}
     const r=reg();
     if(!r||busy)return;
     try{
       ctx ||= new AudioContext();
       await ctx.resume();
-      if(source||reg()!==r||detached||busy)return;
+      if(ticket!==playId||source||reg()!==r||detached||busy)return;
       const n=r.end-r.start;
       source=[channels,r.wet].map((xs,i)=>{
         const b=ctx.createBuffer(xs.length,n,sr);
@@ -171,7 +176,7 @@ export async function openMetal({channels,sr,label,lang,offset=0,initial={},appl
       });
       gains(true);
       clock=ctx.currentTime+.012;
-      source[0].node.onended=stop;
+      source[0].node.onended=()=>{const completed=onEnd;stop();completed?.()};
       source.forEach(({node})=>node.start(clock));
       buttons();
       function tick(){
@@ -199,14 +204,14 @@ export async function openMetal({channels,sr,label,lang,offset=0,initial={},appl
     buttons();draw();
   }
   function scan(target=initial){
-    stop();worker?.terminate();
+    stop();worker?.terminate();analysis='pending';
     regions=[];$('rows').replaceChildren();$('count').textContent='…';
     const wait=t('금속성 떨림을 분석하고 있어요.','Checking for metallic modulation…');
     $('note').textContent=wait;notice(wait);buttons();draw();
     const task=worker=new Worker(new URL('../workers/metal-03.mjs?v=03',import.meta.url),{type:'module'});
     task.onerror=()=>{
       if(worker!==task)return;
-      task.terminate();$('count').textContent='—';
+      task.terminate();$('count').textContent='—';analysis='error';coach?.ready();
       $('note').textContent='';notice(t('분석하지 못했어요. 창을 닫고 다시 시도해 주세요.','Analysis failed. Close and retry.'));
     };
     task.onmessage=({data})=>{
@@ -242,6 +247,7 @@ export async function openMetal({channels,sr,label,lang,offset=0,initial={},appl
       }
       if(initial.compare&&reg())setView(true);
       initial={};
+      analysis='ready';coach?.ready();
     };
     task.postMessage({channels,sr,protect});
   }
@@ -249,14 +255,23 @@ export async function openMetal({channels,sr,label,lang,offset=0,initial={},appl
     if(busy)return;
     amount=percent(x);
     $('power').value=amount;$('amt').innerHTML=amount+'<i> %</i>';
-    $('dial').style.setProperty('--arc',2.7*amount+'deg');
+    dial.style.setProperty('--arc',2.7*amount+'deg');
+    dial.setAttribute('aria-valuenow',amount);
+    coach?.changed(amount);
     gains();buttons();
   }
   let drag;
   const dial=$('dial');
+  dial.setAttribute('aria-label',t('제거 강도','Reduction'));
+  dial.setAttribute('aria-valuemin','0');dial.setAttribute('aria-valuemax','100');
+  dial.setAttribute('role','slider');dial.tabIndex=0;
+  dial.onkeydown=e=>{
+    const dir={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];
+    if(dir){e.preventDefault();adjust(amount+dir)}
+  };
   dial.onpointerdown=e=>{
     dial.setPointerCapture(e.pointerId);drag={y:e.clientY,start:amount};
-    $('power').focus({preventScroll:true});
+    (coach?dial:$('power')).focus({preventScroll:true});
   };
   dial.onpointermove=e=>{if(drag)adjust(drag.start+(drag.y-e.clientY)*(e.shiftKey ? 0.1 : 0.65))};
   dial.onlostpointercapture=()=>{drag=null};
@@ -299,6 +314,10 @@ export async function openMetal({channels,sr,label,lang,offset=0,initial={},appl
         });
         await apply(out,{...opts,start:r.start,end:r.end,hz:r.hz});
         dlg.close();
+        if(openProject&&!send)requestAnimationFrame(()=>{
+          document.getElementById('btnOpenBounce')?.click();
+          document.getElementById('projectTransfer')?.scrollIntoView({block:'nearest'});
+        });
       }
     }catch(e){notice(e.publicMessage||t('적용하지 못했어요. 원본을 확인하고 다시 시도해 주세요.','Could not apply. Check the source and retry.'))}
     finally{busy=false;buttons()}
@@ -309,13 +328,13 @@ export async function openMetal({channels,sr,label,lang,offset=0,initial={},appl
   dlg.oncancel=e=>{if(busy)e.preventDefault()};
   const onVisibility=()=>{if(document.hidden)stop()};
   const onKey=e=>{
-    if(!dlg.open)return;
+    if(!dlg.open||coach)return;
     e.stopPropagation();
     if(e.key==='Escape'&&!busy){e.preventDefault();dlg.close()}
   };
   function dispose(){
     if(detached)return;
-    detached=true;stop();worker?.terminate();ctx?.close();
+    detached=true;coach?.exit();stop();worker?.terminate();ctx?.close();
     window.removeEventListener('resize',draw);window.removeEventListener('pagehide',dispose);
     document.removeEventListener('visibilitychange',onVisibility);
     window.removeEventListener('keydown',onKey,true);
@@ -325,5 +344,47 @@ export async function openMetal({channels,sr,label,lang,offset=0,initial={},appl
   window.addEventListener('resize',draw);window.addEventListener('pagehide',dispose);
   document.addEventListener('visibilitychange',onVisibility);
   window.addEventListener('keydown',onKey,true);
+  // Lend the actual RL-05 dial and audition bus to the class. No second
+  // detector, gain model or rendered copy is needed for blind playback.
+  const mount=dial.parentNode;
+  function instrument(){
+    const saved={mode,loop,match};
+    stop();
+    return {
+      channels,sr,label,offset,protect,dial,send,
+      get status(){return analysis},get regions(){return regions},get index(){return pick},
+      get amount(){return amount},get playing(){return !!source},
+      select,adjust,stop,
+      attach(listener){coach=listener;if(analysis!=='pending')coach.ready()},
+      async audition(kind,completed){
+        stop();mode=kind;match=true;loop=false;onEnd=completed;
+        await play();return !!source;
+      },
+      release(){
+        stop();coach=null;mount.prepend(dial);drag=null;
+        mode=saved.mode;loop=saved.loop;match=saved.match;
+        adjust(amount);draw();
+      },
+      close(){dlg.close();dispose()},
+      locate(){
+        setView(false);dial.scrollIntoView({block:'center',inline:'nearest'});
+        dial.focus({preventScroll:true});
+        notice(t('이 노브를 위아래로 끌면 제거 강도가 바뀌어요.','Drag this dial vertically to set reduction.'));
+      },
+      transfer(){commit(true)},
+      takes(pro=false){
+        openProject=pro;setView(true);
+        if(pro)notice(t('복원 테이크를 선택하면 PRO 프로젝트 저장 창이 열려요.','Choose the repaired take to open project export.'));
+      }
+    };
+  }
+  $('learn10').onclick=async()=>{
+    if(busy||coach)return;
+    try{
+      const {openClass}=await import('../../daw/src/ui/class-10.mjs?v=10');
+      if(!busy&&!detached&&!coach)await openClass({lang,gear:instrument()});
+    }catch{notice(t('수업을 열 수 없어요.','Could not open class.'))}
+  };
   dlg.showModal();adjust(amount);setView(false);scan();
+  if(lesson)lesson(instrument());
 }

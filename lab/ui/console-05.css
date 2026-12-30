@@ -82,3 +82,9 @@ html:root{
  .rl-focus-easy button{padding:9px}
  }
 }
+
+.rl-steps .class-links{display:flex;align-items:center;grid-column:1/-1}
+@media(max-width:720px){
+ .rl-steps .class-links button{flex:1 1 0;min-width:0;white-space:normal}
+ .rl-steps #btnClass10{margin:4px 0 4px 5px}
+}

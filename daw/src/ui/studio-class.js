@@ -1,16 +1,18 @@
+import {openClass} from './class-10.mjs?v=10';
+import {journal} from './class-log.mjs?v=10';
 (()=>{
 'use strict';
 // Loaded only when the web user opens Studio Class. Keep the normal project,
 // import, recovery, recorder and export paths in place.
-const progressKey='ms.studioClass.08.progress';
+let progressKey=journal.legacyKey;
 const progressStore={load:()=>localStorage.getItem(progressKey),save:v=>localStorage.setItem(progressKey,v),erase:()=>localStorage.removeItem(progressKey)};
 document.body.insertAdjacentHTML('beforeend',`<div id="school" translate="no">
 <dialog tabindex="-1" autofocus id="catalogue" aria-label="MASTER STUDIO DAW">
  <div class="paperbar"><div class="wordmark" aria-label="Master Studio"></div><span class="mono">DAW　/　STUDIO CLASS</span><button class="locale">EN</button><button class="shut" aria-label="닫기">×</button></div>
  <input hidden type="file" id="file06" accept="audio/*,.mp3,.wav,.flac,.m4a"><div id="chooser"></div>
 </dialog>
-<dialog id="studio07" translate="no" aria-label="Studio Class 09">
-<header id="head07"><span class="grip07"></span><b>STUDIO CLASS <i>/</i> 09</b><span id="gripText"></span><button id="center07">⌖</button><button id="close07">×</button></header>
+<dialog id="studio07" translate="no" aria-label="Studio Class 10">
+<header id="head07"><span class="grip07"></span><b>STUDIO CLASS <i>/</i> 10</b><span id="gripText"></span><button id="center07">⌖</button><button id="close07">×</button></header>
 <div id="page07"></div>
 </dialog>
 </div>
@@ -542,6 +544,7 @@ function stopTest(){
 function listen(at){
  stop();seek(at);$('btnPlay').click()
 }
+let loggedComparison=false;
 function audition(which){
  stopTest();stop();snap=which==='P'?null:getter();compare=which;
  if(which==='A'){ui.lessonPreview=true;write(custom()?original:base[0])}
@@ -552,7 +555,11 @@ function audition(which){
  if(compare!==which)return;
  if(e.playing&&!e.pendingPlay&&e.ctx?.state==='running'){
  if(!began)began=performance.now();
- if(which!=='P'&&performance.now()-began>Math.min(170,e.duration*220)){heard=which==='A'?'A':heard==='A'||heard==='AB'?'AB':'';for(const key of ['toSave','next'])if($(key))$(key).disabled=heard!=='AB'}
+ if(which!=='P'&&performance.now()-began>Math.min(170,e.duration*220)){heard=which==='A'?'A':heard==='A'||heard==='AB'?'AB':'';if(heard==='AB'&&!loggedComparison){
+   loggedComparison=true;
+   journal.record(route,level,'compared');
+  }
+  for(const key of ['toSave','next'])if($(key))$(key).disabled=heard!=='AB'}
  if(e.getCurrentTime()>=windowEnd-.02||e.getCurrentTime()<windowStart-.6||performance.now()-began>8300){stopTest();paint();return}
  }
  if(performance.now()>deadline||(!e.playing&&began)){stopTest();paint();return}
@@ -626,7 +633,7 @@ function go(k){
  }
  }
  if(k==='compare'&&task)dockClass09();
- if(k==='compare'){stop();heard='';if(onSmall())QA.toggleBottom(false)}
+ if(k==='compare'){stop();heard='';loggedComparison=false;if(onSmall())QA.toggleBottom(false)}
  if(k==='save')stopTest();
  if(k==='edit'){if(!again||!aims.length)beginCoach();showStation()}
  paint();$('lessonBody').scrollTop=0;if(task&&k==='compare')review07();
@@ -795,7 +802,7 @@ function paintActions(add,act){
  if(task)add(T('편집 후 재분석','Analyze edit'),review07,'again07');
  $('before').onclick=()=>audition('A');$('after').onclick=()=>audition('B');
  add(T('저장 단계로','Save mix'),()=>{done.add(route);if(task)profile.compared.add(route);go('save')},'toSave').disabled=heard!=='AB';
- add(T('다른 실습 이어서','Next lesson'),()=>{done.add(route);if(task)profile.compared.add(route);menu()},'next','minor').disabled=heard!=='AB';
+ add(T('학습 기록 · 다음 추천','Progress & next lesson'),()=>{done.add(route);if(task)profile.compared.add(route);hub('history')},'next','minor').disabled=heard!=='AB';
  add(T('다시 조절','Back to edit'),()=>{stopTest();go('edit')},'revisit','minor')
  }else if(step==='finish'){
  const m=e.lastBounceMetrics;
@@ -803,7 +810,7 @@ function paintActions(add,act){
  const aud=document.createElement('audio');aud.id='playPrint';aud.src=objectURL;aud.controls=true;act.append(aud);
  }
  if(m){const metrics=document.createElement('p');metrics.textContent=m.bits+' bit · '+m.sampleRate+' Hz · '+m.truePeakDbtp.toFixed(1)+' dBTP';act.append(metrics)}
- add(T('다른 실습 이어서','Next lesson'),menu,'next','minor');add(T('작업 계속하기','Keep editing'),hide);
+ add(T('학습 기록 · 다음 추천','Progress & next lesson'),()=>hub('history'),'next','minor');add(T('작업 계속하기','Keep editing'),hide);
  const anchor=document.createElement('a');anchor.href='https://masterstudio.work/#master';anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.textContent=T('프로 마스터링 열기','Open Pro Mastering');anchor.className='do';act.append(anchor)
  }
 }
@@ -1310,9 +1317,10 @@ function wave06(r){
  return '<svg id="overview" aria-hidden="true" viewBox="0 0 1000 100" preserveAspectRatio="none"><defs><clipPath id="audible"><rect x="'+x+'" width="'+w+'" height="100"/></clipPath></defs><path d="'+stroke+'" stroke="#9db6b7" stroke-width="1.1"/><rect x="'+x+'" width="'+w+'" height="100" fill="#ff5d162f" stroke="#ff7635"/><path clip-path="url(#audible)" d="'+stroke+'" stroke="#ff813d" stroke-width="1.2"/><path id="needle06" visibility="hidden" d="M0 0V100" stroke="#fff" stroke-width="3"/></svg>'
 }
 function top06(){
- return '<div id="switch06"><button id="auto06" aria-pressed="'+personalView+'">'+T('개인별 레슨','Personal lessons')+'</button><button id="manual06" aria-pressed="'+!personalView+'">'+T('전체 실습','All lessons')+' <small>18</small></button><button id="records07">'+T('학습 기록','Log')+'</button><span>MASTER STUDIO DAW　 /　 08</span></div>'
+ return '<div id="switch06"><button id="hub10">CLASS 10</button><button id="auto06"  aria-pressed="'+personalView+'">'+T('개인별 레슨','Personal lessons')+'</button><button id="manual06" aria-pressed="'+!personalView+'">'+T('전체 실습','All lessons')+' <small>18</small></button><button id="records07">'+T('맞춤 기록','Track log')+'</button><span>MASTER STUDIO DAW　 /　 10</span></div>'
 }
 function link06(){
+ $('hub10').onclick=()=>{if(!scanBusy){hide();hub()}};
  $('records07').onclick=()=>{if(!scanBusy){stopOriginal();openJournal()}};
  $('auto06').onclick=()=>{if(scanBusy)return;personalView=true;catalogue();dialog.scrollTop=0};
  $('manual06').onclick=()=>{if(scanBusy)return;stopOriginal();personalView=false;catalogue();dialog.scrollTop=0}
@@ -1326,7 +1334,7 @@ function profileScreen(){
  c.innerHTML=top06()+'<div id="scan06" role="status"><b class="mono">LOCAL ANALYSIS</b><h1>'+T('음원을 살펴보고 있어요','Reading your audio')+'</h1><progress id="read06" max="1"></progress><p>'+T('음량, 주파수 분포, 피크와 마지막 음을 확인해요.','Checking levels, frequency balance, peaks and the ending.')+'</p></div>';return
  }
  if(!active){
- c.innerHTML=top06()+'<div class="headline"><h1>'+h+'<i>.</i></h1><span>'+T('내 기기에서 분석해요. <br>음원을 서버에 보내지 않아요.','Analysis stays on this device. <br>No audio uploads.')+'</span></div><div id="landing06"><div><small class="mono">01　/　LISTEN FIRST</small><strong>'+T('내가 바꾼 소리,<br>어떻게 달라졌을까요?','Hear what<br>you changed.')+'</strong><p>'+T('들을 구간을 고르고 직접 조절해요. 바꾸기 전과 후를 다시 측정하고 귀로 확인해요.','Pick a passage, edit it and compare the two renders by ear.')+'</p>'+(tracks().length&&!valid?'<a href="./?lesson=1" target="_blank" rel="noopener">'+T('새 창에서 한 곡 분석하기','Analyze one file in a new tab')+arrow+'</a>':'<button id="pick06">'+(valid?T('현재 트랙 원본 분석','Analyze current source'):T('내 음원 선택','Choose audio'))+arrow+'</button>')+'<small>'+(valid?enc(first().name):T('한 파일을 여기에 놓아도 돼요.','Or drop one file here.'))+'</small></div><div class="grooves" aria-hidden="true"><div><b>MS</b><span>STUDIO CLASS　/　08</span></div></div></div><p id="error06" role="alert">'+(scanError?T('음원을 열지 못했어요. 재생 가능한 오디오 파일 한 개를 골라 주세요.','Choose one decodable audio file.'):'' )+'</p><div class="path06">'+[T('구간 선택','Select'),T('편집 · 재분석','Edit & review'),T('청취 훈련','Ear training')].map((s,i)=>'<div><b>0'+(i+1)+'</b>'+s+'</div>').join('')+'</div><div class="actions"><small>WAV　MP3　M4A　FLAC</small><button id="other06">'+T('실습 직접 고르기','Browse lessons')+'</button></div>';
+ c.innerHTML=top06()+'<div class="headline"><h1>'+h+'<i>.</i></h1><span>'+T('내 기기에서 분석해요. <br>음원을 서버에 보내지 않아요.','Analysis stays on this device. <br>No audio uploads.')+'</span></div><div id="landing06"><div><small class="mono">01　/　LISTEN FIRST</small><strong>'+T('내가 바꾼 소리,<br>어떻게 달라졌을까요?','Hear what<br>you changed.')+'</strong><p>'+T('들을 구간을 고르고 직접 조절해요. 바꾸기 전과 후를 다시 측정하고 귀로 확인해요.','Pick a passage, edit it and compare the two renders by ear.')+'</p>'+(tracks().length&&!valid?'<a href="./?lesson=1" target="_blank" rel="noopener">'+T('새 창에서 한 곡 분석하기','Analyze one file in a new tab')+arrow+'</a>':'<button id="pick06">'+(valid?T('현재 트랙 원본 분석','Analyze current source'):T('내 음원 선택','Choose audio'))+arrow+'</button>')+'<small>'+(valid?enc(first().name):T('한 파일을 여기에 놓아도 돼요.','Or drop one file here.'))+'</small></div><div class="grooves" aria-hidden="true"><div><b>MS</b><span>STUDIO CLASS　/　10</span></div></div></div><p id="error06" role="alert">'+(scanError?T('음원을 열지 못했어요. 재생 가능한 오디오 파일 한 개를 골라 주세요.','Choose one decodable audio file.'):'' )+'</p><div class="path06">'+[T('구간 선택','Select'),T('편집 · 재분석','Edit & review'),T('청취 훈련','Ear training')].map((s,i)=>'<div><b>0'+(i+1)+'</b>'+s+'</div>').join('')+'</div><div class="actions"><small>WAV　MP3　M4A　FLAC</small><button id="other06">'+T('실습 직접 고르기','Browse lessons')+'</button></div>';
  link06();
  $('other06').onclick=()=>$('manual06').click();
  if($('pick06'))$('pick06').onclick=()=>{if(valid)analyze06();else $('file06').click()};
@@ -1515,7 +1523,19 @@ function soften07(){
  $('accept').click()
 }
 let log07=[],keep07=false;
-try{const data=JSON.parse(progressStore?.load()||'null');if(Array.isArray(data)){keep07=true;log07=data.filter(x=>['margin','fade','ride','mud'].includes(x?.id)&&Number.isFinite(x.delta)&&Number.isFinite(x.time)&&[0,1,2].includes(x.level)).slice(0,60)}}catch{}
+function loadLog(){
+  progressKey=journal.legacyKey;
+  log07=[];keep07=false;
+try{const data=JSON.parse(progressStore?.load()||'null');if(Array.isArray(data)){keep07=journal.state().keep;log07=data.filter(x=>['margin','fade','ride','mud'].includes(x?.id)&&Number.isFinite(x.delta)&&Number.isFinite(x.time)&&[0,1,2].includes(x.level)).slice(0,60)}}catch{}
+}
+loadLog();
+document.addEventListener('ms-student-change',()=>{
+ loadLog();done.clear();task=null;profile=null;route='';check07=null;trial07=null;
+ $('resume').hidden=true;
+});
+document.addEventListener('ms-progress-pref',()=>{
+ if(!journal.state().keep)keep07=false
+});
 function persist07(){
  try{if(keep07)progressStore.save(JSON.stringify(log07));else progressStore?.erase();return true}
  catch{keep07=false;return false}
@@ -1587,7 +1607,8 @@ function train07(restart=false){
  if(t.answer!==null||t.listened.size!==2)return;
  t.answer=i;heard='AB';profile.compared.add(route);done.add(route);
  log07.unshift({id:route,time:Date.now(),level,delta:j.delta,flag:j.warn,result:i===2?'unsure':i===correct?'yes':'no'});log07.length=Math.min(log07.length,60);
- if(keep07)persist07();paint();train07()
+ journal.record(route,level,log07[0].result);
+ if(keep07&&journal.state().keep)persist07();paint();train07()
  });
  if(answered){$('retry07').onclick=()=>train07(true);$('progress07').onclick=openJournal}
  navEvents07()
@@ -1610,7 +1631,7 @@ function openJournal(){
  <p class="fine07">${T('최근 60회까지 · 음원과 파일명은 기록하지 않아요.','Last 60 trials · No audio or filenames stored.')}</p>
  <footer><label><input type="checkbox" id="keep07" ${keep07?'checked':''}>${T('이 브라우저에 기억하기','Remember here')}</label>${button07('clear07',T('기록 지우기','Clear log'))}</footer>
  <footer>${button07('exit07',j?T('조절 전후 비교로','Back to comparison'):T('목록으로','Back'))}${j&&heard==='AB'?button07('save07',T('이 설정으로 저장 단계로','Go to export'),'black07'):''}</footer></main>`;
- $('keep07').onchange=ev=>{keep07=ev.target.checked;const ok=persist07();openJournal();if(!ok)q('.fine07').textContent=T('기기 저장이 제한돼 이번 창에만 남아요.','Storage unavailable. Session only.')};
+ $('keep07').onchange=ev=>{keep07=ev.target.checked;journal.remember(keep07);const ok=persist07();openJournal();if(!ok)q('.fine07').textContent=T('기기 저장이 제한돼 이번 창에만 남아요.','Storage unavailable. Session only.')};
  $('clear07').onclick=()=>{$('clear07').textContent=T('한 번 더 눌러 삭제','Confirm clear');$('clear07').onclick=()=>{log07=[];persist07();openJournal()}};
  $('exit07').onclick=exit07;
  if($('save07'))$('save07').onclick=()=>{exit07();go('save')};
@@ -1821,16 +1842,43 @@ function menu(){
 function engineReady(){return Boolean(e.tracks.length&&route)}
 all('.shut').forEach(b=>b.onclick=hide);
 $('minify').onclick=hide;
-$('courses').onclick=menu;
+$('courses').onclick=hub;
 dialog.oncancel=ev=>{ev.preventDefault();hide()};
 $('resume').onclick=()=>{if(!route)menu();else{show();showStation();paint()}};
 all('.locale').forEach(b=>b.onclick=()=>{en=!en;if((ui.lang==='en')!==en)$('btnLang').click();all('.locale').forEach(x=>x.textContent=en?'KO':'EN');catalogue();if(!panel.hidden)paint()});
-document.addEventListener('studio-class-open',menu);
+function enterCourse(id,selectedLevel){
+ level=selectedLevel;panel.dataset.level=level;
+ personalView=id==='personal';
+ menu();
+ if(Object.hasOwn(library,id))start(id);
+}
+async function hub(page){
+ if(scanBusy||ui.importing||e.recording||showing)return;
+ const entry=$('btnStudioClass'),course=entry.dataset.nextLesson;
+ delete entry.dataset.nextLesson;
+ if(!panel.hidden)hide();
+ stopOriginal();stopTest();stop();
+ if(course){enterCourse(course,Number(entry.dataset.level)||0);return}
+ try{
+  await openClass({lang:ui.lang,showHistory:page==='history',hasTrack:()=>!!tracks().length,
+   onDaw:enterCourse,
+   async begin(file,lesson){
+    if(file&&tracks().length===0){
+     await $('audioFileInput').onchange({target:{files:[file],value:''}});
+    }
+    if(!tracks().length)throw Error('No audio');
+    const {repair}=await import('./metal-03.mjs?v=10');
+    await repair({},lesson);
+   }
+  });
+ }catch{QA.showToast(T('수업을 열지 못했어요.','Could not open class.'))}
+}
+document.addEventListener('studio-class-open',hub);
  $('resume').addEventListener('click',ev=>{
   if(route&&(lessonTracks.length!==tracks().length||lessonTracks.some((t,i)=>t!==tracks()[i]||!t.clips.length))){
    ev.stopImmediatePropagation();route='';task=null;profile=null;menu()
   }
  },true);
  for(const el of [dialog,studio,$('demoStage'),panel])el.addEventListener('keydown',ev=>ev.stopPropagation());
- menu();
+ hub();
 })();

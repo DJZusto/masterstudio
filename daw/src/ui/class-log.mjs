@@ -1,0 +1,79 @@
+// Only coarse learning outcomes. Never save source names, PCM, project IDs or waveform data.
+const prefix='ms.studioClass.10.';
+const slots=['1','2','3'];
+let slot='1';
+try {
+  const saved=sessionStorage.getItem(prefix+'student')||localStorage.getItem(prefix+'student');
+  if(slots.includes(saved))slot=saved;
+} catch {}
+const memory=new Map();
+const allowed=new Set(['metal','room','echo','pan','mix','fade','cut','intro','reverse','ride','low','mud','air','comp','sat','duck','width','margin','sweep','throw']);
+const valid=x=>x&&allowed.has(x.id)&&['yes','no','unsure','compared'].includes(x.result)&&
+  [0,1,2].includes(x.level)&&Number.isSafeInteger(x.time)&&x.time>=0&&x.time<8640000000000000&&
+  (x.id!=='metal'||[x.from,x.to,x.start,x.end].every(Number.isFinite));
+function read(){
+  const key=prefix+slot;
+  let data=memory.get(slot)||{keep:true,rows:[]};
+  try{
+    const raw=localStorage.getItem(key);
+    if(raw===null)return {keep:true,rows:[]};
+    const saved=JSON.parse(raw);
+    if(saved?.keep===false)return {keep:false,rows:data.keep?[]:data.rows};
+    if(Array.isArray(saved?.rows))return {keep:true,rows:saved.rows.filter(valid).slice(0,60)};
+  }catch{}
+  return {...data,temporary:true};
+}
+function save(keep,rows){
+  const data={keep,rows:rows.slice(0,60)};
+  memory.set(slot,data);
+  try{
+    localStorage.setItem(prefix+slot,JSON.stringify(keep?data:{keep:false}));
+  }catch{
+    // A quota failure must not discard an attempt from this tab.
+    if(!keep)try{localStorage.removeItem(prefix+slot)}catch{}
+    sessionOnly.add(slot);
+  }
+}
+const sessionOnly=new Set();
+function state(){
+  return sessionOnly.has(slot)?{...memory.get(slot),temporary:true}:read();
+}
+export const journal={
+  get slot(){return slot},
+  get legacyKey(){return 'ms.studioClass.08.progress'+(slot==='1'?'':'.'+slot)},
+  select(value){
+    if(!slots.includes(value))return;
+    slot=value;
+    try{sessionStorage.setItem(prefix+'student',slot);localStorage.setItem(prefix+'student',slot)}catch{}
+    document.dispatchEvent(new Event('ms-student-change'));
+  },
+  state,
+  remember(keep){
+    save(keep,state().rows);
+    document.dispatchEvent(new Event('ms-progress-pref'));
+  },
+  clear(){save(state().keep,[])},
+  record(id,level,result,details={}){
+    const entry={id,level,result,time:Date.now()};
+    if(id==='metal'){
+      for(const k of ['from','to','start','end']){
+        const v=details[k];
+        if(Number.isFinite(v)&&v>=0&&v<=(k==='from'||k==='to'?100:86400))entry[k]=Math.round(v*100)/100;
+      }
+    }
+    if(!valid(entry))return;
+    const {keep,rows}=state();
+    save(keep,[entry,...rows]);
+  }
+};
+
+// Repeat a missed listening task before suggesting a new control.
+// A comparison is practice, never an inferred correct blind answer.
+export function recommend(rows){
+  const recent=rows[0];
+  if(recent&&['no','unsure'].includes(recent.result))return recent.id;
+  const order=['metal','room','echo','pan'];
+  const untried=order.find(id=>!rows.some(r=>r.id===id));
+  if(untried)return untried;
+  return order.sort((a,b)=>rows.findIndex(r=>r.id===b)-rows.findIndex(r=>r.id===a))[0];
+}

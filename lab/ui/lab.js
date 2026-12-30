@@ -86,6 +86,7 @@ function setBusy(on) {
   $('#btnCancel').hidden = !on;
   $('#btnAnalyze').disabled = on || !state.origChannels;
   $('#btnRestore').disabled = on || !state.origChannels;
+  $('#btnClass10').disabled=on;
   $('#btnMetal03').disabled = on || !state.origChannels;
   if ($('#btnQuickPreview')) $('#btnQuickPreview').disabled = on || !state.origChannels;
   $('#btnNeuralRestore').disabled = on || !state.origChannels;
@@ -1023,7 +1024,7 @@ function loadTrack(channels, sr, label) {
   drawWaveform();
   drawSpectrogram();
   drawBands31();
-  runAnalyze();
+  return runAnalyze();
 }
 
 async function decodeUploadedFile(file) {
@@ -2250,17 +2251,35 @@ async function receiveMaster() {
 }
 receiveMaster();
 
-$('#btnMetal03').addEventListener('click', async () => {
+$('#btnMetal03').addEventListener('click',()=>openRepair());
+$('#btnClass10').onclick=async()=>{
+  if(state.busy)return;
+  stopAudio(false);
+  try{
+    const {openClass}=await import('../../daw/src/ui/class-10.mjs?v=10');
+    await openClass({lang:document.documentElement.lang,hasTrack:()=>!!state.origChannels,
+      async begin(file,lesson){
+        if(file&&!state.origChannels){
+          const dec=await decodeUploadedFile(file);
+          if(state.busy||state.origChannels)throw Error('Track changed');
+          await loadTrack(dec.channels,dec.sr,dec.label);
+        }
+        await openRepair(lesson);
+      }
+    });
+  }catch{setStatus(document.documentElement.lang==='en'?'Could not open class.':'수업을 열 수 없어요.',0)}
+};
+async function openRepair(lesson){
   if (state.busy || !state.origChannels) return;
   stopAudio(false);
   const {origChannels:channels, sr, label} = state;
   const lang=document.documentElement.lang, en=lang==='en';
   try {
     const [{openMetal},{openDAW}] = await Promise.all([
-      import('./metal-03.mjs?v=03'),import('./metal-send.mjs?v=03')
+      import('./metal-03.mjs?v=10'),import('./metal-send.mjs?v=03')
     ]);
     if (channels!==state.origChannels || state.busy) return;
-    await openMetal({channels,sr,label,lang,
+    await openMetal({channels,sr,label,lang,lesson,
       send: options=>openDAW(channels,sr,label,options,lang),
       async apply(out,region) {
         if (state.busy || channels!==state.origChannels) throw Error('Changed source');
@@ -2288,4 +2307,4 @@ $('#btnMetal03').addEventListener('click', async () => {
       }
     });
   } catch { setStatus(en?'Could not open metallic repair.':'금속성 정밀 복원을 열지 못했어요.',0) }
-});
+}
