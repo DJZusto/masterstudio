@@ -13931,115 +13931,338 @@ html:root body[data-pg=stems] #appView #pgStems:has(#mix11[data-mobile]) .devbod
 @media(max-width:760px){.mgRail>div{display:none}.mgRail{gap:9px;padding-right:7px}.mgRail small{font-size:12px}.mgRail button{flex:none;min-height:44px;gap:6px;padding:0 8px}#mgTip{padding:12px 14px}#mgTip .mgName{margin-top:6px;font-size:16px}#mgTip p{margin:7px 0}#mgTip .mgListen{padding:7px 9px}}
 #pgQuick .mgRail{width:100%}
 </style>
-<style id="studio-news">/* Studio Notes 01. Keep the welcome sheet independent of console controls. */
-#msWelcomeDual{color-scheme:light;box-sizing:border-box;overscroll-behavior:contain}
-#msWelcomeDual *{all:revert;box-sizing:border-box}
-#msWelcomeDual [hidden]{display:none}
-#msWelcomeDual button, #msWelcomeDual a{font:inherit;color:inherit;text-decoration:none;cursor:pointer;letter-spacing:inherit}
-#msWelcomeDual button{border:0;background:none;padding:0}
-#msWelcomeDual button:focus-visible, #msWelcomeDual a:focus-visible, #msWelcomeDual input:focus-visible{outline:3px solid #cc4606;outline-offset:2px}
-#msWelcomeDual{width:min(956px,94vw);padding:0;border:0;background:#f6f5ef;color:#181815;font:15px "SUIT Variable",system-ui,sans-serif;letter-spacing:-.03em;margin:auto;max-width:none;max-height:94dvh;box-shadow:0 25px 100px #0005;overflow:auto}
-#msWelcomeDual::backdrop{background:#12100fc2;backdrop-filter:blur(6px)}
-#msWelcomeDual .mw-shell{display:grid;grid-template-columns:43% 57%}
-#msWelcomeDual aside{background:linear-gradient(0deg,#080806ca,transparent 52%),url('./intro/studio/edition/listen.webp') 51% 42%/cover;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:32px 34px;color:white}
-#msWelcomeDual aside img{width:86px;filter:invert(1)}
-#msWelcomeDual aside b{display:block;font:700 86px/.86 Arial,sans-serif;letter-spacing:-.083em;margin:0 0 29px -5px}
-#msWelcomeDual aside b i{color:#ff5919;font-style:normal}
-#msWelcomeDual aside small, #msWelcomeDual section small{font:600 11px/1.4 ui-monospace,monospace;letter-spacing:.09em}
-#msWelcomeDual aside small{border-top:1px solid #fff8;display:flex;justify-content:space-between;padding-top:15px}
-#msWelcomeDual article:focus{outline:none}
-#msWelcomeDual article{padding:17px 40px 18px;min-width:0}
-#msWelcomeDual header, #msWelcomeDual footer, #msWelcomeDual .mw-links, #msWelcomeDual label, #msWelcomeDual .mw-go{display:flex;align-items:center}
-#msWelcomeDual header{border-bottom:1px solid #c7c6bf;gap:26px}
-#msWelcomeDual header button{min-height:48px;font-size:14px;font-weight:650;position:relative;color:#6a6a64}
-#msWelcomeDual header button[aria-selected=true]{color:#161613;font-weight:850}
-#msWelcomeDual header button[aria-selected=true]:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;background:#f55618}
-#msWelcomeDual .mw-close{margin-left:auto;font:300 32px/1 Arial;width:42px;margin-right:-10px;color:#191917}
-#msWelcomeDual section{padding:29px 0 0}
-#msWelcomeDual section small{display:flex;align-items:center;gap:9px}
-#msWelcomeDual section small:before{content:'';background:#f45616;width:8px;height:8px;border-radius:50%}
-#msWelcomeDual h2{font-size:clamp(31px,3.15vw,43px);letter-spacing:-.065em;font-weight:810;margin:13px 0 23px;line-height:1.12}
-#msWelcomeDual .mw-line{display:grid;grid-template-columns:32px 1fr auto;gap:5px;border-top:1px solid #d1d0c9;padding:14px 0}
-#msWelcomeDual .mw-line em{font:500 12px ui-monospace,monospace;color:#74736c;padding-top:3px}
-#msWelcomeDual .mw-line strong{font-size:17px;font-weight:780;letter-spacing:-.035em}
-#msWelcomeDual .mw-line span{display:block;font-size:14px;line-height:1.52;color:#52524e;word-break:keep-all;margin-top:4px}
-#msWelcomeDual .mw-line u, #msWelcomeDual .mw-go u{font:22px Arial;text-decoration:none}
-#msWelcomeDual .mw-go{background:#1c1c1a;color:white;justify-content:space-between;font-weight:700;padding:12px 18px;margin:11px 0 1px;min-height:50px}
-#msWelcomeDual .mw-go u{color:#ff7139}
-#msWelcomeDual .mw-go:hover{background:#3b3936}
-#msWelcomeDual .mw-links, #msWelcomeDual footer{justify-content:space-between;min-height:48px;font-size:13px;font-weight:600}
-#msWelcomeDual .mw-links a:hover, #msWelcomeDual .mw-line:hover strong{text-decoration:underline}
-#msWelcomeDual footer{border-top:1px solid #cccac5;color:#585954;padding-top:6px}
-#msWelcomeDual label{gap:8px;cursor:pointer;min-height:40px}
-#msWelcomeDual input{margin:0;width:16px;height:16px;accent-color:#161616}
-#msWelcomeDual #msWelcomeGuide .mw-line{padding:11px 0}
-#msWelcomeDual.guiding aside{background-image:linear-gradient(0deg,#090907c7,transparent 52%),url('./intro/studio/edition/jacket.webp')}
-@media(max-width:850px){
-#msWelcomeDual article{padding:14px 23px}
-#msWelcomeDual aside{padding:23px}
-#msWelcomeDual aside b{font-size:66px}
-#msWelcomeDual .mw-shell{grid-template-columns:39% 61%}
-#msWelcomeDual aside small{font-size:9px}
-}
-@media(max-width:680px){
-#msWelcomeDual .mw-shell{display:block}
-#msWelcomeDual aside{height:146px;padding:17px 20px;background-position:50% 15%;flex-direction:row;align-items:end}
-#msWelcomeDual aside img{width:56px;position:absolute;top:15px}
-#msWelcomeDual aside b{font-size:40px;text-shadow:0 2px 15px #0006;margin:0 0 0 -2px}
-#msWelcomeDual aside b br{display:none}
-#msWelcomeDual aside small{display:none}
-#msWelcomeDual{width:min(94vw,450px);max-height:95dvh}
-#msWelcomeDual article{padding:0 20px 7px}
-#msWelcomeDual header{gap:20px}
-#msWelcomeDual header button{font-size:13px}
-#msWelcomeDual section{padding-top:19px}
-#msWelcomeDual section small{font-size:10px}
-#msWelcomeDual h2{font-size:30px;margin:10px 0 17px}
-#msWelcomeDual .mw-line{grid-template-columns:22px 1fr auto;padding:10px 0}
-#msWelcomeDual .mw-line strong{font-size:15px}
-#msWelcomeDual .mw-line span{font-size:13px;margin-top:3px}
-#msWelcomeDual .mw-line em{font-size:11px}
-#msWelcomeDual .mw-links, #msWelcomeDual footer{font-size:12px;min-height:43px}
-#msWelcomeDual .mw-go{font-size:14px;margin-top:7px;min-height:46px;padding:9px 13px}
-#msWelcomeDual .mw-close{position:absolute;top:10px;right:11px;background:#171715;color:white;margin:0;width:40px;min-height:40px;font-size:26px;border-radius:50%}
+<style id="studio-news">/* Studio Class 18. Loaded once, reused inside the board shadow root. */
+body:has(dialog.sc18[open]){overflow:hidden}
+:where(dialog.sc18) :where(*:not(svg,svg *)){all:revert}
+.sc18-article.fp-shell{max-width:1580px}
 
+.sc18{--paper:#f6f5ef;--ink:#181815;--orange:#ff601f;--rule:#c9c8c0;--grey:#54544d;--line:1px solid var(--rule);--firm:1px solid var(--ink);font:500 16px/1.45 "SUIT Variable","Apple SD Gothic Neo",sans-serif;color:var(--ink);letter-spacing:-.022em}
+.sc18 *{box-sizing:border-box}
+.sc18 h1,.sc18 h2,.sc18 h3,.sc18 h4,.sc18 ul,.sc18 ol,.sc18 p,.sc18 figure{margin:0}
+.sc18 button,.sc18 input,.sc18 a{font:inherit;letter-spacing:inherit;color:inherit}
+.sc18 button,.sc18 input{border:0;background:none;padding:0;border-radius:0;box-shadow:none;text-transform:none}
+.sc18 a,.sc18 button{cursor:pointer;text-decoration:none}
+.sc18 button{text-align:inherit}
+.sc18 button:focus-visible,.sc18 a:focus-visible,.sc18 input:focus-visible{outline:3px solid #bc3c09;outline-offset:3px}
+.sc18 img,.sc18 svg{display:block}
+.sc18 svg{flex:none}
+.sc18 button,.sc18 a{touch-action:manipulation}
+.sc18 p{word-break:keep-all;overflow-wrap:break-word}
+.sc18 em{font-style:normal;color:var(--orange)}
+.sc18 h1,.sc18 h2,.sc18 h3,.sc18 h4{font-weight:830;letter-spacing:-.042em;line-height:1.14;word-break:keep-all}
+.sc18 h1{letter-spacing:-.045em}
+.sc18 h1 em,.sc18 h2 em,.sc18 h3 em{font-family:Arial;font-size:1.06em;line-height:0}
+.sc18 .mono,.sc18 time{font:650 11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.08em}
+.sc18 .arr.ne{transform:rotate(-45deg)}
+.sc18 .arr.left{transform:rotate(180deg)}
+.sc18 [hidden]{display:none!important}
+.sc18 .under,.sc18 .extras a,.sc18 .extras button,.sc18 .previous,.sc18 .footnav a,.sc18 .footnav button,.sc18 .crumb a,.sc18 .other,.sc18 .support{display:inline-flex;align-items:center;gap:9px;font-weight:780;min-height:40px}
+.sc18 .eyebrow{display:flex;align-items:center;gap:9px}
+.sc18 .eyebrow i{background:var(--orange);width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+dialog.sc18{border:0;padding:0;color-scheme:light;background:var(--paper);max-width:none;max-height:96dvh;overscroll-behavior:contain;margin:auto;box-shadow:0 30px 110px #0006}
+dialog.sc18::backdrop{background:rgba(16,15,13,.68);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#msWelcomeDual{width:min(1016px,94vw)}
+.sc18 .spread{display:grid;grid-template-columns:44% 56%}
+.sc18 .portrait{display:flex;flex-direction:column;position:relative;isolation:isolate;overflow:hidden;background:#101317;min-width:0;padding:32px 34px 28px;color:white}
+.sc18 .portrait:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0707064a,transparent 25%,transparent 48%,#03040618 58%,#040405c2),url('./intro/studio/covers/07/13-1600.webp') 55% 46%/cover}
+.sc18 .portrait .mark{width:92px}
+.sc18 .poster{position:relative;margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between}
+.sc18 .poster>div:first-child,.sc18 .record b,.sc18 .hear b{font:700 94px/.84 Arial,sans-serif;letter-spacing:-.087em;margin-left:-.058em}
+.sc18 .poster>div:first-child span{color:var(--orange)}
+.sc18 .stamp{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:89px;transform:rotate(12deg);background:var(--orange);border-radius:50%;color:#10100e;box-shadow:0 4px 20px #0002;position:relative;flex:none;margin:0 0 3px;container-type:inline-size}
+.sc18 .stamp:before{content:'';position:absolute;inset:6%;border-radius:50%;border:1px solid #1b1915}
+.sc18 .stamp strong{font:900 49cqw/.86 Arial,sans-serif;letter-spacing:-.09em;padding-right:.06em}
+.sc18 .stamp span{font:900 12cqw/1.3 ui-monospace,monospace;letter-spacing:.1em;padding-left:.15em}
+.sc18 .credits{margin-top:28px;display:flex;justify-content:space-between;border-top:1px solid #fffa;padding-top:15px;font-size:10px}
+.sc18 .mw-body:focus{outline:none}
+.sc18 .mw-body{padding:13px 38px 17px;display:flex;flex-direction:column;min-width:0}
+.sc18 .mw-body header,.sc18 .mw-body footer,.sc18 .extras,.sc18 .lightbar,.sc18 .lightfoot{display:flex;justify-content:space-between;align-items:center}
+.sc18 .mw-body header{border-bottom:var(--line)}
+.sc18 .tabs{display:flex;gap:25px}
+.sc18 .tabs button{font-size:14px;font-weight:700;color:#5a5954;min-height:51px;white-space:nowrap;position:relative}
+.sc18 .tabs [aria-selected=true]{color:var(--ink);font-weight:880}
+.sc18 .tabs [aria-selected=true]:after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:3px;background:var(--orange)}
+.sc18 .close{display:grid;place-items:center;width:42px;height:42px;flex:none;margin-right:-10px}
+.sc18 .close:hover,.sc18 .extras button:hover,.sc18 .extras a:hover,.sc18 .previous:hover,.sc18 .under:hover,.sc18 .footnav button:hover{color:#af3600}
+.sc18 .feature{padding-top:27px}
+.sc18 .feature h1{font-size:48px;margin:15px 0 12px;font-weight:830;line-height:1.12}
+.sc18 .feature p{text-wrap:pretty;font-size:16px;letter-spacing:-.022em;font-weight:560;line-height:1.55;color:#43433d}
+.sc18 .inset{margin:21px 0 19px}
+.sc18 .crop{position:relative;aspect-ratio:850/219;overflow:hidden;display:block;width:100%;background:#1b1c1b;border-radius:4px;box-shadow:0 3px 6px #0002}
+.sc18 .crop img{position:absolute;width:169.4118%;height:auto;left:-5.8824%}
+.sc18 .crop.c18{background:var(--paper);outline:1px solid #99988e;outline-offset:-1px}
+.sc18 .crop.c18 img{width:195%;left:-94%;top:-200%;clip-path:inset(42.6% 4% 39% 48%)}
+.sc18 .crop i,.sc18 .screen i{background:#111e;padding:6px;position:absolute;color:white;bottom:0;right:0;display:grid;place-items:center}
+.sc18 .crop i:before,.sc18 .screen i:before{content:"";width:12px;height:12px;background:linear-gradient(#fff,#fff) 50% 50% / 100% 1.5px no-repeat,linear-gradient(#fff,#fff) 50% 50% / 1.5px 100% no-repeat}
+.sc18 .crop:hover i,.sc18 .screen button:hover i{background:#ad3500}
+.sc18 .stepbar{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:var(--line);gap:4px}
+.sc18 .stepbar button{position:relative;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;color:var(--grey);min-height:44px;white-space:nowrap}
+.sc18 .stepbar b{font:600 11px ui-monospace,Menlo,monospace;letter-spacing:0}
+.sc18 .stepbar button[aria-pressed=true]{color:var(--ink);font-weight:890}
+.sc18 .stepbar button[aria-pressed=true]:after{content:'';height:3px;position:absolute;bottom:-1px;left:0;right:0;background:var(--orange)}
+.sc18 .stepbar button:hover{background:#eae9e2}
+.sc18 .cta{display:flex;justify-content:space-between;align-items:center;background:var(--orange);color:#110e0b;min-height:57px;font-weight:850;font-size:18px;padding:0 19px;letter-spacing:-.04em;width:100%}
+.sc18 .cta .arr{width:27px;height:27px;stroke-width:2}
+.sc18 .cta:hover{background:#ff7539}
+.sc18 .cta:hover svg{translate:2px -2px}
+.sc18 .extras,.sc18 .previous{font-size:14px}
+.sc18 .extras{margin:4px 0 9px}
+.sc18 .extras svg,.sc18 .previous svg,.sc18 .support svg{width:15px;height:15px}
+.sc18 .mw-body footer{border-top:var(--line);padding-top:13px;font-size:13px;font-weight:600;color:#51514d}
+.sc18 .mw-body footer label{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:42px}
+.sc18 .mw-body input{height:16px;width:16px;margin:0;accent-color:#161612}
+.sc18 .support{background:var(--orange);color:var(--ink);padding:0 13px;gap:6px;font-size:14px;min-height:42px}
+.sc18 .support:hover{color:#fff;background:var(--ink)}
+.sc18 .support:hover svg:first-child{color:var(--orange)}
+.sc18 .alt h1{margin-bottom:26px}
+.sc18 .topics{border-top:var(--firm)}
+.sc18 .topics>*{display:flex;align-items:center;gap:13px;border-bottom:var(--line);padding:15px 0}
+.sc18 .topics>*:last-child{border:0}
+.sc18 .topics span{font-size:14px;color:var(--grey);line-height:1.55;word-break:keep-all}
+.sc18 .topics b{display:block;font-size:18px;color:var(--ink);font-weight:800}
+.sc18 .topics svg{margin-left:auto;width:18px}
+.sc18 .alt .cta{margin:10px 0 12px}
+.sc18 .previous{margin-bottom:6px}
+#sc18Zoom{width:min(94vw,1280px,133vh)}
+#sc18Zoom::backdrop{background:#050503ce}
+.sc18 .lightbar,.sc18 .lightfoot{padding:0 22px;min-height:52px}
+.sc18 .lightfoot{justify-content:flex-end}
+.sc18 .lightpic{overflow:auto}
+.sc18 .lightpic img{display:block;width:100%}
+.sc18 .under{font-size:16px;border-bottom:2px solid;letter-spacing:-.045em}
+.sc18 .under svg{color:#e44b08}
+.sc18 .footnav,.sc18 .crumb,.sc18 .sectionhead,.sc18 .start{display:flex;align-items:center;justify-content:space-between}
+.sc18 .lead,.sc18 .storyhero,.sc18 .demo,.sc18 .listening,.sc18 .history{display:grid;align-items:center}
+.sc18 .lead{grid-template-columns:20% auto 44px;gap:3.5%;padding:28px 0;border-bottom:var(--firm)}
+.sc18 .record{background:linear-gradient(transparent 48%,#02050ac9),url('./intro/studio/covers/07/13-1600.webp') center 44%/cover;aspect-ratio:1;display:flex;align-items:end;container-type:inline-size}
+.sc18 .record b{font-size:23cqw;color:white;margin:0 0 7.5% 7%}
+.sc18 .lead h3{font-size:clamp(24px,2.15vw,37px);margin:13px 0 9px;letter-spacing:-.042em}
+.sc18 .lead p{font-size:16px;color:var(--grey)}
+.sc18 .circle{border:var(--firm);aspect-ratio:1;display:grid;place-items:center;border-radius:50%}
+.sc18 .lead:hover .circle{background:var(--orange);border-color:var(--orange)}
+.sc18 time{color:#65655e;font-weight:500;margin-left:14px;letter-spacing:.03em}
+.sc18 .footnav{border-top:var(--firm);padding:18px 0 50px;font-size:14px}
+.sc18 .footnav svg{width:17px}
+.sc18 .crumb{padding:12px 0;font-size:15px}
+.sc18 .crumb svg{width:19px}
+.sc18 .storyhero{grid-template-columns:52% 46%;justify-content:space-between;border-top:var(--line);border-bottom:var(--firm);padding:24px 0 36px}
+.sc18 .storyhero>div:first-child{padding:26px 0}
+.sc18 .storyhero h1{font-size:clamp(52px,5.8vw,92px);line-height:1.06;margin:28px 0 28px -.04em;letter-spacing:-.055em}
+.sc18 .storyhero p,.sc18 .instructions p,.sc18 .listening p,.sc18 .history p,.sc18 .start p{max-width:31em;font-size:clamp(17px,1.32vw,21px);color:#363631;line-height:1.6;letter-spacing:-.022em;font-weight:550}
+.sc18 .storyhero p+p,.sc18 .listening p+p{margin-top:14px}
+.sc18 .storyhero .cta{max-width:375px;margin-top:30px}
+.sc18 .storyhero .portrait{align-self:stretch;min-height:420px;padding:24px 28px}
+.sc18 .storyhero .portrait:before{background-position:center 40%}
+.sc18 .storyhero .credits{display:none}
+.sc18 .storyhero .portrait .mark{visibility:hidden}
+.sc18 .storyhero .poster>div:first-child{font-size:clamp(66px,6.3vw,110px)}
+.sc18 .storyhero .stamp{width:clamp(77px,8vw,122px)}
+.sc18 .sectionhead{margin:52px 0 24px}
+.sc18.story h2{font-size:clamp(36px,3.65vw,58px);letter-spacing:-.045em}
+.sc18.story .stepbar{border-top:var(--firm);border-bottom:var(--firm);gap:0}
+.sc18.story .stepbar button{justify-content:start;padding-left:20px;font-size:18px;min-height:58px;gap:17px}
+.sc18.story .stepbar b{font-size:13px}
+.sc18.story .stepbar button[aria-pressed=true]{background:var(--ink);color:white}
+.sc18.story .stepbar button[aria-pressed=true] b{color:#ff773d}
+.sc18.story .stepbar button[aria-pressed=true]:after{display:none}
+.sc18 .demo{grid-template-columns:61% 34%;justify-content:space-between;padding:34px 0 64px}
+.sc18 .screen{border:var(--firm);padding:6px}
+.sc18 .screen button{position:relative;display:block;width:100%}
+.sc18 .screen i{padding:12px}
+.sc18 .screen img{width:100%;display:block}
+.sc18 .instructions h3{font-size:clamp(30px,2.5vw,44px);margin:16px 0}
+.sc18 .instructions .under{margin-top:28px}
+.sc18 .instructions .mono{color:#9e3204}
+.sc18 .listening{grid-template-columns:46% 48%;justify-content:space-between;border-top:var(--firm);padding:48px 0}
+.sc18 .listening .hear{align-self:stretch;background:linear-gradient(90deg,#0006,transparent 60%),url('./intro/studio/covers/07/6-1600.webp') center 51%/cover;min-height:410px;color:white;display:flex;align-items:end;padding:25px}
+.sc18 .hear b{font-size:clamp(73px,7vw,110px)}
+.sc18 .listening h2{margin:18px 0 24px}
+.sc18 .history{border-top:var(--firm);grid-template-columns:45% 55%;align-items:start;padding:45px 0}
+.sc18 .history h2{margin-top:22px}
+.sc18 .history ol{list-style:none;padding:0}
+.sc18 .history li{display:flex;gap:20px;border-bottom:var(--line);padding:22px 0}
+.sc18 .history li:first-child{padding-top:0}
+.sc18 .history li:last-child{border:0}
+.sc18 .history strong{width:56px;flex:none;padding-top:6px}
+.sc18 .history h4{font-size:24px;margin-bottom:9px}
+.sc18 .history p{font-size:17px}
+.sc18 .start{background:#1a1a17;color:var(--paper);padding:50px 5%;margin-bottom:40px;gap:18px}
+.sc18 .start h2{margin:12px 0}
+.sc18 .start p{color:#e7e6e0;font-size:16px}
+.sc18 .start>div+div{width:36%}
+.sc18 .start .other{font-size:15px;justify-content:space-between;width:100%;margin-top:7px}
+.sc18 .start .other svg{width:18px}
+@media(max-width:1080px){
+.sc18 .mw-body{padding:10px 26px 12px}
+.sc18 .tabs{gap:16px}
+.sc18 .feature h1{font-size:clamp(34px,4.35vw,47px)}
+.sc18 .portrait{padding:24px}
+.sc18 .poster>div:first-child{font-size:8vw}
+.sc18 .stamp{width:7.7vw}
+.sc18 .credits{font-size:9px}
+.sc18 .stepbar button{gap:4px;font-size:13px}
+.sc18 .stepbar b{font-size:10px}
+.sc18 .feature p{font-size:15px}
+.sc18 .demo{grid-template-columns:55% 41%}
+.sc18 .lead{grid-template-columns:18% auto 37px}
+.sc18 .storyhero{grid-template-columns:51% 45%}
+.sc18 .storyhero h1{font-size:5.65vw}
+.sc18 .storyhero .portrait:before{background-position:59% 42%}
+.sc18 .storyhero .poster>div:first-child{font-size:6.4vw}
+.sc18 .storyhero .stamp{width:7vw}
+.sc18.story .stepbar button{padding-left:12px;gap:10px}
+.sc18 .start>div+div{width:44%}
 }
-@media(max-height:720px) and (max-width:680px){
-#msWelcomeDual aside{height:94px}
-#msWelcomeDual aside img{display:none}
+@media(min-width:701px) and (max-width:865px){
+.sc18 .spread{grid-template-columns:38% 62%}
+.sc18 .portrait{padding:19px}
+.sc18 .portrait:before{background-position:63% 42%}
+.sc18 .tabs{gap:14px}
+.sc18 .poster>div:first-child{font-size:7.65vw}
+.sc18 .mw-body{padding:10px 22px 12px}
+.sc18 .feature h1{font-size:36px}
+.sc18 .feature p{font-size:15px}
+.sc18 .tabs button{font-size:13px}
+.sc18 .lead h3{font-size:21px}
+.sc18 .lead p{font-size:14px}
+.sc18 .storyhero .portrait{padding:18px}
+.sc18 .storyhero .stamp{width:60px}
+.sc18 .storyhero p,.sc18 .instructions p,.sc18 .listening p{font-size:16px}
+.sc18 .storyhero h1{font-size:5.5vw}
+.sc18 .storyhero .cta{font-size:16px}
+.sc18.story .stepbar button{font-size:16px}
+.sc18 .start .cta{font-size:15px;padding:0 12px}
+.sc18.story h2{font-size:33px}
+.sc18 .sectionhead{margin:34px 0 18px}
+.sc18 .demo{padding:28px 0 40px}
+.sc18 .instructions .under{margin-top:12px}
+}
+@media(max-width:700px){
+#msWelcomeDual{width:min(95vw,465px);max-height:96dvh}
+.sc18 .spread{display:block}
+.sc18 .portrait{padding:14px 17px;height:clamp(146px,23.5dvh,220px)}
+.sc18 .portrait:before{background:linear-gradient(90deg,#0008 0%,#0004 32%,transparent 56%),url('./intro/studio/covers/07/13-1600.webp') 50% 40%/cover}
+.sc18 .portrait .mark{width:64px}
+.sc18 .credits{display:none}
+.sc18 .poster>div:first-child{font-size:clamp(42px,6.7dvh,62px)}
+.sc18 .stamp{width:58px;margin-bottom:0}
+.sc18 .mw-body{padding:0 17px 11px}
+.sc18 .mw-body header{min-height:46px}
+.sc18 .mw-body .close{position:absolute;right:12px;top:10px;margin:0;background:#111b;color:white;width:36px;height:36px;border-radius:100%}
+.sc18 .mw-body .close svg{width:16px}
+.sc18 .tabs{width:100%;gap:0;justify-content:space-between}
+.sc18 .tabs button{font-size:13px;min-height:46px}
+.sc18 .mono{font-size:10px}
+.sc18 .feature{padding-top:17px}
+.sc18 .feature h1{font-size:clamp(29px,8.4vw,38px);margin:10px 0;letter-spacing:-.041em}
+.sc18 .feature p{font-size:14px;line-height:1.5}
+.sc18 .inset{margin:14px 0}
+.sc18 .stepbar{gap:1px}
+.sc18 .stepbar button{font-size:12px;min-height:40px;gap:3px}
+.sc18 .stepbar b{font-size:10px}
+.sc18 .cta{font-size:16px;padding:0 14px;min-height:49px}
+.sc18 .cta svg{max-width:22px}
+.sc18 .extras{margin:2px 0 4px}
+.sc18 .extras a,.sc18 .extras button,.sc18 .previous{font-size:12.5px;gap:4px}
+.sc18 .mw-body footer{padding-top:9px;font-size:12px}
+.sc18 .support{min-height:39px;font-size:13px;padding:0 10px}
+.sc18 .mw-body footer label{min-height:39px}
+.sc18 .topics>*{padding:10px 0}
+.sc18 .topics b{font-size:16px}
+.sc18 .topics span{font-size:13px}
+.sc18 .alt h1{margin-bottom:15px}
+.sc18 .lightpic img{min-width:0}
+#sc18Zoom{max-height:94dvh}
+.sc18 .lightpic{max-height:calc(94dvh - 106px)}
+#sc18Zoom{width:97vw}
+.sc18 .lightbar{padding:0 16px}
+.sc18 .lightfoot:before{content:"실습 화면 예시";font-size:12px;color:var(--grey);margin-right:auto}
+.sc18 .lightfoot:lang(en):before{content:"Preview"}
+.sc18 .lead{grid-template-columns:27% auto;gap:14px;padding:21px 0}
+.sc18 .lead .circle,.sc18 .lead time{display:none}
+.sc18 .lead h3{font-size:21px;line-height:1.25;margin:8px 0;letter-spacing:-.058em}
+.sc18 .lead p{font-size:13px}
+.sc18 .lead .mono{font-size:9px;gap:6px}
+.sc18 .storyhero,.sc18 .demo,.sc18 .listening,.sc18 .history,.sc18 .start{display:flex;flex-direction:column;align-items:stretch;gap:20px}
+.sc18 .crumb{padding:4px 0;font-size:13px}
+.sc18 .crumb .mono{font-size:9px}
+.sc18 .storyhero{padding:0 0 24px;gap:19px;border-top:0}
+.sc18 .storyhero .portrait{order:-1;min-height:0;height:55vw;padding:14px 16px}
+.sc18 .storyhero .portrait .mark{visibility:visible}
+.sc18 .storyhero .poster>div:first-child{font-size:14vw}
+.sc18 .storyhero .stamp{width:16vw}
+.sc18 .storyhero>div:first-child{padding:0}
+.sc18 .storyhero .mono time{margin-left:auto;font-size:10px}
+.sc18 .storyhero h1{font-size:11.75vw;margin:17px 0}
+.sc18 .storyhero p,.sc18 .instructions p,.sc18 .listening p,.sc18 .history p,.sc18 .start p{font-size:15px;line-height:1.56;max-width:none}
+.sc18 .storyhero p+p,.sc18 .listening p+p{margin-top:10px}
+.sc18 .storyhero .cta{margin-top:17px;max-width:none}
+.sc18 .sectionhead{margin:30px 0 17px}
+.sc18 .sectionhead small{display:none}
+.sc18.story h2{font-size:clamp(26px,7.65vw,36px)}
+.sc18.story .stepbar button{font-size:13px;min-height:54px;padding:5px 0;flex-direction:column;gap:2px;justify-content:center}
+.sc18.story .stepbar b{font-size:10px}
+.sc18 .demo{padding:17px 0 31px}
+.sc18 .screen{padding:2px}
+.sc18 .screen i{padding:7px}
+.sc18 .instructions h3{font-size:25px;margin:9px 0}
+.sc18 .instructions .under{margin-top:8px;font-size:15px}
+.sc18 .listening,.sc18 .history{padding:26px 0}
+.sc18 .listening .hear{min-height:0;height:57vw;padding:13px}
+.sc18 .hear b{font-size:15vw}
+.sc18 .listening h2,.sc18 .history h2{margin:12px 0}
+.sc18 .history h2 br{display:none}
+.sc18 .history h2 br:after{content:' '}
+.sc18 .history li{gap:6px;padding:14px 0}
+.sc18 .history strong{width:45px}
+.sc18 .history h4{font-size:19px}
+.sc18 .start{padding:24px 17px;gap:18px;margin-bottom:17px}
+.sc18 .start>div+div{width:100%}
+.sc18 .start .other{min-height:32px;font-size:13px}
+.sc18 .footnav{font-size:13px}
+}
+@media(max-width:355px){
+.sc18 .portrait{height:20dvh;min-height:134px}
+.sc18 .feature{padding-top:12px}
+.sc18 .inset{margin:9px 0}
+.sc18 .mw-body .cta{min-height:46px}
+.sc18 .tabs button{font-size:12px}
+.sc18 .stepbar button{font-size:11px}
+.sc18 .extras a,.sc18 .extras button{font-size:11.5px}
+.sc18 .stepbar b{font-size:9px}
+.sc18 .feature p{font-size:13px}
+.sc18 .feature h1{font-size:27px}
+.sc18 .mw-body{padding-inline:13px}
+}
+@media(min-width:701px) and (max-height:765px){
+.sc18 .feature{padding-top:18px}
+.sc18 .feature h1{margin:10px 0;font-size:39px}
+.sc18 .inset{margin:14px 0}
+.sc18 .tabs button{min-height:41px}
+.sc18 .mw-body footer{padding-top:8px}
+.sc18 .feature .cta{min-height:50px}
 }
 
-
-#msWelcomeDual .mw-tabs{display:flex;align-items:center;gap:26px}
-#msWelcomeDual .mwg-close{width:100%}
-#msWelcomeDual .mw-links{flex-wrap:wrap}
-#msWelcomeDual .mw-extra{width:100%;overflow-wrap:anywhere;padding-bottom:10px}
-#msWelcomeDual .mw-links a, #msWelcomeDual footer button{display:inline-flex;align-items:center;min-height:40px}
-#msWelcomeDual footer button[hidden]{display:none}
-#msWelcomeDual :is(#msNews,#mwClass) footer{padding-top:12px;gap:8px;flex-wrap:wrap}
-#msWelcomeDual :is(#msNews,#mwClass) footer button:not([hidden]){background:#ff601f;color:#15130f;font-size:15px;line-height:1.2;font-weight:850;letter-spacing:-.025em;gap:9px;padding:0 19px;min-height:44px;justify-content:center;white-space:nowrap}
-#msWelcomeDual :is(#msNews,#mwClass) footer button::before{content:"";width:17px;height:17px;background:currentColor;clip-path:path("M8.5 15.5L2 9C-3 3.5 4 -1.8 8.5 3.4C13 -1.8 20 3.5 15 9Z")}
-#msWelcomeDual :is(#msNews,#mwClass) footer button:hover{background:#161613;color:#fff}
-#msWelcomeDual :is(#msNews,#mwClass) footer button:hover::before{background:#ff601f}
-@media(max-width:680px){
- #msWelcomeDual :is(#msNews,#mwClass) footer button:not([hidden]){font-size:14px;gap:7px;padding:0 14px}
-}
-@media(max-width:680px){
- #msWelcomeDual .mw-tabs{gap:20px}
- #msWelcomeDual .mw-close{z-index:1}
-}
-
-#msWelcomeDual #mwClass p{display:flex;justify-content:space-between;font-size:13px;color:#52524e;font-weight:650;margin:14px 0 19px}
-#msWelcomeDual #mwClass span{white-space:normal}
-#msWelcomeDual #mwClass .mw-go{background:#ff621f;color:#141412;font-weight:830;font-size:17px}
-#msWelcomeDual #mwClass .mw-go u{color:#141412}
-#msWelcomeDual #mwClass .mw-go:hover{background:#fe803c}
-#msWelcomeDual.teaching aside{background-image:linear-gradient(0deg,#080806dc,transparent 54%),url('./intro/studio/edition/listen.webp')}
-@media(max-width:680px){
- #msWelcomeDual .mw-tabs{gap:clamp(8px,3.7vw,18px);flex-wrap:wrap}
- #msWelcomeDual .mw-tabs button{font-size:clamp(11px,3.4vw,14px)}
- #msWelcomeDual #mwClass p{font-size:12px;margin:10px 0}
- #msWelcomeDual #mwClass .mw-go{font-size:15px}
+.sc18 .mw-links{display:flex;flex-wrap:wrap;gap:0 20px;font-size:13px;font-weight:680;margin-bottom:8px}
+.sc18 .mw-links>*{display:flex;align-items:center;min-height:36px}
+.sc18 .mw-extra{flex-basis:100%;overflow-wrap:anywhere}
+.sc18 .mw-links>*:hover{color:#a33509}
+.sc18 .topics a svg{width:18px}
+.sc18 .lead{color:var(--ink);text-decoration:none}
+.sc18 .lead p{line-height:1.55}
+.sc18 .screen img{height:auto}
+.sc18 .record{min-width:0}
+.sc18 .close{z-index:1}
+.sc18 .close svg{stroke:currentColor;fill:none}
+.sc18 .arr{stroke:currentColor;fill:none}
+.sc18 .stepbar button{min-width:0}
+.sc18 .lightpic{overscroll-behavior:contain}
+.sc18 .lightpic img{max-height:calc(94dvh - 106px);object-fit:contain}
+.sc18 .mw-body{color:var(--ink)}
+.sc18 .mw-body .cta{line-height:1.2}
+@media(max-width:700px){
+ .sc18 .mw-links{gap:0 14px;font-size:12px}
+ .sc18 .lightpic img{max-height:none}
 }
 </style>
 <style id="guide-metal">/* Machined faces, top-left key light */
@@ -17282,7 +17505,7 @@ window.msFolio=(()=>{
   // Avoid a repeat at a cycle boundary, also across rooms if possible.
   const other=bag.filter(id=>id!==prev.id&&id!==state.last)
   const candidates=other.length?other:bag.filter(id=>id!==prev.id)
-  const first={intro:2,board:3,help:6}[page]
+  const first={intro:2,board:['#board','#board-class18'].includes(location.hash)?6:3,help:6}[page]
   const id=!prev.id&&candidates.includes(first)?first:candidates[Math.floor(Math.random()*candidates.length)]||bag[0]
   state[page]={id,bag:bag.filter(n=>n!==id)}
   state.last=id
@@ -17293,10 +17516,10 @@ window.msFolio=(()=>{
  function mount(img){
   if(!img||!current||img.dataset.cover===String(current))return
   img.dataset.cover=current
-  img.style.objectPosition='50% '+y[current-1]+'%'
+  img.style.objectPosition='50% '+(active==='board'&&current===6?52:y[current-1])+'%'
   describe(img)
   img.onerror=()=>{img.onerror=null;img.alt='';img.removeAttribute('data-cover');img.src=backup}
-  img.src=coverBase+current+'.webp'
+  img.src=coverBase+current+(active==='board'&&current===6?'-1600':'')+'.webp'
  }
  function enter(page){
   if(active===page)return
@@ -17306,18 +17529,18 @@ window.msFolio=(()=>{
   if(page==='intro')mount(document.getElementById('studioHome').shadowRoot.querySelector('.photo img'))
  }
  const search=(id,label)=>`<label class="fp-search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input id="${id}" type="search" autocomplete="off" placeholder="${label}" aria-label="${label}"></label>`
- function header(guide,en){
+ function header(guide,en,compact=false){
   const t=(a,b)=>en?b:a
   return `<div class="fp-bar" translate="no">
    <a class="fp-logo" href="#intro"><img src="./intro/v8/logo.svg" alt="MASTER STUDIO"></a>
    <div class="fp-links"><a href="#board" ${guide?'':'aria-current="page"'}>${t('게시판','Board')}</a><a href="#help" ${guide?'aria-current="page"':''}>${t('도움말','Guide')}</a></div>
    <div class="fp-side"><button type="button" class="fp-lang" aria-label="${t('English','한국어')}">${t('EN','KO')}</button>
-   <a class="fp-back" href="${guide?'#':'#master'}" aria-label="${t('스튜디오로 돌아가기','Back to studio')}"><b>${t('스튜디오로','Studio')}</b><span>↗</span></a></div></div>
+   <a class="fp-back" href="${guide?'#':'#master'}" aria-label="${t('스튜디오로 돌아가기','Back to studio')}"><b>${t('스튜디오로','Studio')}</b><span>↗</span></a></div></div>`+(compact?'':`
    <div class="fp-hero" translate="no"><div class="fp-text">
    <div class="fp-label">MASTER STUDIO &nbsp; / &nbsp; ${guide?'USER MANUAL':'BULLETIN BOARD'}</div>
    <h1>${guide?'Field Guide':'Community'}<i>.</i></h1>
    <p>${guide?t('첫 곡을 여는 순간부터 최종 마스터를 저장할 때까지.','From opening your first mix to saving your final master.'):t('작업 이야기를 나누고 스튜디오의 새 소식을 만나보세요.','Share your work and catch up on studio news.')}</p></div>
-   <div class="fp-photo"><img alt="" fetchpriority="high"><span>MS &nbsp;/&nbsp; ${guide?'02 &nbsp; GUIDE':'01 &nbsp; BOARD'}</span></div></div>`
+   <div class="fp-photo"><img alt="" fetchpriority="high"><span>MS &nbsp;/&nbsp; ${guide?'02 &nbsp; GUIDE':'01 &nbsp; BOARD'}</span></div></div>`)
  }
  function connect(scope,en){
   mount(scope.querySelector('.fp-photo img'))
@@ -24809,7 +25032,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
  if(a.classList.contains('q')&&h.startsWith('help-')&&$('#helpView').hidden)return;e.preventDefault();go(h)});
 for(const b of $$('.toc button'))b.addEventListener('click',()=>go(b.dataset.go));
 function nav(){const h=curH(),help=h==='help'||h.startsWith('help-');
- const board=['board','board-community','board-supporters','board-write','board-check'].includes(h);
+ const board=['board','board-class18','board-community','board-supporters','board-write','board-check'].includes(h);
  const previous=document.body.dataset.pg;
  const v=board?'board':help?'help':h.startsWith('intro')?'intro':h==='master'?'master':h==='analyze'?'analyze':h.startsWith('tools')?'tools':h==='stems'?'stems':h==='daw'?'daw':h==='lyric'?'lyric':'quick';
  // Commit the skin before revealing controls or measuring the destination.
@@ -47066,6 +47289,117 @@ else{
 })()
 
 
+// STUDIO CLASS Vol. 18 — shared by the home announcement and the board.
+function studioClass18(en,boardStep=14){
+ const base=location.protocol==='file:'?'https://masterstudio.work/':'./'
+ const lessons=base+'daw/?lesson=1',mix=n=>lessons+'&course=mix'+n
+ const image=(n,w)=>base+'intro/studio/class18/'+n+'-'+w+'.png'
+ const t=(ko,english)=>en?english:ko
+const arrow=(cls='')=>`<svg class="arr ${cls}" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12h19m-8-8 8 8-8 8"/></svg>`
+const heart='<svg aria-hidden="true" width="17" height="16" viewBox="0 0 18 17"><path fill="currentColor" d="M9 16 2 9C-3 3 4-3 9 3 14-3 21 3 16 9Z"/></svg>'
+const logo=`<img alt="Master Studio" class="mark" src="./intro/v8/logo.svg">`
+const link=(url,text,cls='')=>`<a class="${cls}" target="_blank" rel="noopener noreferrer" href="${url}">${text}${arrow('ne')}</a>`
+const close=(kind)=>`<button class="close" data-close="${kind}" aria-label="${t('닫기','Close')}"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.2"><path d="M3 3l14 14M17 3 3 17"/></svg></button>`
+const stamp=()=>`<div class="stamp" aria-label="Vol. 18"><span>VOL.</span><strong>18</strong></div>`
+const cover=()=>`<div class="portrait" aria-hidden="true">${logo}<div class="poster"><div>Studio<br>Class<span>.</span></div>${stamp()}</div><div class="credits mono">MASTER STUDIO<span>BY ZUSTO</span></div></div>`
+const steps=()=>[
+ ['EQ',t('반주가 먹먹할 때','Clear a cloudy backing'),t('반주가 답답하게 들리면 EQ 그래프의 주황색 3번 점을 살짝 내려 보세요. 목소리가 또렷해지는 순간과 반주가 얇아지는 순간 사이에서 멈춰요.','Drag the orange point 3 down a little. Listen for the moment the vocal comes into focus, then stop before the backing starts to sound thin.'),'280 Hz',470],
+ [t('압축','Comp'),t('한 음절만 유난히 클 때','Tame a loud syllable'),t('컴프레서의 THR 노브를 조금씩 내려 큰 음절을 눌러 보세요. 다음 음절까지 작게 들리면 RELEASE를 줄여 소리가 더 빨리 돌아오게 해요.','Lower THR to soften the loudest syllables. If the next word also gets quieter, shorten RELEASE so the level recovers sooner.'),'THR / RELEASE',603],
+ [t('공간','Space'),t('목소리가 너무 가깝게 들릴 때','Give the voice some room'),t('보컬의 REVERB 노브를 위로 끌어 잔향을 더해요. DELAY로 끝말을 살짝 반복해 보고, 다음 가사와 겹치면 다시 줄여 보세요.','Drag REVERB up to add a little room. Use DELAY to repeat the last word. Back off if the repeats get in the way of the next line.'),'REVERB / DELAY',540],
+ [t('밸런스','Balance'),t('반주에 가사가 묻힐 때','Bring the words forward'),t('오른쪽 반주 페이더를 살짝 내려 보세요. 작은 목소리도 잘 들리는지, 드럼의 힘은 그대로인지 들어 보며 두 페이더로 균형을 잡아요.','Pull the backing fader on the right down a little. Use both faders to keep the soft words clear without losing the punch of the drums.'),'VOCAL / BACKING',545],
+ [t('완곡','Finish'),t('마지막 한 소절까지 확인하기','Check the very last note'),t('연습 구간을 벗어나 곡 전체에서 출력 음량이 한계를 넘는지 검사해요. 과부하가 뜨면 페이더로 돌아가 음량을 낮춘 뒤 다시 검사하고 WAV로 저장하세요.','Check the entire song for clipping, including the parts outside your practice loop. If you see an overload, lower the faders, check again and export your WAV.'),'TRUE PEAK / WAV',193]
+]
+const stepbar=(n,area)=>`<div class="stepbar" role="group" aria-label="${t('수업 화면 미리보기','Lesson preview')}">${steps().map(([name],i)=>`<button data-${area}="${i+14}" aria-pressed="${n===i+14}"><b>${i+14}</b>${name}</button>`).join('')}</div>`
+const crop=(course)=>`<button class="crop c${course}" title="${t('수업 미리보기','View lesson')}" data-zoom="${course}" aria-label="${t('실제 수업 화면 크게 보기','Enlarge lesson screen')}"><img alt="" ${course===18?'':'style="top:-'+((steps()[course-14][4]-10)/219*100)+'%"'} src="${image(course,1440)}"><i aria-hidden="true"></i></button>`
+const strip=course=>crop(course)+stepbar(course,'step')
+const primary=()=>link(mix(14),t('내 음원으로 무료 레슨 시작하기','Start a free lesson with my tracks'),'cta')
+const single=()=>link(lessons,t('파일 하나로 개인별 레슨','One-file lesson'),'single')
+const headline=()=>t('믹싱이 처음이어도<br>내 손으로 한 곡 완성','Your first mix,<br>from start to finish')
+function panel(){
+ return `<div class="feature"><div class="eyebrow mono"><i></i>STUDIO CLASS　/　VOL. 18</div>
+ <h1>${headline()}<em>.</em></h1>
+ <p>${t('내 보컬과 반주를 넣고, 안내에 따라 웹 DAW의 노브와 페이더를 직접 움직여 보세요. 소리를 비교한 뒤 WAV로 저장해요.','Load your vocal and backing. Follow the guide to move real DAW controls, compare the sound and save your mix as a WAV.')}</p>
+ <div class="inset">${strip(15)}</div>
+ ${primary()}
+ <div class="extras">${single()}<a href="#board-class18">${t('업데이트 자세히 보기','Read the update')}${arrow()}</a></div></div>`
+}
+const updateTitle=()=>t('내 노래로 배우는 첫 믹싱, 한 곡 완성까지','Learn to mix with your own song')
+const cat=()=>t('공지 · 업데이트','News & updates')
+const meta=()=>`<div class="eyebrow mono"><i></i>STUDIO CLASS　/　VOL. 18 <time>2026.12.30</time></div>`
+
+ const summary=t('보컬과 반주를 넣고 직접 조절해 보세요. 블라인드 비교부터 WAV 저장까지.','Hands-on mixing, blind A/B listening and a final WAV export.')
+ const entry={id:'studio-class-18',kind:'update',created:'2026-12-30T11:23:00Z',title:updateTitle(),
+  body:['STUDIO CLASS 18 스튜디오 클래스 믹싱 믹스 DAW 레슨 EQ 컴프레서 리버브 페이더 A/B WAV',summary,...steps().map((s,i)=>(i+14)+' '+s.slice(0,4).join(' '))].join(' ')}
+ function featured(){
+  return `<div class="sc18"><a href="#board-class18" class="lead"><div class="record" aria-hidden="true"><b>Studio<br>Class<em>.</em></b></div><div>${meta()}<h3>${entry.title}</h3><p>${summary}</p></div><span class="circle">${arrow('ne')}</span></a></div>`
+ }
+function device(){
+ const [name,h,b,knobs]=steps()[boardStep-14]
+ return `<div class="screen"><button data-zoom="${boardStep}" aria-label="${t('실제 수업 화면 확대','Zoom into class')}"><img alt="MASTER STUDIO DAW · ${name}" src="${image(boardStep,en?1920:1440)}"><i></i></button></div><div class="instructions"><div class="mono">${boardStep}　/　${knobs}</div><h3>${h}<em>.</em></h3><p>${b}</p>${link(mix(boardStep),t('이 수업 열기','Open this lesson'),'under')}</div>`
+}
+function story(){
+ const row=(n,title,body)=>`<li><strong class="mono">${n}</strong><div><h4>${title}</h4><p>${body}</p></div></li>`
+ return `<div class="sc18 story" translate="no"><div class="crumb"><a href="#board">${arrow('left')}${cat()}</a><span class="mono">MASTER STUDIO DAW</span></div>
+ <article><div class="storyhero"><div>${meta()}
+ <h1>${t('내 노래로 배우는<br>첫 믹싱 수업','Your song.<br>Your first mix')}<em>.</em></h1>
+ <p>${t('반주에 목소리가 묻힌다면, 보컬을 더 키워야 할까요? 먼저 반주 페이더를 살짝 내려 보세요. 가사가 선명하게 들리기 시작하면, 그게 첫 믹싱이에요.','When the backing swallows your voice, should you turn the vocal up? Try lowering the backing fader first. When the words come through, you’ve made your first mix decision.')}</p>
+ <p>${t('STUDIO CLASS에 한 곡을 완성하는 실습 다섯 가지가 추가됐어요. 내 보컬과 반주를 넣고 실제 웹 DAW에서 직접 조절해 보세요.','Five new lessons take you from two tracks to a finished song. Bring your own vocal and backing and work on the actual controls in our web DAW.')}</p>
+ ${primary()}</div>${cover()}</div>
+ <section class="coursearea"><div class="sectionhead"><h2>${t('한 곡을 완성하는 다섯 단계','Five steps to a finished mix')}<em>.</em></h2><small class="mono">MIX LAB　/　14 — 18</small></div>
+ ${stepbar(boardStep,'lesson')}<div class="demo">${device()}</div></section>
+ <section class="listening"><div class="hear"><b>Blind<br> A/B<em>.</em></b></div><div><div class="eyebrow mono"><i></i>LISTENING　/　A + B</div><h2>${t('어느 쪽이 더<br>자연스럽게 들리나요?','Which sounds<br>more natural?')}</h2><p>${t('소리가 크면 더 좋게 들릴 수 있어요. 그래서 조절 전후의 평균 음량을 맞추고 순서를 섞었어요. 같은 구간을 끝까지 듣고 A, B, 또는 ‘비슷해요’를 고르세요. 선택한 뒤에 어느 쪽이 바꾼 소리였는지 확인할 수 있어요.','Louder can sound better. We match the average level and shuffle the two takes. Listen to the same passage twice and choose A, B or Similar. Then see which one you edited.')}</p>
+ <p>${t('힌트를 숨기고 한 번 더 해 보세요. 이 브라우저에 남긴 학습 기록을 바탕으로 다음 연습을 추천해요.','Hide the hints and try again. Your practice history in this browser helps suggest what to try next.')}</p></div></section>
+ <section class="history"><div><div class="eyebrow mono"><i></i>STUDIO CLASS　/　01 — 13</div><h2>${t('기초부터 <br>차근차근','Start with <br>the basics')}<em>.</em></h2></div>
+ <ol>${row('01–08',t('내 곡으로 첫 레슨 받기','Find a starting point'),t('파일이 하나뿐이어도 좋아요. 내 음원을 분석해 추천한 구간을 듣고 시범을 따라 해 보세요. 조절한 뒤 다시 분석해 변화도 확인해요.','One track is enough. Listen to a suggested passage, follow a demo, then analyze your edit to check what changed.'))}
+ ${row('09–10',t('어디를 조절할지 찾아보기','Find the right controls'),t('음원 복원실에서 거친 소리를 줄이고, DAW 믹서에서 표시한 노브를 직접 돌려 보세요. 컴퓨터에서는 안내창을 따로 열어 옆에 두고 연습할 수 있어요.','Tame harsh sounds in the Restoration Lab and turn the highlighted mixer knob. On desktop, pop out the guide and keep it beside your mix.'))}
+ ${row('11',t('보컬과 반주 섞기','Blend two tracks'),t('두 트랙의 음량을 맞춘 뒤 리버브 노브로 목소리에 잔향을 더해요.','Balance the two tracks, then add a little reverb to the voice.'))}
+ ${row('12–13',t('조절한 만큼 귀로 확인하기','Train your ears'),t('EQ와 컴프레서로 소리를 다듬고, 보정이 과한지 확인해요. 눈을 감고도 달라진 대역과 강약을 알아챌 수 있는지 들어 보세요.','Shape tone and dynamics with EQ and compression. Watch for heavy adjustments and listen for which frequencies changed.'))}</ol></section>
+ <section class="start"><div><div class="mono">MASTER STUDIO　 /　 BY ZUSTO</div><h2>${t('이제, 내 곡으로','Now it’s your mix')}<em>.</em></h2><p>${t('같은 지점에서 시작하는 보컬과 반주 파일을 준비하세요.','Bring vocal and backing files with the same starting point.')}</p></div><div>${primary()}${link(lessons,t('파일이 하나라면 개인별 레슨으로','One file? Try a personal lesson'),'other')}</div></section>
+ </article><div class="footnav"><button type="button" data-reopen>${t('홈 공지 팝업 보기','View home announcement')}${arrow()}</button><a href="#board">${t('공지 목록','All updates')}${arrow()}</a></div></div>`
+}
+
+// Use the matching capture only on demand. No audio or engine is loaded here.
+function zoom(n){
+ const dialog=document.createElement('dialog')
+ dialog.id='sc18Zoom'
+ dialog.className='sc18'
+ dialog.setAttribute('translate','no')
+ dialog.setAttribute('aria-labelledby','sc18Caption')
+ const w=matchMedia('(max-width:700px)').matches?(en?768:390):(en?1920:1440)
+ dialog.innerHTML=`<div class="lightbar"><span id="sc18Caption" class="mono">${t('실제 수업 화면','CLASS PREVIEW')}　/　${n}　${steps()[n-14][0]}</span>${close('full')}</div>
+ <div class="lightpic"><img alt="MASTER STUDIO DAW · ${n}" src="${image(n,w)}"></div>
+ <div class="lightfoot">${link(mix(n),t('이 수업 시작하기','Open this lesson'),'under')}</div>`
+ const dismiss=()=>dialog.close()
+ dialog.querySelector('.close').onclick=dismiss
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dismiss()})
+ dialog.addEventListener('close',()=>{
+   window.removeEventListener('hashchange',dismiss)
+   window.removeEventListener('route',dismiss)
+   dialog.remove()
+ },{once:true})
+ window.addEventListener('hashchange',dismiss)
+ window.addEventListener('route',dismiss)
+ document.body.append(dialog)
+ dialog.showModal()
+}
+function wire(el){
+ el.addEventListener('click',event=>{
+  const button=event.target.closest('button')
+  if(!button)return
+  const {step,lesson,zoom:screen}=button.dataset
+  if(screen){zoom(+screen);return}
+  if(step){
+   el.querySelector('.crop').outerHTML=crop(+step)
+  }else if(lesson){
+   boardStep=+lesson
+   el.querySelector('.demo').innerHTML=device()
+  }else return
+  for(const b of el.querySelectorAll('.stepbar button'))b.setAttribute('aria-pressed',String(b===button))
+ })
+}
+return {entry,featured,story,panel,cover,wire,close,heart,arrow,link,lessons,mix}
+}
+
 function studioRelease910(en){
  return {id:'release-910',kind:'update',created:'2026-12-29T11:40:00Z',
  title:en?'v9.1.0 · MIXBOX 17 and a tour of all eight studios':'v9.1.0 · MIXBOX 17차와 여덟 작업실 사용 팁',
@@ -47379,6 +47713,9 @@ function showStudioBoard(hash,localize=false){
  dom.onkeydown=e=>{if(e.target.matches('input,textarea,select'))e.stopPropagation()};
  const en=(typeof window.msLang==='function'?window.msLang()==='en':document.documentElement.lang==='en'),t=(ko,english)=>en?english:ko;
  const view=hash==='board-community'?'community':hash==='board-supporters'?'supporters':hash==='board-write'?'write':hash==='board-check'?'check':'news';
+ const feature=hash==='board-class18'
+ const currentStep=localize&&feature?Number(dom.querySelector('[data-lesson][aria-pressed=true]')?.dataset.lesson):14
+ const promo=view==='news'?studioClass18(en,currentStep||14):null
  const kinds={notice:t('공지','Notice'),update:t('업데이트','Update'),free:t('자유','General'),work:t('작업물','Track'),tip:t('팁','Tip'),qna:t('질문','Q&A'),supporter:t('후원응원','Supporter'),question:t('문의','Question'),idea:t('의견','Feedback')};
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const q=s=>dom.querySelector(s);
@@ -47410,41 +47747,7 @@ function showStudioBoard(hash,localize=false){
    }
   })
  }
- const ticketNote=t('접수 코드는 다시 발급되지 않습니다. 다른 사람에게 공유하지 마세요.','Keep your receipt private. It cannot be recovered.');
- const siteVersion=esc(document.getElementById('appVer').textContent.trim());
- const likeKey='ms_board_likes_v1';
- const getLiked=()=>{try{return new Set(JSON.parse(localStorage.getItem(likeKey)||'[]'))}catch{return new Set()}};
- const setLiked=s=>{try{localStorage.setItem(likeKey,JSON.stringify([...s].slice(-200)))}catch{}};
- const supKoUrl='https://link2.my/@masterstudio?e=link',supEnUrl='https://buymeacoffee.com/masterstudio';
- const guidance=view==='news'?`
- <section class="creator-pin">
-  <div class="pin-meta">MASTER STUDIO ${siteVersion} · ${t('고정 안내','PINNED GUIDE')}</div>
-  <h2>${t('처음 오셨나요? 곡을 공개하기 전에 확인해요.','New here? Check your track before release.')}</h2>
-  <div class="pin-links"><a href="#help">${t('3분 시작 가이드','3-minute guide')}</a><a href="#help-check">${t('등록 전 1분 체크','1-minute checklist')}</a><a href="#help-sound">${t('AI 음원 증상표','AI audio fixes')}</a><a href="#help-faq">${t('자주 묻는 질문','FAQ')}</a></div>
-  <p>${t('최종 파일, 첫 음과 끝음, 가사, 후렴의 깨짐, 다른 곡과의 음량 차이를 확인해요. 시간이 없다면 클리핑 구간이 0곳인지 먼저 확인하세요.','Check the file, start and end, vocals, loud sections and volume against other tracks. Short on time? Check for zero clipped sections first.')}</p>
-  <details id="localGuide" ${newsTarget==='guide-local'?'open':''}><summary>${t('스마트 가이드 · 퀵과 프로에서 사용하기','Smart Guide · Quick and Pro')}</summary>
-   <p>${t('장비 전원을 켜고 상단 가이드를 ON으로 바꾸세요. 노브에 마우스를 올리거나 터치하면 조절 방향과 들어볼 포인트가 보여요. 빈 곳을 누르거나 Esc로 닫을 수 있어요.','Turn on the console and enable Guide at the top. Hover or touch a dial to see what to listen for. Tap elsewhere or press Esc to dismiss.')}</p>
-   <p>${t('퀵 마스터에서 곡을 연 뒤 목표 음량을 바꿔 보세요. 원곡의 평균 음량과 목표까지의 차이를 확인할 수 있어요. 드라이브를 올릴 때는 드럼 첫 타가 무뎌지는지 들어보세요.','Open a track in Quick and adjust the loudness target to see the gap from the original. Listen for softer drum attacks as you raise drive.')}</p>
-   <p>${t('프로에서 톤 EQ는 원곡과 선택한 장르 기준의 차이를, 스테레오 폭은 원곡의 좌우 상관도를 보여줘요. 수치는 원곡 분석값이에요. 설정을 바꾼 결과는 음량을 맞춰 비교하세요.','In Pro, Tone EQ compares the original with a genre reference. Width shows source correlation. These are source readings. Compare the result at matched loudness.')}</p>
-   <p>${t('가이드는 기기 안에서 작동해요. 곡을 전송하거나 설정을 자동으로 바꾸지 않아요.','The guide runs locally. It never uploads the track or changes your settings.')}</p>
-  </details>
-  <details><summary>${t('기능별 개발 상태와 운영 원칙','Feature status and operating principles')}</summary>
-   <dl>
-    <dt>LIVE</dt><dd>MS-9000 · MS-9000 MINI (${t('퀵 마스터','Quick Master')}) · AVANTEK XDJ-MX4 · NOVIAN TE-4 · CINEVA MV-1</dd>
-    <dt>BETA</dt><dd>RL-05 MK II (${t('음원 복원','Restoration Lab')}) · QUESTRA SA-7 · MASTER STUDIO DAW · KX-16 · AI DIRECTOR · AI AUTO TUNE (${t('2단계 검증 루프','two-step verification loop')})</dd>
-    <dt>PLANNED</dt><dd>${t('MIXBOX 타임라인 믹스 편집','MIXBOX timeline mix editing')}</dd>
-   </dl>
-   <p>${t('MIDI LEARN은 브라우저와 연결한 장비에 따라 지원 여부가 달라요.','MIDI LEARN support depends on your browser and hardware.')}</p>
-   <p>${t('기본 마스터링은 설치나 가입 없이 이 기기에서 처리해요. 외부 전송이 필요한 AI 기능은 선택하고 동의할 때만 작동해요. 미공개 곡은 먼저 백업하세요.','Basic mastering runs locally without installation or signup. AI features that send data off-device require your choice and consent. Back up unreleased work first.')} <a href="#help-privacy">${t('데이터 안내','Data use')}</a></p>
-   <p>${t('비수익 연구·개발과 창작자 지원을 위해 무료로 운영해요. 앞으로도 자발적 후원을 기본으로 하고 정책 변경은 미리 안내해요.','The service is free for noncommercial research, development and creator support. We plan to keep contributions voluntary and announce any policy changes in advance.')}</p>
-   <p>${t('공식 주소','Official site')} · <a href="https://masterstudio.work/">https://masterstudio.work/</a></p>
-  </details>
- </section>`:view==='supporters'?'':`<p class="route-note">${{
-  community:t('사용 팁, 작업물 공유, 질문과 개선 의견을 자유롭게 나눠요. 누구나 공감과 댓글을 남길 수 있습니다.','Share tips, tracks, questions and feedback. Anyone can like and comment.'),
-  write:t('비공개 1:1 문의 후에는 32자 접수 코드를 꼭 보관하세요. 답변 확인에 필요해요.','Save your 32-character receipt after submitting a private inquiry. You need it to read the reply.'),
-  check:t('접수한 날부터 90일 동안 32자 접수 코드로 확인해요. 이후 다음 정리 작업에서 문의와 답변이 자동 삭제돼요.','Use your 32-character receipt within 90 days of submission. The next cleanup then deletes the inquiry and reply automatically.')
- }[view]} <a href="#help-faq">${t('자주 묻는 질문','FAQ')}</a></p>`;
- dom.innerHTML=`<style>/* The public board is rendered inside its own shadow tree. */
+ const styles=`<style>/* The public board is rendered inside its own shadow tree. */
 :host{display:block;min-height:100vh;background:#f7f6f1;color:#181815}
 :host([hidden]),[hidden]{display:none!important}
 *{box-sizing:border-box}
@@ -47668,7 +47971,49 @@ time{white-space:nowrap}
  .fp-search input::placeholder{font-size:13px}
 }
 @media(max-width:365px){.fp-shell{padding:0 12px}.fp-links,.fp-side{gap:8px}.fp-index>div{justify-content:flex-start;column-gap:12px}}
-</style>
+</style>`+(promo?'<style>'+document.getElementById('studio-news').textContent+'</style>':'')
+ if(feature){
+  dom.innerHTML=styles+`<main class="fp-shell sc18-article">${window.msFolio.header(false,en,true)}${promo.story()}</main>`
+  window.msFolio.connect(dom,en)
+  promo.wire(q('.story'))
+  q('[data-reopen]').onclick=()=>showStudioNews(true)
+  return
+ }
+ const ticketNote=t('접수 코드는 다시 발급되지 않습니다. 다른 사람에게 공유하지 마세요.','Keep your receipt private. It cannot be recovered.');
+ const siteVersion=esc(document.getElementById('appVer').textContent.trim());
+ const likeKey='ms_board_likes_v1';
+ const getLiked=()=>{try{return new Set(JSON.parse(localStorage.getItem(likeKey)||'[]'))}catch{return new Set()}};
+ const setLiked=s=>{try{localStorage.setItem(likeKey,JSON.stringify([...s].slice(-200)))}catch{}};
+ const supKoUrl='https://link2.my/@masterstudio?e=link',supEnUrl='https://buymeacoffee.com/masterstudio';
+ const guidance=view==='news'?`
+ <section class="creator-pin">
+  <div class="pin-meta">MASTER STUDIO ${siteVersion} · ${t('고정 안내','PINNED GUIDE')}</div>
+  <h2>${t('처음 오셨나요? 곡을 공개하기 전에 확인해요.','New here? Check your track before release.')}</h2>
+  <div class="pin-links"><a href="#help">${t('3분 시작 가이드','3-minute guide')}</a><a href="#help-check">${t('등록 전 1분 체크','1-minute checklist')}</a><a href="#help-sound">${t('AI 음원 증상표','AI audio fixes')}</a><a href="#help-faq">${t('자주 묻는 질문','FAQ')}</a></div>
+  <p>${t('최종 파일, 첫 음과 끝음, 가사, 후렴의 깨짐, 다른 곡과의 음량 차이를 확인해요. 시간이 없다면 클리핑 구간이 0곳인지 먼저 확인하세요.','Check the file, start and end, vocals, loud sections and volume against other tracks. Short on time? Check for zero clipped sections first.')}</p>
+  <details id="localGuide" ${newsTarget==='guide-local'?'open':''}><summary>${t('스마트 가이드 · 퀵과 프로에서 사용하기','Smart Guide · Quick and Pro')}</summary>
+   <p>${t('장비 전원을 켜고 상단 가이드를 ON으로 바꾸세요. 노브에 마우스를 올리거나 터치하면 조절 방향과 들어볼 포인트가 보여요. 빈 곳을 누르거나 Esc로 닫을 수 있어요.','Turn on the console and enable Guide at the top. Hover or touch a dial to see what to listen for. Tap elsewhere or press Esc to dismiss.')}</p>
+   <p>${t('퀵 마스터에서 곡을 연 뒤 목표 음량을 바꿔 보세요. 원곡의 평균 음량과 목표까지의 차이를 확인할 수 있어요. 드라이브를 올릴 때는 드럼 첫 타가 무뎌지는지 들어보세요.','Open a track in Quick and adjust the loudness target to see the gap from the original. Listen for softer drum attacks as you raise drive.')}</p>
+   <p>${t('프로에서 톤 EQ는 원곡과 선택한 장르 기준의 차이를, 스테레오 폭은 원곡의 좌우 상관도를 보여줘요. 수치는 원곡 분석값이에요. 설정을 바꾼 결과는 음량을 맞춰 비교하세요.','In Pro, Tone EQ compares the original with a genre reference. Width shows source correlation. These are source readings. Compare the result at matched loudness.')}</p>
+   <p>${t('가이드는 기기 안에서 작동해요. 곡을 전송하거나 설정을 자동으로 바꾸지 않아요.','The guide runs locally. It never uploads the track or changes your settings.')}</p>
+  </details>
+  <details><summary>${t('기능별 개발 상태와 운영 원칙','Feature status and operating principles')}</summary>
+   <dl>
+    <dt>LIVE</dt><dd>MS-9000 · MS-9000 MINI (${t('퀵 마스터','Quick Master')}) · AVANTEK XDJ-MX4 · NOVIAN TE-4 · CINEVA MV-1</dd>
+    <dt>BETA</dt><dd>RL-05 MK II (${t('음원 복원','Restoration Lab')}) · QUESTRA SA-7 · MASTER STUDIO DAW · KX-16 · AI DIRECTOR · AI AUTO TUNE (${t('2단계 검증 루프','two-step verification loop')})</dd>
+    <dt>PLANNED</dt><dd>${t('MIXBOX 타임라인 믹스 편집','MIXBOX timeline mix editing')}</dd>
+   </dl>
+   <p>${t('MIDI LEARN은 브라우저와 연결한 장비에 따라 지원 여부가 달라요.','MIDI LEARN support depends on your browser and hardware.')}</p>
+   <p>${t('기본 마스터링은 설치나 가입 없이 이 기기에서 처리해요. 외부 전송이 필요한 AI 기능은 선택하고 동의할 때만 작동해요. 미공개 곡은 먼저 백업하세요.','Basic mastering runs locally without installation or signup. AI features that send data off-device require your choice and consent. Back up unreleased work first.')} <a href="#help-privacy">${t('데이터 안내','Data use')}</a></p>
+   <p>${t('비수익 연구·개발과 창작자 지원을 위해 무료로 운영해요. 앞으로도 자발적 후원을 기본으로 하고 정책 변경은 미리 안내해요.','The service is free for noncommercial research, development and creator support. We plan to keep contributions voluntary and announce any policy changes in advance.')}</p>
+   <p>${t('공식 주소','Official site')} · <a href="https://masterstudio.work/">https://masterstudio.work/</a></p>
+  </details>
+ </section>`:view==='supporters'?'':`<p class="route-note">${{
+  community:t('사용 팁, 작업물 공유, 질문과 개선 의견을 자유롭게 나눠요. 누구나 공감과 댓글을 남길 수 있습니다.','Share tips, tracks, questions and feedback. Anyone can like and comment.'),
+  write:t('비공개 1:1 문의 후에는 32자 접수 코드를 꼭 보관하세요. 답변 확인에 필요해요.','Save your 32-character receipt after submitting a private inquiry. You need it to read the reply.'),
+  check:t('접수한 날부터 90일 동안 32자 접수 코드로 확인해요. 이후 다음 정리 작업에서 문의와 답변이 자동 삭제돼요.','Use your 32-character receipt within 90 days of submission. The next cleanup then deletes the inquiry and reply automatically.')
+ }[view]} <a href="#help-faq">${t('자주 묻는 질문','FAQ')}</a></p>`;
+ dom.innerHTML=styles+`
  <main class="fp-shell">
  ${window.msFolio.header(false,en)}
  <div class="fp-main">
@@ -47782,21 +48127,20 @@ time{white-space:nowrap}
    const filtered=window.BOARD_AI11.searchPublicPosts(allRows,query);
    const targetIndex=pending?filtered.findIndex(row=>String(row.id)===pending):-1
    const listHtml=filtered.map((r,i)=>{
-    const lead=r.id==='release-910'
+    if(r===promo.entry)return promo.featured()
     const legacy=en&&r.id==='v67'&&r.title==='v6.7 · 스튜디오 소식과 문의'
     const title=legacy?'v6.7 · Studio news and support':String(r.title||'')
     const version=title.match(/^v[0-9.]+(?= · )/)?.[0]
     const kind=version||kinds[r.kind]||r.kind
     const body=legacy?'Follow announcements and updates here. Send a private message and check the reply with your receipt code. Online AI limits reset at midnight KST.':r.body
-    const featured=`<span class="sleeve"><b>V9.1</b></span><span class="latest"><span class="fp-label">LATEST &nbsp;/&nbsp; V9.1.0 <time>${date(r)}</time></span><strong>${esc(title)}</strong><span class="deck">${t('조그로 첫 박을 맞추고 두 곡을 이어 보세요. 여덟 작업실의 사용 팁도 확인해 보세요.','Line up the first beat, mix two tracks and explore tips for all eight studios.')}</span></span>`
-    return `<details class="${lead?'featured':''}" ${i===targetIndex?'open':''}><summary>${lead?featured:`<span class="kind">${esc(kind)}${version?' <span class="sr">·</span>':''}</span><strong>${esc(version?title.slice(version.length+3):title)}</strong><time>${date(r)}</time>`}</summary><div class="copy">${esc(body)}</div></details>`
+    return `<details ${i===targetIndex?'open':''}><summary><span class="kind">${esc(kind)}${version?' <span class="sr">·</span>':''}</span><strong>${esc(version?title.slice(version.length+3):title)}</strong><time>${date(r)}</time></summary><div class="copy">${esc(body)}</div></details>`
    }).join('')||`<p class="empty-comm">${query?t('검색어와 일치하는 공개 공지가 없습니다.','No matching public announcements.'):t('아직 게시된 소식이 없습니다.','No announcements yet.')}</p>`;
    const listBox=q('#newsList');if(listBox)listBox.innerHTML=listHtml;
    if(targetIndex>=0)listBox?.querySelector('details[open]')?.scrollIntoView({block:'start'})
    pending=null
   };
   const release=studioRelease910(en),notice=studioNotice860(en)
-  const local=[release,notice,studioRelease900(en),studioRelease864(en),studioRelease863(en),studioRelease862(en),studioRelease860(en),studioRelease853(en),studioRelease852(en),studioRelease851(en),studioRelease85(en),studioRelease84(en),studioRelease83(en)]
+  const local=[promo.entry,release,notice,studioRelease900(en),studioRelease864(en),studioRelease863(en),studioRelease862(en),studioRelease860(en),studioRelease853(en),studioRelease852(en),studioRelease851(en),studioRelease85(en),studioRelease84(en),studioRelease83(en)]
   const sEl=q('#boardSearch')
   sEl.oninput=()=>{query=sEl.value;renderRows()}
   const load=async()=>{
@@ -47807,7 +48151,7 @@ time{white-space:nowrap}
    }
    const result=await api('list',{offset});
    if(!box.isConnected)return
-   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&row.id!==notice.id&&row.id!==release.id&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v(?:9\.[01]\.0|8\.(?:[34]|6\.[0234]|5(?:\.[123])?))(?:\s|$)/i.test(row.title)))
+   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&row.id!==promo.entry.id&&row.id!==notice.id&&row.id!==release.id&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v(?:9\.[01]\.0|8\.(?:[34]|6\.[0234]|5(?:\.[123])?))(?:\s|$)/i.test(row.title)))
    if(!offset){
     allRows.unshift(...local)
    }
@@ -48467,13 +48811,12 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
 })();
 
 
-;(()=>{
- const key='ms.news.opened.v910.class09',quiet='ms.news.until'
+async function showStudioNews(manual=false){
+ const key='ms.news.opened.v910.class18',quiet='ms.news.until'
  const gOff='ms.guidePop.off',gUntil='ms.guidePop.until',gSeen='ms.guidePop.seen'
  const intro=()=>['','#intro'].includes(location.hash)&&!document.querySelector('#pgIntro').hidden
- async function start(){
-  if(!intro()||!window.HTMLDialogElement?.prototype.showModal)return
-  try{if(sessionStorage.getItem(key)||Number(localStorage.getItem(quiet))>Date.now())return}catch{}
+  if((!manual&&!intro())||!window.HTMLDialogElement?.prototype.showModal)return
+  try{if(!manual&&(sessionStorage.getItem(key)||Number(localStorage.getItem(quiet))>Date.now()))return}catch{}
   if(document.querySelector('dialog[open]'))return
   const t=(a,b)=>document.documentElement.lang==='en'?b:a
 
@@ -48487,49 +48830,58 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   dlg.setAttribute('aria-label',t('스튜디오 클래스와 공지','Studio Class & Updates'))
   dlg.setAttribute('translate','no')
 
+  dlg.className='sc18'
+  const promo=studioClass18(document.documentElement.lang==='en')
+  const {cover,arrow,heart,lessons,mix}=promo
   const line=(number,name,summary,href='',goTo='')=>{
    const tag=href?'a':'div'
    const action=href?' href="'+href+'"':''
    const target=goTo?' data-mw-go="'+goTo+'"':''
-   return `<${tag} class="mw-line"${action}${target}><em>${number}</em><div><strong>${name}</strong><span>${summary}</span></div>${href?'<u aria-hidden="true">↗</u>':''}</${tag}>`
+   return `<${tag} class="mw-line"${action}${target}><small class="mono">${number}</small><span><b>${name}</b>${summary}</span>${href?arrow('ne'):''}</${tag}>`
   }
   const guideTab=showGuide?`<button type="button" role="tab" id="mwGuideTab" aria-controls="msWelcomeGuide" aria-selected="false" data-mw-tab="guide" tabindex="-1">${t('처음 사용하기','Getting started')}</button>`:''
+  function topics(news){
+ const rows=news?[
+ [t('내 노래로 한 곡 완성하기','Mix your own song'),t('EQ, 압축, 공간, 밸런스를 한 프로젝트에서 연습해요.','Practice EQ, compression, space and balance in one project.')],
+ [t('같은 음량으로 블라인드 비교','Compare at matched levels'),t('A와 B를 듣고 더 자연스러운 소리를 직접 골라요.','Listen to A and B, then choose the one that sounds most natural.')],
+ [t('전곡 검사와 WAV 저장','Check and export'),t('곡 전체를 검사하고 과부하를 고친 뒤 저장해요.','Check the whole song and fix any overloads before saving.')]]
+ :[[t('보컬과 반주가 따로 있어요','I have a vocal and a backing track'),t('시작점을 맞춘 두 파일로 믹싱을 시작해요.','Use two files that start at the same time.'),mix(14)],[t('완성된 음원 하나가 있어요','I have one audio file'),t('음원 분석과 내 곡에 맞는 연습으로 시작해요.','Get a suggested lesson for your track.'),lessons],[t('음원에서 잡음이 들려요','I hear unwanted noise'),t('음원 복원실에서 문제 구간을 찾아요.','Look for the problem in the Restoration Lab.'),'./lab/'],[t('전체 사용 가이드','Full guide'),t('작업실별 사용법을 살펴봐요.','Explore the studio tools.'),'#help']]
+   const items=rows.map(([a,b,href],i)=>line('0'+(i+1),a,b,href,href==='#help'?'help':''))
+   return '<div class="topics">'+items.join('')+'</div>'
+  }
   const guide=showGuide?`<section id="msWelcomeGuide" role="tabpanel" aria-labelledby="mwGuideTab" hidden>
-   <small>WORKFLOW　 /　 01 — 04</small>
-   <h2 id="mwGuideTitle">${t('어떤 작업부터<br>시작할까요?','Where would you<br>like to start?')}</h2>
-   ${line('01',t('퀵 마스터','Quick Master'),t('음원을 넣고 자동으로 음량과 선명도를 맞춰요.','Drop in a track to adjust loudness and clarity.'),'#quick','quick')}
-   ${line('02',t('음원 복원실','Restoration Lab'),t('거친 소리와 잔향을 먼저 정리해요.','Clean up harsh sounds and excess reverb.'),'./lab/')}
-   ${line('03',t('프로 마스터링','Pro Mastering'),t('EQ와 압축, 출력 한계를 직접 조정해요.','Set EQ, compression and output limits by hand.'),'#master','master')}
-   ${line('04',t('전체 사용 가이드','Full guide'),t('각 작업실의 기능과 사용 순서를 확인해요.','Explore each console and its workflow.'),'#help','help')}
-   <button type="button" class="mw-go mwg-close">${t('소개 먼저 둘러보기','Explore the studio')}<u aria-hidden="true">→</u></button>
+   <div class="feature alt">
+    <div class="eyebrow mono"><i></i>MASTER STUDIO　/　GUIDE</div>
+    <h1 id="mwGuideTitle">${t('어떤 음원으로<br>시작할까요?','What are you<br>working with?')}</h1>
+    ${topics(false)}
+    <a class="cta" href="#board">${t('공지 · 업데이트','Studio updates')}${arrow()}</a>
+    <nav class="mw-links"><a href="#quick" data-mw-go="quick">${t('퀵 마스터','Quick Master')} ↗</a><a href="#master" data-mw-go="master">${t('프로 마스터링','Pro Mastering')} ↗</a>
+    <button type="button" class="mwg-close">${t('소개 먼저 둘러보기','Explore the studio')}</button></nav>
+   </div>
    <footer><label><input type="checkbox" id="mwGuideNever">${t('길잡이 다시 보지 않기',"Don't show guide again")}</label></footer>
   </section>`:''
-
-  dlg.innerHTML=`<div class="mw-shell">
-   <aside aria-hidden="true"><img src="./intro/v8/logo.svg" alt=""><div><b class="mw-cover">Studio <br>Notes<i>.</i></b><small><span>MASTER STUDIO</span><span>BY ZUSTO</span></small></div></aside>
-   <article tabindex="-1" autofocus>
-    <header><div class="mw-tabs" role="tablist" aria-label="${t('스튜디오 소식','Studio notes')}">
+  dlg.innerHTML=`<div class="spread">
+   ${cover()}
+   <article class="mw-body" tabindex="-1" autofocus>
+    <header><div class="tabs" role="tablist" aria-label="${t('스튜디오 소식','Studio notes')}">
      <button type="button" role="tab" id="mwClassTab" aria-controls="mwClass" aria-selected="true" data-mw-tab="class">Studio Class</button>
      <button type="button" role="tab" id="mwNewsTab" tabindex="-1" aria-controls="msNews" aria-selected="false" data-mw-tab="news">${t('공지 · 업데이트','Updates')}</button>${guideTab}
-    </div><button type="button" class="mw-close" aria-label="${t('닫기','Close')}">×</button></header>
-    <section id="mwClass" role="tabpanel" aria-labelledby="mwClassTab">
-     <small>MASTER STUDIO DAW　 /　 CLASS 09</small>
-     <h2>${t('내 곡으로 배우는<br>첫 믹싱 수업.','Learn to mix<br>with your own track.')}</h2>
-     ${line('01',t('내 음원으로 시작','Start with your audio'),t('곡을 분석해 손볼 구간과 연습할 내용을 추천해요.','Find a passage worth adjusting and a lesson to try.'))}
-     ${line('02',t('시범을 보고 직접 조작','Follow the demo'),t('보컬에 잔향을 더할 땐 믹서에서 표시된 REVERB 노브를 직접 돌려 보세요.','Want more space around your vocal? Turn the highlighted REVERB knob in the mixer.'))}
-     ${line('03',t('같은 구간을 다시 듣기','Hear what changed'),t('원음과 비교하고, 맞춤 레슨에서는 편집 결과까지 다시 분석해요.','Compare before and after. Personal lessons also check your edit.'))}
-     <a class="mw-go" href="./daw/?lesson=1">${t('무료로 내 곡 레슨 시작하기','Start a free lesson')}<u aria-hidden="true">↗</u></a>
-     <p>${t('입문  /  실전  /  전문가','Beginner  /  Practice  /  Expert')}<span>${t('기기에서 분석','On-device analysis')}</span></p>
-    </section>
+    </div>${promo.close('pop')}</header>
+    <section id="mwClass" role="tabpanel" aria-labelledby="mwClassTab">${promo.panel()}</section>
     <section hidden id="msNews" role="tabpanel" aria-labelledby="mwNewsTab">
-     <small>V9.1.0　 /　 2026.12.29</small>
-     <h2 id="msNewsTitle">${t('두 곡을<br>한 흐름으로.','Two decks.<br>One set.')}</h2>
-     ${line('01',t('MIXBOX 17 · 두 덱과 와이드 LCD','MIXBOX 17 · Two decks, one wide LCD'),t('두 파형을 한눈에 보고 조그로 다음 곡의 첫 박을 맞춰 보세요.','See both waveforms and nudge the next downbeat into place.'))}
-     ${line('02',t('직접 믹싱하거나 AI와 비교하기','Mix by hand, then try AI'),t('폴더에서 두 곡을 골라 직접 만든 전환과 AI 믹싱을 비교해 보세요.','Pick two tracks from a folder. Compare your transition with AI mixing.'))}
-     ${line('03',t('여덟 작업실 사용 팁','Tips for all eight studios'),t('DAW 첫 편집부터 마스터링, 리릭비디오까지 작업실별 사용 팁을 담았어요.','Explore DAW editing, mastering and lyric video tips in the release notes.'))}
-     <a class="mw-go" href="#board">${t('v9.1.0 업데이트 전체 보기','Read the v9.1.0 release notes')}<u aria-hidden="true">↗</u></a>
-     <nav class="mw-links"><a href="#board" data-post="notice-860">${t('주요 공지','Notices')} ↗</a><a href="#board" data-post="guide-local">${t('스마트 가이드','Smart Guide')} ↗</a></nav>
-     <footer><label><input type="checkbox" id="msNewsQuiet">${t('오늘은 그만 보기','Hide for today')}</label><button type="button">${t('후원하기','Support')} ↗</button></footer>
+     <div class="feature alt">
+      <div class="eyebrow mono"><i></i>STUDIO CLASS　/　2026.12.30</div>
+      <h1 id="msNewsTitle">${t('한 곡을 끝까지.<br>새 실습 다섯 가지','Five new lessons.<br>One complete mix')}<em>.</em></h1>
+      ${topics(true)}
+      <a class="cta" href="#board-class18">${t('18차 업데이트 전체 보기','Read the full story')}${arrow()}</a>
+      <a class="previous" href="#board">${t('지난 공지와 업데이트','More updates')}${arrow()}</a>
+      <nav class="mw-links">
+       <a href="#board" id="mwRelease">v9.1.0 MIXBOX ↗</a>
+       <a href="#board" data-post="notice-860">${t('주요 공지','Notices')} ↗</a>
+       <a href="#board" data-post="guide-local">${t('스마트 가이드','Smart Guide')} ↗</a>
+      </nav>
+     </div>
+     <footer><label><input type="checkbox" id="msNewsQuiet">${t('오늘은 그만 보기','Hide for today')}</label><button type="button" class="support">${heart}${t('후원하기','Support')}${arrow('ne')}</button></footer>
     </section>${guide}
    </article>
   </div>`
@@ -48557,8 +48909,8 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   const btn=newsEl.querySelector('footer button')
   btn.hidden=!support||support.hidden
   btn.onclick=()=>{closeAll();support.click()}
-  dlg.querySelector('.mw-close').onclick=closeAll
-  newsEl.querySelector(':scope > a').onclick=()=>openPost('release-910')
+  dlg.querySelector('.close').onclick=closeAll
+  newsEl.querySelector('#mwRelease').onclick=()=>openPost('release-910')
   newsEl.querySelectorAll('[data-post]').forEach(a=>a.onclick=()=>openPost(a.dataset.post))
   const classEl=dlg.querySelector('#mwClass')
   const footer=newsEl.querySelector('footer')
@@ -48569,9 +48921,6 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
    newsEl.hidden=kind!=='news'
    if(guideEl)guideEl.hidden=kind!=='guide'
    ;(kind==='class'?classEl:newsEl).append(footer)
-   dlg.classList.toggle('guiding',kind==='guide')
-   dlg.classList.toggle('teaching',kind==='class')
-   dlg.querySelector('.mw-cover').innerHTML=({guide:'Start <br>Here',news:'Studio <br>Notes',class:'Studio <br>Class'})[kind]+'<i>.</i>'
    for(const item of tabs){
     item.setAttribute('aria-selected',String(item===tab))
     item.tabIndex=item===tab?0:-1
@@ -48606,10 +48955,13 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   }
   dlg.onclick=e=>{if(e.target===dlg)closeAll()}
   const leave=()=>closeAll()
-  classEl.querySelector('a').onclick=()=>{
-   if(footer.querySelector('input').checked)rememberQuiet()
-   closeAll()
-  }
+  promo.wire(classEl)
+  dlg.addEventListener('click',e=>{
+    const a=e.target.closest('a')
+    if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey)return
+    if(footer.querySelector('input').checked)rememberQuiet()
+    if(a.getAttribute('href').startsWith('#')||a.getAttribute('href')==='./lab/')closeAll()
+  })
   function rememberQuiet(){
     const day=new Date();day.setHours(24,0,0,0)
     try{localStorage.setItem(quiet,String(+day))}catch{}
@@ -48625,7 +48977,7 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   document.body.append(dlg);dlg.showModal()
 
   window.addEventListener('hashchange',leave)
-  try{sessionStorage.setItem(key,'1')}catch{}
+  try{if(!manual)sessionStorage.setItem(key,'1')}catch{}
   try{
    const r=await fetch('https://masterstudio-ai.shinil5858.workers.dev/hub/list',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"offset":0}',signal:AbortSignal.timeout(4000),credentials:'omit'})
    if(!r.ok||!dlg.open)return
@@ -48633,9 +48985,8 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
    if(Array.isArray(rows)&&dlg.open)addLinks(rows.filter(row=>row?.kind==='notice'&&!row.private&&!row.receipt&&typeof row.title==='string').sort((a,b)=>new Date(b.created)-new Date(a.created)))
   }catch{}
  }
- if(document.readyState==='complete')start()
- else window.addEventListener('load',start,{once:true})
-})()
+if(document.readyState==='complete')showStudioNews()
+else window.addEventListener('load',()=>showStudioNews(),{once:true})
 
 
 /* Phase 04-R — Quick & Pro Real-Measurement Inspection Consoles (zero DSP/tone impact) */
