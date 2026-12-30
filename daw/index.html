@@ -19,7 +19,7 @@
     }
   </script>
   <link rel="stylesheet" href="src/ui/web-finish.css?v=23w2">
-  <link rel="stylesheet" href="src/ui/web-02.css?v=02-1">
+  <link rel="stylesheet" href="src/ui/web-02.css?v=02-2">
 <script defer src="../intro/studio/edition/rooms.js?v=15"></script>
   <link rel="stylesheet" href="src/ui/daw-pcm.css?v=wave09">
 </head>
@@ -1227,7 +1227,7 @@
   <script src="src/ai/ai-engine-v2.js?v=24w1"></script>
   <script src="src/ui/workspace-language.js?v=labels01"></script>
   <script src="src/ui/web-stage.js?v=23w2"></script>
-  <script src="src/ui/daw-app.js?v=lesson08"></script>
+  <script src="src/ui/daw-app.js?v=lesson09"></script>
   <script src="src/ui/daw-pro-modules.js?v=exchange05"></script>
   <script src="src/ui/daw-wave.js?v=integrity01"></script>
   <script src="src/ui/daw-micro-edit.js?v=labels01"></script>
@@ -1268,12 +1268,12 @@
       try{
         if(!style)await new Promise((resolve,reject)=>{
           const link=document.createElement('link');
-          link.rel='stylesheet';link.href='src/ui/studio-class.css?v=08';
+          link.rel='stylesheet';link.href='src/ui/studio-class.css?v=09';
           link.onload=()=>{style=link;resolve()};
           link.onerror=()=>{link.remove();reject(Error('Styles unavailable'))};
           document.head.append(link);
         });
-        await import('./src/ui/studio-class.js?v=08');
+        await import('./src/ui/studio-class.js?v=09');
         loaded=true;
       }catch(err){
         api.showToast(api.ui.lang==='en'?'Could not load lessons. Reload and try again.':'레슨을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');

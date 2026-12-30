@@ -600,4 +600,38 @@ body.tutor #eq8Canvas,body.tutor .ms-knob-dial{touch-action:none}
  #lesson[data-step=edit] #act:has(#preview){display:grid;grid-template-columns:1fr 1fr;column-gap:6px}
  #lesson[data-step=edit] #act :is(.parameter,#restore){grid-column:1/-1}
  #lesson[data-step=edit] #act #accept{margin:0}
+ #lesson[data-step=edit] #act:has(#reveal09) #accept{grid-column:1/-1;margin-top:6px}
 }
+
+#lesson #band #separate09{display:grid;place-items:center;color:#ff955f;min-width:32px;min-height:34px}
+#lesson #band #separate09:hover{background:#363633}
+#lesson #reveal09{display:block;width:100%;min-height:42px;border:1px solid #93948c;font-weight:750;font-size:14px;color:#22231f;text-align:center;background:transparent}
+#lesson #reveal09:hover{background:#eae8de}
+#lesson .where09{display:flex;align-items:center;gap:8px;font:750 12px/1.45 var(--mono);letter-spacing:0;border-block:1px solid #cecbc2;padding:12px 0;margin:13px 0;color:#42433d}
+#lesson .where09 b{color:#b13300}
+#lesson .where09 i{color:#88887f;font-style:normal}
+body.lesson-popout{display:block;margin:0;background:#f6f5f0;overflow:hidden}
+body.lesson-popout #lesson{position:static;display:flex;flex-direction:column;width:100%!important;height:100dvh!important;min-height:0;max-height:none;max-width:none;border:0;box-shadow:none}
+body.lesson-popout #lesson :is(#dock07,#float07,#grow07,#edge08){display:none}
+body.lesson-popout #lesson #band{cursor:default;min-height:48px}
+body.lesson-popout #lesson #lessonBody{display:block;overflow:auto;padding:24px;min-height:0}
+body.lesson-popout #lesson h2{font-size:30px}
+body.lesson-popout #lesson #separate09{background:#ff621c;color:#161715}
+body.lesson-popout #lesson #separate09 svg{rotate:180deg}
+body.lesson-popout #lesson #list{display:block}
+body.lesson-popout #lesson #copy,body.lesson-popout #lesson #extra{width:auto}
+body.lesson-popout #lesson button{font-family:inherit}
+@media(max-width:760px){body:not(.lesson-popout) #lesson #band #separate09{display:none}}
+
+body:is([data-practice=room],[data-practice=echo]) #locator.pin span{top:50%;left:calc(100% + 14px);bottom:auto;translate:0 -50%;font-size:12px;padding:8px 9px;width:max-content;max-width:140px;white-space:nowrap}
+body:is([data-practice=room],[data-practice=echo]) #locator.pin span:before{top:50%;left:-9px;rotate:-90deg;translate:0 -50%}
+body:is([data-practice=room],[data-practice=echo]) #locator.pin:after{display:none}
+body:is([data-practice=room],[data-practice=echo]) #locator.pin{box-shadow:0 0 0 2px #ff732c,0 0 0 7px #ff702d40}
+@media(max-width:760px){
+ #lesson .where09{width:100%;margin:0;padding:1px 0;border:0;font-size:11px}
+ body:is([data-practice=room],[data-practice=echo]) #lesson[data-step=edit] #copy #coach{flex-direction:row}
+ body:is([data-practice=room],[data-practice=echo]) #lesson #coach span{width:100%}
+ body:is([data-practice=room],[data-practice=echo]) #lesson[data-step=edit] #lessonBody{padding-block:6px}
+}
+body.lesson-popout #lesson #band #separate09{color:#171715}
+#lesson #act #preview:disabled{background:#deded6;color:#565751;cursor:default}

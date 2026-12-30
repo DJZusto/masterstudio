@@ -9,13 +9,13 @@ document.body.insertAdjacentHTML('beforeend',`<div id="school" translate="no">
  <div class="paperbar"><div class="wordmark" aria-label="Master Studio"></div><span class="mono">DAW　/　STUDIO CLASS</span><button class="locale">EN</button><button class="shut" aria-label="닫기">×</button></div>
  <input hidden type="file" id="file06" accept="audio/*,.mp3,.wav,.flac,.m4a"><div id="chooser"></div>
 </dialog>
-<dialog id="studio07" translate="no" aria-label="Studio Class 08">
-<header id="head07"><span class="grip07"></span><b>STUDIO CLASS <i>/</i> 08</b><span id="gripText"></span><button id="center07">⌖</button><button id="close07">×</button></header>
+<dialog id="studio07" translate="no" aria-label="Studio Class 09">
+<header id="head07"><span class="grip07"></span><b>STUDIO CLASS <i>/</i> 09</b><span id="gripText"></span><button id="center07">⌖</button><button id="close07">×</button></header>
 <div id="page07"></div>
 </dialog>
 </div>
 <aside id="lesson" translate="no" hidden aria-label="Studio Class">
- <div id="band"><button class="grip07" id="float07" aria-label="Move"></button><button id="courses">STUDIO CLASS</button><button class="locale">EN</button><button id="dock07">⇄</button><button id="minify" aria-label="접기">−</button><button class="shut" aria-label="닫기">×</button></div>
+ <div id="band"><button class="grip07" id="float07" aria-label="Move"></button><button id="courses">STUDIO CLASS</button><button class="locale">EN</button><button id="separate09" title="별도 창으로 열기" aria-label="별도 창으로 열기"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H3v13h13v-5M8 12l9-9M10 3h7v7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button id="dock07">⇄</button><button id="minify" aria-label="접기">−</button><button class="shut" aria-label="닫기">×</button></div>
  <div id="tools05"><div id="difficulty"></div><button id="watch"></button></div><div id="bar"></div>
  <div id="lessonBody"><div id="copy" aria-live="polite"></div><div id="extra"></div><div id="list"></div></div>
 <div id="edge08" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="lessonBody"></div><div id="grow07"></div></aside>
@@ -58,7 +58,10 @@ function watchLesson(){
  },100)
 }
 
-const $=id=>document.getElementById(id),q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+let classWindow=null;
+const $=id=>document.getElementById(id)||classWindow?.document.getElementById(id),
+ q=s=>document.querySelector(s)||classWindow?.document.querySelector(s),
+ all=s=>[...document.querySelectorAll(s),...(classWindow?.document.querySelectorAll(s)||[])];
 const QA=window.MS_DAW_QA,e=QA.engine,ui=QA.ui,dialog=$('catalogue'),panel=$('lesson'),box=$('locator');
 let en=ui.lang==='en',route='',step='',mode='',target='',short='',snap=null,slice=null,tests=[],compare='',heard='',timer=0,objectURL='',lastAudit=null,finished=false,busy=false,langLast='',observed=null;
 const T=(a,b)=>en?b:a,arrow='<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21 21 3M4 3h17v17"/></svg>';
@@ -249,7 +252,17 @@ function createPatch(){
  }
  }
 }
-const changed=()=>JSON.stringify(capture())!==JSON.stringify(original);
+// Demo playback and other controls must never count as practicing a send.
+let practicedSend=null;
+document.addEventListener('daw-send-commit',ev=>{
+ if(panel.hidden||showing||step!=='edit'||!sendLesson()||ev.detail.trackId!==first()?.id)return;
+ if(ev.detail.key!==(route==='room'?'auxReverb':'auxDelay'))return;
+ practicedSend=ev.detail.value;
+ follow()
+});
+const changed=()=>sendLesson()
+ ? practicedSend!==null && practicedSend===capture()[0] && practicedSend!==original?.[0]
+ : JSON.stringify(capture())!==JSON.stringify(original);
 function stage(){
  original=capture();values=course().params.map(x=>x.val);committed=false;
 }
@@ -285,19 +298,22 @@ function editor(act,add){
  accept.disabled=!changed();
  preview.textContent=level?T('내 설정 듣기','Play settings'):T('이 값으로 듣기','Listen again')
  };
- sliders(act,params,values,apply);
+ const hands=nativeTab() && route!=='sat';
+ if(!hands)sliders(act,params,values,apply);
+ if(nativeTab())guide09(act);
  const preview=add(T('연습값으로 듣기','Hear example'),()=>{
- if(level&&!changed())return;
+ if((level||hands)&&!changed())return;
  if(!changed()){values.splice(0,values.length,...aims);params.forEach((p,i)=>values[i]=Math.max(p.min,Math.min(p.max,values[i])));apply();paint()}
  else if(!nativeTab())apply();
  audition('P')
  },'preview','minor');
  const accept=add(T('비교하러 가기','Compare changes'),()=>{
  stopTest();stop();if(!changed())return;
- if(!committed)e.pushHistory(course().name);committed=true;go('compare')
+ if(!committed&&!sendLesson())e.pushHistory(course().name);
+ committed=true;go('compare')
  },'accept');
  accept.disabled=!changed();if(changed())preview.textContent=T('이 값으로 듣기','Play settings');
- add(T('조절 전으로 복원','Restore previous'),()=>{stopTest();stop();restoreState(original);redraw();if(committed)e.pushHistory('Restore '+course().name);stage();beginCoach();showStation();paint()},'restore','minor')
+ add(T('조절 전으로 복원','Restore previous'),()=>{stopTest();stop();restoreState(original);redraw();if(committed||sendLesson()&&practicedSend!==null)e.pushHistory('Restore '+course().name);stage();beginCoach();showStation();paint()},'restore','minor')
 }
 function passage(act){
  if(!custom()||['intro','reverse'].includes(route))return;
@@ -320,7 +336,8 @@ function passage(act){
 }
 const EQ=()=>route==='mud'||route==='air';
 const rack=()=>['mud','air','comp','low','sat','duck'].includes(route);
-const nativeTab=()=>rack()?'plugins':['pan','width'].includes(route)?'mixer':['reverse','intro','fade','cut','margin'].includes(route)?'microedit':'';
+const sendLesson=()=>route==='room'||route==='echo';
+const nativeTab=()=>sendLesson()?'mixer':rack()?'plugins':['pan','width'].includes(route)?'mixer':['reverse','intro','fade','cut','margin'].includes(route)?'microedit':'';
 let exercise=0,aims=[],startValues=[],coachKey='',moving=false;
 function readLive(){
  if(!custom())return [getter()];
@@ -342,6 +359,7 @@ function readLive(){
  }
 }
 function beginCoach(){
+ practicedSend=null;
  exercise=0;coachKey='';
  if(!custom()){
  aims=[route==='fade'?Math.min(slot().duration,1):base[0]-3];startValues=base.slice();customAims();return
@@ -364,6 +382,8 @@ function showStation(){
  document.body.dataset.practice=route;
  if(!tab)return;
  e.selectedTrackId=tracks()[route==='duck'?1-selected:0].id;
+ if(ui.mode==='simple')QA.setMode('guide');
+ if(sendLesson())QA.renderMixer();
  QA.toggleBottom(true);q('[data-btab="'+tab+'"]').click();
  if(rack()){
  window.MS_PRO_UI.renderPluginRackKnobs();
@@ -386,6 +406,8 @@ function plans(){
  case 'sat':return [item(0,dial('plg_sat'),'드라이브 · SAT','Drive · SAT'),item(1,pick(1),'음량 보정','Trim','local')];
  case 'pan':return tracks().map((t,i)=>item(i,dial('pan_'+t.id),(i+1)+'번 트랙 · PAN','Track '+(i+1)+' · PAN','pan'));
  case 'duck':return [item(0,'#rngScDepth','반주 · 감소량','Backing · Depth','slide'),item(1,'#rngScThr','반주 · 문턱','Backing · Threshold','slide')];
+ case 'room':return [item(0,dial('auxReverb_'+first().id),'리버브 전송 · REVERB','Reverb send · REVERB')];
+ case 'echo':return [item(0,dial('auxDelay_'+first().id),'딜레이 전송 · DELAY','Delay send · DELAY')];
  case 'width':return [item(0,dial('master_width'),'출력 · WIDTH','Output · WIDTH')];
  default:return course().params.map((p,i)=>item(i,pick(i),p.label(),p.label(),'local')).filter(x=>aims[x.i]!==startValues[x.i]);
  }
@@ -399,26 +421,31 @@ function tell(){
  if(showing||panel.hidden||dialog.open||step!=='edit'||!$('coach')||!first()||!slot()||two()&&tracks().length!==2)return;
  const rows=plans(),now=readLive();
  if(!rows.length||!Number.isFinite(now[rows[0].i]))return;
- if(custom()&&nativeTab()&&!compare){
+ const native=custom()&&nativeTab();
+ if(native&&!compare){
  now.forEach((v,i)=>{
  if(Math.abs(values[i]-v)<.0001)return;
  values[i]=v;
  const input=all('#act .parameter input')[i];if(!input)return;
  input.value=v;input.previousElementSibling.textContent=describe(v,course().params[i]);input.setAttribute('aria-valuetext',input.previousElementSibling.textContent)
  });
- $('accept').disabled=!changed();$('preview').textContent=changed()?T('이 값으로 듣기','Play settings'):T('연습값으로 듣기','Hear example');
- }
- if(level>0&&custom()){
- $('preview').disabled=!changed();$('preview').textContent=T('내 설정 듣기','Play settings')
+ const edited=changed();
+ $('accept').disabled=!edited;
+ if(route==='sat'&&!level)$('preview').textContent=edited?T('이 값으로 듣기','Play settings'):T('연습값으로 듣기','Hear example');
  }
  if(level===1){
  const active=rows.findIndex(r=>Math.abs(now[r.i]-startValues[r.i])<.0001);
  exercise=active<0?rows.length-1:active
  }
+ if(custom()&&(level>0||native&&route!=='sat')){
+  const preview=$('preview'),label=T('내 설정 듣기','Play settings');
+  preview.disabled=!changed();
+  if(preview.textContent!==label)preview.textContent=label;
+ }
  if(modeFeedback(rows,now))return;
  const close=x=>Math.abs(now[x.i]-aims[x.i])<=({eq:.45,dial:route==='comp'?(x.i?.1:.5):2,pan:3,slide:.5,field:route==='reverse'?5:.02,local:course().params[x.i]?.step*.51}[x.type]||.001);
  if(!moving){const wanted=rows.findIndex(x=>!close(x));exercise=wanted===-1?rows.length:wanted}
- const finish=exercise===rows.length;
+ const finish=exercise===rows.length&&(!sendLesson()||changed());
  const {key,i,name,type}=rows[Math.min(exercise,rows.length-1)];
  const v=now[i],goal=aims[i],positive=v<goal;
  const current=gainText(v,i,type),to=gainText(goal,i,type);
@@ -427,7 +454,8 @@ function tell(){
  positive?T('오른쪽으로','Slide right'):T('왼쪽으로','Slide left');
  const isHere=type==='local'||!q(key)?.getClientRects().length;
  let fallback=isHere;
- if(fallback&&custom()&&!['tap','field'].includes(type))move=positive?T('오른쪽으로','Slide right'):T('왼쪽으로','Slide left');
+ if(fallback&&native&&type!=='local')move=T('조작 위치 다시 찾기','Show control in DAW');
+ else if(fallback&&custom()&&!['tap','field'].includes(type))move=positive?T('오른쪽으로','Slide right'):T('왼쪽으로','Slide left');
  const cue=finish?T('연습값에 도착했어요','On target'):name;
  const itemKey=[cue,move,current,to,exercise,en,finish,fallback].join('/');
  if(itemKey===coachKey)return;
@@ -492,7 +520,11 @@ function seek(t){
  const span=$('timelineWrap').clientWidth/Math.max(1,ui.pxPerSec);
  ui.scrollSec=Math.max(0,Math.min(Math.max(0,e.duration-span),t-span*.38))
 }
-function redraw(){QA.renderTrackHeaders();QA.renderMixer();QA.renderInserts();QA.refreshAllDiagnostics()}
+function redraw(){
+ QA.renderTrackHeaders();QA.renderMixer();QA.renderInserts();
+ if(sendLesson())QA.renderInspector();
+ QA.refreshAllDiagnostics()
+}
 function write(v){
  if(custom()){restoreState(v);return}
  if(route==='mix'){
@@ -504,7 +536,7 @@ function write(v){
 }
 function stopTest(){
  clearTimeout(timer);ui.lessonPreview=false;
- if(compare){compare="";stop();if(snap!==null)write(snap);snap=null;compare='';redraw()}
+ if(compare){compare="";stop();if(snap!==null){write(snap);redraw()}snap=null}
  if($('playPrint'))$('playPrint').pause()
 }
 function listen(at){
@@ -556,7 +588,7 @@ function analyze(){
 function compatible(id){
  const single=['cut','intro','reverse','fade','margin'].includes(id);
  if(single&&tracks().some(t=>t.clips.length!==1))return false;
- const key={echo:'auxDelay',throw:'auxDelay',sweep:'pan',pan:'pan',mix:'volume',ride:'volume'}[id];
+ const key={room:'auxReverb',echo:'auxDelay',throw:'auxDelay',sweep:'pan',pan:'pan',mix:'volume',ride:'volume'}[id];
  return !key||!tracks().some(t=>t.automation?.[key]?.length)
 }
 function ready(){
@@ -593,6 +625,7 @@ function go(k){
   QA.toggleBottom(true);q('[data-btab="microedit"]').click()
  }
  }
+ if(k==='compare'&&task)dockClass09();
  if(k==='compare'){stop();heard='';if(onSmall())QA.toggleBottom(false)}
  if(k==='save')stopTest();
  if(k==='edit'){if(!again||!aims.length)beginCoach();showStation()}
@@ -600,7 +633,7 @@ function go(k){
 }
 function findControl(){
  const node=target&&q(target);
- if(!node||!node.getClientRects().length)return null;
+ if(!node||node.ownerDocument!==document||!node.getClientRects().length)return null;
  return node
 }
 function locate(force=false){
@@ -684,8 +717,12 @@ function paint(){
  const demoTarget=item.control;
  target=item.control;short=item.tag;
  if(step==='edit'&&custom()){
- item.body=EQ()?T('아래 그래프에서 주황색으로 표시한 점을 잡아요. 좌우로 움직이면 주파수가 바뀌어요.','Grab the marked dot. Moving sideways changes frequency.'):nativeTab()?T('표시된 조절부 또는 안내창의 슬라이더를 사용해요.','Use the marked control or the sliders here.'):T('주황색 슬라이더를 눈금까지 움직여요.','Move the marked slider to the tick.');
+ item.body=EQ()?T('아래 그래프에서 주황색으로 표시한 점을 잡아요. 좌우로 움직이면 주파수가 바뀌어요.','Grab the marked dot. Moving sideways changes frequency.'):nativeTab()?T('DAW에서 주황색으로 표시된 조절부를 직접 움직여요.','Use the highlighted control in the DAW.'):T('주황색 슬라이더를 눈금까지 움직여요.','Move the marked slider to the tick.');
  if(nativeTab())target='#lesson';
+ if(sendLesson()){
+   const name=route==='room'?'REVERB':'DELAY';
+   item.body=T('아래 믹서의 SEND에서 '+name+' 노브를 잡고 위아래로 움직여요.','In the mixer below, drag the '+name+' knob up or down in SEND.');
+ }
  if(route==='pan')item.body=T('왼쪽으로 끌면 왼쪽 귀에 더 크게 들려요. 두 트랙을 반대쪽으로 옮겨요.','Drag left to favor the left ear. Move the tracks apart.');
  if(route==='comp')item.body=T('아래 THR 노브로 기준을 낮춘 뒤 RATIO로 누르는 정도를 정해요.','Lower THR, then adjust RATIO to set the compression strength.');
  if(route==='duck')item.body=T('보컬이 나올 때 반주를 얼마나 줄일지 정해요.','Choose how far the backing dips under the lead.');
@@ -701,6 +738,7 @@ function paint(){
  if(step==='edit')coachKey='';
  $('bar').style.setProperty('--done',Math.max(0,100*(i+1)/phases.length)+'%');
  $('copy').innerHTML='<div class="meta mono">'+num(i+1)+' / '+num(phases.length)+'　'+item.k+'</div><h2>'+item.title+'</h2><p>'+enc(notice||item.body)+'</p>';
+ if(step==='edit'&&sendLesson()&&level!==2)$('copy').insertAdjacentHTML('beforeend','<div class="where09">'+T('믹서','Mixer')+' <i>›</i> SEND 01 <i>›</i> <b>'+(route==='room'?'REVERB':'DELAY')+'</b></div>');
  const fig=step==='edit'?'<div id="coach" role="status"></div>':step==='finish'?'': '<figure>'+shape()+'<figcaption><strong>'+enc(step==='load'?'WAV · MP3 · FLAC · M4A':(tracks()[soloTask()?1-selected:0]?.name||''))+'</strong><b>'+(step==='load'?count+' FILE'+(two()?'S':''):seconds(windowStart)+' – '+seconds(windowEnd))+'</b></figcaption></figure>';
  $('extra').innerHTML=fig+'<div id="act"></div><div class="alinks"><button id="learn">'+T('왜 이렇게 하나요?','Why?')+'</button>'+(target?'<button id="reveal">'+T('위치 찾기','Locate')+'</button>':'')+'</div><p class="tip" id="tip" hidden>'+item.tip+'</p>';
  $('learn').onclick=()=>$('tip').hidden=!$('tip').hidden;
@@ -970,6 +1008,10 @@ function closeDemo(){
  if(!panel.hidden){$('watch').focus({preventScroll:true});follow()}
 }
 function startDemo(){
+ if(classWindow){
+  if(step!=='edit'||plans().some(x=>x.type==='local'))dockClass09();
+  window.focus()
+ }
  if(showing||moving)return;
  stopTest();stop();
  if(step==='edit')showStation();
@@ -1460,10 +1502,14 @@ function soften07(){
  const j=check07;exit07();go('edit');
  if(route==='fade'){
  const input=$('numFadeOutMs');input.value=Math.round(1000*(base[0]+j.setting)/2);input.dispatchEvent(new Event('change',{bubbles:true}))
+ }else if(route==='mud'){
+ const band=first().eq[2];
+ band.gainDb=Number(((original[0].gainDb+j.setting)/2).toFixed(1));
+ window.MS_PRO_UI.renderEq8Canvas();redraw();tell()
  }else{
- const param=all('#act input[type=range]')[route==='mud'?1:0];
- const prev=route==='margin'?original[0]:route==='mud'?original[0].gainDb:0;
- param.value=(j.setting+prev)/2;param.dispatchEvent(new Event('input',{bubbles:true}))
+ const param=route==='margin'?$('rngMicroClipGain'):q('#act input[type=range]');
+ param.value=(j.setting+(route==='margin'?original[0]:0))/2;
+ param.dispatchEvent(new Event('input',{bubbles:true}))
  }
  if(custom())committed=false;
  $('accept').click()
@@ -1580,6 +1626,7 @@ function place07(el,x,y){
 }
 function handle07(handle,el,size=false){
  handle.onpointerdown=ev=>{
+ if(el===panel&&classWindow)return;
  if(ev.button!==0||ev.target.closest('button')&&handle!==ev.target&&handle.id!=='band'||handle.id==='band'&&ev.target.closest('button:not(#float07)'))return;
  const {x,y,width,height}=el.getBoundingClientRect(),sx=ev.clientX,sy=ev.clientY;
  ev.preventDefault();handle.setPointerCapture(ev.pointerId);
@@ -1613,11 +1660,15 @@ function prepareDock07(){
  }else panel.style.order=panel.style.order?'':(onSmall()?'10':'-1');
  panel.classList.toggle('onLeft08',panel.style.order==='-1');requestAnimationFrame(()=>locate(true))
  };
- $('band').ondblclick=ev=>{if(ev.target.closest('button:not(#float07)'))return;if(panel.classList.contains('free07'))$('dock07').click();else float07(20,82,Math.min(470,innerWidth-40),Math.min(600,innerHeight-96))};
+ $('band').ondblclick=ev=>{if(classWindow)return;if(ev.target.closest('button:not(#float07)'))return;if(panel.classList.contains('free07'))$('dock07').click();else float07(20,82,Math.min(470,innerWidth-40),Math.min(600,innerHeight-96))};
  window.addEventListener('resize',()=>{for(const el of [studio,panel,$('demoCard')])if(el.dataset.placed&&el.offsetWidth)place07(el,el.offsetLeft,el.offsetTop)});
  new ResizeObserver(()=>{if(studio.open&&studio.dataset.placed)place07(studio,studio.offsetLeft,studio.offsetTop)}).observe(studio)
 }
 function tools07(){
+ const split=$('separate09');
+ split.title=classWindow?T('DAW에 다시 붙이기','Dock in DAW'):T('별도 창으로 열기','Open in separate window');
+ split.setAttribute('aria-label',split.title);
+ if(classWindow)classWindow.document.documentElement.lang=en?'en':'ko';
  $('edge08').title=T('드래그로 폭 조절 · 두 번 눌러 기본 폭으로','Drag to resize · double-click to reset');$('edge08').setAttribute('aria-label',$('edge08').title);
  $('float07').title=T('여기를 끌어 이동 · 모서리로 크기 변경','Drag to move · resize at corner');
  $('float07').setAttribute('aria-label',$('float07').title);
@@ -1674,7 +1725,85 @@ function prepareWidth08(){
  }
 }
 $('proWorkspace').append(panel);prepareDock07();
+// The DAW keeps ownership of transport, history and all lesson state.
+// Move the existing interactive panel, preserving all its listeners.
+const splitWindow = $('separate09');
+function dockClass09(close=true){
+ const w=classWindow;
+ if(!w)return;
+ classWindow=null;
+ $('proWorkspace').append(panel);
+ splitWindow.title=T('별도 창으로 열기','Open in separate window');
+ splitWindow.setAttribute('aria-label',splitWindow.title);
+ if(close&&!w.closed)w.close();
+ requestAnimationFrame(()=>{window.dispatchEvent(new Event('resize'));follow()});
+}
+function separateClass09(){
+ if(classWindow){dockClass09();window.focus();return}
+ let w;
+ try { w=window.open('','_blank','popup=yes,width=458,height=780,resizable=yes,scrollbars=yes') }
+ catch { w=null }
+ if(!w||w.closed){
+   float07(16,72,Math.min(innerWidth-32,458),Math.min(innerHeight-90,740));
+   splitWindow.title=T('팝업이 차단돼 화면 안에 열었어요.','Popup blocked. Floating here instead.');
+   splitWindow.setAttribute('aria-label',splitWindow.title);
+   splitWindow.focus();
+   return
+ }
+ classWindow=w;
+ const d=w.document;
+ d.title='STUDIO CLASS  /  MASTER STUDIO DAW';d.documentElement.lang=en?'en':'ko';
+ d.body.className='lesson-popout';
+ const link=d.createElement('link'); link.rel='stylesheet';
+ link.href=document.querySelector('link[href*="studio-class.css"]').href;
+ link.onerror=()=>{if(classWindow===w)dockClass09()};
+ const base=d.createElement('base'); base.href=link.href; d.head.append(base);
+ try {
+   const css=d.createElement('style');
+   const sheet=[...document.styleSheets].find(s=>s.href===link.href);
+   css.textContent=[...sheet.cssRules].filter(r=>r.type!==CSSRule.FONT_FACE_RULE).map(r=>r.cssText).join('\n');
+   d.head.append(css);
+   fetch(new URL('../../assets/lesson.woff2', link.href)).then(r=>r.arrayBuffer()).then(data=>{
+    if(classWindow!==w||w.closed)return;
+    const face=new w.FontFace('MSlesson',data,{weight:'100 1000'});
+    d.fonts.add(face);
+    return face.load();
+   }).catch(()=>{});
+ } catch { d.head.append(link) }
+ d.body.append(panel);
+ splitWindow.title=T('DAW에 다시 붙이기','Dock in DAW');
+ splitWindow.setAttribute('aria-label',splitWindow.title);
+ w.addEventListener('pagehide',()=>{if(classWindow===w)dockClass09(false)},{once:true});
+ window.dispatchEvent(new Event('resize'));
+ requestAnimationFrame(follow);
+}
+splitWindow.onclick=separateClass09;
+window.addEventListener('pagehide',()=>dockClass09());
+function guide09(act){
+ if($('reveal'))$('reveal').remove();
+ const where=document.createElement('button');
+ where.id='reveal09';where.type='button';
+ const label=T('조작 위치 다시 찾기','Show control in DAW');
+ where.textContent=label;
+ where.onclick=()=>{
+   stopTest();showStation();
+   if(panel.classList.contains('free07')&&!classWindow)$('dock07').click();
+   window.focus();
+   requestAnimationFrame(()=>{
+     follow();
+     const rows=plans(),r=rows[Math.min(exercise,rows.length-1)];
+     const node=r&&q(r.key);
+     if(!node)return;
+     node.scrollIntoView({block:'nearest',inline:'center'});
+     (node.closest('[role="slider"]')||node).focus({preventScroll:true});
+     locate(true);
+   });
+ };
+ act.prepend(where);
+}
+
 function hide(){
+ dockClass09();
  detachControls();clearInterval(lessonTimer);document.body.removeAttribute('data-practice');
  $('checknote')?.remove();$('bounceModal').classList.remove('audited');
  dialog.close();panel.hidden=true;box.hidden=true;document.body.classList.remove('tutor');$('resume').hidden=!route;
@@ -1685,6 +1814,7 @@ function show(){
  watchLesson();QA.setMode('guide');if(innerWidth<=1080)QA.toggleBottom(false);
 }
 function menu(){
+ dockClass09();
  en=ui.lang==='en';
  all('.locale').forEach(b=>b.textContent=en?'KO':'EN');
  if(task)personalView=true;if(engineReady()){stopTest();stop()}catalogue();dialog.showModal();dialog.scrollTop=0}

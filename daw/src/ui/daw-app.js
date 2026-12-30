@@ -306,9 +306,13 @@
       valEl.replaceWith(inp);
       inp.focus();
       inp.select();
+      let finished = false;
       const finish = (commit) => {
-        if (commit && inp.value !== '') {
-          renderVal(parseFloat(inp.value));
+        // Removing a focused input can synchronously fire blur after Enter or Escape.
+        if (finished) return;
+        finished = true;
+        if (commit && Number.isFinite(inp.valueAsNumber)) {
+          renderVal(inp.valueAsNumber);
           if (opts.onChange) opts.onChange(curVal);
           if (opts.onCommit) opts.onCommit(curVal);
         }
@@ -1055,6 +1059,53 @@
     root.append(banner, body);
   }
 
+  // One strip follows the selected channel, with or without Studio Class.
+  function createSends(t) {
+    const sends = document.createElement('section');
+    sends.className = 'web-sends';
+    sends.dataset.channel = t.id;
+    const title = document.createElement('header');
+    title.textContent = 'SEND / ' + String(engine.tracks.indexOf(t) + 1).padStart(2, '0');
+    const name = document.createElement('strong');
+    name.textContent = name.title = t.name;
+    sends.append(title, name);
+    for (const [key, label] of [['auxReverb', 'REVERB'], ['auxDelay', 'DELAY']]) {
+      let last = t[key] || 0;
+      function change(v) {
+        t[key] = Number((v / 100).toFixed(4));
+        engine.syncLiveParams();
+      }
+      function commit() {
+        if (last === (t[key] || 0)) return;
+        last = t[key];
+        engine.pushHistory(label + ' ' + t.name);
+        renderInspector();
+        control.dispatchEvent(new CustomEvent('daw-send-commit', {bubbles:true, detail:{trackId:t.id, key, value:last}}));
+      }
+      const control = createKnob({
+        id:key + '_' + t.id, label, min:0, max:100, step:1, defaultValue:0,
+        value:last * 100, format:v => Number(v.toFixed(1)) + '%',
+        onChange:change, onCommit:commit
+      });
+      control.setAttribute('aria-label', t.name + ' · ' + label);
+      control.setAttribute('aria-orientation', 'vertical');
+      control.addEventListener('keydown', ev => {
+        if (ev.target !== control || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+        const amount = ev.shiftKey ? 0.1 : 1;
+        const v = (t[key] || 0) * 100;
+        const next = {ArrowUp:v+amount, ArrowDown:v-amount, ArrowLeft:v-amount, ArrowRight:v+amount, Home:0, End:100}[ev.key];
+        if (!Number.isFinite(next)) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        change(Math.min(100, Math.max(0, next)));
+        control._setValue(t[key] * 100);
+        commit();
+      });
+      sends.append(control);
+    }
+    return sends;
+  }
+
   function renderMixer() {
     if (window.MS_KX_CONSOLE && window.MS_KX_CONSOLE.isActive()) {
       window.MS_KX_CONSOLE.render();
@@ -1066,6 +1117,7 @@
     ui.vuCanvases.clear();
 
     // 1. Track Channel Strips (Modern Native Flagship Console — Mini-EQ + Insert Slots + Vertical Stereo LED Meters)
+    const sendTrack = web && (engine.tracks.find(t => t.id === engine.selectedTrackId) || engine.tracks[0]);
     for (const t of engine.tracks) {
       const strip = document.createElement('div');
       strip.className = 'ch-strip' + (t.id === engine.selectedTrackId ? ' selected' : '');
@@ -1076,6 +1128,7 @@
         renderMixer();
         renderInserts();
         updateGuideStrip();
+        if (web) revealChannel();
       });
 
       // 1) Mini-EQ Curve Screen (Click to open full EQ)
@@ -1203,6 +1256,7 @@
 
       strip.append(eqBox, slotWrap, actRow, knobRow, faderMeterRow, meta, lbl);
       rack.appendChild(strip);
+      if (t === sendTrack) rack.append(createSends(t));
     }
 
     // 1B. Active Multi-Group Sub-Bus Strips (Drums / Bass / Vocal / Inst)
@@ -2882,8 +2936,10 @@
     const rack=$('mixerRack'), channel=rack.querySelector('.ch-strip.selected')||rack.firstElementChild;
     if(!channel)return;
     const r=channel.getBoundingClientRect(),v=rack.getBoundingClientRect();
+    const next=channel.nextElementSibling;
+    const right=next?.classList.contains('web-sends')?next.getBoundingClientRect().right:r.right;
     if(r.left<v.left)rack.scrollLeft+=r.left-v.left;
-    else if(r.right>v.right)rack.scrollLeft+=r.right-v.right;
+    else if(right>v.right)rack.scrollLeft+=Math.min(right-v.right,r.left-v.left);
   }
   function toggleInspector(force) {
     ui.inspectorOpen = force !== undefined ? force : !ui.inspectorOpen;
@@ -2927,6 +2983,7 @@
         renderInspector();
       }
     }
+    if (web && prev === 'simple' && m !== prev) { renderMixer(); renderInspector(); }
     if (m === 'simple') renderSimpleDials();
     updateGuideStrip();
   }
