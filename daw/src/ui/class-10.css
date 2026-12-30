@@ -282,3 +282,32 @@ dialog:focus{outline:none}
 .practice+.pair{flex-wrap:wrap;gap:12px}.practice+.pair p{flex:1 1 300px}
 @media(max-width:690px){.practice+.pair{display:flex}.practice+.pair p{flex-basis:100%;margin:0}.practice+.pair .upload{font-size:12px}}
 @media(max-width:380px){.controls{grid-template-columns:55% 45%}.dialBox .line{gap:9px}.protect .line{gap:4px}.protect .line b{font-size:10px}}
+
+.chooser .intro .big{font-size:clamp(80px,7.8vw,136px);margin:15px 0 16px}
+.chooser .intro h2{letter-spacing:-.052em}
+.chooser .paths{margin-top:15px;display:grid;width:100%;border-top:2px solid var(--ink)}
+.chooser .paths button{width:100%;text-align:left;border-bottom:1px solid #a8a79f;display:grid;grid-template-columns:38px 1fr 29px;align-items:center;padding:11px 0;font-size:20px;line-height:1.36}
+.chooser .paths button b{font-size:27px;color:#ed4e0b;font-weight:550}
+.chooser .paths span span{display:block;color:#575750;font-size:14px;font-weight:520;margin-top:3px}
+.chooser .intro .actions{padding-top:18px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.chooser .intro .actions button{padding:0 14px;gap:3px;min-height:48px;font-size:15px}
+.chooser .intro .actions button.hot{background:#191916;color:#fff}
+.chooser .intro .shortcuts{display:grid;width:100%;grid-template-columns:repeat(2,1fr);gap:0 16px;margin-top:8px}
+.chooser .intro .shortcuts button{font-size:14px;padding:8px 0;text-align:left;min-height:40px;border-color:#b8b7ae}
+.chooser .intro .shortcuts button em{color:#b53a00}
+.chooser .levels button{min-height:52px}
+.chooser .levels button p{font-size:13px}
+.chooser .nav button[disabled]{opacity:.6}
+@media(max-width:760px){
+ .chooser .start .cover{height:clamp(168px,24svh,245px);min-height:0}
+ .chooser .intro .big{top:clamp(168px,24svh,245px);margin:0;font-size:clamp(52px,15vw,82px)}
+ .chooser .intro h2{font-size:23px;margin:18px 0 5px}
+ .chooser .intro p{font-size:14px}
+ .chooser .paths{margin-top:14px}
+ .chooser .paths button{grid-template-columns:30px 1fr 28px;font-size:17px;padding:11px 0}
+ .chooser .paths span span{font-size:13px}
+ .chooser .intro .actions{padding-top:14px}
+ .chooser .intro .actions button{font-size:14px;white-space:normal;line-height:1.16;padding:0 10px}
+ .chooser .intro .shortcuts button{font-size:13px;min-height:38px}
+ .chooser .levels button p{font-size:12px}
+}

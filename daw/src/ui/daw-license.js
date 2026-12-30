@@ -331,7 +331,7 @@
         topBtn.classList.add('is-pro');
         topBtn.title = `${planLabelKo(st.plan)} 활성 · 오프라인 유예 ${st.offlineGraceRemainingDays || 7}일`;
       } else {
-        topBtn.textContent = 'License';
+        topBtn.textContent = document.documentElement.classList.contains('daw-web') ? '라이선스' : 'License';
         topBtn.classList.remove('is-pro');
         topBtn.title = 'MASTER STUDIO 라이선스 활성화 및 Pro 업그레이드';
       }

@@ -19,7 +19,7 @@
     }
   </script>
   <link rel="stylesheet" href="src/ui/web-finish.css?v=23w2">
-  <link rel="stylesheet" href="src/ui/web-02.css?v=02-2">
+  <link rel="stylesheet" href="src/ui/web-02.css?v=02-3">
 <script defer src="../intro/studio/edition/rooms.js?v=15"></script>
   <link rel="stylesheet" href="src/ui/daw-pcm.css?v=wave09">
 </head>
@@ -107,7 +107,7 @@
         </button>
         <button type="button" class="btn" id="btnReport" title="AI 적용 전/후 실측 리포트 (Cmd/Ctrl+R)" data-i18n="btn_report">리포트</button>
         <button type="button" class="btn primary" id="btnGoMastering" data-i18n="send_master" aria-haspopup="menu" aria-expanded="false" title="현재 믹스를 마스터링 콘솔(MS-9000 / 퀵 마스터)로 바로 전송">마스터링 ↗</button>
-        <button type="button" class="btn lic-btn" id="btnLicenseGate" title="MASTER STUDIO 라이선스 활성화 및 Pro 업그레이드">License</button>
+        <button type="button" class="btn lic-btn" id="btnLicenseGate" title="MASTER STUDIO 라이선스 활성화 및 Pro 업그레이드">라이선스</button>
         <button type="button" class="btn icon" id="btnStudioPrefs" title="스튜디오 테마 · 배율 · 언어 · 스냅샷">
           <svg class="ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.3"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/></svg>
         </button>
@@ -382,12 +382,12 @@
                 <div class="empty-drop-overlay" id="emptyDropOverlay">
                   <div class="empty-drop-card">
                     <svg class="ico" viewBox="0 0 24 24" style="width:28px;height:28px;color:var(--accent-hi);"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-                    <strong>음원 파일을 이곳에 끌어다 놓으세요</strong>
-                    <p>WAV · MP3 · FLAC · M4A 멀티트랙 스템 지원 · 모든 오디오는 이 기기 안에서만 처리됩니다</p>
+                    <strong><span class="wide-copy">음원 파일을 이곳에 끌어다 놓으세요</span><span class="phone-copy">음원이나 가상악기로 시작해요</span></strong>
+                    <p><span class="wide-copy">WAV · MP3 · FLAC · M4A 멀티트랙 스템 지원 · 모든 오디오는 이 기기 안에서만 처리됩니다</span><span class="phone-copy">WAV · MP3 · FLAC · M4A</span></p>
                     <div class="empty-drop-actions">
-                      <button type="button" class="btn primary" id="btnEmptyLoadAudio">+ 음원 파일 불러오기</button>
-                      <button type="button" class="btn" id="btnEmptyOpenSynth">가상악기(MIDI)로 시작</button>
-                      <a href="../?from=daw#master" class="btn">프로 마스터링 이동 ↗</a>
+                      <button type="button" class="btn primary" id="btnEmptyLoadAudio"><span class="wide-copy">+ 음원 파일 불러오기</span><span class="phone-copy">+ 음원 열기</span></button>
+                      <button type="button" class="btn" id="btnEmptyOpenSynth"><span class="wide-copy">가상악기(MIDI)로 시작</span><span class="phone-copy">가상악기</span></button>
+                      <a href="../?from=daw#master" class="btn"><span class="wide-copy">프로 마스터링 이동 ↗</span><span class="phone-copy">마스터링 ↗</span></a>
                     </div>
                   </div>
                 </div>
@@ -1226,7 +1226,7 @@
   <script src="knowledge/knowledge-bundle.js?v=23"></script>
   <script src="src/ai/inference-engine.js?v=24w1"></script>
   <script src="src/ai/ai-engine-v2.js?v=24w1"></script>
-  <script src="src/ui/workspace-language.js?v=metal03"></script>
+  <script src="src/ui/workspace-language.js?v=detail01"></script>
   <script src="src/ui/web-stage.js?v=23w2"></script>
   <script src="src/ui/daw-app.js?v=class11"></script>
   <script src="src/ui/daw-pro-modules.js?v=class18"></script>
@@ -1246,7 +1246,7 @@
       document.body.append(consoleModule);
     }
   </script>
-  <script src="src/ui/daw-license.js?v=23w2"></script>
+  <script src="src/ui/daw-license.js?v=23w3"></script>
   <script src="src/ui/daw-shortcuts.js?v=labels01"></script>
   <script type="module" data-product="web" src="src/ui/metal-03.mjs?v=18"></script>
   <script data-product="web">
@@ -1275,7 +1275,7 @@
           link.onerror=()=>{link.remove();reject(Error('Styles unavailable'))};
           document.head.append(link);
         });
-        await import('./src/ui/studio-class.js?v=18');
+        await import('./src/ui/studio-class.js?v=18-2');
         loaded=true;
       }catch(err){
         api.showToast(api.ui.lang==='en'?'Could not load lessons. Reload and try again.':'레슨을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');

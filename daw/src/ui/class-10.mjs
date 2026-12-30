@@ -10,7 +10,7 @@ export async function openClass({lang,gear=null,hasTrack=()=>false,begin,onDaw,s
  const host=document.createElement('div');
  host.id='class10';host.translate=false;
  const root=host.attachShadow({mode:'open'});
- root.innerHTML=`<link rel="stylesheet" href="${new URL('./class-10.css?v=10',import.meta.url)}">
+ root.innerHTML=`<link rel="stylesheet" href="${new URL('./class-10.css?v=10-2',import.meta.url)}">
  <dialog aria-label="STUDIO CLASS"><div id="root"></div><input hidden type="file" id="file" accept="audio/*,.flac,.wav,.mp3,.m4a"></dialog>`;
  const $=id=>root.getElementById(id),all=q=>[...root.querySelectorAll(q)];
  const dialog=root.querySelector('dialog'),css=root.querySelector('link');
@@ -57,19 +57,28 @@ const mast=(n,title,desc)=>`<section class="mast"><div>${dot(n)}<h1>${title}<em>
 const heading=()=>`<header class="top">
 <button class="brand" data-do="0"><img class="logo" src="${art.logo}" alt="Master Studio"><b>STUDIO CLASS</b></button>
 <nav class="nav">${labels().map((a,i)=>`<button data-do="${i}" class="${i===step?'on':''}" ${i===step?'aria-current="step"':''}><small>0${i+1}</small>${a}</button>`).join('')}</nav>
-<div class="tools"><small>VOL. 10</small><button data-do="lang">${en?'KO':'EN'}</button><button class="quit" data-do="close" aria-label="${ko('닫기','Close')}">×</button></div></header>`
+<div class="tools"><small>${daw&&!gear&&step===0?'01 – 18':'VOL. 10'}</small><button data-do="lang">${en?'KO':'EN'}</button><button class="quit" data-do="close" aria-label="${ko('닫기','Close')}">×</button></div></header>`
 function home(){
  const arr=en?[['Beginner','See the controls in action'],['Practice','Shape a passage and compare'],['Expert','Test your ears without labels']]:[['입문','노브 위치부터 따라 하기'],['실전','내 곡을 직접 보정하기'],['전문가','소리만 듣고 차이 찾기']]
- return `<div class="start"><section class="intro">${dot('MASTER STUDIO DAW　 /　 LESSON 10')}
+ const choose=daw&&!gear
+ const path=(action,n,label,detail)=>`<button data-do="${action}"><small>${n}</small><span>${label}<span>${detail}</span></span><b aria-hidden="true">↗</b></button>`
+ const paths=choose?`<div class="paths">
+  ${path('personal','01',ko('파일 하나로 맞춤 분석','Analyze one track'),ko('추천 구간 듣기 · 시범 보기','Listen and try the demo'))}
+  ${path('mix14','02',ko('보컬과 반주로 한 곡 완성','Mix vocals and backing'),ko('EQ · 압축 · 공간 · 밸런스 · WAV','EQ · Dynamics · Space · Balance · WAV'))}
+ </div>`:''
+ const restore=choose?ko('음원 복원 실습','Learn restoration'):ko('내 음원으로 시작','Open my audio')
+ return `<div class="start"><section class="intro">${dot(choose?'MASTER STUDIO DAW　 /　 01 – 18':'MASTER STUDIO DAW　 /　 LESSON 10')}
  <h1 class="big">Studio<br>Class<em>.</em></h1>
- <h2>${ko('내 곡이 첫 번째 교재가 됩니다.','Your track. Your first lesson.')}</h2>
- <p>${[ko('거슬리는 소리를 찾고, 장비에서 어디를 어떻게 조절하는지 직접 배워요.','Find a distracting sound and learn exactly which control to move.'),ko('필요한 만큼만 보정하고 같은 구간에서 원음과 비교해요.','Repair a passage and compare it with the original.'),ko('화면의 단서를 가리고 금속성 떨림이 줄어든 쪽을 찾아요.','Identify the clip with less metallic flutter by ear.')][level]}</p>
- <div class="actions">${next(hasAudio()?ko('현재 음원으로 시작','Use current audio'):ko('내 음원으로 시작','Open my audio'),'upload','hot','↗')}${gear?next(ko('장비로 돌아가기','Back to repair'),'close','ghost'):next(ko('예시로 둘러보기','Explore preview'),'tour','ghost')}</div>
- <div class="shortcuts">${daw&&!gear?`<button data-do="mix14"><em>14–18</em>　${ko("한 곡 완성","Mix Lab")} ↗</button><button data-do="ear"><em>13</em>　${ko("청취 실습","By Ear")} ↗</button><button data-do="coach"><em>12</em>　${ko("믹스 코치","Mix Coach")} ↗</button><button data-do="vocal"><em>11</em>　${ko('보컬 믹스 실습','Vocal Mix')} ↗</button>`:''}<button id="manual06" data-do="manual">${ko('DAW 실습 18개','18 DAW lessons')} ↗</button>
- <button data-do="personal">${ko('내 곡 맞춤 분석','Track analysis')} ↗</button>
+ <h2>${choose?ko('어떤 음원으로 시작할까요?','What are you working with?'):ko('내 곡이 첫 번째 교재가 됩니다.','Your track. Your first lesson.')}</h2>
+ <p>${choose?ko('내 파일을 넣고, 표시된 장비를 직접 조절하며 배워요.','Bring your tracks and learn on the highlighted controls.'):[ko('거슬리는 소리를 찾고, 장비에서 어디를 어떻게 조절하는지 직접 배워요.','Find a distracting sound and learn exactly which control to move.'),ko('필요한 만큼만 보정하고 같은 구간에서 원음과 비교해요.','Repair a passage and compare it with the original.'),ko('화면의 단서를 가리고 금속성 떨림이 줄어든 쪽을 찾아요.','Identify the clip with less metallic flutter by ear.')][level]}</p>
+ ${paths}
+ <div class="actions">${next(hasAudio()?ko('현재 음원으로 시작','Use current audio'):restore,'upload','hot','↗')}${gear?next(ko('장비로 돌아가기','Back to repair'),'close','ghost'):next(ko('예시로 둘러보기','Explore preview'),'tour','ghost')}</div>
+ <div class="shortcuts">${choose?`<button data-do="ear"><em>13</em>　${ko("청취 실습","By Ear")} ↗</button><button data-do="coach"><em>12</em>　${ko("믹스 코치","Mix Coach")} ↗</button><button data-do="vocal"><em>11</em>　${ko('보컬 믹스 실습','Vocal Mix')} ↗</button>`:''}<button id="manual06" data-do="manual">${ko('DAW 실습 18개','18 DAW lessons')} ↗</button>
+ ${choose?'':`<button data-do="personal">${ko('내 곡 맞춤 분석','Track analysis')} ↗</button>`}
  ${saved().length?`<button data-do="more">${ko('다음','Next')} · ${lessonName(suggestion())} →</button>`:''}</div></section>
- <div class="cover"><img src="${art.face}" alt=""><div class="over"><small class="tag">VOL. 10</small><small>LISTENING SERIES　/　01</small></div>
- <div class="coverFoot"><b>Fine<br>Listening<em>.</em></b><small>METALLIC REPAIR<br>ENGINEERING CLASS</small></div></div></div>
+ <div class="cover"><img src="${art.face}" alt="">${choose?`<div class="over"><small class="tag">01 – 18</small><small>MASTER STUDIO DAW</small></div>
+ <div class="coverFoot"><b>Listen.<br>Mix<em>.</em></b><small>STUDIO CLASS<br>01 — 18</small></div>`:`<div class="over"><small class="tag">VOL. 10</small><small>LISTENING SERIES　/　01</small></div>
+ <div class="coverFoot"><b>Fine<br>Listening<em>.</em></b><small>METALLIC REPAIR<br>ENGINEERING CLASS</small></div>`}</div></div>
  <section class="levels">${arr.map(([title,sub],i)=>`<button class="${i===level?'on':''}" aria-pressed="${i===level}" data-do="lv${i}"><small>0${i+1}</small><b>${title}</b><p>${sub}</p></button>`).join('')}</section>`
 }
 function wave(whole){
@@ -181,6 +190,7 @@ function canCompare(){return moved&&amount>0&&!timer}
 function render(scroll=true){
  if(closed)return
  dialog.lang=en?'en':'ko'
+ dialog.classList.toggle('chooser',daw&&!gear&&step===0&&!busy)
  const body=busy||step===1&&!reg()?empty():[home,find,practice,listen,historyView][step]()
  $('root').innerHTML=`<div class="shell">${heading()}<main>${body}</main>
  <div class="note" role="status" id="note"></div><div class="bottom"><small>MASTER STUDIO　/　BY ZUSTO</small><span>${tour?ko('무음 예시 · 내 음원을 넣으면 청취 훈련과 기록이 열려요.','Silent tour · Open your audio for training and history.'):ko('음원은 기기에서만 처리해요.','Audio stays on this device.')}</span></div></div>`

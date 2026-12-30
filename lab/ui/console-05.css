@@ -27,9 +27,11 @@ html:root{
  .rl-spec-badge b,.rl-spec-badge small{color:#1c1d1a;text-shadow:none}
  .rl-spec-badge:before{content:"";display:block;margin:0 0 6px auto;width:90px;height:13px;background:repeating-linear-gradient(90deg,#171815 0 3px,transparent 3px 7px);border-right:15px solid #ff5c19}
  .rl-steps{margin:0;padding:0;border:0;border-block:1px solid #1112;border-radius:0;background:#13141113;box-shadow:none;gap:0}
- .rl-step,.rl-step.is-active,.rl-step.is-done{padding:11px 17px;border-radius:0;border:0;border-right:1px solid #15161140;box-shadow:none;color:#242522;background:none;font-size:13px;font-weight:750;text-shadow:none}
+ .rl-steps button.rl-step{justify-content:center;gap:10px;padding:9px clamp(9px,1.35vw,18px);min-height:58px;text-align:left;line-height:1.2;border-radius:0;border:0;border-right:1px solid #15161140;box-shadow:none;color:#242522;background:none;font-size:15px;font-weight:820;text-shadow:none}
+ .rl-step small{display:block;color:#413e38;font-size:12px;font-weight:580;margin-top:4px;line-height:1.15}
+ .rl-step.is-active small{color:#2c1b0f}
  .rl-step i,.rl-step.is-active i,.rl-step.is-done i{background:#171815;color:#f4f4ef;box-shadow:none;border:0;border-radius:2px}
- .rl-step.is-active{background:#ff6322;color:#171714}
+ .rl-steps button.rl-step.is-active{background:#ff6322;color:#171714}
  .rl-step-arrow{display:none}
  #btnQuickGuide{margin:4px 12px}
  .lab-status-bar{background:#10110f;border-radius:0;border:0;padding:10px 16px;box-shadow:inset 0 2px 4px #000a}
@@ -55,11 +57,15 @@ html:root{
  .rl-scope-glass{border-radius:2px;border:1px solid #070807}
  .rl-rec-box,.rl-safe-banner,.lab-canvas-wrap,.rl-drawer-body{background:#151714}
  button:focus-visible{outline:2px solid #ff8143;outline-offset:2px}
- @media(max-width:970px){.rl-spec-badge{display:none}.rl-top-row{padding:12px}.rl-step{font-size:12px;padding:9px}.rl-chassis{padding:7px}}
+ @media(max-width:970px){.rl-spec-badge{display:none}.rl-top-row{padding:12px}.rl-steps button.rl-step{font-size:14px;padding:9px;gap:6px}.rl-chassis{padding:7px}}
+ @media(max-width:760px){
+  .rl-steps button.rl-step{flex-direction:column;min-height:86px;padding:8px 1px;gap:5px;text-align:center}
+  .rl-steps button.rl-step i{margin:0 auto;width:19px;height:19px;line-height:19px;font-size:12px}
+  .rl-step small{font-size:11px}
+ }
  @media(max-width:700px){
   .lab-brand{gap:10px}.lab-brand:before{width:65px;height:25px}.rl-plate{padding-left:9px}
   .lab-brand .rl-plate h2{font-size:26px}.rl-plate-k{font-size:8px;letter-spacing:0}
-  .rl-step,.rl-step.is-active,.rl-step.is-done{font-size:11.5px;padding:7px 3px}
   .lab-app{width:98%}.rl-step{white-space:normal}.lab-card .lab-ch h2{font-size:13px}
  }
  .lab-canvas-lbl .lg-rest{color:#ff955f}.lab-canvas-lbl .lg-orig{color:#7bd7c4}

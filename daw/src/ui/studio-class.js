@@ -1,4 +1,4 @@
-import {openClass} from './class-10.mjs?v=18';
+import {openClass} from './class-10.mjs?v=18-2';
 import {journal} from './class-log.mjs?v=18';
 (()=>{
 'use strict';

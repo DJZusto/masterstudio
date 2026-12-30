@@ -105,3 +105,55 @@ html.daw-web body #dawRoot{
  .web-sends .ms-knob-shell{height:48px;width:48px}
 }
 @media(max-height:640px){.web-sends{min-height:170px}.web-sends .ms-knob-shell{width:42px;height:42px}.web-sends .ms-knob-dial{--ksize:32px}}
+
+.empty-drop-card .phone-copy{display:none}
+@media(max-width:760px){
+ html.daw-web .empty-drop-card .wide-copy{display:none}
+ html.daw-web .empty-drop-card .phone-copy{display:inline}
+ html.daw-web #dawRoot .empty-drop-card{padding:10px 2px;gap:3px}
+ html.daw-web #dawRoot .empty-drop-card strong{font-size:13px}
+ html.daw-web #dawRoot .empty-drop-actions{gap:4px;margin-top:4px}
+ html.daw-web #dawRoot .empty-drop-actions .btn{font-size:11px;padding:0 6px;min-height:31px;display:flex;align-items:center;justify-content:center}
+ html.daw-web #dawRoot .tb-grp.right{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ html.daw-web #dawRoot .tb-grp.right .btn{min-height:29px;font-size:11px}
+ html.daw-web #dawRoot .mode-seg button{min-height:31px;font-size:11px;min-width:35px}
+ html.daw-web #dawRoot #btnStudioClass{font-size:12px;min-height:31px;letter-spacing:-.03em;color:#ffab7a}
+}
+@media(max-width:900px){
+ html.daw-web #dawRoot :is(.timeline-toolbar,.pane-hdr){height:40px;min-height:40px}
+ html.daw-web #dawRoot .pane-hdr .mini-btn{min-height:29px;font-size:10px}
+ html.daw-web #dawRoot .timeline-toolbar :is(button,select){flex-shrink:0;min-height:30px;font-size:11px}
+ html.daw-web #dawRoot #tlToolSeg button{min-width:28px;min-height:32px}
+ html.daw-web #tlToolSeg svg{width:17px;height:17px}
+ html.daw-web #dawRoot :is(#btnZeroCross,#btnSplitClip,#btnDupClip){min-width:33px}
+ html.daw-web #dawRoot :is(#btnTrkHPlus,#btnTrkHMinus){min-width:24px;min-height:24px}
+ html.daw-web #dawRoot #selSnapGrid{width:45px;max-width:45px}
+ html.daw-web #dawRoot .transport-dock .icon{min-height:32px;min-width:32px}
+
+ /* Keep the blank-project actions clear of the mixer, including after the masthead folds. */
+ html.daw-web #dawRoot{overflow-y:auto}
+ html.daw-web #dawRoot .ms-workspace{min-height:390px}
+ html.daw-web #dawRoot .dock-upper{min-height:195px}
+ html.daw-web #dawRoot .dock-upper:has(#emptyDropOverlay:not(.hidden)){min-height:246px}
+ html.daw-web #dawRoot .dock-main-col{overflow-y:auto}
+ html.daw-web #dawRoot:has(#emptyDropOverlay:not(.hidden)) #paneBottom{
+  min-height:185px;max-height:clamp(185px,calc(100dvh - var(--edition-height,0px) - 450px),55dvh)
+}
+ html.daw-web #dawRoot .ms-topbar{flex-shrink:0}
+ html.daw-web #dawRoot .ms-topbar .tb-grp:first-child{max-width:100%}
+ html.daw-web #dawRoot .bpm-box{white-space:nowrap}
+}
+@media(max-width:374px){
+ html.daw-web #dawRoot .mode-seg button{min-width:30px;padding-inline:3px;font-size:10px}
+ html.daw-web #dawRoot #btnStudioNav{padding-inline:3px;font-size:9.5px;letter-spacing:-.035em;gap:2px}
+ html.daw-web #dawRoot #btnStudioNav em{font-size:10px}
+ html.daw-web #dawRoot #btnLoadAudio{padding-inline:5px}
+ html.daw-web #dawRoot .oled-clock{gap:3px;padding:0 3px;margin-left:0}
+ html.daw-web #dawRoot .oled-clock :is(.oled-sec,.oled-bar,.bpm-box){font-size:10px}
+ html.daw-web #dawRoot .empty-drop-actions .btn{font-size:10.5px;padding-inline:4px}
+ html.daw-web #dawRoot .empty-drop-card{padding:5px 1px}
+ html.daw-web #dawRoot .empty-drop-card strong{font-size:11px}
+ html.daw-web #dawRoot .empty-drop-card p{font-size:9.5px}
+ html.daw-web #dawRoot .empty-drop-actions{gap:3px}
+ html.daw-web #dawRoot #emptyDropOverlay{padding-inline:2px}
+}

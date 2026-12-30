@@ -2,6 +2,11 @@
 (() => {
   'use strict';
   const copy = {
+  "라이선스": "License",
+  "음원이나 가상악기로 시작해요": "Start with audio or MIDI",
+  "+ 음원 열기": "+ Audio",
+  "가상악기": "Instrument",
+  "마스터링 ↗": "Master ↗",
   "바운스": "Bounce",
   "소개 (홈)": "Overview",
   "퀵 마스터": "Quick Master",

@@ -16882,7 +16882,7 @@ html:root body[data-pg=master] #appView #pgMaster .shell>.side {
     <div class="rack free">
      <div class="mod" id="m7"><div class="mh"><h3 id="h-geq">10밴드 EQ</h3><span class="led" aria-hidden="true"></span><a class="q" href="#help-geq" aria-label="10밴드 EQ 도움말" title="10밴드 EQ 도움말">?</a><button class="tb gz" id="geqZero" type="button">모두 0으로</button><label class="sw"><input type="checkbox" id="by6" checked>켜짐</label></div>
       <div class="body geqb"><div class="gqauto" id="gqauto" role="group" aria-label="EQ 자동 밸런스"><span>AUTO BALANCE</span><button type="button" class="tb" data-a="0,9" data-n="EQ 자동 밸런스" title="곡을 재서 기준 톤과의 차이만큼 10밴드 전체를 채웁니다">전체</button><button type="button" class="tb" data-a="0,3" data-n="저음역 자동 밸런스" title="31~250Hz만 맞춥니다">저음역</button><button type="button" class="tb" data-a="4,6" data-n="중음역 자동 밸런스" title="500Hz~2kHz만 맞춥니다">중음역</button><button type="button" class="tb" data-a="7,9" data-n="고음역 자동 밸런스" title="4k~16kHz만 맞춥니다">고음역</button></div><div class="prhd" aria-hidden="true"><span>PRESET RECALL</span><span>번호를 누르면 바로 적용</span></div><div class="gqr prc" id="gqr" role="group" aria-label="증상별 처방"><div class="prtop"><div class="prlcd"><div class="prglass"><svg id="prL" viewBox="0 0 270 92" preserveAspectRatio="none" role="img" aria-label="지금 10밴드 EQ 곡선"></svg></div></div><div class="pramt"><span class="prknob" id="prKnob" aria-hidden="true"></span><label for="gqAmt">AMOUNT</label><input type="range" id="gqAmt" min="0" max="150" step="5" value="100" aria-label="처방 세기" aria-valuetext="100%"></div></div><div class="prkeys" id="prKeys"></div><div class="prfoot"><span>빨간 LED = 적용 중 · 다시 누르면 더 세게</span><button type="button" class="prundo" id="gqUndo" disabled title="마지막으로 누른 처방 한 번 되돌리기"><i aria-hidden="true"></i>UNDO</button></div></div><div class="geq" id="geq" role="group" aria-label="10밴드 EQ"></div>
-       <p class="gqh" id="gqh" aria-live="polite">페이더에 마우스를 올리면 그 대역이 어떤 소리인지 알려 드려요. 무엇부터 만질지 모르겠으면 위의 처방을 눌러 보세요.</p><div class="plate wideplate" aria-hidden="true"><b>GRAPHIC EQUALIZER</b><span>10 BAND  ·  ±12 dB  ·  SHELF 31 / 16k</span></div></div>
+       <p class="gqh" id="gqh" aria-live="polite">페이더를 터치하거나 마우스를 올리면 해당 대역의 설명이 보여요. 처음이라면 위의 처방을 하나씩 눌러 보세요.</p><div class="plate wideplate" aria-hidden="true"><b>GRAPHIC EQUALIZER</b><span>10 BAND  ·  ±12 dB  ·  SHELF 31 / 16k</span></div></div>
       <div class="ro"><span>자동 톤 보정 위에 그대로 더해져요. 31Hz와 16kHz는 셸프</span><b class="num" id="r8">–</b></div></div>
      <div class="mod" id="m8"><div class="mh"><h3>마스터 컴프레서</h3><span class="led" aria-hidden="true"></span><a class="q" href="#help-cmp" aria-label="마스터 컴프레서 도움말" title="마스터 컴프레서 도움말">?</a><label class="sw"><input type="checkbox" id="by7" checked>켜짐</label></div>
       <div class="body cmpb">
@@ -16937,7 +16937,7 @@ html:root body[data-pg=master] #appView #pgMaster .shell>.side {
      <span class="pro-ailog" id="proAiLog" hidden></span>
      <div class="ai-reason" id="proAiReason" hidden><b>AI 사운드 엔지니어</b><p id="proAiReasonTxt"></p></div>
      <div class="aidir04-comp pro" id="proAiComp" hidden aria-live="polite"></div>
-     <p class="ai-beta-note"><i>BETA</i>AI 기능은 API 토큰이 소모되므로 정식 배포 전에는 사용이 일부 제한될 수 있어요. (제한 시 로컬 DSP 엔진으로 자동 전환)</p>
+     <p class="ai-beta-note"><i>BETA</i>온라인 AI 사용이 제한되면 이 기기에서 자동으로 처리해요.</p>
     </div>
     <div class="rack">
      <div class="mod" id="m0"><div class="mh"><span class="idx num">1</span><h3>톤 EQ</h3><span class="led" aria-hidden="true"></span><a class="q" href="#help-eq" aria-label="톤 EQ 도움말" title="톤 EQ이 소리를 어떻게 바꾸는지 보기">?</a><label class="sw"><input type="checkbox" id="by0" checked>켜짐</label></div>
@@ -18122,7 +18122,7 @@ window.addEventListener('load',route)
      <button type="button" data-dir="더 넓고 화사한 공기감">넓고 화사하게</button>
      <button type="button" data-dir="밝은데 쏘지 않게">밝은데 안 쏘게</button>
     </div>
-    <p class="ai-beta-note qm"><i>BETA</i>AI 기능은 API 토큰이 소모되므로 정식 배포 전에는 사용이 일부 제한될 수 있어요. (제한 시 로컬 DSP 엔진으로 자동 전환)</p>
+    <p class="ai-beta-note qm"><i>BETA</i>온라인 AI 사용이 제한되면 이 기기에서 자동으로 처리해요.</p>
     <div class="qm-sliders">
      <div class="qm-sl"><label for="qmLo"><span>저음</span><output id="qmLoV">0.0 dB</output></label><input type="range" id="qmLo" min="-4" max="4" step="0.5" value="0"><small class="q04-sl-sub" translate="no">킥·베이스 무게감</small></div>
      <div class="qm-sl"><label for="qmMid"><span>보컬</span><output id="qmMidV">0.0 dB</output></label><input type="range" id="qmMid" min="-4" max="4" step="0.5" value="0"><small class="q04-sl-sub" translate="no">가사·목소리 앞뒤 거리</small></div>
@@ -18756,7 +18756,7 @@ window.addEventListener('load',route)
  <input type="file" id="anFile" class="hid" accept="audio/*,video/*,.wav,.mp3,.flac,.m4a,.aac,.ogg,.mp4,.mov,.webm">
  <div class="devbody">
   <p class="qhint"><span class="hint" id="anHint">마스터링 화면에 연 곡을 분석하거나, 파일이 있으면 화면 어디든 끌어다 놓으세요</span></p>
-  <p class="ai-beta-note"><i>BETA</i>AI 곡 분석은 API 토큰이 소모되므로 정식 배포 전에는 사용이 일부 제한될 수 있어요. (제한 시 로컬 DSP 분석으로 자동 전환)</p>
+  <p class="ai-beta-note"><i>BETA</i>온라인 AI 사용이 제한되면 이 기기에서 곡을 분석해요.</p>
   <div class="anempty" id="anEmpty"><p>곡을 열거나 여기에 끌어다 놓으면 템포, 조성, 곡 구성, 음량을 한눈에 보여 줘요.</p><label for="anFile" class="tb pri" tabindex="0">분석할 파일 열기</label></div>
   <div id="anOut" hidden>
    <div class="qrow">
@@ -18813,7 +18813,7 @@ window.addEventListener('load',route)
 
  <section class="pn tool" id="tCut">
   <div class="ph"><h2>자르기 · 루프</h2><a class="q" href="#help-tools" aria-label="오디오 도구 도움말">?</a><span class="hint" id="cutHint">파형을 드래그해 구간을 고르세요</span>
-   <div class="r"><button class="tb" id="cutUse" title="마스터링 화면에 연 곡을 가져옵니다">지금 곡 가져오기</button><label for="cutFile" class="tb" tabindex="0">파일 열기</label></div></div>
+   <div class="r"><button class="tb" id="cutUse" title="마스터링 화면에 연 곡을 가져옵니다">마스터링에서 가져오기</button><label for="cutFile" class="tb" tabindex="0">파일 열기</label></div></div>
   <input type="file" id="cutFile" class="hid" accept="audio/*,video/*,.wav,.mp3,.flac,.m4a,.aac,.ogg,.mp4,.mov,.webm">
   <div class="tbody">
    <div class="well tw"><canvas id="cutWave" aria-label="자를 구간 고르기"></canvas><p class="twe" id="cutEmpty">파일을 열거나 여기에 끌어다 놓으세요 (영상 파일은 소리만 읽어요)</p></div>
@@ -18870,7 +18870,7 @@ window.addEventListener('load',route)
 
  <section class="pn tool" id="tSpeed" hidden>
   <div class="ph"><h2>속도 · 변환 · 나누기</h2><a class="q" href="#help-tools" aria-label="오디오 도구 도움말">?</a><span class="hint">빠르기, 채널, 샘플레이트를 바꾸거나 한 파일을 여러 개로 나눠요</span>
-   <div class="r"><button class="tb" id="spUse">지금 곡 가져오기</button><label for="spFile" class="tb" tabindex="0">파일 추가</label><button class="x" id="spClear">목록 비우기</button></div></div>
+   <div class="r"><button class="tb" id="spUse">마스터링에서 가져오기</button><label for="spFile" class="tb" tabindex="0">파일 추가</label><button class="x" id="spClear">목록 비우기</button></div></div>
   <input type="file" id="spFile" class="hid" multiple accept="audio/*,video/*,.wav,.mp3,.flac,.m4a,.aac,.ogg,.mp4,.mov,.webm">
   <div class="tbody">
    <ol class="jlist" id="spList"></ol>
@@ -23864,7 +23864,7 @@ function drawBal(){
  if(ts)line(ts.b,REF?REFC:'#eef0f4',1.4,[4,4],null,REF?'레퍼런스':'목표');
  if(o)line(o,BIN,1.8,[],'o','원본');
  if(S.mA&&S.mA.bands)line(S.mA.bands,OUT,show?1.4:2.8,show?[3,3]:[],'f','마스터');
- if(show)line(pv,PVC,2.8,S.pv&&S.pv.bands?[]:[7,4],'d',S.pv&&S.pv.bands?'새 설정':'새 설정');
+ if(show)line(pv,PVC,2.8,S.pv&&S.pv.bands?[]:[7,4],'d','새 설정');
  /* 오른쪽 끝 이름표: 겹치면 아래로 밀어 서로 안 가리게 */
  tags.sort((a,b)=>a[0]-b[0]);const ys=[];tags.forEach((t,i)=>ys.push(Math.max(t[0]+3,i?ys[i-1]+12:10)));const ov=ys.length?ys[ys.length-1]-(top-4):0;if(ov>0)for(let i=ys.length-1,lim=top-4;i>=0;i--){ys[i]=Math.min(ys[i],lim);lim=ys[i]-12}
  c.font='600 10.5px "SUIT Variable",sans-serif';tags.forEach((t,i)=>{c.fillStyle=t[1];c.fillText(t[2],W-rp+6,ys[i])});
@@ -23877,7 +23877,10 @@ function drawBal(){
   if(Math.abs(d)>=0.3){const t=(d>0?'+':'')+d.toFixed(1);c.fillStyle='#e8ecf4';c.fillText(t,x-c.measureText(t).width/2,d>=0?mid+11:mid-4)}})}
  BC.forEach((f,k)=>{c.fillStyle='#6b7591';const l=f>=1000?f/1000+'k':Math.round(f)+'';c.fillText(l,xs(k)-c.measureText(l).width/2,H-2)});
  const lb=$('#balPv');if(lb){lb.hidden=!show;lb.lastChild.textContent=S.pv&&S.pv.bands?'새 설정':'새 설정 예상'}}
-function drawAll(){drawWave();drawGR();drawLH();meters();drawSpec();drawBal()}
+// Playback moves the transport. The balance plot changes with the track,
+// reference, settings and size, which all have their own redraw hooks.
+function drawTransport(){drawWave();drawGR();drawLH();drawSpec();meters()}
+function drawAll(){drawTransport();drawBal()}
 function reveal(){if(matchMedia('(prefers-reduced-motion: reduce)').matches){wipe=1;drawAll();return}
  wipe=0;const t0=performance.now(),f=t=>{const k=Math.min(1,(t-t0)/900);wipe=1-Math.pow(1-k,3);drawWave();drawGR();drawLH();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 const ro=new ResizeObserver(()=>{if(!$('#pgMaster').hidden&&!$('#appView').hidden){drawAll();drawEQ()}});ro.observe($('#tl'));ro.observe($('#cs'));ro.observe($('#ce'));ro.observe($('#cb'));
@@ -23896,16 +23899,26 @@ $('#loopc').addEventListener('click',clearLoop);
 
 /* ---------- 미터 ---------- */
 const lvl=(v,lo)=>Math.max(0,Math.min(100,(v-lo)/-lo*100));
+// Reuse a readout's text node. Replacing children on every tick forces
+// the browser to match structural selectors across the console again.
+function setReadout(el,text){
+ const node=el.firstChild;
+ if(node&&node.nodeType===3&&!node.nextSibling){if(node.data!==text)node.data=text}
+ else if(el.textContent!==text)el.textContent=text
+}
 function meters(){
  const useR=side==='R'&&REF,useB=(side==='B'||side==='D')&&S.mA,src=useR?REF.rA:useB?S.mA:S.oA,pk=useR?REF.rpk:useB?S.mopk:S.opk,col=useR?REFC:useB?OUT:IN;
- $('#mSrc').innerHTML=`<i style="background:${col}"></i>${(window.msT||String)(useR?'R 레퍼런스':useB?'B 마스터':'A 원본')}`;
+ const label=$('#mSrc'),name=(window.msT||String)(useR?'R 레퍼런스':useB?'B 마스터':'A 원본');
+ label.firstElementChild.style.backgroundColor=col;
+ if(label.lastChild.data!==name)label.lastChild.data=name;
  const t=S.mo&&useB?qcTarget(S.oA,S.mo):+rv('loud');for(const id of ['#g1','#g2'])$(id).style.bottom=lvl(t,-36)+'%';
  if(!src){for(const id of ['#tM','#tS','#tL','#tR'])$(id).style.height='0';return}
  const p=useR?pos()%REF.dur:pos(),i=Math.min(src.mom.length-1,Math.floor(p*10)),M=src.mom[Math.max(0,i)],St=src.st[Math.max(0,i)];
  const j=Math.max(0,Math.min(pk.l.length-1,Math.floor(p*20))),hold=a=>Math.max(a[j],a[Math.max(0,j-1)],a[Math.max(0,j-2)]),L=l2db(hold(pk.l)),R=l2db(hold(pk.r));
- const set=(id,v,lo,txt)=>{const e=$(id);e.style.height=lvl(v,lo)+'%';$(txt).textContent=v<=lo?'–':v.toFixed(1)};
+ const set=(id,v,lo,txt)=>{const e=$(id);e.style.height=lvl(v,lo)+'%';setReadout($(txt),v<=lo?'–':v.toFixed(1))};
  set('#tM',M,-36,'#vM');set('#tS',St,-36,'#vS');set('#tL',L,-36,'#vL');set('#tR',R,-36,'#vR');
- $('#vI').textContent=src.lufs<=-69?'–':src.lufs.toFixed(1);$('#vLRA').textContent=src.lra.toFixed(1);$('#vTP').textContent=src.tp.toFixed(1)}
+ setReadout($('#vI'),src.lufs<=-69?'–':src.lufs.toFixed(1));
+ setReadout($('#vLRA'),src.lra.toFixed(1));setReadout($('#vTP'),src.tp.toFixed(1))}
 
 /* ---------- 스펙트럼 ---------- */
 let AN=null,FB=null;
@@ -24026,7 +24039,7 @@ function startAt(t){S.delta85?.stop();
  const attachLive=()=>{if(!playing||!sA||gL||typeof LIVE==='undefined'||!LIVE.ready)return;gL=AC.createGain();gL.gain.value=side==='B'&&liveActive()&&!ca?liveGain():0;sA.connect(LIVE.inG);LIVE.outG.connect(gL);gL.connect(AN);if(typeof liveSeek==='function')liveSeek(pos(),lp);liveSync();gains()};
  if(typeof LIVE!=='undefined'&&LIVE.ready){gL=AC.createGain();gL.gain.value=side==='B'&&la&&!ca?liveGain():0;sA.connect(LIVE.inG);LIVE.outG.connect(gL);gL.connect(AN);if(typeof liveSeek==='function')liveSeek(t,lp);liveSync()}else{gL=null;if(typeof liveEnsure==='function')liveEnsure().then(attachLive)}
  gA.gain.value=side==='A'?1:side==='D'&&!gN?-1:0;if(gN)gN.gain.value=side==='D'?-1:0;for(const x of VS)x.g.gain.value=vOn(x)&&!la&&!ca?(side==='D'?mGain():bGain()):0;if(gC)gC.gain.value=ca&&(side==='B'||side==='D')?(side==='D'?mGain():bGain()):0;if(gR)gR.gain.value=side==='R'?rGain():0;if(gP)gP.gain.value=side==='B'&&!ca?pvGain():0;
- so=t;t0=AC.currentTime;playing=true;$('#spHint').textContent='지금 듣는 소리 (4.5dB/oct 기울기 보정)';loop()}
+ so=t;t0=AC.currentTime;playing=true;rackFrames.wake();$('#spHint').textContent='지금 듣는 소리 (4.5dB/oct 기울기 보정)';loop()}
 let MON_N=[];
 function route(){if(!AN)return;AN.disconnect();for(const n of MON_N)try{n.disconnect()}catch(e){}MON_N=[];
  const env=$('#monEnv')?$('#monEnv').value:'studio',mono=$('#monoL').checked||env==='phone',dest=mono?MN:AC.destination;
@@ -24088,8 +24101,17 @@ async function codecRun(mode){
 if($('#codecAud'))$('#codecAud').addEventListener('change',e=>codecRun(e.target.value));
 function stopSrc(){if(gL){try{LIVE.outG.disconnect(gL)}catch(e){}gL=null}for(const s of [sA,sR,sN,sP,sC,...VS.map(x=>x.s)])if(s)try{s.stop()}catch(e){}sA=gA=sR=gR=sN=gN=sP=gP=sC=gC=null;VS=[]}
 function stopPlay(reset){clearTimeout(_contTimer);_contTimer=0;if(playing)off=pos();stopSrc();playing=false;if(reset)off=0;playUI();drawAll();ui();readouts()}
-function loop(){cancelAnimationFrame(raf);const f=()=>{if(!playing)return;if(!lp&&pos()>=dur()-0.01){stopPlay(true);const cv=$('#alCont')?$('#alCont').value:'off';if(album()&&cv!=='off'&&cur>=0&&cur<T.length-1){const nextI=T.findIndex((t,idx)=>idx>cur&&t.st!=='err');if(nextI>=0){const ms=Math.max(0,parseFloat(cv)||0)*1000;_contTimer=setTimeout(async()=>{_contTimer=0;if(!album()||!T[nextI])return;await select(nextI);if(S.orig&&!S.blocked)startAt(0)},ms)}}return}ui();drawAll();raf=requestAnimationFrame(f)};f();playUI()}
-function ui(){$('#tm').innerHTML=`${tf(pos(),1)} <small>/ ${tf(dur())}</small>`}
+function loop(){cancelAnimationFrame(raf);const f=()=>{if(!playing)return;if(!lp&&pos()>=dur()-0.01){stopPlay(true);const cv=$('#alCont')?$('#alCont').value:'off';if(album()&&cv!=='off'&&cur>=0&&cur<T.length-1){const nextI=T.findIndex((t,idx)=>idx>cur&&t.st!=='err');if(nextI>=0){const ms=Math.max(0,parseFloat(cv)||0)*1000;_contTimer=setTimeout(async()=>{_contTimer=0;if(!album()||!T[nextI])return;await select(nextI);if(S.orig&&!S.blocked)startAt(0)},ms)}}return}
+ // Quick Master paints its own waveform. Do not redraw a hidden rack.
+ if(!$('#pgMaster').hidden&&!$('#appView').hidden)drawTransport();
+ ui();raf=requestAnimationFrame(f)
+ };f();playUI()}
+function ui(){
+ const el=$('#tm'),current=tf(pos(),1)+' ',total='/ '+tf(dur());
+ if(el.firstChild?.nodeType!==3||el.lastElementChild?.tagName!=='SMALL')el.replaceChildren(document.createTextNode(''),document.createElement('small'));
+ if(el.firstChild.data!==current)el.firstChild.data=current;
+ if(el.lastElementChild.textContent!==total)el.lastElementChild.textContent=total
+}
 function playUI(){$('#pi').innerHTML=playing?'<path d="M5 3h4v16H5zM13 3h4v16h-4z" fill="currentColor"/>':'<path d="M6 3l13 8-13 8z" fill="currentColor"/>';$('#play').setAttribute('aria-label',playing?'일시정지':'재생');
  const quick=$('#qmPlay');
  if(quick){
@@ -24894,14 +24916,14 @@ const fieldGuide=(()=>{
  const t=(ko,en)=>document.documentElement.lang==='en'?en:ko
  let selected=0,entries=[],topics
 function chapters(){return [
- [t('처음 시작하기','Getting started'),t('첫 곡을 완성하는 3분 가이드','Your first master in three minutes'),t('처음이라면 퀵 마스터부터 시작해 보세요. 파일을 열고 원본과 비교한 뒤 마음에 드는 소리를 저장해요.','Start with Quick Master. Load your mix, compare it with the original and save the version you prefer.'),[
- ['곡 열기','Open a track','퀵 마스터에서 ‘파일 선택’을 눌러 믹스를 열어요. 개별 악기 파일이 여러 개라면 DAW에서 먼저 한 곡으로 섞어 주세요.','Choose File in Quick Master. Use the DAW first if your instruments are on separate tracks.'],
- ['음량과 톤 정하기','Set the level and tone','목표 음량을 고르고 가장 큰 후렴을 들어 보세요. 보컬이 날카롭거나 저음이 뭉치면 한 번에 한 가지씩 조절해요.','Choose a target level and listen to the loudest chorus. Adjust one thing at a time.'],
+ [t('처음 시작하기','Getting started'),t('첫 곡을 완성하는 3분 가이드','Your first master in three minutes'),t('완성된 믹스는 퀵 마스터에서 열어요. 보컬과 반주가 따로 있다면 STUDIO CLASS에서 먼저 두 트랙을 섞어 보세요.','Open a finished mix in Quick Master. If you have separate vocal and backing files, try mixing them in Studio Class first.'),[
+ ['곡 열기','Open a track','퀵 마스터에서 ‘파일 선택’을 눌러 곡을 열고 가장 큰 후렴이 어디인지 먼저 들어 보세요.','In Quick Master, use Choose File and find the loudest chorus.'],
+ ['음량과 톤 정하기','Set the level and tone','목표 음량을 고르고 후렴을 반복해 들어요. 보컬이 날카롭거나 저음이 뭉치면 한 번에 한 가지씩 조절해요.','Choose a target level and listen to the loudest chorus. Adjust one thing at a time.'],
  ['원본과 비교하기','Compare with the original','같은 구간을 비슷한 체감 음량으로 번갈아 들어 보세요. 킥의 첫 타격과 보컬의 발음이 살아 있는지 확인해요.','Compare the same phrase at similar loudness. Check the kick attack and the clarity of the vocal.'],
  ['완성한 곡 저장하기','Save your master','원본을 보관하고 완성본은 새 이름으로 저장해요. 저장한 파일의 첫 음과 마지막 잔향도 확인해 주세요.','Keep the source and save the master under a new name. Check the first note and final decay.']]],
  [t('DAW 편집','DAW editing'),t('잘라낸 두 구간을 매끄럽게','Clean cuts in the DAW'),t('파형을 확대하고 편집 지점 앞뒤를 짧게 반복해서 들어요.','Zoom in and check both sides of the cut.'),[
  ['파형과 영점','Waveforms and zero crossings','파형이 중앙선을 지나는 지점 근처에서 잘라 보세요. 두 채널 모두 확인해요.','Look near a zero crossing. Inspect both channels.'],
- ['작업 복구','Recover your session','같은 브라우저에서 작업을 복구해요. 임시 복구와 별도로 원본도 보관해 주세요.','Recover in the same browser. Keep the original files separately.']]],
+ ['작업 복구','Recover your session','같은 브라우저에서 임시 작업을 복구해요. 원본은 따로 보관하고, MASTER STUDIO PRO에서 이어가려면 바운스에서 프로젝트도 저장하세요.','Recover in the same browser. Keep your originals and use Bounce to save a project for MASTER STUDIO PRO.']]],
  [t('마스터링','Mastering'),t('원본과 비교하는 법','A fair comparison'),t('음량이 비슷할 때 톤과 공간의 차이를 듣기 쉬워요.','Match levels to hear differences in tone and space.'),[
  ['톤 EQ','Tone EQ','후렴의 보컬과 저음이 서로 가리는지 듣고 작은 폭으로 조절해요.','Use small changes to reduce masking.'],
  ['리미터와 피크','Limiter and peaks','내보낸 파일을 다시 열어 최대 피크를 확인해요.','Reopen the exported file and check its peak.']]],
@@ -25742,7 +25764,8 @@ $('label[for=preImp]').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key=
 
 /* ---------- 바로 미리 듣기 ---------- */
 let pvT=0,pvSeq=0;
-function settingsChanged(){if(!HIS.mute){clearTimeout(HIS.t);HIS.t=setTimeout(histNow,250)}if(S.pv&&S.pv.bands)S.pv.bands=null;requestAnimationFrame(()=>{drawBal()});if(typeof liveSync==='function')liveSync();if($('#pvOn').checked&&!(typeof liveActive==='function'&&liveActive()))pvSoon()}
+let pendingBalance=0;
+function settingsChanged(){if(!HIS.mute){clearTimeout(HIS.t);HIS.t=setTimeout(histNow,250)}if(S.pv&&S.pv.bands)S.pv.bands=null;if(!pendingBalance)pendingBalance=requestAnimationFrame(()=>{pendingBalance=0;drawBal()});if(typeof liveSync==='function')liveSync();if($('#pvOn').checked&&!(typeof liveActive==='function'&&liveActive()))pvSoon()}
 function pvSoon(){clearTimeout(pvT);if(!S.orig||S.blocked||S.op||(typeof liveActive==='function'&&liveActive()))return;pvT=setTimeout(runPv,500)}
 function pvSeg(){const D=dur(),L=Math.min(20,D);
  if(S.pv)return {a:S.pv.a,b:S.pv.b};
@@ -26895,21 +26918,56 @@ for(const id of ['#aabT','#aabM'])$(id).addEventListener('change',()=>{if($('#aa
 $('#play').addEventListener('click',()=>{if($('#aab').checked)setTimeout(aabStart,30)});
 
 /* ================= 실시간 위상 미터 ================= */
+// One clock for visible mastering hardware. Audio keeps its independent clock.
+const rackFrames=(()=>{
+ const groups=new Map();
+ let frame=0,timer=0,settleUntil=0;
+ const visible=()=>!document.hidden&&groups.get(document.body.dataset.pg);
+ function schedule(){
+  if(!frame&&visible())frame=requestAnimationFrame(paintRack);
+ }
+ function wake(){
+  cancelAnimationFrame(frame);clearTimeout(timer);frame=timer=0;
+  if(visible()){settleUntil=performance.now()+1750;schedule()}
+ }
+ function paintRack(t){
+  frame=0;
+  const active=visible();
+  if(!active)return;
+  if(playing)settleUntil=t+2400;
+  // Keep the original attack, release and boot animation. Idle readouts
+  // still follow changes to reports, switches and programmatic settings.
+  if(t<settleUntil)schedule();
+  else timer=setTimeout(schedule,250);
+  for(const draw of active){
+   try{draw(t)}catch(err){if(window.reportError)window.reportError(err);else console.error(err)}
+  }
+ }
+ addEventListener('route',wake);
+ addEventListener('pageshow',wake);
+ document.addEventListener('visibilitychange',wake);
+ return {wake,add(page,draw){
+  if(!groups.has(page))groups.set(page,[]);
+  groups.get(page).push(draw);
+  if(page===document.body.dataset.pg)wake()
+ }};
+})();
 let PH=null;
 function phConn(){if(!AN||!AC)return;if(!PH){const sp=AC.createChannelSplitter(2),l=AC.createAnalyser(),r=AC.createAnalyser(),z=AC.createGain();l.fftSize=r.fftSize=2048;z.gain.value=0;sp.connect(l,0);sp.connect(r,1);l.connect(z);r.connect(z);z.connect(AC.destination);PH={sp,l,r,bl:new Float32Array(2048),br:new Float32Array(2048),c:1}}
  AN.connect(PH.sp)}
-function phDraw(){requestAnimationFrame(phDraw);const cv=$('#phC');if($('#pgMaster').hidden||!cv.clientWidth)return;
+function phDraw(){const cv=$('#phC');if($('#pgMaster').hidden||!cv.clientWidth)return;
  if(!PH||!playing){if(cv.dataset.idle!=='1'){const [c,W,H]=fit(cv);phGrid(c,W,H);cv.dataset.idle='1';$('#phN').textContent='재생하면 좌우 상관도를 실시간으로 보여 줘요. 지금 숫자는 곡 전체 평균이에요'}const a=side==='B'&&S.mA?S.mA:S.oA,v=a?a.corr.toFixed(2):'–';if($('#phV').textContent!==v){$('#phV').textContent=v;$('#phI').style.left=a?((a.corr+1)/2*100)+'%':'50%'}return}
  if(cv.dataset.idle==='1'){fit(cv);cv.dataset.idle='0'}
  const c=cv.getContext('2d'),d=devicePixelRatio||1,W=cv.width/d,H=cv.height/d;c.setTransform(d,0,0,d,0,0);c.fillStyle='rgba(4,6,11,.32)';c.fillRect(0,0,W,H);phGrid(c,W,H,true);
  PH.l.getFloatTimeDomainData(PH.bl);PH.r.getFloatTimeDomainData(PH.br);const L=PH.bl,R=PH.br;let lr=0,ll=0,rr=0,pk=1e-6;for(let i=0;i<L.length;i++){lr+=L[i]*R[i];ll+=L[i]*L[i];rr+=R[i]*R[i];const m=Math.max(Math.abs(L[i]),Math.abs(R[i]));if(m>pk)pk=m}
  const k=Math.min(W,H)*0.42/Math.max(0.05,pk),cx=W/2,cy=H/2;c.fillStyle=side==='A'?'rgba(217,221,229,.55)':'rgba(242,194,48,.6)';
  for(let i=0;i<L.length;i+=2){const x=(L[i]-R[i])*0.7071*k,y=(L[i]+R[i])*0.7071*k;c.fillRect(cx+x,cy-y,1.2,1.2)}
- const cor=ll>1e-9&&rr>1e-9?lr/Math.sqrt(ll*rr):1;PH.c+=0.15*(cor-PH.c);$('#phV').textContent=PH.c.toFixed(2);$('#phI').style.left=((PH.c+1)/2*100)+'%';
- $('#phN').textContent=PH.c<0?'좌우가 서로 상쇄돼요. 모노로 들으면 소리가 빠질 수 있어요':PH.c<0.3?'아주 넓어요. 모노로 꼭 확인하세요':PH.c>0.95?'거의 모노예요':'건강한 스테레오예요'}
+ const cor=ll>1e-9&&rr>1e-9?lr/Math.sqrt(ll*rr):1;PH.c+=0.15*(cor-PH.c);setReadout($('#phV'),PH.c.toFixed(2));$('#phI').style.left=((PH.c+1)/2*100)+'%';
+ const note=PH.c<0?'좌우가 서로 상쇄돼요. 모노로 들으면 소리가 빠질 수 있어요':PH.c<0.3?'아주 넓어요. 모노로 꼭 확인하세요':PH.c>0.95?'거의 모노예요':'건강한 스테레오예요';
+ setReadout($('#phN'),(window.msT||String)(note))}
 function phGrid(c,W,H,keep){if(!keep){c.clearRect(0,0,W,H)}c.strokeStyle='rgba(255,255,255,.07)';c.lineWidth=1;c.beginPath();c.moveTo(W/2,6);c.lineTo(W/2,H-6);c.moveTo(6,H/2);c.lineTo(W-6,H/2);c.moveTo(14,14);c.lineTo(W-14,H-14);c.moveTo(W-14,14);c.lineTo(14,H-14);c.stroke();
  c.fillStyle='rgba(138,150,181,.7)';c.font='600 10px "Barlow Semi Condensed","SUIT Variable",sans-serif';c.fillText('M',W/2+4,14);c.fillText('L',12,26);c.fillText('R',W-20,26)}
-requestAnimationFrame(phDraw);
+rackFrames.add('master',phDraw);
 
 
 /* ================= 자동 진단: 곡을 재서 고칠 점을 미리 골라 둔다 ================= */
@@ -27862,9 +27920,9 @@ new ResizeObserver(drawCmp).observe($('#cmpC'));
   const a=ang(v);c.strokeStyle='#111';c.lineWidth=1.4;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.sin(a)*R*1.04,cy-Math.cos(a)*R*1.04);c.stroke();
   c.fillStyle='#1b1b1b';c.fillRect(0,H*.86,W,H*.14);c.fillStyle='rgba(255,255,255,.08)';c.fillRect(0,0,W,H*.18)};
  const rms=a=>{a.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];return 10*Math.log10(s/buf.length+1e-12)};
- const loop=t=>{requestAnimationFrame(loop);if($('#pgMaster').hidden)return;const dt=Math.min(0.1,(t-last)/1000);last=t;const k=1-Math.exp(-dt/0.3);
+ const loop=t=>{if($('#pgMaster').hidden)return;const dt=Math.min(0.1,(t-last)/1000);last=t;const k=1-Math.exp(-dt/0.3);
   for(const ch of ['L','R']){const bt=(t-PWR.t)/1000,tgt=!PWR.on?-30:bt<1.6?(bt<0.55?3:bt<0.9?-6:-30):playing&&PH?rms(ch==='L'?PH.l:PH.r)+14:-30;st[ch]+=k*(tgt-st[ch]);const cv=$('#vu'+ch);if(cv&&cv.clientWidth)face(cv,st[ch],ch)}};
- requestAnimationFrame(loop)}
+ rackFrames.add('master',loop)}
 
 /* 마스터 컴프레서(#m8) 대형 듀얼 아날로그 VU (GR + OUTPUT) & 실시간 압축 파형 모니터 */
 {const st={gr:0,out:-30},N=150,wH=new Float32Array(N),gH=new Float32Array(N),buf=new Float32Array(1024);let wi=0,last=performance.now(),scAcc=0;
@@ -27911,11 +27969,11 @@ new ResizeObserver(drawCmp).observe($('#cmpC'));
   c.strokeStyle='#ff5c42';c.lineWidth=1.8;c.beginPath();
   for(let k=0;k<N;k++){const idx=(wi+k)%N,y=top+clamp(gH[idx]/12,0,1)*h;k?c.lineTo(x0+k*dx,y):c.moveTo(x0,y)}c.stroke()};
  const rmsSt=()=>{if(!PH)return -40;PH.l.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];return 10*Math.log10(s/buf.length+1e-12)};
- const cmpLoop=t=>{requestAnimationFrame(cmpLoop);if($('#pgMaster').hidden)return;
+ const cmpLoop=t=>{if($('#pgMaster').hidden)return;
   const dt=Math.min(0.1,(t-last)/1000);last=t;const k=1-Math.exp(-dt/0.22),bt=(t-PWR.t)/1000,on=$('#by7')&&$('#by7').checked;
   const liveOn=playing&&typeof LIVE!=='undefined'&&LIVE.sm&&side==='B'&&liveActive();
   const repGr=S.rep&&S.rep.cmp?S.rep.cmp.avg:0;
-  const tgtGr=!PWR.on?0:bt<1.4?(bt<0.5?6:0):!on?0:liveOn?LIVE.sm.cmp:(playing?repGr:repGr);
+  const tgtGr=!PWR.on?0:bt<1.4?(bt<0.5?6:0):!on?0:liveOn?LIVE.sm.cmp:repGr;
   const rv=playing&&PH?rmsSt():-44;
   const tgtOut=!PWR.on?-30:bt<1.4?(bt<0.5?2:-30):playing&&PH?rv+14:-30;
   st.gr+=k*(tgtGr-st.gr);st.out+=k*(tgtOut-st.out);
@@ -27924,8 +27982,8 @@ new ResizeObserver(drawCmp).observe($('#cmpC'));
   if(gCv&&gCv.clientWidth)drawGrVu(gCv,st.gr);
   if(oCv&&oCv.clientWidth)drawOutVu(oCv,st.out);
   if(sCv&&sCv.clientWidth)drawScope(sCv);
-  if(sV){const text=!on?'BYPASS':`GR -${st.gr.toFixed(1)} dB`;if(sV.textContent!==text)sV.textContent=text}};
- requestAnimationFrame(cmpLoop)}
+  if(sV){const text=!on?'BYPASS':`GR -${st.gr.toFixed(1)} dB`;setReadout(sV,text)}};
+ rackFrames.add('master',cmpLoop)}
 
 /* 크림색 계기창: 0dB 빨간 선에서 아래로 감쇄량만큼 막대가 내려온다(빈티지 GR 미터) */
 function hwGR(cv,bars,mx){if(!cv||!cv.clientWidth)return;const [c,W,H]=fit(cv),g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,'#cdbf97');g.addColorStop(.5,'#f3ead0');g.addColorStop(1,'#cdbf97');c.fillStyle=g;c.fillRect(0,0,W,H);
@@ -30151,7 +30209,7 @@ if($('#pgQuick')){
    drawNeedle(c,W,H,cx,cy,a,R,on);
   };
   const rms=a=>{a.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];return 10*Math.log10(s/buf.length+1e-12)};
-  const tick=t=>{requestAnimationFrame(tick);if(!pgQ||pgQ.hidden)return;
+  const tick=t=>{if(!pgQ||pgQ.hidden)return;
    const dt=Math.min(0.1,(t-last)/1000);last=t;const k=1-Math.exp(-dt/0.24),bt=(t-QM.bootT)/1000;
    for(const ch of ['L','R']){const tgt=!QM.pwr?-30:bt<1.1?(bt<0.38?1.5:bt<0.68?-6:-30):playing&&PH?rms(ch==='L'?PH.l:PH.r)+14:-30;st[ch]+=k*(tgt-st[ch]);drawVu(ch,st[ch],QM.pwr)}
    if(lvEl&&lvEl.children.length===16){
@@ -30168,7 +30226,7 @@ if($('#pgQuick')){
     qmDrawWave();
     if(tmEl){const txt=`${tf(pos(),1)} / ${tf(dur())}`;if(txt!==prevTm){prevTm=txt;tmEl.textContent=txt}}
    }
-  };requestAnimationFrame(tick)}
+  };rackFrames.add('quick',tick)}
  addEventListener('resize',()=>{if($('#pgQuick')&&!$('#pgQuick').hidden)qmDrawWave()});
  setTimeout(()=>{qmSync()},120);
 }
@@ -30281,25 +30339,28 @@ function mountSilver(panel){
  let vL=0,vR=0,pkL=0,pkR=0,lastT=performance.now(),readout
  const fBufL=new Float32Array(2048),fBufR=new Float32Array(2048)
  const FMT_LBL={w24:'24-BIT WAV',w16:'16-BIT WAV',w32f:'32F WAV',flac:'24-BIT FLAC',aif:'24-BIT AIFF',mp3:'MP3 320K',m4a:'AAC M4A',mp4:'AAC MP4'};
+ const lp=document.getElementById('v5LedPwr'),lm=document.getElementById('v5LedMono'),lf=document.getElementById('v5LedFmt');
+ const monoEl=document.getElementById('mono'),formats=document.querySelectorAll('input[name=fmt]');
  function syncBridgeLeds(isOn){
-  const lp=document.getElementById('v5LedPwr'),lm=document.getElementById('v5LedMono'),lf=document.getElementById('v5LedFmt');
   if(lp)lp.classList.toggle('off',!isOn);
-  const monoEl=document.getElementById('mono');
   if(lm)lm.classList.toggle('off',!isOn||(monoEl&&!monoEl.checked));
   if(lf){
    lf.classList.toggle('off',!isOn);
-   const fmtEl=document.querySelector('input[name=fmt]:checked');
-   const lbl=(fmtEl&&FMT_LBL[fmtEl.value])||'24-BIT WAV';
+   let lbl=FMT_LBL.w24;
+   for(let i=0;i<formats.length;i++){
+    if(formats[i].checked){lbl=FMT_LBL[formats[i].value]||lbl;break}
+   }
    if(lf.lastChild&&lf.lastChild.nodeType===3&&lf.lastChild.nodeValue!==lbl)lf.lastChild.nodeValue=lbl;
   }
  }
- function readCh(an,buf){
+ const leftLevel={vu:0,clip:0},rightLevel={vu:0,clip:0};
+ function readCh(an,buf,level){
   an.getFloatTimeDomainData(buf);
   let sum=0,mx=0;
   for(let i=0;i<buf.length;i+=2){const v=buf[i],a=v<0?-v:v;sum+=v*v;if(a>mx)mx=a}
   const rmsDb=10*Math.log10(sum/(buf.length/2)+1e-12);
-  const vu=clamp((rmsDb+14+20)/23,0,1);
-  return [vu,mx>=0.96?1:0];
+  level.vu=clamp((rmsDb+14+20)/23,0,1);
+  level.clip=mx>=0.96?1:0;
  }
  function tickVu(now){
   const dt=Math.min(0.1,(now-lastT)/1000);lastT=now;
@@ -30310,8 +30371,8 @@ function mountSilver(panel){
    syncBridgeLeds(isOn);
    let tL=0,tR=0,cL=0,cR=0;
    if(isOn&&typeof playing!=='undefined'&&playing&&typeof PH!=='undefined'&&PH&&PH.l&&PH.r){
-    [tL,cL]=readCh(PH.l,fBufL);
-    [tR,cR]=readCh(PH.r,fBufR);
+    readCh(PH.l,fBufL,leftLevel);readCh(PH.r,fBufR,rightLevel);
+    tL=leftLevel.vu;cL=leftLevel.clip;tR=rightLevel.vu;cR=rightLevel.clip;
    }
    const rise=1-Math.exp(-dt/0.09),fall=1-Math.exp(-dt/0.3);
    vL+=(tL-vL)*(tL>vL?rise:fall);
@@ -30324,9 +30385,8 @@ function mountSilver(panel){
    if(pkL||peaks[0].style.opacity!=='0')peaks[0].style.opacity=isOn?pkL:0
    if(pkR||peaks[1].style.opacity!=='0')peaks[1].style.opacity=isOn?pkR:0
   }
-  requestAnimationFrame(tickVu);
  }
- requestAnimationFrame(tickVu);
+ rackFrames.add('master',tickVu);
 })();
 // Keep the existing command handlers, shortcuts and power gate authoritative.
 ;(()=>{
@@ -30365,7 +30425,7 @@ function mountSilver(panel){
    else b.setAttribute('aria-pressed',orig.getAttribute('aria-pressed')||'false')
   }
  }
- const time=()=>{if(!rail.classList.contains('docked'))return;const s=get('tm').textContent.split('/')[0].trim();if(s!==clock.textContent)clock.textContent=s}
+ const time=()=>{if(!rail.classList.contains('docked'))return;const s=get('tm').textContent.split('/')[0].trim();setReadout(clock,s)}
  for(const b of list){
   const orig=get(b.dataset.ref)
   b.onclick=()=>{if(!orig.disabled&&get('pwr').getAttribute('aria-pressed')==='true')orig.click()}
@@ -45034,7 +45094,7 @@ function bindMV(pg){
   '변경됨 · 다시 적용':'Modified · Re-Apply','AI 헤드룸 정리':'AI Headroom Clean','AI 디렉터':'AI Director','AI 적용':'Apply AI',
   'AI 사운드 엔지니어':'AI Sound Engineer','보컬 앞으로':'Vocals Forward','저음 펀치':'Punchy Bass','먹먹함 제거':'Clear Mud',
   '웜 아날로그':'Warm Analog','귀 편하게':'Smooth Highs','넓고 화사하게':'Wide & Airy',
-  'AI 기능은 API 토큰이 소모되므로 정식 배포 전에는 사용이 일부 제한될 수 있어요. (제한 시 로컬 DSP 엔진으로 자동 전환)':'Cloud AI may be rate-limited prior to full release (automatically falls back to local DSP engine).',
+  '온라인 AI 사용이 제한되면 이 기기에서 자동으로 처리해요.':'If online AI is limited, processing switches to this device.',
   '저음':'Bass','보컬':'Vocal','공기감':'Air','폭':'Width',
   '↩ 실행 취소':'Undo','↪ 다시 실행':'Redo','초기화':'Reset','다시 적용':'Re-Apply',
   'FLAC 24-bit (무손실)':'FLAC 24-bit (Lossless)','MP4 오디오 (AAC)':'MP4 Audio (AAC)','⬇ 마스터 저장':'Save Master',
@@ -45073,7 +45133,7 @@ function bindMV(pg){
   '톤 밸런스':'Tonal Balance','레퍼런스':'Reference','새 설정':'New Preset','매칭 강도':'Match Strength',
   '10밴드 EQ':'10-Band EQ','모두 0으로':'Zero All','켜짐':'Active','전체':'Full','저음역':'Low','중음역':'Mid','고음역':'High',
   '번호를 누르면 바로 적용':'Click a number to apply','빨간 LED = 적용 중 · 다시 누르면 더 세게':'Red LED = Active · Click again for stronger effect',
-  '페이더에 마우스를 올리면 그 대역이 어떤 소리인지 알려 드려요. 무엇부터 만질지 모르겠으면 위의 처방을 눌러 보세요.':'Hover any fader to see what that band affects, or click a quick fix above.',
+  '페이더를 터치하거나 마우스를 올리면 해당 대역의 설명이 보여요. 처음이라면 위의 처방을 하나씩 눌러 보세요.':'Touch or hover over a fader to learn about its frequency band. Try one quick fix above at a time.',
   '자동 톤 보정 위에 그대로 더해져요. 31Hz와 16kHz는 셸프':'Stacked on top of Auto Tone. 31Hz & 16kHz are shelving bands.',
   '마스터 컴프레서':'Master Compressor','프리셋':'Preset','임계값':'Threshold','비율':'Ratio','소프트 니':'Soft Knee','믹스':'Mix',
   '어택':'Attack','릴리즈':'Release','저음 무시':'SC HPF','메이크업':'Makeup','감쇄':'GR',
@@ -45169,7 +45229,7 @@ function bindMV(pg){
   /* 곡 분석 (QUESTRA SA-7) */
   '다른 파일 분석':'Analyze Another File','AI 곡 분석':'AI Track Analysis','마스터링 자동 세팅':'Auto-Set Mastering',
   '마스터링 화면에 연 곡을 분석하거나, 파일이 있으면 화면 어디든 끌어다 놓으세요':'Analyze the current mastering track or drop any audio file anywhere here.',
-  'AI 곡 분석은 API 토큰이 소모되므로 정식 배포 전에는 사용이 일부 제한될 수 있어요. (제한 시 로컬 DSP 분석으로 자동 전환)':'Cloud AI analysis may be rate-limited prior to full release (auto-falls back to local DSP).',
+  '온라인 AI 사용이 제한되면 이 기기에서 곡을 분석해요.':'If online AI is limited, analysis runs on this device.',
   '곡을 열거나 여기에 끌어다 놓으면 템포, 조성, 곡 구성, 음량을 한눈에 보여 줘요.':'Open or drop a track to inspect BPM, musical key, song sections, and loudness.',
   '분석할 파일 열기':'Open File to Analyze','탭으로 재기':'Tap Tempo','소리 성격':'Sonic Character','밝기':'Brightness',
   '스테레오 상관도':'Stereo Correlation','좌우 크기 차이':'L/R Balance','길이 · 형식':'Length · Format',
@@ -45183,7 +45243,7 @@ function bindMV(pg){
 
   /* 오디오 도구 (NOVIAN TE-4) */
   '자르기 · 루프':'Trim · Loop','이어 붙이기':'Stitch · Mix','속도 · 변환 · 나누기':'Speed · Convert · Split',
-  '파형을 드래그해 구간을 고르세요':'Drag on the waveform to select a region','지금 곡 가져오기':'Import Current Track','파일 열기':'Open File',
+  '파형을 드래그해 구간을 고르세요':'Drag on the waveform to select a region','마스터링에서 가져오기':'From Mastering','파일 열기':'Open File',
   '파일을 열거나 여기에 끌어다 놓으세요 (영상 파일은 소리만 읽어요)':'Open or drop audio/video files (extracts audio from video).',
   '고른 구간':'Selection','루프 결과':'Loop Preview','반복 재생':'Loop Play','시작 (초)':'Start (s)','끝 (초)':'End (s)',
   '페이드 인 (초)':'Fade In (s)','페이드 아웃 (초)':'Fade Out (s)','루프 반복 횟수':'Loop Repeats','이음매 겹침 (ms)':'Crossfade (ms)',
@@ -46977,7 +47037,7 @@ function setupPhone(){
  const handlers=controls.map(button=>button.onclick)
  host.setAttribute('data-mobile','')
  const style=document.createElement('style')
- style.textContent="main{padding:0!important;background:#030405;max-width:560px;margin:auto;--ice:#58dafa;--amber:#ffab48}\nmain:not(.opened12) :is(#actions,nav,#feedback,#detail){display:none}\n#booth{padding:0 0 14px}\n#dock12{position:sticky;top:0;z-index:5;background:#030405;padding:4px 4px 3px}\n#monitor{padding:3px;margin:0;border:1px solid #3c3f43;border-radius:5px;background:linear-gradient(155deg,#27292c,#111214);box-shadow:inset 0 1px #fff2}\n#lcd{grid-template-columns:28px minmax(0,1fr) 79px;grid-template-rows:26px repeat(2,46px);border-width:1px;border-radius:3px}\n#lcd .deckinfo{justify-content:center;border-left-width:2px;padding:0}\n#lcd .deckinfo div{display:none}\n#lcd .deckinfo b{font-size:21px}\n#lcd .readout{padding-inline:5%}\n#lcd .readout strong{font:700 17px/1.1 Arial;letter-spacing:-.045em}\n#lcd .readout time{font:600 10px/1.6 Menlo,monospace;letter-spacing:0}\n#lcd .readout em{font-size:7px;margin-left:3px}\n#lcd .cap{font-size:0}\n#lcd .cap:before{content:'LCD';font:700 8px Arial}\n#lcd #clock{font-size:10px}\n#zoom{gap:1px}\n#zoom button{min-width:24px;height:24px;padding:1px;font-size:10px}\n#nav12,#xf12{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:5px 0 0}\n#nav12 button,#xf12 button{cursor:pointer;position:relative;border:1px solid #030404;border-radius:4px;background:linear-gradient(#34373b,#222528 55%,#1b1c1f);box-shadow:inset 0 1px #fff2,0 0 0 1px #43474b60;color:#dadcdd;height:41px;padding:0;font:800 11px/1 Arial;letter-spacing:.035em}\n#nav12 button:before,#xf12 button:before{display:none}\n#nav12 button[data-pos=left]{--sel:var(--ice)}\n#nav12 button[data-pos=right]{--sel:var(--amber)}\n#nav12 button[aria-pressed=true]{color:var(--sel,#fff);background:linear-gradient(#0e1014,#1a1d22);border-color:#434447;box-shadow:inset 0 2px 4px #000,inset 0 -3px var(--sel,#e8ebed)}\n#xf12{grid-template-columns:18% minmax(0,1fr) 18%;gap:12px;align-items:center;padding:5px 1px 2px}\n#xf12 button{font:bold 14px Arial;color:var(--color);background:linear-gradient(#2c3035,#17191b);border-color:color-mix(in srgb,var(--color) 45%,#070811)}\n#xf12 button:disabled{opacity:.58}\n#xf12 button[aria-pressed=true]{background:linear-gradient(color-mix(in srgb,var(--color) 22%,#16191e),#131619);box-shadow:inset 0 -2px var(--color);color:#fff}\n#xf12 label{position:relative;display:block;min-width:0}\n#xf12 span{display:flex;justify-content:space-between;color:#b6b9bc;font:700 8px/11px Arial;letter-spacing:.17em}\n#xf12 b:first-child{color:var(--ice)}\n#xf12 b:last-child{color:var(--amber)}\n#xf12 input{cursor:ew-resize;display:block;margin:0;width:100%;height:30px;padding:0;appearance:none;touch-action:none;background:linear-gradient(#030303,#111) center/100% 5px no-repeat,repeating-linear-gradient(90deg,#727579 0 1px,transparent 1px 5%) center/100% 15px no-repeat}\n#xf12 input::-webkit-slider-thumb{appearance:none;width:34px;height:24px;border:1px solid #000;border-radius:3px;background:linear-gradient(90deg,#5b5c60,#141414 9%,#393c40 18%,#242629 45%,#f4f1e6 45% 55%,#242629 55%,#3a3e41 82%,#111 92%,#525457);box-shadow:inset 0 1px #fff3,0 2px 4px #000}\n#stage{position:relative;margin:0 2px}\n#stage[data-view=mix]{margin-inline:16px}\n#stage:not([data-view=all]) canvas.selected{display:block;width:100%!important;max-width:100%!important;max-height:none;height:auto!important;margin:0;filter:none}\n#stage[data-view=all]{display:grid;grid-template-columns:36fr 28fr 36fr}\nmain[data-browser] #stage{display:none}\nmain[data-browser] #library{margin-top:0}\n#library{margin:9px 3px 2px;border-radius:5px}\n#library .song{grid-template-columns:minmax(75px,1fr) 41px 34px 96px;gap:4px;padding-inline:7px}\n#library #songs .song{min-height:74px;position:relative;padding-bottom:19px}\n#library #songs .wave{display:block;position:absolute;left:7px;right:8px;bottom:5px;width:calc(100% - 15px);height:14px}\n#library .load button{min-width:44px;height:40px;font-size:12px}\n#library .title{font-size:14px}\n#library .cover{width:26px;height:26px}\n#library .metric,#library .key{font-size:12px}\n#library .song .num,#library .song .by,#library .duration,#library .heading .artist,#library .heading .waveform,#library .heading .dur{display:none}\n#library .bar{flex-wrap:wrap}\n#library .tools{width:100%}\n#library .searchbox{flex:1;min-width:0}\n#library #search{width:100%;min-width:0;font-size:13px}\n#library #sources{flex-wrap:nowrap;overflow-x:auto}\n#library #sources .filter{flex:none}\n#library #songs{max-height:55dvh!important}\n@media(max-height:480px){#dock12{position:relative}}\n@media(max-width:365px){#library .cover{display:none}#nav12 button{font-size:10px}}\n\n#mixFocus{display:none}\nmain:not([data-browser]) #booth:has(#stage[data-view=mix]) #mixFocus{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:3px 0 2px}\n#mixFocus button{font:750 clamp(9px,2.7vw,11px) Arial;letter-spacing:.025em;min-height:37px;color:#bbc0c8;background:#181b20;border:1px solid #2f3238;border-radius:2px}\n#mixFocus button[aria-pressed=true]{background:#dadbd8;color:#14161a}\n#mixFocus button:before{display:none}\n#stage[data-view=mix]:not([data-zone=full]){overflow:hidden;align-items:start}\n#stage[data-view=mix]:not([data-zone=full]) #mix.selected{flex:none;width:188%!important;max-width:none!important}\n#stage[data-zone=ch] #mix{left:0}\n#stage[data-zone=in] #mix{left:44%}\n#stage[data-zone=fx] #mix{left:-44%}\n#booth{container-type:inline-size}\n\n\n#stage[data-zone=fade][data-view=mix]{max-height:102cqw;align-items:end}\n#stage[data-zone=fade] #mix{left:0}\n#stage[data-view=mix]:not([data-zone=full]){width:calc(100% - 32px);margin:auto} #stage[data-zone=fade][data-view=mix]{align-items:flex-end}\n\n#library.expanded #songs{max-height:80dvh!important}\n#xf12 input::-moz-range-thumb{background:linear-gradient(90deg,#333 45%,#fff 45% 55%,#333 55%);border:1px solid #000;width:34px;height:24px}\n#library #notice{overflow-wrap:anywhere}\n\n#nav12{grid-template-columns:repeat(5,minmax(0,1fr))}\n#nav12 button{font-size:clamp(9px,2.65vw,11px)}\n#nav12 #auto{color:#ffb585;border-color:#ac6035}\n#nav12 #auto[aria-pressed=true]{color:#130d08;background:#ff8a43}\n#library #sources{display:flex}\n#library #browser{display:block}\n"
+ style.textContent="main{padding:0!important;background:#030405;max-width:560px;margin:auto;--ice:#58dafa;--amber:#ffab48}\nmain:not(.opened12) :is(#actions,nav,#feedback,#detail){display:none}\n#booth{padding:0 0 14px}\n#dock12{position:sticky;top:0;z-index:5;background:#030405;padding:4px 4px 3px}\n#monitor{padding:3px;margin:0;border:1px solid #3c3f43;border-radius:5px;background:linear-gradient(155deg,#27292c,#111214);box-shadow:inset 0 1px #fff2}\n#lcd{grid-template-columns:31px minmax(0,1fr) 96px;grid-template-rows:33px repeat(2,48px);border-width:1px;border-radius:3px}\n#lcd .deckinfo{justify-content:center;border-left-width:2px;padding:0}\n#lcd .deckinfo div{display:none}\n#lcd .deckinfo b{font-size:21px}\n#lcd .readout{padding-inline:5%}\n#lcd .readout strong{font:700 17px/1.1 Arial;letter-spacing:-.045em}\n#lcd .readout time{font:600 10px/1.6 Menlo,monospace;letter-spacing:0}\n#lcd .readout em{font-size:10px;margin-left:3px}\n#lcd .cap{font-size:0}\n#lcd .cap:before{content:'LCD';font:700 8px Arial}\n#lcd #clock{font-size:12px}\n#zoom{gap:1px}\n#zoom button{min-width:30px;height:31px;padding:1px;font-size:12px}\n#nav12,#xf12{display:grid;gap:4px;padding:5px 0 0}\n#nav12 button,#xf12 button{cursor:pointer;position:relative;border:1px solid #030404;border-radius:4px;background:linear-gradient(#34373b,#222528 55%,#1b1c1f);box-shadow:inset 0 1px #fff2,0 0 0 1px #43474b60;color:#dadcdd;height:46px;padding:0;font:800 12px/1 Arial;letter-spacing:0}\n#nav12 button:before,#xf12 button:before{display:none}\n#nav12 button[data-pos=left]{--sel:var(--ice)}\n#nav12 button[data-pos=right]{--sel:var(--amber)}\n#nav12 button[aria-pressed=true]{color:var(--sel,#fff);background:linear-gradient(#0e1014,#1a1d22);border-color:#434447;box-shadow:inset 0 2px 4px #000,inset 0 -3px var(--sel,#e8ebed)}\n#xf12{grid-template-columns:18% minmax(0,1fr) 18%;gap:12px;align-items:center;padding:5px 1px 2px}\n#xf12 label em{font-size:10px}\n#xf12 button{height:43px;font:bold 14px Arial;color:var(--color);background:linear-gradient(#2c3035,#17191b);border-color:color-mix(in srgb,var(--color) 45%,#070811)}\n#xf12 button:disabled{opacity:.58}\n#xf12 button[aria-pressed=true]{background:linear-gradient(color-mix(in srgb,var(--color) 22%,#16191e),#131619);box-shadow:inset 0 -2px var(--color);color:#fff}\n#xf12 label{position:relative;display:block;min-width:0}\n#xf12 span{display:flex;justify-content:space-between;color:#b6b9bc;font:700 8px/11px Arial;letter-spacing:.17em}\n#xf12 b:first-child{color:var(--ice)}\n#xf12 b:last-child{color:var(--amber)}\n#xf12 input{cursor:ew-resize;display:block;margin:0;width:100%;height:30px;padding:0;appearance:none;touch-action:none;background:linear-gradient(#030303,#111) center/100% 5px no-repeat,repeating-linear-gradient(90deg,#727579 0 1px,transparent 1px 5%) center/100% 15px no-repeat}\n#xf12 input::-webkit-slider-thumb{appearance:none;width:34px;height:24px;border:1px solid #000;border-radius:3px;background:linear-gradient(90deg,#5b5c60,#141414 9%,#393c40 18%,#242629 45%,#f4f1e6 45% 55%,#242629 55%,#3a3e41 82%,#111 92%,#525457);box-shadow:inset 0 1px #fff3,0 2px 4px #000}\n#stage{position:relative;margin:0 2px}\n#stage[data-view=mix]{margin-inline:16px}\n#stage:not([data-view=all]) canvas.selected{display:block;width:100%!important;max-width:100%!important;max-height:none;height:auto!important;margin:0;filter:none}\n#stage[data-view=all]{display:grid;grid-template-columns:36fr 28fr 36fr}\nmain[data-browser] #stage{display:none}\nmain[data-browser] #library{margin-top:0}\n#library{margin:9px 3px 2px;border-radius:5px}\n#library .song{grid-template-columns:minmax(75px,1fr) 41px 34px 96px;gap:4px;padding-inline:7px}\n#library #songs .song{min-height:74px;position:relative;padding-bottom:19px}\n#library #songs .wave{display:block;position:absolute;left:7px;right:8px;bottom:5px;width:calc(100% - 15px);height:14px}\n#library .load button{min-width:44px;height:40px;font-size:12px}\n#library .title{font-size:14px}\n#library .cover{width:26px;height:26px}\n#library .metric,#library .key{font-size:12px}\n#library .song .num,#library .song .by,#library .duration,#library .heading .artist,#library .heading .waveform,#library .heading .dur{display:none}\n#library .bar{flex-wrap:wrap}\n#library .tools{width:100%}\n#library .searchbox{flex:1;min-width:0;height:38px}\n#library #search{width:100%;min-width:0;height:36px;font-size:15px}\n#library #sources{flex-wrap:nowrap;overflow-x:auto}\n#library #sources .filter{flex:none}\n#library #songs{max-height:55dvh!important}\n@media(max-height:480px){#dock12{position:relative}}\n@media(max-width:365px){#library .cover{display:none}}\n\n#mixFocus{display:none}\nmain:not([data-browser]) #booth:has(#stage[data-view=mix]) #mixFocus{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:3px 0 2px}\n#mixFocus button{font:750 clamp(9px,2.7vw,11px) Arial;letter-spacing:.025em;min-height:37px;color:#bbc0c8;background:#181b20;border:1px solid #2f3238;border-radius:2px}\n#mixFocus button[aria-pressed=true]{background:#dadbd8;color:#14161a}\n#mixFocus button:before{display:none}\n#stage[data-view=mix]:not([data-zone=full]){overflow:hidden;align-items:start}\n#stage[data-view=mix]:not([data-zone=full]) #mix.selected{flex:none;width:188%!important;max-width:none!important}\n#stage[data-zone=ch] #mix{left:0}\n#stage[data-zone=in] #mix{left:44%}\n#stage[data-zone=fx] #mix{left:-44%}\n#booth{container-type:inline-size}\n\n\n#stage[data-zone=fade][data-view=mix]{max-height:102cqw;align-items:end}\n#stage[data-zone=fade] #mix{left:0}\n#stage[data-view=mix]:not([data-zone=full]){width:calc(100% - 32px);margin:auto} #stage[data-zone=fade][data-view=mix]{align-items:flex-end}\n\n#library.expanded #songs{max-height:80dvh!important}\n#xf12 input::-moz-range-thumb{background:linear-gradient(90deg,#333 45%,#fff 45% 55%,#333 55%);border:1px solid #000;width:34px;height:24px}\n#library #notice{overflow-wrap:anywhere}\n\n#nav12{grid-template-columns:repeat(5,minmax(0,1fr))}\n#nav12 button{font-size:clamp(10px,3.1vw,12px)}\n#nav12 #auto{color:#ffb585;border-color:#ac6035}\n#nav12 #auto[aria-pressed=true]{color:#130d08;background:#ff8a43}\n#library #sources{display:flex}\n#library #browser{display:block}\n"
  root.append(style)
  const panel=$('main'),booth=$('#booth'),rack=$('#stage')
  const header=document.querySelector('#pgStems .mxtop')
@@ -47292,7 +47352,7 @@ else{
 // STUDIO CLASS Vol. 18 — shared by the home announcement and the board.
 function studioClass18(en,boardStep=14){
  const base=location.protocol==='file:'?'https://masterstudio.work/':'./'
- const lessons=base+'daw/?lesson=1',mix=n=>lessons+'&course=mix'+n
+ const hub=base+'daw/?lesson=1',lessons=hub+'&course=personal',mix=n=>hub+'&course=mix'+n
  const image=(n,w)=>base+'intro/studio/class18/'+n+'-'+w+'.png'
  const t=(ko,english)=>en?english:ko
 const arrow=(cls='')=>`<svg class="arr ${cls}" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12h19m-8-8 8 8-8 8"/></svg>`
@@ -47305,9 +47365,9 @@ const cover=()=>`<div class="portrait" aria-hidden="true">${logo}<div class="pos
 const steps=()=>[
  ['EQ',t('반주가 먹먹할 때','Clear a cloudy backing'),t('반주가 답답하게 들리면 EQ 그래프의 주황색 3번 점을 살짝 내려 보세요. 목소리가 또렷해지는 순간과 반주가 얇아지는 순간 사이에서 멈춰요.','Drag the orange point 3 down a little. Listen for the moment the vocal comes into focus, then stop before the backing starts to sound thin.'),'280 Hz',470],
  [t('압축','Comp'),t('한 음절만 유난히 클 때','Tame a loud syllable'),t('컴프레서의 THR 노브를 조금씩 내려 큰 음절을 눌러 보세요. 다음 음절까지 작게 들리면 RELEASE를 줄여 소리가 더 빨리 돌아오게 해요.','Lower THR to soften the loudest syllables. If the next word also gets quieter, shorten RELEASE so the level recovers sooner.'),'THR / RELEASE',603],
- [t('공간','Space'),t('목소리가 너무 가깝게 들릴 때','Give the voice some room'),t('보컬의 REVERB 노브를 위로 끌어 잔향을 더해요. DELAY로 끝말을 살짝 반복해 보고, 다음 가사와 겹치면 다시 줄여 보세요.','Drag REVERB up to add a little room. Use DELAY to repeat the last word. Back off if the repeats get in the way of the next line.'),'REVERB / DELAY',540],
+ [t('공간','Space'),t('목소리가 너무 가깝게 들릴 때','Give the voice some room'),t('보컬 트랙의 SEND에서 REVERB 노브를 위로 끌어 잔향을 더해요. DELAY로 끝말을 살짝 반복해 보고, 다음 가사와 겹치면 다시 줄여 보세요.','In the vocal SEND section, drag REVERB up to add a little room. Use DELAY to repeat the last word. Back off if the repeats get in the way of the next line.'),'REVERB / DELAY',540],
  [t('밸런스','Balance'),t('반주에 가사가 묻힐 때','Bring the words forward'),t('오른쪽 반주 페이더를 살짝 내려 보세요. 작은 목소리도 잘 들리는지, 드럼의 힘은 그대로인지 들어 보며 두 페이더로 균형을 잡아요.','Pull the backing fader on the right down a little. Use both faders to keep the soft words clear without losing the punch of the drums.'),'VOCAL / BACKING',545],
- [t('완곡','Finish'),t('마지막 한 소절까지 확인하기','Check the very last note'),t('연습 구간을 벗어나 곡 전체에서 출력 음량이 한계를 넘는지 검사해요. 과부하가 뜨면 페이더로 돌아가 음량을 낮춘 뒤 다시 검사하고 WAV로 저장하세요.','Check the entire song for clipping, including the parts outside your practice loop. If you see an overload, lower the faders, check again and export your WAV.'),'TRUE PEAK / WAV',193]
+ [t('완곡','Finish'),t('마지막 한 소절까지 확인하기','Check the very last note'),t('‘전곡 안전 검사’를 눌러 연습 구간 밖의 큰 소리까지 확인해요. 과부하가 뜨면 페이더를 내려 다시 검사하세요. ‘바운스 열기’에서 WAV로 저장해요.','Choose “Check entire mix” to test beyond the practice loop. If it overloads, lower the faders and check again. Choose “Open Bounce” to export your WAV.'),'TRUE PEAK / WAV',193]
 ]
 const stepbar=(n,area)=>`<div class="stepbar" role="group" aria-label="${t('수업 화면 미리보기','Lesson preview')}">${steps().map(([name],i)=>`<button data-${area}="${i+14}" aria-pressed="${n===i+14}"><b>${i+14}</b>${name}</button>`).join('')}</div>`
 const crop=(course)=>`<button class="crop c${course}" title="${t('수업 미리보기','View lesson')}" data-zoom="${course}" aria-label="${t('실제 수업 화면 크게 보기','Enlarge lesson screen')}"><img alt="" ${course===18?'':'style="top:-'+((steps()[course-14][4]-10)/219*100)+'%"'} src="${image(course,1440)}"><i aria-hidden="true"></i></button>`
@@ -47318,7 +47378,7 @@ const headline=()=>t('믹싱이 처음이어도<br>내 손으로 한 곡 완성'
 function panel(){
  return `<div class="feature"><div class="eyebrow mono"><i></i>STUDIO CLASS　/　VOL. 18</div>
  <h1>${headline()}<em>.</em></h1>
- <p>${t('내 보컬과 반주를 넣고, 안내에 따라 웹 DAW의 노브와 페이더를 직접 움직여 보세요. 소리를 비교한 뒤 WAV로 저장해요.','Load your vocal and backing. Follow the guide to move real DAW controls, compare the sound and save your mix as a WAV.')}</p>
+ <p>${t('보컬과 반주 두 파일을 넣어 보세요. 웹 DAW에서 표시된 노브와 페이더를 직접 조절하고, 전후를 비교해 WAV로 저장해요.','Load two files, your vocal and backing. Adjust the highlighted knobs and faders in the web DAW, compare both mixes and save a WAV.')}</p>
  <div class="inset">${strip(15)}</div>
  ${primary()}
  <div class="extras">${single()}<a href="#board-class18">${t('업데이트 자세히 보기','Read the update')}${arrow()}</a></div></div>`
@@ -47327,7 +47387,7 @@ const updateTitle=()=>t('내 노래로 배우는 첫 믹싱, 한 곡 완성까�
 const cat=()=>t('공지 · 업데이트','News & updates')
 const meta=()=>`<div class="eyebrow mono"><i></i>STUDIO CLASS　/　VOL. 18 <time>2026.12.30</time></div>`
 
- const summary=t('보컬과 반주를 넣고 직접 조절해 보세요. 블라인드 비교부터 WAV 저장까지.','Hands-on mixing, blind A/B listening and a final WAV export.')
+ const summary=t('보컬과 반주로 배우는 다섯 단계. EQ부터 블라인드 비교, 전곡 검사와 WAV 저장까지.','Five lessons with your vocal and backing, from EQ and blind A/B listening to a full mix check and WAV export.')
  const entry={id:'studio-class-18',kind:'update',created:'2026-12-30T11:23:00Z',title:updateTitle(),
   body:['STUDIO CLASS 18 스튜디오 클래스 믹싱 믹스 DAW 레슨 EQ 컴프레서 리버브 페이더 A/B WAV',summary,...steps().map((s,i)=>(i+14)+' '+s.slice(0,4).join(' '))].join(' ')}
  function featured(){
@@ -47343,16 +47403,16 @@ function story(){
  <article><div class="storyhero"><div>${meta()}
  <h1>${t('내 노래로 배우는<br>첫 믹싱 수업','Your song.<br>Your first mix')}<em>.</em></h1>
  <p>${t('반주에 목소리가 묻힌다면, 보컬을 더 키워야 할까요? 먼저 반주 페이더를 살짝 내려 보세요. 가사가 선명하게 들리기 시작하면, 그게 첫 믹싱이에요.','When the backing swallows your voice, should you turn the vocal up? Try lowering the backing fader first. When the words come through, you’ve made your first mix decision.')}</p>
- <p>${t('STUDIO CLASS에 한 곡을 완성하는 실습 다섯 가지가 추가됐어요. 내 보컬과 반주를 넣고 실제 웹 DAW에서 직접 조절해 보세요.','Five new lessons take you from two tracks to a finished song. Bring your own vocal and backing and work on the actual controls in our web DAW.')}</p>
+ <p>${t('같은 지점에서 시작하는 두 파일을 준비하세요. 무료 레슨을 열고 ‘보컬과 반주 넣기’에서 파일을 고른 뒤 ‘이 음원으로 연습’을 눌러요. 아래 장비 사진을 누르면 실제 조절할 곳을 미리 볼 수 있어요.','Use files with the same starting point. Open the free lesson, choose “Load both tracks” and select your files. Choose “Practice” to begin. Open the images below for a closer look at each control.')}</p>
  ${primary()}</div>${cover()}</div>
  <section class="coursearea"><div class="sectionhead"><h2>${t('한 곡을 완성하는 다섯 단계','Five steps to a finished mix')}<em>.</em></h2><small class="mono">MIX LAB　/　14 — 18</small></div>
  ${stepbar(boardStep,'lesson')}<div class="demo">${device()}</div></section>
  <section class="listening"><div class="hear"><b>Blind<br> A/B<em>.</em></b></div><div><div class="eyebrow mono"><i></i>LISTENING　/　A + B</div><h2>${t('어느 쪽이 더<br>자연스럽게 들리나요?','Which sounds<br>more natural?')}</h2><p>${t('소리가 크면 더 좋게 들릴 수 있어요. 그래서 조절 전후의 평균 음량을 맞추고 순서를 섞었어요. 같은 구간을 끝까지 듣고 A, B, 또는 ‘비슷해요’를 고르세요. 선택한 뒤에 어느 쪽이 바꾼 소리였는지 확인할 수 있어요.','Louder can sound better. We match the average level and shuffle the two takes. Listen to the same passage twice and choose A, B or Similar. Then see which one you edited.')}</p>
  <p>${t('힌트를 숨기고 한 번 더 해 보세요. 이 브라우저에 남긴 학습 기록을 바탕으로 다음 연습을 추천해요.','Hide the hints and try again. Your practice history in this browser helps suggest what to try next.')}</p></div></section>
  <section class="history"><div><div class="eyebrow mono"><i></i>STUDIO CLASS　/　01 — 13</div><h2>${t('기초부터 <br>차근차근','Start with <br>the basics')}<em>.</em></h2></div>
- <ol>${row('01–08',t('내 곡으로 첫 레슨 받기','Find a starting point'),t('파일이 하나뿐이어도 좋아요. 내 음원을 분석해 추천한 구간을 듣고 시범을 따라 해 보세요. 조절한 뒤 다시 분석해 변화도 확인해요.','One track is enough. Listen to a suggested passage, follow a demo, then analyze your edit to check what changed.'))}
+ <ol>${row('01–08',t('내 곡으로 첫 레슨 받기','Find a starting point'),t('‘내 음원 선택’으로 파일 하나를 열어요. 분석 결과에서 추천 구간을 듣고 시범을 따라 해 보세요. 직접 조절한 뒤 다시 분석해 변화를 확인해요.','Use “Choose audio” to open one file. Listen to a suggested passage, follow the demo and analyze your edit again.'))}
  ${row('09–10',t('어디를 조절할지 찾아보기','Find the right controls'),t('음원 복원실에서 거친 소리를 줄이고, DAW 믹서에서 표시한 노브를 직접 돌려 보세요. 컴퓨터에서는 안내창을 따로 열어 옆에 두고 연습할 수 있어요.','Tame harsh sounds in the Restoration Lab and turn the highlighted mixer knob. On desktop, pop out the guide and keep it beside your mix.'))}
- ${row('11',t('보컬과 반주 섞기','Blend two tracks'),t('두 트랙의 음량을 맞춘 뒤 리버브 노브로 목소리에 잔향을 더해요.','Balance the two tracks, then add a little reverb to the voice.'))}
+ ${row('11',t('보컬과 반주 섞기','Blend two tracks'),t('믹서의 페이더로 두 트랙의 음량을 맞춘 뒤 보컬의 리버브 SEND 노브로 잔향을 더해요.','Balance the tracks with the mixer faders, then turn the vocal reverb SEND knob.'))}
  ${row('12–13',t('조절한 만큼 귀로 확인하기','Train your ears'),t('EQ와 컴프레서로 소리를 다듬고, 보정이 과한지 확인해요. 눈을 감고도 달라진 대역과 강약을 알아챌 수 있는지 들어 보세요.','Shape tone and dynamics with EQ and compression. Watch for heavy adjustments and listen for which frequencies changed.'))}</ol></section>
  <section class="start"><div><div class="mono">MASTER STUDIO　 /　 BY ZUSTO</div><h2>${t('이제, 내 곡으로','Now it’s your mix')}<em>.</em></h2><p>${t('같은 지점에서 시작하는 보컬과 반주 파일을 준비하세요.','Bring vocal and backing files with the same starting point.')}</p></div><div>${primary()}${link(lessons,t('파일이 하나라면 개인별 레슨으로','One file? Try a personal lesson'),'other')}</div></section>
  </article><div class="footnav"><button type="button" data-reopen>${t('홈 공지 팝업 보기','View home announcement')}${arrow()}</button><a href="#board">${t('공지 목록','All updates')}${arrow()}</a></div></div>`
@@ -47402,9 +47462,52 @@ return {entry,featured,story,panel,cover,wire,close,heart,arrow,link,lessons,mix
 
 function studioRelease910(en){
  return {id:'release-910',kind:'update',created:'2026-12-29T11:40:00Z',
- title:en?'v9.1.0 · MIXBOX 17 and a tour of all eight studios':'v9.1.0 · MIXBOX 17차와 여덟 작업실 사용 팁',
- body:en?"The kick of your first track is still ringing. Where should the next downbeat land? In MIXBOX 17, both waveforms pass the same playhead on one wide display. Find the beat, nudge the jog and make the transition yours.\n\n01 / MIXBOX — Make your first transition\nPick two tracks from a folder and load one on each deck. Start the first, switch on SYNC on the second and set your entry with CUE. Press play, then ease the crossfader across.\nThe new two-deck console redraws smaller areas. Fast jog gestures now accumulate the full angle of your movement. Both decks align their beats to the same audio clock. Try AI mixing with the same tracks and compare the transition with your own.\n\nExplore the other seven rooms, from your first edit to your final frame.\n\n02 / MASTER STUDIO DAW — Start with a cut\nImport a track and zoom in to find the first sound. Both sides of a cut retain pitch, speed, reverse playback and gain curves. Review your project and check it before saving in Bounce. Compare PRO sounds or save a project to keep editing in MASTER STUDIO PRO.\n\n03 / Quick Mastering — First impressions\nSwitch between the original chorus and the master. Listen for vocal clarity and bass balance before choosing the strength.\n\n04 / Pro Mastering — One change at a time\nWatch the dual VU meters as you adjust EQ and compression. Bypass each module to hear its contribution, then compare the full result with the original.\n\n05 / Audio Restoration — Keep the attack\nAudition the sections flagged by the scan. Compare the repair with the original to check breaths and transients, then save as WAV or FLAC.\n\n06 / Song Analysis — Hear the lift\nCheck BPM, key and loudness range (LRA). Refine section boundaries and listen back to the verse and chorus.\n\n07 / Audio Tools — Eight bars to practice\nTrim and loop the tricky part. Adjust speed and key, split sections or join files for a custom practice track.\n\n08 / Lyric Video — Through the last line\nPair a photo with one of nine templates. Refine AI lyric timing line by line, style the captions and check the final frame. Export landscape or portrait video or save AAC audio.\n\nTwo tracks are enough to begin. Open MIXBOX and try your first transition.":
- "첫 곡의 킥이 아직 울릴 때, 다음 곡의 첫 박을 어디에 놓을지 정해 보세요. MIXBOX 17차에서는 두 덱의 파형이 긴 LCD 위에서 같은 재생선을 지나갑니다. 눈으로 박자를 찾고, 손으로 밀고 당기며 나만의 전환을 만들어 보세요.\n\n01 / MIXBOX — 첫 번째 전환을 만들어 보세요\n폴더에서 두 곡을 골라 왼쪽과 오른쪽 덱에 한 곡씩 올리세요. 첫 곡을 재생하고 두 번째 덱에서 SYNC를 켜세요. CUE로 진입점을 잡고 재생한 다음, 크로스페이더를 천천히 반대편으로 밀어 보세요.\n이번 17차에서는 화면을 다시 그리는 범위를 줄이고, 빠르게 조그를 돌릴 때도 손이 움직인 각도를 누적해 반영하도록 바꿨어요. 두 덱은 같은 오디오 시각을 기준으로 박자를 맞춰요. 같은 두 곡을 AI 믹싱으로도 이어 보고 직접 만든 전환과 비교해 보세요.\n\n한 곡을 완성하는 데 필요한 나머지 일곱 작업실도 소개합니다.\n\n02 / MASTER STUDIO DAW — 한 번의 컷에서 시작\n‘+ 음원’으로 파일을 넣고 파형을 확대해 첫 소리를 찾아보세요. 클립을 나눠도 양쪽의 피치, 배속, 역재생과 게인 곡선은 유지돼요. 바운스 창에서 작업 요약과 저장 전 점검을 확인하고, PRO 음색을 비교하거나 프로젝트 파일로 편집을 이어갈 수 있어요.\n\n03 / 퀵 마스터링 — 첫인상을 결정하는 소리\n같은 후렴을 원본과 번갈아 들어 보세요. 보컬이 반주에 묻히지 않는지, 저음이 과해지지 않는지 확인하고 원하는 강도로 마무리하세요.\n\n04 / 프로 마스터링 — 한 번에 한 부분씩\n듀얼 VU 미터로 좌우 움직임을 보며 EQ와 컴프레서를 조절하세요. 모듈별 바이패스로 효과를 하나씩 듣고 마지막에는 전체를 원본과 비교해 보세요.\n\n05 / 음원 복원실 — 필요한 부분만 또렷하게\n자동 분석이 찾은 구간부터 들어 보세요. 복원 전후를 비교해 보컬의 숨소리와 악기의 첫 어택이 남아 있는지 확인하고 WAV 또는 FLAC으로 저장하세요.\n\n06 / 곡 분석 — 후렴이 커지는 이유\nBPM과 조성, 음량 변화 폭(LRA)을 확인하세요. 곡 구성에서 구간 경계를 다듬고 벌스와 후렴을 번갈아 들어 보세요.\n\n07 / 오디오 도구 — 연습할 여덟 마디\n어려운 구간을 잘라 루프로 돌리고 속도와 키를 맞추세요. 구간을 나누거나 파일을 이어 붙여 나만의 연습용 음원을 만들 수 있어요.\n\n08 / 리릭비디오 — 마지막 한 줄까지\n사진을 넣고 템플릿 9종에서 곡에 어울리는 장면을 골라 보세요. AI 가사 싱크를 줄별로 다듬고 자막과 마지막 장면을 확인하세요. 가로·세로 영상과 AAC 음원으로 내보낼 수 있어요.\n\n오늘의 첫 작업은 두 곡이면 충분합니다. MIXBOX에서 첫 번째 전환을 만들어 보세요."}
+ title:en?'v9.1.0 · MIXBOX 17 and eight studios in practice':'v9.1.0 · MIXBOX 17차와 작업실 8곳 사용법',
+ body:en?`01 / MIXBOX · Line up two tracks
+Load a different track on each deck. Use CUE to mark the first beat of the incoming track. Watch both waveforms cross the same line on the wide display. Nudge the jog to line up the kicks, then ease the crossfader across. Compare your transition with AI mixing.
+
+02 / MASTER STUDIO DAW · Make a clean edit
+Zoom in and split a clip. Both halves keep their pitch, speed, reverse setting and gain curves. Listen across the cut. In Bounce, check the project before saving it for MASTER STUDIO PRO.
+
+03 / Quick Master · Hear the difference
+Load your mix and pick a style. Compare the same chorus at matched volume. If the voice sounds sharp or the kick loses its attack, try less processing.
+
+04 / Pro Mastering · Check one module at a time
+Watch the dual VU meters as you adjust the EQ and compressor. Bypass one module at a time and listen to the start of each drum hit.
+
+05 / Restoration Lab · Soften metallic ringing
+Play a flagged passage. Compare it with the original and listen for breaths, cymbals and the ends of words. Back off if they fade. Save a WAV or FLAC, or continue in the DAW.
+
+06 / Song Analysis · Find the chorus
+Check tempo, key and loudness range (LRA). Listen to the transition from verse to chorus and move the section boundary to the first beat.
+
+07 / Audio Tools · Build a practice loop
+Trim a few bars and loop them. Change speed or key to practise, then split or join the sections you want to keep.
+
+08 / Lyric Video · Time the last line
+Try your own photo with one of nine templates. Check each line after AI sync. Preview the last word and the end of the audio before exporting a landscape or portrait video.`:`01 / MIXBOX · 두 곡의 첫 박 맞추기
+양쪽 덱에 한 곡씩 넣고 CUE로 다음 곡의 첫 박을 잡아요. 넓은 화면에서 두 파형이 같은 기준선을 지날 때 킥이 겹쳐 들리도록 조그 휠을 살짝 돌려 보세요. 크로스페이더를 천천히 옮긴 뒤 AI 믹싱과 비교해 보세요.
+
+02 / MASTER STUDIO DAW · 끊김 없이 자르기
+파형을 확대해 클립을 나누면 양쪽에 피치, 배속, 역재생과 게인 곡선이 유지돼요. 자른 지점 앞뒤를 듣고, 바운스에서 저장 전 점검을 거쳐 MASTER STUDIO PRO용 프로젝트로 보관할 수 있어요.
+
+03 / 퀵 마스터 · 후렴으로 스타일 고르기
+‘파일 선택’으로 곡을 열고 스타일을 골라요. 같은 후렴을 비슷한 음량으로 비교해 보세요. 보컬이 날카롭거나 킥의 첫 타격이 약해지면 강도를 낮춰요.
+
+04 / 프로 마스터링 · 장비 하나씩 비교하기
+듀얼 VU 미터를 보며 EQ와 컴프레서를 조절해요. 장비별 바이패스를 하나씩 눌러 드럼의 첫 타격과 보컬 발음이 어떻게 달라지는지 들어 보세요.
+
+05 / 음원 복원실 · 금속성 소리 줄이기
+분석에서 표시된 구간을 먼저 들어요. 정밀 복원 후 원본과 번갈아 듣고 숨소리나 심벌의 여운까지 줄었다면 강도를 낮춰요. WAV·FLAC으로 저장하거나 DAW에서 이어서 편집해요.
+
+06 / 곡 분석 · 후렴이 시작되는 곳 찾기
+BPM과 조성, 음량 변화 폭(LRA)을 확인해요. 절에서 후렴으로 넘어가는 부분을 들으며 곡 구성의 경계를 첫 박에 맞춰요.
+
+07 / 오디오 도구 · 연습 구간 만들기
+몇 마디를 잘라 반복 재생해 보세요. 속도나 키를 바꾼 뒤 필요한 부분만 나누거나 이어 붙일 수 있어요.
+
+08 / 리릭비디오 · 마지막 가사까지 맞추기
+템플릿 9종 중 하나를 고르고 내 사진을 넣어 보세요. AI 싱크 후 한 줄씩 시간을 다듬고, 마지막 가사와 음원이 끝나는 지점을 확인한 뒤 가로 또는 세로로 내보내요.`}
 }
 function studioRelease900(en){
  return {id:'release-900',kind:'update',created:'2026-12-29T01:25:00Z',
@@ -47499,7 +47602,7 @@ When only the final peak settings change, the DAW can reuse the same stereo mix 
 04 · Move between rooms
 We improved long-track transfers and playback, added checks for invalid samples during precision restoration and reduced unnecessary copies when no repair is needed. You can send the result to Quick or Pro Mastering.
 
-See the pinned notice for features under consideration.`:`01 · 보정한 순간을 찾아 들어보세요
+At the time of this release, section editing, track locks, frequency overlap graphs and mix version comparisons were proposals.`:`01 · 보정한 순간을 찾아 들어보세요
 독립 DAW에 트랙을 불러온 뒤 3단계 AI 믹싱을 실행하고 ‘믹싱 리포트 보기’를 여세요. 추정된 곡 구간을 고르고 트랙을 누르면 가장 크게 보정한 순간으로 이동해요. 주파수와 감쇄량, 적용 시점, 전후 음량과 트루 피크, 클리핑을 확인할 수 있어요.
 
 02 · 악기가 겹치는 구간을 정리해요
@@ -47511,28 +47614,47 @@ See the pinned notice for features under consideration.`:`01 · 보정한 순간
 04 · 작업실 이동과 음원 복원
 긴 음원의 작업실 간 전달과 재생을 개선했어요. 복원실은 정밀 검사 중 잘못된 샘플 값을 확인하고 복원이 필요 없는 구간의 불필요한 복사를 줄였어요. 결과는 퀵·프로 마스터링으로 이어서 작업할 수 있어요.
 
-앞으로 검토할 기능은 주요 공지에서 확인해 주세요.`}
+출시 당시 구간별 AI 믹싱 강도 조절, 트랙 잠금, 주파수 충돌 그래프와 버전별 믹스 비교는 검토 단계였어요.`}
 }
-function studioNotice860(en){
+// Maintain the existing permalink for the rolling guide.
+function studioStartNotice(en){
  return {id:'notice-860',kind:'notice',created:'2026-12-27T14:47:00Z',
- title:en?'What’s next · More control over your mix':'주요 공지 · 다음 업데이트에서 검토할 기능',
- body:en?`Available since v8.6.0
-Use the AI Mix Report to find an adjustment, listen at that point and compare at matched loudness. Refresh the page after saving your work if you still see the older version.
+ title:en?'Start here · One mix or two tracks?':'주요 공지 · 음원 하나로 시작할 때와 보컬·반주가 따로 있을 때',
+ body:en?`One file · Personal lesson
+Choose the one-file lesson in Studio Class. Select a track and listen to the suggested passage. Watch the demo, try the highlighted control yourself and analyze the result again. For a quick master, open your mix in Quick Master.
 
-Under consideration
-• Adjust the strength of AI mixing and edit individual sections.
-• See overlapping frequencies on a graph and lock tracks you want to protect.
-• Compare mix versions and test larger multitrack sessions.
+Two files · Complete a mix
+Export the vocal and backing from the same starting point, including any leading silence. In lessons 14–18, adjust EQ, compression, reverb and the two faders. Compare A and B at matched volume before checking the entire mix.
 
-These are proposals. Scope and release dates have not been set.`:`지금 사용할 수 있어요
-v8.6.0부터 AI 믹싱 리포트에서 보정 위치를 찾고 동일 음량으로 비교할 수 있어요. 이전 버전이 보이면 작업을 저장한 다음 새로고침해 주세요.
+Before you leave · Audio and project files
+Open Bounce to save a WAV for listening. To keep editing in MASTER STUDIO PRO, also save the project. Recovery and lesson history belong to this browser. Keep your source files and a separate backup before clearing site data.`:`파일 하나 · 내 곡에 맞는 레슨
+STUDIO CLASS에서 ‘파일 하나로 개인별 레슨’을 누르고 ‘내 음원 선택’으로 곡을 열어요. 추천 구간을 듣고 시범을 본 다음, 표시된 장비를 직접 조절하고 다시 분석해 보세요. 완성된 믹스의 음량과 톤만 다듬고 싶다면 퀵 마스터에서 시작해요.
 
-앞으로 검토할 기능
-• AI 믹싱 강도 조절과 구간별 직접 편집
-• 충돌 주파수 그래프와 트랙별 AI 보정 잠금
-• 여러 믹싱 결과 비교와 대규모 멀티트랙 성능 검증
+보컬과 반주 두 파일 · 한 곡 완성
+보컬이 늦게 시작해도 앞의 무음을 자르지 마세요. 두 파일을 같은 시작점에서 저장해야 박자가 맞아요. 14~18차에서 EQ, 압축, 잔향과 두 페이더를 조절해요. 같은 음량으로 A/B를 비교한 뒤 전곡 안전 검사까지 진행해 보세요.
 
-위 기능은 검토 단계예요. 적용 범위와 출시 일정은 아직 정해지지 않았어요.`}
+창을 닫기 전 · WAV와 프로젝트 저장
+완성곡은 바운스에서 WAV로 저장해요. MASTER STUDIO PRO에서 편집을 이어가려면 프로젝트 파일도 저장하세요. 임시 복구와 학습 기록은 이 브라우저에 남아요. 사이트 데이터를 지우기 전에 원본과 작업 파일을 따로 보관하세요.`}
+}
+// Localize the original launch announcement only while its published text is unchanged.
+function studioBoardNotice(row,en){
+ if(row?.kind!=='notice'||row.id!=='81620fb5-00da-4369-b7e0-523a9ee95dde'||row.title!=='MASTER STUDIO 소식 · 공개 게시판 및 문의 공간 안내'||row.body!=="안녕하세요, MASTER STUDIO입니다.\n업데이트 내역을 한곳에서 확인하고, 사용자분들과 자유롭게 소통할 수 있도록 소식 · 공개 게시판 · 1:1 문의 공간을 새로 열었습니다. 이제 소개 페이지뿐 아니라 스튜디오 작업 화면 상단의 소식·문의 버튼에서도 바로 이동하실 수 있습니다.\n\n1. 공지 · 업데이트\n새로운 기능 추가, 엔진 개선, 점검 일정 등 MASTER STUDIO의 주요 변경 사항을 정리해 올립니다.\n\n2. 공개 게시판\n작업 팁, 트랙·믹스 공유, 자유로운 의견이나 사용 후기를 남길 수 있는 공간입니다. 별도 로그인 없이 바로 글을 작성할 수 있으며, 도배·광고·타인 비방 등 게시판 취지에 맞지 않는 글은 예고 없이 정리될 수 있습니다.\n\n3. 1:1 문의 및 접수 조회\n버그 제보, 기능 제안, 작업 중 발생한 오류 등은 비공개 문의로 남겨주세요. 작성 완료 시 발급되는 접수번호로 처리 상태와 운영자 답변을 직접 확인하실 수 있습니다.\n실제 작업 흐름에 방해되지 않고 바로 써먹을 수 있는 웹 오디오 스튜디오를 목표로 계속 다듬어가겠습니다. 사용 중 불편한 점이나 필요한 기능이 있다면 언제든 편하게 남겨주세요.\n\n감사합니다.")return row
+ return {...row,title:en?'Community and private support':'공개 게시판과 비공개 문의 이용 안내',
+ body:en?`News & updates
+Open the Studio Class feature for free lessons and equipment previews. Search for a studio name or version to find past releases.
+
+Community and Supporters
+Post tips, feedback and work you can share publicly without signing up. Keep private details and unreleased files out of public posts. Spam, advertising and abuse may be removed without notice. The Supporters tab lists contributions and explains how to take part.
+
+Private inquiry and My replies
+For bugs or suggestions, include your device, browser and the steps you took. Keep the 32-character receipt private. Use it in My replies within 90 days of submission. The next cleanup after that period removes the inquiry and reply.`:`공지 · 업데이트
+맨 위 STUDIO CLASS 특집에서 무료 레슨과 장비 미리보기를 열 수 있어요. 지난 소식은 작업실 이름이나 버전으로 검색해 보세요.
+
+공개 게시판과 후원자 명판
+로그인 없이 작업 팁과 후기를 나눌 수 있어요. 개인정보와 미공개 음원은 올리지 마세요. 도배·광고·비방 글은 예고 없이 정리될 수 있어요. 후원 방법과 참여 내역은 ‘후원자 명판’에서 확인해요.
+
+비공개 문의와 답변 확인
+오류를 제보할 때는 기기, 브라우저와 문제가 생긴 순서를 적어 주세요. 32자 접수 코드는 본인만 보관하고 ‘답변 확인’에서 입력하세요. 접수일부터 90일 동안 조회할 수 있고 이후 다음 정리 때 문의와 답변이 삭제돼요.`}
 }
 function studioRelease853(en){
  return {id:'release-853',kind:'update',created:'2026-12-24T04:55:00Z',
@@ -47907,6 +48029,41 @@ time{white-space:nowrap}
 }
 .plaque-mini-btn:hover{border-color:#f6cf78;background:rgba(230,184,92,.16);color:#fff5d8}
 .plaque-mini-btn.mounted{background:rgba(230,184,92,.2);border-color:rgba(246,207,124,.7);color:#ffe6a5}
+
+#newsList>details[open]>summary{border-bottom:2px solid var(--fp-ink)}
+#newsList>details[open]>summary:after{color:#b13c0a}
+.copy.studios{padding:0;white-space:normal;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5%;margin:0}
+.studios section{padding:26px 0 27px;border-top:1px solid #c8c7bf;word-break:keep-all}
+.studios small,.creator-pin .pin-meta{font:700 12px/1.36 ui-monospace,Menlo,monospace;letter-spacing:.045em;text-transform:uppercase}
+.studios small{display:flex;align-items:center;gap:9px}
+.studios small:before,.pin-meta:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5717}
+.studios h3{font-size:clamp(20px,1.55vw,28px);letter-spacing:-.048em;line-height:1.3;margin:10px 0}
+.studios p,.creator-pin p{font-size:16px;letter-spacing:-.022em;line-height:1.72;color:#3c3b35;max-width:62ch;margin:0}
+.creator-pin{border-top:2px solid #191915;background:transparent;padding:22px 0}
+.pin-meta:before{margin-right:9px}
+.creator-pin h2{margin:14px 0 20px;font-size:clamp(25px,2.6vw,44px);letter-spacing:-.055em;text-wrap:balance;word-break:keep-all}
+.pin-links{display:grid;grid-template-columns:repeat(4,1fr);gap:0 4%;margin-bottom:22px}
+.pin-links a{display:flex;justify-content:space-between;align-items:center;border-block:1px solid #95948b;color:#191915;min-height:48px;font-size:16px;font-weight:750;letter-spacing:-.04em;text-decoration:none}
+.pin-links a:after{content:"↗";color:#cf4306;font-size:19px}
+.creator-pin details{border-top:1px solid #a7a59c;border-bottom:0;margin-top:18px}
+.creator-pin summary{font-size:18px;line-height:1.35;font-weight:770;letter-spacing:-.045em}
+.creator-pin details[open] summary:after{color:#bd3900}
+.creator-pin details p{margin-bottom:17px;word-break:keep-all}
+.creator-pin details p:first-of-type{border-left:3px solid #ff5a17;padding-left:14px;font-weight:620;color:#191915}
+@media(max-width:820px){
+ #newsList>details>summary{display:grid;grid-template-columns:auto 1fr auto;gap:7px 12px;padding:17px 0}
+ #newsList>details>summary strong{grid-area:2/1/3/4;font-size:20px;line-height:1.3;word-break:keep-all;text-wrap:balance}
+ #newsList>details>summary time,#newsList>details>summary .kind{font-size:12px}
+ #newsList>details>summary:after{font-size:22px;line-height:.85}
+ .copy.studios{grid-template-columns:1fr}
+ .studios section{padding:20px 0}
+ .studios h3{font-size:21px;margin:7px 0}
+ .studios p,.creator-pin p{font-size:15px;line-height:1.68}
+ .pin-links{grid-template-columns:repeat(2,1fr)}
+ .pin-links a{font-size:14px;border-top:0}
+ .pin-links a:nth-child(-n+2){border-top:1px solid #95948b}
+ .creator-pin summary{font-size:17px}
+}
 /* Shared by the public board shadow tree and the field guide. */
 .fp-shell{--fp-paper:#f7f6f1;--fp-ink:#181815;--fp-line:#cccac2;--fp-accent:#f65218;--fp-grey:#65655e;
  box-sizing:border-box;width:100%;max-width:1720px;margin:auto;padding:0 clamp(22px,4.7vw,84px);
@@ -47988,11 +48145,11 @@ time{white-space:nowrap}
  const guidance=view==='news'?`
  <section class="creator-pin">
   <div class="pin-meta">MASTER STUDIO ${siteVersion} · ${t('고정 안내','PINNED GUIDE')}</div>
-  <h2>${t('처음 오셨나요? 곡을 공개하기 전에 확인해요.','New here? Check your track before release.')}</h2>
+  <h2>${t('곡을 공개하기 전, 마지막으로 들어볼 곳','One last listen before release')}</h2>
   <div class="pin-links"><a href="#help">${t('3분 시작 가이드','3-minute guide')}</a><a href="#help-check">${t('등록 전 1분 체크','1-minute checklist')}</a><a href="#help-sound">${t('AI 음원 증상표','AI audio fixes')}</a><a href="#help-faq">${t('자주 묻는 질문','FAQ')}</a></div>
-  <p>${t('최종 파일, 첫 음과 끝음, 가사, 후렴의 깨짐, 다른 곡과의 음량 차이를 확인해요. 시간이 없다면 클리핑 구간이 0곳인지 먼저 확인하세요.','Check the file, start and end, vocals, loud sections and volume against other tracks. Short on time? Check for zero clipped sections first.')}</p>
+  <p>${t('저장한 파일을 다시 열어 첫 음과 마지막 잔향이 잘리지 않았는지 들어요. 가장 큰 후렴에서 발음이 뭉개지거나 소리가 깨지면 출력을 낮추고 다시 검사해요.','Reopen the saved file and check the first note and final decay. If the loudest chorus distorts, lower the output and run the check again.')}</p>
   <details id="localGuide" ${newsTarget==='guide-local'?'open':''}><summary>${t('스마트 가이드 · 퀵과 프로에서 사용하기','Smart Guide · Quick and Pro')}</summary>
-   <p>${t('장비 전원을 켜고 상단 가이드를 ON으로 바꾸세요. 노브에 마우스를 올리거나 터치하면 조절 방향과 들어볼 포인트가 보여요. 빈 곳을 누르거나 Esc로 닫을 수 있어요.','Turn on the console and enable Guide at the top. Hover or touch a dial to see what to listen for. Tap elsewhere or press Esc to dismiss.')}</p>
+   <p>${t('상단에서 가이드를 켜세요. 노브에 마우스를 올리거나 손끝으로 터치하면 조절 방향과 들어볼 부분이 보여요. 빈 곳을 누르거나 Esc로 닫을 수 있어요.','Enable Guide at the top. Hover or touch a dial to see what to listen for. Tap elsewhere or press Esc to dismiss.')}</p>
    <p>${t('퀵 마스터에서 곡을 연 뒤 목표 음량을 바꿔 보세요. 원곡의 평균 음량과 목표까지의 차이를 확인할 수 있어요. 드라이브를 올릴 때는 드럼 첫 타가 무뎌지는지 들어보세요.','Open a track in Quick and adjust the loudness target to see the gap from the original. Listen for softer drum attacks as you raise drive.')}</p>
    <p>${t('프로에서 톤 EQ는 원곡과 선택한 장르 기준의 차이를, 스테레오 폭은 원곡의 좌우 상관도를 보여줘요. 수치는 원곡 분석값이에요. 설정을 바꾼 결과는 음량을 맞춰 비교하세요.','In Pro, Tone EQ compares the original with a genre reference. Width shows source correlation. These are source readings. Compare the result at matched loudness.')}</p>
    <p>${t('가이드는 기기 안에서 작동해요. 곡을 전송하거나 설정을 자동으로 바꾸지 않아요.','The guide runs locally. It never uploads the track or changes your settings.')}</p>
@@ -48000,7 +48157,7 @@ time{white-space:nowrap}
   <details><summary>${t('기능별 개발 상태와 운영 원칙','Feature status and operating principles')}</summary>
    <dl>
     <dt>LIVE</dt><dd>MS-9000 · MS-9000 MINI (${t('퀵 마스터','Quick Master')}) · AVANTEK XDJ-MX4 · NOVIAN TE-4 · CINEVA MV-1</dd>
-    <dt>BETA</dt><dd>RL-05 MK II (${t('음원 복원','Restoration Lab')}) · QUESTRA SA-7 · MASTER STUDIO DAW · KX-16 · AI DIRECTOR · AI AUTO TUNE (${t('2단계 검증 루프','two-step verification loop')})</dd>
+    <dt>BETA</dt><dd>RL-05 MK II (${t('음원 복원','Restoration Lab')}) · QUESTRA SA-7 · MASTER STUDIO DAW (KX-16) · AI DIRECTOR · AI AUTO TUNE (${t('2단계 검증 루프','two-step verification loop')})</dd>
     <dt>PLANNED</dt><dd>${t('MIXBOX 타임라인 믹스 편집','MIXBOX timeline mix editing')}</dd>
    </dl>
    <p>${t('MIDI LEARN은 브라우저와 연결한 장비에 따라 지원 여부가 달라요.','MIDI LEARN support depends on your browser and hardware.')}</p>
@@ -48121,6 +48278,18 @@ time{white-space:nowrap}
   }
  }
  if(view==='news'){
+  // Only the built-in release has a fixed eight-console structure.
+  function newsCopy(row,body){
+   if(row===release){
+    const parts=body.split('\n\n').map(s=>s.match(/^(\d+) \/ (.+?) · (.+?)\n([\s\S]+)$/))
+    if(parts.length===8&&parts.every(Boolean)){
+     return '<div class="copy studios">'+parts.map(([,n,room,title,text])=>
+      '<section><small>'+esc(n)+'　/　'+esc(room)+'</small><h3>'+esc(title)+'</h3><p>'+esc(text)+'</p></section>'
+     ).join('')+'</div>'
+    }
+   }
+   return '<div class="copy">'+esc(body)+'</div>'
+  }
   let offset=0,allRows=[],query='';
   let pending=newsTarget&&newsTarget!=='guide-local'?newsTarget:null
   const renderRows=()=>{
@@ -48133,13 +48302,13 @@ time{white-space:nowrap}
     const version=title.match(/^v[0-9.]+(?= · )/)?.[0]
     const kind=version||kinds[r.kind]||r.kind
     const body=legacy?'Follow announcements and updates here. Send a private message and check the reply with your receipt code. Online AI limits reset at midnight KST.':r.body
-    return `<details ${i===targetIndex?'open':''}><summary><span class="kind">${esc(kind)}${version?' <span class="sr">·</span>':''}</span><strong>${esc(version?title.slice(version.length+3):title)}</strong><time>${date(r)}</time></summary><div class="copy">${esc(body)}</div></details>`
+    return `<details ${i===targetIndex?'open':''}><summary><span class="kind">${esc(kind)}${version?' <span class="sr">·</span>':''}</span><strong>${esc(version?title.slice(version.length+3):title)}</strong><time>${date(r)}</time></summary>${newsCopy(r,body)}</details>`
    }).join('')||`<p class="empty-comm">${query?t('검색어와 일치하는 공개 공지가 없습니다.','No matching public announcements.'):t('아직 게시된 소식이 없습니다.','No announcements yet.')}</p>`;
    const listBox=q('#newsList');if(listBox)listBox.innerHTML=listHtml;
    if(targetIndex>=0)listBox?.querySelector('details[open]')?.scrollIntoView({block:'start'})
    pending=null
   };
-  const release=studioRelease910(en),notice=studioNotice860(en)
+  const release=studioRelease910(en),notice=studioStartNotice(en)
   const local=[promo.entry,release,notice,studioRelease900(en),studioRelease864(en),studioRelease863(en),studioRelease862(en),studioRelease860(en),studioRelease853(en),studioRelease852(en),studioRelease851(en),studioRelease85(en),studioRelease84(en),studioRelease83(en)]
   const sEl=q('#boardSearch')
   sEl.oninput=()=>{query=sEl.value;renderRows()}
@@ -48151,7 +48320,7 @@ time{white-space:nowrap}
    }
    const result=await api('list',{offset});
    if(!box.isConnected)return
-   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&row.id!==promo.entry.id&&row.id!==notice.id&&row.id!==release.id&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v(?:9\.[01]\.0|8\.(?:[34]|6\.[0234]|5(?:\.[123])?))(?:\s|$)/i.test(row.title)))
+   allRows=(Array.isArray(result?.rows)?result.rows:[]).filter(row=>row&&row.id!==promo.entry.id&&row.id!==notice.id&&row.id!==release.id&&!(row.kind==='update'&&/^(?:MASTER STUDIO\s+)?v(?:9\.[01]\.0|8\.(?:[34]|6\.[0234]|5(?:\.[123])?))(?:\s|$)/i.test(row.title))).map(row=>studioBoardNotice(row,en))
    if(!offset){
     allRows.unshift(...local)
    }
@@ -48599,7 +48768,7 @@ function refresh(){
   sw.setAttribute('aria-label',t('가이드 모드','Guide mode'))
   sw.querySelector('b').textContent=t('가이드','GUIDE')
   sw.querySelector('span').textContent=on?'ON':'OFF'
-  bar.querySelector('small').textContent=on?t('가이드 켜짐 · 노브나 버튼에 마우스를 올리거나 터치해 보세요','Guide ON · Hover or touch any control'):t('켜두면 노브·버튼에 마우스를 올릴 때마다 소리 변화를 바로 알려줘요','Turn ON to see how each control shapes your sound on hover')
+  bar.querySelector('small').textContent=on?t('가이드 켜짐 · 노브나 버튼에 마우스를 올리거나 터치해 보세요','Guide ON · Hover or touch any control'):t('가이드를 켜고 노브를 터치하거나 마우스를 올려 보세요.','Turn on Guide, then touch or hover over a knob.')
   if(bar.closest('#pgQuick'))sw.title=bar.querySelector('small').textContent
  }
 }
@@ -48842,10 +49011,10 @@ async function showStudioNews(manual=false){
   const guideTab=showGuide?`<button type="button" role="tab" id="mwGuideTab" aria-controls="msWelcomeGuide" aria-selected="false" data-mw-tab="guide" tabindex="-1">${t('처음 사용하기','Getting started')}</button>`:''
   function topics(news){
  const rows=news?[
- [t('내 노래로 한 곡 완성하기','Mix your own song'),t('EQ, 압축, 공간, 밸런스를 한 프로젝트에서 연습해요.','Practice EQ, compression, space and balance in one project.')],
- [t('같은 음량으로 블라인드 비교','Compare at matched levels'),t('A와 B를 듣고 더 자연스러운 소리를 직접 골라요.','Listen to A and B, then choose the one that sounds most natural.')],
- [t('전곡 검사와 WAV 저장','Check and export'),t('곡 전체를 검사하고 과부하를 고친 뒤 저장해요.','Check the whole song and fix any overloads before saving.')]]
- :[[t('보컬과 반주가 따로 있어요','I have a vocal and a backing track'),t('시작점을 맞춘 두 파일로 믹싱을 시작해요.','Use two files that start at the same time.'),mix(14)],[t('완성된 음원 하나가 있어요','I have one audio file'),t('음원 분석과 내 곡에 맞는 연습으로 시작해요.','Get a suggested lesson for your track.'),lessons],[t('음원에서 잡음이 들려요','I hear unwanted noise'),t('음원 복원실에서 문제 구간을 찾아요.','Look for the problem in the Restoration Lab.'),'./lab/'],[t('전체 사용 가이드','Full guide'),t('작업실별 사용법을 살펴봐요.','Explore the studio tools.'),'#help']]
+ [t('14–17차 · 직접 믹싱하기','14–17 · Mix by hand'),t('EQ와 압축으로 소리를 다듬고 잔향과 음량을 맞춰요.','Adjust EQ, compression, reverb and balance.')],
+ [t('어느 쪽이 더 또렷한가요?','Which take sounds clearer?'),t('같은 음량의 A와 B를 먼저 듣고, 어느 쪽을 바꿨는지 확인해요.','Compare A and B at matched volume.')],
+ [t('18차 · 전곡 검사와 WAV 저장','18 · Check and export'),t('과부하가 뜨면 페이더를 내려 다시 검사하고 바운스를 열어요.','Fix overloads, recheck and save a WAV in Bounce.')]]
+ :[[t('보컬과 반주가 따로 있어요','I have a vocal and a backing track'),t('시작점이 같은 두 파일로 EQ부터 연습해요.','Use two aligned tracks for the EQ lesson.'),mix(14)],[t('완성된 음원 하나가 있어요','I have one audio file'),t('‘내 음원 선택’을 누르고 추천 구간을 들어요.','Choose audio, then listen to a suggested passage.'),lessons],[t('쇳소리나 잡음이 들려요','I hear metallic ringing or noise'),t('복원실에서 거친 부분을 찾아 원본과 비교해요.','Compare the repair with the original in the lab.'),'./lab/'],[t('전체 사용 가이드','Full guide'),t('작업실별 사용법을 살펴봐요.','Explore the studio tools.'),'#help']]
    const items=rows.map(([a,b,href],i)=>line('0'+(i+1),a,b,href,href==='#help'?'help':''))
    return '<div class="topics">'+items.join('')+'</div>'
   }
@@ -48871,12 +49040,12 @@ async function showStudioNews(manual=false){
     <section hidden id="msNews" role="tabpanel" aria-labelledby="mwNewsTab">
      <div class="feature alt">
       <div class="eyebrow mono"><i></i>STUDIO CLASS　/　2026.12.30</div>
-      <h1 id="msNewsTitle">${t('한 곡을 끝까지.<br>새 실습 다섯 가지','Five new lessons.<br>One complete mix')}<em>.</em></h1>
+      <h1 id="msNewsTitle">${t('첫 믹싱, 다섯 단계','Your first mix')}<em>.</em></h1>
       ${topics(true)}
       <a class="cta" href="#board-class18">${t('18차 업데이트 전체 보기','Read the full story')}${arrow()}</a>
       <a class="previous" href="#board">${t('지난 공지와 업데이트','More updates')}${arrow()}</a>
       <nav class="mw-links">
-       <a href="#board" id="mwRelease">v9.1.0 MIXBOX ↗</a>
+       <a href="#board" id="mwRelease">${t('작업실 8곳','8 studios')} ↗</a>
        <a href="#board" data-post="notice-860">${t('주요 공지','Notices')} ↗</a>
        <a href="#board" data-post="guide-local">${t('스마트 가이드','Smart Guide')} ↗</a>
       </nav>
@@ -48896,7 +49065,7 @@ async function showStudioNews(manual=false){
    closeAll()
   }
   function addLinks(items){
-   const item=items.find(row=>row.kind==='notice'&&row.id&&row.id!=='notice-860')
+   const item=studioBoardNotice(items.find(row=>row.kind==='notice'&&row.id&&row.id!=='notice-860'),document.documentElement.lang==='en')
    if(!item)return
    const link=document.createElement('a')
    link.href='#board'
