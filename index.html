@@ -20763,39 +20763,48 @@ function choose04H(src,base,candidate,target,ceiling){
  return c;
 }
 
-// 04-I · 단일 구간만 처리하는 스테레오 연동 피킹 필터. 구간 양끝은 원음으로 복귀한다.
+// Stereo-linked, sample-addressed cuts. The automatic plan stays exclusive.
+// Requested cuts can coincide in different bands and fade independently.
 function makeRepair04I(sr,plan){
  if(!Array.isArray(plan)||!plan.length)return null;
  const filters=[];
- for(const w of plan.slice(0,15)){
+ const spotQ={'spot-bass':1.05,'spot-mud':1.35,'spot-metal':12,'spot-sibilance':2.4};
+ let auto=0,manual=0;
+ for(const w of plan.slice(0,39)){
+  if(!w)continue;
   const {hz,startSec,endSec,cutDb,kind}=w;
+  const q=Object.prototype.hasOwnProperty.call(spotQ,kind)?spotQ[kind]:0;
   const broad=kind==='sibilance'||kind==='shimmer'||kind==='mud';
-  if(![hz,startSec,endSec,cutDb].every(Number.isFinite)||hz<200||hz>sr*.42||
-     startSec<0||endSec-startSec<(broad?.24:.5)||cutDb<=0)continue;
+  if(![hz,startSec,endSec,cutDb].every(Number.isFinite)||hz<(kind==='spot-bass'?60:200)||hz>sr*.42||
+     startSec<0||endSec-startSec<(q?.1:broad?.24:.5)||cutDb<=0)continue;
   const start=Math.round(startSec*sr),end=Math.round(endSec*sr);
-  if(filters.some(f=>f.start<end&&start<f.end))continue;
+  if(q?manual>=24:auto>=15)continue;
+  if(filters.some(f=>f.start<end&&start<f.end&&(q?f.spot&&f.band===kind:!f.spot)))continue;
+  if(q)manual++;else auto++;
   const a=10**(-Math.min(1.2,cutDb)/40),w0=2*Math.PI*hz/sr;
-  const alpha=Math.sin(w0)/(2*(broad?(kind==='mud'?1.45:2):18)),norm=1/(1+alpha/a);
-  filters.push({start,end,b0:(1+alpha*a)*norm,b1:-2*Math.cos(w0)*norm,
+  const alpha=Math.sin(w0)/(2*(q||(broad?(kind==='mud'?1.45:2):18))),norm=1/(1+alpha/a);
+  const fade=q?Math.min((end-start)*.25,sr*(hz<500?.055:.028)):.075*sr;
+  filters.push({start,end,fade,spot:!!q,band:kind,b0:(1+alpha*a)*norm,b1:-2*Math.cos(w0)*norm,
    b2:(1-alpha*a)*norm,a2:(1-alpha/a)*norm,l1:0,l2:0,r1:0,r2:0});
  }
  if(!filters.length)return null;
- const fade=.075*sr;
- let last=-2;
+ filters.sort((a,b)=>a.start-b.start);
+ let last=-2,first=0;
  return {left:0,right:0,step(l,r,i){
-  this.left=l;this.right=r;
-  for(let k=0;k<filters.length;k++){
+  if(i<last)first=0;
+  while(first<filters.length&&filters[first].end<=i)first++;
+  for(let k=first;k<filters.length;k++){
    const f=filters[k];
-   if(i<f.start||i>=f.end)continue;
+   if(i<f.start)break;
+   if(i>=f.end)continue;
    if(i===f.start||i!==last+1)f.l1=f.l2=f.r1=f.r2=0;
    const x=f.b0*l+f.l1,y=f.b0*r+f.r1;
    f.l1=f.b1*(l-x)+f.l2;f.l2=f.b2*l-f.a2*x;
    f.r1=f.b1*(r-y)+f.r2;f.r2=f.b2*r-f.a2*y;
-   const t=Math.min(1,(i-f.start)/fade,(f.end-1-i)/fade),mix=t*t*(3-2*t);
-   this.left=l+(x-l)*mix;this.right=r+(y-r)*mix;
-   break;
+   const t=Math.min(1,(i-f.start)/f.fade,(f.end-1-i)/f.fade),mix=t*t*(3-2*t);
+   l+=(x-l)*mix;r+=(y-r)*mix;
   }
-  last=i;
+  this.left=l;this.right=r;last=i;
  }};
 }
 
@@ -21962,8 +21971,8 @@ function qcMeasure(chs,sr,restore=false){
  q.thirds=qcThirds(chs,sr);
  if(restore){
   const d=diagnose04I(chs,sr,q,listen);
-  const studio85={map:Array.from(plan04G(chs,sr,true)),ring:d.plan,events:q.events||[],focus:q.focus||null};
-  delete q.events;delete q.windows;delete q.focus;
+  const studio85={map:Array.from(plan04G(chs,sr,true)),ring:d.plan,events:q.events||[],focus:q.focus||null,regions:q.regions||[]};
+  delete q.events;delete q.windows;delete q.focus;delete q.regions;
   return {qc:q,listen,studio85};
  }
  return {qc:q,listen};
@@ -22032,18 +22041,21 @@ function modulation18(re,im,p,total,bin,mask,tones,count,frame){
  }
 }
 
-// Store only the strongest contiguous example per issue. Never merge across silence.
-// These observations guide the director, without adding filters to the repair plan.
-function sourceFocus18(list,step,sr){
+// Keep the strongest example for diagnosis and independent spans for opt-in edits.
+// No samples or window spectra are kept. Never merge across silence.
+function sourceFocus18(list,step,sr,regions=[]){
  if(list.length<16)return null;
  const med=key=>list.map(x=>x[key]).sort((a,b)=>a-b)[list.length>>1];
  const mud=med('warm'),haze=med('haze'),body=med('presence'),bass=med('low');
  const result={active:list.length,high:sr>=24000};
  function region(id,min,max,score,hz){
-  let run,best,hits=0;
+  let run,best,hits=0,count=0;
   const finish=()=>{
    if(run&&run.n>=min&&run.n<=max&&run.support>=(id==='metal'?Math.max(min,.7*run.n):.35*run.n)){
     hits+=run.n;
+    if(id!=='phase'&&id!=='dense'&&count++<256){
+     regions.push({id,hz:run.hz,startSec:run.start*step,endSec:run.end*step});
+    }
     if(!best||run.peak>best.peak)best=run;
    }
    run=null;
@@ -22190,7 +22202,8 @@ function scanListeningWindows(chs,sr,q){
  }
  if(q?.windows){
   const list=q.windows.filter(x=>levels[x.t]>=loudest*.005);
-  q.focus=sourceFocus18(list,hop/sr,sr);
+  q.regions=[];
+  q.focus=sourceFocus18(list,hop/sr,sr,q.regions);
   q.events=plan04J(list,hop/sr);
   q.windows=[];
   for(const kind of ['phase','bass','sibilance']){
@@ -22810,7 +22823,7 @@ if(typeof self!=='undefined')self.onmessage=e=>{
   else if(m.cmd==='analyze'){
    const a={...measure(m.chs,m.sr,true),...qcMeasure(m.chs,m.sr,m.studio85===true)};
    if(a.studio85?.focus){
-    if(a.I<=-69)a.studio85.focus=null;
+    if(a.I<=-69){a.studio85.focus=null;a.studio85.regions=[]}
     else if(!(a.TP-a.I<7.5&&a.qc.crest!=null&&a.qc.crest<10))delete a.studio85.focus.dense;
    }
    if(a.studio85)a.studio85.phaseOK=a.qc.rails===0&&a.qc.dc<.0005&&Number.isFinite(a.qc.thirds?.[0])&&Number.isFinite(a.qc.thirds[1])&&a.qc.thirds[0]<-25&&a.qc.thirds[1]<-23&&a.clip===0&&a.I>=-30&&a.I<=-6;
@@ -23193,7 +23206,7 @@ const GCMP={bal:[-17,1.5,30,160,6,50,100],pop:[-18,1.7,28,130,6,55,110],hip:[-18
 /* 처리 강도별 계단식 프로파일 (자연스럽게 / 보통 / 진하게): 퍼짐 없이 밀도·펀치·결속력 단계적 강화 */
 const AMTP={1:{eq:0.6,dyn:0.48,sat:0.55,air:0.5,wid:0.4,sp:0.4,ta:0.45,clip:0.45,cmTh:3.5,cmR:0.65,cmMx:0.65},1.7:{eq:1.0,dyn:1.0,sat:1.0,air:1.0,wid:0.85,sp:0.85,ta:1.0,clip:0.85,cmTh:0,cmR:1.0,cmMx:1.0},2.5:{eq:1.32,dyn:1.42,sat:1.45,air:1.3,wid:1.05,sp:1.15,ta:1.35,clip:1.18,cmTh:-2.0,cmR:1.25,cmMx:1.22}};
 function applyGenre(fromUser){
- S.custom=false;S.aiPreserve=false;
+ S.custom=false;S.aiPreserve=false;if(fromUser===true)S.region19=null;
  const g=GENRES.find(x=>x.id===rv('genre'))||GENRES[0],k=+rv('amt'),ap=AMTP[k]||AMTP[1.7],h5=v=>Math.round(v*2)/2;
  /* 장르 권장 음량 연동: 사용자가 직접 장르를 바꿨을 때(레퍼런스 미사용) 해당 장르의 권장 LUFS를 기본 적용 */
  if(fromUser===true&&!REF&&g.tgt!=null){
@@ -23258,7 +23271,8 @@ function studioOptions85(o,a){
  return o;
 }
 const restoredLift=new WeakMap();
-function opts(t){
+function opts(t){return trackOptions19(t,null)}
+function trackOptions19(t,audition){
  t=t||T[cur];const on=i=>$('#by'+i).checked,g=GENRES.find(x=>x.id===rv('genre'))||GENRES[0],k0=+rv('amt'),ap=AMTP[k0]||AMTP[1.7],clean=on(1)?+rv('dyn'):0;
  const cSecs=t&&t.an&&Array.isArray(t.an.sections)?t.an.sections.filter(s=>s.label==='chorus').map(s=>[s.a,s.b]):(t&&t.an&&t.an.chorus?[[t.an.chorus.a,t.an.chorus.b]]:null);
  const trkOff=album()&&t&&t.lufsOff?+t.lufsOff:0;
@@ -23312,7 +23326,14 @@ function opts(t){
   o.gEq[9]-=cut;
   o.air*=Math.max(0,1-cut/3);
  }
- return studioOptions85(o,t?.oA);
+ studioOptions85(o,t?.oA);
+ const edit=audition?audition.edit:t===T[cur]?S.region19:t?.ui?.region19;
+ if(edit&&edit.id===t?.id&&on(1)&&!o.linPhase&&!o.mt?.ref31){
+  const auto=o.repair04I||[];
+  const cuts=auto.length?edit.cuts.map(w=>({...w,cutDb:spotDepth19(w,auto)})).filter(w=>w.cutDb>0):edit.cuts;
+  if(cuts.length)o.repair04I=auto.concat(cuts);
+ }
+ return o;
 }
 function aiSourcePhaseSafe(o,a){
  return !!a&&a.clip===0&&Number.isFinite(a.lufs)&&a.lufs>=-30&&a.lufs<=-6&&
@@ -23505,7 +23526,7 @@ function freshTrackUI(){return JSON.parse(JSON.stringify(initialMasterUI))}
 function resetMasterSession(){
  dropPv(false);stopPlay(true);clearTimeout(HIS.t);
  clearTimeout(pTimer);clearTimeout(_contTimer);
- REF=null;side='A';S.aiInfo=null;S.libPreview=false;S.resBands=null;
+ REF=null;side='A';S.aiInfo=null;S.region19=null;S.libPreview=false;S.resBands=null;
  $('#refOn').hidden=$('#refOpt').hidden=$('#refStyle').hidden=true;
  $('#refLm').checked=$('#refWm').checked=false;
  $('#refName').textContent='';$('#refName').title='';$('#refBtn').textContent='레퍼런스 곡 넣기';
@@ -24238,7 +24259,7 @@ function startAt(t){S.delta85?.stop();
  if(!AC){AC=new AudioContext();AN=AC.createAnalyser();AN.fftSize=8192;AN.smoothingTimeConstant=0.78;FB=new Float32Array(AN.frequencyBinCount);
   MN=AC.createGain();MN.channelCount=1;MN.channelCountMode='explicit';MN.channelInterpretation='speakers';MN.connect(AC.destination);route()}
  AC.resume();
- lp=S.loop?{...S.loop}:null;if(lp&&(t<lp.a||t>=lp.b))t=lp.a;
+ lp=!S.audition19&&S.loop?{...S.loop}:null;if(lp&&(t<lp.a||t>=lp.b))t=lp.a;
  const mk=buf=>{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;if(lp){s.loop=true;s.loopStart=lp.a;s.loopEnd=lp.b}g.gain.value=0;s.connect(g).connect(AN);s.start(0,t);return [s,g]};
  [sA,gA]=mk(S.orig);VS=[];const nb=curN();if(nb)[sN,gN]=mk(nb);else sN=gN=null;const tv=T[cur]&&T[cur].vers||[];for(const v of tv)if(v.mbuf){const [s,g]=mk(v.mbuf);VS.push({v,s,g})}
  if(codecActive()){if(CODEC.full){[sC,gC]=mk(CODEC.buf)}else if(lp&&Math.abs(lp.a-CODEC.a)<1e-2){const sc=AC.createBufferSource(),gc=AC.createGain();sc.buffer=CODEC.buf;sc.loop=true;sc.loopStart=0;sc.loopEnd=Math.min(CODEC.buf.duration,CODEC.b-CODEC.a);gc.gain.value=0;sc.connect(gc).connect(AN);sc.start(0,Math.max(0,t-CODEC.a));sC=sc;gC=gc}else{sC=gC=null}}else{sC=gC=null}
@@ -24862,9 +24883,22 @@ if($('#ezLoud'))$('#ezLoud').addEventListener('input',e=>{const v=+e.target.valu
 $('#adv').addEventListener('change',e=>{document.body.classList.toggle('simple',!e.target.checked);drawEQ()});
 for(const el of $$('.rack input, .rack select'))el.addEventListener(el.type==='range'?'input':'change',()=>{S.custom=true;markDirty();$('#pname').textContent='직접 조절한 설정'});
 /* ---------- 버전 ---------- */
-function snapUI(){return {aiPreserve:!!S.aiPreserve,amt:rv('amt'),genre:rv('genre'),spaceMode:S.spaceMode||'base',toneChars:(S.toneChars||[]).map(t=>({id:t.id,amt:t.amt})),toneOn:S.toneOn!==false,s360:typeof s360Snap==='function'?s360Snap():null,loud:rv('loud'),dyn:rv('dyn'),resAmt:$('#resAmt')?+$('#resAmt').value:0,eq:[0,1,2,3].map(i=>+$('#eq'+i).value),mb:[0,1,2].map(i=>+$('#mb'+i).value),glue:+$('#glue').value,sat:+$('#sat').value,air:+$('#air').value,atb:$('#atb').checked,linPh:$('#linPh')?$('#linPh').checked:false,wid:+$('#wid').value,
+// Region plans are immutable and tied to one imported track, even for identical filenames.
+function trackRegion19(edit,t){
+ if(!t?.id||edit?.id!==t.id||!Array.isArray(edit.cuts)||!edit.cuts.length||edit.cuts.length>24)return null;
+ const events=t.oA?.studio85?.regions;
+ if(!Array.isArray(events))return null;
+ for(const w of edit.cuts){
+  if(!w||![w.hz,w.cutDb,w.startSec,w.endSec].every(Number.isFinite)||w.startSec<0||
+     w.endSec>t.dur||w.endSec-w.startSec<.1||w.cutDb<=0||w.cutDb>1.2||
+     !events.some(e=>e.startSec<=w.startSec&&e.endSec>=w.endSec&&
+      w.kind==='spot-'+(e.id==='masking'?'mud':e.id)&&w.hz===(e.id==='bass'?90:e.id==='mud'||e.id==='masking'?250:e.hz)))return null;
+ }
+ return edit;
+}
+function snapUI(){return {region19:S.region19||null,aiPreserve:!!S.aiPreserve,amt:rv('amt'),genre:rv('genre'),spaceMode:S.spaceMode||'base',toneChars:(S.toneChars||[]).map(t=>({id:t.id,amt:t.amt})),toneOn:S.toneOn!==false,s360:typeof s360Snap==='function'?s360Snap():null,loud:rv('loud'),dyn:rv('dyn'),resAmt:$('#resAmt')?+$('#resAmt').value:0,eq:[0,1,2,3].map(i=>+$('#eq'+i).value),mb:[0,1,2].map(i=>+$('#mb'+i).value),glue:+$('#glue').value,sat:+$('#sat').value,air:+$('#air').value,atb:$('#atb').checked,linPh:$('#linPh')?$('#linPh').checked:false,wid:+$('#wid').value,
  mono:$('#mono').checked,st1:+$('#st1').value,tp:$('#tp').value,limMode:$('#limMode')?$('#limMode').value:'trans',limLink:$('#limLink')?+$('#limLink').value:100,by:[0,1,2,3,4,5,6,7].map(i=>$('#by'+i).checked),clip:+$('#clip').value,spc:+$('#spc').value,amb:$('#amb')?+$('#amb').value:0,ambD:$('#ambD')?+$('#ambD').value:16,ambT:$('#ambT')?$('#ambT').value:'room',chLift:$('#chLift')?$('#chLift').checked:false,geq:geqVals(),cmp:['cth','crt','cat','crl','ckn','cmx','csc','cmk'].map(i=>$('#'+i)?+$('#'+i).value:0),fx:fxOn(),hpf:+$('#hpf').value,lpf:+$('#lpf').value,ds:+$('#ds').value,dsf:+$('#dsf').value,dsMode:$('#dsMode')?$('#dsMode').value:'split',gsc:$('#gsc')?$('#gsc').value:'90',grl:$('#grl')?$('#grl').value:'auto',peq:peqVals(true),refMode31:$('#refMode31')?.value||'natural',mst:+$('#mst').value,tra:+$('#tra').value,trs:+$('#trs').value,ig:+$('#ig').value,otr:+$('#otr').value,norm:$('#norm').checked,custom:!!S.custom,ref:!!REF}}
-function applyUI(u){S.aiPreserve=!!u.aiPreserve;const ck=(n,v)=>{const e=document.querySelector(`input[name=${n}][value="${v}"]`);if(e)e.checked=true;else if(n==='loud'&&$('#loudCust')){$('#loudCust').value=v;$('#loudCust').checked=true}};
+function applyUI(u){S.region19=u.region19?trackRegion19(u.region19,T[cur]):null;S.aiPreserve=!!u.aiPreserve;const ck=(n,v)=>{const e=document.querySelector(`input[name=${n}][value="${v}"]`);if(e)e.checked=true;else if(n==='loud'&&$('#loudCust')){$('#loudCust').value=v;$('#loudCust').checked=true}};
  let gid=u.genre;if(!GENRES.find(x=>x.id===gid)){gid='bal';if(u.genre&&typeof prog==='function')prog(0,'알 수 없는 장르가 있어 ‘균형’으로 변경했어요.')}ck('genre',gid);if(u.amt)ck('amt',u.amt);ck('loud',u.loud==='ref'&&!REF?'-14':u.loud);ck('dyn',u.dyn);syncEzLoud();if($('#resAmt'))$('#resAmt').value=u.resAmt??0;
  S.spaceMode=(typeof SPACE_MODES!=='undefined'&&SPACE_MODES[u.spaceMode])?u.spaceMode:'base';
  S.toneChars=Array.isArray(u.toneChars)?u.toneChars.filter(t=>typeof TONE_CHARS!=='undefined'&&TONE_CHARS.some(x=>x.id===t.id)).slice(0,4).map(t=>({id:t.id,amt:clamp(+t.amt||50,0,100)})):[];
@@ -25797,6 +25831,184 @@ if($('#m4x')){
  s360Render();
 }
 
+// Measured edits are local to this source. Do not send a scoped request to the
+// general-purpose director, even when there is no evidence or the scope is unclear.
+const sectionNames19=[
+ ['pre',/프리\s*코러스|pre[ -]?chorus/i],['chorus',/후렴|코러스|\bchorus(?:es)?\b/i],
+ ['verse',/벌스|[123]절|\bverse\b/i],['bridge',/브리[지찌]|브릿지|\bbridge\b/i],
+ ['intro',/인트로|\bintro\b/i],['outro',/아웃트로|\boutro\b/i],['drop',/드롭|\bdrop\b/i],
+ ['solo',/솔로|\bsolo\b/i],['break',/브레이크|\bbreak\b/i]
+];
+const inferredSections19=new WeakMap();
+function regionLabel19(s){return sectionNames19.find(x=>x[1].test(s))?.[0]}
+function sectionList19(t){return t?.an?.sections?.length?t.an.sections:inferredSections19.get(t)||[]}
+// Keep the current automatic filters intact, but bound the combined depth
+// of any extra correction close to an existing filter.
+function spotDepth19(w,plan){
+ let room=1.2;
+ for(const v of plan){
+  if(v.kind?.startsWith('spot-')||v.endSec<=w.startSec||v.startSec>=w.endSec)continue;
+  if(Math.abs(Math.log2(v.hz/w.hz))<.65)room=Math.min(room,1.5-v.cutDb);
+ }
+ return +Math.min(w.cutDb,room).toFixed(2);
+}
+function regionBands19(s){
+ const ids=[];
+ if(/금속성|쇳소리|메탈릭|metallic|metal ringing/i.test(s))ids.push('metal');
+ if(/치찰|ㅅ\s*소리|sibilan|de-?ess/i.test(s))ids.push('sibilance');
+ if(/중저[음역]|저중역|먹먹|탁한|low[ -]?mids?|mudd|mud\b/i.test(s))ids.push('mud');
+ if(/(?:보컬|가사|목소리).{0,10}(묻|가리|가림|마스킹)|vocal masking|masked vocals/i.test(s))ids.push('masking');
+ if(/(?:^|[^중])(?:저역|저음|베이스)|부밍|\bbass\b|low[ -]?end|boom(?:y|ing)/i.test(s))ids.push('bass');
+ return ids;
+}
+function regionClear19(s){
+ return /(?:구간|부분)\s*보정(?:을|만)?\s*(?:해제|취소|삭제|꺼|끄기|초기화)|(?:clear|remove|reset|undo) (?:all )?(?:local|spot|region|section|selective) (?:edits|cuts|corrections|cleanup)/i.test(s);
+}
+function regionTime19(v){
+ const ms=Math.round(v*1000);
+ return Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0');
+}
+function regionListen19(item,en){
+ const ko={'spot-sibilance':'자음이 흐려지거나 심벌의 잔향이 짧아지지 않는지 들어 보세요.',
+  'spot-metal':'쇳소리가 줄어도 숨소리와 악기 배음이 남는지 들어 보세요.',
+  'spot-bass':'킥의 첫 타격과 저음의 길이를 비교해 보세요.',
+  'spot-mud':'목소리가 선명해지면서 악기가 얇아지지 않는지 확인하세요.'};
+ const eng={'spot-sibilance':'Listen for dulled consonants or shorter cymbal tails.',
+  'spot-metal':'Check that breath and overtones remain as the ringing recedes.',
+  'spot-bass':'Compare the kick attack and bass sustain.',
+  'spot-mud':'Check for clearer vocals without thinning the instruments.'};
+ const pos=regionTime19(item.anchor);
+ return (en?'A/B starts just before ':'A/B 비교는 ')+pos+(en?'. ':' 직전부터 시작해요. ')+(en?eng:ko)[item.band];
+}
+function regionIntent19(s){
+ if(regionClear19(s))return true;
+ const scoped=regionLabel19(s)||/구간|부분만|때만|곳만|에서만|선택한|초반|후반|\d+:\d|\d\s*(?:초|분|s(?:ec(?:onds?)?)?\b)|\d\s*[-~–〜]\s*\d|\b(?:spans?|regions?|sections?|spots?|passages?|bursts?|selection|selected|loop|only (?:where|when)|where (?:it|the)|from \d|between \d|selective cleanup)/i.test(s);
+ const bands=regionBands19(s);
+ const issue=bands.length||/문제\s*구간|구간\s*보정|selective cleanup|problem (?:spots?|areas?|sections?)|위상|과압축|phase cancellation|over.?compress/i.test(s);
+ if(!scoped||!issue)return false;
+ // Leave the existing whole-track diagnosis, EQ and spatial requests alone.
+ if(!bands.length&&/진단|diagnos/i.test(s)&&!/보정|수정|fix|repair/i.test(s))return false;
+ if(bands.length&&/(?:\d+:\d|\d\s*(?:초|분)|선택한?\s*구간|\b(?:loop|selected|from \d|between \d)\b)/i.test(s))return true;
+ return /구간\s*보정|쇳소리|금속성|메탈릭|치찰|ㅅ\s*소리|묻|마스킹|뭉|부밍|탁한|먹먹|과압축|위상|문제\s*구간|selective cleanup|problem (?:spots?|areas?|sections?)|metallic|sibilan|de-?ess|masking|masked vocals|mudd|mud\b|boom|buildup|build-up|phase cancellation|over.?compress/i.test(s);
+}
+function regionScope19(s,t){
+ s=s.replace(/(\d+)\s*분\s*(\d+(?:\.\d+)?)\s*초/g,'$1:$2').replace(/(\d+)\s*분/g,'$1:00')
+  .replace(/\bbetween\s+(\d+(?::\d+)?(?:\.\d+)?)\s*(?:s(?:ec(?:onds?)?)?)?\s+and\s+(?=\d)/gi,'$1–');
+ const sec=v=>{const a=v.split(':').map(Number);return a.length===1?a[0]:a[1]>=60?NaN:a[0]*60+a[1]};
+ const pairs=[...s.matchAll(/((?:\d+:)?\d+(?:\.\d+)?)\s*(?:초|s(?:ec(?:onds?)?)?)?\s*(?:~|〜|–|—|-|부터|에서|to|through)\s*((?:\d+:)?\d+(?:\.\d+)?)/gi)];
+ const result=[];
+ if(pairs.length){
+  for(const m of pairs){
+   const a=sec(m[1]),b=sec(m[2]);
+   if(!(a>=0&&b>a&&a<t.dur)||/[\-−:]$/.test(s.slice(0,m.index)))return [];
+   result.push({a,b:Math.min(t.dur,b)});
+  }
+ }else if(/\d+:\d|\d\s*초|\d\s*s(?:ec(?:onds?)?)?\b|초반|후반|처음\s*\d|마지막\s*\d|\d\s*분/i.test(s))return [];
+ if(/선택|반복\s*구간|지금\s*구간|(?:^|\s)이\s*구간|루프|\b(?:selection|selected|loop|this section)\b/i.test(s)){
+  if(!S.loop||S.loop.b<=S.loop.a)return [];
+  const a=S.loop.a,b=S.loop.b;
+  if(!result.length)result.push({a,b});
+  else for(const r of result){r.a=Math.max(r.a,a);r.b=Math.min(r.b,b)}
+ }
+ const label=regionLabel19(s);
+ if(label){
+  const sections=sectionList19(t).filter(x=>x.label===label&&Number.isFinite(x.a)&&Number.isFinite(x.b)&&x.b>x.a);
+  const ord=/(첫\s*번째|첫\s*후렴|first|1절)/i.test(s)?1:/(두\s*번째|second|2절)/i.test(s)?2:/(세\s*번째|third|3절)/i.test(s)?3:0;
+  const wanted=ord?sections.slice(ord-1,ord):/마지막|\blast\b/i.test(s)?sections.slice(-1):sections;
+  return result.length?wanted.flatMap(x=>result.map(r=>({a:Math.max(x.a,r.a),b:Math.min(x.b,r.b)}))):wanted;
+ }
+ return result.length?result:[{a:0,b:t.dur}];
+}
+// Named parts use the same local structure scan as the spatial editor. The caller
+// checks song identity and the edit revision again after the asynchronous scan.
+async function regionScan19(t){
+ if(!t||sectionList19(t).length||!S.orig||typeof auxJob!=='function')return true;
+ const buf=S.orig,ctl=aiBindSlot('region19',new AbortController());
+ try{
+  const result=await auxJob('song',{chs:copies(buf),sr:buf.sampleRate},null,null,ctl.signal);
+  if(t===T[cur]&&S.orig===buf&&!t.an?.sections?.length&&result?.r?.sections?.length){
+   inferredSections19.set(t,result.r.sections);
+  }
+ }catch{} // No inferred fallback for a missing song part.
+ finally{aiClearSlot('region19',ctl)}
+ return !ctl.signal.aborted;
+}
+function regionPlan19(raw,locked,en){
+ if(!regionIntent19(raw))return null;
+ const t=T[cur],focus=aiFocus(S.oA),tr=(ko,eng)=>en?eng:ko;
+ const keep=reason=>({region:true,items:[],noop:true,summary:tr('현재 설정 유지','Settings kept'),reason});
+ const deny=/[?？]|하지\s*마|하지는\s*마|하지\s*않|하지\s*말|건드리지|손대지|말고|말아|빼지\s*마|바꾸지|줄이지|보정하지|제거하지|\b(?:never|do not|don['’]?t|without|avoid|except)\b/i;
+ const clear=regionClear19(raw);
+ const old=S.region19?.id===t?.id?S.region19?.cuts||[]:[];
+ const finish=(cuts,added,reason)=>{
+  const edit=cuts.length?trackRegion19({id:t.id,cuts},t):null;
+  if(cuts.length&&!edit)return keep(tr('현재 곡의 구간을 다시 확인해 주세요.','Check the time range for this track.'));
+  const items=ai04BuildItems({},locked,'local');
+  items.push({key:'region19',mod:'MS-9000',ko:'구간 보정',en:'Selective cleanup',before:old.length,proposed:cuts.length,
+   checked:true,locked:false,edit,anchor:(added[0]||old[0]).startSec,band:(added[0]||old[0]).kind,rationaleKo:'실측 구간 안에서만 적용',rationaleEn:'Only within measured spans'});
+  return {region:true,items,noop:false,summary:cuts.length?tr('구간 보정 · '+cuts.length+'곳','Selective cleanup · '+cuts.length):tr('구간 보정 해제','Selective cleanup off'),reason};
+ };
+ if(clear){
+  if(deny.test(raw)||/유지|그대로|해제하지|취소하지|\bkeep\b/i.test(raw)||!old.length)return keep(tr('구간 보정은 그대로 두었어요.','Region settings kept.'));
+  return finish([],[],tr('추가한 구간 보정만 해제해요.','Remove only the extra regional cuts.'));
+ }
+ const events=S.oA?.studio85?.regions;
+ if(!t||t.oA!==S.oA||!focus||!events?.length)return keep(tr('보정할 구간을 확인하지 못했어요. 전곡 설정은 유지해요.','No confirmed regions. Full-track settings kept.'));
+ const o=opts();
+ if(!$('#by1').checked||o.linPhase||REF||o.mt?.ref31)return keep(tr('거침 정리 바이패스, 선형 위상 또는 레퍼런스 설정을 유지해요.','Cleanup bypass, linear phase or reference settings kept.'));
+ if(/\d\s*(?:dB|k?Hz|LUFS)\b/i.test(raw))return keep(tr('구간 보정은 측정한 대역과 강도를 사용해요. 시간과 줄일 소리만 알려 주세요.','Selective cleanup uses measured bands and depths. Specify a time and issue without a fixed gain or frequency.'));
+ const parts=aiClauses(raw),jobs=[];
+ const actions=parts.filter(s=>regionBands19(s).length&&!ai04ParseLocks(s).keepClauses.length&&!deny.test(s));
+ const sharedScope=actions.length>1&&parts.find(s=>!regionBands19(s).length&&(regionLabel19(s)||/\d+:\d|선택|selection/i.test(s)));
+ const readOnly=/[?？]|어떻게|왜|추천|(?:진단|분석|확인|설명)만|어디|알려|\b(?:why|how|where is|show me|only check|no changes?)\b/i.test(raw);
+ const verb=/보정|수정|정리|줄여|줄이|완화|다듬|제거|잡아|잡고|낮춰|풀어|적용|빼줘|개선|없애|해결|\b(?:fix|apply|tame|reduce|cut|remove|de-?ess|repair|clean|correct|ease)\b/i;
+ let scoped=false;
+ for(const part of parts){
+  if(deny.test(part)||ai04ParseLocks(part).keepClauses.length)continue;
+  let ids=regionBands19(part);
+  if(!ids.length&&/위상|과압축|phase cancellation|over.?compress/i.test(part))continue;
+  if(!ids.length&&/구간\s*보정|문제\s*구간|selective cleanup|problem (?:spots?|areas?|sections?)/i.test(part))ids=['metal','sibilance','bass','mud'];
+  if(!ids.length)continue;
+  const text=actions.length<2?raw:sharedScope?sharedScope+' '+part:part;
+  const ranges=regionScope19(text,t);
+  if(ranges.length)scoped=true;
+  for(const id of ids)jobs.push({id,ranges,part});
+ }
+ if(!jobs.length)return keep(tr('잠금과 위상, 압축 설정을 그대로 두었어요.','Protected settings, phase and compression kept.'));
+ if(!scoped)return keep(tr('구간을 찾지 못했어요. 파형에서 범위를 선택하거나 0:02~0:04처럼 입력해 보세요.','No matching section. Select a range or enter 0:02–0:04.'));
+ const pending=[],matches=(a,b)=>a.startSec<b.endSec&&b.startSec<a.endSec;
+ for(const {id,ranges,part} of jobs){
+  const band=id==='masking'?'mud':id;
+  if(locked.has(({metal:'shimmer',sibilance:'ds',mud:'eq1',bass:'eq0'})[band])||id==='masking'&&locked.has('eq2'))continue;
+  if(band==='bass'&&aiPhaseRisk(S.oA))continue;
+  const gentle=/살짝|조금|미세|자연스럽|가볍|부드럽|slight|gentl|subtl/i.test(part);
+  const protect=band==='bass'&&locked.has('tra')||band==='metal'&&o.shimmer||band==='sibilance'&&o.ds>0;
+  const cutDb=+(({sibilance:1.2,metal:1.1,mud:.7,bass:.6})[band]*(protect?.5:gentle?.7:1)).toFixed(2);
+  for(const e of events){
+   if(id!==e.id&&!(id==='mud'&&e.id==='masking'))continue;
+   const hz=band==='bass'?90:band==='mud'?250:e.hz;
+   if(!Number.isFinite(hz)||hz<60||hz>S.sr*.42)continue;
+   for(const r of ranges){
+    const w={kind:'spot-'+band,hz,startSec:Math.max(e.startSec,r.a,0),endSec:Math.min(e.endSec,r.b,t.dur),cutDb};
+    if(w.endSec-w.startSec<.1||old.some(v=>v.kind===w.kind&&matches(w,v)))continue;
+    w.cutDb=spotDepth19(w,o.repair04I||[]);
+    if(!(w.cutDb>0))continue;
+    if(pending.some(v=>v.kind===w.kind&&matches(w,v)))continue;
+    pending.push(w);
+   }
+  }
+ }
+ if(!pending.length)return keep(tr('새로 보정할 구간이 없어요. 검출 근거가 부족하거나 잠금·기존 보정과 겹쳐요.','No new matching span. Evidence, locks and existing cleanup were checked.'));
+ pending.sort((a,b)=>a.startSec-b.startSec);
+ const added=pending.slice(0,24-old.length);
+ if(!added.length)return keep(tr('구간 보정은 곡당 24곳까지 가능해요.','This track already has 24 selective cuts.'));
+ const detail=added.slice(0,4).map(w=>regionTime19(w.startSec)+'–'+regionTime19(w.endSec)+' · '+Math.round(w.hz)+' Hz'+(readOnly?'':' −'+w.cutDb+' dB')).join(' / ');
+ const more=added.length>4?tr(' 외 '+(added.length-4)+'곳',' +'+(added.length-4)):'';
+ if(readOnly||!parts.some(x=>verb.test(x)&&!deny.test(x)))return keep(detail+more+tr(' · 진단만 했어요.',' · Diagnosis only.'));
+ const extra=pending.length>added.length?tr(' · 곡당 최대 24곳',' · 24 cuts per track maximum'):'';
+ return finish(old.concat(added),added,detail+more+extra+tr(' · 전곡 EQ와 목표 음량은 그대로예요.',' · Full-track EQ and loudness target kept.'));
+}
+
 /* ================= MASTER STUDIO 추가 기능 =================
    고칠 점, 정밀 처리, 실행 취소, 프리셋, 바로 미리 듣기, 화면 설정, 곡 분석, 오디오 도구 */
 
@@ -26238,6 +26450,7 @@ function aiClearHist(t){
 }
 function aiNewActionId(){return 'act_'+uid().replace(/[^a-zA-Z0-9_-]/g,'').slice(0,24)}
 function aiOnTrackStateChange(reason,nextTrack){
+ if(reason==='edit'||reason==='select'||reason==='replace')aiCancelSlot('region19');
  S.aiTrial=null;
  if(reason==='edit'){
   S.aiEditRev=(S.aiEditRev||0)+1;
@@ -28925,7 +29138,7 @@ async function aiAutoTune(opt){
 /* AI DIRECTOR — 한국어·영어 자연어 멀티 의도 → 실시간 DSP 파라미터 델타 매핑 */
 function aiSnapVals(){
  const s3=S.s360||{scope:'off',depth:75,segs:[]};
- return {shimmer:hasFx('shimmer'),eq0:+$('#eq0').value,eq1:+$('#eq1').value,eq2:+$('#eq2').value,eq3:+$('#eq3').value,mb0:+$('#mb0').value,mb1:+$('#mb1').value,mb2:+$('#mb2').value,glue:+$('#glue').value,gsc:$('#gsc')?+$('#gsc').value:90,sat:+$('#sat').value,air:+$('#air').value,wid:+$('#wid').value,spc:+$('#spc').value,amb:$('#amb')?+$('#amb').value:0,ambT:$('#ambT')?$('#ambT').value:'room',tra:+$('#tra').value,clip:+$('#clip').value,ds:+$('#ds').value,dsf:$('#dsf')?+$('#dsf').value:6500,dsMode:$('#dsMode')?$('#dsMode').value:'split',hpf:+$('#hpf').value,lpf:+$('#lpf').value,resAmt:$('#resAmt')?+$('#resAmt').value:0,mono:$('#mono').checked,chLift:$('#chLift')?$('#chLift').checked:false,limMode:$('#limMode')?$('#limMode').value:'trans',limLink:$('#limLink')?+$('#limLink').value:100,s360Scope:s3.scope||'off',s360Depth:s3.depth??75,s360Cnt:(s3.segs||[]).filter(x=>x&&x.on).length,peq:typeof peqVals==='function'?peqVals(true):[],toneChars:(S.toneOn&&Array.isArray(S.toneChars))?S.toneChars.map(x=>({id:x.id,amt:x.amt})):[],target:tgt(),tp:+$('#tp').value};
+ return {region19:S.region19?.cuts.length||0,shimmer:hasFx('shimmer'),eq0:+$('#eq0').value,eq1:+$('#eq1').value,eq2:+$('#eq2').value,eq3:+$('#eq3').value,mb0:+$('#mb0').value,mb1:+$('#mb1').value,mb2:+$('#mb2').value,glue:+$('#glue').value,gsc:$('#gsc')?+$('#gsc').value:90,sat:+$('#sat').value,air:+$('#air').value,wid:+$('#wid').value,spc:+$('#spc').value,amb:$('#amb')?+$('#amb').value:0,ambT:$('#ambT')?$('#ambT').value:'room',tra:+$('#tra').value,clip:+$('#clip').value,ds:+$('#ds').value,dsf:$('#dsf')?+$('#dsf').value:6500,dsMode:$('#dsMode')?$('#dsMode').value:'split',hpf:+$('#hpf').value,lpf:+$('#lpf').value,resAmt:$('#resAmt')?+$('#resAmt').value:0,mono:$('#mono').checked,chLift:$('#chLift')?$('#chLift').checked:false,limMode:$('#limMode')?$('#limMode').value:'trans',limLink:$('#limLink')?+$('#limLink').value:100,s360Scope:s3.scope||'off',s360Depth:s3.depth??75,s360Cnt:(s3.segs||[]).filter(x=>x&&x.on).length,peq:typeof peqVals==='function'?peqVals(true):[],toneChars:(S.toneOn&&Array.isArray(S.toneChars))?S.toneChars.map(x=>({id:x.id,amt:x.amt})):[],target:tgt(),tp:+$('#tp').value};
 }
 function aiDiffVals(a,b){
  const ch=[],f1=(v,u='')=>(v>0?'+':'')+v.toFixed(1)+u;
@@ -28936,6 +29149,7 @@ function aiDiffVals(a,b){
  cmp('glue','글루',v=>v.toFixed(2)+':1');cmp('gsc','글루 저음무시',v=>v?v+'Hz':'끔');cmp('sat','배음',v=>Math.round(v)+'%');cmp('air','에어',v=>Math.round(v)+'%');
  cmp('wid','스테레오 폭',v=>Math.round(v)+'%');cmp('spc','공간감',v=>'+'+v.toFixed(1)+'dB');cmp('amb','앰비언스',v=>Math.round(v)+'%');cmp('ambT','공간 타입',v=>ambMap[v]||v);
  cmp('tra','타격감',v=>(v>0?'+':'')+Math.round(v)+'%');cmp('clip','소프트 클립',v=>Math.round(v)+'%');
+ if(a.region19!==b.region19)cmp('region19',document.documentElement.lang==='en'?'Selective cleanup':'구간 보정',v=>ai04FmtVal('region19',v||0));
  cmp('shimmer','디지털 쉬머 정리',v=>v?'ON':'OFF');
  cmp('ds','디에서',v=>v.toFixed(1)+'dB');cmp('dsf','디에서 주파수',v=>(v/1000).toFixed(2)+'kHz');cmp('dsMode','디에서 방식',v=>dsMap[v]||v);
  cmp('hpf','HPF',v=>Math.round(v)+'Hz');cmp('lpf','LPF',v=>(v/1000).toFixed(1)+'kHz');
@@ -29004,6 +29218,8 @@ function aiFocusIntent(text){
  return {keys,readOnly};
 }
 function aiFocusPlan(changeText,locked,en,raw=changeText){
+ const regional=regionPlan19(raw,locked,en);
+ if(regional)return regional;
  const request=aiFocusIntent(changeText);
  if(!request)return null;
  const rows=aiFocusNotes(S.oA,en).filter(x=>!request.keys.length||request.keys.includes(x.id)||x.id==='masking'&&request.keys.includes('mud'));
@@ -29038,7 +29254,7 @@ function aiDirect(raw,opt){
  opt=opt||{};
  const txt=(raw||'').trim();if(!txt)return null;
  if(!S.orig){if(!opt.quiet)prog(0,'곡을 먼저 열면 AI 디렉팅이 바로 적용돼요.');return null}
- if(/(리셋|초기화|원래대로|reset)/i.test(txt)){S.aiInfo=null;setAiReason('');aiAutoTune({quiet:opt.quiet});return 'AI 기본 튜닝으로 초기화'}
+ if(!regionIntent19(txt)&&/(리셋|초기화|원래대로|reset)/i.test(txt)){S.region19=null;S.aiInfo=null;setAiReason('');aiAutoTune({quiet:opt.quiet});return 'AI 기본 튜닝으로 초기화'}
  const before=aiSnapVals();
  const pre=aiLocalMetrics(S.oA);
  const overComp=aiCompressionRisk(pre);
@@ -29059,10 +29275,11 @@ function aiDirect(raw,opt){
  const tags=[];
  let usedPreset=false;
  if(measured){
+  if(measured.region)AI04.pendingQc=null;
   ai04ApplyValuesMap(measured.items);
   tags.push(measured.summary);
  }
- if(aiSourceRequest(txt).source&&$('#norm').checked){
+ if(!measured?.region&&aiSourceRequest(txt).source&&$('#norm').checked){
   $('#norm').checked=false;
   tags.push(document.documentElement.lang==='en'?'Source level':'원곡 음량 유지');
  }
@@ -29616,7 +29833,7 @@ async function aiDirectSmart(raw,opt){
  if(!S.orig){if(!opt.quiet)prog(0,'곡을 먼저 열면 AI 디렉팅이 바로 적용돼요.');return null}
  const snapTrack=cur>=0&&T[cur]?T[cur]:null;
  const snapTrackId=aiTrackId(snapTrack);
- if(/(리셋|초기화|원래대로|reset)/i.test(txt)){aiCancelSlot('director');aiCancelSlot('postVerify');aiClearHist(snapTrack);return aiDirect(txt,opt)}
+ if(!regionIntent19(txt)&&/(리셋|초기화|원래대로|reset)/i.test(txt)){aiCancelSlot('director');aiCancelSlot('postVerify');aiClearHist(snapTrack);return aiDirect(txt,opt)}
  const snapEditRev=S.aiEditRev||0;
  const dedupeKey=`director:${snapTrackId}:${snapEditRev}:${txt}`;
  if(AI_INFLIGHT.has(dedupeKey))return AI_INFLIGHT.get(dedupeKey);
@@ -29625,7 +29842,14 @@ async function aiDirectSmart(raw,opt){
  aiCancelSlot('postVerify');
  S.aiPendingVerify=false;
  // Fully specified values need no network round trip or reinterpretation.
- if(aiFocusIntent(changeText)||aiExplicitOnly(changeText)||aiSourceRequest(txt).source||(!changeText&&locked.size)){
+ const regional=regionIntent19(txt);
+ if(S.audition19)ai04StopAudition(true);
+ if(regional&&regionLabel19(txt)&&!snapTrack?.an?.sections?.length&&!regionClear19(txt)){
+  aiCancelSlot('director');
+  if(!await regionScan19(snapTrack))return null;
+  if(mySeq!==aiDirSeq||snapTrack!==T[cur]||snapEditRev!==(S.aiEditRev||0))return null;
+ }
+ if(regional||aiFocusIntent(changeText)||aiExplicitOnly(changeText)||aiSourceRequest(txt).source||(!changeText&&locked.size)){
   aiCancelSlot('director');
   const result=aiDirect(txt,opt);
   if(result)aiPushHist(snapTrack,txt);
@@ -29744,6 +29968,7 @@ function ai04ReadKey(k){
  const el=$('#'+k);return el?+el.value:0;
 }
 function ai04FmtVal(k,v){
+ if(k==='region19')return document.documentElement.lang==='en'?(v===1?'1 cut':v+' cuts'):v+'곳';
  if(k==='sourcePlan')return v?'ON':'OFF';
  const m=AI04_META[k]||{unit:''};
  if(m.unit==='bool')return v?'ON':'OFF';
@@ -30014,6 +30239,10 @@ function ai04StopAudition(restoreUI=true){
  if(!AI04||!AI04.previewing)return;
  AI04.previewing=false;
  if(typeof playing!=='undefined'&&playing)stopPlay(false);
+ if(S.audition19){
+  const saved=S.audition19;
+  S.audition19=null;side=saved.side;off=saved.off;
+ }
  if(restoreUI&&AI04.abSavedUI){
   S._aiApplying=true;
   try{
@@ -30027,6 +30256,7 @@ function ai04StopAudition(restoreUI=true){
 function ai04ApplyValuesMap(items,onlyApproved=true){
  for(const it of items){
   if(onlyApproved&&(it.locked||!it.checked))continue;
+  if(it.key==='region19'){S.region19=trackRegion19(it.edit,T[cur]);continue}
   if(it.key==='sourcePlan'){aiSourceApply(it.eq,it.source);continue}
   const m=AI04_META[it.key];if(!m)continue;
   if(it.key==='target'){
@@ -30052,23 +30282,33 @@ function ai04ApplyValuesMap(items,onlyApproved=true){
   if(m.by&&$(m.by))$(m.by).checked=true;
  }
 }
-function ai04AuditionSetSide(side){
+function ai04AuditionSetSide(which){
  if(!AI04.proposal||!S.orig)return;
- AI04.abSide=side==='B'?'B':'A';
+ AI04.abSide=which==='B'?'B':'A';
+ const region=AI04.proposal.items.find(it=>it.key==='region19');
+ if(region&&(!region.checked||region.locked)){ai04StopAudition(true);return}
+ if(region&&(album()||codecActive()||S.pv)){
+  prog(0,document.documentElement.lang==='en'?'Exit album or encoded preview to audition region edits.':'앨범 또는 파일 미리듣기를 종료한 뒤 구간을 비교해 보세요.');
+  return;
+ }
  if(!AI04.previewing){
   AI04.abSavedUI=snapUI();
+  if(region)S.audition19={side,off:playing?pos():off,anchor:Math.max(0,region.anchor-.45)};
   AI04.abSavedMatch=$('#match')?$('#match').checked:true;
   AI04.previewing=true;
  }
  S._aiApplying=true;
  try{
   applyUI(AI04.abSavedUI);
-  if(AI04.abSide==='B')ai04ApplyValuesMap(AI04.proposal.items,true);
+  if(S.audition19){
+   side='B';
+   S.audition19.edit=AI04.abSide==='B'&&region?region.edit:S.region19;
+  }else if(AI04.abSide==='B')ai04ApplyValuesMap(AI04.proposal.items,true);
   if($('#match'))$('#match').checked=AI04.abMatch;
   outs();drawEQ();drawBal();if(typeof liveSync==='function')liveSync();
  }finally{S._aiApplying=false}
  if(typeof startAt==='function'){
-  const anchor=typeof QM!=='undefined'&&QM.anchor?clamp(QM.anchor,0,Math.max(0,dur()-1)):clamp(off,0,Math.max(0,dur()-1));
+  const anchor=S.audition19?S.audition19.anchor:typeof QM!=='undefined'&&QM.anchor?clamp(QM.anchor,0,Math.max(0,dur()-1)):clamp(off,0,Math.max(0,dur()-1));
   if(typeof playing!=='undefined'&&playing)stopPlay(false);
   startAt(anchor);
  }
@@ -30101,8 +30341,9 @@ function ai04MeasCardsHtml(){
   [en?'High band':'고역 편차',ps.shimmerDb!=null?`${ps.shimmerDb>0?'+':''}${ps.shimmerDb} dB`:'—',ps.shimmerDb!=null&&ps.shimmerDb>3.5?(en?'Harsh peak':'돌출 감지'):(en?'Clean':'안정'),ps.shimmerDb!=null&&ps.shimmerDb>3.5?'warn':''],
   [en?'Phase Corr.':'위상 상관도',m.corr!=null?m.corr.toFixed(2):'—',phaseRisk?(en?'Check phase':'위상 확인'):(en?'Overall':'전곡 기준'),phaseRisk?'bad':'']
  ];
- const notes=aiListeningNotes(S.oA,en);
- const listen=notes.length?`<p class="aidir04-sub">${notes.join('<br>')}<br>${en?'Check these sections in the original before adjusting.':'보정 전에 원곡의 해당 구간을 들어 보세요.'}</p>`:'';
+ const region=AI04.proposal?.items?.find(it=>it.key==='region19');
+ const notes=region||AI04.proposal?.region?[]:aiListeningNotes(S.oA,en);
+ const listen=region?`<p class="aidir04-sub">${regionListen19(region,en)}</p>`:notes.length?`<p class="aidir04-sub">${notes.join('<br>')}<br>${en?'Check these sections in the original before adjusting.':'보정 전에 원곡의 해당 구간을 들어 보세요.'}</p>`:'';
  return `<div class="aidir04-meas">${cards.map(([k,v,s,c])=>`<div class="aidir04-mc"><small>${k}</small><b>${v}</b><em class="${c}">${s}</em></div>`).join('')}</div>`+listen;
 }
 function ai04Render(){
@@ -30332,7 +30573,7 @@ async function ai04Preview(rawPrompt,view,resolvedChoice){
  const en=document.documentElement.lang==='en';
  aiCancelSlot('director_prev');
  if(!resolvedChoice){
-  const cf=ai04DetectConflict(txt);
+  const cf=!regionIntent19(txt)&&ai04DetectConflict(txt);
   if(cf){AI04.conflict=cf;AI04.proposal=null;AI04.state='conflict';ai04Render();return {conflict:true}}
  }
  const snapTrack=cur>=0&&T[cur]?T[cur]:null;
@@ -30347,6 +30588,10 @@ async function ai04Preview(rawPrompt,view,resolvedChoice){
  let source='local',params=null,summary='',reason='',noop=false;
  const request=aiSourceRequest(txt);
  let items,taste=null;
+ if(regionIntent19(txt)&&regionLabel19(txt)&&!snapTrack?.an?.sections?.length&&!regionClear19(txt)){
+  if(!await regionScan19(snapTrack))return null;
+  if(isStale())return null;
+ }
  const diagnostic=aiFocusPlan(changeText,locked,en,txt);
  if(diagnostic){
   ({items,summary,reason,noop}=diagnostic);
@@ -30388,7 +30633,7 @@ async function ai04Preview(rawPrompt,view,resolvedChoice){
  }
  }
  const anyChange=items.some(x=>!x.locked);
- AI04.proposal={taste,trackId:snapTrackId,editRev:snapEditRev,prompt:txt,source,summary,reason,stereoNote:ai04StereoNote(txt,en),noop:noop||!anyChange,items};
+ AI04.proposal={taste,region:!!diagnostic?.region,trackId:snapTrackId,editRev:snapEditRev,prompt:txt,source,summary,reason,stereoNote:ai04StereoNote(txt,en),noop:noop||!anyChange,items};
  AI04.state=AI04.proposal.noop?'noop':'proposal';
  AI04.abSide='A';
  ai04Render();
@@ -30443,7 +30688,7 @@ function ai04RestoreLast(){
  }finally{S._aiApplying=false}
  const afterUI=snapUI();
  let diff=0;
- for(const k of ['eq','mb','glue','sat','air','wid','spc','amb','tra','clip','ds','dsf','dsMode','fx','hpf','lpf','resAmt','mono','chLift','limMode','tp','loud','norm','by','atb','linPh','aiPreserve']){
+ for(const k of ['eq','mb','glue','sat','air','wid','spc','amb','tra','clip','ds','dsf','dsMode','fx','hpf','lpf','resAmt','mono','chLift','limMode','tp','loud','norm','by','atb','linPh','aiPreserve','region19']){
   if(JSON.stringify(afterUI[k])!==JSON.stringify(u.ui[k]))diff++;
  }
  AI04.lastRestoreDiff=diff;
@@ -41231,39 +41476,48 @@ function choose04H(src,base,candidate,target,ceiling){
  return c;
 }
 
-// 04-I · 단일 구간만 처리하는 스테레오 연동 피킹 필터. 구간 양끝은 원음으로 복귀한다.
+// Stereo-linked, sample-addressed cuts. The automatic plan stays exclusive.
+// Requested cuts can coincide in different bands and fade independently.
 function makeRepair04I(sr,plan){
  if(!Array.isArray(plan)||!plan.length)return null;
  const filters=[];
- for(const w of plan.slice(0,15)){
+ const spotQ={'spot-bass':1.05,'spot-mud':1.35,'spot-metal':12,'spot-sibilance':2.4};
+ let auto=0,manual=0;
+ for(const w of plan.slice(0,39)){
+  if(!w)continue;
   const {hz,startSec,endSec,cutDb,kind}=w;
+  const q=Object.prototype.hasOwnProperty.call(spotQ,kind)?spotQ[kind]:0;
   const broad=kind==='sibilance'||kind==='shimmer'||kind==='mud';
-  if(![hz,startSec,endSec,cutDb].every(Number.isFinite)||hz<200||hz>sr*.42||
-     startSec<0||endSec-startSec<(broad?.24:.5)||cutDb<=0)continue;
+  if(![hz,startSec,endSec,cutDb].every(Number.isFinite)||hz<(kind==='spot-bass'?60:200)||hz>sr*.42||
+     startSec<0||endSec-startSec<(q?.1:broad?.24:.5)||cutDb<=0)continue;
   const start=Math.round(startSec*sr),end=Math.round(endSec*sr);
-  if(filters.some(f=>f.start<end&&start<f.end))continue;
+  if(q?manual>=24:auto>=15)continue;
+  if(filters.some(f=>f.start<end&&start<f.end&&(q?f.spot&&f.band===kind:!f.spot)))continue;
+  if(q)manual++;else auto++;
   const a=10**(-Math.min(1.2,cutDb)/40),w0=2*Math.PI*hz/sr;
-  const alpha=Math.sin(w0)/(2*(broad?(kind==='mud'?1.45:2):18)),norm=1/(1+alpha/a);
-  filters.push({start,end,b0:(1+alpha*a)*norm,b1:-2*Math.cos(w0)*norm,
+  const alpha=Math.sin(w0)/(2*(q||(broad?(kind==='mud'?1.45:2):18))),norm=1/(1+alpha/a);
+  const fade=q?Math.min((end-start)*.25,sr*(hz<500?.055:.028)):.075*sr;
+  filters.push({start,end,fade,spot:!!q,band:kind,b0:(1+alpha*a)*norm,b1:-2*Math.cos(w0)*norm,
    b2:(1-alpha*a)*norm,a2:(1-alpha/a)*norm,l1:0,l2:0,r1:0,r2:0});
  }
  if(!filters.length)return null;
- const fade=.075*sr;
- let last=-2;
+ filters.sort((a,b)=>a.start-b.start);
+ let last=-2,first=0;
  return {left:0,right:0,step(l,r,i){
-  this.left=l;this.right=r;
-  for(let k=0;k<filters.length;k++){
+  if(i<last)first=0;
+  while(first<filters.length&&filters[first].end<=i)first++;
+  for(let k=first;k<filters.length;k++){
    const f=filters[k];
-   if(i<f.start||i>=f.end)continue;
+   if(i<f.start)break;
+   if(i>=f.end)continue;
    if(i===f.start||i!==last+1)f.l1=f.l2=f.r1=f.r2=0;
    const x=f.b0*l+f.l1,y=f.b0*r+f.r1;
    f.l1=f.b1*(l-x)+f.l2;f.l2=f.b2*l-f.a2*x;
    f.r1=f.b1*(r-y)+f.r2;f.r2=f.b2*r-f.a2*y;
-   const t=Math.min(1,(i-f.start)/fade,(f.end-1-i)/fade),mix=t*t*(3-2*t);
-   this.left=l+(x-l)*mix;this.right=r+(y-r)*mix;
-   break;
+   const t=Math.min(1,(i-f.start)/f.fade,(f.end-1-i)/f.fade),mix=t*t*(3-2*t);
+   l+=(x-l)*mix;r+=(y-r)*mix;
   }
-  last=i;
+  this.left=l;this.right=r;last=i;
  }};
 }
 
@@ -41743,7 +41997,7 @@ function sourceFrame85(i,timeline){
 
 var LIVE={node:null,inG:null,outG:null,dsp:null,mode:'',ready:false,initP:null,m:{dyn:[0,0,0],mb:[0,0,0],glue:0,cmp:0,lim:0,clip:0},sm:{dyn:[0,0,0],mb:[0,0,0],glue:0,cmp:0,lim:0,clip:0},raf:0};
 
-function liveActive(){return !!(LIVE&&($('#pvOn').checked||S.libPreview)&&!album()&&S.orig&&!S.blocked&&(S.dirty||!S.mbuf||S.libPreview)&&!S.pv)}
+function liveActive(){return !!(LIVE&&($('#pvOn').checked||S.libPreview||S.audition19)&&!album()&&S.orig&&!S.blocked&&(S.dirty||!S.mbuf||S.libPreview||S.audition19)&&!S.pv)}
 function liveGain(){const o=opts();if(!$('#match').checked||!S.oA)return 1;const tgt=qcTarget(S.oA,o);return db2l(S.oA.lufs-tgt-(o.trim<0?o.trim:0))}
 
 function qcTarget(a,o){
@@ -41751,7 +42005,7 @@ function qcTarget(a,o){
 }
 /* 현재 설정 + 자동 톤/레퍼런스 매칭 EQ + 좌우 쏠림 보정값을 실시간 엔진용 패킷으로 계산 (< 0.2ms) */
 function liveParams(){
- const o=opts(),sr=S.sr||48000;
+ const o=S.audition19?trackOptions19(null,S.audition19):opts(),sr=S.sr||48000;
  o.origI=S.oA?S.oA.lufs:-14;
  o.lrG=[1,1];
  if(o.lr&&S.orig&&S.orig.numberOfChannels===2){
@@ -50657,7 +50911,8 @@ window.q04RunDir = async function q04RunDir(txt, useCloud) {
   // A diagnostic question or an unsupported correction must not reset a take.
   const { changeText, locked } = ai04ParseLocks(txt);
   const measured = aiFocusPlan(changeText, locked, document.documentElement.lang === 'en', txt);
-  if (measured?.noop) return aiDirectSmart(txt, { quiet: true });
+  // A named section may still need asynchronous structure analysis.
+  if (measured?.noop && !(measured.region && regionLabel19(txt))) return aiDirectSmart(txt, { quiet: true });
   const t = q04EnsureTrackState();
   const baseRef = t && t._q04Base ? structuredClone(t._q04Base) : (typeof snapUI === 'function' ? snapUI() : null);
 
