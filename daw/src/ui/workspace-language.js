@@ -171,6 +171,7 @@
   "하단 위상 안전 미터": "Low-end phase meter",
   "오디오 닥터 + AI 생성 음원 딥 클리너": "Audio Doctor & AI source cleaner",
   "— 험·클리핑·DC·위상 붕괴·고역 쉬머를 실측 진단합니다.": "— Check hum, clipping, DC, phase and high-frequency shimmer.",
+  "금속성 정밀 복원": "Metallic repair",
   "다시 진단": "Analyze again",
   "고칠 수 있는 것 모두 고치기": "Apply available repairs",
   "DC 오프셋 편향": "DC offset",

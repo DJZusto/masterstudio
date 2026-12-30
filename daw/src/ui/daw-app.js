@@ -3687,6 +3687,7 @@
 
   // Web-only recovery. One atomic transaction commits the edit list and its
   // immutable channel blobs. No project data is sent to the server.
+  const incomingMetal=web && !!window.opener && /^#metal-[a-f0-9-]{36}$/.test(location.hash);
   function createWebRecovery() {
     const tabKey='ms.daw.recovery.tab.v1';
     const lifetime=7*24*3600*1000;
@@ -4026,8 +4027,8 @@
         const local=previous?await request(store.get(previous)):null;
         const incoming=new URLSearchParams(location.search).get('from')==='mastering';
         const freshLesson=new URLSearchParams(location.search).get('lesson')==='1';
-        const recent=local||(!incoming&&!freshLesson&&(await request(db.transaction('sessions').objectStore('sessions')
-          .index('at').openCursor(null,'prev')))?.value);
+        const recent=!incomingMetal&&(local||(!incoming&&!freshLesson&&(await request(db.transaction('sessions').objectStore('sessions')
+          .index('at').openCursor(null,'prev')))?.value));
         if((recent?.count||recent?.hasScore)&&recent.at>Date.now()-lifetime&&!engine.tracks.length&&!ui.importing){
           const resume=local&&!incoming||confirm(incoming
             ?tr('원래 DAW 작업으로 돌아갈까요? 확인하면 트랙과 편집 설정을 복구해요. 취소하면 마스터링에서 보낸 음원 한 개를 새 작업으로 열어요.',
@@ -4039,7 +4040,7 @@
       }catch{warning()}
       if(!session)remember(key());
       try{
-        if(!revision&&!engine.tracks.length&&!ui.importing)await checkMasterToDawHandoff();
+        if(!incomingMetal&&!revision&&!engine.tracks.length&&!ui.importing)await checkMasterToDawHandoff();
         if(revision||engine.tracks.length){
           const url=new URL(location.href);
           if(url.searchParams.get('from')==='mastering'){
@@ -4145,7 +4146,10 @@
     window.addEventListener('storage',e=>{if(e.key===studioLanguageKey)syncStudioLanguage()});
   }
   const recovery=web&&!window.KRONIX_TEST_MODE?createWebRecovery():null;
-  if(recovery)document.addEventListener('DOMContentLoaded',()=>void recovery.boot(),{once:true});
-  else checkMasterToDawHandoff();
+  if(recovery)document.addEventListener('DOMContentLoaded',async()=>{
+    await recovery.boot();
+    if(incomingMetal)window.dispatchEvent(new Event('ms-metal-ready'));
+  },{once:true});
+  else if(!incomingMetal)checkMasterToDawHandoff();
   requestAnimationFrame(animationLoop);
 })();

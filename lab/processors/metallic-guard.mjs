@@ -26,7 +26,7 @@ function pair(re, im, p, k, lo, hi) {
   return Math.abs(center(p,lo)+center(p,hi)-2*center(p,k)) < 0.22;
 }
 
-function candidates(re, im, p, bin, n) {
+function candidates(re, im, p, bin, n, protect) {
   const low = Math.floor(18/bin), high = Math.ceil(68/bin);
   const last = Math.min(p.length-2*high-5, Math.floor(14000/bin));
   const minPower = (n * 0.00035)**2;
@@ -50,12 +50,12 @@ function candidates(re, im, p, bin, n) {
         const spacing=(center(p,hi)-center(p,lo))/2;
         if (spacing*bin < 18 || spacing*bin > 68) continue;
         const outer=Math.round(2*spacing);
-        if (energy(p,k-outer)+energy(p,k+outer)>0.12*Math.min(p[lo],p[hi])) continue;
+        if (energy(p,k-outer)+energy(p,k+outer)>(protect?.harmonics ? 0.06 : 0.12)*Math.min(p[lo],p[hi])) continue;
         const inner=Math.round(spacing/2);
-        if (inner>=5 && energy(p,k-inner)+energy(p,k+inner)>0.25*Math.min(p[lo],p[hi])) continue;
+        if (inner>=5 && energy(p,k-inner)+energy(p,k+inner)>(protect?.harmonics ? 0.12 : 0.25)*Math.min(p[lo],p[hi])) continue;
         // Require well resolved sidebands above the local noise floor.
         const floor=p[lo-3]+p[lo+3]+p[hi-3]+p[hi+3];
-        if (floor>0.4*Math.min(p[lo],p[hi])) continue;
+        if (floor>(protect?.breath ? 0.16 : 0.4)*Math.min(p[lo],p[hi])) continue;
         targets.push({k,lo,hi});
         if (targets.length>12) return [];
       }
@@ -70,7 +70,7 @@ function matches(a, b) {
 
 // Protect stereo attacks together. Hold the dry signal across the leading edge,
 // and crossfade for 5 ms on either side, including pre-attack protection.
-function attackMask(channels,sr){
+function attackMask(channels,sr,extra){
   const step=Math.max(1,Math.round(sr*0.001)), count=Math.ceil(channels[0].length/step);
   const mask=new Float32Array(count+1).fill(1);
   for(const x of channels){
@@ -83,8 +83,9 @@ function attackMask(channels,sr){
         e+=x[i]*x[i];h+=d*d;
       }
       if (j>10 && (e>avg*5.5+1e-6 || h>high*7+1e-6 || (h>high*3+1e-6 && h>prevHigh*3 && e>avg*2))){
-        for(let t=-9;t<=27;t++){
-          const g=clamp(Math.max(-4-t,t-22)/5,0,1);
+        const end=extra ? 40 : 22;
+        for(let t=-9;t<=end+5;t++){
+          const g=clamp(Math.max(-4-t,t-end)/5,0,1);
           if(j+t>=0 && j+t<count)mask[j+t]=Math.min(mask[j+t],g);
         }
       }
@@ -95,9 +96,10 @@ function attackMask(channels,sr){
   return {step,mask};
 }
 
-export function reduceMetallicAM(channels,sr,strength=0.5){
+export function reduceMetallicAM(channels,sr,strength=0.5,protect=null){
   const length=channels[0].length, n=2**Math.round(Math.log2(sr*0.34)), hop=n/4;
   const stats={frames:0,pairs:0,channels:[],method:'paired-am'};
+  const events=protect ? [] : null;
   const dry=reason=>({channels,applied:false,stats:{...stats,reason}});
   if(!Number.isFinite(strength)||strength<=0||sr<32000||length<n+2*hop)return dry('insufficient');
   const win=makeHann(n), re=new Float64Array(n), im=new Float64Array(n);
@@ -115,7 +117,7 @@ export function reduceMetallicAM(channels,sr,strength=0.5){
     const x=channels[ch], frames=[];
     for(let start=0;start+n<=length;start+=hop){
       spectrum(x,start);
-      frames.push(candidates(re,im,p,bin,n));
+      frames.push(candidates(re,im,p,bin,n,protect));
     }
     const active=[];
     for(let j=1;j+1<frames.length;j++){
@@ -123,7 +125,7 @@ export function reduceMetallicAM(channels,sr,strength=0.5){
       if(hits.length)active.push({start:j*hop,hits});
     }
     if(!active.length)continue;
-    guard ||= attackMask(channels,sr);
+    guard ||= attackMask(channels,sr,protect?.drums);
     const {step,mask}=guard;
     const y=x.slice();
     let before=0,after=0,carrier=0,kept=0;
@@ -151,6 +153,7 @@ export function reduceMetallicAM(channels,sr,strength=0.5){
         const w=win[(2*(i-hop))]*g*amount/win[i];
         if(w)y[at]-=re[i]*w;
       }
+      if(events)events.push({start:start+hop,end:start+3*hop,hz:Math.round(hits[0].k*bin)});
       stats.frames++;stats.pairs+=hits.length;
     }
     let maxIn=0,maxOut=0;
@@ -171,6 +174,15 @@ export function reduceMetallicAM(channels,sr,strength=0.5){
     out[ch]=y;
   }
   if(!stats.frames)return dry('no-lock');
+  // Report the union of actual synthesis windows after both stereo channels pass.
+  if(events){
+    const regions=stats.regions=[];
+    for(const e of events.sort((a,b)=>a.start-b.start)){
+      const last=regions[regions.length-1];
+      if(last && e.start<=last.end)last.end=Math.max(last.end,e.end);
+      else regions.push(e);
+    }
+  }
   stats.dynamicTimeGated = true; // Synthesis only runs inside the persistent frame mask.
   return {channels:out,applied:true,effectiveStrength:amount,stats};
 }

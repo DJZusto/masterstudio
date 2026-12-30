@@ -1,5 +1,7 @@
 // Restoration Lab shares the Studio language preference. No audio or session data is persisted here.
 const messages = {
+  "금속성 정밀 복원":"Metallic repair",
+  "구간별 원본·복원·차이 비교 후 DAW에서 이어서 편집":"Compare each region and continue in DAW",
   "비교 모니터로 이동 ↓":"Go to listening monitor ↓",
   "파형 탐색":"Seek in waveform",
   "작업 화면": "Workspaces",

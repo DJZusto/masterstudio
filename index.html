@@ -14016,17 +14016,30 @@ html:root body[data-pg=stems] #appView #pgStems:has(#mix11[data-mobile]) .devbod
 #msWelcomeDual .mw-extra{width:100%;overflow-wrap:anywhere;padding-bottom:10px}
 #msWelcomeDual .mw-links a, #msWelcomeDual footer button{display:inline-flex;align-items:center;min-height:40px}
 #msWelcomeDual footer button[hidden]{display:none}
-#msWelcomeDual #msNews footer{padding-top:12px;gap:8px;flex-wrap:wrap}
-#msWelcomeDual #msNews footer button:not([hidden]){background:#ff601f;color:#15130f;font-size:15px;line-height:1.2;font-weight:850;letter-spacing:-.025em;gap:9px;padding:0 19px;min-height:44px;justify-content:center;white-space:nowrap}
-#msWelcomeDual #msNews footer button::before{content:"";width:17px;height:17px;background:currentColor;clip-path:path("M8.5 15.5L2 9C-3 3.5 4 -1.8 8.5 3.4C13 -1.8 20 3.5 15 9Z")}
-#msWelcomeDual #msNews footer button:hover{background:#161613;color:#fff}
-#msWelcomeDual #msNews footer button:hover::before{background:#ff601f}
+#msWelcomeDual :is(#msNews,#mwClass) footer{padding-top:12px;gap:8px;flex-wrap:wrap}
+#msWelcomeDual :is(#msNews,#mwClass) footer button:not([hidden]){background:#ff601f;color:#15130f;font-size:15px;line-height:1.2;font-weight:850;letter-spacing:-.025em;gap:9px;padding:0 19px;min-height:44px;justify-content:center;white-space:nowrap}
+#msWelcomeDual :is(#msNews,#mwClass) footer button::before{content:"";width:17px;height:17px;background:currentColor;clip-path:path("M8.5 15.5L2 9C-3 3.5 4 -1.8 8.5 3.4C13 -1.8 20 3.5 15 9Z")}
+#msWelcomeDual :is(#msNews,#mwClass) footer button:hover{background:#161613;color:#fff}
+#msWelcomeDual :is(#msNews,#mwClass) footer button:hover::before{background:#ff601f}
 @media(max-width:680px){
- #msWelcomeDual #msNews footer button:not([hidden]){font-size:14px;gap:7px;padding:0 14px}
+ #msWelcomeDual :is(#msNews,#mwClass) footer button:not([hidden]){font-size:14px;gap:7px;padding:0 14px}
 }
 @media(max-width:680px){
  #msWelcomeDual .mw-tabs{gap:20px}
  #msWelcomeDual .mw-close{z-index:1}
+}
+
+#msWelcomeDual #mwClass p{display:flex;justify-content:space-between;font-size:13px;color:#52524e;font-weight:650;margin:14px 0 19px}
+#msWelcomeDual #mwClass span{white-space:normal}
+#msWelcomeDual #mwClass .mw-go{background:#ff621f;color:#141412;font-weight:830;font-size:17px}
+#msWelcomeDual #mwClass .mw-go u{color:#141412}
+#msWelcomeDual #mwClass .mw-go:hover{background:#fe803c}
+#msWelcomeDual.teaching aside{background-image:linear-gradient(0deg,#080806dc,transparent 54%),url('./intro/studio/edition/listen.webp')}
+@media(max-width:680px){
+ #msWelcomeDual .mw-tabs{gap:clamp(8px,3.7vw,18px);flex-wrap:wrap}
+ #msWelcomeDual .mw-tabs button{font-size:clamp(11px,3.4vw,14px)}
+ #msWelcomeDual #mwClass p{font-size:12px;margin:10px 0}
+ #msWelcomeDual #mwClass .mw-go{font-size:15px}
 }
 </style>
 <style id="guide-metal">/* Machined faces, top-left key light */
@@ -48455,7 +48468,7 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
 
 
 ;(()=>{
- const key='ms.news.opened.v910',quiet='ms.news.until'
+ const key='ms.news.opened.v910.class09',quiet='ms.news.until'
  const gOff='ms.guidePop.off',gUntil='ms.guidePop.until',gSeen='ms.guidePop.seen'
  const intro=()=>['','#intro'].includes(location.hash)&&!document.querySelector('#pgIntro').hidden
  async function start(){
@@ -48471,7 +48484,7 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
 
   const dlg=document.createElement('dialog')
   dlg.id='msWelcomeDual'
-  dlg.setAttribute('aria-label',t('공지와 초보자 길잡이','Updates & Beginner Guide'))
+  dlg.setAttribute('aria-label',t('스튜디오 클래스와 공지','Studio Class & Updates'))
   dlg.setAttribute('translate','no')
 
   const line=(number,name,summary,href='',goTo='')=>{
@@ -48496,9 +48509,19 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
    <aside aria-hidden="true"><img src="./intro/v8/logo.svg" alt=""><div><b class="mw-cover">Studio <br>Notes<i>.</i></b><small><span>MASTER STUDIO</span><span>BY ZUSTO</span></small></div></aside>
    <article tabindex="-1" autofocus>
     <header><div class="mw-tabs" role="tablist" aria-label="${t('스튜디오 소식','Studio notes')}">
-     <button type="button" role="tab" id="mwNewsTab" aria-controls="msNews" aria-selected="true" data-mw-tab="news">${t('공지 · 업데이트','Updates')}</button>${guideTab}
+     <button type="button" role="tab" id="mwClassTab" aria-controls="mwClass" aria-selected="true" data-mw-tab="class">Studio Class</button>
+     <button type="button" role="tab" id="mwNewsTab" tabindex="-1" aria-controls="msNews" aria-selected="false" data-mw-tab="news">${t('공지 · 업데이트','Updates')}</button>${guideTab}
     </div><button type="button" class="mw-close" aria-label="${t('닫기','Close')}">×</button></header>
-    <section id="msNews" role="tabpanel" aria-labelledby="mwNewsTab">
+    <section id="mwClass" role="tabpanel" aria-labelledby="mwClassTab">
+     <small>MASTER STUDIO DAW　 /　 CLASS 09</small>
+     <h2>${t('내 곡으로 배우는<br>첫 믹싱 수업.','Learn to mix<br>with your own track.')}</h2>
+     ${line('01',t('내 음원으로 시작','Start with your audio'),t('곡을 분석해 손볼 구간과 연습할 내용을 추천해요.','Find a passage worth adjusting and a lesson to try.'))}
+     ${line('02',t('시범을 보고 직접 조작','Follow the demo'),t('보컬에 잔향을 더할 땐 믹서에서 표시된 REVERB 노브를 직접 돌려 보세요.','Want more space around your vocal? Turn the highlighted REVERB knob in the mixer.'))}
+     ${line('03',t('같은 구간을 다시 듣기','Hear what changed'),t('원음과 비교하고, 맞춤 레슨에서는 편집 결과까지 다시 분석해요.','Compare before and after. Personal lessons also check your edit.'))}
+     <a class="mw-go" href="./daw/?lesson=1">${t('무료로 내 곡 레슨 시작하기','Start a free lesson')}<u aria-hidden="true">↗</u></a>
+     <p>${t('입문  /  실전  /  전문가','Beginner  /  Practice  /  Expert')}<span>${t('기기에서 분석','On-device analysis')}</span></p>
+    </section>
+    <section hidden id="msNews" role="tabpanel" aria-labelledby="mwNewsTab">
      <small>V9.1.0　 /　 2026.12.29</small>
      <h2 id="msNewsTitle">${t('두 곡을<br>한 흐름으로.','Two decks.<br>One set.')}</h2>
      ${line('01',t('MIXBOX 17 · 두 덱과 와이드 LCD','MIXBOX 17 · Two decks, one wide LCD'),t('두 파형을 한눈에 보고 조그로 다음 곡의 첫 박을 맞춰 보세요.','See both waveforms and nudge the next downbeat into place.'))}
@@ -48537,30 +48560,35 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   dlg.querySelector('.mw-close').onclick=closeAll
   newsEl.querySelector(':scope > a').onclick=()=>openPost('release-910')
   newsEl.querySelectorAll('[data-post]').forEach(a=>a.onclick=()=>openPost(a.dataset.post))
+  const classEl=dlg.querySelector('#mwClass')
+  const footer=newsEl.querySelector('footer')
+  const tabs=Array.from(dlg.querySelectorAll('[role="tab"]'))
+  function select(tab){
+   const kind=tab.dataset.mwTab
+   classEl.hidden=kind!=='class'
+   newsEl.hidden=kind!=='news'
+   if(guideEl)guideEl.hidden=kind!=='guide'
+   ;(kind==='class'?classEl:newsEl).append(footer)
+   dlg.classList.toggle('guiding',kind==='guide')
+   dlg.classList.toggle('teaching',kind==='class')
+   dlg.querySelector('.mw-cover').innerHTML=({guide:'Start <br>Here',news:'Studio <br>Notes',class:'Studio <br>Class'})[kind]+'<i>.</i>'
+   for(const item of tabs){
+    item.setAttribute('aria-selected',String(item===tab))
+    item.tabIndex=item===tab?0:-1
+   }
+   dlg.scrollTop=0
+  }
+  select(tabs[0])
+  for(const [i,tab] of tabs.entries()){
+   tab.onclick=()=>select(tab)
+   tab.onkeydown=e=>{
+    if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return
+    e.preventDefault()
+    const next=e.key==='Home'?tabs[0]:e.key==='End'?tabs.at(-1):tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length]
+    select(next);next.focus()
+   }
+  }
   if(guideEl){
-   const tabs=Array.from(dlg.querySelectorAll('[role="tab"]'))
-   const select=tab=>{
-    const isGuide=tab.dataset.mwTab==='guide'
-    newsEl.hidden=isGuide
-    guideEl.hidden=!isGuide
-    dlg.classList.toggle('guiding',isGuide)
-    dlg.querySelector('.mw-cover').innerHTML=isGuide?'Start <br>Here<i>.</i>':'Studio <br>Notes<i>.</i>'
-    for(const item of tabs){
-     item.setAttribute('aria-selected',String(item===tab))
-     item.tabIndex=item===tab?0:-1
-    }
-    dlg.scrollTop=0
-   }
-   for(const tab of tabs){
-    tab.onclick=()=>select(tab)
-    tab.onkeydown=e=>{
-     if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return
-     e.preventDefault()
-     const next=e.key==='Home'?tabs[0]:e.key==='End'?tabs[1]:tabs.find(b=>b!==tab)
-     select(next);next.focus()
-    }
-   }
-
    guideEl.querySelector('.mwg-close').onclick=()=>closeAll()
    guideEl.querySelectorAll('[data-mw-go]').forEach(a=>{
     a.addEventListener('click',e=>{
@@ -48578,11 +48606,16 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
   }
   dlg.onclick=e=>{if(e.target===dlg)closeAll()}
   const leave=()=>closeAll()
-  dlg.onclose=()=>{
-   if(newsEl.querySelector('#msNewsQuiet')?.checked){
+  classEl.querySelector('a').onclick=()=>{
+   if(footer.querySelector('input').checked)rememberQuiet()
+   closeAll()
+  }
+  function rememberQuiet(){
     const day=new Date();day.setHours(24,0,0,0)
     try{localStorage.setItem(quiet,String(+day))}catch{}
-   }
+  }
+  dlg.onclose=()=>{
+   if(footer.querySelector('#msNewsQuiet')?.checked)rememberQuiet()
    if(guideEl?.querySelector('#mwGuideNever')?.checked){
     try{localStorage.setItem(gOff,'1')}catch{}
    }

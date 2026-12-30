@@ -1,4 +1,4 @@
-import { directorPrompt, displayPrompt } from './language.js?v=117';
+import { directorPrompt, displayPrompt } from './language.js?v=118';
 /**
  * MASTER STUDIO® RESTORATION LAB — Phase 4 Research UI Controller
  *
@@ -86,6 +86,7 @@ function setBusy(on) {
   $('#btnCancel').hidden = !on;
   $('#btnAnalyze').disabled = on || !state.origChannels;
   $('#btnRestore').disabled = on || !state.origChannels;
+  $('#btnMetal03').disabled = on || !state.origChannels;
   if ($('#btnQuickPreview')) $('#btnQuickPreview').disabled = on || !state.origChannels;
   $('#btnNeuralRestore').disabled = on || !state.origChannels;
   if ($('#btnPlanDirector')) $('#btnPlanDirector').disabled = on || !state.initialDetection;
@@ -2248,3 +2249,43 @@ async function receiveMaster() {
   }
 }
 receiveMaster();
+
+$('#btnMetal03').addEventListener('click', async () => {
+  if (state.busy || !state.origChannels) return;
+  stopAudio(false);
+  const {origChannels:channels, sr, label} = state;
+  const lang=document.documentElement.lang, en=lang==='en';
+  try {
+    const [{openMetal},{openDAW}] = await Promise.all([
+      import('./metal-03.mjs?v=03'),import('./metal-send.mjs?v=03')
+    ]);
+    if (channels!==state.origChannels || state.busy) return;
+    await openMetal({channels,sr,label,lang,
+      send: options=>openDAW(channels,sr,label,options,lang),
+      async apply(out,region) {
+        if (state.busy || channels!==state.origChannels) throw Error('Changed source');
+        setBusy(true);
+        try {
+          const res=await runWorkerJob('analyze',{channels:out,sampleRate:sr,label});
+          if (channels!==state.origChannels || !res.analysis) throw Error('Changed source');
+          const summary=(en?'Metallic repair':'금속성 정밀 복원')+' · '+
+            (region.start/sr).toFixed(2)+'–'+(region.end/sr).toFixed(2)+' s · '+region.hz+' Hz · '+region.amount+'%';
+          state.restoreResult={mode:'metal-03',modified:true,channels:out,region,
+            initialAnalysis:state.initialAnalysis,initialDetection:state.initialDetection,
+            finalAnalysis:res.analysis,finalDetection:res.detection,timingMs:res.analysis.timingMs,
+            qualityGate:{status:'LOCAL',summary},
+            stageReports:[{processorId:'AM',targetDefectIds:['metallic'],decision:'accepted',effectiveStrength:region.amount/100}]};
+          state.restChannels=out;
+          for(const key of ['vocalChannels','instChannels','drumsChannels','bassChannels','otherChannels'])state[key]=null;
+          finishPreview();
+          state.slotLufs.B=res.analysis.analysis?.dynamics?.integratedLufs??null;
+          state.srcKey='B';
+          if(state.blind)shuffleBlind();
+          setStatus(summary,100);
+          renderMetrics();renderQualityGate();renderDefects();
+          syncAbButtons();updatePlayerGains();drawWaveform();drawSpectrogram();drawBands31();
+        } finally { setBusy(false) }
+      }
+    });
+  } catch { setStatus(en?'Could not open metallic repair.':'금속성 정밀 복원을 열지 못했어요.',0) }
+});
