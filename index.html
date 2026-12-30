@@ -171,6 +171,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .lane canvas{position:absolute;inset:0;width:100%;height:100%}
 .lw{height:170px}.lg{height:40px;margin-top:6px}.lh{height:78px;margin-top:6px}
 .click{cursor:pointer}
+#tl .lane .click{touch-action:pan-y pinch-zoom}
 .drop{position:absolute;inset:12px 14px 14px 72px;display:grid;place-items:center;text-align:center;border-radius:8px;background:rgba(6,7,8,.9);box-shadow:inset 0 0 0 1px rgba(242,194,48,.18);z-index:2;padding:16px}
 .drop b{display:block;font-size:16px;margin-bottom:4px}.drop p{color:var(--mute);font-size:12.5px;margin-bottom:14px}
 .drop .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
@@ -24117,9 +24118,13 @@ const ro=new ResizeObserver(()=>{if(!$('#pgMaster').hidden&&!$('#appView').hidde
 function seek(t){t=Math.max(0,Math.min(dur()-0.05,t));if(playing){stopSrc();startAt(t)}else{off=t;drawAll();ui()}}
 let drag=null;
 for(const el of [cw,cg,ch]){const box=el.parentElement,tAt=e=>{const r=el.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*dur()};
- box.addEventListener('pointerdown',e=>{if(!S.orig)return;box.setPointerCapture(e.pointerId);drag={x:e.clientX,t:tAt(e),moved:false}});
- box.addEventListener('pointermove',e=>{if(!drag)return;if(Math.abs(e.clientX-drag.x)>5){drag.moved=true;const t=tAt(e);S.loop={a:Math.min(drag.t,t),b:Math.max(drag.t,t)};drawWave();drawGR();drawLH()}});
- box.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;
+ box.addEventListener('pointerdown',e=>{if(!S.orig||drag||!e.isPrimary)return;box.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,t:tAt(e),moved:false,previous:S.loop,source:S.orig}});
+ box.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId||drag.source!==S.orig)return;if(Math.abs(e.clientX-drag.x)>5){drag.moved=true;const t=tAt(e);S.loop={a:Math.min(drag.t,t),b:Math.max(drag.t,t)};drawWave();drawGR();drawLH()}});
+ // A vertical scroll or pinch must not leave a partial selection for the director.
+ const cancel=e=>{if(drag?.id!==e.pointerId)return;const d=drag;drag=null;if(d.moved&&d.source===S.orig){S.loop=d.previous;loopUI();drawAll()}};
+ box.addEventListener('pointercancel',cancel);
+ box.addEventListener('lostpointercapture',cancel);
+ box.addEventListener('pointerup',e=>{if(drag?.id!==e.pointerId)return;const d=drag;drag=null;if(d.source!==S.orig)return;
   if(!d.moved){seek(tAt(e));return}
   if(!S.loop||S.loop.b-S.loop.a<0.5){S.loop=null;loopUI();drawAll();return}
   loopUI();seek(S.loop.a)});}
@@ -30650,6 +30655,7 @@ async function ai04ApplyProposal(view){
  AI04.lastUndo={
   trackId:pr.trackId,
   ui:snapUI(),
+  dirty:!!S.dirty,
   aiInfo:S.aiInfo?JSON.parse(JSON.stringify(S.aiInfo)):null,
   res:prevTrack&&prevTrack.res?prevTrack.res:null,
   vi:prevTrack?prevTrack.vi:0,
@@ -30680,9 +30686,18 @@ function ai04RestoreLast(){
  S._aiApplying=true;
  try{
   applyUI(u.ui);
-  S.aiInfo=u.aiInfo;
   const tr=cur>=0&&T[cur]?T[cur]:null;
-  if(tr&&u.res&&u.res.mbuf){tr.res=u.res;tr.vi=u.vi;setMaster(u.res);tr.dirty=false;S.dirty=false;versUI()}
+  if(tr&&u.res?.mbuf){
+   // Rendering may have shifted the five-version list since the snapshot.
+   const vi=tr.vers?.indexOf(u.res)??-1;
+   if(vi>=0){tr.res=u.res;tr.vi=vi;setMaster(u.res)}
+  }
+  S.aiInfo=u.aiInfo;
+  if(tr){
+   tr.dirty=S.dirty=u.dirty||!!(tr.res&&tr.res!==u.res);
+   tr.ui=snapUI();tr.aiInfo=S.aiInfo;
+   $('#statBox').classList.toggle('dirty',S.dirty);versUI();steps();
+  }
   outs();drawEQ();drawBal();if(typeof drawCmp==='function')drawCmp();if(typeof updateLiveTL==='function')updateLiveTL();
   if(typeof histNow==='function')histNow();if(typeof liveSync==='function')liveSync();if(typeof qmSync==='function')qmSync();
  }finally{S._aiApplying=false}
@@ -30694,6 +30709,8 @@ function ai04RestoreLast(){
  AI04.lastRestoreDiff=diff;
  AI04.pendingQc=null;
  AI04.state='restored';
+ // Keep the restored settings and version selected after a reload, even without a further edit.
+ persistSoon();
  ai04Render();
  return diff;
 }
