@@ -20143,7 +20143,7 @@ window.addEventListener('load',route)
 <div class="timeline"><canvas id="lvWave" width="1800" height="108"></canvas><input type="range" id="lvSeek" min="0" max="1000" step=".01" value="0" disabled aria-label="Seek"></div></div>
 <div class="transcript"><code id="lvIndex"></code><b id="lvCurLine"></b><span id="lvUpcoming"></span></div>
 <div class="lv-progbar"><i id="lvProg"></i></div>
-<p id="lvStat" role="status">음원을 불러오거나 샘플곡으로 시작해 보세요.</p>
+<p id="lvStat" role="status" data-mv="음원을 불러오거나 샘플곡으로 시작해 보세요.|Load audio or start with the sample track.">음원을 불러오거나 샘플곡으로 시작해 보세요.</p>
 </section>
 </div>
 
@@ -23970,9 +23970,10 @@ function trialRender(chs,sr,o,origI,prog){
 // Compare bounded AI Director suggestions against the current controls.
 // Verify the proposed master on the same 10 ms frames as the current one.
 // Track spectral shares, decays and abrupt onsets independently in each excerpt.
-function reviewFrames25(a,b){
+function reviewFrames25(a,b,protect={}){
  if(!a||!b||a.total.length!==b.total.length)return 'missing';
  const db=(x,y)=>10*Math.log10((x+1e-15)/(y+1e-15));
+ let least=Infinity,most=-Infinity;
  for(let start=0;start<a.total.length;start+=200){
   let peak=0,ea=0,eb=0;
   const end=Math.min(start+200,a.total.length);
@@ -23982,12 +23983,20 @@ function reviewFrames25(a,b){
   if(!Number.isFinite(ea+eb))return 'invalid';
   if(peak<1e-8)continue;
   const gain=db(eb,ea);
-  let topLoss=0,tailLoss=0,midLoss=0;
+  least=Math.min(least,gain);most=Math.max(most,gain);
+  let topLoss=0,tailLoss=0,midLoss=0,edge=0,quiet=0;
   for(let i=start+2;i<end;i++){
    const x=a.total[i],y=b.total[i];
-   if(x<peak*1e-4){topLoss=tailLoss=midLoss=0;continue}
+   if(x<peak*1e-4){topLoss=tailLoss=midLoss=edge=quiet=0;continue}
    const change=db(y,x)-gain;
    const rise=db(x,a.total[i-2]);
+   if(!Number.isFinite(change+a.mid[i]+b.mid[i]+a.top[i]+b.top[i]+a.side[i]+b.side[i]))return 'invalid';
+   // Check a sustained high/centre imbalance independently of overall gain.
+   const central=a.mid[i]>.10*x&&a.side[i]<.25*x&&a.top[i]>.04*x&&rise<5;
+   edge=central&&db(b.top[i],a.top[i])-gain>.35&&db(b.top[i],a.top[i])-db(b.mid[i],a.mid[i])>(protect.high ? .55:1.1)?edge+1:0;
+   if(edge>=4)return 'edge';
+   quiet=x<peak*.08&&Math.abs(change)>(protect.dynamic ? .85:1.25)?quiet+1:0;
+   if(quiet>=10)return 'decay';
    if(rise>7&&x>.05*peak&&change< -1.2)return 'attack';
    // Ignore isolated bins. Require a persistent loss in three or more frames.
    const hf=a.top[i]>.018*x&&x<peak*.26&&db(b.top[i],a.top[i])-gain< -1.8;
@@ -23999,6 +24008,7 @@ function reviewFrames25(a,b){
    if(tailLoss>=5)return 'tail';
   }
  }
+ if(most-least>(protect.dynamic ? .45:.8))return 'contrast';
  return '';
 }
 function tasteProbe(chs,sr,variants,intent,origI,protect={}){
@@ -24012,14 +24022,14 @@ function tasteProbe(chs,sr,variants,intent,origI,protect={}){
   const r=master(chs.map(x=>x.slice()),sr,{...o,target,norm:true},origI,()=>{});
   const a=r.a,b=a.bands;
   const roles=roleProfile(r.out,sr,w,ref,protect.texture),errors=roleDelta(ref,roles);
-  const risk=baseline?reviewFrames25(baseline,roles.frames):'';
+  const risk=baseline?reviewFrames25(baseline,roles.frames,protect):'';
   if(!baseline)baseline=roles.frames;
   const mean=v=>v.reduce((s,x)=>s+x,0)/Math.max(1,v.length);
-  return {bass:(b[1]+b[2])/2,voice:(b[6]+b[7])/2,high:(b[8]+b[9])/2,
+  return {bass:(b[1]+b[2])/2,voice:(b[6]+b[7])/2-(protect.masking ? .55*b[3]:0),high:(b[8]+b[9])/2,
    warmth:(b[2]+b[3]-b[7]-b[8])/2,punch:mean(roles.kick),width:a.wid,
    risk,events:{kick:roles.kick,bass:roles.bass,hiss:roles.hiss},
    corr:a.corr,lim:r.rep.lim2.max,contrast:errors.rise,kickError:errors.kick,
-   safe:a.clip===0&&a.TP<=o.tp&&Math.abs(a.I-target)<.3};
+   safe:[...b,a.corr,a.TP,a.I,errors.kick,errors.rise,r.rep.lim2.max].every(Number.isFinite)&&a.clip===0&&a.TP<=o.tp&&Math.abs(a.I-target)<.3};
  };
  const limit=protect.retryAt||variants.length;
  const rows=variants.slice(0,limit).map(render);
@@ -24764,10 +24774,10 @@ function createDspWorker(){
 function worker(){
  if(WK)return WK;
  WK=createDspWorker();
- WK.onmessage=e=>{const m=e.data,j=jobs[m.id];if(!j)return;if(m.type==='p'){prog(m.p,m.t);return}delete jobs[m.id];m.type==='err'?j.no(new Error(m.msg)):j.ok(m)};
+ WK.onmessage=e=>{const m=e.data,j=jobs[m.id];if(!j)return;if(m.type==='p'){(j.progress||prog)(m.p,m.t);return}delete jobs[m.id];m.type==='err'?j.no(new Error(m.msg)):j.ok(m)};
  WK.onerror=e=>{e.preventDefault();for(const k in jobs){jobs[k].no(new Error('처리 엔진 오류 (메모리가 부족했을 수 있습니다)'));delete jobs[k]}WK.terminate();WK=null};
  return WK}
-function job(cmd,data){return new Promise((ok,no)=>{const id=++jobN;jobs[id]={ok,no};worker().postMessage({cmd,id,...data},data.chs.map(x=>x.buffer))})}
+function job(cmd,data,progress){return new Promise((ok,no)=>{const id=++jobN;jobs[id]={ok,no,progress};worker().postMessage({cmd,id,...data},data.chs.map(x=>x.buffer))})}
 function cancelJob(){if(WK){WK.terminate();WK=null}for(const k in jobs){jobs[k].no(new Error('cancel'));delete jobs[k]}}
 const copies=buf=>{const a=[];for(let c=0;c<Math.min(2,buf.numberOfChannels);c++)a.push(buf.getChannelData(c).slice());return a};
 const maxSTOf=st=>{let m=-70;if(st)for(let i=0;i<st.length;i++)if(isFinite(st[i])&&st[i]>m)m=st[i];return m};
@@ -24780,8 +24790,34 @@ async function master(){
   const ticket=S.aiTrial;
   S.aiTrial=null;
   const compareAuto=!!(ticket&&ticket.track===T[cur]&&!album()&&!REF&&ticket.key===JSON.stringify(o));
-  const render=compareAuto=>job('master',{chs:copies(S.orig),sr:S.sr,o,origI:S.oA.lufs,compareAuto});
-  let r=await render(compareAuto);
+  const render=(compareAuto,opt=o,progress)=>job('master',{chs:copies(S.orig),sr:S.sr,o:opt,origI:S.oA.lufs,compareAuto},progress);
+  const pending=typeof AI04!=='undefined'&&AI04.pendingQc,check=pending?.reference;
+  const current=()=>check&&pending===AI04.pendingQc&&pending.trackId===aiTrackId()&&check.ref===REF&&
+   check.info===S.aiInfo&&check.key===JSON.stringify(opts());
+  let r;
+  if(current()){
+   const stages=[3,39,76,89,99];
+   let pass=0;
+   r=await directorReview27(o,async opt=>{
+    if(!current())throw new Error('cancel');
+    const i=pass++;
+    return render(false,opt,(pct,msg)=>prog(Math.round(stages[i]+(stages[i+1]-stages[i])*pct/100),msg));
+   });
+   if(!current())throw new Error('cancel');
+   const audit=r.rep.director27;
+   if(audit.selected!==audit.wanted){
+    $('#mst').value=audit.selected;$('#mst').nextElementSibling.textContent=audit.selected+'%';
+    o.mt.s=audit.selected/100;if(!audit.selected)delete o.preservePhase;
+    outs();drawEQ();drawBal();if(typeof liveSync==='function')liveSync();
+    if(typeof histNow==='function')histNow();
+   }
+   const label=document.documentElement.lang==='en'?'Full-track match check':'전곡 매칭 재검사';
+   pending.note=label+' '+(audit.rejected.length?audit.wanted+'% → ':'')+audit.selected+'%';
+   S.aiInfo={...S.aiInfo,reason:S.aiInfo.reason+' · '+pending.note};
+  }else{
+   if(check)AI04.pendingQc=null;
+   r=await render(compareAuto);
+  }
   const trial=r.rep.trial;
   if(trial){
    const stale=()=>ticket.track!==T[cur]||ticket.key!==JSON.stringify(opts());
@@ -27414,7 +27450,17 @@ const director25=(()=>{
   const packed=active>=20&&hot/active>.78&&a.tp-a.lufs<10;
   const focus=/연주곡|기악|instrumental|no vocals/i.test(text)?'instrument':
    /보컬|목소리|가사|vocal|voice/i.test(text)?'voice':'mix';
-  return {genre,packed,focus,light:genre==='ac'||genre==='soul',beat:genre==='hip'||genre==='edm'};
+  const c={genre,packed,focus,light:genre==='ac'||genre==='soul',beat:genre==='hip'||genre==='edm'};
+  // A mix-wide spectral cue is evidence for an EQ trial, never a stem label.
+  const b=a.bands,f=a.studio85?.focus;
+  if(a.studio85&&b?.length===10&&b.every(Number.isFinite)&&a.lufs>-55){
+   const presence=(b[6]+b[7])*.5;
+   c.masking=!!(f?.masking||f?.mud)||(b[3]-presence>8&&b[3]>1);
+   c.exposed=b[8]>-7||presence> -4||!!(f?.metal||f?.sibilance);
+   c.weak=presence< -7&&presence> -22&&!c.exposed;
+   c.dynamic=a.lra>=7;
+  }
+  return c;
  }
  function preferences(){
   try{
@@ -27430,7 +27476,13 @@ const director25=(()=>{
    const styleFactor=c.light ? .8 : c.beat&&(k==='bass'||k==='punch') ? 1.08 : 1;
    const restraint=c.packed&&out[k]>0 ? .8 : 1;
    const lead=k==='voice'&&c.focus==='instrument' ? .65 : 1;
-   out[k]=+(out[k]*styleFactor*restraint*lead*(1+.05*pref)).toFixed(3);
+   let scale=1;
+   if(out[k]>0){
+    if(k==='voice')scale=c.exposed ? .72:c.weak?1.15:1;
+    if(k==='high'&&c.exposed)scale=.68;
+    if((k==='punch'||k==='bass')&&c.dynamic)scale=.85;
+   }
+   out[k]=+(out[k]*styleFactor*restraint*lead*scale*(1+.05*pref)).toFixed(3);
   }
   return {goal:out,c};
  }
@@ -27486,6 +27538,33 @@ const director25=(()=>{
     'Saved '+choice+' on this browser for similar requests in this genre. Enter “Clear preferences” to erase it.'));
   }catch{return only(tr(en,'이 브라우저에서 선호 기록을 바꿀 수 없어요.','Preferences are unavailable in this browser.'))}
  }
+ // The size of a band gap alone doesn't determine a useful strength. Test
+ // the actual filter curves with the current manual EQ before proposing one.
+ function matchStrength(a,b,opt,initial,cap){
+  const src=opt.mt.src31,sr=S.sr;
+  if(src?.length!==31||opt.mt.ref31?.length!==31||!Number.isFinite(sr)||sr<36000)return initial;
+  const response=filters=>BC.map(hz=>filters.reduce((sum,f)=>sum+magDb(f,hz,sr),0));
+  const centered=g=>{
+   const mean=average(g.slice(2,8));
+   return g.map(x=>x-mean);
+  };
+  const current=centered(response(eqF(sr)));
+  const gap=BC.map((_,i)=>b.bands[i]-a.bands[i]-current[i]);
+  const score=g=>Math.sqrt(average(g.map((x,i)=>(gap[i]-x)**2)));
+  const focus=a.studio85?.focus;
+  const air=focus?.metal||focus?.sibilance||a.bands[8]>-7;
+  let pct=10,best=score(BC.map(()=>0));
+  for(const level of new Set([25,initial,40,55,65])){
+   if(level>cap)continue;
+   const plan=referencePlan31(src,{...opt,mt:{...opt.mt,s:level/100}},sr);
+   if(!plan?.filters.length||plan.peak>1.55)continue;
+   const g=centered(response(plan.filters.map(([hz,db,q])=>rbj('pk',hz,q,db,sr))));
+   if(Math.max(g[8],g[9])>(air ? .35 : .85)||Math.abs(g[1])>.9)continue;
+   const cost=score(g)+.035*plan.peak;
+   if(cost<best-.01){best=cost;pct=level}
+  }
+  return pct;
+ }
  function reference(s,en,locked){
   const a=S.oA,b=REF?.rA;
   if(!b)return only(tr(en,'‘레퍼런스 곡 넣기’에서 비교할 음원을 먼저 열어 주세요.','Load your comparison track using Add reference first.'));
@@ -27502,12 +27581,15 @@ const director25=(()=>{
   const reason=tr(en,'레퍼런스 − 원본 · 음량 ','Reference − input · Level ')+signed(b.lufs-a.lufs)+' LU · LRA '+signed(b.lra-a.lra)+' LU · '+tr(en,'폭(S/M) ','Width (S/M) ')+(wide?signed(b.wid-a.wid)+' dB':'—')+' · '+tr(en,'저·중·고역 ','Low/mid/high ')+gap.map(signed).join(' / ')+' dB';
   if(aiReviewOnly20(s)||hasScope19(s)||!/맞춰|매칭해|적용해|가깝게|\b(?:match|apply|closer)\b/i.test(s)||/지\s*마|말고|\b(?:not|never|don['’]?t)\b/i.test(s)||album())return only(reason);
   // The existing reference EQ already fits the curve. Adjust its strength only once.
+  const level=tgt(),boost=b.lufs>level,hot=a.tp-a.lufs<8||a.clip>0;
   const changes={},opt=opts(),max=Math.max(...gap.map(Math.abs));
+  const rms=a.bands.length===10&&b.bands.length===10?Math.sqrt(a.bands.reduce((s,x,i)=>s+(x-b.bands[i])**2,0)/10):0;
   const loud=/음압|음량|loudness|volume/i.test(s),stereo=/공간|폭|width|stereo/i.test(s);
   const tone=/톤|음색|대역|\btone\b|timbre|spectrum|\beq\b/i.test(s)||!loud&&!stereo;
-  if(tone&&opt.mt?.ref31&&max>.5&&!['eq0','eq1','eq2','eq3','mst'].some(k=>locked.has(k))&&!/(톤|음색|매칭\s*강도).{0,6}(유지|그대로)|(?:keep|preserve) (?:the )?(?:tone|timbre|strength)/i.test(s))
-   changes.mst=clamp(25+5*Math.round(max),25,65);
-  const level=tgt(),boost=b.lufs>level,hot=a.tp-a.lufs<8||a.clip>0;
+  if(tone&&opt.mt?.ref31&&Number.isFinite(rms)&&rms>.15&&!['eq0','eq1','eq2','eq3','mst'].some(k=>locked.has(k))&&!/(톤|음색|매칭\s*강도).{0,6}(유지|그대로)|(?:keep|preserve) (?:the )?(?:tone|timbre|strength)/i.test(s)){
+   const cap=hot||a.lra>8||gap[2]>3?35:65;
+   changes.mst=matchStrength(a,b,opt,clamp(25+5*Math.round(Math.max(max,rms)),25,cap),cap);
+  }
   if(opt.norm&&loud&&!locked.has('target')&&Math.abs(b.lufs-level)>=.75&&level>=-23&&level<=-9&&!(boost&&hot))
    changes.target=clamp(Math.round(b.lufs),Math.max(-23,level-2),Math.min(-9,level+2));
   const width=ai04ReadKey('wid');
@@ -27551,6 +27633,52 @@ const director25=(()=>{
  }
  return {mode,adjust,preference,audition,signature,sections,reference};
 })();
+
+// Compare complete renders with identical manual settings. Only the approved
+// reference strength may change. Retain measurements, not alternate PCM.
+async function directorReview27(o,render){
+ const wanted=Math.round(o.mt.s*100),target=o.mt.b;
+ const at=pct=>{
+  const opt={...o,mt:{...o.mt,s:pct/100}};
+  if(!pct)delete opt.preservePhase;
+  return opt;
+ };
+ const valid=m=>m?.bands?.length===10&&m.bands.every(Number.isFinite)&&
+  [m.I,m.TP,m.LRA,m.corr].every(Number.isFinite)&&m.TP<=o.tp+.001&&m.clip===0;
+ const distance=m=>Math.sqrt(m.bands.reduce((sum,x,i)=>sum+(x-target[i])**2,0)/10);
+ const neutral=at(0);
+ const base=(await render(neutral)).a;
+ if(!valid(base)||target?.length!==10||!target.every(Number.isFinite))throw new Error('Invalid reference baseline');
+ const initial=distance(base);
+ const inspect=m=>{
+  if(!valid(m))return 'peak';
+  if(Math.abs(m.I-base.I)>.35||base.LRA-m.LRA>.55||m.TP-m.I<base.TP-base.I-.75)return 'dynamics';
+  if(m.corr<base.corr-.06||m.corr<Math.min(.10,base.corr))return 'phase';
+  if(Math.max(m.bands[8]-base.bands[8],m.bands[9]-base.bands[9])>1.05)return 'high';
+  if(!m.st||!base.st||m.st.length!==base.st.length)return 'frames';
+  // Short-term levels already use overlapping three-second windows.
+  let run=0;
+  for(let i=0;i<base.st.length;i++){
+   if(!(base.st[i]>Math.max(-50,base.I-18))){run=0;continue}
+   const delta=m.st[i]-base.st[i]-(m.I-base.I);
+   if(!Number.isFinite(delta))return 'frames';
+   run=Math.abs(delta)>.85?run+1:0;
+   if(run>=5)return 'section';
+  }
+  return distance(m)<initial-.005?'':'distance';
+ };
+ const rejected=[];
+ const reduced=Math.floor(wanted/10)*5;
+ for(const pct of [wanted,reduced,0]){
+  const opt=pct?at(pct):neutral;
+  const r=await render(opt);
+  const issue=pct?inspect(r.a):'';
+  if(issue){rejected.push(issue);continue}
+  if(!valid(r.a)||(!pct&&Math.abs(distance(r.a)-initial)>.005))throw new Error('Invalid reference render');
+  r.rep.director27={wanted,selected:pct,initial,final:distance(r.a),rejected};
+  return r;
+ }
+}
 
 /* ================= MASTER STUDIO 추가 기능 =================
    고칠 점, 정밀 처리, 실행 취소, 프리셋, 바로 미리 듣기, 화면 설정, 곡 분석, 오디오 도구 */
@@ -31388,7 +31516,7 @@ function aiApplyCloudParams(p,opt,promptTxt){
  if($('#proAiLog')){$('#proAiLog').textContent='AI · '+sum;$('#proAiLog').hidden=false}
  setAiReason(changes.length?`${S.aiInfo.reason} (${changes.slice(0,6).join(' · ')})`:S.aiInfo.reason);
  if(!opt.quiet)prog(100,reason?`AI 디렉팅 완료: ${reason}`:`AI 디렉팅 적용: ${sum}`);
- if(window.msTrack)msTrack('ai_director_cloud',{summary:sum});
+ if(!opt.measuredLocal&&window.msTrack)msTrack('ai_director_cloud',{summary:sum});
  return sum;
 }
 function setAiReason(msg){
@@ -31396,6 +31524,27 @@ function setAiReason(msg){
  for(const [boxId,txtId] of [['#qmAiReason','#qmAiReasonTxt'],['#proAiReason','#proAiReasonTxt']]){
   const b=$(boxId),t=$(txtId);if(b&&t){t.textContent=show?msg:'';b.hidden=!show}
  }
+}
+// Use the same measured choice for a direct presence command and Preview.
+// Keep explicit values and compound requests on their original control paths.
+async function aiDirectVoice27(text,locked,signal,cloud){
+ if(!/보컬|목소리|가사|vocal|voice/i.test(text)||/\d|[?？]|360|리버브|reverb|프리셋|preset/i.test(text))return;
+ const intent=aiTasteIntent(text,locked);
+ if(!(intent.voice>0)||Object.keys(intent).length!==1)return;
+ const params=cloud?aiSafeDecision(cloud,locked,text):ai04BuildLocalTargets(text,locked).targets;
+ if(!params||params.noop||Object.keys(params).some(k=>!['eq1','eq2','summary','reason','noop'].includes(k)))return;
+ const items=ai04BuildItems(params,locked,cloud?'cloud':'local');
+ const en=document.documentElement.lang==='en';
+ const keep=()=>({noop:true,reason:en?'Kept the current tone after checking the request.':'요청을 검토한 뒤 현재 톤을 유지했어요.'});
+ try{
+  const result=await aiTasteCompare(items,text,locked,signal);
+  if(!result)return;
+  if(!result.pick)return keep();
+  const selected=result.items.filter(x=>x.checked&&!x.locked);
+  return {...Object.fromEntries(selected.map(x=>[x.key,x.proposed])),
+   summary:selected.map(x=>en?x.en:x.ko).join(' · '),
+   reason:en?'Compared three excerpts with the current settings.':'세 구간에서 현재 설정과 비교해 선택했어요.'};
+ }catch{return keep()}
 }
 async function aiDirectSmart(raw,opt){
  opt=opt||{};
@@ -31446,9 +31595,12 @@ async function aiDirectSmart(raw,opt){
     if(isStale())return null;
     if(res.ok){
      if(data&&data.ok&&data.params){
+      const checked=await aiDirectVoice27(changeText,locked,ctl.signal,data.params);
+      if(isStale())return null;
+      if(checked?.noop){setAiReason(checked.reason);if(!opt.quiet)prog(100,checked.reason);return null}
       S._aiApplying=true;
       let applied=null;
-      try{applied=aiApplyCloudParams(data.params,{...opt,locked},txt)}finally{S._aiApplying=false}
+      try{applied=aiApplyCloudParams(checked||data.params,{...opt,locked},txt)}finally{S._aiApplying=false}
       if(applied){
        S.aiLastActionId=actionId;S.aiLastActionTrackId=snapTrackId;S.aiLastLocks=[...locked];
        if(!opt.isVerify&&!data.params.noop)S.aiPendingVerify=true;
@@ -31467,11 +31619,14 @@ async function aiDirectSmart(raw,opt){
    fellBack=true;
   }
   if(isStale())return null;
+  const checked=await aiDirectVoice27(changeText,locked,ctl.signal);
+  if(isStale())return null;
+  if(checked?.noop){setAiReason(checked.reason);if(!opt.quiet)prog(100,checked.reason);return null}
   aiPushHist(snapTrack,txt);
   if(fellBack&&cd===0)audioNotice('cloud');
   S._aiApplying=true;
   let loc=null;
-  try{loc=aiDirect(txt,opt)}finally{S._aiApplying=false}
+  try{loc=checked?aiApplyCloudParams(checked,{...opt,locked,measuredLocal:true},txt):aiDirect(txt,opt)}finally{S._aiApplying=false}
   const tag=fellBack?'LOCAL ENGINE (폴백)':'LOCAL ENGINE';
   if(loc){
    if($('#qmAiLog')&&!$('#qmAiLog').hidden)$('#qmAiLog').textContent=tag+' · '+$('#qmAiLog').textContent.replace(/^(?:✦\s*)?/,'');
@@ -32383,6 +32538,18 @@ async function aiTasteCompare(items,text,locked,signal){
  if(base.mt||base.chorusLift||!base.norm||base.trim||base.tone||base.linPhase||items.some(x=>x.checked&&['target','tp','limMode','limLink','chLift'].includes(x.key)))return null;
  const candidates=[[]],variants=[base],seen=new Set([JSON.stringify(base)]);
  const plans=[.5,.75,1].map(scale=>({scale}));
+ // Compare less masking against more presence. Never introduce another
+ // module or substitute a requested numeric edit or a protected low band.
+ const vocal=intent.voice>0&&Object.keys(intent).length===1&&
+  items.every(x=>x.locked||!x.checked||x.key==='eq1'||x.key==='eq2');
+ if(vocal&&c.focus==='instrument'&&/연주곡|기악|instrumental|no vocals/i.test(text))
+  return {items:items.filter(x=>x.locked),pick:0,count:0,axes:[],instrument:true};
+ const masked=vocal&&c.masking&&!locked.has('eq1')&&!locked.has('eq0')&&!/저중역|250\s*hz|low.mid/i.test(text);
+ if(masked){
+  const cut=ai04ReadKey('eq1')-.5;
+  plans.push({params:{eq1:cut}},{params:{eq1:cut,eq2:ai04ReadKey('eq2')+.5}});
+ }
+ if(vocal&&c.weak&&!c.packed)plans.push({params:{eq2:ai04ReadKey('eq2')+1}});
  // Independently vary the requested EQ and transient axes without switching compressors.
  if(Object.keys(intent).length>1&&(intent.voice||intent.bass)&&intent.high<0){
   const tone={eq2:1,eq3:1,eq0:.5,tra:.35};
@@ -32394,7 +32561,7 @@ async function aiTasteCompare(items,text,locked,signal){
   wid:intent.width ? .4:0,tra:intent.punch ? .4:0,sat:intent.warmth ? .4:0});
  for(const plan of plans){
   if(plan.retry)retryAt=variants.length;
-  const list=items.map(it=>{
+  const list=plan.params?ai04BuildItems(plan.params,locked,'local'):items.map(it=>{
    if(it.locked||!it.checked)return it;
    const amount=plan.scale??plan[it.key];
    if(amount==null||amount===0)return null;
@@ -32425,6 +32592,9 @@ async function aiTasteCompare(items,text,locked,signal){
  const starts=aiTasteStarts(buf,len,S.oA,intent);
  const protect={bass:locked.has('eq0'),high:locked.has('eq3')||!!(aiFocus(S.oA)?.metal||aiFocus(S.oA)?.sibilance)&&!(intent.high>0),punch:locked.has('tra')||/묻히지|안\s*묻|not.*buried|without.*losing/i.test(text)};
  protect.texture=true;
+ protect.masking=!!masked;
+ protect.dynamic=!!c.dynamic;
+ if(vocal&&c.exposed)protect.high=true;
  if(retryAt>1&&retryAt<variants.length)protect.retryAt=retryAt;
  if(c.beat&&!intent.punch)protect.punch=true;
  if(c.light&&!(intent.high>0))protect.high=true;
@@ -32582,6 +32752,7 @@ async function ai04Preview(rawPrompt,view,resolvedChoice){
   }
  }
  }
+ if(taste?.instrument)reason=en?'Instrumental request. No vocal correction applied.':'연주곡으로 지정해 보컬 보정은 적용하지 않았어요.';
  if(taste?.review){
   const review=taste.review;
   if(review.retried||review.rejected.length)
@@ -32625,6 +32796,9 @@ async function ai04ApplyProposal(view){
   aiPushHist(prevTrack,pr.prompt);
  }finally{S._aiApplying=false}
  AI04.pendingQc={trackId:pr.trackId,tpCeil:+$('#tp').value,target:$('#norm').checked?tgt():S.oA.lufs,undo:AI04.lastUndo};
+ if(approved.some(x=>x.key==='mst')&&REF&&opts().mt?.ref31){
+  AI04.pendingQc.reference={ref:REF,key:JSON.stringify(opts()),info:S.aiInfo};
+ }
  AI04.lastQc=null;
  AI04.state='applied';
  ai04Render();
@@ -32654,7 +32828,7 @@ function ai04RestoreLast(){
  }finally{S._aiApplying=false}
  const afterUI=snapUI();
  let diff=0;
- for(const k of ['eq','mb','glue','sat','air','wid','spc','amb','tra','clip','ds','dsf','dsMode','fx','hpf','lpf','resAmt','mono','chLift','limMode','tp','loud','norm','by','atb','linPh','aiPreserve','region19']){
+ for(const k of ['eq','mb','glue','sat','air','wid','spc','amb','tra','clip','ds','dsf','dsMode','fx','hpf','lpf','resAmt','mono','chLift','limMode','tp','loud','norm','by','atb','linPh','aiPreserve','region19','mst']){
   if(JSON.stringify(afterUI[k])!==JSON.stringify(u.ui[k]))diff++;
  }
  AI04.lastRestoreDiff=diff;
@@ -32692,6 +32866,7 @@ function ai04CheckPostRender(){
   return 'degraded';
  }
  AI04.lastQc={degraded:false,summary:`사후 실측 QC 통과 · ${S.mA.lufs.toFixed(1)} LUFS / ${S.mA.tp.toFixed(1)} dBTP${plrNow!=null?` / PLR ${plrNow} dB`:''} / 클립 ${S.mA.clip||0}곳`};
+ if(pq.note)AI04.lastQc.summary+=' · '+pq.note;
  AI04.state='applied';
  ai04Render();
  return 'ok';
@@ -49390,7 +49565,9 @@ const colors=Object.keys(E.MXCF),types=Object.keys(E.MXFX)
 const meterValue=i=>enabled()&&(i>=4||i<M.nd)?mxMeterLevels[i]:0
 const tell=t=>$('#feedback').textContent=t,limit=v=>Math.min(1,Math.max(0,v))
 let teach=false,centerLock=false,sig='',busy=false,destination=null,dirty=true
-function tellStatus(){tell(label('테스트 신호 또는 음원을 선택해요. 재생 전 출력 음량을 확인해 주세요.','Check output volume and select test signals or local files.'))}
+const STATUS_KO='테스트 신호 또는 음원을 선택해요. 재생 전 출력 음량을 확인해 주세요.'
+const STATUS_EN='Check output volume and select test signals or local files.'
+function tellStatus(){tell(label(STATUS_KO,STATUS_EN))}
 function trigger(s,shift=false,type='click',id=1){
  const el=native(s)
  if(!el)throw Error('Missing '+s)
@@ -49508,6 +49685,8 @@ function language(){
  for(const [s,pair] of Object.entries(names))$('#'+s).textContent=pair[+en]
  buttons.forEach((b,i)=>b.textContent=(en?['Full setup','Left deck','Mixer','Right deck']:['전체 장비','왼쪽 덱','믹서','오른쪽 덱'])[i])
  $('#findControl').placeholder=label('기능 검색 · CUE, LOOP, EQ, FX','Filter · CUE, LOOP, EQ, FX')
+ const fb=$('#feedback')?.textContent?.trim()||''
+ if(!fb||fb===STATUS_KO||fb===STATUS_EN)tellStatus()
  fillLibrary();setSpan(state.span);if(teach)directory()
  syncAuto();if(touchPanel)syncPhone()
 }
@@ -53314,12 +53493,22 @@ q04Init();
   function syncGuideBtnLang() {
     const b = document.getElementById('guidePopBtn');
     if (b) b.textContent = isEn() ? 'Guide' : '길잡이';
+    const dlg = document.getElementById('msGuidePop');
+    if (dlg && dlg.open) {
+      dlg.close();
+      openBeginnerGuidePop(true);
+    }
+  }
+  function onRouteChange() {
+    const dlg = document.getElementById('msGuidePop');
+    if (dlg && dlg.open) dlg.close();
+    maybeAutoOpen();
   }
   syncGuideBtnLang();
   new MutationObserver(syncGuideBtnLang).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
-  window.addEventListener('route', maybeAutoOpen);
-  window.addEventListener('hashchange', maybeAutoOpen);
+  window.addEventListener('route', onRouteChange);
+  window.addEventListener('hashchange', onRouteChange);
   if (document.readyState === 'complete') maybeAutoOpen();
   else window.addEventListener('load', maybeAutoOpen, { once: true });
 

@@ -848,7 +848,7 @@ function renderPrecisionCues() {
     badge.textContent = '0 CUES';
     if (btnBadge) btnBadge.textContent = '0 CUES';
     if (btnAll) btnAll.disabled = true;
-    if (vTxt) vTxt.textContent = '음원을 불러오면 원음은 건드리지 않고 문제 구간만 자동으로 찾아드려요.';
+    if (vTxt) vTxt.textContent = '음원을 불러오면 원음은 건드리지 않고 문제 구간만 자동으로 찾아요.';
     if (vPill) { vPill.className = 'lab-pill pass'; vPill.textContent = '구간 외 원음 100% 보존'; }
     wrap.innerHTML = '<div class="rl-prec-empty">음원을 분석하면 정밀 구간 청취 후보가 여기에 표시돼요.</div>';
     return;

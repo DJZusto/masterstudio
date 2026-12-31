@@ -2341,7 +2341,8 @@ body.lite-mode * { transition: none !important; animation: none !important; box-
 #mixFollow,#mixOutput{min-width:38px;min-height:25px;color:#dce7f3}
 #selTrackIndicator{max-width:14vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mixer-rack{scrollbar-width:thin;scrollbar-color:#687789 #14191f;overflow-y:auto}
-.mixer-rack .ch-strip{min-height:265px}
+.mixer-rack .ch-strip{min-height:230px}
+#paneInspector{word-break:keep-all}
 @media(max-width:2199px){
  .mixer-rack .ch-strip:not(.bus-strip,.master-strip){width:clamp(111px,7.9vw,135px)}
  .ch-label{font-size:11.5px;line-height:18px}
