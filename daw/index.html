@@ -7,7 +7,7 @@
   <title>MASTER STUDIO DAW · Web V24</title>
   <link rel="icon" type="image/png" href="../icon-192.png">
   <link rel="manifest" href="manifest.webmanifest?v=23w2">
-  <link rel="stylesheet" href="src/ui/daw.css?v=24w2">
+  <link rel="stylesheet" href="src/ui/daw.css?v=24w3">
   <script>
     if (window.KRONIX_DESKTOP) {
       const consoleStyle = document.createElement('link');
@@ -194,6 +194,14 @@
         </select>
       </div>
       <div class="pop-row">
+        <span>파형 스타일</span>
+        <select class="tb-select" id="selWaveStyle" aria-label="파형 스타일 3종" style="width:124px;">
+          <option value="dark" selected>다크 컬러 (기본)</option>
+          <option value="white">화이트 온 컬러</option>
+          <option value="ink">잉크 온 틴트</option>
+        </select>
+      </div>
+      <div class="pop-row">
         <span>화면 배율</span>
         <select class="tb-select" id="selScale" aria-label="화면 배율" style="width:124px;">
           <option value="85">85%</option>
@@ -365,7 +373,7 @@
                 <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
                   <button type="button" class="mini-btn" id="btnRangeSilence" title="선택 구간 숨소리·잡음 부드럽게 무음 처리" disabled>무음</button>
                   <button type="button" class="mini-btn" id="btnRangeZoom" title="선택 구간 확대" disabled>구간줌</button>
-                  <span id="bandKey" title="약 250 Hz와 4 kHz 기준으로 가장 강한 대역을 표시해요"><b>저</b> 중 <i>고</i></span><button type="button" class="mini-btn on" id="btnWaveView" title="파형 표시 모드 전환: L/R 스테레오 · 스펙트럼 대역색 · MONO 합산">3 BAND</button>
+                  <span id="bandKey" hidden title="약 250 Hz와 4 kHz 기준으로 가장 강한 대역을 표시해요"><b>저</b> 중 <i>고</i></span><button type="button" class="mini-btn on" id="btnWaveView" title="파형 표시 모드 전환: L/R 스테레오 · 스펙트럼 대역색 · MONO 합산">L/R</button>
                   <button type="button" class="mini-btn" id="btnWaveAmp" title="파형 세로 확대 (볼륨 불변)">×1</button>
                   <button type="button" class="mini-btn ai" id="btnMicroZoom" title="2000% 미세 파형 확대 토글">미세</button>
                   <button type="button" class="mini-btn" id="btnZoomOut" title="축소">−</button>
@@ -1226,12 +1234,12 @@
   <script src="knowledge/knowledge-bundle.js?v=23"></script>
   <script src="src/ai/inference-engine.js?v=24w1"></script>
   <script src="src/ai/ai-engine-v2.js?v=24w1"></script>
-  <script src="src/ui/workspace-language.js?v=detail02"></script>
+  <script src="src/ui/workspace-language.js?v=detail03"></script>
   <script src="src/ui/web-stage.js?v=23w2"></script>
-  <script src="src/ui/daw-app.js?v=class11"></script>
+  <script src="src/ui/daw-app.js?v=class13"></script>
   <script src="src/ui/daw-pro-modules.js?v=class18"></script>
-  <script src="src/ui/daw-wave.js?v=integrity01"></script>
-  <script src="src/ui/daw-micro-edit.js?v=edit03"></script>
+  <script src="src/ui/daw-wave.js?v=style05"></script>
+  <script src="src/ui/daw-micro-edit.js?v=edit06"></script>
   <script data-product="web" src="src/ui/daw-pcm.js?v=wave09"></script>
   <script src="src/ui/daw-ai-v2-ui.js?v=labels01"></script>
   <script src="src/ui/daw-mars-pet.js?v=23"></script>

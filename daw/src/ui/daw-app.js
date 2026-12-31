@@ -37,9 +37,9 @@
     stage360: false,
     stageBackup: null,
     snapGrid: true,
-    pxPerSec: 64,         // Timeline horizontal zoom (auto-adapts for FHD/QHD/4K!)
+    pxPerSec: 96,         // Timeline horizontal zoom (crisp studio detail by default)
     scrollSec: 0,         // Timeline horizontal scroll
-    trackHeight: (window.innerWidth >= 3200 ? 132 : (window.innerWidth >= 2200 ? 96 : 72)),
+    trackHeight: (window.innerWidth >= 3200 ? 160 : (window.innerWidth >= 2200 ? 132 : 116)),
     manualTrackHeight: false,
     simpleDials: { vocal: 0, backing: 0, bright: 0, space: 16, magic: 0 },
     wavePeaks: new Map(),   // Legacy compact overview
@@ -3380,7 +3380,7 @@
     // Responsive QHD / 4K Auto-Fit on Viewport Resize (Exact 0.0px Lock Across All Resolutions!)
     function syncViewportProportions() {
       if (!ui.manualTrackHeight) {
-        const nextH = window.innerWidth >= 3200 ? 132 : (window.innerWidth >= 2200 ? 96 : 72);
+        const nextH = window.innerWidth >= 3200 ? 160 : (window.innerWidth >= 2200 ? 132 : 116);
         if (ui.trackHeight !== nextH) {
           ui.trackHeight = nextH;
           renderTrackHeaders();
@@ -3388,7 +3388,7 @@
       }
       const tw = $('timelineWrap')?.clientWidth || 0;
       if (tw > 300 && engine.duration > 0) {
-        const ideal = Math.max(64, Math.min(260, Math.floor((tw * 0.90) / engine.duration)));
+        const ideal = Math.max(96, Math.min(260, Math.floor((tw * 0.90) / engine.duration)));
         if (Math.abs(ui.pxPerSec - ideal) > 18 && ui.pxPerSec <= 260) {
           ui.pxPerSec = ideal;
           if ($('rngTlZoom')) $('rngTlZoom').value = String(Math.min(320, Math.round(ui.pxPerSec)));

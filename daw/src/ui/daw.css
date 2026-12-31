@@ -800,7 +800,7 @@ body[data-mode="guide"] .guide-strip { display: flex; }
 
 /* Native Studio Track Header Row (EXACT height = ui.trackHeight!) */
 .trk-row {
-  height: var(--trk-h, 72px);
+  height: var(--trk-h, 116px);
   display: flex;
   align-items: stretch;
   border-bottom: 1px solid var(--seam);
@@ -2332,8 +2332,8 @@ body.lite-mode * { transition: none !important; animation: none !important; box-
 
 /* Mixing workspace — leave the upper pane available for the arrangement. */
 .mix-dock{display:none}
-@media(max-width:2199px){:root{--bottom-h:clamp(315px,38dvh,418px)}}
-#paneBottom:has(#btab-mixer.active){min-height:min(304px,55dvh)}
+@media(max-width:2199px){:root{--bottom-h:clamp(276px,31dvh,360px)}}
+#paneBottom:has(#btab-mixer.active){min-height:min(272px,50dvh)}
 #paneBottom>.tab-bar{height:34px;min-height:34px;background:#181e27;padding:0 10px}
 #paneBottom .tab-btn{font-size:12px;white-space:nowrap;flex:none}
 #paneBottom .tab-btn.active{color:#f4d39d;border-bottom-color:#efc37c}

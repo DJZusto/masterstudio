@@ -245,13 +245,24 @@ function reader(t,c,sr,which,engine){
 }
 // A time boundary belongs to the following column. Suppress binary round-off at integers.
 function edge(x){const n=Math.round(x);return Math.abs(x-n)<1e-7?n:Math.ceil(x)}
+function lightenHex(hex,k){
+ const m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex||'')
+ if(!m)return hex||'#94a3b8'
+ const r=Math.round(parseInt(m[1],16)+(255-parseInt(m[1],16))*k)
+ const g=Math.round(parseInt(m[2],16)+(255-parseInt(m[2],16))*k)
+ const b=Math.round(parseInt(m[3],16)+(255-parseInt(m[3],16))*k)
+ return `rgb(${r},${g},${b})`
+}
 function drawPrecise(ctx,t,c,cx,cy,cw,ch,start,pps,scope){
  const sr=engine.sampleRate, density=ctx.getTransform().a||1, step=1/density
  const width=ctx.canvas.width/density,spp=sr/pps/density,amp=me.waveAmp
  if(ch<6)return
  const dual=scope||(me.waveView!=='mono'&&stereo(t))
  const spectral=!scope&&me.waveView==='spectral', count=dual?2:1
+ const wStyle=scope?'scope':(spectral?'spectral':(me.waveStyle||'dark'))
  const tint=['#ff995b',t.color,'#66dbe9']
+ const vividColor=wStyle==='dark'?lightenHex(t.color,.22):t.color
+ const brightColor=wStyle==='dark'?lightenHex(t.color,.52):t.color
  ctx.save()
  ctx.beginPath();ctx.rect(0,cy,width,ch);ctx.clip()
  ctx.globalAlpha=t.mute ? .24 : 1
@@ -259,16 +270,32 @@ function drawPrecise(ctx,t,c,cx,cy,cw,ch,start,pps,scope){
   const r=reader(t,c,sr,dual?lane:-1,engine)
   const anchor=start*sr-r.origin
   const x0=-anchor/spp*step,x1=(r.length-anchor)/spp*step
-  const h=ch/count,top=cy+lane*h,mid=top+h/2,half=.45*h
-  const y=v=>mid-Math.max(-1,Math.min(1,v*amp))*half
+  const h=ch/count,top=cy+lane*h,mid=top+h/2,half=(scope?.45:.49)*h
+  const inkMode=wStyle==='ink', whiteMode=wStyle==='white', darkMode=wStyle==='dark'
+  const shape=v=>{
+   const u=Math.max(-1,Math.min(1,v*amp))
+   if(scope)return u
+   const a=Math.abs(u)
+   if(a<0.002)return 0
+   // Semi-log studio dB curve (-48 dBFS floor blended with root): tall vertical fill + audible tail detail
+   const dbNorm=Math.max(0,(20*Math.log10(a)+48)/48)
+   const s=Math.min(1,dbNorm*.58+Math.pow(a,.55)*.44)
+   return u<0?-s:s
+  }
+  const y=v=>mid-shape(v)*half
   const first=Math.max(0,Math.floor(x0*density)),last=Math.min(ctx.canvas.width,Math.ceil(x1*density))
-  const color=scope?(lane?'#81c7ff':'#6ee2ce'):t.color
+  const color=scope?(lane?'#81c7ff':'#6ee2ce'):(inkMode?'#121720':whiteMode?'#ffffff':vividColor)
   if(last<=first)continue
   ctx.save();ctx.beginPath();ctx.rect(0,top,width,h);ctx.clip()
-  ctx.fillStyle='#ecf4ff28';ctx.fillRect(first*step,Math.round(mid*density)*step,(last-first)*step,step)
+  if(!scope&&lane===1){
+   ctx.fillStyle=darkMode?'rgba(255,255,255,0.10)':whiteMode?'rgba(0,0,0,0.22)':'rgba(0,0,0,0.20)'
+   ctx.fillRect(first*step,top,(last-first)*step,1)
+  }
+  ctx.fillStyle=inkMode?'rgba(0,0,0,0.26)':whiteMode?'rgba(255,255,255,0.24)':darkMode?'rgba(255,255,255,0.16)':'#ecf4ff24'
+  ctx.fillRect(first*step,Math.round(mid*density)*step,(last-first)*step,step)
   if(h>=36){
-   ctx.fillStyle='#ecf4ff16'
-   for(const v of [-.5011872336272722,.5011872336272722])if(Math.abs(v*amp)<1)
+   ctx.fillStyle=inkMode?'rgba(0,0,0,0.08)':whiteMode?'rgba(255,255,255,0.11)':darkMode?'rgba(255,255,255,0.06)':'#ecf4ff16'
+   for(const v of (scope?[-.5011872336272722,.5011872336272722]:[-.5,.5,-.125,.125]))if(Math.abs(v*amp)<1)
     ctx.fillRect(first*step,Math.round(y(v)*density)*step,(last-first)*step,step)
   }
   const caps=new Path2D()
@@ -306,27 +333,61 @@ function drawPrecise(ctx,t,c,cx,cy,cw,ch,start,pps,scope){
   }else{
    const spec=spectral?bands(lane?r.R:r.L,sr):null
    const peaks=[new Path2D(),new Path2D(),new Path2D()],core=new Path2D()
+   const envTop=scope?null:new Path2D(),envBot=scope?null:new Path2D()
+   // Full native physical-pixel (2x Retina) horizontal sampling for crisp micro-transient detail!
    const v={}
+   let hasEnv=false
    for(let k=first;k<last;k++){
     const a=edge(anchor+k*spp),b=edge(anchor+(k+1)*spp)
     if(!r.read(a,b,v))continue
     const x=k*step,hi=y(v.max),lo=y(v.min)
-    if(v.min===0&&v.max===0)continue
+    if(v.min===0&&v.max===0){hasEnv=false;continue}
     const left=r.index(Math.max(0,a)),right=r.index(Math.min(b,r.length)-1)
     const band=spec?spec.range(Math.max(0,Math.min(left,right)),Math.max(left,right)+1):1
     const peak=peaks[band]
-    peak.rect(x,Math.floor(hi*density)*step,step,Math.max(step,(Math.ceil(lo*density)-Math.floor(hi*density))*step))
+    const yTop=Math.floor(hi*density)*step
+    const yBot=Math.ceil(lo*density)*step
+    const barH=Math.max(step,yBot-yTop)
+    peak.rect(x,yTop,step,barH)
+    if(envTop){
+     const cxp=x+step*.5
+     if(!hasEnv){envTop.moveTo(cxp,yTop);envBot.moveTo(cxp,yTop+barH);hasEnv=true}
+     else{envTop.lineTo(cxp,yTop);envBot.lineTo(cxp,yTop+barH)}
+    }
     const rt=Math.max(hi,y(v.rms)),rb=Math.min(lo,y(-v.rms))
-    if(v.count>=8&&rb-rt>=step)core.rect(x,rt,step,rb-rt)
+    if(v.count>=4&&rb-rt>=step)core.rect(x,rt,step,rb-rt)
     cap(x,Math.max(Math.abs(v.min),Math.abs(v.max)))
    }
    for(let i=0;i<3;i++){
-    ctx.fillStyle=spectral?tint[i]:color;ctx.fill(peaks[i])
+    ctx.fillStyle=spectral?tint[i]:color
+    ctx.globalAlpha=(t.mute?.24:1)*(scope?1:inkMode?.62:whiteMode?.62:darkMode?.72:.88)
+    ctx.fill(peaks[i])
    }
-   ctx.fillStyle='#10202b73';ctx.fill(core)
+   ctx.globalAlpha=t.mute?.24:1
+   if(scope){
+    ctx.fillStyle='#10202b73';ctx.fill(core)
+   }else if(inkMode){
+    ctx.fillStyle='rgba(7,10,15,0.88)';ctx.fill(core)
+    ctx.lineWidth=.85;ctx.lineJoin='round';ctx.strokeStyle='rgba(6,9,14,0.92)'
+    ctx.stroke(envTop);ctx.stroke(envBot)
+   }else if(whiteMode){
+    ctx.fillStyle='rgba(255,255,255,0.95)';ctx.fill(core)
+    ctx.lineWidth=.8;ctx.lineJoin='round';ctx.strokeStyle='rgba(255,255,255,0.92)'
+    ctx.stroke(envTop);ctx.stroke(envBot)
+   }else if(darkMode){
+    ctx.globalAlpha=(t.mute?.24:1)*.96
+    ctx.fillStyle=brightColor;ctx.fill(core)
+    ctx.globalAlpha=t.mute?.24:1
+    ctx.lineWidth=.85;ctx.lineJoin='round';ctx.strokeStyle=brightColor
+    ctx.stroke(envTop);ctx.stroke(envBot)
+   }else{
+    ctx.fillStyle='rgba(255,255,255,0.24)';ctx.fill(core)
+    ctx.lineWidth=1.0;ctx.lineJoin='round';ctx.strokeStyle='rgba(255,255,255,0.34)'
+    ctx.stroke(envTop);ctx.stroke(envBot)
+   }
   }
   ctx.fillStyle='#ff4c52';ctx.fill(caps)
-  if(dual&&!scope&&cw>70){ctx.fillStyle='#ffffffb0';ctx.font='bold 8px monospace';ctx.fillText(lane?'R':'L',Math.max(cx+3,3),top+9)}
+  if(dual&&!scope&&cw>70){ctx.fillStyle=inkMode?'rgba(10,14,20,0.68)':whiteMode?'rgba(255,255,255,0.78)':'rgba(255,255,255,0.58)';ctx.font='bold 8px monospace';ctx.fillText(lane?'R':'L',Math.max(cx+3,3),top+9)}
   if(scope&&!lane&&spp<=sr*.002){
    const right=reader(t,c,sr,1,engine)
    const from=Math.max(0,Math.floor(anchor)),to=Math.min(r.length,Math.ceil(anchor+ctx.canvas.width*spp))
@@ -373,7 +434,7 @@ function overview(ctx,t,dur,w,h,dpr,key){
     if(!l.read(a,b,v))continue
     let p=Math.max(-v.min,v.max)
     if(r.read(a,b,v))p=Math.max(p,-v.min,v.max)
-    if(p){const bh=Math.max(1/dpr,Math.min(1,p*me.waveAmp)*(h-2));m.fillRect(x/dpr,(h-bh)/2,1/dpr,bh)}
+    if(p){const bh=Math.max(1.5,Math.pow(Math.min(1,p*me.waveAmp),.68)*(h-2));m.fillRect(x/dpr,(h-bh)/2,Math.max(1,1/dpr),bh)}
    }
   }
   miniKey=next

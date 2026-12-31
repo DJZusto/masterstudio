@@ -40,12 +40,21 @@
     auxDelay: { label: '딜레이', color: '#f59e0b', min: 0, max: 1, fmt: (v) => Math.round(v * 100) + '%' },
   };
 
+  const WAVE_STYLE_KEY = 'ms.daw.waveStyle';
+  const savedWaveStyle = (() => {
+    try {
+      const v = localStorage.getItem(WAVE_STYLE_KEY);
+      return (v === 'dark' || v === 'white' || v === 'ink') ? v : 'dark';
+    } catch (_) { return 'dark'; }
+  })();
+
   const me = {
     tool: 'select',      // select | range | razor | gain
     autoLane: 'off',     // off | volume | pan | auxReverb | auxDelay
     zeroCross: true,
     waveAmp: 1.0,        // 1, 1.5, 2, 3, 4 visual vertical zoom
-    waveView: 'spectral',  // stereo (Auto L/R) | spectral (3-band frequency tint) | mono (Combined full-height)
+    waveView: 'stereo',  // stereo (Auto L/R) | spectral (3-band frequency tint) | mono (Combined full-height)
+    waveStyle: savedWaveStyle, // dark (Dark Color default) | white (White on Color) | ink (Ink on Tint)
     selRange: null,      // { trackId, start, end }
     hoverX: -1,
     hoverY: -1,
@@ -322,8 +331,8 @@
         if (cx + cw < 0 || cx > w) continue;
 
         const ry = y + 2;
-        const rh = th - 5;
-        const hdrH = Math.round(16 * uiScale);
+        const rh = th - 4;
+        const hdrH = Math.round(14 * uiScale);
 
         // Native Solid Richly-Tinted Audio Region Block (Zero Hollow Dark Neon Boxes!)
         ctx.save();
@@ -334,32 +343,87 @@
 
 
         const sel = t.id === engine.selectedTrackId;
-        ctx.fillStyle = t.color;
-        ctx.globalAlpha = t.mute ? .045 : sel ? .19 : .105;
-        ctx.fillRect(cx, ry, cw, rh);
-        ctx.globalAlpha = 1;
-        const shade = ctx.createLinearGradient(0,ry,0,ry+rh);
-        shade.addColorStop(0,'#ffffff12'); shade.addColorStop(.24,'#00000026'); shade.addColorStop(.65,'#00000000'); shade.addColorStop(1,'#00000034');
-        ctx.fillStyle=shade;ctx.fillRect(cx,ry,cw,rh);
+        const specMode = me.waveView === 'spectral';
+        const wStyle = specMode ? 'spectral' : (me.waveStyle || 'dark');
+        if (wStyle === 'spectral') {
+          ctx.fillStyle = t.color;
+          ctx.globalAlpha = t.mute ? .045 : sel ? .19 : .105;
+          ctx.fillRect(cx, ry, cw, rh);
+          ctx.globalAlpha = 1;
+          const shade = ctx.createLinearGradient(0,ry,0,ry+rh);
+          shade.addColorStop(0,'#ffffff12'); shade.addColorStop(.24,'#00000026'); shade.addColorStop(.65,'#00000000'); shade.addColorStop(1,'#00000034');
+          ctx.fillStyle=shade;ctx.fillRect(cx,ry,cw,rh);
+        } else if (wStyle === 'dark') {
+          // Dark Color style: sleek dark glass clip + vivid bright color top strip
+          ctx.fillStyle = '#141921';
+          ctx.fillRect(cx, ry, cw, rh);
+          ctx.fillStyle = t.color;
+          ctx.globalAlpha = t.mute ? .04 : sel ? .16 : .09;
+          ctx.fillRect(cx, ry, cw, rh);
+          ctx.globalAlpha = 1;
+        } else if (wStyle === 'white') {
+          // White on Color style: rich saturated track color block + crisp white waveform
+          ctx.fillStyle = '#161b22';
+          ctx.fillRect(cx, ry, cw, rh);
+          ctx.fillStyle = t.color;
+          ctx.globalAlpha = t.mute ? .18 : sel ? .80 : .60;
+          ctx.fillRect(cx, ry, cw, rh);
+          ctx.globalAlpha = 1;
+          const shade = ctx.createLinearGradient(0,ry,0,ry+rh);
+          shade.addColorStop(0,'rgba(255,255,255,0.14)');
+          shade.addColorStop(.22,'rgba(0,0,0,0.02)');
+          shade.addColorStop(1,'rgba(0,0,0,0.22)');
+          ctx.fillStyle=shade;ctx.fillRect(cx,ry,cw,rh);
+        } else {
+          // Ink on Tint style: solid matte-tinted event block + crisp dark ink waveform
+          ctx.fillStyle = '#252a32';
+          ctx.fillRect(cx, ry, cw, rh);
+          ctx.fillStyle = t.color;
+          ctx.globalAlpha = t.mute ? .14 : sel ? .68 : .48;
+          ctx.fillRect(cx, ry, cw, rh);
+          ctx.globalAlpha = 1;
+          const shade = ctx.createLinearGradient(0,ry,0,ry+rh);
+          shade.addColorStop(0,'rgba(255,255,255,0.16)');
+          shade.addColorStop(.18,'rgba(255,255,255,0.04)');
+          shade.addColorStop(.82,'rgba(0,0,0,0.08)');
+          shade.addColorStop(1,'rgba(0,0,0,0.22)');
+          ctx.fillStyle=shade;ctx.fillRect(cx,ry,cw,rh);
+        }
         const step=barSec*ui.pxPerSec;
         if(step>8) for(let gx=-(startSec*ui.pxPerSec)%step;gx<w;gx+=step){
-          ctx.fillStyle='#ffffff18';ctx.fillRect(gx,ry+hdrH,1,rh-hdrH);
-          if(step>80)for(let k=1;k<4;k++){ctx.fillStyle='#ffffff09';ctx.fillRect(gx+k*step/4,ry+hdrH,.75,rh-hdrH)}
+          ctx.fillStyle=(wStyle==='spectral'||wStyle==='dark')?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.14)';ctx.fillRect(gx,ry+hdrH,1,rh-hdrH);
+          if(step>80)for(let k=1;k<4;k++){ctx.fillStyle=(wStyle==='spectral'||wStyle==='dark')?'rgba(255,255,255,0.035)':'rgba(0,0,0,0.06)';ctx.fillRect(gx+k*step/4,ry+hdrH,.75,rh-hdrH)}
         }
-        ctx.fillStyle=t.color;ctx.globalAlpha=sel ? .94 : (window.KRONIX_DESKTOP ? .19 : .28);
-        ctx.fillRect(cx,ry,cw,hdrH);ctx.globalAlpha=1;
-        ctx.fillStyle='#ffffff28';ctx.fillRect(cx,ry,cw,1);
-        ctx.fillStyle='#00000080';ctx.fillRect(cx,ry+hdrH-1,cw,1);
-        ctx.fillStyle=t.color;ctx.fillRect(cx,ry,2,rh);
-        // Crisp White Title inside Colored Region Header
-        ctx.fillStyle = '#ffffff';
-        ctx.font = `600 ${(11 * uiScale).toFixed(1)}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        if (wStyle === 'spectral') {
+          ctx.fillStyle=t.color;ctx.globalAlpha=sel ? .94 : (window.KRONIX_DESKTOP ? .19 : .28);
+          ctx.fillRect(cx,ry,cw,hdrH);ctx.globalAlpha=1;
+          ctx.fillStyle='#ffffff28';ctx.fillRect(cx,ry,cw,1);
+          ctx.fillStyle='#00000080';ctx.fillRect(cx,ry+hdrH-1,cw,1);
+        } else if (wStyle === 'dark') {
+          ctx.fillStyle=t.color;ctx.globalAlpha=t.mute?.32:(sel?.96:.82);
+          ctx.fillRect(cx,ry,cw,hdrH);ctx.globalAlpha=1;
+          ctx.fillStyle='rgba(255,255,255,0.30)';ctx.fillRect(cx,ry,cw,1);
+          ctx.fillStyle='rgba(0,0,0,0.35)';ctx.fillRect(cx,ry+hdrH-1,cw,1);
+        } else if (wStyle === 'white') {
+          ctx.fillStyle='rgba(0,0,0,0.28)';
+          ctx.fillRect(cx,ry,cw,hdrH);
+          ctx.fillStyle='rgba(255,255,255,0.25)';ctx.fillRect(cx,ry,cw,1);
+          ctx.fillStyle='rgba(0,0,0,0.25)';ctx.fillRect(cx,ry+hdrH-1,cw,1);
+        } else {
+          ctx.fillStyle=sel?'rgba(255,255,255,0.22)':'rgba(0,0,0,0.16)';
+          ctx.fillRect(cx,ry,cw,hdrH);
+          ctx.fillStyle='rgba(255,255,255,0.28)';ctx.fillRect(cx,ry,cw,1);
+          ctx.fillStyle='rgba(0,0,0,0.22)';ctx.fillRect(cx,ry+hdrH-1,cw,1);
+        }
+        ctx.fillStyle=(wStyle==='spectral'||wStyle==='dark')?t.color:(sel?'rgba(255,255,255,0.75)':'rgba(0,0,0,0.35)');ctx.fillRect(cx,ry,2,rh);
+        // Crisp Title inside Region Header
+        ctx.font = `700 ${(11 * uiScale).toFixed(1)}px -apple-system, BlinkMacSystemFont, sans-serif`;
         const pTag = Math.abs(c.pitchSemitones || 0) > 0.05 ? ` ${(c.pitchSemitones > 0 ? '+' : '') + Number(c.pitchSemitones).toFixed(1)}st` : '';
         const sTag = Math.abs((c.timeStretch || 1) - 1) > 0.01 ? ` ${Number(c.timeStretch).toFixed(2)}×` : '';
         const tags = (c.invertPhase ? ' Ø' : '') + (c.reversed ? ' ⇄' : '') + (c.gainDb ? ` ${(c.gainDb > 0 ? '+' : '') + c.gainDb}dB` : '') + pTag + sTag;
 
         const left=Math.max(0,cx)+10, right=Math.min(w,cx+cw)-10;
-        const ink=sel?'#11151b':(window.KRONIX_DESKTOP?t.color:'#e2edf4');
+        const ink=wStyle==='white'?'#ffffff':wStyle==='spectral'?(sel?'#11151b':(window.KRONIX_DESKTOP?t.color:'#e2edf4')):(t.mute?'rgba(255,255,255,0.5)':'#0c1016');
         ctx.fillStyle=ink;
         const title=t.name+tags;
         const meta=(wave.stereo(t)?'ST':'MONO')+'   '+c.duration.toFixed(2)+' s';
@@ -602,7 +666,7 @@
     const cur = displayTime ?? wave.cursor();
 
     const trkSig = timelineRevision();
-    const staticKey = `${engine.sampleRate}|${w}|${h}|${dpr}|${startSec}|${scrollY}|${ui.pxPerSec}|${ui.trackHeight}|${engine.selectedTrackId}|${me.waveAmp}|${me.waveView}|${me.autoLane}|${engine.loop ? 1 : 0}|${engine.bpm}|${engine.duration.toFixed(2)}|${me.tool === 'gain' ? 1 : 0}|${trkSig}`;
+    const staticKey = `${engine.sampleRate}|${w}|${h}|${dpr}|${startSec}|${scrollY}|${ui.pxPerSec}|${ui.trackHeight}|${engine.selectedTrackId}|${me.waveAmp}|${me.waveView}|${me.waveStyle}|${me.autoLane}|${engine.loop ? 1 : 0}|${engine.bpm}|${engine.duration.toFixed(2)}|${me.tool === 'gain' ? 1 : 0}|${trkSig}`;
     const rangeKey = me.selRange ? `${me.selRange.start.toFixed(3)}:${me.selRange.end.toFixed(3)}` : '';
     const hoverKey = me.tool === 'razor' ? Math.round(me.hoverX) : -1;
     const scope=ui.bottomOpen&&ui.activeBTab==='microedit'?$('microWaveCanvas'):null;
@@ -1249,6 +1313,24 @@
       $('btnWaveView').classList.toggle('on', me.waveView !== 'mono');
       QA.showToast(viewToasts[me.waveView]);
     };
+  }
+  if ($('selWaveStyle')) {
+    const sel = $('selWaveStyle');
+    sel.value = me.waveStyle;
+    sel.addEventListener('change', () => {
+      const next = (sel.value === 'dark' || sel.value === 'white' || sel.value === 'ink') ? sel.value : 'dark';
+      me.waveStyle = next;
+      if (me.waveView === 'spectral') {
+        me.waveView = 'stereo';
+        if ($('bandKey')) $('bandKey').hidden = true;
+        if ($('btnWaveView')) { $('btnWaveView').textContent = 'L/R'; $('btnWaveView').classList.add('on'); }
+      }
+      try { localStorage.setItem(WAVE_STYLE_KEY, next); } catch (_) {}
+      const names = { dark: '다크 컬러', white: '화이트 온 컬러', ink: '잉크 온 틴트' };
+      const namesEn = { dark: 'Dark Color', white: 'White on Color', ink: 'Ink on Tint' };
+      const en = document.body.dataset.lang === 'en';
+      QA.showToast(en ? `Waveform style: ${namesEn[next]}` : `파형 스타일: ${names[next]}`);
+    });
   }
   if ($('btnWaveAmp')) {
     const ampSteps = [1, 1.5, 2, 3, 4];
