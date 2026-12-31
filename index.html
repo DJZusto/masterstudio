@@ -14265,6 +14265,18 @@ dialog.sc18::backdrop{background:rgba(16,15,13,.68);backdrop-filter:blur(7px);-w
  .sc18 .mw-links{gap:0 14px;font-size:12px}
  .sc18 .lightpic img{max-height:none}
 }
+
+/* The seasonal announcement shares the existing modal lifecycle, but not the Class layout. */
+body:has(dialog.year27[open]){overflow:hidden}
+dialog#msWelcomeDual.year27{border:0;padding:0;margin:auto;background:transparent;color-scheme:light;width:min(1060px,calc(100vw - 48px));max-width:none;max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;box-shadow:0 35px 90px -20px #0007}
+dialog#msWelcomeDual.year27::backdrop{background:#16151494;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+@media(min-width:701px) and (max-height:845px){
+ dialog#msWelcomeDual.year27{max-width:max(700px,124svh)}
+ dialog#msWelcomeDual.year27[data-view=pro]{max-width:max(700px,116svh)}
+}
+@media(max-width:700px){
+ dialog#msWelcomeDual.year27{width:min(460px,calc(100vw - 24px))}
+}
 </style>
 <style id="guide-metal">/* Machined faces, top-left key light */
 .mgRail,#mgTip{
@@ -26654,7 +26666,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
  if(a.classList.contains('q')&&h.startsWith('help-')&&$('#helpView').hidden)return;e.preventDefault();go(h)});
 for(const b of $$('.toc button'))b.addEventListener('click',()=>go(b.dataset.go));
 function nav(){const h=curH(),help=h==='help'||h.startsWith('help-');
- const board=['board','board-class18','board-community','board-supporters','board-write','board-check'].includes(h);
+ const board=studioNewYear().isLetter(h)||['board','board-class18','board-community','board-supporters','board-write','board-check'].includes(h);
  const previous=document.body.dataset.pg;
  const v=board?'board':help?'help':h.startsWith('intro')?'intro':h==='master'?'master':h==='analyze'?'analyze':h.startsWith('tools')?'tools':h==='stems'?'stems':h==='daw'?'daw':h==='lyric'?'lyric':'quick';
  // Commit the skin before revealing controls or measuring the destination.
@@ -50489,6 +50501,204 @@ function wire(el){
 return {entry,featured,story,panel,cover,wire,close,heart,arrow,link,lessons,mix}
 }
 
+// 2027 release artwork. Render in isolated roots on the landing page and in public news.
+function newYearViews(en,guide=true){
+ const support=document.getElementById('introSupBtn')
+const t=(ko,eng)=>en?eng:ko
+const icon=(body)=>`<svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">${body}</svg>`
+const north=icon('<path d="M4 20 20 4M5 4h15v15"/>'), right=icon('<path d="M2 12h19M13 4l8 8-8 8"/>'), close=icon('<path d="M4 4l16 16M4 20 20 4"/>')
+const back=icon('<path d="M22 12H3M11 4l-8 8 8 8"/>'),pin=icon('<path d="M8 3h8v2l-1 1v5l3 3v1H6v-1l3-3V6L8 5zM12 15v7"/>')
+const mark='<span role="img" aria-label="Master Studio" class="logo"></span>'
+const lang=()=>`<button class="lang" data-action="lang" aria-label="${t('영어로 보기','View in Korean')}">${t('EN','KO')}</button>`
+const shut=()=>`<button type="button" class="shut" data-action="close" aria-label="${t('닫기','Close')}">${close}</button>`
+const disc=()=>`<div class="disc" aria-hidden="true"><div class="label">${mark}<span class="side">A</span><span class="rpm">33⅓</span><b>OPEN BETA</b><small>MS 01　/　2027</small><svg viewBox="0 0 200 200"><defs><path id="arc" d="M 13 100 a87 87 0 0 0 174 0"/></defs><text text-anchor="middle"><textPath href="#arc" startOffset="50%">MASTER STUDIO　 •　 BY ZUSTO　 •　 JAN 01</textPath></text></svg></div></div>`
+const sleeve=()=>`<div class="still" aria-hidden="true"><div class="pack">${disc()}<div class="sleeve"><div class="pressTop">${mark}<small>MS—01<br>STEREO</small></div><div class="printYear">20<br>27</div><div class="seal">WEB<br>OPEN<br>BETA</div><div class="pressFoot">NEW YEAR EDITION <i></i> 01.01</div></div></div></div>`
+const proTag=()=>`<a class="teaser" href="#board-2027/pro-note" data-action="preview"><span class="teaserPhoto"></span><span class="teaserText"><strong>MASTER STUDIO <b>PRO</b></strong><span>${t('1월 중 오픈 예정','Coming in January')}</span></span><span class="teaserLink">${t('미리 보기','Preview')} ${north}</span></a>`
+const bottom=()=>`<footer class="under"><label><input type="checkbox" id="msYearQuiet">${t('오늘은 그만 보기','Hide for today')}</label><nav><button data-action="learn">STUDIO CLASS</button><button data-action="guide" ${guide?'':'hidden'}>${t('처음 사용하기','Guide')}</button><button data-action="support" ${support?.hidden===false?'':'hidden'}>${t('후원하기','Support')}</button></nav></footer>`
+function welcome(){return `<section class="popup" aria-labelledby="newsTitle"><div class="press">
+    ${disc()}
+    <div class="issue">${mark}<span class="mono"><i class="dot"></i>2027.01.01 <em></em> WEB OPEN BETA</span>${lang()}${shut()}</div>
+    <div class="pressCopy">
+      <div class="hello" lang="en"><i>Hello,</i><strong>2027<span>.</span></strong></div>
+      <h1 id="newsTitle">${t('마스터스튜디오 웹 오픈 베타','Master Studio Web Open Beta')}</h1>
+      <p>${t('새해 첫 곡을 새로워진 작업실에서 시작하세요.','Start your first track of the year in a new studio.')}</p>
+      <div class="pressActions"><button class="btn orange" data-action="studio">${t('스튜디오 열기','Open studio')}${north}</button><a class="letterLink" href="#board-2027">${t('새해 인사와 업데이트','New Year’s letter')}${right}</a></div>
+    </div><div class="serial mono">MS—01　/　SIDE A</div>
+  </div>${proTag()}${bottom()}</section>`}
+const headline=()=>t('새해 첫날,','A new year. A new studio.')
+const subhead=()=>t('1월 1일 웹 오픈 베타 시작 · MASTER STUDIO PRO 1월 중 오픈 예정','Web open beta starts January 1 · MASTER STUDIO PRO coming in January')
+function featured(){return `<article class="featured entry" ><a href="#board-2027" class="art" aria-label="${t('웹 오픈 베타 공지 읽기','Web open beta notice')}">${sleeve()}</a>
+      <div class="summary"><span class="mono">${pin}${t('고정 공지','PINNED')}<em></em>2027.01.01</span><h3><a href="#board-2027">${headline()}<br>${t('웹 오픈 베타를 엽니다.','Web open beta begins')}</a></h3>
+      <p>${t('새로워진 작업실과 1월 중 오픈 예정인<br>MASTER STUDIO PRO를 소개합니다.','Discover the new studio and get a first look at MASTER STUDIO PRO, coming in January.')}</p>
+      <div class="featureActions"><a class="btn black" href="#board-2027">${t('공지 읽기','Read notice')}${right}</a><a class="underlink" href="#board-2027/pro-note" data-action="preview">PRO ${t('미리 보기','preview')}${north}</a></div>
+    </div></article>`}
+function pro(){return `<section class="popup pro" aria-labelledby="proTitle"><div class="sculpt"></div>
+    <div class="issue">${mark}<span class="mono"><i class="dot"></i>DESKTOP <em></em> 2027.01</span>${lang()}${shut()}</div>
+    <div class="proCopy"><h1 id="proTitle"><span>MASTER STUDIO</span><b>PRO<span>.</span></b></h1>
+    <h2>${t('웹에서 시작한 곡을<br>데스크톱에서 이어서.','From the web<br>to your desktop.')}</h2>
+    <div class="when"><span class="dot"></span>${t('2027년 1월 중 오픈 예정','Coming in January 2027')}</div></div>
+    <div class="proFoot"><div class="proDescription"><span class="mono">MS—01　/　SIDE B</span><p>${t('웹에서 작업하던 곡에 가상악기를 더하고, 트랙마다 소리를 세밀하게 다듬을 수 있는 설치형 작업실을 준비하고 있습니다.','We’re building a desktop studio for continuing web projects, playing virtual instruments and refining your mix.')}</p></div><a class="btn black" href="#board-2027/pro-note">${t('PRO 소식 읽기','Read PRO news')}${right}</a></div>
+    <a class="flip" href="#intro" data-action="flip">${back}<span>WEB OPEN BETA</span><span>${t('새해 공지로','New Year’s notice')}</span></a>
+  </section>`}
+function letter(){return `<div class="letter"><div class="bread"><a href="#board">${back}${t('공지 · 업데이트','News & updates')}</a><span class="mono">2027.01.01　 /　 BY ZUSTO</span></div>
+    <div class="envelope"><div class="front"><div class="mono"><i class="sq"></i>NEW YEAR LETTER　/　01</div><h1>${t('새해 첫 곡은<br>어떤 소리일까요','What will your first<br>track sound like')}<span>?</span></h1><p>${subhead()}</p></div>${sleeve()}</div>
+    <div class="articleText"><aside><span class="mono">TRACK LIST</span>
+    <a href="#board-2027/intro-note">01　${t('새해 인사','Hello, 2027')}</a><a href="#board-2027/web-note">02　${t('웹 오픈 베타','Web open beta')}</a><a href="#board-2027/pro-note">03　MASTER STUDIO PRO</a></aside><div class="bodyText">
+    <section id="intro-note"><h2>${t('새해 복 많이 받으세요.','Happy New Year.')}</h2><p>${t('안녕하세요. 마스터스튜디오를 만드는 ZUSTO입니다.','Hello, I’m ZUSTO, the creator of Master Studio.')}</p><p>${t('지난해 한 분이 남겨 주신 이야기가 오래 마음에 남았습니다. 음악을 직접 만들어 보려고 작업실을 열었는데, 막상 수많은 버튼을 마주하니 어디부터 손을 대야 할지 모르겠다고 하셨습니다.','Last year, one piece of feedback stayed with me. Someone had opened the studio excited to make music, only to find they had no idea what to touch first.')}</p><p>${t('그래서 이번에는 처음 페이더를 움직이는 순간부터 완성한 곡을 다시 듣는 순간까지, 여러분이 음악을 만드는 순서를 따라 작업실을 새로 다듬었습니다.','So we rebuilt the studio around the steps you take, from moving that first fader to listening back to the finished track.')}</p></section>
+    <section id="web-note"><h2>${t('1월 1일, 웹 오픈 베타를 시작합니다.','January 1 marks the web open beta.')}</h2><p>${t('올해 첫 곡을 준비 중이라면, 보컬이나 반주 하나를 가져와 보세요.','Bring a vocal or backing track to start the year.')}</p>
+    ${[['MASTER STUDIO DAW','녹음한 테이크를 자르고 이어 붙인 뒤, 트랙별로 음량과 공간감을 맞춰 보세요.','Cut and arrange takes, then balance the level and space of each track.'],['STUDIO CLASS','내 음원으로 수업을 시작합니다. 실제 믹서와 EQ를 직접 만지고, 같은 구간을 비교하며 소리의 차이를 익힙니다.','Learn with your own music. Adjust the mixer and EQ, then compare the same passage by ear.'],['AI DIRECTOR','프로 마스터링에서 원하는 소리를 말로 설명하세요. 보정 제안을 원본과 비교하고 마음에 드는 항목만 적용할 수 있습니다.','Describe the sound you want in Pro Mastering. Compare suggestions with the original and choose what to keep.']].map(([n,k,e])=>`<div class="note"><b>${n}</b><p>${t(k,e)}</p></div>`).join('')}
+    <p>${t('음원 복원과 곡 분석, 오디오 편집부터 MIXBOX와 리릭비디오까지 한곳에서 만나 보세요.','Explore restoration, song analysis, audio tools, MIXBOX and lyric videos in the same space.')}</p>
+    <button class="btn orange" data-action="learn">${t('무료 레슨 둘러보기','Explore free lessons')}${north}</button></section>
+    <section id="pro-note"><div class="mono"><i class="dot"></i>DESKTOP　/　2027.01</div><h2>${t('MASTER STUDIO PRO도<br>1월 중 오픈할 예정입니다.','MASTER STUDIO PRO<br>is planned for January.')}</h2>
+    <p>${t('웹에서 시작한 프로젝트를 컴퓨터에서 이어 가는 설치형 작업실을 준비하고 있습니다. 가상악기로 새로운 소리를 더하고 여러 트랙을 세밀하게 다듬는 작업에 집중하고 있습니다.','We’re preparing a desktop studio to continue projects started on the web. We’re focusing on virtual instruments and fine control over multitrack sessions.')}</p>
+    ${proTag()}<p>${t('정확한 오픈 날짜와 지원 환경, 이용 방법은 준비가 끝나는 대로 이 게시판에서 안내하겠습니다.','We’ll share the date, system requirements and access details on this board once confirmed.')}</p></section>
+    <section><h2>${t('올해도 여러분의 곡을 기다립니다.','Here’s to your next song.')}</h2><p>${t('오픈 베타 동안에는 편집과 저장의 안정성, 모바일 조작, 음원에 맞는 마스터링 제안을 계속 다듬겠습니다. 작업하다 막힌 순간이 있다면 게시판에 들려주세요.','During open beta we’ll focus on editing and saving reliably, mobile controls and mastering suggestions that fit your music. Tell us on the board where you get stuck.')}</p>
+    <p>${t('처음 문을 열었을 때부터 함께해 주신 분들, 오늘 처음 이곳에 오신 분들 모두 고맙습니다. 새해에는 여러분의 폴더 속에 잠들어 있던 곡이 세상에 나올 수 있길 바랍니다.','Thank you to everyone who has been here from the beginning and to everyone joining us today. May this be the year a song tucked away in your folders finds its audience.')}</p>
+    <div class="sign">${t('2027년 첫날, ZUSTO 드림','January 1, 2027　—　ZUSTO')}</div></section><div class="last"><a href="#board">${back}${t('목록으로','All news')}</a><button class="btn black" data-action="studio">${t('스튜디오 열기','Open studio')}${north}</button></div></div></div></div>`}
+ return {welcome,pro,featured,letter}
+}
+
+// All times use the same instant, including in browsers set to other time zones.
+function studioNewYear(){
+ if(studioNewYear.api)return studioNewYear.api
+ const release=Date.parse('2027-01-01T00:00:00+09:00')
+ const live=()=>Date.now()>=release
+ const css="/* Loaded only into the announcement shadow trees. */\n:host{display:block;--pad:4.5%;--paper:#f6f5ef;--ink:#161614;--orange:#ff5818;--rule:#c8c7c1;--face:\"Helvetica Neue\",Arial,\"SUIT Variable\",sans-serif;--serif:\"Times New Roman\",Times,serif;--mono:\"SFMono-Regular\",Menlo,Consolas,monospace}\n*{box-sizing:border-box}\nh1,h2,h3,p{margin:0}\n:host{font:550 16px/1.5 \"SUIT Variable\",\"Apple SD Gothic Neo\",sans-serif;letter-spacing:-.035em;word-break:keep-all;color:var(--ink);overflow-wrap:break-word;-webkit-font-smoothing:antialiased}\na,button{font:inherit;letter-spacing:inherit;color:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}\nbutton{border:none;padding:0;text-align:inherit;background:transparent}\ninput{font:inherit;letter-spacing:inherit;accent-color:var(--orange)}\n:focus-visible{outline:3px solid #f27b35;outline-offset:2px}\n[hidden]{display:none!important}\n.icon{display:block;width:20px;height:20px;flex:none;transition:transform .25s}\n.logo{display:block;background:url(\"./intro/v8/logo.svg\") center/contain no-repeat;aspect-ratio:2960/1112;width:95px;flex:none}\n.mono{font:600 11px/1.4 var(--mono);letter-spacing:.065em;display:flex;align-items:center;gap:12px}\n.dot,.sq{height:8px;width:8px;display:inline-block;background:var(--orange);flex:none}\n.dot{border-radius:50%}\n.btn{display:inline-flex;gap:30px;align-items:center;justify-content:space-between;min-height:52px;padding:0 21px;font-size:16px;letter-spacing:-.04em;font-weight:850;transition:background .24s,color .24s;white-space:nowrap}\n.btn .icon{width:18px;height:18px;stroke-width:2}\n.black{background:var(--ink);color:#fff}\n.orange{background:var(--orange);color:#100f0c}\n.lang{font:700 12px var(--face);width:44px;height:44px;text-align:center}\n.popup{width:100%;margin:auto;position:relative;isolation:isolate;container-type:inline-size;--pad:5cqw;overflow:hidden;background:var(--paper)}\n.press{position:relative;isolation:isolate;background:#080808;color:var(--paper);overflow:hidden;padding:3.25cqw var(--pad) 4.3cqw}\n.issue{display:flex;align-items:center;position:relative;gap:3.1cqw;z-index:3}\n.issue .logo{width:9.5cqw}\n.issue .mono{font-size:clamp(10px,1.05cqw,12px);gap:1.15cqw}\n.mono em{width:1px;height:1em;transform:skewX(-20deg);background:currentColor;opacity:.55;margin:0 4px}\n.issue .lang{margin-left:auto;margin-right:-2.4cqw}\n.shut{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff80}\n.shut .icon{height:22px;width:22px}\n.press .shut,.press .lang{background:#111a;backdrop-filter:blur(12px);border-radius:50%}\n.disc{width:100%;aspect-ratio:1;position:absolute;background:url(\"./intro/studio/new-year-01/disc.webp\") center/contain no-repeat;clip-path:circle(49.25% at 49.65% 49.8%);border-radius:50%;container-type:inline-size}\n.press .disc{z-index:-1;top:51%;left:46%;width:73%;transform:translateY(-50%) rotate(-8deg);mix-blend-mode:screen}\n.label{position:absolute;inset:29.25% 30.5% 30.5% 29.25%;color:#f5f0df;transform:rotate(-8deg);font:650 1.3cqw var(--mono);letter-spacing:.08em;text-align:center}\n.label .logo{width:14.5cqw;position:absolute;top:18%;left:50%;transform:translateX(-50%)}\n.label span{position:absolute;top:50%;transform:translateY(-50%)}\n.label .side{left:14%;font:bold 2.7cqw var(--face);letter-spacing:0}\n.label .rpm{right:11%;font-size:1.6cqw}\n.label b,.label small{position:absolute;top:63%;left:0;width:100%;font:bold 1.85cqw var(--face);letter-spacing:-.035em}\n.label small{top:70%;font:600 1.08cqw var(--mono);letter-spacing:.1em}\n.label svg{height:100%;width:100%;fill:currentColor;font:500 5.6px var(--mono);letter-spacing:.22em}\n.pressCopy{position:relative;z-index:1;width:53%;margin-top:3.4cqw}\n.hello{display:flex;flex-direction:column;align-items:start;margin-left:-.65cqw;white-space:nowrap}\n.hello i{font:italic 10.3cqw/.78 var(--serif);letter-spacing:-.082em}\n.hello strong{font:750 16.9cqw/.86 var(--face);letter-spacing:-.038em;margin-left:-.22cqw}\n.hello strong span,.proCopy b span,.community h1 span,.front h1 span,.closed h1 span{color:var(--orange)}\n.press h1{font-size:clamp(22px,2.65cqw,32px);letter-spacing:-.055em;font-weight:850;line-height:1.25;margin:2.8cqw 0 .65cqw}\n.press p{font-size:clamp(14px,1.58cqw,19px);line-height:1.45;font-weight:500;color:#c2c1bb}\n.pressActions{display:flex;gap:2.7cqw;align-items:center;margin-top:2.85cqw}\n.pressActions .btn{min-width:17.5cqw}\n.letterLink,.underlink{display:inline-flex;align-items:center;gap:12px;font-weight:700;font-size:15px;min-height:44px;white-space:nowrap}\n.serial{position:absolute;bottom:3.15cqw;right:var(--pad);font-size:10px;color:white;text-shadow:0 1px 4px #0008}\n.teaser{min-height:92px;display:flex;align-items:center;position:relative;isolation:isolate;padding:0 var(--pad);overflow:hidden;gap:2cqw;background:#e8e7e3}\n.teaserPhoto{position:absolute;z-index:-1;inset:-15% 14% -15% 46%;mask-image:linear-gradient(90deg,transparent,#000 19%,#000 81%,transparent);background-position:50% 48%;background-size:cover;mix-blend-mode:multiply;transition:transform .6s}\n.teaserPhoto,.sculpt{background-image:url(\"./intro/studio/new-year-01/metal.webp\");background-repeat:no-repeat}\n.teaserText{display:flex;align-items:center;gap:1.6cqw;line-height:1.3}\n.teaserText strong{font:720 2.03cqw/1.1 var(--face);letter-spacing:-.057em}\n.teaserText b{font-weight:900}\n.teaserText>span{font-size:14px;font-weight:720}\n.teaserLink{font-size:14px;font-weight:800;display:flex;gap:1.2cqw;align-items:center;margin-left:auto}\n.under{display:flex;align-items:center;justify-content:space-between;padding:6px var(--pad);font-size:13px;color:#44453f;min-height:61px}\n.under label,.under nav,.under button{display:flex;align-items:center}\n.under input{width:16px;height:16px;margin:0 8px 0 0}\n.under label,.under button{min-height:44px;cursor:pointer}\n.under nav{gap:2.8cqw;font-weight:700}\n.under nav button:first-child{font:700 12px var(--face)}\n.pro{background:#f0efeb}\n.sculpt{position:absolute;z-index:-1;inset:0 0 0 0;background-size:72cqw auto;background-position:right -10cqw top -3cqw;mix-blend-mode:multiply;mask-image:linear-gradient(90deg,transparent 38.4%,#000 53%)}\n.pro .issue{margin:3.25cqw var(--pad) 0}\n.pro .issue .logo,.siteBar .logo,.closed .logo{filter:brightness(0)}\n.pro .shut,.pro .lang{background:#faf9f48c;backdrop-filter:blur(12px);border-radius:50%}\n.pro .shut{border:1px solid #19191960}\n.pro .issue .mono{letter-spacing:.03em}\n.proCopy{margin:6.7cqw var(--pad) 5.65cqw}\n.proCopy h1{display:flex;flex-direction:column;align-items:flex-start;font-family:var(--face);letter-spacing:-.065em;font-size:4.4cqw;font-weight:700;line-height:1}\n.proCopy b{font-size:18.4cqw;margin-left:-1.2cqw;letter-spacing:-.066em;line-height:.87;font-weight:750}\n.proCopy h2{font-size:clamp(22px,3.15cqw,38px);letter-spacing:-.06em;font-weight:810;line-height:1.2;margin:3.8cqw 0 1.9cqw}\n.when{display:flex;align-items:center;gap:10px;font-size:clamp(14px,1.65cqw,20px);font-weight:770;letter-spacing:-.035em}\n.proFoot{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:var(--paper);padding:2.85cqw var(--pad);gap:7cqw}\n.proDescription{max-width:490px}\n.proDescription .mono{font-size:11px;color:#ff7842;margin-bottom:8px}\n.proDescription p{font-size:16px;font-weight:530;line-height:1.55}\n.proFoot .btn{background:var(--paper);color:var(--ink)}\n.flip{padding:0 var(--pad);display:flex;align-items:center;gap:14px;font-size:14px;font-weight:750;min-height:56px;background:var(--paper)}\n.flip span:first-of-type{font:700 12px var(--mono);letter-spacing:.04em}\n.flip span:last-child{margin-left:auto}\n.listing,.articleText{display:grid;grid-template-columns:22.5% minmax(0,1fr);gap:5.25%}\naside>.mono{padding:5px 0 17px;border-bottom:1px solid}\naside button,aside a{display:flex;align-items:center;gap:18px;width:100%;height:57px;font-weight:700;border-bottom:1px solid var(--rule)}\naside small{color:#62625d;font:11px var(--mono)}\n.selected{font-weight:850}\n.selected small,.selected .icon{color:#d34109}\n.selected .icon{margin-left:auto}\n.featured{display:grid;grid-template-columns:48% 1fr;gap:4%;margin:23px 0 0;border-bottom:1px solid;padding-bottom:23px;align-items:stretch}\n.art{position:relative;min-height:clamp(294px,23.5vw,400px);display:block;background:#dbdad4;overflow:hidden}\n.still{position:absolute;inset:0;isolation:isolate;overflow:hidden;container-type:inline-size;background:linear-gradient(136deg,#c9c9c4 0%,#e9e8e1 17%,#eeece5 45%,#cacbc5)}\n.still:before{content:\"\";position:absolute;inset:0;background:linear-gradient(42deg,#5f5b5024 7%,transparent 24%,transparent 75%,#89867e53 77%);filter:blur(6px)}\n.pack{width:57%;aspect-ratio:1;position:absolute;top:50%;left:34.7%;transform:translate(-50%,-49%) rotate(-10deg);filter:drop-shadow(1cqw 2cqw 1cqw #2c1d0b4d);transition:transform .55s}\n.pack .disc{width:100%;left:54%;top:0;transform:rotate(18deg);transition:transform .55s}\n.sleeve{width:100%;height:100%;position:absolute;inset:0;overflow:hidden;background:linear-gradient(117deg,#3c3b37,#181816 34%,#10100f 72%,#242420);box-shadow:inset 2px 1px 1px #fff3,1px 2px 2px #2215056e,2cqw 2cqw 4cqw #140a0057;color:var(--paper);container-type:inline-size}\n.sleeve:before{content:\"\";position:absolute;inset:3%;border-radius:50%;box-shadow:1px -1px 1px #fff1,2px 3px 4px #0003}\n.pressTop,.pressFoot{display:flex;align-items:center;justify-content:space-between;position:absolute;left:5%;right:5%}\n.pressTop{top:5%}\n.pressTop .logo{width:20%}\n.pressTop small,.pressFoot{font:650 2.65cqw/1.2 var(--mono);text-align:right;letter-spacing:.07em}\n.pressFoot{bottom:5%;border-top:1px solid;padding-top:2%}\n.pressFoot i{height:3cqw;flex:1;margin:0 4%;background:repeating-linear-gradient(90deg,currentColor 0 .45cqw,transparent .45cqw 1cqw)}\n.printYear{font:750 47cqw/.753 var(--face);letter-spacing:-.037em;position:absolute;left:4%;top:15.45%;transform:scaleX(1.42);transform-origin:left}\n.seal{position:absolute;top:38%;right:5%;background:var(--orange);border-radius:50%;aspect-ratio:1;width:26%;transform:rotate(22deg);display:grid;place-items:center;text-align:center;color:var(--ink);font:850 5cqw/.9 var(--face);letter-spacing:-.06em}\n.summary{align-self:center}\n.summary .mono{gap:8px;letter-spacing:.02em}\n.summary .mono svg{color:#d94000;stroke-width:2;transform:rotate(35deg)}\n.summary h3{margin:17px 0 13px;font-size:clamp(26px,2.44vw,44px);font-weight:850;line-height:1.18;letter-spacing:-.065em}\n.summary p{font-size:clamp(15px,1.19vw,20px);line-height:1.6;color:#51514c}\n.featureActions{display:flex;align-items:center;gap:2vw;margin-top:25px}\n.featureActions .btn{font-size:15px;min-height:47px;gap:26px}\n.underlink{font-weight:780;font-size:14px;gap:6px}\n.underlink .icon{width:16px;height:16px}\n\n.bread,.last{display:flex;justify-content:space-between;align-items:center}\n.bread{padding:13px 0}\n.bread a,.last a{display:inline-flex;gap:13px;font-size:14px;font-weight:780;align-items:center;min-height:44px}\n.envelope{display:flex;isolation:isolate;background:#e7e6df;align-items:center;position:relative;min-height:min(30vw,490px);padding:3vw 4.4%;overflow:hidden}\n.front{z-index:2;max-width:57%}\n.front h1{font-size:clamp(38px,4.85vw,84px);letter-spacing:-.07em;line-height:1.1;font-weight:860;margin:.55em 0 .4em}\n.front p{line-height:1.65;font-size:clamp(14px,1.25vw,19px);font-weight:670}\n.envelope .still{width:47.5%;left:auto;mask-image:linear-gradient(90deg,transparent,black 10%)}\n.envelope .pack{left:38%;width:54%}\n.articleText{margin:4vw 0 0}\n.articleText aside{position:sticky;top:25px;align-self:start}\n.articleText aside a{font-size:14px}\n.bodyText{max-width:780px;font-weight:500;font-size:18px;line-height:1.85}\n.bodyText section{margin-bottom:42px;padding-bottom:42px;border-bottom:1px solid var(--rule);scroll-margin-top:26px}\n.bodyText h2{line-height:1.22;margin-bottom:1.4rem;font-weight:830;letter-spacing:-.055em;font-size:clamp(30px,2.75vw,50px)}\n.bodyText .mono{margin-bottom:18px}\n.bodyText p+p,.bodyText p+.btn,.bodyText .note+p,.bodyText .teaser,.bodyText .teaser+p,.bodyText p+.note{margin-top:1.3em}\n.bodyText .teaser{container-type:inline-size;padding-inline:5%;min-height:105px}\n.bodyText .teaserText{align-items:flex-start;flex-direction:column;gap:6px}\n.bodyText .teaserText strong{font-size:20px}\n.note{padding:20px 0;border-top:1px solid var(--rule)}\n.note b{font:750 18px/1.4 var(--face);letter-spacing:-.035em}\n.note p{font-size:17px}\n.sign{margin-top:30px;text-align:right;font-weight:720}\n@media(hover:hover){\n .btn:hover{color:var(--ink);background:var(--orange)}\n .orange:hover{background:var(--paper);color:var(--ink)}\n .bodyText .orange:hover{background:var(--ink);color:white}\n .teaser:hover .teaserPhoto{transform:scale(1.08)}\n .letterLink:hover .icon,.flip:hover .icon,.teaser:hover .icon,.other:hover .icon,.underlink:hover .icon{transform:translateX(4px)}\n .art:hover .pack{transform:translate(-52%,-49%) rotate(-6deg)}\n .art:hover .disc{transform:translateX(11%) rotate(40deg)}\n .shut:hover{background:var(--orange);color:#080808}\n .summary h3 a:hover,.under button:hover,aside button:hover,aside a:hover{color:#cc3900}\n}\n@media(max-width:1150px){\n .listing,.articleText{grid-template-columns:19% minmax(0,1fr);gap:4%}\n .art{min-height:clamp(250px,26vw,330px)}\n .featureActions{gap:15px}\n .featureActions .btn{gap:16px}\n .underlink{gap:5px}\n .teaserText{align-items:start;flex-direction:column;gap:4px}\n .teaserText strong{font-size:max(20px,2.25cqw)}\n .teaserPhoto{left:42%;right:20%}\n .proDescription{max-width:55%}\n}\n@media(max-width:920px){\n .issue .logo{width:84px}\n .pressActions{gap:15px}\n .pressActions .btn,.featureActions .btn{min-height:46px;font-size:14px;gap:15px;padding:0 15px}\n .letterLink{font-size:14px;gap:6px}\n .pressCopy{width:54%}\n .press h1{font-size:21px}\n .press p{font-size:14px}\n .press .disc{left:49%;width:76%}\n .listing,.articleText{display:block}\n .listing aside,.articleText aside{display:none}\n .articleText{margin:40px auto}\n .bodyText{margin:auto}\n .featured{grid-template-columns:46% 50%}\n .summary p{font-size:14px}\n .summary h3{margin-top:13px}\n .featureActions{margin-top:18px}\n .art{min-height:clamp(250px,26vw,330px)}\n .proFoot{gap:4cqw}\n .proDescription p{font-size:14px}\n .front p{max-width:340px}\n .proCopy h2{font-size:26px}\n}\n@media(min-width:701px) and (max-height:845px){\n .popup{max-width:max(700px,124svh)}\n .pro{max-width:max(700px,116svh)}\n .proCopy{margin-top:4.8cqw;margin-bottom:4cqw}\n .teaser{min-height:82px}\n .under{min-height:54px}\n .teaserText{flex-direction:column;align-items:flex-start;gap:4px}\n .teaserText strong{font-size:max(18px,2.1cqw)}\n}\n@media(max-width:700px){\n .popup{max-width:460px;--pad:6.4cqw}\n .press{padding-top:4.2cqw;padding-bottom:6.2cqw}\n .issue{gap:1.9cqw}\n .issue .logo{width:21cqw;max-width:92px}\n .issue .mono{display:none}\n .issue .lang{margin-right:0}\n .press .disc{width:119cqw;left:21%;top:-18.5cqw;transform:rotate(-14deg)}\n .press:after{content:\"\";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#080808 0%,#080808 38%,transparent 70%),linear-gradient(90deg,#0808088a,transparent 64%)}\n .pressCopy{width:100%;margin-top:33cqw}\n .hello{margin-left:-1cqw}\n .hello i{font-size:18.8cqw}\n .hello strong{font-size:32cqw;letter-spacing:-.038em;margin-left:-.85cqw}\n .press h1{margin:5.8cqw 0 1.65cqw;font-size:6.15cqw}\n .press p{font-size:clamp(12px,3.85cqw,16px)}\n \n .press .issue .mono{display:flex;position:absolute;left:0;top:calc(100% + 2.45cqw);font-size:10px;gap:8px;background:#080808;line-height:1.4;padding:5px 8px 4px 0}\n .press .issue .mono .dot{height:6px;width:6px}\n .press .serial{display:none}\n .pressActions{margin-top:5.6cqw;gap:0;justify-content:space-between}\n .pressActions .btn,.letterLink{font-size:clamp(12px,3.68cqw,16px);gap:1.7cqw}\n .pressActions .btn{width:45%;padding:0 3.75cqw;min-height:48px}\n .pressActions .icon{width:4cqw;height:4cqw}\n .teaser,.bodyText .teaser{min-height:84px;gap:0}\n .teaserText,.bodyText .teaserText{align-items:start;flex-direction:column;gap:5px}\n .teaserText strong,.bodyText .teaserText strong{font-size:4.56cqw}\n .teaserText>span{font-size:13px}\n .teaserLink{font-size:0;gap:0}\n .teaserLink .icon{width:20px;height:20px}\n .teaserPhoto{left:53%;right:14%;inset-block:-5%}\n .under{padding:4px 4.5cqw;font-size:clamp(10px,3cqw,13px);min-height:53px}\n .under input{width:14px;height:14px;margin-right:5px}\n .under nav{gap:3cqw}\n .under nav button:first-child{font-size:clamp(9px,2.8cqw,12px);letter-spacing:-.035em}\n .pro .issue{margin-top:4.2cqw}\n .pro .issue .mono{display:none}\n .proCopy{margin:8cqw var(--pad) 7cqw}\n .proCopy h1{font-size:8.5cqw}\n .proCopy b{font-size:35.3cqw;margin-left:-2cqw}\n .proCopy h2{margin:49cqw 0 3cqw;font-size:7.6cqw}\n .sculpt{inset:0;background-size:118cqw;background-position:47% 41cqw;mask-image:linear-gradient(180deg,transparent 42cqw,#000 65cqw,#000 95cqw,transparent 114cqw)}\n .when{font-size:14px;gap:7px}\n .proFoot{display:block;padding:5.5cqw var(--pad)}\n .proDescription{max-width:none}\n .proDescription .mono{font-size:10px}\n .proDescription p{font-size:clamp(13px,3.8cqw,16px)}\n .proFoot .btn{width:100%;min-height:45px;font-size:14px;margin-top:4cqw}\n .flip{min-height:49px;font-size:12px}\n .flip span:first-of-type{font-size:10px}\n .featured{display:block;padding:0 0 19px;margin:16px 0 0}\n .art{min-height:0;aspect-ratio:1.93}\n  .art .pack{width:41%;left:39.5%;transform:translate(-50%,-49%) rotate(-8deg)}\n .summary{padding-top:16px}\n .summary .mono{font-size:11px;gap:6px}\n .summary h3{font-size:clamp(25px,7vw,35px);margin:10px 0}\n .summary p{font-size:clamp(14px,3.8vw,17px);line-height:1.45}\n .featureActions{margin-top:14px;gap:25px}\n .featureActions .btn{min-width:36%;min-height:44px}\n .bread{padding:5px 0}\n .bread .mono{font-size:9px}\n .bread a{font-size:13px;gap:5px}\n .envelope{display:flex;flex-direction:column-reverse;align-items:stretch;padding:0;background:#e9e8e2}\n .front{padding:6vw;max-width:none}\n .front .mono{font-size:10px}\n .front h1{font-size:8.4vw}\n .front p{max-width:95%;font-size:14px}\n .envelope .still{position:relative;inset:auto;aspect-ratio:1.78;width:100%;mask-image:linear-gradient(0deg,transparent,#000 15%)}\n .envelope .pack{width:45%}\n .articleText{margin-top:32px}\n .bodyText{font-size:16px;line-height:1.75}\n .bodyText section{padding-bottom:28px;margin-bottom:28px}\n .bodyText h2{font-size:clamp(23px,6.2vw,30px);line-height:1.35;margin-bottom:14px}\n .note p{font-size:15px}\n .bodyText .btn{min-height:46px;font-size:14px}\n .last a{gap:6px}\n}\n@media(max-width:365px){\n .under nav{gap:2cqw}\n .under input{margin-right:3px}\n .featureActions{gap:12px}\n .summary h3{font-size:23px}\n .summary p{font-size:13px}\n .front p{font-size:13px}\n .bodyText .teaserText strong{font-size:4.8cqw}\n}\n@media(prefers-reduced-motion:reduce){*{transition:none!important}}\n\n"
+ const quiet='ms.news.2027.until',seen='ms.news.opened.2027'
+ const entry={id:'new-year-2027',kind:'notice',created:new Date(release).toISOString(),
+  title:'2027.01.01 마스터스튜디오 리뉴얼 웹 오픈 베타 새해 첫날, 웹 오픈 베타를 엽니다.',
+  body:'고정 공지 신년 1월 1일 오픈베타 프로 1월 중 오픈 예정 MASTER STUDIO PRO New Year January 1 Web Open Beta desktop'}
+ const isLetter=h=>['board-2027','board-2027/intro-note','board-2027/web-note','board-2027/pro-note'].includes(h)
+ const todayEnd=()=>Math.floor((Date.now()+9*3600000)/86400000+1)*86400000-9*3600000
+ const english=()=>document.documentElement.lang==='en'
+ function paint(host,markup,respond){
+  const root=host.shadowRoot||host.attachShadow({mode:'open'})
+  root.innerHTML='<style>'+css+'</style>'+markup
+  root.lastElementChild.onclick=e=>{
+   const control=e.target.closest('[data-action],a[href]')
+   if(!control||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+   const action=control.dataset.action,href=control.getAttribute('href')
+   e.preventDefault()
+   if(action==='studio'){respond('exit');go('daw');return}
+   if(action==='learn'||action==='guide'){
+    respond('exit')
+    showStudioNews(true,action==='learn'?'class':'guide')
+    return
+   }
+   if(action){respond(action);return}
+   if(href?.startsWith('#')){
+    respond('exit')
+    const target=href.startsWith('#board-2027/')&&root.getElementById(href.split('/')[1])
+    if(target)target.scrollIntoView({block:'start'})
+    else location.hash=href
+   }
+  }
+  return root
+ }
+ function board(host,en,story=false){
+  const view=newYearViews(en)
+  const root=paint(host,story?view.letter():view.featured(),action=>{
+   if(action==='preview')open('pro')
+  })
+  const section=curH().split('/')[1]
+  if(story&&section)requestAnimationFrame(()=>{
+   if(host.isConnected)root.getElementById(section)?.scrollIntoView({block:'start'})
+  })
+ }
+ function open(start='welcome',auto=false){
+  if(!live()||document.querySelector('dialog[open]')||!window.HTMLDialogElement?.prototype.showModal)return
+  let guide=true
+  try{
+   if(auto&&(sessionStorage.getItem(seen)||Number(localStorage.getItem(quiet))>Date.now()))return
+   guide=localStorage.getItem('ms.guidePop.off')!=='1'&&!(Number(localStorage.getItem('ms.guidePop.until'))>Date.now())
+  }catch{}
+  const dlg=document.createElement('dialog'),host=document.createElement('div')
+  dlg.id='msWelcomeDual'
+  dlg.className='year27'
+  dlg.setAttribute('translate','no')
+  host.tabIndex=-1
+  host.autofocus=true
+  dlg.append(host)
+  let view=start
+  function cleanup(){
+   window.removeEventListener('route',exit)
+   window.removeEventListener('hashchange',exit)
+   dlg.remove()
+  }
+  function exit(){
+   if(dlg.open)dlg.close()
+   cleanup()
+  }
+  function render(focus){
+   const en=english()
+   const title=view==='pro'?'MASTER STUDIO PRO':en?'Web open beta':'웹 오픈 베타'
+   dlg.setAttribute('aria-label',title)
+   dlg.dataset.view=view
+   const root=paint(host,newYearViews(en,guide)[view](),action=>{
+    switch(action){
+     case 'preview':view='pro';render('.shut');break
+     case 'flip':view='welcome';render('.teaser');break
+     case 'lang':window.msApplyLang(en?'ko':'en',true);render('.lang');break
+     case 'support':exit();document.getElementById('introSupBtn')?.click();break
+     case 'close':
+      if(view==='pro'&&start==='welcome'){view='welcome';render('.teaser');return}
+      exit();break
+     case 'exit':exit();break
+    }
+   })
+   root.lastElementChild.onchange=e=>{
+    if(e.target.id!=='msYearQuiet'||!e.target.checked)return
+    try{localStorage.setItem(quiet,String(todayEnd()))}catch{}
+    exit()
+   }
+   dlg.scrollTop=0
+   if(focus)root.querySelector(focus)?.focus({preventScroll:true})
+  }
+  render()
+  dlg.addEventListener('close',cleanup,{once:true})
+  dlg.addEventListener('click',e=>{if(e.target===dlg)exit()})
+  dlg.addEventListener('cancel',e=>{
+   if(view==='pro'&&start==='welcome'){e.preventDefault();view='welcome';render('.teaser')}
+  })
+  document.body.append(dlg)
+  dlg.showModal()
+  window.addEventListener('route',exit)
+  window.addEventListener('hashchange',exit)
+  if(auto)try{sessionStorage.setItem(seen,'1')}catch{}
+ }
+ function schedule(){
+  if(live())return
+  let timer
+  const wake=()=>{
+   clearTimeout(timer)
+   const wait=release-Date.now()
+   if(wait>0){timer=setTimeout(wake,Math.min(2147483647,wait));return}
+   if(document.hidden)return
+   document.removeEventListener('visibilitychange',wake)
+   window.removeEventListener('pageshow',wake)
+   window.removeEventListener('focus',wake)
+   const h=curH()
+   if(h==='board'||isLetter(h)){
+    const dom=document.getElementById('studioBoard').shadowRoot
+    if(isLetter(h))showStudioBoard(h,true)
+    else dom?.querySelector('#body')?.dispatchEvent(new Event('release2027'))
+   }
+   if(h!=='intro'||document.getElementById('pgIntro').hidden)return
+   // Only replace the untouched, automatic cover. Never interrupt a lesson, a form or another dialog.
+   const cover=document.querySelector('dialog.sc18[open][data-auto-cover]')
+   if(cover&&!document.querySelector('dialog[open]:not(.sc18)')){
+    cover.addEventListener('close',()=>showStudioNews(),{once:true})
+    cover.close()
+   }else if(!document.querySelector('dialog[open]')&&window.scrollY<100)showStudioNews()
+  }
+  document.addEventListener('visibilitychange',wake)
+  window.addEventListener('pageshow',wake)
+  window.addEventListener('focus',wake)
+  wake()
+ }
+ return studioNewYear.api={live,isLetter,entry,open,board,schedule,quiet,todayEnd}
+}
+
 function studioRelease910(en){
  return {id:'release-910',kind:'update',created:'2026-12-29T11:40:00Z',
  title:en?'v9.1.0 · MIXBOX 17 and eight studios in practice':'v9.1.0 · MIXBOX 17차와 작업실 8곳 사용법',
@@ -51093,6 +51303,27 @@ time{white-space:nowrap}
  .pin-links a:nth-child(-n+2){border-top:1px solid #95948b}
  .creator-pin summary{font-size:17px}
 }
+
+/* Only the updates section adopts the compact header. Keep the board tabs on touch screens. */
+.fp-shell.year-news .fp-hero{min-height:0;grid-template-columns:60fr 40fr;padding:23px 0}
+.fp-shell.year-news .fp-text{padding:0}
+.fp-shell.year-news .fp-hero h1{font-size:min(8.45vw,140px);margin:.09em 0 .025em -.055em}
+.fp-shell.year-news .fp-hero p{display:none}
+.fp-shell.year-news .fp-photo{margin:0}
+.fp-shell.year-letter{max-width:1700px;padding-bottom:70px}
+.year-news #newsList .sc18 .lead{grid-template-columns:72px auto 28px;padding:17px 0;gap:22px}
+.year-news #newsList .lead .record b,.year-news #newsList .lead p{display:none}
+.year-news #newsList .lead h3{margin:5px 0 0;font-size:clamp(17px,1.45vw,22px)}
+.year-news #newsList .lead .circle{width:28px;height:28px;border:0}
+@media(min-width:921px){.fp-shell.year-news .fp-main{padding-top:35px}}
+@media(max-width:700px){
+ .fp-shell.year-news .fp-hero{padding:18px 0 15px}
+ .fp-shell.year-news .fp-hero h1{font-size:14.6vw;margin-top:9px}
+ .fp-shell.year-news .fp-photo{display:none}
+ .fp-shell.year-news .fp-main{gap:17px}
+ .year-news #newsList .sc18 .lead{grid-template-columns:54px auto;gap:12px;padding:12px 0}
+ .year-news #newsList .lead h3{font-size:15px}
+}
 /* Shared by the public board shadow tree and the field guide. */
 .fp-shell{--fp-paper:#f7f6f1;--fp-ink:#181815;--fp-line:#cccac2;--fp-accent:#f65218;--fp-grey:#65655e;
  box-sizing:border-box;width:100%;max-width:1720px;margin:auto;padding:0 clamp(22px,4.7vw,84px);
@@ -51158,6 +51389,13 @@ time{white-space:nowrap}
 }
 @media(max-width:365px){.fp-shell{padding:0 12px}.fp-links,.fp-side{gap:8px}.fp-index>div{justify-content:flex-start;column-gap:12px}}
 </style>`+(promo?'<style>'+document.getElementById('studio-news').textContent+'</style>':'')
+ const year=studioNewYear()
+ if(year.live()&&year.isLetter(hash)){
+  dom.innerHTML=styles+`<main class="fp-shell year-letter">${window.msFolio.header(false,en,true)}<div id="yearLetter"></div></main>`
+  window.msFolio.connect(dom,en)
+  year.board(q('#yearLetter'),en,true)
+  return
+ }
  if(feature){
   dom.innerHTML=styles+`<main class="fp-shell sc18-article">${window.msFolio.header(false,en,true)}${promo.story()}</main>`
   window.msFolio.connect(dom,en)
@@ -51321,6 +51559,18 @@ time{white-space:nowrap}
   }
   let offset=0,allRows=[],query='';
   let pending=newsTarget&&newsTarget!=='guide-local'?newsTarget:null
+  function placeYearNotice(){
+   if(!year.live()||!box.isConnected)return
+   q('.fp-shell').classList.add('year-news')
+   const list=q('#newsList')
+   if(!list||offset||list.querySelector('#yearPin')||!window.BOARD_AI11.searchPublicPosts([year.entry],query).length)return
+   const slot=document.createElement('div')
+   slot.id='yearPin'
+   list.querySelector('.empty-comm')?.remove()
+   list.prepend(slot)
+   year.board(slot,en)
+  }
+  box.addEventListener('release2027',placeYearNotice)
   const renderRows=()=>{
    const filtered=window.BOARD_AI11.searchPublicPosts(allRows,query);
    const targetIndex=pending?filtered.findIndex(row=>String(row.id)===pending):-1
@@ -51334,6 +51584,7 @@ time{white-space:nowrap}
     return `<details ${i===targetIndex?'open':''}><summary><span class="kind">${esc(kind)}${version?' <span class="sr">·</span>':''}</span><strong>${esc(version?title.slice(version.length+3):title)}</strong><time>${date(r)}</time></summary>${newsCopy(r,body)}</details>`
    }).join('')||`<p class="empty-comm">${query?t('검색어와 일치하는 공개 공지가 없습니다.','No matching public announcements.'):t('아직 게시된 소식이 없습니다.','No announcements yet.')}</p>`;
    const listBox=q('#newsList');if(listBox)listBox.innerHTML=listHtml;
+   placeYearNotice()
    if(targetIndex>=0)listBox?.querySelector('details[open]')?.scrollIntoView({block:'start'})
    pending=null
   };
@@ -52009,11 +52260,12 @@ for(const ev of ['hashchange','resize','blur'])window.addEventListener(ev,()=>{d
 })();
 
 
-async function showStudioNews(manual=false){
+async function showStudioNews(manual=false,initialTab='class'){
  const key='ms.news.opened.v910.class18',quiet='ms.news.until'
  const gOff='ms.guidePop.off',gUntil='ms.guidePop.until',gSeen='ms.guidePop.seen'
  const intro=()=>['','#intro'].includes(location.hash)&&!document.querySelector('#pgIntro').hidden
   if((!manual&&!intro())||!window.HTMLDialogElement?.prototype.showModal)return
+  if(!manual&&studioNewYear().live())return studioNewYear().open('welcome',true)
   try{if(!manual&&(sessionStorage.getItem(key)||Number(localStorage.getItem(quiet))>Date.now()))return}catch{}
   if(document.querySelector('dialog[open]'))return
   const t=(a,b)=>document.documentElement.lang==='en'?b:a
@@ -52029,6 +52281,12 @@ async function showStudioNews(manual=false){
   dlg.setAttribute('translate','no')
 
   dlg.className='sc18'
+  if(!manual){
+   dlg.dataset.autoCover='1'
+   const interacting=()=>delete dlg.dataset.autoCover
+   dlg.addEventListener('pointerdown',interacting,{once:true})
+   dlg.addEventListener('keydown',interacting,{once:true})
+  }
   const promo=studioClass18(document.documentElement.lang==='en')
   const {cover,arrow,heart,lessons,mix}=promo
   const line=(number,name,summary,href='',goTo='')=>{
@@ -52125,7 +52383,7 @@ async function showStudioNews(manual=false){
    }
    dlg.scrollTop=0
   }
-  select(tabs[0])
+  select(tabs.find(tab=>tab.dataset.mwTab===initialTab)||tabs[0])
   for(const [i,tab] of tabs.entries()){
    tab.onclick=()=>select(tab)
    tab.onkeydown=e=>{
@@ -52161,6 +52419,10 @@ async function showStudioNews(manual=false){
     if(a.getAttribute('href').startsWith('#')||a.getAttribute('href')==='./lab/')closeAll()
   })
   function rememberQuiet(){
+    if(studioNewYear().live()){
+     try{localStorage.setItem(studioNewYear().quiet,String(studioNewYear().todayEnd()))}catch{}
+     return
+    }
     const day=new Date();day.setHours(24,0,0,0)
     try{localStorage.setItem(quiet,String(+day))}catch{}
   }
@@ -52183,6 +52445,7 @@ async function showStudioNews(manual=false){
    if(Array.isArray(rows)&&dlg.open)addLinks(rows.filter(row=>row?.kind==='notice'&&!row.private&&!row.receipt&&typeof row.title==='string').sort((a,b)=>new Date(b.created)-new Date(a.created)))
   }catch{}
  }
+studioNewYear().schedule()
 if(document.readyState==='complete')showStudioNews()
 else window.addEventListener('load',()=>showStudioNews(),{once:true})
 
