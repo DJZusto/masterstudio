@@ -2164,19 +2164,8 @@ window.RESTORATION_LAB = { state, runAnalyze, runRestore, runQuickPreview, runNe
     dlg.showModal();
   }
 
+  // Open directly into the restoration console; manual Guide button stays available.
   $('#btnLabGuidePop')?.addEventListener('click', openLabGuidePop);
-  try {
-    const off = localStorage.getItem(K_OFF) === '1';
-    const until = Number(localStorage.getItem(K_UNTIL)) > Date.now();
-    const seen = Boolean(sessionStorage.getItem(K_SEEN));
-    if (!off && !until && !seen) {
-      setTimeout(() => {
-        if (document.querySelector('dialog[open]')) return;
-        try { sessionStorage.setItem(K_SEEN, '1'); } catch (_) {}
-        openLabGuidePop();
-      }, 380);
-    }
-  } catch (_) {}
 })();
 
 // Jump between the rack bays without changing the selected processing settings.
