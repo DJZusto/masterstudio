@@ -20,7 +20,7 @@ html.daw-web body{
   .mode-seg button,.btn,.tab-btn,.mini-btn{font-weight:680;border-radius:3px}
   .dock-toggles button{color:#afafa9}
   .dock-toggles button.active{background:#393a37;color:white;box-shadow:var(--web-up)}
-  .mode-seg button.active,#btnPlay:not(.playing),.btn.teal,.stage-side button.active{color:#131310;background:var(--ivory);box-shadow:var(--web-up);border-color:#131313;text-shadow:none}
+  .mode-seg button.active,#btnPlay:not(.playing),.btn.teal,.btn.direct-dl-btn,.stage-side button.active{color:#131310;background:var(--ivory);box-shadow:var(--web-up);border-color:#131313;text-shadow:none}
   .transport-dock :is(#btnLoop,#btnMetro).active,.btn.primary:not(:disabled),#btnPlay.playing,#btnGoMastering:not(:disabled),.btn.active:not(:disabled):not(.rec-btn),.empty-drop-card #btnEmptyLoadAudio{background:var(--orange);border-color:#201812;color:#151310;text-shadow:0 1px #fff2;box-shadow:var(--web-up)}
   .ms-topbar .btn:disabled{opacity:.52;background:#5f605d;color:#efefef}
   .ms-topbar .lic-btn{background:#2c2d2b;color:#dddcd7;border-color:#141511}

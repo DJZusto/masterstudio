@@ -262,6 +262,10 @@ svg.ico.solid { fill: currentColor; stroke: none; }
   padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.08); color: #cbd5e1;
 }
 .master-handoff-popover .nav-tag.on { background: var(--accent); color: #ffffff; }
+.direct-download-popover { right: 118px; width: 282px; }
+@media (max-width: 900px) {
+  .direct-download-popover, .master-handoff-popover { right: 8px; max-width: calc(100vw - 16px); }
+}
 
 /* Clean Empty Project Drop-Audio Overlay inside Arrange Canvas */
 .empty-drop-overlay {

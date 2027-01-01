@@ -901,13 +901,31 @@
       this.releaseCachedBuffers();
       this.tracks = [];
       this.lyrics = [];
+      this.bpm = 120;
       this.duration = 16.0;
+      this.playOffsetSec = 0;
       this.selectedTrackId = null;
-      this.master.inserts = [];
-      this.snapshots = [];
+      this.mixBus = defaultMixBus();
       this.groupBuses = defaultGroupBuses();
+      this.aux = { reverbDb: -4.0, delayDb: -6.0, mute: false, irId: 'studio_plate', preDelayMs: 14, customIrName: null };
+      this._customIrPCM = null;
+      this.master.faderDb = 0.0;
+      this.master.trimDb = 0.0;
+      this.master.ceilingDbtp = -1.0;
+      this.master.stereoWidth = 1.0;
+      this.master.monoBelowHz = 0;
+      this.master.inserts = [];
       this.master.abBypass = false;
+      this.master.lufsMatchEnabled = true;
       this.master.abTrimDb = 0;
+      this.master.dim = false;
+      this.master.limiterOn = true;
+      this.master.monitorMode = 'full';
+      this.snapshots = [];
+      this.clipboardClip = null;
+      this.referenceMetrics = null;
+      this.referenceName = null;
+      this.lastBounceMetrics = null;
       this.linkedTrackIds.clear();
       this.history = [];
       this.historyIdx = -1;
@@ -1734,6 +1752,62 @@
       this.pushHistory('Duplicate Track ' + t.name);
       if (this.playing) this.restartPlayback();
       return copy;
+    }
+
+    // Add a fresh empty stereo audio track (ready for recording, clip paste, or organization)
+    addEmptyTrack(name, role = 'other') {
+      const idx = this.tracks.length + 1;
+      const palette = ['#4fa3ff', '#ff7a45', '#34d399', '#c084fc', '#fbbf24', '#38bdf8', '#f472b6', '#a3e635'];
+      const id = 'trk_empty_' + Date.now() + '_' + idx;
+      const trkName = (name && String(name).trim()) || ('Audio ' + idx);
+      const silentLen = 1024;
+      const track = {
+        id,
+        name: trkName,
+        role: role || 'other',
+        color: palette[(idx - 1) % palette.length],
+        pan: 0,
+        depth: 0.4,
+        faderDb: 0.0,
+        trimDb: 0.0,
+        mute: false,
+        solo: false,
+        arm: false,
+        sat: 0.0,
+        satOn: false,
+        satMode: 'tube',
+        hpfHz: 20,
+        lpfHz: 20000,
+        eq: [
+          { freq: 45, q: 0.7, gainDb: 0, type: 'lowshelf' },
+          { freq: 110, q: 1.2, gainDb: 0, type: 'peaking' },
+          { freq: 280, q: 1.3, gainDb: 0, type: 'peaking' },
+          { freq: 560, q: 1.5, gainDb: 0, type: 'peaking' },
+          { freq: 1800, q: 1.2, gainDb: 0, type: 'peaking' },
+          { freq: 3200, q: 1.4, gainDb: 0, type: 'peaking' },
+          { freq: 6600, q: 2.2, gainDb: 0, type: 'peaking' },
+          { freq: 11500, q: 0.7, gainDb: 0, type: 'highshelf' },
+        ],
+        comp: { on: false, topology: 'VCA', thresholdDb: -16, ratio: 2.5, attackMs: 18, releaseMs: 100 },
+        auxReverb: 0,
+        auxDelay: 0,
+        bus: 'MixBus 1',
+        inserts: [],
+        automation: defaultTrackAutomation(),
+        sidechain: defaultTrackSidechain(),
+        frozen: false,
+        frozenBuffers: null,
+        buffers: [new Float32Array(silentLen), new Float32Array(silentLen)],
+        clips: [],
+        vuLevel: 0,
+        vuPeak: 0,
+        scGrDb: 0,
+      };
+      this.tracks.push(track);
+      this.selectedTrackId = id;
+      this.pushHistory('New Track: ' + trkName);
+      if (this.playing) this.restartPlayback();
+      return track;
     }
 
     // Add or update a live Virtual Instrument / MIDI-rendered track
@@ -3272,6 +3346,8 @@
 
     async exportWavWithMetrics(onlyTrackId, onlyBus, bits = 24, tailFrames = 0, opts = {}) {
       const o = opts || {};
+      const isMp3 = bits === 'mp3' || o.format === 'mp3';
+      const kbps = isMp3 ? (Number(o.kbps) || 320) : 0;
       const CORE = root.MS_METRICS_CORE;
       const ceiling = Number.isFinite(o.ceilingDbtp) ? o.ceilingDbtp : this.master.ceilingDbtp;
       const printed = await this.printMix(onlyTrackId, onlyBus, tailFrames);
@@ -3302,8 +3378,10 @@
 
       const pkFinal = CORE ? Math.max(CORE.measureTruePeakLinear(outL), CORE.measureTruePeakLinear(outR)) : 1;
       const safetyScale = Math.min(1, dbToLin(ceiling - 0.02) / Math.max(pkFinal, 1e-10));
-      const dither = bits === 16 ? (o.dither !== false) : false;
-      const blob = encodeWav(outL, outR, sr, bits, safetyScale, { dither });
+      const dither = !isMp3 && bits === 16 ? (o.dither !== false) : false;
+      const blob = isMp3
+        ? await encodeMp3(outL, outR, sr, safetyScale, kbps)
+        : encodeWav(outL, outR, sr, bits, safetyScale, { dither });
 
       let finalLufs = -70, finalTpDbtp = -99, clipCount = 0;
       if (CORE) {
@@ -3319,7 +3397,9 @@
         clipCount = m.clipping_count;
       }
       const metrics = {
-        bits,
+        format: isMp3 ? 'mp3' : 'wav',
+        kbps,
+        bits: isMp3 ? 16 : bits,
         dither,
         sampleRate: sr,
         durationSec: Number((outL.length / sr).toFixed(3)),
@@ -3334,6 +3414,10 @@
       };
       this.lastBounceMetrics = metrics;
       return { blob, metrics };
+    }
+
+    async exportAudioWithMetrics(onlyTrackId, onlyBus, bits = 24, tailFrames = 0, opts = {}) {
+      return this.exportWavWithMetrics(onlyTrackId, onlyBus, bits, tailFrames, opts);
     }
 
     async exportWavBlob(onlyTrackId, onlyBus, bits = 24, tailFrames = 0, opts = {}) {
@@ -3651,6 +3735,105 @@
     return new Blob(parts,{type:'audio/wav'});
   }
 
+  let _mp3LoaderPromise = null;
+  function loadMp3Encoder() {
+    if (root.lamejs && typeof root.lamejs.Mp3Encoder === 'function') return Promise.resolve(root.lamejs);
+    if (typeof document === 'undefined') return Promise.reject(new Error('MP3 인코더는 브라우저 환경에서 사용할 수 있어요.'));
+    if (_mp3LoaderPromise) return _mp3LoaderPromise;
+    const urls = ['../intro/codec/lame-1.2.1.min.js', './intro/codec/lame-1.2.1.min.js', '../master-room/intro/codec/lame-1.2.1.min.js'];
+    _mp3LoaderPromise = (async () => {
+      for (const src of urls) {
+        try {
+          await new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = src;
+            s.onload = () => (root.lamejs && typeof root.lamejs.Mp3Encoder === 'function' ? resolve() : reject(new Error('MP3 encoder missing')));
+            s.onerror = () => { s.remove(); reject(new Error('Failed to load MP3 encoder')); };
+            document.head.appendChild(s);
+          });
+          return root.lamejs;
+        } catch (_) {}
+      }
+      _mp3LoaderPromise = null;
+      throw new Error('MP3 인코더를 불러오지 못했어요. WAV로 저장해 주세요.');
+    })();
+    return _mp3LoaderPromise;
+  }
+
+  async function encodeMp3(L, R, sr, gain, kbps = 320) {
+    const lame = await loadMp3Encoder();
+    let encL = L, encR = R, encSr = sr;
+    if (![32000, 44100, 48000].includes(encSr)) {
+      if (typeof OfflineAudioContext !== 'function') {
+        throw new Error('MP3는 32·44.1·48kHz 샘플레이트를 지원해요. WAV로 저장해 주세요.');
+      }
+      const targetSr = 48000;
+      const targetLen = Math.max(1, Math.round(L.length * targetSr / encSr));
+      const oac = new OfflineAudioContext(2, targetLen, targetSr);
+      const buf = oac.createBuffer(2, L.length, encSr);
+      buf.getChannelData(0).set(L);
+      buf.getChannelData(1).set(R);
+      const srcNode = oac.createBufferSource();
+      srcNode.buffer = buf;
+      srcNode.connect(oac.destination);
+      srcNode.start(0);
+      const rendered = await oac.startRendering();
+      encL = rendered.getChannelData(0);
+      encR = rendered.getChannelData(1);
+      encSr = targetSr;
+    }
+    const br = [128, 192, 256, 320].includes(Number(kbps)) ? Number(kbps) : 320;
+    const enc = new lame.Mp3Encoder(2, encSr, br);
+    const len = encL.length;
+    const i16L = new Int16Array(len);
+    const i16R = new Int16Array(len);
+    for (let i = 0; i < len; i++) {
+      const lx = encL[i] * gain, rx = encR[i] * gain;
+      if (!Number.isFinite(lx) || !Number.isFinite(rx)) throw new Error('출력 신호를 확인해 주세요.');
+      i16L[i] = Math.max(-32768, Math.min(32767, Math.round(lx * 32767)));
+      i16R[i] = Math.max(-32768, Math.min(32767, Math.round(rx * 32767)));
+    }
+    const parts = [];
+    for (let i = 0; i < len; i += 1152) {
+      const chunk = enc.encodeBuffer(i16L.subarray(i, i + 1152), i16R.subarray(i, i + 1152));
+      if (chunk.length) parts.push(new Uint8Array(chunk));
+      if (i > 0 && i % (1152 * 300) === 0) await new Promise((r) => setTimeout(r, 0));
+    }
+    const flushed = enc.flush();
+    if (flushed.length) parts.push(new Uint8Array(flushed));
+    let totalBytes = 0;
+    for (const p of parts) totalBytes += p.length;
+    if (!totalBytes) throw new Error('MP3 출력 데이터가 비어 있어요.');
+    const stream = new Uint8Array(totalBytes);
+    let pos = 0;
+    for (const p of parts) { stream.set(p, pos); pos += p.length; }
+    // Prepend Info header frame for accurate duration / gapless padding when valid CBR frames are present
+    try {
+      const kb = [0,32,40,48,56,64,80,96,112,128,160,192,224,256,320][stream[2] >> 4];
+      const frameSize = Math.floor(144000 * kb / encSr);
+      let scan = 0, frames = 0;
+      while (scan < totalBytes && stream[scan] === 255 && (stream[scan + 1] & 254) === 250) {
+        scan += frameSize + ((stream[scan + 2] >> 1) & 1);
+        frames++;
+      }
+      const pad = frames * 1152 - len - 576;
+      if (scan === totalBytes && frameSize > 40 && pad >= 0 && pad <= 4095) {
+        const info = new Uint8Array(frameSize);
+        info.set(stream.subarray(0, 4));
+        info[2] &= 253;
+        const off = 36, view = new DataView(info.buffer), te = new TextEncoder();
+        info.set(te.encode('Info'), off);
+        view.setUint32(off + 4, 3);
+        view.setUint32(off + 8, frames);
+        view.setUint32(off + 12, frameSize + totalBytes);
+        info.set(te.encode('LAME3.98r'), off + 16);
+        view.setUint32(off + 36, (576 << 12) | pad);
+        return new Blob([info, stream], { type: 'audio/mpeg' });
+      }
+    } catch (_) {}
+    return new Blob([stream], { type: 'audio/mpeg' });
+  }
+
   root.MS_AUDIO = {
     prepareTiming,
     MSAudioEngine,
@@ -3665,5 +3848,6 @@
     processClipPitchTime, getClipProcessedPCM,
     wsolaStretchStereo,
     encodeWav,
+    encodeMp3,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

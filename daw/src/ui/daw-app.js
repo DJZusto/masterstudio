@@ -79,10 +79,10 @@
     ko: {
       mode_simple: '심플', mode_guide: '가이드', mode_pro: window.KRONIX_DESKTOP ? '프로' : '믹스', mode_console: '콘솔',
       btn_fader_reset: '0dB', btn_fader_fold: '→게인',
-      btn_snap: '스냅샷 저장', btn_report: '리포트', btn_add_audio: '+ 음원',
+      btn_snap: '스냅샷 저장', btn_report: '리포트', btn_add_audio: '+ 음원', btn_new_session: '새 작업', btn_add_track: '+ 트랙',
       btn_ai_demo: 'AI구원 데모', btn_lite: '가벼운 화면',
       project_copy:'편집 가능한 프로젝트 · .kronix', project_open:'열기', project_save:'저장 · PRO',
-      send_master: '마스터링 ↗', simple_load: '음원 불러오기', simple_setup: '자동 세팅', simple_mixer: web ? '믹스 열기 →' : '믹서 열기 →', simple_export: 'WAV 내보내기',
+      send_master: '마스터링 ↗', direct_download: '다운로드 ▾', simple_load: '음원 불러오기', simple_setup: '자동 세팅', simple_mixer: web ? '믹스 열기 →' : '믹서 열기 →', simple_export: 'WAV 내보내기', simple_export_mp3: 'MP3 내보내기',
       simple_title: '다섯 개의 다이얼로 믹스 조절', simple_sub: '음원을 불러온 뒤 보컬과 반주의 균형을 맞추고 밝기와 공간감을 조절하세요.',
       hdr_tracks: '트랙 헤더', tl_hint: 'Ctrl+휠 줌 · Shift+휠 스크롤 · Alt+휠 높이',
       btab_mixer: web ? '믹서' : '믹서 콘솔', btab_microedit: '정밀 파형', btab_vocalai: '보컬 AI', btab_plugins: 'EQ/컴프', btab_synth: '가상악기',
@@ -92,10 +92,10 @@
     en: {
       mode_simple: 'Simple', mode_guide: 'Guide', mode_pro: window.KRONIX_DESKTOP ? 'Pro' : 'Mix', mode_console: 'Console',
       btn_fader_reset: '0 dB', btn_fader_fold: '→ Trim',
-      btn_snap: 'Snapshot', btn_report: 'Report', btn_add_audio: '+ Audio',
+      btn_snap: 'Snapshot', btn_report: 'Report', btn_add_audio: '+ Audio', btn_new_session: 'New Song', btn_add_track: '+ Track',
       btn_ai_demo: 'AI Rescue Demo', btn_lite: 'Lite View',
       project_copy:'Editable project · .kronix', project_open:'Open', project_save:'Save · PRO',
-      send_master: 'Master ↗', simple_load: 'Load audio', simple_setup: 'Auto setup', simple_mixer: web ? 'Open Mix →' : 'Open mixer →', simple_export: 'Export WAV',
+      send_master: 'Master ↗', direct_download: 'Download ▾', simple_load: 'Load audio', simple_setup: 'Auto setup', simple_mixer: web ? 'Open Mix →' : 'Open mixer →', simple_export: 'Export WAV', simple_export_mp3: 'Export MP3',
       simple_title: 'Mix with five dials', simple_sub: 'Load audio, balance vocals against instruments, then adjust brightness and space.',
       hdr_tracks: 'TRACKS', tl_hint: 'Ctrl+Wheel Zoom · Shift+Wheel Scroll · Alt+Wheel Height',
       btab_mixer: web ? 'Mixer' : 'Mixer Console', btab_microedit: 'Micro Wave', btab_vocalai: 'Vocal AI', btab_plugins: 'EQ/Comp', btab_synth: 'Instruments',
@@ -3062,27 +3062,40 @@
     });
   }
 
+  function directMixFilename(ext) {
+    const raw = (engine.tracks[0]?.name || 'MASTER_STUDIO_DAW_Mix').replace(/\.[^.]+$/, '');
+    const clean = raw.replace(/[^\w가-힣-]+/g, '_').replace(/^_+|_+$/g, '') || 'MASTER_STUDIO_DAW_Mix';
+    return `${clean}_Mix.${ext}`;
+  }
+
   async function bounceFile(trackId,bus,name,bits=24,tailFrames=engine.includeBounceTail?engine.bounceTailFrames():0,opts={}) {
     if (bouncing || !engine.tracks.length) {
       showToast(ui.lang==='en' ? (bouncing?'Render already in progress.':'Add a track first.') : (bouncing?'이미 출력하고 있어요.':'먼저 트랙을 추가해 주세요.'));
       return false;
     }
+    const isMp3 = bits === 'mp3' || opts?.format === 'mp3';
+    const outName = isMp3 ? name.replace(/\.wav$/i, '.mp3') : name;
     bouncing=true;
     try {
-      showToast('믹스를 렌더링하고 있어요.');
+      showToast(isMp3
+        ? (ui.lang==='en' ? 'Rendering MP3 (320kbps)...' : 'MP3(320kbps)로 내보내고 있어요.')
+        : (ui.lang==='en' ? 'Rendering WAV mix...' : '믹스를 렌더링하고 있어요.'));
       const { blob, metrics } = engine.exportWavWithMetrics
         ? await engine.exportWavWithMetrics(trackId, bus, bits, tailFrames, opts)
         : { blob: await engine.exportWavBlob(trackId, bus, bits, tailFrames, opts), metrics: null };
       if (metrics && $('bouncePreviewMetrics')) {
-        const fmt = metrics.bits === 32 ? '32-bit Float' : `${metrics.bits}-bit PCM${metrics.dither ? ' (TPDF)' : ''}`;
+        const fmt = metrics.format === 'mp3'
+          ? `MP3 ${metrics.kbps || 320}kbps`
+          : (metrics.bits === 32 ? '32-bit Float' : `${metrics.bits}-bit PCM${metrics.dither ? ' (TPDF)' : ''}`);
         const mb = (metrics.bytes / (1024 * 1024)).toFixed(2);
         const lufsTag = metrics.targetLufs != null ? ` · 타깃 ${metrics.targetLufs} LUFS` : '';
         $('bouncePreviewMetrics').textContent = `출력 실측: ${metrics.integratedLufs.toFixed(1)} LUFS · TP ${metrics.truePeakDbtp.toFixed(2)} dBTP · 클립 ${metrics.clipCount} · ${fmt} · ${mb} MB${lufsTag}`;
       }
-      const saved=await downloadBlob(blob,name.replace(/[\\/:*?"<>|]/g,'_'));
+      const saved=await downloadBlob(blob,outName.replace(/[\\/:*?"<>|]/g,'_'));
       if (saved===false) {showToast('저장을 취소했어요.');return false;}
       const mInfo = metrics ? ` (${metrics.integratedLufs.toFixed(1)} LUFS · ${metrics.truePeakDbtp.toFixed(2)} dBTP)` : '';
-      showToast((ui.lang==='en' ? (window.KRONIX_PRO?'WAV saved.':'WAV download requested.') : (window.KRONIX_PRO?'WAV 파일을 저장했어요.':'WAV 다운로드를 요청했어요.')) + mInfo);
+      const kind = isMp3 ? 'MP3' : 'WAV';
+      showToast((ui.lang==='en' ? (window.KRONIX_PRO?`${kind} saved.`:`${kind} download requested.`) : (window.KRONIX_PRO?`${kind} 파일을 저장했어요.`:`${kind} 다운로드를 요청했어요.`)) + mInfo);
       return true;
     } catch (err) { showToast('출력하지 못했어요. '+err.message);return false; }
     finally { bouncing=false; }
@@ -3206,6 +3219,80 @@
       toggleBottom(true);
       document.querySelector('[data-btab="synth"]')?.click();
     };
+
+    // Add Empty Audio Track (+ 트랙) & New Song / Clear Session (새 작업)
+    function addEmptyTrackAction() {
+      if (ui.importing || bouncing) return;
+      const t = engine.addEmptyTrack();
+      harmonizeTrackColors();
+      buildWaveCache();
+      renderTrackHeaders(); renderInspector(); renderMixer(); renderInserts();
+      window.MS_PRO_UI?.onTrackSelected?.();
+      refreshAllDiagnostics();
+      showToast(ui.lang === 'en' ? `Added track "${t.name}".` : `새 빈 트랙 "${t.name}"을 추가했어요.`);
+    }
+    if ($('btnAddEmptyTrack')) $('btnAddEmptyTrack').onclick = addEmptyTrackAction;
+
+    async function resetWorkspaceForNewSong(opts = {}) {
+      if (ui.importing || bouncing) {
+        showToast(ui.lang === 'en' ? 'Please wait until the current task finishes.' : '현재 작업이 끝난 뒤 다시 시도해 주세요.');
+        return false;
+      }
+      if (window.MS_RECORDER && window.MS_RECORDER.isRecording()) window.MS_RECORDER.stop();
+      $('newSessionModal')?.classList.remove('open');
+      $('btnPlay').innerHTML = PLAY_SVG;
+      $('btnPlay').classList.remove('playing');
+      engine.initEmptyProject();
+      if (typeof ai.resetDismissed === 'function') ai.resetDismissed();
+      ai.lastSafetyAudit = null;
+      ai.lastSafetyParamSig = '';
+      ai.lastTelemetry = null;
+      Object.assign(ui.simpleDials, { vocal: 0, backing: 0, bright: 0, space: 16, magic: 0 });
+      ui.scrollSec = 0;
+      ui.pxPerSec = 96;
+      ui.selectedProfileId = null;
+      if ($('rngTlZoom')) $('rngTlZoom').value = '96';
+      if ($('zoomReadout')) $('zoomReadout').textContent = Math.round((96 / 64) * 100) + '%';
+      if ($('oledBpm')) $('oledBpm').textContent = '120 BPM';
+      if ($('oledBar')) $('oledBar').textContent = '001.1.00';
+      if ($('oledTime')) $('oledTime').textContent = '00:00.00';
+      if ($('v2TraceLog')) $('v2TraceLog').innerHTML = '';
+      if ($('sectionPills')) $('sectionPills').innerHTML = '';
+      if ($('aiChatLog')) $('aiChatLog').innerHTML = '';
+      if ($('btnRevertV2Mix')) $('btnRevertV2Mix').disabled = true;
+      if (recovery && typeof recovery.clear === 'function') await recovery.clear();
+      buildWaveCache(true);
+      renderTrackHeaders(); renderInspector(); renderMixer(); renderInserts();
+      if (ui.mode === 'simple') renderSimpleDials();
+      renderFullSafetyStrip(null);
+      refreshAllDiagnostics(true);
+      drawAllMeters();
+      showToast(ui.lang === 'en' ? 'Started a clean new session.' : '새 곡 작업을 시작할 수 있도록 작업실을 비웠어요.');
+      if (opts.openFilePicker) $('audioFileInput')?.click();
+      return true;
+    }
+
+    function openNewSessionDialog() {
+      if (ui.importing || bouncing) return;
+      if (!engine.tracks.length) {
+        showToast(ui.lang === 'en' ? 'Workspace is already empty — pick audio files to begin.' : '이미 빈 작업실이에요. 새 곡 음원을 바로 불러올 수 있어요.');
+        $('audioFileInput')?.click();
+        return;
+      }
+      const n = engine.tracks.length;
+      if ($('newSessionSummary')) {
+        $('newSessionSummary').textContent = ui.lang === 'en'
+          ? `Clear all ${n} track${n === 1 ? '' : 's'} and mix settings to start a new song?`
+          : `현재 열려 있는 ${n}개 트랙과 믹싱 설정을 모두 비우고 새 곡 작업을 시작할까요?`;
+      }
+      $('newSessionModal')?.classList.add('open');
+    }
+    if ($('btnNewSession')) $('btnNewSession').onclick = openNewSessionDialog;
+    if ($('btnSimpleNewSession')) $('btnSimpleNewSession').onclick = openNewSessionDialog;
+    if ($('btnCloseNewSession')) $('btnCloseNewSession').onclick = () => $('newSessionModal')?.classList.remove('open');
+    if ($('btnCancelNewSession')) $('btnCancelNewSession').onclick = () => $('newSessionModal')?.classList.remove('open');
+    if ($('btnNewSessionEmpty')) $('btnNewSessionEmpty').onclick = () => { void resetWorkspaceForNewSong({ openFilePicker: false }); };
+    if ($('btnNewSessionLoad')) $('btnNewSessionLoad').onclick = () => { void resetWorkspaceForNewSong({ openFilePicker: true }); };
     $('audioFileInput').onchange = async (e) => {
       await importUserFiles(e.target.files);
       e.target.value = '';
@@ -3306,11 +3393,47 @@
         handoffFailed();
       }
     }
+    function closeDirectDownloadPopover() {
+      $('directDownloadPopover')?.classList.remove('open');
+      $('btnDirectDownload')?.setAttribute('aria-expanded', 'false');
+    }
+    async function directDownloadMix(format) {
+      closeDirectDownloadPopover();
+      $('masterHandoffPopover')?.classList.remove('open');
+      $('btnGoMastering')?.setAttribute('aria-expanded', 'false');
+      if (format === 'mp3') {
+        return bounceFile(null, null, directMixFilename('mp3'), 'mp3', undefined, { format: 'mp3', kbps: 320 });
+      }
+      return bounceFile(null, null, directMixFilename('wav'), 24);
+    }
+    if ($('btnDirectDownload') && $('directDownloadPopover')) {
+      $('btnDirectDownload').onclick = (e) => {
+        e.stopPropagation();
+        $('studioNavPopover')?.classList.remove('open');
+        $('studioPrefsPopover')?.classList.remove('open');
+        $('masterHandoffPopover')?.classList.remove('open');
+        $('btnStudioNav')?.setAttribute('aria-expanded', 'false');
+        $('btnGoMastering')?.setAttribute('aria-expanded', 'false');
+        const open = $('directDownloadPopover').classList.toggle('open');
+        $('btnDirectDownload').setAttribute('aria-expanded', String(open));
+      };
+      $('directDownloadPopover').onclick = (e) => e.stopPropagation();
+    }
+    if ($('btnDirectWav24')) $('btnDirectWav24').onclick = () => directDownloadMix('wav');
+    if ($('btnDirectMp3')) $('btnDirectMp3').onclick = () => directDownloadMix('mp3');
+    if ($('btnDirectOpenBounce')) $('btnDirectOpenBounce').onclick = () => {
+      closeDirectDownloadPopover();
+      $('btnOpenBounce')?.click();
+    };
+    if ($('btnHandoffDirectWav')) $('btnHandoffDirectWav').onclick = () => directDownloadMix('wav');
+    if ($('btnHandoffDirectMp3')) $('btnHandoffDirectMp3').onclick = () => directDownloadMix('mp3');
+
     if ($('btnGoMastering') && $('masterHandoffPopover')) {
       $('btnGoMastering').onclick = (e) => {
         e.stopPropagation();
         $('studioNavPopover')?.classList.remove('open');
         $('studioPrefsPopover')?.classList.remove('open');
+        closeDirectDownloadPopover();
         const open = $('masterHandoffPopover').classList.toggle('open');
         $('btnGoMastering').setAttribute('aria-expanded', String(open));
       };
@@ -3344,6 +3467,9 @@
       $('btnStudioNav').onclick = (e) => {
         e.stopPropagation();
         $('studioPrefsPopover')?.classList.remove('open');
+        $('masterHandoffPopover')?.classList.remove('open');
+        closeDirectDownloadPopover();
+        $('btnGoMastering')?.setAttribute('aria-expanded', 'false');
         const open = $('studioNavPopover').classList.toggle('open');
         $('btnStudioNav').setAttribute('aria-expanded', String(open));
       };
@@ -3353,7 +3479,10 @@
       $('btnStudioPrefs').onclick = (e) => {
         e.stopPropagation();
         $('studioNavPopover')?.classList.remove('open');
+        $('masterHandoffPopover')?.classList.remove('open');
+        closeDirectDownloadPopover();
         $('btnStudioNav')?.setAttribute('aria-expanded', 'false');
+        $('btnGoMastering')?.setAttribute('aria-expanded', 'false');
         $('studioPrefsPopover').classList.toggle('open');
       };
       $('studioPrefsPopover').onclick = (e) => e.stopPropagation();
@@ -3362,6 +3491,7 @@
       $('studioPrefsPopover')?.classList.remove('open');
       $('studioNavPopover')?.classList.remove('open');
       $('masterHandoffPopover')?.classList.remove('open');
+      closeDirectDownloadPopover();
       $('btnStudioNav')?.setAttribute('aria-expanded', 'false');
       $('btnGoMastering')?.setAttribute('aria-expanded', 'false');
     });
@@ -3370,6 +3500,7 @@
         $('studioPrefsPopover')?.classList.remove('open');
         $('studioNavPopover')?.classList.remove('open');
         $('masterHandoffPopover')?.classList.remove('open');
+        closeDirectDownloadPopover();
         $('btnStudioNav')?.setAttribute('aria-expanded', 'false');
         $('btnGoMastering')?.setAttribute('aria-expanded', 'false');
       }
@@ -3647,8 +3778,10 @@
       };
     });
     engine.onTransportEnd=()=>{ $('btnPlay').innerHTML=PLAY_SVG; $('btnPlay').classList.remove('playing'); };
-    $('btnExportMix').onclick = () => bounceFile(null,null,'MASTER_STUDIO_MIX.wav');
+    $('btnExportMix').onclick = () => bounceFile(null,null,directMixFilename('wav'),24);
+    if ($('btnExportMixMp3')) $('btnExportMixMp3').onclick = () => bounceFile(null,null,directMixFilename('mp3'),'mp3',undefined,{format:'mp3',kbps:320});
     $('btnSimpleExport').onclick = $('btnExportMix').onclick;
+    if ($('btnSimpleExportMp3')) $('btnSimpleExportMp3').onclick = () => bounceFile(null,null,directMixFilename('mp3'),'mp3',undefined,{format:'mp3',kbps:320});
     $('btnExportStems').onclick = () => {
       const t=engine.getTrack(engine.selectedTrackId);
       if (t) return bounceFile(t.id,null,'STEM_'+t.name+'.wav');
@@ -3684,6 +3817,8 @@
     sendMixToMastering: (h) => window.MS_DAW_SEND_MASTER && window.MS_DAW_SEND_MASTER(h),
     showToast,
     downloadBlob, bounceFile,
+    addEmptyTrack: () => $('btnAddEmptyTrack')?.click(),
+    openNewSession: () => $('btnNewSession')?.click(),
     createKnob, createVerticalFader,
     openReportModal,
     runFullSongSafetyAudit: executeFullSongSafetyAudit,
@@ -4072,7 +4207,33 @@
         setInterval(()=>{if(!document.hidden&&!engine.playing&&!ui.importing&&!warned)void save()},2500);
       }
     }
-    return {boot,save,project,projectSummary};
+    async function clear(){
+      if(timer){clearTimeout(timer);timer=null}
+      const oldSession=session;
+      const oldKeys=[...channelKeys];
+      const nextSession=key();
+      try{
+        while(writing)await writing;
+        if(db && oldSession){
+          const tx=db.transaction(['sessions','pcm'],'readwrite');
+          const store=tx.objectStore('sessions'), pcm=tx.objectStore('pcm');
+          const row=await request(store.get(oldSession));
+          if(row?.channels){
+            for(const id of row.channels)pcm.delete([oldSession,id]);
+          }
+          for(const id of oldKeys)pcm.delete([oldSession,id]);
+          store.delete(oldSession);
+          // Write a clean 0-track marker for the new session so reloading never resurrects an older tab's song.
+          store.put({id:nextSession,at:Date.now(),rev:0,body:'',channels:[],count:0,hasScore:false});
+          await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error)});
+        }
+      }catch{}
+      projectTitle='';
+      revision=0;saved='';channelKeys=[];warned=false;
+      remember(nextSession);
+      projectSummary();
+    }
+    return {boot,save,clear,project,projectSummary};
   }
 
   // P0-3: Receive 1-Click Audio Handoff from MASTER STUDIO Mastering Room (IndexedDB)

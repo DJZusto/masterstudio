@@ -63,22 +63,39 @@
   }
 
   // Bounce Modal (Cmd/Ctrl+B)
-  const openBounce = () => $('bounceModal')?.classList.add('open');
+  const syncBounceFormatUi = () => {
+    const isMp3 = $('selBounceBits')?.value === 'mp3';
+    if ($('chkBounceDither')) {
+      $('chkBounceDither').disabled = isMp3;
+      if ($('chkBounceDither').parentElement) $('chkBounceDither').parentElement.style.opacity = isMp3 ? '0.45' : '';
+    }
+    if ($('btnRunBounce')) {
+      const en = ui.lang === 'en';
+      $('btnRunBounce').textContent = isMp3
+        ? (en ? 'Bounce MP3' : 'MP3 바운스 실행')
+        : (en ? 'Bounce WAV' : 'WAV 바운스 실행');
+    }
+  };
+  if ($('selBounceBits')) $('selBounceBits').onchange = syncBounceFormatUi;
+  const openBounce = () => { syncBounceFormatUi(); $('bounceModal')?.classList.add('open'); };
   if ($('btnOpenBounce')) $('btnOpenBounce').onclick = openBounce;
   if ($('btnCloseBounce')) $('btnCloseBounce').onclick = () => $('bounceModal').classList.remove('open');
   $('btnCancelBounce').onclick=$('btnCloseBounce').onclick;
   $('btnRunBounce').onclick=async () => {
-    const scope=$('selBounceScope').value, bits=Number($('selBounceBits').value);
+    const scope=$('selBounceScope').value, bitsRaw=$('selBounceBits').value;
+    const isMp3 = bitsRaw === 'mp3';
+    const bits = isMp3 ? 'mp3' : Number(bitsRaw);
+    const ext = isMp3 ? 'mp3' : 'wav';
     const lufsRaw=$('selBounceLufs') ? $('selBounceLufs').value : 'none';
     const targetLufs=lufsRaw && lufsRaw !== 'none' ? Number(lufsRaw) : null;
-    const dither=$('chkBounceDither') ? !!$('chkBounceDither').checked : (bits === 16);
-    const bounceOpts={ targetLufs, dither };
+    const dither=!isMp3 && ($('chkBounceDither') ? !!$('chkBounceDither').checked : (bits === 16));
+    const bounceOpts=isMp3 ? { format: 'mp3', kbps: 320, targetLufs } : { targetLufs, dither };
     const sel=engine.getTrack(engine.selectedTrackId);
-    let jobs=[[null,null,'MASTER_STUDIO_DAW_MIX.wav']];
-    if (scope==='mixbus') jobs=[[null,'MixBus 1','MASTER_STUDIO_DAW_BUS.wav']];
-    if (['Drums Bus','Bass Bus','Vocal Bus','Inst Bus'].includes(scope)) jobs=[[null,scope,'MASTER_STUDIO_DAW_'+scope.replace(/\s+/g,'_')+'.wav']];
-    if (scope==='selected_stem') jobs=sel?[[sel.id,null,'STEM_'+sel.name+'.wav']]:[];
-    if (scope==='all_stems') jobs=engine.tracks.map((t,i)=>[t.id,null,'STEM_'+(i+1)+'_'+t.name+'.wav']);
+    let jobs=[[null,null,`MASTER_STUDIO_DAW_MIX.${ext}`]];
+    if (scope==='mixbus') jobs=[[null,'MixBus 1',`MASTER_STUDIO_DAW_BUS.${ext}`]];
+    if (['Drums Bus','Bass Bus','Vocal Bus','Inst Bus'].includes(scope)) jobs=[[null,scope,`MASTER_STUDIO_DAW_${scope.replace(/\s+/g,'_')}.${ext}`]];
+    if (scope==='selected_stem') jobs=sel?[[sel.id,null,`STEM_${sel.name}.${ext}`]]:[];
+    if (scope==='all_stems') jobs=engine.tracks.map((t,i)=>[t.id,null,`STEM_${i+1}_${t.name}.${ext}`]);
     if (!jobs.length) return QA.showToast('먼저 트랙을 선택해 주세요.');
     const tailFrames=engine.includeBounceTail?engine.bounceTailFrames():0;
     $('btnRunBounce').disabled=true;

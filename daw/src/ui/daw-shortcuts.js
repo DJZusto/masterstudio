@@ -329,6 +329,7 @@
     const modal=document.querySelector('.modal-backdrop.open');
     if (modal && modal.id!=='shortcutsModal') {
       if (e.key==='Escape' && modal.id==='bounceModal') $('btnCloseBounce').click();
+      if (e.key==='Escape' && modal.id==='newSessionModal') $('btnCloseNewSession')?.click();
       return;
     }
     if (e.isComposing || document.activeElement?.isContentEditable) return;
@@ -433,6 +434,8 @@
     $('studioNavPopover')?.classList.remove('open');
     $('studioPrefsPopover')?.classList.remove('open');
     $('masterHandoffPopover')?.classList.remove('open');
+    $('directDownloadPopover')?.classList.remove('open');
+    $('btnDirectDownload')?.setAttribute('aria-expanded', 'false');
     $('trkCtxMenu')?.classList.remove('open');
 
     menu.innerHTML = '';
@@ -582,6 +585,9 @@
     if (!t) {
       return [
         { header: 'MIXCONSOLE' },
+        { label: '새 빈 트랙 추가', onClick: () => $('btnAddEmptyTrack')?.click() },
+        { label: '새 곡 작업 시작 (작업실 비우기)', onClick: () => $('btnNewSession')?.click() },
+        { sep: true },
         { label: '모든 페이더 0.0 dB 리셋', actionId: 'reset_faders', onClick: () => $('btnResetFaders')?.click() },
         { label: '페이더 → 입력 게인 접기', actionId: 'fold_faders', onClick: () => $('btnFoldGain')?.click() },
         { label: '모든 트랙 뮤트 해제', actionId: 'unmute_all', onClick: () => ACTIONS.find((a) => a.id === 'unmute_all').run() },
