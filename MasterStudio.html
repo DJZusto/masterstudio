@@ -28315,6 +28315,54 @@ async function aiFetchDecision(url,body,signal,ms){
   signal.removeEventListener('abort',abort);
  }
 }
+// Share only identical initial requests in this tab. QC always measures afresh.
+const aiPendingDecisions=new Map(),aiPreviewDecisions=new WeakMap();
+function aiDecisionKey(url,body){
+ return JSON.stringify([url,aiTrackId(),S.aiEditRev,T[cur]?.res?.id,body.stage,body.lang,body.prompt,body.metrics]);
+}
+function aiProposalChoices(pr){
+ return JSON.stringify(pr.items.map(x=>[x.key,x.locked,x.checked]));
+}
+async function aiInitialDecision(url,body,signal,ms,preview){
+ const key=aiDecisionKey(url,body),pr=AI04.proposal;
+ const saved=!preview&&pr&&aiPreviewDecisions.get(pr);
+ if(saved){
+  aiPreviewDecisions.delete(pr);
+  if(!signal.aborted&&AI04.state==='proposal'&&saved.key===key&&saved.choices===aiProposalChoices(pr)&&performance.now()-saved.at<30000)
+   return {res:saved.res,data:JSON.parse(saved.json),actionId:saved.actionId};
+ }
+ let job=aiPendingDecisions.get(key);
+ if(!job){
+  const ctl=new AbortController();
+  job={ctl,actionId:body.actionId,readers:0};
+  aiPendingDecisions.set(key,job);
+  job.promise=aiFetchDecision(url,body,ctl.signal,ms).finally(()=>{
+   if(aiPendingDecisions.get(key)===job)aiPendingDecisions.delete(key);
+  });
+ }
+ job.readers++;
+ let released=false;
+ const release=()=>{
+  if(released)return;
+  released=true;
+  job.readers--;
+  // A second preview replaces the first signal within the same event.
+  if(!job.readers)queueMicrotask(()=>{
+   if(!job.readers&&aiPendingDecisions.get(key)===job){
+    aiPendingDecisions.delete(key);job.ctl.abort();
+   }
+  });
+ };
+ signal.addEventListener('abort',release,{once:true});
+ if(signal.aborted)release();
+ try{
+  const {res,data}=await job.promise;
+  if(signal.aborted)throw new DOMException('Cancelled','AbortError');
+  const json=JSON.stringify(data);
+  return {res,data:json?JSON.parse(json):data,actionId:job.actionId,
+   snapshot:preview&&res.ok&&data?.ok&&data.params?{key,res,json,actionId:job.actionId,at:performance.now()}:null};
+ }finally{signal.removeEventListener('abort',release);release()}
+}
 function aiClearSlot(slot,ctl){
  if(AI_CTL.get(slot)===ctl)AI_CTL.delete(slot);
 }
@@ -31808,21 +31856,29 @@ async function aiDirectSmart(raw,opt){
  const snapTrackId=aiTrackId(snapTrack);
  if(!regionIntent19(txt)&&!aiHoldRequest24(txt)&&/(리셋|초기화|원래대로|reset)/i.test(txt)){aiCancelSlot('director');aiCancelSlot('postVerify');aiClearHist(snapTrack);return aiDirect(txt,opt)}
  const snapEditRev=S.aiEditRev||0;
- const dedupeKey=`director:${snapTrackId}:${snapEditRev}:${txt}`;
- if(AI_INFLIGHT.has(dedupeKey))return AI_INFLIGHT.get(dedupeKey);
- const mySeq=++aiDirSeq;
  const {locked,changeText}=ai04ParseLocks(txt);
+ const url=AI_CLOUD_URL();
+ const regional=regionIntent19(txt),cd=aiCooldownRemaining();
+ if(S.audition19)ai04StopAudition(true);
+ const local=regional||aiHoldRequest24(txt)||aiFocusIntent(changeText)||aiExplicitOnly(changeText)||aiSourceRequest(txt).source||(!changeText&&locked.size);
+ let body=null,dedupeKey=null;
+ if(!local&&url&&cd===0){
+  try{
+   body={prompt:txt,stage:'initial',lang:typeof msLang==='function'?msLang():'ko',metrics:aiCollectMetrics(null,locked)};
+   dedupeKey='director:'+aiDecisionKey(url,body);
+  }catch{body=null} // Unavailable measurements must still allow the local path.
+ }
+ if(dedupeKey&&AI_INFLIGHT.has(dedupeKey))return AI_INFLIGHT.get(dedupeKey);
+ const mySeq=++aiDirSeq;
  aiCancelSlot('postVerify');
  S.aiPendingVerify=false;
  // Fully specified values need no network round trip or reinterpretation.
- const regional=regionIntent19(txt);
- if(S.audition19)ai04StopAudition(true);
  if(regional&&regionLabel19(txt)&&!snapTrack?.an?.sections?.length){
   aiCancelSlot('director');
   if(!await regionScan19(snapTrack))return null;
   if(mySeq!==aiDirSeq||snapTrack!==T[cur]||snapEditRev!==(S.aiEditRev||0))return null;
  }
- if(regional||aiHoldRequest24(txt)||aiFocusIntent(changeText)||aiExplicitOnly(changeText)||aiSourceRequest(txt).source||(!changeText&&locked.size)){
+ if(local){
   aiCancelSlot('director');
   const result=aiDirect(txt,opt);
   if(result)aiPushHist(snapTrack,txt);
@@ -31830,17 +31886,14 @@ async function aiDirectSmart(raw,opt){
  }
  const ctl=aiBindSlot('director',new AbortController());
  const isStale=()=>mySeq!==aiDirSeq||ctl.signal.aborted||aiTrackId()!==snapTrackId||(S.aiEditRev||0)!==snapEditRev;
- const actionId=aiNewActionId();
- const url=AI_CLOUD_URL();
  const runP=(async()=>{
   let fellBack=false;
-  const cd=aiCooldownRemaining();
-  if(url&&cd===0){
+  if(body){
    if(!opt.quiet)prog(35,'CLOUD AI가 곡을 분석하고 튜닝 중…');
    setAiReason('CLOUD AI · 곡의 음량·주파수 밸런스를 분석하고 맞춤 파라미터를 계산하는 중…');
    if($('#qmAiLog')&&!$('#pgQuick').hidden){$('#qmAiLog').textContent='CLOUD AI 분석 중…';$('#qmAiLog').hidden=false}
    try{
-    const {res,data}=await aiFetchDecision(url,{prompt:txt,actionId,stage:'initial',lang:typeof msLang==='function'?msLang():'ko',metrics:aiCollectMetrics(null,locked)},ctl.signal,9500);
+    const {res,data,actionId}=await aiInitialDecision(url,{...body,actionId:aiNewActionId()},ctl.signal,9500,false);
     if(res.status===429&&!isStale())await showCloudLimit(res);
     if(isStale())return null;
     if(res.ok){
@@ -31886,9 +31939,9 @@ async function aiDirectSmart(raw,opt){
   return loc;
  })().finally(()=>{
   aiClearSlot('director',ctl);
-  AI_INFLIGHT.delete(dedupeKey);
+  if(dedupeKey&&AI_INFLIGHT.get(dedupeKey)===runP)AI_INFLIGHT.delete(dedupeKey);
  });
- AI_INFLIGHT.set(dedupeKey,runP);
+ if(dedupeKey)AI_INFLIGHT.set(dedupeKey,runP);
  return runP;
 }
 /* AI DIRECTOR 폼 · 원클릭 칩 바인딩 (MS-9000 MINI + PRO 양쪽 동시 지원) */
@@ -32305,6 +32358,7 @@ function ai04AuditionSetSide(which){
  ai04Render();
 }
 function ai04OnInvalidate(reason){
+ if(AI04?.proposal)aiPreviewDecisions.delete(AI04.proposal);
  aiCancelSlot('director_prev');
  if(!AI04)return;
  ai04StopAudition(true);
@@ -32955,7 +33009,7 @@ async function ai04Preview(rawPrompt,view,resolvedChoice){
  AI04.state='analyzing';AI04.conflict=null;AI04.proposal=null;ai04Render();
  let source='local',params=null,summary='',reason='',noop=false;
  const request=aiSourceRequest(txt);
- let items,taste=null;
+ let items,taste=null,decisionSnapshot=null;
  if((special==='sections'||!special&&regionIntent19(txt)&&regionLabel19(txt))&&!snapTrack?.an?.sections?.length){
   if(!await regionScan19(snapTrack))return null;
   if(isStale())return null;
@@ -32973,9 +33027,9 @@ async function ai04Preview(rawPrompt,view,resolvedChoice){
  const url=AI_CLOUD_URL(),cd=aiCooldownRemaining();
  if(changeText&&!aiExplicitOnly(changeText)&&url&&cd===0){
   try{
-   const met=aiCollectMetrics();
-   if(locked.size)met.lockedKeys=[...locked];
-   const {res,data}=await aiFetchDecision(url,{prompt:txt,actionId:aiNewActionId(),stage:'initial',lang:en?'en':'ko',metrics:met},ctl.signal,9000);
+   const met=aiCollectMetrics(null,locked);
+   const {res,data,snapshot}=await aiInitialDecision(url,{prompt:txt,actionId:aiNewActionId(),stage:'initial',lang:en?'en':'ko',metrics:met},ctl.signal,9000,true);
+   decisionSnapshot=snapshot;
    if(res.status===429&&!isStale())await showCloudLimit(res);
    if(isStale())return null;
    if(res.ok){
@@ -33011,6 +33065,10 @@ async function ai04Preview(rawPrompt,view,resolvedChoice){
  }
  const anyChange=items.some(x=>!x.locked);
  AI04.proposal={taste,region:!!diagnostic?.region,trackId:snapTrackId,editRev:snapEditRev,prompt:txt,source,summary,reason,stereoNote:ai04StereoNote(txt,en),noop:noop||!anyChange,items};
+ if(decisionSnapshot&&!AI04.proposal.noop){
+  decisionSnapshot.choices=aiProposalChoices(AI04.proposal);
+  aiPreviewDecisions.set(AI04.proposal,decisionSnapshot);
+ }
  AI04.state=AI04.proposal.noop?'noop':'proposal';
  AI04.abSide='A';
  ai04Render();
