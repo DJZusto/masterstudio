@@ -1122,7 +1122,7 @@ body .side>.pn>.step{flex:0 0 auto}
 .pq-flow li:first-child,.pq-flow li:last-child{font:700 9px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.24em;text-transform:uppercase;padding:5px 12px}
 
 /* 실시간 풀이 */
-.live{padding:12px 12px 12px!important;background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.12))}
+.live{background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.12))}
 .lvh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}.lvh b{font-size:12.5px;color:var(--ink)}.lvh span{font-size:10.5px;color:var(--dim)}
 .live>.lvh b::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#ff3b22;box-shadow:0 0 6px rgba(255,59,34,.8);vertical-align:1px}
 #lvList{list-style:none;margin:0;padding:0;display:grid;gap:7px;max-height:340px;overflow:auto}
@@ -1187,8 +1187,51 @@ body .side>.pn>.step{flex:1 1 auto}
  body section[aria-labelledby=h-rk] .rack>.mod[data-face]::after{font-size:7.5px!important;letter-spacing:.08em!important}
  body section[aria-labelledby=h-rk] .rack .ro{font-size:10.5px}}
 
-/* 오른쪽 결과 리포트는 기둥 높이를 정하지 않는다: 남는 높이만큼만 차지하고 안에서 스크롤 */
-body .mside>.report{contain:size;overflow:auto;min-height:420px}
+/* The wide meter column scrolls as a unit. Smaller layouts follow the page. */
+#pgMaster .shell>.mside{min-width:0;align-self:start}
+@media(min-width:1361px) and (min-height:650px){
+ #pgMaster .shell>.mside{scrollbar-color:#ff864b #2d2d2b!important;scrollbar-gutter:stable}
+}
+#pgMaster .mside>#report{
+ flex:none;align-self:start;width:100%;height:auto;min-height:0;max-height:none;overflow:visible;position:relative;top:auto;
+}
+#pgMaster #report .rpg{display:flex;flex-direction:column;min-width:0}
+#pgMaster #report .rpg>.rpc{
+ flex:none;width:100%;box-sizing:border-box;min-width:0;padding:10px;margin:0;word-break:normal;overflow-wrap:anywhere;
+}
+/* Before analysis the live guide stays first. Completed masters lead with the A/B results. */
+#pgMaster #report:has(#qScore:not([hidden])) .rp1{order:-1}
+#pgMaster #report .rp2{order:2}
+#pgMaster #report .rp3{order:3}
+#pgMaster #report .qscore{padding:12px;margin:0;gap:12px}
+#pgMaster #report .qsh{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center}
+#pgMaster #qsRing{width:48px;height:48px}
+#pgMaster #report .qsmeta{min-width:0}
+#pgMaster #report .qsmeta b{font-size:13px;letter-spacing:-.025em;line-height:1.4;display:flex;align-items:baseline;gap:4px 7px;flex-wrap:wrap}
+#pgMaster #qsGrade{margin:0;white-space:normal;display:inline-block}
+#pgMaster #qsDelta{display:block;margin-top:4px;font-size:11.5px;line-height:1.45;color:#dbdbd5;text-wrap:pretty}
+#pgMaster #qsBars{width:100%;gap:6px;grid-template-columns:minmax(0,1fr)}
+#pgMaster #qsBars>div{grid-template-columns:minmax(0,1.9fr) minmax(24px,1fr) max-content;font-size:11.5px;align-items:center;gap:8px;line-height:1.3}
+#pgMaster #qsBars>div>span{white-space:normal;color:#f2f1ec}
+#pgMaster #qsBars b{min-width:4.5ch;text-align:right;white-space:nowrap}
+#pgMaster #report table.cmp{width:100%;table-layout:fixed;margin:10px 0 0;font-variant-numeric:tabular-nums}
+#pgMaster #report .cmp :is(td,th){padding:7px 4px;font-size:12px;line-height:1.3;white-space:normal;overflow:visible;overflow-wrap:normal;word-break:normal}
+#pgMaster #report .cmp :is(td,th):not(:first-child){width:24%;text-align:right;padding-inline:1px 4px;overflow-wrap:anywhere}
+#pgMaster #report :is(.qsh,#qsBars>div,.cmp){color:#f0efec}
+#pgMaster #report .cmp thead th{color:#eee;background:#10110f}
+#pgMaster #report .cmp thead th:last-child{color:#ff915c}
+#pgMaster #report :is(#lvList,#chg,#chgList,.terms,#plat,#limDiag,#specHealth){max-height:none;overflow:visible;height:auto}
+#pgMaster #chgList li{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+#pgMaster #chgList li>span{font-weight:700;font-size:12px;color:#eee}
+#pgMaster #report :is(.lvh,.plh,.ldh2,.shh){display:flex;flex-wrap:wrap;gap:5px 8px}
+#pgMaster #report .ldfix{height:auto;white-space:normal;max-width:100%}
+#pgMaster #report :is(.spechealth,.chg,.limdiag,.plat){margin:10px 0 0}
+#pgMaster #report .terms dd{line-height:1.55;margin-bottom:5px}
+@media(max-width:800px){
+ #pgMaster #report .rpg>.rpc{padding:12px}
+ #pgMaster #qsBars>div{font-size:12px;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) max-content}
+ #pgMaster #report .cmp :is(td,th){padding:8px 6px;font-size:13px}
+}
 /* 체인 랙이 늘어나도 모듈 줄은 위로 붙인다 */
 body .rackzone section[aria-labelledby=h-rk]>.rack{align-content:start}
 /* 좁은 모듈의 노브 이름은 두 줄까지 */
@@ -4628,7 +4671,6 @@ body[data-theme=studio] #m8 .cmp-vu::after{
   content:"";position:absolute;inset:4px;border-radius:3px;pointer-events:none;
   background:var(--glass-glare);
 }
-body[data-theme=studio] .mside>.report .cmp th{color:#d8b8ba!important}
 body[data-theme=studio] .mside>.report .cmp td:first-child{color:#ebd8da!important}
 body[data-theme=studio] .mside>.report .chg{
   background:linear-gradient(180deg,#140a0c,#0b0506)!important;
@@ -6089,11 +6131,20 @@ body[data-pg=quick]{
 .qm-pwr-banner{display:none;align-items:center;justify-content:center;gap:9px;padding:9px 18px;background:linear-gradient(180deg,#1c1812,#12100c);border-bottom:1px solid #000;color:#e8dcc6;font-size:12px;font-weight:600;letter-spacing:.01em;cursor:pointer;transition:background .15s}
 .qm-pwr-banner:hover,.qm-pwr-banner:focus-visible{background:linear-gradient(180deg,#2a2216,#1b160f);outline:none}
 .pwmsg{cursor:pointer}
-#report>.ph{flex-wrap:nowrap;gap:8px;overflow:hidden}
-#report>.ph h2{white-space:nowrap;flex:none}
-#report>.ph .hint{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#report>.ph .qccopy{margin-left:auto;min-height:24px;height:24px;padding:0 9px;font-size:11px;white-space:nowrap;flex:none;order:10}
-#report>.ph .mk{margin-left:6px!important;flex:none;order:20}
+#pgMaster #report>.ph{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;flex:none;
+ height:auto;min-height:0;padding-inline:19px;gap:6px 4px;border-radius:3px 3px 0 0;white-space:normal;overflow:visible;
+}
+#pgMaster #report>.ph #h-rp{margin:0;min-width:0;white-space:normal;word-break:keep-all}
+#pgMaster #report>.ph #rpHint{display:none}
+#pgMaster #report>.ph #qcCopy:not([hidden]){grid-area:1/2;min-height:32px;justify-content:center;line-height:1.1;padding-inline:8px;margin:0;white-space:nowrap}
+#pgMaster #report>.ph .mk{
+ display:flex;flex-flow:row wrap;grid-area:2/1/3/3;align-items:center;justify-content:space-between;position:static;
+ width:100%;min-width:0;gap:2px 4px;border-top:1px solid #2223;padding:6px 0 0;margin:0;text-align:left;
+}
+@media(max-width:800px){
+ #pgMaster #report>.ph #qcCopy:not([hidden]){min-height:36px;padding-inline:13px}
+}
 .qm-pwr-banner i{width:8px;height:8px;border-radius:50%;background:#f5a623;box-shadow:0 0 9px rgba(245,166,35,.85);flex:none;animation:qmpwrp 1.6s ease-in-out infinite}
 .qm-pwr-banner b{color:#f5c563;font-family:"Barlow Semi Condensed",sans-serif;letter-spacing:.12em}
 .qm-chassis.qmoff .qm-pwr-banner{display:flex}
@@ -7424,8 +7475,6 @@ html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>#m8 .kd s
 html body[data-theme=studio] #appView #pgMaster .shell .rackzone #m8 .cmp-vu{height:98px!important;max-height:98px!important}
 html body[data-theme=studio] #appView #pgMaster .shell .rackzone #m7 .gfad{box-shadow:none!important}
 html body[data-theme=studio] #appView #pgMaster .shell .rackzone :is(#m3,#m4,#m5) .body>.kn select{min-width:0;width:100%}
-html body[data-theme=studio] #appView #pgMaster .shell .mside #report .ph{flex-wrap:wrap;gap:6px}
-html body[data-theme=studio] #appView #pgMaster .shell .mside #report .ph .mk{max-width:100%;margin-right:4px}
 @container(min-width:600px){
  html body[data-theme=studio] #appView #pgMaster .shell .rackzone section[aria-labelledby=h-rk]>.rack{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  html body[data-theme=studio] #appView #pgMaster .shell .rackzone .rack>:is(#m3,#m5).mod .body{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
@@ -7965,7 +8014,7 @@ html body[data-theme=studio] #appView #pgMaster .shell .mside>.meters .mc>span,h
 html body[data-theme=studio] #appView #pgMaster .shell .mside>.meters .phm{background:var(--cast),linear-gradient(124deg,#232c2b,#131918);border:1px solid #080807;box-shadow:var(--lip6);padding:8px;border-radius:3px}
 html body[data-theme=studio] #appView #pgMaster .shell .mside>.meters .phw{margin:5px auto!important;width:min(100%,145px)!important;max-height:none!important;border-radius:10px!important}
 html body[data-theme=studio] #appView #pgMaster .shell .mside>#report>.ph{background:var(--metal)!important}
-html body[data-theme=studio] #appView #pgMaster .shell .mside>#report #live{background:linear-gradient(112deg,#171b1b,#0a1012);box-shadow:var(--socket);padding:10px;border-radius:4px}
+html body[data-theme=studio] #appView #pgMaster .shell .mside>#report #live{background:linear-gradient(112deg,#171b1b,#0a1012);box-shadow:var(--socket);border-radius:4px}
 @media(max-width:700px){
  html body[data-theme=studio] #appView #pgMaster .shell .center .trans{padding:12px!important;gap:10px 6px!important}
  html body[data-theme=studio] #appView #pgMaster .shell .center .trans :is(.aab,.tog){margin-left:0!important;justify-content:flex-start;flex-wrap:wrap!important}
@@ -16719,7 +16768,7 @@ html:root body[data-pg=master] #appView #pgMaster .shell>.side {
  .side #s5 .seg label span,.side #s2 .seg label span{line-height:1.15!important;white-space:normal!important}
  .side #s2b .fx>span:before{box-shadow:none!important}
  .side #s2b .fx>span{font-size:12px!important;line-height:1.25!important}
- .mside #report>.ph .mk *{color:#545550!important;font:700 10px/1.3 var(--digits)!important;letter-spacing:.065em!important;text-shadow:none!important}
+ .mside #report>.ph .mk *{color:#545550!important;font:700 10px/1.3 var(--digits)!important;letter-spacing:.065em!important;white-space:nowrap;text-shadow:none!important}
  .mside .meters .rd>div b{margin-top:4px!important}
  .mside .meters .rd>div{padding-inline:3px!important}
  .mside .meters #aux09[aria-expanded=true]{color:#ff9c63!important}

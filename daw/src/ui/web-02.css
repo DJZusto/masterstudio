@@ -157,3 +157,55 @@ html.daw-web body #dawRoot{
  html.daw-web #dawRoot .empty-drop-actions{gap:3px}
  html.daw-web #dawRoot #emptyDropOverlay{padding-inline:2px}
 }
+
+/* Compact studio menu and native drawer navigation. */
+html.daw-web #paneBottom .drawer-nav{display:contents}
+html.daw-web #paneBottom .drawer-nav>:is(button,.drawer-rail){display:none}
+@media(max-width:800px){
+ html.daw-web #dawRoot .ms-topbar{
+  .tb-grp:first-child{width:100%;gap:4px;align-items:center}
+  #btnStudioNav{flex:none;padding-inline:4px;gap:4px;min-width:0}
+  .studio-wordmark{width:min-content;white-space:normal;font-size:10px;letter-spacing:-.45px;line-height:.97;font-weight:950;text-align:left}
+  #btnStudioNav em{font-size:16px;letter-spacing:-.3px}
+  .short-brand .studio-wordmark{display:none}
+  .mode-seg{flex:1 0 auto;max-width:210px}
+  .mode-seg button{flex:1 0 auto}
+  :is(#btnNewSession,#btnLoadAudio){flex:none;white-space:nowrap;min-height:34px;padding-inline:6px;font-size:11px}
+  #btnLoadAudio{margin-left:auto}
+ }
+ html.daw-web #dawRoot #paneBottom{
+  >.tab-bar{padding:0 4px;gap:5px;height:40px;flex:0 0 40px}
+  .drawer-nav{min-width:0;flex:1 1 0;display:grid;position:relative;align-items:center;grid-template-columns:minmax(0,1fr);height:100%}
+  .drawer-nav.paged{grid-template-columns:32px minmax(0,1fr) 32px;column-gap:3px}
+  .drawer-nav .tab-list{width:100%;gap:0;overscroll-behavior-inline:contain}
+  .drawer-nav .tab-btn{flex:0 0 var(--tab-width,max-content);min-width:0;box-sizing:border-box;padding-inline:6px;letter-spacing:-.1px;line-height:1.1;white-space:nowrap}
+  .paged .tab-list{height:calc(100% - 6px);align-self:start;scroll-snap-type:x mandatory}
+  .paged .tab-btn.active{box-shadow:inset 0 2px var(--web-amber);border-bottom-color:transparent;color:#ff9256}
+  .page-start{scroll-snap-align:start;scroll-snap-stop:always}
+  .paged>button{height:33px;display:grid;place-items:center;padding:0;cursor:pointer;color:var(--accent-hi);background:var(--web-key);border:1px solid var(--seam);border-radius:3px;box-shadow:var(--web-up)}
+  .paged>button:disabled{color:#898b88;background:#232424;box-shadow:inset 0 2px 3px #0005;cursor:default}
+  .paged>button:not(:disabled):active{box-shadow:inset 0 2px 6px black}
+  .paged>button::before{content:'';width:7px;height:7px;border-top:2px solid;border-right:2px solid;transform:rotate(45deg);margin-right:3px}
+  .paged .drawer-prev::before{transform:rotate(-135deg);margin:0 0 0 3px}
+  .paged .drawer-rail{display:block;position:absolute;height:3px;left:35px;right:35px;bottom:2px;overflow:hidden;background:#61625f;border-radius:1px}
+  .drawer-rail i{display:block;height:100%;background:var(--web-amber)}
+ }
+}
+@media(max-width:520px){
+ html.daw-web #dawRoot #paneBottom{
+  .tab-bar>div:last-child{gap:4px!important}
+  :is(#mixFollow,#mixOutput){min-width:32px;width:32px;min-height:28px}
+  .drawer-nav .tab-btn{padding-inline:5px}
+ }
+}
+@media(max-width:388px){
+ html.daw-web #btnStudioNav .studio-wordmark{display:none}
+}
+@media(max-width:355px){
+ html.daw-web #dawRoot .ms-topbar{
+  .tb-grp:first-child,.tb-grp.right{gap:3px;max-width:100%}
+  #btnStudioNav{padding-inline:2px;gap:2px}
+  .mode-seg button,.tb-grp.right .btn{padding-inline:4px}
+  :is(#btnNewSession,#btnLoadAudio){padding-inline:4px;font-size:10.5px}
+ }
+}

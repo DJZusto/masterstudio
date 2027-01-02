@@ -2925,6 +2925,7 @@
       const k = el.dataset.i18n;
       if (dict[k]) el.textContent = dict[k];
     });
+    drawerNav?.measure();
     $('btnLang').textContent = ui.lang === 'ko' ? 'EN' : 'KO';
     renderQuickActions();
     renderMasterProfiles();
@@ -3099,6 +3100,109 @@
       return true;
     } catch (err) { showToast('출력하지 못했어요. '+err.message);return false; }
     finally { bouncing=false; }
+  }
+
+  // Keep the real drawer buttons in one native scroll strip. Only complete
+  // groups snap to the frame, even after a language or viewport change.
+  function bindWebDrawer() {
+    const strip = document.querySelector('#paneBottom .tab-list');
+    const tabs = Array.from(strip.querySelectorAll('[data-btab]'));
+    const header = $('btnStudioNav').parentElement;
+    const frame = document.createElement('div');
+    frame.className = 'drawer-nav';
+    const previous = document.createElement('button');
+    const next = document.createElement('button');
+    previous.type = next.type = 'button';
+    previous.className = 'drawer-prev';
+    next.className = 'drawer-next';
+    const rail = document.createElement('span');
+    rail.className = 'drawer-rail';
+    rail.setAttribute('aria-hidden', 'true');
+    const thumb = rail.appendChild(document.createElement('i'));
+    strip.before(frame);
+    frame.append(previous, strip, next, rail);
+    let stops = [];
+
+    function position() {
+      const w = strip.clientWidth;
+      if (!stops.length || !w) return;
+      const left = Math.max(0, Math.min(strip.scrollLeft, strip.scrollWidth - w));
+      previous.disabled = left < 1;
+      next.disabled = left + w >= strip.scrollWidth - 1;
+      thumb.style.transform = 'translateX(' + (100 * left / w) + '%)';
+    }
+
+    function measure() {
+      const en = ui.lang === 'en';
+      previous.setAttribute('aria-label', en ? 'Previous tools' : '이전 도구 탭');
+      next.setAttribute('aria-label', en ? 'Next tools' : '다음 도구 탭');
+      header.classList.remove('short-brand');
+      if (header.clientWidth && header.scrollWidth > header.clientWidth) header.classList.add('short-brand');
+      const anchor = strip.querySelector('.active');
+      frame.classList.remove('paged');
+      stops = [];
+      for (const t of tabs) {
+        t.style.removeProperty('--tab-width');
+        t.classList.remove('page-start');
+      }
+      if (!frame.clientWidth || strip.scrollWidth <= strip.clientWidth) return;
+      const widths = tabs.map(t => Math.ceil(parseFloat(getComputedStyle(t).width)) + 1);
+      frame.classList.add('paged');
+      const w = strip.clientWidth;
+      if (!w) return;
+
+      // Minimize unused space per group so the last page isn't just one short label.
+      const costs = [0], start = [];
+      for (let end = 1; end <= tabs.length; end++) {
+        let used = 0;
+        costs[end] = Infinity;
+        for (let j = end - 1; j >= 0; j--) {
+          used += widths[j];
+          if (used > w && j < end - 1) break;
+          const cost = costs[j] + w*w + (w-used)**2;
+          if (cost < costs[end]) {
+            costs[end] = cost;
+            start[end] = j;
+          }
+        }
+      }
+      for (let end = tabs.length; end > 0; end = start[end]) {
+        const first = start[end];
+        stops.unshift(first);
+        tabs[first].classList.add('page-start');
+        let free = w - widths.slice(first, end).reduce((a,b) => a+b, 0);
+        for (let j = first; j < end; j++) {
+          const extra = Math.floor(free / (end-j));
+          tabs[j].style.setProperty('--tab-width', (widths[j]+extra)+'px');
+          free -= extra;
+        }
+      }
+      thumb.style.width = 100 / stops.length + '%';
+      reveal(anchor);
+      position();
+    }
+
+    function reveal(tab) {
+      const index = tabs.indexOf(tab);
+      if (index < 0 || !stops.length) return false;
+      strip.scrollLeft = (stops.filter(first => first <= index).length - 1) * strip.clientWidth;
+      return true;
+    }
+    function move(delta) {
+      const w = strip.clientWidth;
+      if (!w) return;
+      const page = Math.round(strip.scrollLeft / w) + delta;
+      strip.scrollTo({left: page * w, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+    }
+    previous.onclick = () => move(-1);
+    next.onclick = () => move(1);
+    strip.addEventListener('scroll', position, {passive:true});
+    strip.addEventListener('focusin', e => reveal(e.target));
+    const resize = new ResizeObserver(measure);
+    resize.observe(frame);
+    resize.observe(header);
+    document.fonts.ready.then(measure);
+    return {measure, reveal};
   }
 
   function bindControls() {
@@ -3574,7 +3678,7 @@
         document.querySelectorAll('.drawer-panel').forEach((p) => p.classList.toggle('active', p.id === 'btab-' + ui.activeBTab));
         if (web) {
           const strip=b.closest('.tab-list');
-          if (strip && strip.scrollWidth>strip.clientWidth) {
+          if (!drawerNav.reveal(b) && strip && strip.scrollWidth>strip.clientWidth) {
             const r=b.getBoundingClientRect(), outer=strip.getBoundingClientRect();
             strip.scrollLeft+=(r.left+r.right-outer.left-outer.right)*.5*strip.clientWidth/outer.width;
           }
@@ -4303,6 +4407,7 @@
   bindSplitters();
   bindTimelineInteractions();
   bindStageDrag();
+  const drawerNav = web ? bindWebDrawer() : null;
   bindControls();
   if (web) setMode('guide');
   refreshAllDiagnostics();
