@@ -26068,7 +26068,16 @@ async function aacMp4(chs,sr,kind='m4a',brOv,probe=false,options={}){
  if(typeof AudioEncoder==='undefined'||typeof AudioData==='undefined')throw new Error('이 브라우저는 M4A/MP4(AAC) 인코딩을 지원하지 않아요. Chrome·Safari·Edge를 쓰거나 WAV·MP3로 저장해 주세요.');
  let o=chs,r=sr;if(![44100,48000].includes(sr)){o=await toSR(chs,sr,48000);r=48000}
  const c=Math.min(2,o.length),want=brOv||+(($('#mbr')||{}).value)||256;
- let cfg=null;for(const kb of [want,256,192,128]){const cand={codec:'mp4a.40.2',sampleRate:r,numberOfChannels:c,bitrate:kb*1000};const sup=await AudioEncoder.isConfigSupported(cand);if(sup&&sup.supported){cfg=cand;break}}
+ // Probe the actual track. A rate limit is not a reason to switch a video to live capture.
+ const rates=options.packets?[want,192,160,128,96]:[want,256,192,128];
+ let cfg=null;
+ for(const kb of new Set(rates)){
+  options.check?.();
+  const cand={codec:'mp4a.40.2',sampleRate:r,numberOfChannels:c,bitrate:kb*1000};
+  try{if((await AudioEncoder.isConfigSupported(cand)).supported){cfg=cand;break}}
+  catch(e){if(!options.packets)throw e}
+ }
+ if(!cfg&&options.packets&&!probe)return null;
  if(!cfg)throw new Error('이 브라우저에서 AAC 인코딩 설정을 지원하지 않아요. WAV나 MP3로 저장해 주세요.');
  const key=[r,c,cfg.bitrate].join('/');
  if(!probe&&!aacDelays.has(key)){
@@ -26083,17 +26092,23 @@ async function aacMp4(chs,sr,kind='m4a',brOv,probe=false,options={}){
  }
  const frames=[];let asc=null,err=null;
  const enc=new AudioEncoder({output:(ch,meta)=>{const b=new Uint8Array(ch.byteLength);ch.copyTo(b);frames.push(b);if(!asc&&meta&&meta.decoderConfig&&meta.decoderConfig.description){const d=meta.decoderConfig.description;asc=d instanceof Uint8Array?d.slice():new Uint8Array(d.buffer?d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength):d)}},error:e=>{err=e}});
- // Move only the codec's padding before the first sample, then skip it with the edit list.
+ // Keep the source end on a packet boundary. Some system encoders report no
+ // delay but silence the start of the first block. Prime those with two empty
+ // blocks and skip them, along with any alignment padding, in the edit list.
  const N=o[0].length,STEP=1024,priming=probe?0:aacDelays.get(key);
- const lead=probe?0:(STEP-(N+priming)%STEP)%STEP,total=N+lead;
+ const warmup=options.packets&&priming<STEP?2*STEP:0;
+ const lead=probe?0:warmup+(STEP-(N+priming)%STEP)%STEP;
+ // Some encoders don't drain the delayed tail on flush. Feed through the final
+ // packet boundary, then retain exactly (source + leading edit) / STEP packets.
+ const total=N+lead+(options.packets?priming:0);
  try{
   enc.configure(cfg);
   for(let i=0;i<total;i+=STEP){
    if(err)throw err;
    options.check?.();
    const len=Math.min(STEP,total-i),buf=new Float32Array(len*c);
-   const start=Math.max(0,i-lead),end=i+len-lead;
-   for(let ch=0;ch<c;ch++)buf.set(o[ch].subarray(start,end),ch*len+Math.max(0,lead-i));
+   const start=Math.max(0,i-lead),end=Math.min(N,i+len-lead);
+   if(end>start)for(let ch=0;ch<c;ch++)buf.set(o[ch].subarray(start,end),ch*len+Math.max(0,lead-i));
    const ad=new AudioData({format:'f32-planar',sampleRate:r,numberOfFrames:len,numberOfChannels:c,timestamp:Math.round(i*1e6/r),data:buf});
    try{enc.encode(ad)}finally{ad.close()}
    if(!probe&&i%(STEP*250)===0){
@@ -26116,7 +26131,7 @@ async function aacMp4(chs,sr,kind='m4a',brOv,probe=false,options={}){
  if(probe)return mp4Mux(frames,r,c,cfg.bitrate,asc,kind,frames.length*STEP,0);
  // The source ends on a packet boundary, even for decoders that ignore the end edit.
  const delay=priming+lead,required=(N+delay)/STEP;
- if(required>frames.length)throw Error('AAC duration');
+ if(!Number.isInteger(required)||required>frames.length||!required)throw Error('AAC duration');
  frames.length=required;
  if(options.packets)return {frames,sr:r,c,br:cfg.bitrate,asc,dur:N,delay};
  return mp4Mux(frames,r,c,cfg.bitrate,asc,kind,N,delay)}
@@ -47067,8 +47082,6 @@ addEventListener('resize',mxFit);mxFit();
  async function videoConfig(width,height){
   if(typeof VideoEncoder==='undefined'||typeof VideoFrame==='undefined'||typeof AudioEncoder==='undefined'||typeof AudioData==='undefined')return null;
   try{
-   const ac=await AudioEncoder.isConfigSupported({codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:256000});
-   if(!ac.supported)return null;
    // Baseline AVC has no B-frames. Decode and presentation order must match.
    const config={codec:'avc1.42002a',width,height,framerate:60,bitrate:8000000,latencyMode:'quality',avc:{format:'avc'}};
    if((await VideoEncoder.isConfigSupported(config)).supported)return config;
@@ -47091,6 +47104,10 @@ addEventListener('resize',mxFit);mxFit();
   const buf=LV.buf,channels=Array.from({length:Math.min(2,buf.numberOfChannels)},(_,i)=>buf.getChannelData(i));
   const audio=await aacMp4(channels,buf.sampleRate,'mp4',256,false,{packets:true,check,progress:p=>progress(p*.05)});
   check();
+  // Only an unsupported codec may select the recorder. Never retry a cancelled
+  // job, a changed input, or a failed timing check with a different clock.
+  if(!audio)return recordTimeline(canvas,check,progress);
+  if(audio.frames.length*1024-audio.delay!==audio.dur||audio.frames.some(x=>!x.length))throw lvTimingError();
   const {sr,dur}=audio,fps=config.framerate,step=sr/fps,count=Math.ceil(dur/step);
   const video={width:canvas.width,height:canvas.height,config:null,sizes:[],keys:[],parts:[],fps};
   const background=['free','noir','karaoke'].includes(LV.tpl)?LV.bgVid:null;
