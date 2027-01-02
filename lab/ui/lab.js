@@ -78,11 +78,18 @@ function fmtTime(sec) {
 
 function setStatus(text, pct = null) {
   $('#labStatusTxt').textContent = text;
+  // Condense a successful final check only. Never hide progress or warnings.
+  const detail = $('#rlDetail');
+  detail.hidden = !(text.includes('Quality Gate: PASS') && state.restoreResult?.modified && !state.isPreviewOnly);
+  detail.setAttribute('aria-expanded','false');
+  $('#labStatusTxt').hidden = !detail.hidden;
+  updateDetail();
   if (pct !== null) $('#labProgBar').style.width = `${clamp(pct, 0, 100)}%`;
 }
 
 function setBusy(on) {
   state.busy = on;
+  syncMonitor();
   $('#btnCancel').hidden = !on;
   $('#btnAnalyze').disabled = on || !state.origChannels;
   $('#btnRestore').disabled = on || !state.origChannels;
@@ -196,6 +203,7 @@ function stopAudio(resetPos = false) {
     state.nodes = null;
   }
   state.playing = false;
+  syncMonitor();
   if (resetPos) state.offsetSec = state.loop ? state.loop.a : 0;
   cancelAnimationFrame(state.rafId);
   $('#btnPlay').textContent = '▶ 재생';
@@ -340,6 +348,7 @@ function startAudio() {
   state.offsetSec = pos;
   state.startTime = tStart;
   state.playing = true;
+  syncMonitor();
   updatePlayerGains();
   $('#btnPlay').textContent = 'Ⅱ 일시정지';
 
@@ -368,6 +377,56 @@ function updateWorkflowSteps() {
   s2.className = 'rl-step ' + (hasB ? 'is-done' : hasA ? 'is-active' : '');
   s3.className = 'rl-step ' + (hasB ? 'is-active' : '');
 }
+
+// Keep preview-only and blind states on the same transport as the waveform.
+function monitorText(ko,en){return document.documentElement.lang==='en'?en:ko}
+function updateDetail(){
+  const button=$('#rlDetail');
+  if(!button.hidden)button.textContent=button.getAttribute('aria-expanded')==='true'?
+    monitorText('상세 수치 접기 −','Hide details −'):
+    monitorText('자동 점검 통과 · 원본과 비교해 보세요.   상세 수치 +','Auto-check passed. Compare with the original.   Details +');
+}
+function syncMonitor(){
+  const monitor=$('#rlMonitor'), text=monitorText;
+  monitor.hidden=!state.restChannels || state.isPreviewOnly;
+  if(monitor.hidden)return;
+  const changed=state.restoreResult?.modified;
+  $('#rlState').textContent=state.busy?text('처리 중','PROCESSING'):state.blind?text('블라인드 비교','BLIND TEST'):
+    changed===false?text('원본 유지','ORIGINAL KEPT'):text('복원 완료','RESTORED');
+  $('#rlName').textContent=$('#loadedName').textContent||state.label||'';
+  const names=state.blind?{A:'X',B:'Y'}:{A:text('A 원본','A Original'),B:text('B 복원본','B Restored')};
+  names.DIFF=text('Δ 차이','Δ Diff');
+  for(const key of monitor.querySelectorAll('button')){
+    const input=monitorTarget(key);
+    key.disabled=input.disabled||state.busy;
+    if(key.dataset.ab){
+      key.textContent=names[key.dataset.ab];
+      key.setAttribute('aria-pressed',input.getAttribute('aria-pressed'));
+    }
+  }
+  $('#rlPlay').setAttribute('aria-label',state.playing?text('일시정지','Pause'):text('재생','Play'));
+  $('#rlPlay').setAttribute('aria-pressed',String(state.playing));
+  $('#rlMatch').textContent=text('음량 맞춤','Level match');
+  $('#rlMatch').setAttribute('aria-pressed',String($('#chkMatch').checked));
+  $('#rlExport').textContent=text('복원 저장','Save audio');
+  $('#rlExport').title=$('#wavFmt').selectedOptions[0].textContent;
+}
+function monitorTarget(key){
+  return key.dataset.ab?$('#abGroup [data-src="'+key.dataset.ab+'"]'):document.getElementById(key.dataset.key);
+}
+$('#rlMonitor').addEventListener('click',e=>{
+  const key=e.target.closest('button');
+  if(key&&!key.disabled)monitorTarget(key).click();
+});
+$('#rlDetail').addEventListener('click',e=>{
+  const status=$('#labStatusTxt');
+  status.hidden=!status.hidden;
+  e.currentTarget.setAttribute('aria-expanded',String(!status.hidden));
+  updateDetail();
+});
+$('#chkMatch').addEventListener('change',syncMonitor);
+$('#wavFmt').addEventListener('change',syncMonitor);
+new MutationObserver(()=>{syncMonitor();updateDetail()}).observe(document.documentElement,{attributeFilter:['lang']});
 
 function syncAbButtons() {
   const hasA = Boolean(state.origChannels);
@@ -406,6 +465,7 @@ function syncAbButtons() {
   $('#btnExportJson').disabled = !state.initialAnalysis;
   $('#btnExportMd').disabled = !state.initialAnalysis;
   updateWorkflowSteps();
+  syncMonitor();
 }
 
 function renderAutoRecommendation() {
@@ -1678,7 +1738,7 @@ document.addEventListener('keydown', e => {
   const el = e.target;
   const tag = el?.tagName;
   if (tag === 'TEXTAREA' || tag === 'SELECT' || el?.isContentEditable) return;
-  if (tag === 'INPUT' || tag === 'SUMMARY' || el.closest('dialog') || el.matches('.rl-step,#labLang')) return;
+  if (tag === 'INPUT' || tag === 'SUMMARY' || el.closest('dialog') || el.matches('.rl-step,#labLang,#rlDetail') || el.closest('#rlMonitor')) return;
   if (!state.origChannels) return;
   e.preventDefault();
   if (state.playing) stopAudio(false);

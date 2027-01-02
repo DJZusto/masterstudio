@@ -94,3 +94,35 @@ html:root{
  .rl-steps .class-links button{flex:1 1 0;min-width:0;white-space:normal}
  .rl-steps #btnClass10{margin:4px 0 4px 5px}
 }
+
+/* A second access point to the existing monitor, beside the processing status. */
+#rlDetail[hidden],#rlMonitor[hidden],#labStatusTxt[hidden]{display:none}
+#rlDetail{background:none;border:0;padding:5px 0;font:650 13px/1.5 var(--ms-font);color:#d8eee5;cursor:pointer;text-align:left}
+.lab-status-bar:has(#rlDetail[aria-expanded=true]){flex-wrap:wrap}
+#rlMonitor{display:flex;gap:14px;align-items:center;background:linear-gradient(145deg,#333430,#181917);box-shadow:inset 0 1px #ffffff34,0 1px #fff2;border:1px solid #090908;border-top:2px solid #a7a697;padding:14px;margin:9px 12px 12px;border-radius:4px}
+#rlMonitor .rl-track{min-width:0;flex:1}
+#rlMonitor small{font:700 11px monospace;color:#88e3d0}
+#rlMonitor small:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#77ebd2;box-shadow:0 0 9px #77ebd2;margin:0 6px 1px 0}
+#rlMonitor strong{display:block;color:#fff9ed;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+#rlMonitor .rl-switches{display:flex;flex:3;min-width:0;gap:5px;padding:5px;background:#0d0e0f;box-shadow:inset 0 2px 5px #000,0 1px #fff4;border-radius:5px}
+#rlMonitor button{min-height:44px;min-width:44px;padding:0 14px;border-radius:3px;cursor:pointer;white-space:nowrap;font:750 14px var(--ms-font);letter-spacing:-.02em;color:#f5f4ef;background:linear-gradient(#444443,#222);border:1px solid #090a0a;box-shadow:inset 0 1px #fff4,0 2px 2px #050505cb}
+#rlMonitor .rl-switches button{flex:1;padding:0 5px}
+#rlMonitor #rlPlay{flex:0 0 44px}
+#rlPlay:before{content:"";display:block;background:currentColor;width:14px;height:16px;margin:auto;clip-path:polygon(0 0,100% 50%,0 100%)}
+#rlPlay[aria-pressed=true]:before{clip-path:inset(0);background:linear-gradient(to right,currentColor 33%,transparent 33%,transparent 67%,currentColor 67%)}
+#rlMonitor [data-ab][aria-pressed=true]{color:#111;background:linear-gradient(#9ffce8,#62d6bd);box-shadow:inset 0 1px #dcfff5,0 0 12px #60ecc21c}
+#rlMonitor #rlMatch[aria-pressed=true]{background:linear-gradient(#fffef5,#d6d2c5);color:#151514}
+#rlMonitor #rlExport{background:linear-gradient(#ff914d,#ff661d);color:#201307}
+#rlMonitor button:active:enabled{transform:translateY(1px)}
+#rlMonitor button:focus-visible,#rlDetail:focus-visible{outline:2px solid #ff995a;outline-offset:2px}
+#rlMonitor button:disabled{opacity:.55;cursor:default}
+@media(max-width:850px){
+ #rlMonitor{margin:8px 6px;gap:8px;flex-wrap:wrap;padding:10px}
+ #rlMonitor .rl-track{flex:1 0 100%}
+ #rlMonitor .rl-switches{flex:1 0 100%;padding:4px;gap:3px}
+ #rlMonitor button{flex:1;font-size:13px}
+}
+@media(max-width:370px){
+ #rlMonitor{padding:7px}
+ #rlMonitor .rl-switches button{font-size:11px;padding:0 2px}
+}
