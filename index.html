@@ -18781,20 +18781,21 @@ footer{padding:var(--in);gap:32px}
 window.msFolio=(()=>{
  const key='ms-portraits-03'
  const coverBase='./intro/studio/covers/07/'
+ const homeBase=id=>[3,4,7,8,11,14,15,18,20,24].includes(Number(id))?'./intro/studio/covers/08/':coverBase
  const y=[0,20,19,9,25,36,0,21,24,16,5,10,35,17,7,17,25,4,21,15,11,20,31,12]
  const subjects=[
   ['붉은 무대 위의 보컬','Vocalist on a red stage'],['주황색 이어폰을 낀 인물','Listener with orange earbuds'],
-  ['파란 배경 앞에서 웃는 인물','Laughter against a blue backdrop'],['바람에 머리카락이 흩날리는 인물','Windswept portrait'],
+  ['푸른 조명의 무대', 'Stage in blue light'],['녹음실에서 노래하는 보컬', 'Singer in a recording studio'],
   ['빛이 드는 방의 피아니스트','Pianist in a sunlit room'],['실버 헤드폰을 쓴 뮤지션','Musician in silver headphones'],
-  ['해변에서 뛰어오르는 무용수','Dancer leaping on the beach'],['창가에 앉은 인물','Portrait by a window'],
+  ['해변의 기타리스트', 'Guitarist by the sea'],['홈 스튜디오의 뮤지션', 'Musician in a home studio'],
   ['주황색 헤드폰을 쓴 인물','Listener in orange headphones'],['햇살 속에서 음악을 듣는 인물','Listening in the sun'],
-  ['붉은 재킷을 입고 춤추는 인물','Dancer in a red jacket'],['마이크 앞에서 노래하는 보컬','Vocalist at a microphone'],
-  ['믹싱 콘솔 앞의 엔지니어','Engineer at a mixing desk'],['연두색 배경의 인물','Portrait against pale green'],
-  ['해 질 무렵 옥상의 인물','Rooftop portrait at sunset'],['빨간 헤드폰을 쓴 인물','Listener in red headphones'],
-  ['마이크 가까이에서 노래하는 보컬','Close-up of a singer'],['햇살 아래 검은 코트를 입은 인물','Figure in a black coat in sunlight'],
-  ['공연장 무대에 앉은 첼리스트','Cellist in a concert hall'],['보라색 배경의 선글라스 쓴 인물','Portrait with sunglasses against violet'],
+  ['거리의 뮤지션', 'Street musician'],['마이크 앞에서 노래하는 보컬','Vocalist at a microphone'],
+  ['믹싱 콘솔 앞의 엔지니어','Engineer at a mixing desk'],['베이스 연주자', 'Bass player'],
+  ['노을 속 트럼펫 연주자', 'Trumpet player at sunset'],['빨간 헤드폰을 쓴 인물','Listener in red headphones'],
+  ['마이크 가까이에서 노래하는 보컬','Close-up of a singer'],['공연장으로 가는 길', 'On the way to a show'],
+  ['공연장 무대에 앉은 첼리스트','Cellist in a concert hall'],['보라색 조명 아래 헤드폰으로 모니터링하는 DJ', 'DJ monitoring through headphones under violet light'],
   ['심벌 너머의 드러머','Drummer behind a cymbal'],['바닷가에서 이어폰을 낀 인물','Listener by the sea'],
-  ['어두운 녹음실의 뮤지션','Musician in a dark studio'],['환하게 웃는 인물의 흑백 사진','Black and white portrait of a smiling artist']
+  ['어두운 녹음실의 뮤지션','Musician in a dark studio'],['녹음 중인 보컬', 'Singer recording a take']
  ]
  function describe(img){
   const subject=subjects[Number(img.dataset.cover)-1]
@@ -18827,7 +18828,7 @@ window.msFolio=(()=>{
   img.style.objectPosition='50% '+(active==='board'&&current===6?52:y[current-1])+'%'
   describe(img)
   img.onerror=()=>{img.onerror=null;img.alt='';img.removeAttribute('data-cover');img.src=backup}
-  img.src=coverBase+current+(active==='board'&&current===6?'-1600':'')+'.webp'
+  img.src=(active==='intro'?homeBase(current):coverBase)+current+(active==='board'&&current===6?'-1600':'')+'.webp'
  }
  // The guide and closing frame share one visit. Do not consume unseen
  // sets or request their assets while the visitor stays on the cover.
@@ -18897,7 +18898,7 @@ window.msFolio=(()=>{
   mount(scope.querySelector('.fp-photo img'))
   scope.querySelector('.fp-lang').onclick=()=>window.msApplyLang(en?'ko':'en',true)
  }
- return {enter,describe,search,header,connect,coverBase}
+ return {enter,describe,search,header,connect,coverBase,homeBase}
 })()
 
 ;
@@ -19040,8 +19041,8 @@ const unit=t=>Math.min(1,Math.max(t,0))
 // A compositor layer rasterized at the small initial size loses detail on zoom.
 const portrait=photo.querySelector('img')
 // Fractions of the expanded photo, keyed by the original portrait numbers 01–24.
-const cropX=[.04,.115,.196,.145,.04,.11,.111,.13,.112,.161,.18,.197,.236,.064,.208,.038,.093,.143,-.047,.175,.2,.128,.129,.015]
-const cropY=[0,.074,.035,.003,.092,.124,0,.102,.142,.027,0,.023,.164,.009,0,.01,.070,0,.04,0,0,.07,.12,.049]
+const cropX=[.04,.115,-0.015,0.08,.04,.11,0.01,0.016,.112,.161,0.01,.197,.236,0.095,-0.14,.038,.093,-0.046,-.047,0.073,.2,.128,.129,0.052]
+const cropY=[0,.074,0.121,0.121,.092,.124,0.083,0.114,.142,.027,0.105,.023,.164,0.18,0.24,.01,.070,0.064,.04,0.121,0,.07,.12,0.114]
 let requested='',layerScale=0
 function preparePortrait(z,sw){
  if(z!==layerScale){
@@ -19052,7 +19053,7 @@ function preparePortrait(z,sw){
  if(!id)return
  const pixels=sw*z*(window.devicePixelRatio||1)
  const size=pixels<=1600?1600:3840
- const src=window.msFolio.coverBase+id+'-'+size+'.webp'
+ const src=window.msFolio.homeBase(id)+id+'-'+size+'.webp'
  if(requested===src||portrait.getAttribute('src')===src)return
  requested=src
  const next=new Image()
@@ -19061,7 +19062,7 @@ function preparePortrait(z,sw){
  const commit=()=>{
   if(requested!==src||portrait.dataset.cover!==id)return
   // Keep the previous portrait as a fallback if the network disappears.
-  const fallback=window.msFolio.coverBase+id+'.webp'
+  const fallback=window.msFolio.homeBase(id)+id+'.webp'
   const fail=portrait.onerror
   portrait.onerror=()=>{portrait.onerror=fail;portrait.src=fallback}
   portrait.src=src
