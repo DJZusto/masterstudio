@@ -18565,6 +18565,12 @@ details{margin:0;padding:1.6vw 0}summary{font-size:clamp(20px,1.72vw,38px)}detai
 .jacket:is([data-set="1"],[data-set="2"]) img{top:62%;width:32%;left:34%}
 .jacket:is([data-set="1"],[data-set="2"]) .by{top:87%}
 .jacket[data-set="4"]{background-position:58% 34%}
+.jacket[data-set="5"] img{top:69%;width:26%;left:37%}
+.jacket[data-set="5"] .by{top:89%}
+@media(max-width:720px){
+ .jacket[data-set="5"] img{width:46%;left:27%}
+ .jacket[data-set="5"] .by{top:85%}
+}
 .jacket[data-set="5"] .closingNotes{text-shadow:0 1px 4px #0009}
 .support slot[name=credits]{display:contents}
 .support{gap:18px 24px;margin:0;padding:4vw var(--in);font-size:clamp(17px,1.6vw,42px);letter-spacing:-.04em}
@@ -18840,7 +18846,7 @@ window.msFolio=(()=>{
   async function load(){
    if(token!==visit)return
    const n=choose('guide05',sets),base='./intro/studio/guide-05/'
-   const files=['guide0'+n,'detail','end0'+n].map(name=>base+name+'.webp')
+   const files=['guide0'+n,'detail','end0'+n].map(name=>base+name+'.webp'+((n===3||n===6)&&name!=='detail'?'?v=lower08':''))
    try{
     await Promise.all(files.map(src=>{
      const image=new Image()
