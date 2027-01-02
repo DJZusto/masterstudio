@@ -28323,8 +28323,12 @@ function aiDecisionKey(url,body){
 function aiProposalChoices(pr){
  return JSON.stringify(pr.items.map(x=>[x.key,x.locked,x.checked]));
 }
-async function aiInitialDecision(url,body,signal,ms,preview){
+async function aiInitialDecision(url,body,signal,ms,preview,previous){
  const key=aiDecisionKey(url,body),pr=AI04.proposal;
+ // A second tap can arrive after the response, including during local listening checks.
+ // Keep the original deadline. Only direct application consumes the open preview.
+ if(preview&&previous&&!signal.aborted&&previous.key===key&&performance.now()-previous.at<30000)
+  return {res:previous.res,data:JSON.parse(previous.json),actionId:previous.actionId,snapshot:previous};
  const saved=!preview&&pr&&aiPreviewDecisions.get(pr);
  if(saved){
   aiPreviewDecisions.delete(pr);
@@ -32989,6 +32993,10 @@ async function ai04Preview(rawPrompt,view,resolvedChoice){
  if(!txt||!S.orig){if(!S.orig)prog(0,'곡을 먼저 열면 AI 비교 제안을 볼 수 있어요.');return null}
  if(view==='quick'&&typeof QM!=='undefined'&&!QM.pwr)return null;
  const special=director25.mode(txt),prior=AI04.proposal;
+ const pendingPreview=AI_CTL.get('director_prev');
+ const previous=!special&&!resolvedChoice&&AI04.view===view&&(
+  AI04.state==='proposal'&&prior?aiPreviewDecisions.get(prior):
+  AI04.state==='analyzing'&&pendingPreview?aiPreviewDecisions.get(pendingPreview):null);
  if(special){aiDirSeq++;aiCancelSlot('director');aiCancelSlot('postVerify')}
  ai04StopAudition(true);
  AI04.view=view==='quick'?'quick':'pro';
@@ -33028,10 +33036,12 @@ async function ai04Preview(rawPrompt,view,resolvedChoice){
  if(changeText&&!aiExplicitOnly(changeText)&&url&&cd===0){
   try{
    const met=aiCollectMetrics(null,locked);
-   const {res,data,snapshot}=await aiInitialDecision(url,{prompt:txt,actionId:aiNewActionId(),stage:'initial',lang:en?'en':'ko',metrics:met},ctl.signal,9000,true);
+   const reusable=previous&&(!prior||previous.choices===aiProposalChoices(prior))?previous:null;
+   const {res,data,snapshot}=await aiInitialDecision(url,{prompt:txt,actionId:aiNewActionId(),stage:'initial',lang:en?'en':'ko',metrics:met},ctl.signal,9000,true,reusable);
    decisionSnapshot=snapshot;
    if(res.status===429&&!isStale())await showCloudLimit(res);
    if(isStale())return null;
+   if(snapshot)aiPreviewDecisions.set(ctl,snapshot);
    if(res.ok){
     if(data&&data.ok&&data.params){
      source='cloud';params=aiSafeDecision(data.params,locked,changeText);summary=data.params.summary||'AI 제안';reason=data.params.reason||'';noop=!!data.params.noop;
