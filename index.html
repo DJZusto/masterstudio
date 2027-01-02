@@ -18808,6 +18808,7 @@ window.msFolio=(()=>{
   if(subject&&img.closest('.photo'))img.alt=subject[Number(document.documentElement.lang==='en')]
  }
  const ids=y.map((_,i)=>i+1)
+ const introIds=ids.filter(id=>id!==7)
  const backup='./intro/studio/edition/listen.webp'
  let memory={},active='',current
  function choose(page,pool=ids){
@@ -18815,8 +18816,9 @@ window.msFolio=(()=>{
   try{state=JSON.parse(localStorage.getItem(key))||memory}catch{}
   if(!state||typeof state!=='object'||Array.isArray(state))state={}
   const prev=state[page]||{}
-  let bag=Array.isArray(prev.bag)?pool.filter(id=>prev.bag.includes(id)):[]
-  if(!bag.length)bag=pool.slice()
+  const available=page==='intro'?introIds:pool
+  let bag=Array.isArray(prev.bag)?available.filter(id=>prev.bag.includes(id)):[]
+  if(!bag.length)bag=available.slice()
   // Avoid a repeat at a cycle boundary, also across rooms if possible.
   const other=bag.filter(id=>id!==prev.id&&(pool!==ids||id!==state.last))
   const candidates=other.length?other:bag.filter(id=>id!==prev.id)
@@ -18846,7 +18848,12 @@ window.msFolio=(()=>{
   async function load(){
    if(token!==visit)return
    const n=choose('guide05',sets),base='./intro/studio/guide-05/'
-   const files=['guide0'+n,'detail','end0'+n].map(name=>base+name+'.webp'+((n===3||n===6)&&name!=='detail'?'?v=lower08':''))
+   const shot=n===3||n===6?'?v=lower08':''
+   const files=[
+    base+'guide0'+n+'.webp'+(n===4?'?v=lower13':shot),
+    base+(n===4?'sign.webp':'detail.webp'),
+    base+'end0'+n+'.webp'+shot
+   ]
    try{
     await Promise.all(files.map(src=>{
      const image=new Image()
@@ -18860,7 +18867,9 @@ window.msFolio=(()=>{
    if(token!==visit)return
    const i=n-1
    ;[large,small,end].forEach((el,j)=>el.style.backgroundImage='url("'+files[j]+'")')
-   small.style.backgroundPosition=(i%3*50)+'% '+(i<3?'0%':'100%')
+   small.style.backgroundRepeat=n===4?'no-repeat':''
+   small.style.backgroundSize=n===4?'cover':''
+   small.style.backgroundPosition=n===4?'center':(i%3*50)+'% '+(i<3?'0%':'100%')
    still.dataset.set=end.dataset.set=String(i)
   }
   if(!window.IntersectionObserver)return load()
